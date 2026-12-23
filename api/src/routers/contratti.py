@@ -73,6 +73,7 @@ from common.contratti import importazione as imp
 from common.contratti import rup_anagrafica as ra
 from common.contratti import rup_import as ri
 from common.contratti import tipi_ruolo as tr
+from common.contratti import unita as UO
 from common.contratti import vocabolari as voc
 from common.contratti import cig as cig_lib
 from common.contratti import contabilita_odl as codl
@@ -80,6 +81,7 @@ from common.contratti import odl as odl_nomi
 from common.contratti import proposte as P
 from common.contratti.modelli import OrdineLavoro
 from common.cifratura import ErroreCifratura
+from common.models import Struttura
 from common.nocobase import scrittura
 from common.nocobase.db import colonne_presenti, colonne_tabella, ha_colonna, messaggio_errore
 from common.nocobase.modelli import (
@@ -2207,11 +2209,18 @@ async def elenco_rup_anagrafica():
         raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE, str(e)) from e
     # colonna «Contratti»: contratti correnti con l'e-mail del RUP, tutti i tipi (una sola query)
     conteggi = await ra.contratti_per_email(_nb(), solo_correnti=True)
+    strutture = await _strutture()
     for r in righe:
+        r["unita_operative"] = UO.unita(r, strutture)
         r["dichiarazione"] = ra.segnaposto(r)["rup_dichiarazione"] if riservati else None
         r["servizio"] = ra.segnaposto(r)["rup_servizio"]
         r["contratti"] = conteggi.get((r["email"] or "").strip().lower(), 0)
     return {"rup": righe, "riservati_visibili": riservati, "segnaposto": ra.SEGNAPOSTO}
+
+
+class UnitaRupIn(BaseModel):
+    struttura_id: str = Field(min_length=1, max_length=36)
+    interim: bool = False
 
 
 class RupIn(BaseModel):
@@ -2224,10 +2233,32 @@ class RupIn(BaseModel):
     data_nascita: date | None = None
     codice_fiscale: str | None = Field(None, max_length=20)
     unita_operativa: str | None = Field(None, max_length=255)
+    # strutture dell'ente in cui presta servizio: una principale e quelle ad interim (23/12/2026)
+    unita: list[UnitaRupIn] | None = Field(None, max_length=20)
+    qualifica: str | None = Field(None, max_length=150)
     attivo: bool | None = None
     # solo l'amministratore (errori da correggere a mano, 18/12/2026)
     nome_rup: str | None = Field(None, max_length=255)
     email: str | None = Field(None, max_length=255)
+
+
+async def _strutture() -> list[Struttura]:
+    return list(await db().scalars(select(Struttura).where(Struttura.ente_id == ente_id()).order_by(Struttura.ordine)))
+
+
+async def _unita_scelte(scelte: list[dict[str, Any]]) -> dict[str, Any]:
+    """Controlla le unità operative di un RUP e ne ricava il testo «Unità operativa» (la principale)."""
+    per_id = {s.id: s for s in await _strutture()}
+    uniche = {v["struttura_id"]: {"struttura_id": v["struttura_id"], "interim": bool(v.get("interim"))} for v in scelte}
+    if any(i not in per_id for i in uniche):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Unità operativa non trovata fra le strutture dell'ente")
+    principali = [i for i, v in uniche.items() if not v["interim"]]
+    if len(principali) > 1:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Una sola unità operativa può essere la principale: le altre sono ad interim")
+    out: dict[str, Any] = {"unita": list(uniche.values())}
+    if principali:
+        out["unita_operativa"] = per_id[principali[0]].descrizione
+    return out
 
 
 def _e_amministratore() -> bool:
@@ -2242,7 +2273,13 @@ async def modifica_rup(rup_id: int):
     dati = corpo(RupIn).model_dump(exclude_unset=True)
     if "data_nascita" in dati and dati["data_nascita"] is not None:
         dati["data_nascita"] = dati["data_nascita"].isoformat()
+    if dati.get("unita"):
+        dati |= await _unita_scelte(dati["unita"])
     s = _nb()
+    if "unita_operativa" in dati and "unita" not in dati:
+        attuale = await ra.schede(db(), s, ente_id(), rup_id=rup_id)
+        if attuale and attuale[0].anagrafica is not None and attuale[0].anagrafica.unita_json:
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Le unità operative di questo RUP si cambiano con «Unità operative…»")
     try:
         esito = await ra.modifica(db(), s, ente_id(), _chiave_obbligatoria(), _chi(), rup_id, dati,
                                   amministratore=_e_amministratore())  # fmt: skip
@@ -2264,6 +2301,7 @@ async def modifica_rup(rup_id: int):
         return nessun_contenuto()
     riga = trovate[0].dati(impostazioni_cifratura(), True)
     testi = ra.segnaposto(riga)
+    riga["unita_operative"] = UO.unita(riga, await _strutture())
     return {**riga, "dichiarazione": testi["rup_dichiarazione"], "servizio": testi["rup_servizio"]}
 
 

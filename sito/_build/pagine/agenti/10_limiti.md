@@ -3,13 +3,14 @@
 **Funzioni segnate «In arrivo»** nel menu (non ancora disponibili):
 
 {{IN_ARRIVO}}
-- Manutenzione ed Energia: le funzioni specifiche (per esempio interventi programmati e consumi); oggi le due
-  voci mostrano l'elenco degli edifici con la mappa. → @/per/manutenzione-energia.html#in-breve
+- Manutenzione: le funzioni specifiche (per esempio interventi programmati); oggi la voce mostra l'elenco degli
+  edifici con la mappa. → @/per/manutenzione-energia.html#in-breve
 
 **Limiti e comportamenti da conoscere**:
 
-- **Manutenzione** ed **Energia** oggi mostrano l'elenco degli edifici con la mappa 2D/3D; le funzioni
-  specifiche di manutenzione ed energia sono in arrivo.
+- **Manutenzione** oggi mostra l'elenco degli edifici con la mappa 2D/3D; le funzioni specifiche sono in arrivo.
+- **Energia**: Elyx ed Ento non si leggono ancora (mancano le API); la produzione degli impianti si importa da CSV; AURA non compila i moduli delle agevolazioni di IVA e accise; la comunicazione annuale alla
+  Regione è solo un registro.
 - **Performance** (Trasparenza) e **Ricerche e feedback** (Strumenti) oggi sono attive solo per gli
   amministratori; per gli altri risultano «in attesa di verifica».
 - La **chat dell'assistente non ha cronologia salvata**: si perde ricaricando la pagina.

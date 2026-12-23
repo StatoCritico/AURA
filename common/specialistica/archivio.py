@@ -5,7 +5,7 @@ gestite da AURA, perché l'assistente funzioni anche se un sito ufficiale non ri
 possano aprire a mano e perché ci si possa applicare il RAG. Il database resta la fonte di AURA
 (spec_fonti, spec_passaggi): l'archivio ne è la copia leggibile, riscritta solo quando il testo cambia.
 
-Dove: la cartella «normativa» di Amministrazione → Percorsi (common/percorsi.py), sotto la cartella
+Dove: la cartella «normativa» di Amministrazione → Configurazione → Percorsi (common/percorsi.py), sotto la cartella
 montata (AURA_ARCHIVIO_CONTRATTI); predefinita `NORMATIVA`. Nomenclatura prestabilita:
 
     NORMATIVA\

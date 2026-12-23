@@ -35,7 +35,7 @@ Procedura completa con i comandi: @/installazione.html · Percorso breve dai req
    gratuito: chiave casuale `SEARXNG_SECRET`, configurazione `deploy/searxng/settings.yml`, poi Archivi → Ricerca
    web → SearXNG con l'indirizzo `http://searxng:8080`), `strumenti` (phpMyAdmin sulla porta 8081, solo quando
    serve); sempre attivi con `COMPOSE_PROFILES=visure,mcp,ricerca`.
-8. **Verifica**: `/api/v1/ready` e Amministrazione → Stato dei servizi. **Copie di sicurezza**: lo script di
+8. **Verifica**: `/api/v1/ready` e Amministrazione → Configurazione → Stato dei servizi. **Copie di sicurezza**: lo script di
    backup nel cron ogni notte (@/installazione.html#copie-di-sicurezza). **Aggiornamenti**: nuova versione
    delle immagini e migrazioni SQL numerate, sempre con una copia prima (@/installazione.html#aggiornamenti).
 

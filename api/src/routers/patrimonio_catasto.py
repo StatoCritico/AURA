@@ -40,6 +40,7 @@ from common.patrimonio import cartelle_visure as CV
 from common.patrimonio import catasto_agenzia as CA
 from common.patrimonio import catasto_ricerca as CR
 from common.patrimonio import elenco_ente as EE
+from common.patrimonio import sede_ambito as SA
 from common.patrimonio.modelli import CatastoMappa, CatastoParticella, VisuraDocumento, VisuraLavoro
 from common.patrimonio.visure_sister import ErroreServizio
 
@@ -326,22 +327,7 @@ async def identifica_associa():
 
 
 async def _sede_ambito(numero: int, ctx: dict, chi: str, crea: bool = True) -> int | None:
-    codice = CA.codice_ambito(numero)
-    s = next((x for x in ctx["sedi"] if x.codice == codice), None)
-    if s is not None:
-        return s.id
-    if not crea:
-        return None
-    a = next((x for x in ctx["ambiti"].values() if x.numero == numero), None)
-    if a is None:
-        return None
-    nuova = await scrittura.inserisci(db_nocobase(), Sede, chi, {
-        "codice": codice, "denominazione": f"Ambito {a.nome} – unità catastali da associare", "tipo": "raggruppamento",
-        "categoria": "ambito", "ambito_id": a.id, "dismessa": False,
-        "note": "Creata da AURA (catasto dell'ente, 22/12/2026): unità dell'Agenzia delle Entrate non ancora associate"})  # fmt: skip
-    s = await scrittura.leggi(db_nocobase(), Sede, nuova)
-    ctx["sedi"].append(s)
-    return nuova
+    return await SA.sede_ambito(db_nocobase(), numero, chi, ctx["sedi"], ctx["ambiti"].values(), crea)
 
 
 @bp.post("/identifica/dissocia")

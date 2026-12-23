@@ -8,7 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 
-/// Amministrazione → Profilo dell'ente → Territorio (versione generale, migrazione 0118): codice
+/// Amministrazione → Organizzazione → Profilo dell'ente → Territorio (versione generale, migrazione 0118): codice
 /// fiscale, nome breve del territorio e vista d'apertura della mappa del Patrimonio.
 void main() {
   testWidgets('territorio: lettura, salvataggio e riquadro incompleto', (tester) async {

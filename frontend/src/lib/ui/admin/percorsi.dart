@@ -5,7 +5,7 @@ import '../permessi.dart';
 
 /// AURA – percorsi dell'archivio: la cartella CONTRATTI montata sul server
 /// (AURA_ARCHIVIO_CONTRATTI): i contratti stanno nella radice stessa (regole v04; accordi quadro AQNN nella radice) e catasto ed
-/// energia hanno una sottocartella configurabile. Riutilizzabile: in Amministrazione → Percorsi
+/// energia hanno una sottocartella configurabile. Riutilizzabile: in Amministrazione → Configurazione → Percorsi
 /// (modificabile) e in Archivi (`PercorsiPanel(modificabile: false)`).
 class PercorsiPanel extends StatefulWidget {
   const PercorsiPanel({super.key, this.modificabile = false});

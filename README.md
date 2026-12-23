@@ -12,8 +12,10 @@ LibreOffice, Flutter Web, MySQL 8, RabbitMQ) e tutte le funzioni descritte più 
   Assistente, Manutenzione, Energia, Archivi (poi Trasparenza, Anticorruzione, Performance,
   Ricerche e feedback, Strumenti, Amministrazione) e, sopra il frame centrale, la barra fissa
   della voce con le schede; scorre solo il contenuto centrale. Performance e Ricerche e
-  feedback sono attive solo per gli amministratori (in attesa di verifica); Manutenzione ed
-  Energia sono "lavori in corso";
+  feedback sono attive solo per gli amministratori (in attesa di verifica); Manutenzione è
+  "lavori in corso";
+- **Energia** (`progettazione/aura_energia.md`): scheda energetica di ogni sede, APE e diagnosi, impianti
+  disegnati sul 3D, contatori, consumi, curve di carico, moduli di adesione, CER, GSE, ARERA;
 - **documenti d'ufficio Office e OpenDocument** (docx/xlsx/pptx e odt/ods/odp) in caricamento e
   scaricamento: atti e verbali anche in DOCX, carta intestata da DOCX, presentazioni
   nell'assistente e nella trasparenza (costanti comuni `common/formati.py` e
@@ -75,7 +77,7 @@ scritto per AURA è stato tolto il 30/11/2026: URN e citazioni restano nella lib
 - **AURA come server MCP** (`POST /api/v1/mcp`): strumenti di sola lettura (norme vigenti e verifica dei riferimenti, sedi, contratti e atti, calcoli deterministici, EUR-Lex, OpenGA) con chiavi personali e gli stessi permessi dell'interfaccia; variabili `MCP_SERVER_ATTIVO`, `MCP_LIMITE_CHIAMATE`, `MCP_FINESTRA_MINUTI` (`progettazione/aura_mcp.md`).
 - **Riservatezza**: riconoscitore dei dati sensibili, modello esterno facoltativo `LLM_ESTERNO_*` accanto a quello interno, controllo e registro delle uscite verso l'esterno con la modalità dell'ente (Amministrazione → Riservatezza); variabili `RISERVATEZZA_MODALITA`, `RISERVATEZZA_HOST_INTERNI`, `RISERVATEZZA_CONSERVAZIONE_MESI`; pseudonimizzazione reversibile prima dell'invio al modello esterno (`RISERVATEZZA_PSEUDONIMI`, `RISERVATEZZA_PSEUDONIMI_MODELLO`) (`progettazione/aura_riservatezza.md`).
 - **Sicurezza**: protezione SSRF per gli indirizzi scelti dagli utenti (`common/rete.py`), regola contro le istruzioni ostili nei prompt, credenziali SISTER solo nel contenitore delle visure (`progettazione/aura_sicurezza.md`).
-- **Amministrazione → Stato dei servizi** (`GET /api/v1/stato-servizi`).
+- **Amministrazione → Configurazione → Stato dei servizi** (`GET /api/v1/stato-servizi`).
 - **Monitoraggio normativo**: avvisi a chi cita un articolo cambiato e temi sorvegliati in Archivi → Aggiornamenti; variabili facoltative `MONITORAGGIO_*` (`progettazione/aura_monitoraggio.md`).
 - **Cronologia del contratto** nella scheda del contratto; variabile facoltativa `AURA_CRONOLOGIA_SCADENZE` (`progettazione/aura_cronologia.md`).
 
@@ -200,7 +202,7 @@ leggono all'accesso: dopo una modifica l'utente deve ricaricare la pagina. Gli S
 sempre attivi.
 
 **Collegamento al RAG.** L'amministratore dell'ente indica indirizzo e chiave del RAG in
-Amministrazione → Collegamento al RAG; la chiave si salva cifrata con `CHIAVE_CIFRATURA` (se
+Amministrazione → Configurazione → Collegamento al RAG; la chiave si salva cifrata con `CHIAVE_CIFRATURA` (se
 cambia, le chiavi vanno reinserite). Il RAG serve a:
 
 - l'**assistente**, per i documenti caricati nella conversazione (senza collegamento la chat
@@ -232,7 +234,7 @@ L'utente sceglie il modello con "Nuova bozza", risponde alle domande e compila u
 volta: può togliere o aggiungere i capoversi facoltativi e riscrivere quelli modificabili. Si
 passa alla fase successiva solo con i dati obbligatori compilati. I dati che si ripetono in
 ogni atto (delibere di DUP, bilancio e PEG, luogo, sezione del TAR...) li inserisce una volta
-l'amministratore in **Amministrazione → Dati per gli atti**, dove si carica anche la
+l'amministratore in **Amministrazione → Organizzazione → Dati per gli atti**, dove si carica anche la
 **carta intestata**: un ODT con i segnaposto `{{intestazione}}`, `{{preambolo}}`,
 `{{dispositivo}}` e `{{chiusura}}`, uno per fase (senza, si usa un'impaginazione semplice).
 

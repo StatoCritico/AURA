@@ -39,7 +39,7 @@ html, body { height: 100%; margin: 0; background: var(--carta); }
 .mappa3d-comandi label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 .modello-solo[hidden] { display: none; }
 /* Coperture (18/12/2026 sera, aura_modello.js): tegola e tetti scelti dagli utenti, salvati in AURA */
-.pannello-tetti { position: absolute; z-index: 3; right: 10px; top: 112px; max-width: 360px; padding: 6px 8px; display: flex;
+.pannello-tetti { position: absolute; z-index: 3; right: 10px; top: 112px; max-width: 344px; padding: 6px 8px; display: flex;
   flex-direction: column; gap: 4px; background: var(--foglio); border: 1px solid var(--bordo); border-radius: var(--r);
   box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
 .pannello-tetti .riga { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -51,3 +51,35 @@ html, body { height: 100%; margin: 0; background: var(--carta); }
 .pannello-tetti button:disabled { opacity: .5; cursor: not-allowed; }
 .pannello-tetti .tegola.attivo { background: #c4572e; border-color: #8a3a1c; color: #fff; }
 .pannello-tetti .stato-tetti { margin: 0; font-size: 12px; color: var(--tenue); }
+/* Impianti di produzione (23/12/2026, aura_impianti.js): vertici, lati, segnaposto e misure sopra la mappa */
+.imp-disegno { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.imp-maniglia { fill: #ffffff; stroke: #ff3d00; stroke-width: 2.5; pointer-events: all; cursor: grab; }
+.imp-maniglia.scelta { fill: #ff3d00; stroke: #ffffff; }
+.imp-maniglia.meta { fill: #ff3d00; stroke: #ffffff; stroke-width: 1.5; opacity: .75; }
+.imp-maniglia.ferma { pointer-events: none; }
+.imp-maniglia.prima { cursor: pointer; }
+.imp-testo { font: 600 12px Roboto, "Segoe UI", system-ui, sans-serif; fill: #1c1820; stroke: #ffffff; stroke-width: 3px; paint-order: stroke;
+  text-anchor: middle; }
+.imp-testo.inizio { text-anchor: start; }
+.imp-sigla { font: 700 11px Roboto, "Segoe UI", system-ui, sans-serif; text-anchor: middle; }
+.imp-in-disegno .maplibregl-canvas-container, .imp-in-disegno .maplibregl-canvas { cursor: crosshair !important; }
+/* Coperture a falde (23/12/2026, aura_tetti.js): falde disegnate a mano e pannello */
+.pannello-tetti { width: max-content; box-sizing: border-box; max-height: calc(100% - 210px); overflow-y: auto; }
+.pannello-tetti [hidden] { display: none; }
+.pannello-tetti .campo { display: inline-flex; align-items: center; gap: 4px; }
+.pannello-tetti .campo input[type=number] { width: 3.4rem; padding: 0 .35rem; }
+.pannello-tetti input:disabled { opacity: .5; cursor: not-allowed; }
+.pannello-tetti button.principale { background: var(--primario); border-color: var(--primario); color: #fff; font-weight: 600; }
+.pannello-tetti button:focus-visible, .pannello-tetti select:focus-visible, .pannello-tetti input:focus-visible { outline: 3px solid var(--primario); outline-offset: 1px; }
+.falde-mano { display: flex; flex-direction: column; gap: 5px; padding-top: 6px; border-top: 1px solid var(--linea); }
+.falde-mano .elenco-falde { display: flex; flex-wrap: wrap; gap: 4px; max-height: 92px; overflow-y: auto; }
+.falde-mano .elenco-falde:empty { display: none; }
+.falde-mano .elenco-falde button { height: 24px; font-size: 12px; }
+.falde-mano .elenco-falde button.scelta { background: #ff3d00; border-color: #b32b00; color: #fff; }
+.falde-mano #falda-nuova.attivo { background: #c4572e; border-color: #8a3a1c; color: #fff; }
+.falde-mano .avvisi-falde { margin: 0; padding: 4px 6px; font-size: 12px; background: #fff3cd; color: #4d3800; border-radius: 4px; }
+.tetti-lato { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
+.tetti-aggancio { fill: none; stroke: #00a152; stroke-width: 2.5; }
+.tetti-in-disegno .maplibregl-canvas-container, .tetti-in-disegno .maplibregl-canvas { cursor: crosshair !important; }
+.pannello-tetti button.titolo { padding: 0 .2rem 0 0; border: 0; background: none; font-weight: 700; }
+.pannello-tetti.chiuso > :not(.riga:first-child), .pannello-tetti.chiuso .riga:first-child > :not(.titolo) { display: none; }

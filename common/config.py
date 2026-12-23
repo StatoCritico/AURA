@@ -259,7 +259,7 @@ class Settings(BaseSettings):
     specialistica_giorni_indirizzi: int = 7
     # Ricerca web (Archivi → Ricerca web): attesa massima del motore di ricerca
     specialistica_ricerca_web_timeout: float = 15.0
-    # archivio degli atti in file (cartella «normativa» di Amministrazione → Percorsi, 18/12/2026);
+    # archivio degli atti in file (cartella «normativa» di Amministrazione → Configurazione → Percorsi, 18/12/2026);
     # con _ORIGINALI anche il documento originale (PDF...) delle fonti senza testo su Normattiva/EUR-Lex
     specialistica_archivio: bool = True
     specialistica_archivio_originali: bool = True
@@ -303,6 +303,12 @@ class Settings(BaseSettings):
     anac_mcp_ente: str = ""
     anac_mcp_chiave: str = ""
     anac_mcp_intestazione: str = "Authorization"
+    # Energia (progettazione/aura_energia_collegamenti.md): host della rete interna ammessi per i collegamenti a Elyx ed
+    # Ento (nomi esatti separati da virgole; gli altri devono essere siti pubblici in https) e servizio mcp-energia
+    energia_host_interni: str = ""
+    energia_mcp_ente: str = ""
+    energia_mcp_chiave: str = ""
+    energia_mcp_intestazione: str = "Authorization"
     # RAG degli archivi come server MCP (progettazione/aura_rag_mcp.md; Archivi → Server MCP, codice «rag» o
     # «rag-…»). Nell'API: attesa massima di una chiamata e passaggi chiesti per domanda.
     rag_mcp_timeout: float = 20.0
@@ -310,7 +316,7 @@ class Settings(BaseSettings):
     # Nel servizio mcp-rag: ente servito (vuoto = NOCOBASE_ENTE o l'unico ente attivo), chiave d'accesso
     # facoltativa al server e intestazione che la porta (come la chiave in Archivi → Server MCP),
     # adattatore del RAG collegato (francesco74, memoria), indirizzo e chiave del RAG (vuoti = quelli di
-    # Amministrazione → Collegamento al RAG dell'ente, decifrati con CHIAVE_CIFRATURA), archivi ammessi
+    # Amministrazione → Configurazione → Collegamento al RAG dell'ente, decifrati con CHIAVE_CIFRATURA), archivi ammessi
     # (codici separati da virgole; vuoto = tutti quelli della chiave) e file dell'adattatore «memoria»
     rag_mcp_ente: str = ""
     rag_mcp_chiave: str = ""

@@ -19,11 +19,13 @@ from common.dati_personali import (
     trova_dati_personali,
 )
 from common.llm import LlmClient
-from common.models import Bozza, Ente, ModelloAtto, User
+from common.models import Bozza, Ente, ModelloAtto, Struttura, User
 from common.modelli import DatiBozza, ModelloCompilato, Valutazione, leggi_modello
-from common.odt import compila, nuovo_odt
+from common.contratti.unita import valori_carta
+from common.odt import PARTI, compila, nuovo_odt
 
-SEGNAPOSTO_CARTA = ("intestazione", "preambolo", "dispositivo", "chiusura")
+SEGNAPOSTO_CARTA = PARTI
+FORMATI_DOCUMENTI = ("docx", "odt", "pdf")  # documenti creati da AURA; il primo è il predefinito
 
 # impaginazione usata se l'ente non ha caricato una carta intestata
 CARTA_PREDEFINITA = nuovo_odt(
@@ -105,9 +107,30 @@ async def carta_intestata(db, ente_id: str) -> bytes:
     return CARTA_PREDEFINITA
 
 
-def documento_odt(carta: bytes, valutazione: Valutazione, evidenzia: bool = True) -> bytes:
+async def formato_documenti(db, ente_id: str) -> str:
+    """Formato dei documenti che AURA crea da sola (Amministrazione → Organizzazione → Dati per gli atti)."""
+    f = await db.scalar(select(Ente.formato_documenti).where(Ente.id == ente_id))
+    return f if f in FORMATI_DOCUMENTI else FORMATI_DOCUMENTI[0]
+
+
+async def struttura_atto(db, bozza: Bozza) -> Struttura | None:
+    """L'unità operativa dell'atto, per la carta intestata: quella dell'affidamento da cui è nato il contratto,
+    altrimenti la struttura di chi scrive l'atto."""
+    from common.contratti.modelli import PropostaContratto
+
+    scelta = None
+    if (bozza.contratto_id or "").isdigit():
+        scelta = await db.scalar(select(PropostaContratto.struttura_id).where(
+            PropostaContratto.ente_id == bozza.ente_id, PropostaContratto.contratto_id == int(bozza.contratto_id)).limit(1))  # fmt: skip
+    if not scelta:
+        scelta = await db.scalar(select(User.struttura_id).where(User.id == bozza.owner_id))
+    return await db.get(Struttura, scelta) if scelta else None
+
+
+def documento_odt(carta: bytes, valutazione: Valutazione, evidenzia: bool = True, struttura: Struttura | None = None) -> bytes:
     """[evidenzia]: in giallo i capoversi «da verificare» (file da modificare; mai nel PDF)."""
-    return compila(carta, valutazione.parti(), valutazione.da_verificare() if evidenzia else None)
+    return compila(carta, valutazione.parti(), valutazione.da_verificare() if evidenzia else None, impagina=True,
+                   fissi=valori_carta(struttura))  # fmt: skip
 
 
 async def parti_con_omissis(parti: dict[str, str], llm: LlmClient | None) -> dict[str, str]:
@@ -141,7 +164,7 @@ async def parti_con_omissis(parti: dict[str, str], llm: LlmClient | None) -> dic
 
 
 async def documento_odt_con_omissis(
-    carta: bytes, valutazione: Valutazione, llm: LlmClient | None
+    carta: bytes, valutazione: Valutazione, llm: LlmClient | None, struttura: Struttura | None = None
 ) -> bytes:
     """Documento da pubblicare, con i dati personali rilevati dal modello oscurati."""
-    return compila(carta, await parti_con_omissis(valutazione.parti(), llm))
+    return compila(carta, await parti_con_omissis(valutazione.parti(), llm), impagina=True, fissi=valori_carta(struttura))

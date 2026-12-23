@@ -22,8 +22,10 @@ import 'cpv_scelta.dart';
 /// oggetto compatto della cartella, CPV (quello proposto dal RUP o un altro),
 /// CCNL e i pulsanti Prendi in carico, Assegna a collega, Respingi, Crea contratto.
 class NuoviAffidamentiPage extends StatefulWidget {
-  const NuoviAffidamentiPage({super.key, this.solaLettura = false});
+  const NuoviAffidamentiPage({super.key, this.solaLettura = false, this.apriOperatori});
 
+  /// Apre Contratti → Operatori con l'operatore da aggiungere; null se l'utente non può modificarli.
+  final void Function(Map<String, dynamic> operatore)? apriOperatori;
   final bool solaLettura;
 
   @override
@@ -32,7 +34,7 @@ class NuoviAffidamentiPage extends StatefulWidget {
 
 /// Campi del RUP inviati con «Salva».
 const _campiRup = [
-  'categoria', 'natura', 'dec_nome', 'dec_email', 'dec_esterno', 'cse_nome', 'cse_email', 'cse_esterno', 'soa_categorie',
+  'struttura_id', 'categoria', 'natura', 'dec_nome', 'dec_email', 'dec_esterno', 'cse_nome', 'cse_email', 'cse_esterno', 'soa_categorie',
   'tipo_intervento',
   'oggetto_rup', 'cpv_rup', 'cup', 'motivazione', 'finanziamento', 'finanziamento_dettaglio', 'opzione', 'data_completamento',
   'data_opzione', 'sicurezza', 'importo_base', 'oneri_inclusi', 'oneri_sicurezza', 'oneri_sicurezza_tipo',
@@ -317,6 +319,7 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
       final avvisi = (p['avvisi'] as List? ?? const []).map((x) => '$x').toList();
       mostraMessaggio(context, 'Inviato all\'ufficio amministrativo${avvisi.isEmpty ? '' : ' – ${avvisi.join(' · ')}'}');
       await _ricaricaElenco();
+      await _chiediOperatore(p['operatore_da_censire']);
     } on ApiException catch (e) {
       if (!mounted) return;
       final errori = erroriDa(e.corpo);
@@ -541,12 +544,48 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
   Future<void> _creaContratto() async {
     if (_modificato) await _salvaAttivatore();
     if (!mounted) return;
+    Object? daCensire;
     await _esegui((id) async {
       final r = await _api.creaContratto(id);
+      daCensire = r['operatore_da_censire'];
       final k = r['contratto'] as Map? ?? const {};
       return {...(r['proposta'] as Map<String, dynamic>? ?? const {}), 'avvisi': ['Contratto ${k['codice']} creato', ...?(r['avvisi'] as List?)]};
     });
     if (_selezionato != null) await _apri(_selezionato!);
+    await _chiediOperatore(daCensire);
+  }
+
+  /// L'operatore scritto a mano non è in anagrafica (23/12/2026): si propone di aprire Contratti → Operatori per
+  /// aggiungerlo o collegarlo. Chi non può modificare gli operatori vede solo l'avviso.
+  Future<void> _chiediOperatore(Object? operatore) async {
+    final apri = widget.apriOperatori;
+    if (!mounted || apri == null || operatore is! Map) return;
+    final si = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Operatore non censito'),
+        content: SizedBox(width: 440, child: Text('«${operatore['denominazione']}» non è nell\'anagrafica degli operatori. '
+            'Vuoi aprirla ora per aggiungerlo, o per collegare quello già presente con un altro nome?')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Più tardi')),
+          FilledButton(key: const Key('apri-operatori'), onPressed: () => Navigator.pop(c, true), child: const Text('Apri l\'anagrafica')),
+        ],
+      ),
+    );
+    if (si == true && mounted) apri(Map<String, dynamic>.from(operatore));
+  }
+
+  /// Unità operativa dell'affidamento: si sceglie solo se il RUP ne ha più d'una (incarichi ad interim). Decide la carta
+  /// intestata dei documenti.
+  List<Widget> _unitaOperativa() {
+    final unita = _lista('unita_operative');
+    if (_modificabile && unita.length > 1) {
+      return [_scelta('struttura_id', 'Unità operativa dell\'affidamento', [
+        for (final u in unita) ('${u['id']}', '${u['nome']}${u['interim'] == true ? ' (ad interim)' : ''}'),
+      ], larghezza: 740)]; // fmt: skip
+    }
+    final nome = _p?['struttura_nome'];
+    return [if (nome != null) SizedBox(width: 740, child: _valore('Unità operativa', '$nome'))];
   }
 
   // --- costruzione della scheda --------------------------------------------------------------
@@ -924,6 +963,7 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
     final spazio = const SizedBox(height: 8, width: 8);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Sezione(titolo: 'Prestazione e persone', child: Wrap(spacing: 12, runSpacing: 12, children: [
+        ..._unitaOperativa(),
         _scelta('categoria', 'Categoria', [for (final c in _lista('categorie')) ('${c['codice']}', '${c['codice']} – ${c['nome']}')],
             onChanged: _cambiaCategoria),
         if (cat == 'F')

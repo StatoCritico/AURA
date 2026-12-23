@@ -46,7 +46,7 @@ class _SiglaDialogState extends State<_SiglaDialog> {
   Widget build(BuildContext context) => AlertDialog(
         title: Text('Sigla per i contratti di ${widget.nome}'),
         content: TextField(key: const Key('sigla'), controller: _testo, maxLength: 4, autofocus: true,
-            decoration: const InputDecoration(helperText: '2-4 lettere maiuscole, unica; vuota per toglierla')), // fmt: skip
+            decoration: const InputDecoration(helperText: '2-4 lettere maiuscole, unica; vuota: AURA rimette le iniziali, se sono libere')), // fmt: skip
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annulla')),
           FilledButton(key: const Key('salva-sigla'),
@@ -87,7 +87,8 @@ class _SigleMancantiDialogState extends State<SigleMancantiDialog> {
         content: SizedBox(
           width: 560,
           child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Senza la sigla di due lettere non possono creare i contratti né riceverli da un collega.'),
+            const Text('Senza la sigla di due lettere non possono creare i contratti né riceverli da un collega. AURA mette da sola '
+                'le iniziali di nome e cognome: qui restano quelli con iniziali uguali ad altri o senza un nome completo.'),
             const SizedBox(height: 8),
             for (final u in widget.utenti)
               ListTile(
@@ -105,7 +106,7 @@ class _SigleMancantiDialogState extends State<SigleMancantiDialog> {
                       ),
               ),
             const SizedBox(height: 8),
-            Text('Si cambia anche in Amministrazione → Gruppi → Destinatari delle e-mail.', style: Theme.of(context).textTheme.bodySmall),
+            Text('Si cambia anche in Amministrazione → Organizzazione → Destinatari delle e-mail.', style: Theme.of(context).textTheme.bodySmall),
           ])),
         ),
         actions: [TextButton(key: const Key('chiudi-sigle'), onPressed: () => Navigator.pop(context), child: const Text('Chiudi'))],

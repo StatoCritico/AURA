@@ -1,7 +1,7 @@
 r"""Cartella delle visure scaricate da SISTER o dalla Consultazione personale (Patrimonio → Visure).
 
 Contratto: progettazione/aura_visure_sister.md, sezione 2 (19/12/2026). La radice è la chiave
-`visure` di common/percorsi.py (Amministrazione → Percorsi, predefinita `VISURE`):
+`visure` di common/percorsi.py (Amministrazione → Configurazione → Percorsi, predefinita `VISURE`):
 
     VISURE \ <numero>_<Ambito> \ <CODICE>_<Denominazione> \ aggiornata | storica | mappe
     VISURE \ _prove \ <utente AURA> \ aggiornata | storica | mappe       (canale personale, immobili senza sede)

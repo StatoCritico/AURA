@@ -160,8 +160,8 @@
 
 <h2 id="rag">RAG dell'ente</h2>
 <p>Il RAG è un servizio separato che converte i documenti in testo (anche le scansioni, con l'OCR), li indicizza e restituisce i passaggi più vicini alla domanda. AURA lo usa per i documenti caricati nell'assistente, per l'opzione «Integra con il RAG» e per leggere le pagine scansionate. È facoltativo: senza RAG l'assistente offre la chat e l'assistente specialistico sulle fonti ufficiali, ma non i documenti.</p>
-<p>Si collega in <a href="guida/amministrazione.html#rag">Amministrazione → Collegamento al RAG</a> con indirizzo e chiave (salvata cifrata); <span class="tasto">Prova</span> verifica il collegamento. Se il RAG gira sullo stesso server, vedi <a href="installazione.html#profili">Profili opzionali</a>.</p>
-<figure class="shot"><a class="zoom " href="assets/img/assistente-ai/rag.webp" aria-label="Ingrandisci l'immagine: Collegamento al RAG con indirizzo, chiave e prova"><img src="assets/img/assistente-ai/rag.webp" alt="Collegamento al RAG con indirizzo, chiave e prova" width="1440" height="560" loading="lazy" decoding="async"></a><figcaption>Amministrazione → Collegamento al RAG</figcaption></figure>
+<p>Si collega in <a href="guida/amministrazione.html#rag">Amministrazione → Configurazione → Collegamento al RAG</a> con indirizzo e chiave (salvata cifrata); <span class="tasto">Prova</span> verifica il collegamento. Se il RAG gira sullo stesso server, vedi <a href="installazione.html#profili">Profili opzionali</a>.</p>
+<figure class="shot"><a class="zoom " href="assets/img/assistente-ai/rag.webp" aria-label="Ingrandisci l'immagine: Collegamento al RAG con indirizzo, chiave e prova"><img src="assets/img/assistente-ai/rag.webp" alt="Collegamento al RAG con indirizzo, chiave e prova" width="1440" height="560" loading="lazy" decoding="async"></a><figcaption>Amministrazione → Configurazione → Collegamento al RAG</figcaption></figure>
 
 <h2 id="mcp">AURA e il protocollo MCP</h2>
 <p>MCP (Model Context Protocol) è un protocollo aperto con cui un'IA usa strumenti esterni. AURA lo usa in due direzioni.</p>
@@ -184,10 +184,10 @@ LLM_API_KEY=</code></pre>
 Con un fornitore esterno: <code>LLM_PROVIDER=gemini</code> (o <code>openai</code>, <code>anthropic</code>) e la chiave in <code>LLM_API_KEY</code>.</li>
 <li><strong>Modello esterno facoltativo</strong> accanto all'interno: <code>LLM_ESTERNO_PROVIDER</code>, <code>LLM_ESTERNO_MODEL</code>, <code>LLM_ESTERNO_API_KEY</code>. <strong>Embedding</strong>: <code>EMBEDDING_BASE_URL</code> ed <code>EMBEDDING_MODEL</code>. Poi <code>docker compose up -d</code>. Tutte le variabili sono in <a href="installazione.html#env-ia">Installazione</a>.</li>
 <li><strong>Riservatezza</strong>: modalità e pseudonimizzazione in Amministrazione → Riservatezza.</li>
-<li><strong>RAG</strong>: Amministrazione → Collegamento al RAG.</li>
+<li><strong>RAG</strong>: Amministrazione → Configurazione → Collegamento al RAG.</li>
 <li><strong>Specialistico</strong>: avvia il server MCP (<code>docker compose --profile mcp up -d mcp-specialistica</code>), controllalo in Archivi → Server MCP, scegli la regione dell'ente e importa gli elenchi in Archivi → Argomenti; per le ricerche su internet configura Archivi → Ricerca web.</li>
-<li><strong>Permessi</strong>: in <a href="guida/amministrazione.html#gruppi">Amministrazione → Gruppi</a> dai ai gruppi il permesso su Atti → Assistente.</li>
-<li><strong>Controllo</strong>: Amministrazione → Stato dei servizi verifica modello, embedding, modello esterno, RAG e server MCP.</li>
+<li><strong>Permessi</strong>: in <a href="guida/amministrazione.html#gruppi">Amministrazione → Organizzazione → Gruppi</a> dai ai gruppi il permesso su Atti → Assistente.</li>
+<li><strong>Controllo</strong>: Amministrazione → Configurazione → Stato dei servizi verifica modello, embedding, modello esterno, RAG e server MCP.</li>
 </ol>
 <div class="consiglio"><p><strong>Per il tuo assistente AI.</strong> Il file <a href="per-gli-llm.html">AURA_PER_AGENTI.md</a> insegna a un assistente o a un agente esterno (ChatGPT, Claude, Gemini, un modello interno) che cosa fa AURA e a quale pagina di questo sito rimandare: scaricalo e allegalo alla conversazione.</p></div>
 

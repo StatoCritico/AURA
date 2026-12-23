@@ -8,7 +8,7 @@ assistente, gli <strong>ordini di lavoro (OdL)</strong> con ordinato e residuo, 
 coordinatore della sicurezza…), la cronologia ricostruita dai documenti e la ricerca nel testo dei file della
 sua cartella. Da ogni contratto si crea un atto con <span class="tasto">Crea atto</span>.</p>
 <p class="chi">Chi la vede: ogni scheda ha il suo permesso (<code>contratti.*</code> in
-<span class="percorso">Amministrazione → Gruppi</span>). Per i gruppi diversi da Admin il permesso iniziale è
+<span class="percorso">Amministrazione → Organizzazione → Gruppi</span>). Per i gruppi diversi da Admin il permesso iniziale è
 <span class="perm mostra">Mostra</span>.</p>
 
 <table class="tabella">
@@ -301,6 +301,13 @@ già contratti della categoria dell'affidamento), partita IVA e codice fiscale f
 compilano gli altri dati dell'operatore se è nell'anagrafica), le due dichiarazioni del RUP (esperienze pregresse dell'operatore, congruità del
 preventivo) e le note per l'ufficio. L'importo dichiarato congruo è quello contrattuale calcolato: al netto dello sconto, con
 gli oneri della sicurezza e senza opzioni; non si riscrive.</p>
+<p id="nuovi-affidamenti-unita"><strong>Unità operativa</strong>: chi dirige anche altre unità ad interim sceglie per quale fa
+l'affidamento, prima della categoria (è obbligatorio per inviare). Decide la carta intestata delle dichiarazioni. Le unità di ogni RUP
+si impostano nella scheda <a href="#rup">RUP</a>; chi ne ha una sola non sceglie nulla.</p>
+<p id="nuovi-affidamenti-operatore"><strong>Operatore non censito</strong>: dopo l'invio o dopo <span class="tasto">Crea contratto</span>,
+se l'operatore scritto non è nell'anagrafica AURA chiede se aprirla. <span class="tasto">Apri l'anagrafica</span> porta in Operatori con i
+dati già scritti: si crea il nuovo operatore, o si cerca quello già presente con un altro nome, e AURA lo collega all'affidamento e al suo
+contratto. La domanda compare a chi può modificare gli operatori.</p>
 <p><strong>Comandi</strong>: <span class="tasto">Salva</span> funziona sempre. <span class="tasto">Invia
 all'ufficio</span> controlla tutto: i campi mancanti diventano rossi e si apre la schermata
 <strong>«Da completare prima dell'invio»</strong> con l'elenco di quello che manca e dei controlli non superati. Se
@@ -334,7 +341,9 @@ di assenza di conflitto di interessi</a>: una per il RUP (sempre dipendente), un
 nella versione per i dipendenti o per i professionisti esterni; chi ha più ruoli (es. RUP e DEC, oppure DL e CSE)
 ne firma una sola. AURA scrive i dati del dichiarante che conosce: per i dipendenti titolo, nome, luogo e data di
 nascita, codice fiscale e struttura dall'anagrafica dei RUP; per gli esterni codice fiscale, ordine e numero di
-iscrizione da Operatori. Quello che manca resta «……», da completare prima della firma, e compare fra gli avvisi. Se
+iscrizione da Operatori. Le dichiarazioni dei dipendenti sono sulla <a href="@/guida/amministrazione.html#dati-atti">carta
+intestata</a> con i dati dell'unità operativa dell'affidamento, quelle degli esterni su un foglio senza intestazione. Il formato è Word
+(.docx), se l'amministratore non ne ha scelto un altro. Quello che manca resta «……», da completare prima della firma, e compare fra gli avvisi. Se
 manca qualcosa (titolo non confermato, CPV, CCNL, sigla) compare l'elenco di quello che manca.</li>
 </ol>
 <p><span class="tasto">Respingi</span> rimanda l'affidamento al RUP: il motivo è obbligatorio. Il RUP riceve
@@ -390,7 +399,8 @@ lo propone mai. Se il preventivo non dice il CCNL, si può verificare con l'impr
 <div class="nota"><p><strong>Nota.</strong> L'elenco dei CPV e quello dei CCNL si aggiornano da soli: vedi
 <a href="@/guida/archivi.html#aggiornamenti-fonti">Archivi → Aggiornamenti → Fonti</a>. Chi riceve l'e-mail degli
 affidamenti inviati si sceglie in <a href="@/guida/amministrazione.html#gruppi-destinatari-email">Amministrazione →
-Gruppi → Destinatari delle e-mail</a>.</p></div>
+Organizzazione →
+Destinatari delle e-mail</a>.</p></div>
 
 <h2 id="tipi">Tipi di contratto</h2>
 <p class="chi">Permesso <code>contratti.tipi</code>.</p>
@@ -463,6 +473,8 @@ fiscale, luogo di nascita, unità operativa. Filtro Attivi / Tutti. Tra i RUP si
 <thead><tr><th>Comando o regola</th><th>Dettaglio</th></tr></thead>
 <tbody>
 <tr><td><span class="tasto">Importa o aggiorna RUP</span></td><td>legge un elenco in Word: scelta del file, modello dell'e-mail, credenziali di dominio facoltative (non salvate), anteprima con caselle e campi correggibili, «Accetta tutte le modifiche», «Compila a mano come nuovo RUP»; modalità Importazione o Aggiornamento</td></tr>
+<tr><td><span class="tasto">Unità operative…</span></td><td>per il RUP selezionato: l'unità principale e quelle dirette <strong>ad interim</strong>, scelte fra le <a href="@/guida/amministrazione.html#strutture">Strutture organizzative</a>. Nella dichiarazione per un'unità ad interim si legge «in servizio presso … e, con incarico ad interim, presso …»</td></tr>
+<tr><td>Qualifica</td><td>es. «Dirigente Ingegnere»: compare nella dichiarazione, prima di «in servizio presso»</td></tr>
 <tr><td><span class="tasto">Unisci RUP…</span></td><td>solo amministratore: si sceglie il doppione e, campo per campo, quale valore tenere («Scambia chi resta»)</td></tr>
 <tr><td><span class="tasto">Elimina RUP…</span></td><td>solo amministratore: i contratti del RUP vanno prima passati a un altro RUP attivo</td></tr>
 <tr><td>Disattivare</td><td>si toglie «Attivo»: il RUP non si sceglie più nei contratti nuovi</td></tr>

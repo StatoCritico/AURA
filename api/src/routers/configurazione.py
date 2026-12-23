@@ -11,6 +11,7 @@ dopo essere passata da Amministrazione o Archivi, dove si configura).
 
 from __future__ import annotations
 
+import logging
 import time
 
 from flask import Blueprint, request
@@ -22,8 +23,22 @@ from common.models import Ruolo
 
 bp = Blueprint("configurazione", __name__, url_prefix="/api/v1/configurazione")
 
+log = logging.getLogger("aura.configurazione_voci")
 DURATA_CACHE = 60.0  # secondi
 _CACHE: dict[str, tuple[float, dict[str, CV.Stato]]] = {}
+
+
+async def _dati_atti_mancanti() -> list[str] | None:
+    from routers.modelli import _stato_ente
+
+    try:
+        s = await _stato_ente(db())
+    except Exception as x:  # noqa: BLE001 - un modello non leggibile non ferma i colori del menu
+        log.warning("Dati per gli atti non controllati: %r", x)
+        await db().rollback()
+        return None
+    mancanti = [c["etichetta"] or c["nome"] for c in s["campi"] if s["valori"].get(c["nome"]) in (None, "", [], {})]
+    return ([] if s["carta_intestata"] else ["Carta intestata"]) + mancanti
 
 
 async def stati_ente(aggiorna: bool = False) -> dict[str, CV.Stato]:
@@ -31,7 +46,9 @@ async def stati_ente(aggiorna: bool = False) -> dict[str, CV.Stato]:
     adesso = time.monotonic()
     if not aggiorna and (in_memoria := _CACHE.get(e.id)) and adesso - in_memoria[0] < DURATA_CACHE:
         return in_memoria[1]
-    stati = CV.valuta(await CV.leggi_contesto(db(), e, impostazioni()))
+    contesto = await CV.leggi_contesto(db(), e, impostazioni())
+    contesto.dati_atti_mancanti = await _dati_atti_mancanti()
+    stati = CV.valuta(contesto)
     _CACHE[e.id] = (time.monotonic(), stati)
     return stati
 

@@ -9,7 +9,7 @@ collegato con un adattatore (common/rag_archivi/adattatori: `francesco74` = gith
 Configurazione (variabili d'ambiente, come mcp-specialistica):
 
     RAG_MCP_ADATTATORE     francesco74 (predefinito) o memoria
-    RAG_MCP_URL            indirizzo dell'API del RAG; vuoto = quello di Amministrazione → Collegamento al
+    RAG_MCP_URL            indirizzo dell'API del RAG; vuoto = quello di Amministrazione → Configurazione → Collegamento al
     RAG_MCP_CHIAVE_RAG     RAG dell'ente (enti.rag_json, chiave decifrata con CHIAVE_CIFRATURA): si
                            configura una volta sola, nell'interfaccia di AURA, e vale subito (riletta ogni
                            minuto)

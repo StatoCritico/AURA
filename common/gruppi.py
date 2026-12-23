@@ -4,7 +4,7 @@ Ogni utente fa parte di un solo gruppo. Il gruppo decide:
 - quali funzioni l'utente vede e con che permesso: `usa` (la usa per intero), `mostra` (la
   vede in consultazione, sola lettura) o `inattivo` (non compare). Il permesso si memorizza
   per voce secondaria (scheda della barra orizzontale, chiave `patrimonio.sedi`) o, per le
-  voci del menu verticale senza schede (Home, Manutenzione, Energia), per voce principale;
+  voci del menu verticale senza schede (Home), per voce principale;
 - i ruoli interni di atti-pa (REDATTORE, CONTROLLORE, ADMIN...), così il codice ereditato
   continua a funzionare senza modifiche: i ruoli dell'utente si ricopiano dal gruppo.
 
@@ -75,7 +75,22 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("prevenzione_incendi.scadenze", "Scadenze", "prevenzione_incendi"),
     ("prevenzione_incendi.squadra", "Squadra antincendio", "prevenzione_incendi"),
     ("prevenzione_incendi.elenco", "Elenco DPR 151", "prevenzione_incendi"),
-    ("energia", "Energia", None),
+    ("energia", "Energia", None),  # schede dal 23/12/2026 (common/energia)
+    ("energia.sedi", "Sedi", "energia"),
+    ("energia.ape", "APE", "energia"),
+    ("energia.diagnosi", "Diagnosi", "energia"),
+    ("energia.interventi", "Interventi", "energia"),
+    ("energia.autoproduzione", "Autoproduzione", "energia"),
+    ("energia.officine", "Officine", "energia"),
+    ("energia.clienti_nascosti", "Clienti nascosti", "energia"),
+    ("energia.contatori", "Contatori", "energia"),
+    ("energia.curve", "Curve di carico", "energia"),
+    ("energia.utenze", "Utenze", "energia"),
+    ("energia.cer", "CER", "energia"),
+    ("energia.gse", "GSE", "energia"),
+    ("energia.arera", "ARERA", "energia"),
+    ("energia.rendicontazioni", "Rendicontazioni", "energia"),
+    ("energia.collegamenti", "Collegamenti", "energia"),
     ("archivi", "Archivi", None),
     ("archivi.pacchetti", "Pacchetti", "archivi"),
     ("archivi.censimento_mef", "Censimento MEF", "archivi"),
@@ -97,18 +112,19 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("strumenti.da_pdf", "Da PDF a documento modificabile", "strumenti"),
     ("strumenti.feedback", "Ricerche e feedback", "strumenti"),
     ("amministrazione", "Amministrazione", None),
-    ("amministrazione.profilo", "Profilo dell'ente", "amministrazione"),
+    # Accesso; Organizzazione (da profilo a dati per gli atti); Configurazione (da percorsi a stato dei servizi); le altre
     ("amministrazione.accesso", "Accesso", "amministrazione"),
+    ("amministrazione.profilo", "Profilo dell'ente", "amministrazione"),
     ("amministrazione.strutture", "Strutture organizzative", "amministrazione"),
     ("amministrazione.gruppi", "Gruppi", "amministrazione"),
     ("amministrazione.utenti", "Utenti", "amministrazione"),
+    ("amministrazione.dati_atti", "Dati per gli atti", "amministrazione"),
     ("amministrazione.percorsi", "Percorsi", "amministrazione"),
     ("amministrazione.rag", "Collegamento al RAG", "amministrazione"),
     ("amministrazione.posta", "Posta in uscita", "amministrazione"),
     ("amministrazione.stato_servizi", "Stato dei servizi", "amministrazione"),
     ("amministrazione.riservatezza", "Riservatezza", "amministrazione"),
     ("amministrazione.registro_ia", "Registro IA", "amministrazione"),  # S2: solo l'amministratore (API)
-    ("amministrazione.dati_atti", "Dati per gli atti", "amministrazione"),
     ("amministrazione.pacchetti", "Pacchetti", "amministrazione"),
 )
 
@@ -189,7 +205,7 @@ ADMIN = "ADMIN"
 VISITATORI = "VISITATORI"
 
 # codice -> (nome, ruoli interni predefiniti). I ruoli degli altri sono un punto di partenza
-# modificabile in Amministrazione -> Gruppi. Si creano tutti solo la prima volta (ente senza
+# modificabile in Amministrazione -> Organizzazione -> Gruppi. Si creano tutti solo la prima volta (ente senza
 # gruppi): poi Admin e Visitatori si ricreano se mancano, gli altri si possono eliminare.
 PREDEFINITI: dict[str, tuple[str, tuple[str, ...]]] = {
     ADMIN: ("Admin", Ruolo.TUTTI),
@@ -328,7 +344,7 @@ async def voci_personali(sessione: AsyncSession, user: User) -> dict[str, str]:
 
 async def voci_utente(sessione: AsyncSession, user: User) -> tuple[Gruppo, dict[str, str]]:
     """Gruppo dell'utente e permesso di tutte le voci, principali comprese (il più ampio
-    fra le loro schede). I permessi personali (Amministrazione → Gruppi → Singoli utenti) prevalgono su quelli
+    fra le loro schede). I permessi personali (Amministrazione → Organizzazione → Gruppi → Singoli utenti) prevalgono su quelli
     del gruppo, tranne nel gruppo Admin (tutto «Usa»)."""
     g = await gruppo_effettivo(sessione, user)
     foglie = await voci_gruppo(sessione, g)

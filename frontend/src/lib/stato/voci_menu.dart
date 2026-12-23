@@ -1,4 +1,4 @@
-/// AURA – le voci del menu per i permessi dei gruppi (Amministrazione → Gruppi).
+/// AURA – le voci del menu per i permessi dei gruppi (Amministrazione → Organizzazione → Gruppi).
 ///
 /// Stessa tabella di VOCI_MENU in common/gruppi.py (un test Python le confronta): chiave,
 /// etichetta e voce principale. Le principali (principale null) sono le voci del menu verticale
@@ -65,6 +65,21 @@ const vociMenu = <VocePermessi>[
   VocePermessi('prevenzione_incendi.squadra', 'Squadra antincendio', 'prevenzione_incendi'),
   VocePermessi('prevenzione_incendi.elenco', 'Elenco DPR 151', 'prevenzione_incendi'),
   VocePermessi('energia', 'Energia', null),
+  VocePermessi('energia.sedi', 'Sedi', 'energia'),
+  VocePermessi('energia.ape', 'APE', 'energia'),
+  VocePermessi('energia.diagnosi', 'Diagnosi', 'energia'),
+  VocePermessi('energia.interventi', 'Interventi', 'energia'),
+  VocePermessi('energia.autoproduzione', 'Autoproduzione', 'energia'),
+  VocePermessi('energia.officine', 'Officine', 'energia'),
+  VocePermessi('energia.clienti_nascosti', 'Clienti nascosti', 'energia'),
+  VocePermessi('energia.contatori', 'Contatori', 'energia'),
+  VocePermessi('energia.curve', 'Curve di carico', 'energia'),
+  VocePermessi('energia.utenze', 'Utenze', 'energia'),
+  VocePermessi('energia.cer', 'CER', 'energia'),
+  VocePermessi('energia.gse', 'GSE', 'energia'),
+  VocePermessi('energia.arera', 'ARERA', 'energia'),
+  VocePermessi('energia.rendicontazioni', 'Rendicontazioni', 'energia'),
+  VocePermessi('energia.collegamenti', 'Collegamenti', 'energia'),
   VocePermessi('archivi', 'Archivi', null),
   VocePermessi('archivi.pacchetti', 'Pacchetti', 'archivi'),
   VocePermessi('archivi.censimento_mef', 'Censimento MEF', 'archivi'),
@@ -86,18 +101,19 @@ const vociMenu = <VocePermessi>[
   VocePermessi('strumenti.da_pdf', 'Da PDF a documento modificabile', 'strumenti'),
   VocePermessi('strumenti.feedback', 'Ricerche e feedback', 'strumenti'),
   VocePermessi('amministrazione', 'Amministrazione', null),
-  VocePermessi('amministrazione.profilo', 'Profilo dell\'ente', 'amministrazione'),
+  // Accesso; Organizzazione (da profilo a dati per gli atti); Configurazione (da percorsi a stato dei servizi); le altre
   VocePermessi('amministrazione.accesso', 'Accesso', 'amministrazione'),
+  VocePermessi('amministrazione.profilo', 'Profilo dell\'ente', 'amministrazione'),
   VocePermessi('amministrazione.strutture', 'Strutture organizzative', 'amministrazione'),
   VocePermessi('amministrazione.gruppi', 'Gruppi', 'amministrazione'),
   VocePermessi('amministrazione.utenti', 'Utenti', 'amministrazione'),
+  VocePermessi('amministrazione.dati_atti', 'Dati per gli atti', 'amministrazione'),
   VocePermessi('amministrazione.percorsi', 'Percorsi', 'amministrazione'),
   VocePermessi('amministrazione.rag', 'Collegamento al RAG', 'amministrazione'),
   VocePermessi('amministrazione.posta', 'Posta in uscita', 'amministrazione'),
   VocePermessi('amministrazione.stato_servizi', 'Stato dei servizi', 'amministrazione'),
   VocePermessi('amministrazione.riservatezza', 'Riservatezza', 'amministrazione'),
   VocePermessi('amministrazione.registro_ia', 'Registro IA', 'amministrazione'), // S2: solo l'amministratore
-  VocePermessi('amministrazione.dati_atti', 'Dati per gli atti', 'amministrazione'),
   VocePermessi('amministrazione.pacchetti', 'Pacchetti', 'amministrazione'),
 ];
 

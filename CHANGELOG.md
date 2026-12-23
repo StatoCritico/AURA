@@ -3,6 +3,59 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 23/12/2026 – Amministrazione riordinata, carta intestata delle unità operative, RUP ad interim, operatori da censire
+
+- **Amministrazione**: Accesso, **Organizzazione** (Profilo dell'ente, Strutture organizzative, Gruppi, Utenti, Destinatari delle e-mail,
+  Dati per gli atti), **Configurazione** (Percorsi, Collegamento al RAG, Posta in uscita, Stato dei servizi), Riservatezza, Registro IA,
+  Pacchetti. I permessi non cambiano; i Destinatari sono una pagina con una scheda per tipo e seguono quello di Gruppi. **Dati per gli atti**
+  arancio finché manca la carta intestata o un dato chiesto dai modelli attivi (voce `amministrazione.dati_atti`).
+- **Sigle automatiche** (`common/contratti/sigle.py`): iniziali di nome e cognome agli Amministrativi e Attivatori senza sigla; vuota se
+  doppia; quelle già scritte non cambiano. Audit `contratti.sigle` / `COMPILA`.
+- **Correzione – dichiarazioni non formattate**: senza carta intestata AURA usava un ODT senza stili. Ora `common/odt.py` impagina il testo dei
+  modelli (titolo, formule centrate, elenchi, firma, note), anche in Atti; il foglio senza carta è un A4 con margini e carattere.
+- **Carta intestata** (`common/contratti/unita.py`): segnaposto `{{uo_nome}}`, `{{uo_direttore}}`… compilati dalla struttura dell'affidamento, anche
+  in testa e a piè di pagina; una carta senza i segnaposto delle quattro parti li riceve in fondo. Esterni: senza carta. Un avviso se manca.
+- **Formato** dei documenti creati da AURA (`enti.formato_documenti`): docx predefinito, odt o pdf. Se la conversione non riesce restano `.odt`,
+  con un avviso. «Riprova cartella» non riscrive un documento che c'è già in un altro formato.
+- **RUP con più unità operative** (`rup_anagrafica.unita_json`, `qualifica`; `proposte_contratto.struttura_id`): una principale e le altre ad interim;
+  chi ne ha più d'una sceglie nel modulo per quale fa l'affidamento.
+- **Operatore non censito**: `operatore_da_censire` nelle risposte di Invia e Crea contratto; l'app apre Operatori con i dati già scritti;
+  `POST /contratti/proposte/<id>/operatore` lo collega all'affidamento e al contratto.
+- Migrazione **0151**. Istruzioni insieme a quelle di Energia: `deploy/datitec/aggiornamenti/2026-12-23_energia.md`.
+
+## 23/12/2026 – Energia: 15 schede, impianti sul 3D, interventi, curve di carico, moduli di adesione
+
+- **Migrazioni 0140-0150**: 27 tabelle `energia_*` (elenco in `deploy/k8s/sql/README.md`), più tre colonne in `tetti_scelti` (0149).
+- **Struttura** (`common/energia/registro.py`): ogni area dichiara tabelle, regole e la sua sezione della scheda della sede; griglia,
+  storico, esportazione e permessi sono quelli del Patrimonio. La voce Energia ha ora le schede (`energia.sedi`, `energia.ape`…), che
+  nascono con il permesso che il gruppo aveva su Energia. `progettazione/aura_energia.md`.
+- **Sedi**: scegliendo un edificio si apre la scheda con tutti i dati dell'energia (`GET /energia/sedi/<id>`).
+- **Importa da Excel** (`POST /energia/importa`): riconosce il foglio, anteprima, abbinamento dei codici alle sedi (ricordato), conferma;
+  APE e diagnosi, clienti nascosti, impianti, contatori, consumi. Anche `.xls` (libreria `xlrd`).
+  «Riempi solo i campi vuoti» non tocca i valori già in AURA.
+- **APE e Diagnosi**: copertura delle sedi con le soglie dell'ufficio (250 e 500 m² di superficie interna o, se manca, lorda, di
+  nuovo mostrata nelle sedi); la diagnosi non scade, si segnalano quelle di oltre 10 anni. Diagnosi con revisione e stato: le superate
+  non contano per l'obbligo.
+- **Interventi di efficientamento** (`common/energia/interventi.py`, 0150): importatore del foglio dell'ufficio, riepilogo per anno e per
+  sede con i tep (`GET /energia/edifici/interventi`), sezione nella scheda della sede.
+- **Autoproduzione**: stati da studio a dismesso; impianti senza sede sulla sede di ambito, da associare. Mappa: fotovoltaico piano,
+  aderente alla falda, a terra o su pensilina, con i moduli in 3D (`aura_fv.js`), cogenerazione come punto; «Nuovo disegno» crea
+  l'impianto o lo associa a uno esistente, con la conferma della potenza (`aura_impianti.js`, `POST /energia/impianti/disegna`).
+- **Coperture a falde** (`aura_tetti.js`): in Mappa, Identifica, Manutenzione ed Energia, vista Modello, i tetti si girano, si corregge
+  la gronda e si disegnano le singole falde. `progettazione/aura_tetti_falde.md`.
+- **Contatori, consumi, Utenze**: moduli Excel di adesione compilati modificando solo l'XML dei fogli, così restano formule ed elenchi.
+- **Teleriscaldamento, teleraffrescamento e vapore** dal foglio dei consumi; classe di tensione del lotto nelle convenzioni; consumi del
+  modulo = ultimo anno completo diviso 12.
+- **Curve di carico**: archivio in file, consultazione, CSV; attiva prelevata e immessa e reattiva da e-distribuzione; servizio nuovo `portali-energia` (profilo omonimo) per e-distribuzione e
+  Portale Consumi con l'accesso dell'utente: nessuna credenziale chiesta o conservata, CAPTCHA sempre all'utente.
+- **Curve storiche**: misure orarie accanto a quelle quartorarie (mai mescolate nello stesso mese) e molti POD in un file, ZIP di CSV o
+  Excel con un POD per colonna (`curve_archivio.py`, `POST /energia/curve/importa-archivio`, a pezzi se dura troppo); errori tipici degli
+  archivi scartati e segnalati. Bassa e media tensione sui contatori.
+- **CER, GSE, ARERA, Officine, Clienti nascosti, Rendicontazioni → Regione** (solo registro).
+- **Collegamenti**: Elyx ed Ento predisposti (API non ancora disponibili), fonte prevalente scelta dall'amministratore; server `mcp-energia` di sola lettura.
+- Test: common e api `test_energia_*`, `portali-energia/tests`, `mcp-energia/tests`, Flutter `energia_*_test`. Istruzioni:
+  `deploy/datitec/aggiornamenti/2026-12-23_energia.md`.
+
 ## 23/12/2026 – Modulo del RUP: motivazione dal preventivo, pulsanti di conferma, sigle mancanti
 
 - **Bozza della motivazione** (`common/contratti/motivazione.py`, prompt `motivazione_sistema` e `motivazione_utente`,

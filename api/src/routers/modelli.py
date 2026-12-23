@@ -10,14 +10,14 @@ La carta intestata è l'ODT (in AURA anche un DOCX, convertito in ODT al caricam
 
 from datetime import datetime
 from http import HTTPStatus
-from typing import Any
+from typing import Any, Literal
 
 from flask import Blueprint
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import undefer
 
-from composizione import SEGNAPOSTO_CARTA, impostazioni_ente, modello_compilato
+from composizione import FORMATI_DOCUMENTI, SEGNAPOSTO_CARTA, formato_documenti, impostazioni_ente, modello_compilato
 from deps import amministratore_ente, audit, autenticato, db, ente_id, impostazioni, risorse, solo_admin, utente
 from schemas import Schema
 from web import ErroreApi, allegato, corpo, file_caricato, nessun_contenuto, out
@@ -25,7 +25,8 @@ from common import formati
 from common.documenti import DocumentiError
 from common.models import Ente, ModelloAtto, TipologiaAtto
 from common.modelli import campi_ente
-from common.odt import OdtNonValido, estrai_segnaposto
+from common.contratti.unita import CAMPI_CARTA
+from common.odt import OdtNonValido, con_parti, estrai_segnaposto
 
 bp = Blueprint("modelli", __name__, url_prefix="/api/v1")
 
@@ -109,7 +110,8 @@ async def sorgente(modello_id: str):
 
 
 class DatiEnteIn(BaseModel):
-    valori: dict[str, Any]
+    valori: dict[str, Any] | None = None  # None: non cambiano
+    formato_documenti: Literal["docx", "odt", "pdf"] | None = None
 
 
 async def _stato_ente(sessione) -> dict:
@@ -120,6 +122,9 @@ async def _stato_ente(sessione) -> dict:
         "valori": ente.dati_json or {},
         "carta_intestata": ente.carta_intestata_nome,
         "segnaposto_carta": list(SEGNAPOSTO_CARTA),
+        "segnaposto_unita": list(CAMPI_CARTA),
+        "formato_documenti": await formato_documenti(sessione, ente.id),
+        "formati_documenti": list(FORMATI_DOCUMENTI),
     }
 
 
@@ -135,12 +140,16 @@ async def aggiorna_dati_ente():
     dati = corpo(DatiEnteIn)
     sessione = db()
     ente = await impostazioni_ente(sessione, ente_id())
-    ente.dati_json = {
-        k: (v.strip() if isinstance(v, str) else v)
-        for k, v in dati.valori.items()
-        if v not in (None, "")
-    }
-    audit(sessione, utente(), "ente", ente.id, "DATI_AGGIORNATI", {"campi": sorted(ente.dati_json)})
+    if dati.valori is not None:
+        ente.dati_json = {
+            k: (v.strip() if isinstance(v, str) else v)
+            for k, v in dati.valori.items()
+            if v not in (None, "")
+        }
+        audit(sessione, utente(), "ente", ente.id, "DATI_AGGIORNATI", {"campi": sorted(ente.dati_json)})
+    if dati.formato_documenti:
+        ente.formato_documenti = dati.formato_documenti
+        audit(sessione, utente(), "ente", ente.id, "FORMATO_DOCUMENTI", {"formato": dati.formato_documenti})
     await sessione.commit()
     return await _stato_ente(sessione)
 
@@ -172,6 +181,7 @@ async def carica_carta():
             raise ErroreApi(HTTPStatus.BAD_GATEWAY, f"Conversione del DOCX in ODT non riuscita: {e}") from e
         nome = f"{nome.rsplit('.', 1)[0]}.odt"
     try:
+        contenuto = con_parti(contenuto)  # la carta dell'ufficio com'è: i quattro segnaposto li aggiunge AURA
         presenti = set(estrai_segnaposto(contenuto))
     except OdtNonValido as e:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, str(e)) from e

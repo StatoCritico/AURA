@@ -15,7 +15,7 @@ tutte le voci: menu dell'utente, accesso, permessi, guida in linea, elenchi e sc
 <thead><tr><th>Parte</th><th>Che cosa mostra</th><th>Da dove viene</th></tr></thead>
 <tbody>
 <tr><td>Saluto</td><td>«Buongiorno», «Buon pomeriggio» o «Buonasera» con il tuo nome, l'ente e il settore</td><td>il tuo profilo</td></tr>
-<tr><td>Messaggio dell'ente</td><td>un avviso in evidenza per tutti gli utenti</td><td><span class="percorso">Amministrazione → Profilo dell'ente</span>, campo «Messaggio»</td></tr>
+<tr><td>Messaggio dell'ente</td><td>un avviso in evidenza per tutti gli utenti</td><td><span class="percorso">Amministrazione → Organizzazione → Profilo dell'ente</span>, campo «Messaggio»</td></tr>
 <tr><td><a href="#da-fare">Da fare</a></td><td>le cose in sospeso, ciascuna con la voce del menu dove si fanno</td><td>atti, controlli, anticorruzione, performance, avvisi normativi</td></tr>
 <tr><td><a href="#moduli">I tuoi moduli</a></td><td>una scheda per ogni voce del menu che puoi aprire</td><td>i permessi del tuo gruppo</td></tr>
 </tbody>
@@ -116,7 +116,7 @@ riserva).</li>
 </ul>
 <p>Chi entra la prima volta con Active Directory o Keycloak finisce nel gruppo <strong>Visitatori</strong>:
 il gruppo giusto lo assegna l'amministratore in
-<a href="@/guida/amministrazione.html#utenti">Amministrazione → Utenti</a>. In fondo alla pagina c'è il
+<a href="@/guida/amministrazione.html#utenti">Amministrazione → Organizzazione → Utenti</a>. In fondo alla pagina c'è il
 testo «Serve aiuto?» dell'ente.</p>
 <!-- figura: guida-a/ga-home-accesso.webp | Pagina di accesso con il pulsante per l'account aziendale, la scelta tra account di dominio e utente dell'app e i campi nome utente e password | La pagina di accesso -->
 <!-- figura: guida-a/ga-home-secondo-fattore.webp | Richiesta del codice a 6 cifre con Verifica, Usa un codice di recupero e Torna all'accesso | Il secondo fattore degli amministratori -->
@@ -124,13 +124,14 @@ testo «Serve aiuto?» dell'ente.</p>
 <p>Gli amministratori entrano sempre con un secondo fattore, qualunque sia il modo di accesso: un codice a 6
 cifre che cambia ogni 30 secondi, generato da un'app di autenticazione sul telefono. Alla prima volta AURA
 mostra il codice QR da inquadrare e 10 codici di recupero da conservare. Se perdi telefono e codici, un
-altro amministratore azzera il secondo fattore in <span class="percorso">Amministrazione → Utenti</span>.
+altro amministratore azzera il secondo fattore in <span class="percorso">Amministrazione → Organizzazione → Utenti</span>.
 Dettagli per i servizi informatici in <a href="@/per/servizi-it.html">AURA per i servizi IT</a>.</p>
 <p class="vedi">Approfondisci: <a href="@/installazione.html#primo-accesso">Primo accesso e secondo fattore nell'Installazione</a>.</p>
 
 <h2 id="permessi">Voci, schede e permessi</h2>
 <p>Ogni utente appartiene a <strong>un gruppo</strong>. Per ogni scheda di ogni voce il gruppo ha un
 permesso, deciso dall'amministratore in <a href="@/guida/amministrazione.html#gruppi">Amministrazione →
+Organizzazione →
 Gruppi</a>:</p>
 <table class="tabella">
 <thead><tr><th>Permesso</th><th>Effetto</th></tr></thead>

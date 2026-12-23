@@ -41,7 +41,7 @@ const guidaArgomenti = Guida('Argomenti dell\'assistente', [
       'sostituisce, ma l\'assistente non le usa come fonte.',
   'Aggiornamento e distribuzione: ogni notte AURA riscarica i testi vigenti da Normattiva, aggiorna lo stato '
       'vigente/abrogato, cerca le novità (anche gli atti citati nelle pagine dei portali, già confermati), copia gli '
-      'atti nella cartella «Normativa» di Amministrazione → Percorsi e controlla il server di distribuzione. '
+      'atti nella cartella «Normativa» di Amministrazione → Configurazione → Percorsi e controlla il server di distribuzione. '
       '«Aggiorna ora» avvia subito il giro.',
   'Server di distribuzione: se ha una versione degli elenchi più recente di quella installata, AURA la propone; '
       'si applica solo con «Applica aggiornamento», mai da sola.',

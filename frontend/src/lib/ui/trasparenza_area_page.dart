@@ -38,7 +38,7 @@ class AreaTrasparenzaPage extends StatefulWidget {
   final String? sottoscheda;
 
   /// Le schede che l'utente vede, nell'ordine della barra: modulo dell'ente, ruoli e permesso
-  /// del gruppo sulla scheda (AURA, Amministrazione → Gruppi: «Inattivo» = non c'è).
+  /// del gruppo sulla scheda (AURA, Amministrazione → Organizzazione → Gruppi: «Inattivo» = non c'è).
   static List<SchedaTrasparenza> schede(Utente u) =>
       [for (final s in _perRuolo(u)) if (u.vedeScheda('trasparenza', s.etichetta)) s];
 

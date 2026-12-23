@@ -2,13 +2,13 @@
   "titolo": "Energia",
   "icona": "bolt",
   "tipo": "vetrina",
-  "intro": "La stessa vista degli edifici, pensata per chi segue impianti e consumi. Le funzioni specifiche per l'energia sono in arrivo.",
+  "intro": "I dati dell'energia di ogni sede: attestati, impianti disegnati sull'edificio 3D, contatori, consumi, curve di carico, convenzioni e adempimenti.",
   "diapositive": [
     {
       "img": "home/energia-elenco.webp",
       "alt": "Energia: elenco degli edifici e vista 3D",
       "titolo": "Edifici e mappa",
-      "testo": "Elenco a sinistra, mappa a destra: un clic su un edificio della mappa lo sceglie nell'elenco."
+      "testo": "Elenco a sinistra, mappa a destra: scegliendo un edificio si apre la scheda con i suoi dati di energia."
     },
     {
       "img": "home/energia-dismessi.webp",

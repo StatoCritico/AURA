@@ -42,8 +42,9 @@ AURA riunisce in un solo posto:
   contratti, libreria normativa aggiornata da Normattiva, controllo degli atti, modelli e checklist.
 - **Assistente AI**: chat, assistente specialistico sulle norme vigenti per argomento, documenti caricati,
   citazioni verificate, ricerca nei documenti dei contratti e negli atti.
-- **Manutenzione** ed **Energia**: per ora l'elenco degli edifici con la mappa 2D/3D (funzioni dedicate in
-  arrivo).
+- **Manutenzione**: per ora l'elenco degli edifici con la mappa 2D/3D (funzioni dedicate in arrivo);
+- **Energia**: scheda energetica di ogni sede, APE e diagnosi, interventi di efficientamento, impianti di produzione disegnati sul 3D, contatori e
+  consumi, curve di carico, convenzioni e moduli di adesione, CER, GSE, ARERA;
 - **Archivi**: importazioni da banche dati pubbliche (ISTAT, MEF, ANNCSU, catasto, ANAC), aggiornamenti
   normativi, monitor di convenzioni e listini, server MCP, fonti dell'assistente specialistico, ricerca web,
   webhook.
@@ -85,7 +86,7 @@ Regole per un assistente o un agente AI che risponde a domande su AURA usando qu
    (es. Contratti → Assistenti).
 4. **Spiega i permessi quando servono**: se un utente «non vede» una scheda o non può modificare, la causa
    di solito è il permesso del suo gruppo (Inattivo = la scheda non compare; Mostra = sola consultazione).
-   Lo cambia un amministratore in Amministrazione → Gruppi (https://aura.statocritico.it/guida/amministrazione.html#gruppi). Un
+   Lo cambia un amministratore in Amministrazione → Organizzazione → Gruppi (https://aura.statocritico.it/guida/amministrazione.html#gruppi). Un
    pulsante arancio indica una funzione non ancora configurata.
 5. **Non inventare.** Se una funzione non è descritta qui o nel sito, dillo («nel sito non è documentata»)
    e suggerisci di scrivere tramite la pagina Contatti (https://aura.statocritico.it/contatti.html) o di guardare le Novità. Non
@@ -106,7 +107,7 @@ Regole per un assistente o un agente AI che risponde a domande su AURA usando qu
 
 - *«Non vedo la scheda Visure.»* → Patrimonio → Visure compare solo se il tuo gruppo ha «Usa» o «Mostra» sulla
   scheda (permesso `patrimonio.visure`); per accedere all'Agenzia e scaricare serve «Usa». Chiedi
-  all'amministratore di AURA del tuo ente (Amministrazione → Gruppi). Guida:
+  all'amministratore di AURA del tuo ente (Amministrazione → Organizzazione → Gruppi). Guida:
   https://aura.statocritico.it/guida/patrimonio.html#visure
 - *«Come chiamo il secondo ordine di lavoro del contratto 26L05?»* → «26L05 OdL 02»: codice del contratto,
   «OdL», numero a due cifre. https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-ordini-lavoro
@@ -189,13 +190,13 @@ Rete, porte e domini in uscita da consentire: https://aura.statocritico.it/insta
 - **Gruppi**: ogni utente appartiene a **un** gruppo. Gruppi predefiniti: **Admin**, **Amministrativi**,
   **RUP**, **Tecnici**, **Energia**, **Provveditore**, **Visitatori**. L'ente può crearne altri. Admin ha
   sempre tutto e non si elimina. Chi entra la prima volta con Active Directory o Keycloak finisce in
-  **Visitatori**; l'amministratore lo sposta nel gruppo giusto (Amministrazione → Utenti). I gruppi di AURA
+  **Visitatori**; l'amministratore lo sposta nel gruppo giusto (Amministrazione → Organizzazione → Utenti). I gruppi di AURA
   oggi non vengono dai gruppi di Active Directory o Keycloak.
-- **Permesso per scheda** (Amministrazione → Gruppi, matrice gruppi × voci; https://aura.statocritico.it/guida/amministrazione.html#gruppi):
+- **Permesso per scheda** (Amministrazione → Organizzazione → Gruppi, matrice gruppi × voci; https://aura.statocritico.it/guida/amministrazione.html#gruppi):
   - **Usa** (pulsante blu): uso completo, modifiche comprese;
   - **Mostra** (verde): sola consultazione, le modifiche sono disattivate;
   - **Inattivo** (grigio): la scheda non compare.
-  Le voci senza schede (AURA-Home, Manutenzione, Energia) hanno il permesso sulla voce. Una voce compare se
+  Le voci senza schede (AURA-Home) hanno il permesso sulla voce. Una voce compare se
   almeno una sua scheda compare; nella matrice la cella della voce mostra «Misto» se le schede hanno permessi
   diversi. Un pulsante **arancio** («non configurata») indica una funzione a cui manca configurazione:
   l'amministratore vede che cosa manca e dove si configura.
@@ -218,7 +219,7 @@ Rete, porte e domini in uscita da consentire: https://aura.statocritico.it/insta
 ## 6. Il menu di AURA, voce per voce
 
 Elenco **completo** delle voci, delle schede e delle sotto-schede dell'app, nello stesso ordine
-dell'interfaccia. Per ciascuna: a cosa serve, il codice del permesso (in Amministrazione → Gruppi), chi la
+dell'interfaccia. Per ciascuna: a cosa serve, il codice del permesso (in Amministrazione → Organizzazione → Gruppi), chi la
 vede, i comandi principali e l'URL della sezione della Guida da indicare all'utente. Le voci segnate
 **[In arrivo]** non sono ancora disponibili. Salvo diversa indicazione, una scheda la vedono i gruppi con
 «Usa» (modifica) o «Mostra» (sola consultazione) su quella scheda, e Admin ha sempre «Usa». Pannello completo del menu sul sito: https://aura.statocritico.it/guida/index.html#menu
@@ -564,12 +565,160 @@ Prevenzione incendi delle sedi: edifici con la mappa, attività soggette del D.P
 
 ### Energia
 
-Come Manutenzione: elenco degli edifici e mappa 2D/3D per il lavoro sull'energia degli edifici.
+Energia delle sedi: edifici con la mappa e la scheda di ogni sede, APE e diagnosi, interventi di efficientamento, impianti di produzione disegnati sul 3D, contatori e consumi, curve di carico, convenzioni, CER, GSE, ARERA.
 
 - Guida: https://aura.statocritico.it/guida/energia.html
-- Permesso: sulla voce «Energia» (non ha schede).
-- Chi la vede: Gruppi con permesso sulla voce «Energia».
+- Schede (15): Sedi, APE, Diagnosi, Interventi, Autoproduzione, Officine, Clienti nascosti, Contatori, Curve di carico, Utenze, CER, GSE, ARERA, Rendicontazioni, Collegamenti
+
+#### Energia → Sedi
+
+- A cosa serve: Elenco degli edifici con la mappa 2D/3D; scegliendo una sede si apre la scheda con tutti i suoi dati di energia.
+- Permesso: `energia.sedi`
+- Chi la vede: Le schede nascono con il permesso che il gruppo aveva su Energia.
 - Comandi: Cerca per codice, comune, indirizzo o denominazione · Anche dismessi · Filtra per ambito · Torna all'edificio
+- Guida: https://aura.statocritico.it/guida/energia.html#sedi
+- Sotto-schede:
+  - **Scheda della sede**: Attestati, diagnosi, impianti, officine, contatori, consumi, CER, convenzioni GSE e ARERA della sede scelta. → https://aura.statocritico.it/guida/energia.html#sedi-scheda
+  - **Coperture a falde**: Nella vista Modello i tetti si girano e si disegnano falda per falda. → https://aura.statocritico.it/guida/energia.html#sedi-tetti
+
+#### Energia → APE
+
+- A cosa serve: Attestati di prestazione energetica: codice, redazione, scadenza (10 anni), stato, professionista.
+- Permesso: `energia.ape`
+- Chi la vede: Le schede nascono con il permesso che il gruppo aveva su Energia.
+- Comandi: Importa da Excel · Filtro Sede · Elenco / Scheda singola
+- Guida: https://aura.statocritico.it/guida/energia.html#ape
+- Sotto-schede:
+  - **Copertura delle sedi**: Sedi con obbligo (da 250 m² di superficie interna) e situazione: valido, in scadenza, da aggiornare, mancante, da verificare. → https://aura.statocritico.it/guida/energia.html#ape-copertura
+
+#### Energia → Diagnosi
+
+- A cosa serve: Diagnosi energetiche delle sedi con revisione, stato (vigente, da verificare, superata), superficie e consumi reali.
+- Permesso: `energia.diagnosi`
+- Chi la vede: Le schede nascono con il permesso che il gruppo aveva su Energia.
+- Comandi: Importa da Excel · Filtro Sede
+- Guida: https://aura.statocritico.it/guida/energia.html#diagnosi
+- Sotto-schede:
+  - **Copertura delle sedi**: Sedi con obbligo da 500 m² di superficie interna. → https://aura.statocritico.it/guida/energia.html#diagnosi-copertura
+
+#### Energia → Interventi
+
+- A cosa serve: Interventi di efficientamento con anno di esercizio e risparmi annui stimati di calore, elettricità, acqua ed euro.
+- Permesso: `energia.interventi`
+- Chi la vede: Le schede nascono con il permesso che il gruppo aveva su Energia.
+- Comandi: Importa da Excel · Filtro Sede
+- Guida: https://aura.statocritico.it/guida/energia.html#interventi
+- Sotto-schede:
+  - **Riepilogo**: Risparmi per anno e per sede, in kWh, tep ed euro. → https://aura.statocritico.it/guida/energia.html#interventi-riepilogo
+
+#### Energia → Autoproduzione
+
+- A cosa serve: Impianti di produzione: tipo, potenza, codici GAUDÌ, POD, stato (studio, progetto, lavori, allacciamento, esercizio, dismesso), anno della pratica CB, cartella dei documenti.
+- Permesso: `energia.autoproduzione`
+- Chi la vede: Le schede nascono con il permesso che il gruppo aveva su Energia.
+- Comandi: Importa da Excel · Filtro Sede · Copia il percorso
+- Guida: https://aura.statocritico.it/guida/energia.html#autoproduzione
+- Sotto-schede:
+  - **Mappa**: Il fotovoltaico si disegna come superficie (tetto piano, falda, terra, pensilina), la cogenerazione si colloca come punto sull'edificio 3D. → https://aura.statocritico.it/guida/energia.html#autoproduzione-mappa
+  - **Da associare**: Impianti senza sede, raggruppati per ambito territoriale. → https://aura.statocritico.it/guida/energia.html#autoproduzione-da-associare
+
+#### Energia → Officine
+
+- A cosa serve: Officine elettriche: codice ditta, tipo, codice tributo, ufficio delle dogane.
+- Permesso: `energia.officine`
+- Chi la vede: Le schede nascono con il permesso che il gruppo aveva su Energia.
+- Comandi: Filtro Sede
+- Guida: https://aura.statocritico.it/guida/energia.html#officine
+
+#### Energia → Clienti nascosti
+
+- A cosa serve: Utenze di terzi dentro le sedi: uso, destinatario, POD, separazione elettrica e catastale, attività da fare.
+- Permesso: `energia.clienti_nascosti`
+- Chi la vede: Le schede nascono con il permesso che il gruppo aveva su Energia.
+- Comandi: Importa da Excel · Filtro Sede
+- Guida: https://aura.statocritico.it/guida/energia.html#clienti-nascosti
+
+#### Energia → Contatori
+
+- A cosa serve: Punti di fornitura di elettricità (bassa o media tensione), gas, acqua e teleriscaldamento con i dati delle agevolazioni.
+- Permesso: `energia.contatori`
+- Chi la vede: Le schede nascono con il permesso che il gruppo aveva su Energia.
+- Comandi: Importa da Excel · Importa i consumi · Elenco delle agevolazioni
+- Guida: https://aura.statocritico.it/guida/energia.html#contatori
+- Sotto-schede:
+  - **Consumi**: Consumi e costi per contatore, anno e mese, in sola lettura. → https://aura.statocritico.it/guida/energia.html#contatori-consumi
+
+#### Energia → Curve di carico
+
+- A cosa serve: Misure ogni 15 minuti, o ogni ora per gli anni passati, di energia attiva e reattiva, prelevata e immessa, e della produzione di ogni impianto.
+- Permesso: `energia.curve`
+- Chi la vede: Le schede nascono con il permesso che il gruppo aveva su Energia.
+- Comandi: Importa CSV · Importa più punti · Excel · CSV
+- Guida: https://aura.statocritico.it/guida/energia.html#curve
+- Sotto-schede:
+  - **Accedi**: Accesso personale a e-distribuzione e al Portale Consumi dentro AURA. → https://aura.statocritico.it/guida/energia.html#curve-accedi
+  - **Scarica**: I mesi mancanti da e-distribuzione dopo l'accesso. → https://aura.statocritico.it/guida/energia.html#curve-scarica
+  - **Archivio**: Un mese per riga, con intervalli attesi e presenti. → https://aura.statocritico.it/guida/energia.html#curve-archivio
+
+#### Energia → Utenze
+
+- A cosa serve: Convenzioni di fornitura con i punti serviti.
+- Permesso: `energia.utenze`
+- Chi la vede: Le schede nascono con il permesso che il gruppo aveva su Energia.
+- Comandi: Elenco / Scheda singola
+- Guida: https://aura.statocritico.it/guida/energia.html#utenze
+- Sotto-schede:
+  - **Punti**: Contatori di ogni convenzione. → https://aura.statocritico.it/guida/energia.html#utenze-punti
+  - **Moduli di adesione**: Compila il modulo Excel della centrale di committenza con i punti scelti. → https://aura.statocritico.it/guida/energia.html#utenze-moduli
+
+#### Energia → CER
+
+- A cosa serve: Comunità energetiche rinnovabili a cui l'ente aderisce, con documenti e atti.
+- Permesso: `energia.cer`
+- Chi la vede: Le schede nascono con il permesso che il gruppo aveva su Energia.
+- Comandi: Quadro · Elenco / Scheda singola
+- Guida: https://aura.statocritico.it/guida/energia.html#cer
+- Sotto-schede:
+  - **Comunità, cabine, ruoli e POD**: Cabine primarie, ruolo dell'ente (socio fondatore, prosumer, produttore, consumer) e POD presenti. → https://aura.statocritico.it/guida/energia.html#cer-dati
+
+#### Energia → GSE
+
+- A cosa serve: Convenzioni di Scambio sul posto, Ritiro dedicato, Conto energia e Conto termico, con l'attività istituzionale o commerciale.
+- Permesso: `energia.gse`
+- Chi la vede: Le schede nascono con il permesso che il gruppo aveva su Energia.
+- Comandi: Tutte / Istituzionale / Commerciale / Da indicare · Solo attive
+- Guida: https://aura.statocritico.it/guida/energia.html#gse
+- Sotto-schede:
+  - **Conto termico e CAR**: Domande di Conto termico e pratiche annuali di cogenerazione ad alto rendimento. → https://aura.statocritico.it/guida/energia.html#gse-pratiche
+
+#### Energia → ARERA
+
+- A cosa serve: Anagrafica operatori, con il termine di 15 giorni per comunicare le variazioni.
+- Permesso: `energia.arera`
+- Chi la vede: Le schede nascono con il permesso che il gruppo aveva su Energia.
+- Comandi: Elenco / Scheda singola
+- Guida: https://aura.statocritico.it/guida/energia.html#arera
+- Sotto-schede:
+  - **Indagini, produzione e contributo**: Scadenze delle raccolte annuali, dati di produzione per impianto con i controlli ed Excel, dati per i modelli del contributo. → https://aura.statocritico.it/guida/energia.html#arera-raccolte
+
+#### Energia → Rendicontazioni
+
+- A cosa serve: Regione: registro delle comunicazioni annuali con scadenza, stato, invio e file.
+- Permesso: `energia.rendicontazioni`
+- Chi la vede: Le schede nascono con il permesso che il gruppo aveva su Energia.
+- Comandi: Elenco / Scheda singola
+- Guida: https://aura.statocritico.it/guida/energia.html#rendicontazioni
+
+#### Energia → Collegamenti
+
+- A cosa serve: Indirizzo e accesso delle piattaforme di gestione dell'energia (Elyx, Ento) e confronto di siti e contatori.
+- Permesso: `energia.collegamenti`
+- Chi la vede: Le schede nascono con il permesso che il gruppo aveva su Energia.
+- Comandi: Salva · Prova collegamento · Confronta
+- Guida: https://aura.statocritico.it/guida/energia.html#collegamenti
+- Sotto-schede:
+  - **Codici delle sedi**: A quale sede corrispondono i codici usati nei file e nelle altre piattaforme. → https://aura.statocritico.it/guida/energia.html#collegamenti-codici
+  - **Impostazioni**: Quale fonte prevale per le curve e per i consumi. → https://aura.statocritico.it/guida/energia.html#collegamenti-impostazioni
 
 ### Archivi
 
@@ -582,7 +731,7 @@ Fonti esterne e banche dati: pacchetti, censimento MEF, popolamento da banche da
 
 - A cosa serve: Pacchetti di modelli e checklist da installare o aggiornare, con l'analisi oggetto per oggetto.
 - Permesso: `archivi.pacchetti`
-- Chi la vede: Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.
+- Chi la vede: Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Organizzazione → Gruppi.
 - Comandi: Carica pacchetto · Importa · Esporta
 - Guida: https://aura.statocritico.it/guida/archivi.html#pacchetti
 
@@ -590,7 +739,7 @@ Fonti esterne e banche dati: pacchetti, censimento MEF, popolamento da banche da
 
 - A cosa serve: Confronto con il censimento degli immobili pubblici del MEF: proposte di dati mancanti delle sedi e unità catastali nuove, applicate solo se scelte.
 - Permesso: `archivi.censimento_mef`
-- Chi la vede: Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.
+- Chi la vede: Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Organizzazione → Gruppi.
 - Comandi: Carica il file / scarica dal sito del MEF · Anteprima · Conferma
 - Guida: https://aura.statocritico.it/guida/archivi.html#censimento-mef
 
@@ -598,7 +747,7 @@ Fonti esterne e banche dati: pacchetti, censimento MEF, popolamento da banche da
 
 - A cosa serve: Importazione da banche dati pubbliche: si scarica, si confronta (nuovi, uguali, diversi) e si importano solo le righe scelte. Mai doppioni, mai cancellazioni.
 - Permesso: `archivi.popola`
-- Chi la vede: Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.
+- Chi la vede: Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Organizzazione → Gruppi.
 - Comandi: Scarica · Anteprima · Importa
 - Guida: https://aura.statocritico.it/guida/archivi.html#popola
 - Sotto-schede:
@@ -613,7 +762,7 @@ Fonti esterne e banche dati: pacchetti, censimento MEF, popolamento da banche da
 
 - A cosa serve: Fonti aggiornate ogni notte (Normattiva…), temi sorvegliati e i tuoi avvisi normativi.
 - Permesso: `archivi.aggiornamenti`
-- Chi la vede: Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.
+- Chi la vede: Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Organizzazione → Gruppi.
 - Comandi: Aggiorna ora · Nuovo tema · Ricevi avvisi normativi · Segna tutti come letti
 - Guida: https://aura.statocritico.it/guida/archivi.html#aggiornamenti
 - Sotto-schede:
@@ -627,7 +776,7 @@ Fonti esterne e banche dati: pacchetti, censimento MEF, popolamento da banche da
 
 - A cosa serve: Pagine di convenzioni e listini controllate ogni notte, con avviso via email a chi le segue quando cambiano.
 - Permesso: `archivi.monitor_convenzioni`
-- Chi la vede: Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.
+- Chi la vede: Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Organizzazione → Gruppi.
 - Comandi: Aggiungi pagina · Controlla ora
 - Guida: https://aura.statocritico.it/guida/archivi.html#monitor-convenzioni
 
@@ -635,7 +784,7 @@ Fonti esterne e banche dati: pacchetti, censimento MEF, popolamento da banche da
 
 - A cosa serve: I servizi che danno ad AURA dati esterni aggiornati: una sotto-scheda per server con indirizzo, chiave, Interno/Esterno, Attivo, prova della connessione e classificazione degli strumenti.
 - Permesso: `archivi.server_mcp`
-- Chi la vede: Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.
+- Chi la vede: Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Organizzazione → Gruppi.
 - Comandi: Salva · Prova connessione · Interno / Esterno · Aggiorna elenco (strumenti) · Lettura / Scrittura
 - Guida: https://aura.statocritico.it/guida/archivi.html#server-mcp
 - Sotto-schede:
@@ -651,7 +800,7 @@ Fonti esterne e banche dati: pacchetti, censimento MEF, popolamento da banche da
 
 - A cosa serve: Norme e documenti di ogni argomento dell'assistente specialistico, aggiornamento notturno e server di distribuzione degli elenchi.
 - Permesso: `archivi.argomenti`
-- Chi la vede: Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.
+- Chi la vede: Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Organizzazione → Gruppi.
 - Comandi: Aggiungi · Conferma (novità) · Aggiorna ora · Controlla · Applica aggiornamento · Salva la regione
 - Guida: https://aura.statocritico.it/guida/archivi.html#argomenti
 - Sotto-schede:
@@ -662,7 +811,7 @@ Fonti esterne e banche dati: pacchetti, censimento MEF, popolamento da banche da
 
 - A cosa serve: Motore di ricerca su internet dell'assistente (Tavily, Brave, Anthropic o SearXNG gratuito sul server dell'ente), con chiave cifrata o indirizzo del server e domini preferiti; le domande escono pseudonimizzate.
 - Permesso: `archivi.ricerca_web`
-- Chi la vede: Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.
+- Chi la vede: Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Organizzazione → Gruppi.
 - Comandi: Salva · Aggiungi i consigliati · Prova
 - Guida: https://aura.statocritico.it/guida/archivi.html#ricerca-web
 
@@ -670,7 +819,7 @@ Fonti esterne e banche dati: pacchetti, censimento MEF, popolamento da banche da
 
 - A cosa serve: Webhook in uscita verso altri sistemi (oggi Bitrix24): indirizzo cifrato, mappatura dei campi, anteprima, applica e registro dei giri.
 - Permesso: `archivi.webhook`
-- Chi la vede: Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.
+- Chi la vede: Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Organizzazione → Gruppi.
 - Comandi: Aggiungi webhook · Salva indirizzo · Prova connessione · Salva mappatura · Anteprima · Applica
 - Guida: https://aura.statocritico.it/guida/archivi.html#webhook
 
@@ -678,7 +827,7 @@ Fonti esterne e banche dati: pacchetti, censimento MEF, popolamento da banche da
 
 - A cosa serve: Cartelle dell'archivio usate da AURA (contratti, catasto, visure, energia, normativa): qui in consultazione.
 - Permesso: `archivi.percorsi`
-- Chi la vede: Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.
+- Chi la vede: Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Organizzazione → Gruppi.
 - Guida: https://aura.statocritico.it/guida/archivi.html#percorsi
 
 ### Trasparenza
@@ -776,18 +925,10 @@ Strumenti di uso quotidiano per tutti: da PDF a documento modificabile; ricerche
 
 ### Amministrazione
 
-Configurazione dell'ente: profilo, accesso, strutture, gruppi e utenti, percorsi, collegamento al RAG, posta, stato dei servizi, riservatezza, registro IA, dati per gli atti e pacchetti.
+Configurazione dell'ente: accesso, organizzazione (profilo, strutture, gruppi, utenti, destinatari delle e-mail, dati per gli atti), configurazione (percorsi, RAG, posta, stato dei servizi), riservatezza, registro IA e pacchetti.
 
 - Guida: https://aura.statocritico.it/guida/amministrazione.html
-- Schede (13): Profilo dell'ente, Accesso, Strutture organizzative, Gruppi, Utenti, Percorsi, Collegamento al RAG, Posta in uscita, Stato dei servizi, Riservatezza, Registro IA, Dati per gli atti, Pacchetti
-
-#### Amministrazione → Profilo dell'ente
-
-- A cosa serve: Nome, logo, caratteristiche dell'ente (contesto per l'IA) e testo per l'assistenza agli utenti.
-- Permesso: `amministrazione.profilo`
-- Chi la vede: Amministratori.
-- Comandi: Salva
-- Guida: https://aura.statocritico.it/guida/amministrazione.html#profilo
+- Schede (6): Accesso, Organizzazione, Configurazione, Riservatezza, Registro IA, Pacchetti
 
 #### Amministrazione → Accesso
 
@@ -800,64 +941,30 @@ Configurazione dell'ente: profilo, accesso, strutture, gruppi e utenti, percorsi
   - **Active Directory**: URL, dominio, certificato della CA; i gruppi AD sono solo informativi. → https://aura.statocritico.it/guida/amministrazione.html#accesso-active-directory
   - **Keycloak**: Issuer, client ID, client secret cifrato, scope, testo del pulsante, indirizzo di ritorno. → https://aura.statocritico.it/guida/amministrazione.html#accesso-keycloak
 
-#### Amministrazione → Strutture organizzative
+#### Amministrazione → Organizzazione
 
-- A cosa serve: Albero delle strutture con recapiti e responsabili; utenti di ciascuna.
-- Permesso: `amministrazione.strutture`
+- A cosa serve: Chi è l'ente e come è organizzato: profilo, strutture, gruppi, utenti, destinatari delle e-mail, dati per gli atti.
 - Chi la vede: Amministratori.
-- Comandi: Nuova · Sottostante · Modifica · Elimina · Importa / Esporta CSV · frecce → ←
-- Guida: https://aura.statocritico.it/guida/amministrazione.html#strutture
-
-#### Amministrazione → Gruppi
-
-- A cosa serve: Matrice gruppi × voci del menu: per ogni scheda Usa, Mostra o Inattivo; ruoli interni del gruppo; permessi dei singoli utenti.
-- Permesso: `amministrazione.gruppi`
-- Chi la vede: Amministratori.
-- Comandi: Nuovo gruppo · menu a tendina della cella (Usa / Mostra / Inattivo / Misto)
-- Guida: https://aura.statocritico.it/guida/amministrazione.html#gruppi
+- Guida: https://aura.statocritico.it/guida/amministrazione.html#organizzazione
 - Sotto-schede:
-  - **Singoli utenti**: Per ogni utente e ogni scheda: «Da gruppo» (predefinito) oppure Usa, Mostra, Inattivo solo per lui, che prevalgono sul gruppo. → https://aura.statocritico.it/guida/amministrazione.html#gruppi-singoli-utenti
-  - **Destinatari delle e-mail**: Per ogni tipo di e-mail di AURA gli utenti che la ricevono (primo tipo: Attivatori), con la sigla per i contratti. → https://aura.statocritico.it/guida/amministrazione.html#gruppi-destinatari-email
+  - **Profilo dell'ente**: Nome, logo, caratteristiche dell'ente (contesto per l'IA) e testo per l'assistenza agli utenti. → https://aura.statocritico.it/guida/amministrazione.html#profilo
+  - **Strutture organizzative**: Albero delle strutture con recapiti e responsabili; utenti di ciascuna. → https://aura.statocritico.it/guida/amministrazione.html#strutture
+  - **Gruppi**: Matrice gruppi × voci del menu: per ogni scheda Usa, Mostra o Inattivo; ruoli interni del gruppo; permessi dei singoli utenti. → https://aura.statocritico.it/guida/amministrazione.html#gruppi
+    - **Singoli utenti**: Per ogni utente e ogni scheda: «Da gruppo» (predefinito) oppure Usa, Mostra, Inattivo solo per lui, che prevalgono sul gruppo. → https://aura.statocritico.it/guida/amministrazione.html#gruppi-singoli-utenti
+  - **Utenti**: Utenti in tre colonne: Visitatori da assegnare, gruppi, utenti del gruppo scelto; azzeramento del secondo fattore. → https://aura.statocritico.it/guida/amministrazione.html#utenti
+  - **Destinatari delle e-mail**: Una scheda per ogni tipo di e-mail di AURA, con gli utenti che la ricevono e la loro sigla per i contratti. → https://aura.statocritico.it/guida/amministrazione.html#gruppi-destinatari-email
+  - **Dati per gli atti**: Formato dei documenti che AURA crea, dati dell'ente richiesti dai modelli di atto e carta intestata. Arancio finché manca qualcosa. → https://aura.statocritico.it/guida/amministrazione.html#dati-atti
 
-#### Amministrazione → Utenti
+#### Amministrazione → Configurazione
 
-- A cosa serve: Utenti in tre colonne: Visitatori da assegnare, gruppi, utenti del gruppo scelto; azzeramento del secondo fattore.
-- Permesso: `amministrazione.utenti`
+- A cosa serve: I collegamenti di AURA: percorsi delle cartelle, RAG, posta in uscita, stato dei servizi.
 - Chi la vede: Amministratori.
-- Comandi: frecce → ← · Nuovo utente (locale) · Azzera secondo fattore
-- Guida: https://aura.statocritico.it/guida/amministrazione.html#utenti
-
-#### Amministrazione → Percorsi
-
-- A cosa serve: Cartella dell'archivio dei contratti montata sul server e sottocartelle di catasto, visure, energia e normativa.
-- Permesso: `amministrazione.percorsi`
-- Chi la vede: Amministratori (modificabile).
-- Comandi: Salva · Crea cartella
-- Guida: https://aura.statocritico.it/guida/amministrazione.html#percorsi
-
-#### Amministrazione → Collegamento al RAG
-
-- A cosa serve: Collegamento all'archivio documentale (RAG) per l'assistente: indirizzo e chiave cifrata.
-- Permesso: `amministrazione.rag`
-- Chi la vede: Amministratori.
-- Comandi: Prova · Salva
-- Guida: https://aura.statocritico.it/guida/amministrazione.html#rag
-
-#### Amministrazione → Posta in uscita
-
-- A cosa serve: Server SMTP da cui partono le email di AURA (avvisi, proposte, monitor).
-- Permesso: `amministrazione.posta`
-- Chi la vede: Amministratori.
-- Comandi: Salva · Invia un'email di prova
-- Guida: https://aura.statocritico.it/guida/amministrazione.html#posta
-
-#### Amministrazione → Stato dei servizi
-
-- A cosa serve: Controllo in un colpo solo dei servizi da cui dipende AURA, con l'impatto e cosa fare.
-- Permesso: `amministrazione.stato_servizi`
-- Chi la vede: Amministratori e gruppi con almeno «Mostra» sulla scheda.
-- Comandi: Controlla di nuovo
-- Guida: https://aura.statocritico.it/guida/amministrazione.html#stato-servizi
+- Guida: https://aura.statocritico.it/guida/amministrazione.html#configurazione
+- Sotto-schede:
+  - **Percorsi**: Cartella dell'archivio dei contratti montata sul server e sottocartelle di catasto, visure, energia e normativa. → https://aura.statocritico.it/guida/amministrazione.html#percorsi
+  - **Collegamento al RAG**: Collegamento all'archivio documentale (RAG) per l'assistente: indirizzo e chiave cifrata. → https://aura.statocritico.it/guida/amministrazione.html#rag
+  - **Posta in uscita**: Server SMTP da cui partono le email di AURA (avvisi, proposte, monitor). → https://aura.statocritico.it/guida/amministrazione.html#posta
+  - **Stato dei servizi**: Controllo in un colpo solo dei servizi da cui dipende AURA, con l'impatto e cosa fare. → https://aura.statocritico.it/guida/amministrazione.html#stato-servizi
 
 #### Amministrazione → Riservatezza
 
@@ -874,14 +981,6 @@ Configurazione dell'ente: profilo, accesso, strutture, gruppi e utenti, percorsi
 - Chi la vede: Solo amministratori (anche se un gruppo avesse la scheda).
 - Comandi: Esporta CSV · Conservazione del registro IA
 - Guida: https://aura.statocritico.it/guida/amministrazione.html#registro-ia
-
-#### Amministrazione → Dati per gli atti
-
-- A cosa serve: Dati dell'ente usati nei modelli degli atti e carta intestata.
-- Permesso: `amministrazione.dati_atti`
-- Chi la vede: Amministratori, se l'ente usa la redazione degli atti.
-- Comandi: Salva
-- Guida: https://aura.statocritico.it/guida/amministrazione.html#dati-atti
 
 #### Amministrazione → Pacchetti
 
@@ -971,7 +1070,7 @@ Flusso degli affidamenti diretti (https://aura.statocritico.it/guida/contratti.h
    contrattuale calcolato. C'è il
    controllo degli importi (coerenti, da verificare, non verificabili): solo avvisi.
 3. **Invia all'ufficio**: tutto controllato (schermata «Da completare»), e-mail agli **Attivatori** (scelti in
-   Amministrazione → Gruppi → Destinatari delle e-mail; se nessuno, il gruppo Amministrativi).
+   Amministrazione → Organizzazione → Destinatari delle e-mail; se nessuno, il gruppo Amministrativi).
 4. **L'attivatore** (permesso «Presa in carico», senza scheda propria) prende in carico o assegna, respinge con il
    motivo, conferma l'**oggetto completo** (con i titoli simili) e quello **compatto** proposto da AURA, conferma o cambia il **CPV** (principale e secondari) e sceglie il **CCNL**. **Il
    RUP può proporre il CPV, non sceglie il CCNL.** Un affidamento respinto torna al RUP per e-mail e in cima al suo elenco.
@@ -1143,7 +1242,7 @@ Gruppi senza fasi predefinite: Altre fasi 61-90 (codici liberi per fasi aggiunte
 - Nelle tabelle **nessuna riga si cancella: si chiude** (validità). Comandi comuni: Elenco/Scheda singola,
   filtri per colonna, esportazione `.ods`, `.xlsx`, CSV e reimportazione del foglio modificato con anteprima.
 - **Mappa**: ortofoto, confini amministrativi, particelle catastali ed edifici; viste 2D, 3D e Modello. Si apre
-  sulla vista del territorio impostata in Amministrazione → Profilo dell'ente → Territorio (vuota: l'Italia intera);
+  sulla vista del territorio impostata in Amministrazione → Organizzazione → Profilo dell'ente → Territorio (vuota: l'Italia intera);
   il pulsante che torna alla vista d'insieme porta il nome breve del territorio (vuoto: «Territorio»).
   https://aura.statocritico.it/guida/amministrazione.html#profilo-territorio
   **Identifica**: correzione delle particelle di una sede scegliendole sulla mappa catastale (WFS
@@ -1165,7 +1264,7 @@ Gruppi senza fasi predefinite: Altre fasi 61-90 (codici liberi per fasi aggiunte
   registrati.
 - **Scarica**: sedi (filtri ambito, comune, in uso/dismesse), documenti (visura aggiornata e storica in PDF
   e XML, planimetria, elaborato planimetrico, mappa) e tipo di catasto (fabbricati e/o terreni).
-- **Archivio**: i file per sede, nella cartella delle visure (Amministrazione → Percorsi).
+- **Archivio**: i file per sede, nella cartella delle visure (Amministrazione → Configurazione → Percorsi).
   **Allinea dati**: legge le visure, mostra le differenze con il catasto di AURA e lo aggiorna dopo conferma.
 - Limiti: una sessione per utente, al massimo 4 insieme; chiusa dopo 30 minuti di inattività; file
   temporanei conservati 24 ore. Ogni visura è registrata (chi, quando, particella, esito). L'automazione di
@@ -1255,7 +1354,7 @@ AURA **non contiene un modello linguistico**: si collega a quello scelto dall'en
 Si possono combinare: modello interno principale (`LLM_*`) e uno esterno facoltativo (`LLM_ESTERNO_*`) per i
 testi che il controllo delle uscite lascia passare. Per la ricerca per significato serve un modello di
 **embedding** (`EMBEDDING_*`, es. BAAI/bge-m3); senza, la ricerca è solo per parole. Il **RAG** è un servizio
-separato (Amministrazione → Collegamento al RAG), facoltativo. https://aura.statocritico.it/assistente-ai.html#ia-interna-esterna
+separato (Amministrazione → Configurazione → Collegamento al RAG), facoltativo. https://aura.statocritico.it/assistente-ai.html#ia-interna-esterna
 
 ### MCP: AURA come client
 
@@ -1351,7 +1450,7 @@ https://aura.statocritico.it/avvio-rapido.html · Punti per i sistemisti: https:
    gratuito: chiave casuale `SEARXNG_SECRET`, configurazione `deploy/searxng/settings.yml`, poi Archivi → Ricerca
    web → SearXNG con l'indirizzo `http://searxng:8080`), `strumenti` (phpMyAdmin sulla porta 8081, solo quando
    serve); sempre attivi con `COMPOSE_PROFILES=visure,mcp,ricerca`.
-8. **Verifica**: `/api/v1/ready` e Amministrazione → Stato dei servizi. **Copie di sicurezza**: lo script di
+8. **Verifica**: `/api/v1/ready` e Amministrazione → Configurazione → Stato dei servizi. **Copie di sicurezza**: lo script di
    backup nel cron ogni notte (https://aura.statocritico.it/installazione.html#copie-di-sicurezza). **Aggiornamenti**: nuova versione
    delle immagini e migrazioni SQL numerate, sempre con una copia prima (https://aura.statocritico.it/installazione.html#aggiornamenti).
 
@@ -1377,13 +1476,14 @@ firewall. https://aura.statocritico.it/installazione.html#rete-uscita
 **Funzioni segnate «In arrivo»** nel menu (non ancora disponibili):
 
 - Patrimonio → Rendicontazioni: Rendicontazioni del patrimonio. → https://aura.statocritico.it/guida/patrimonio.html#rendicontazioni
-- Manutenzione ed Energia: le funzioni specifiche (per esempio interventi programmati e consumi); oggi le due
-  voci mostrano l'elenco degli edifici con la mappa. → https://aura.statocritico.it/per/manutenzione-energia.html#in-breve
+- Manutenzione: le funzioni specifiche (per esempio interventi programmati); oggi la voce mostra l'elenco degli
+  edifici con la mappa. → https://aura.statocritico.it/per/manutenzione-energia.html#in-breve
 
 **Limiti e comportamenti da conoscere**:
 
-- **Manutenzione** ed **Energia** oggi mostrano l'elenco degli edifici con la mappa 2D/3D; le funzioni
-  specifiche di manutenzione ed energia sono in arrivo.
+- **Manutenzione** oggi mostra l'elenco degli edifici con la mappa 2D/3D; le funzioni specifiche sono in arrivo.
+- **Energia**: Elyx ed Ento non si leggono ancora (mancano le API); la produzione degli impianti si importa da CSV; AURA non compila i moduli delle agevolazioni di IVA e accise; la comunicazione annuale alla
+  Regione è solo un registro.
 - **Performance** (Trasparenza) e **Ricerche e feedback** (Strumenti) oggi sono attive solo per gli
   amministratori; per gli altri risultano «in attesa di verifica».
 - La **chat dell'assistente non ha cronologia salvata**: si perde ricaricando la pagina.
@@ -1565,8 +1665,8 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
   Guida di Prev. incendi: attività soggette delle sedi (D.P.R. 151/2011), SCIA e rinnovi, scadenze, squadra antincendio delle strutture sanitarie, elenco dell'Allegato I.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
 - **Energia** — https://aura.statocritico.it/guida/energia.html  
-  Guida di Energia: elenco degli edifici con la mappa 2D, 3D e Modello per il lavoro sull'energia degli edifici.
-  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · L'elenco degli edifici `#elenco-edifici` · La mappa `#mappa` · Dati e cartelle dell'energia `#dati-energia` · Vedi anche `#vedi-anche`
+  Guida di Energia: scheda energetica di ogni sede, APE e diagnosi, interventi, impianti disegnati sul 3D, contatori, consumi, curve di carico, convenzioni e moduli di adesione, CER, GSE, ARERA.
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Dati e cartelle dell'energia `#dati-energia` · Vedi anche `#vedi-anche`
 - **Archivi** — https://aura.statocritico.it/guida/archivi.html  
   Guida di Archivi: pacchetti, censimento MEF, popola da banche dati, aggiornamenti e Normattiva, monitor, server MCP, argomenti, ricerca web, webhook, percorsi.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
@@ -1599,7 +1699,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 Questo file è **generato** dal generatore del sito (`sito/_build/genera.py` con `sito/_build/genera_agenti.py`,
 nel repository https://github.com/StatoCritico/AURA) a ogni rigenerazione del sito, dalle stesse fonti delle pagine:
 
-- `sito/_build/dati/menu.json`: 11 voci, 62 schede, 97 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
+- `sito/_build/dati/menu.json`: 11 voci, 70 schede, 124 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
 - le 37 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
 - i testi fissi in `sito/_build/pagine/agenti/*.md` (identità, regole di dominio, assistente, installazione, limiti, glossario, regole per rispondere), scritti dalle schede tecniche delle funzioni (`sito/_build/dati/funzioni.md`) e dalle pagine del sito;
 - `CHANGELOG.md` (codice di AURA): data delle ultime novità;

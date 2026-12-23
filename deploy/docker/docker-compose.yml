@@ -21,8 +21,10 @@
 # Servizi facoltativi (profili), nessuno con porte pubblicate: li raggiungono api e worker sulla
 # rete interna del progetto.
 #   --profile visure     visure catastali assistite (visure-sister), http://visure:8000
+#   --profile portali-energia  e-distribuzione e Portale Consumi con l'accesso dell'utente, http://portali-energia:8000
 #   --profile mcp        server MCP: mcp-specialistica (http://mcp-specialistica:8000/mcp),
 #                        mcp-siseps (http://mcp-siseps:8000/mcp, dati ospedalieri dell'Emilia-Romagna),
+#                        mcp-energia (http://mcp-energia:8000/mcp, dati dell'energia),
 #                        mcp-rag (http://mcp-rag:8000/mcp, RAG degli archivi) e
 #                        mcp-normattiva-adellorto (http://mcp-normattiva-adellorto:8000/mcp)
 #   --profile ricerca    motore di ricerca SearXNG per la ricerca web dell'assistente, gratuito
@@ -93,6 +95,7 @@ x-ambiente: &ambiente
   LLM_ESTERNO_API_KEY: ${LLM_ESTERNO_API_KEY:-}
   RISERVATEZZA_MODALITA: ${RISERVATEZZA_MODALITA:-bilanciata}
   RISERVATEZZA_HOST_INTERNI: ${RISERVATEZZA_HOST_INTERNI:-}
+  ENERGIA_HOST_INTERNI: ${ENERGIA_HOST_INTERNI:-}  # collegamenti a Elyx ed Ento
   RISERVATEZZA_CONSERVAZIONE_MESI: ${RISERVATEZZA_CONSERVAZIONE_MESI:-12}
   # Caratteri al massimo, secondo il contesto del modello: contenuto di un'analisi della
   # trasparenza e conversazione dell'assistente
@@ -113,6 +116,9 @@ x-ambiente: &ambiente
   # visure catastali (profilo visure): stessa chiave nel servizio visure
   VISURA_URL: ${VISURA_URL:-http://visure:8000}
   VISURA_API_KEY: ${VISURA_API_KEY:-}
+  # portali dell'energia (profilo portali-energia): stessa chiave nel servizio
+  PORTALI_ENERGIA_URL: ${PORTALI_ENERGIA_URL:-http://portali-energia:8000}
+  PORTALI_ENERGIA_API_KEY: ${PORTALI_ENERGIA_API_KEY:-}
   # dati dell'ente e territorio (valori predefiniti generici; vedi .env.example)
   PATRIMONIO_CF_ENTE: ${PATRIMONIO_CF_ENTE:-}
   PATRIMONIO_NOME_GESTIONALE: ${PATRIMONIO_NOME_GESTIONALE:-}
@@ -341,6 +347,35 @@ services:
       start_period: 30s
       retries: 3
 
+  # Portali dell'energia (facoltativo, progettazione/aura_energia_curve.md): servizio gemello di visure-sister per
+  # e-distribuzione e il Portale Consumi. L'utente entra da sé (password, codici e CAPTCHA) nella pagina mostrata in
+  # Energia → Curve di carico → Accedi; il servizio non conosce né conserva credenziali. L'unica chiave è
+  # PORTALI_ENERGIA_API_KEY del .env; vuota = il servizio non parte.
+  #   docker compose --profile portali-energia up -d portali-energia && docker compose up -d api worker
+  # Deve uscire verso *.e-distribuzione.it, *.consumienergia.it e i gestori SPID e CIE.
+  portali-energia:
+    image: ${AURA_REGISTRY:-ghcr.io/statocritico}/aura-portali-energia:${AURA_VERSIONE:-latest}
+    build: { context: ../../portali-energia }
+    <<: *log
+    profiles: [portali-energia]
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      API_KEY: ${PORTALI_ENERGIA_API_KEY:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      SESSIONI_MASSIME: ${PORTALI_ENERGIA_SESSIONI_MASSIME:-3}
+      INATTIVITA_MINUTI: ${PORTALI_ENERGIA_INATTIVITA_MINUTI:-30}
+      CONSERVA_ORE: ${PORTALI_ENERGIA_CONSERVA_ORE:-24}
+    volumes:
+      - portali-energia-dati:/dati
+    shm_size: 1gb
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 30s
+      start_period: 30s
+      retries: 3
+
   # Server MCP dell'assistente specialistico (AURA, mcp-specialistica/; Archivi → Server MCP →
   # «Assistente specialistico»): fonti ufficiali per argomento, regioni, bandi dal database di AURA.
   # Solo le variabili del database e della ricerca (niente JWT_SECRET né CHIAVE_CIFRATURA).
@@ -413,6 +448,30 @@ services:
       ANAC_MCP_ENTE: ${ANAC_MCP_ENTE:-}
       ANAC_MCP_CHIAVE: ${ANAC_MCP_CHIAVE:-}
       ANAC_MCP_INTESTAZIONE: ${ANAC_MCP_INTESTAZIONE:-Authorization}
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]
+      interval: 60s
+      retries: 3
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  # Server MCP dei dati dell'energia (AURA, mcp-energia/; Archivi → Server MCP → «Energia»): sola lettura su sedi,
+  # impianti, consumi, APE e diagnosi, CER, GSE. Nessuna porta sull'host, nessuna rete esterna: http://mcp-energia:8000/mcp
+  #   docker compose --profile mcp build mcp-energia && docker compose --profile mcp up -d mcp-energia
+  mcp-energia:
+    image: ${AURA_REGISTRY:-ghcr.io/statocritico}/aura-mcp-energia:${AURA_VERSIONE:-latest}
+    build: { context: ../.., dockerfile: mcp-energia/Dockerfile }
+    <<: [*log, *sicuro]
+    profiles: [mcp]
+    environment:
+      DATABASE_URL: mysql+aiomysql://atti_pa:${MYSQL_PASSWORD:?manca MYSQL_PASSWORD}@mysql:3306/atti_pa
+      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # dati dell'energia; vuoto = lo stesso database
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ENERGIA_MCP_ENTE: ${ENERGIA_MCP_ENTE:-}
+      ENERGIA_MCP_CHIAVE: ${ENERGIA_MCP_CHIAVE:-}
+      ENERGIA_MCP_INTESTAZIONE: ${ENERGIA_MCP_INTESTAZIONE:-Authorization}
     mem_limit: 256m
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]
@@ -515,6 +574,7 @@ volumes:
   mysql:
   rabbitmq:
   archivio:     # archivio dell'app (ARCHIVIO_DIR), se AURA_ARCHIVIO_APP non indica una cartella
+  portali-energia-dati:  # CSV temporanei dei portali dell'energia (cancellati dopo la copia in ENERGIA/curve)
   visure-dati:  # file temporanei dei lavori del servizio visure (cancellati dopo la copia in VISURE)
   caddy_data:
   caddy_config:

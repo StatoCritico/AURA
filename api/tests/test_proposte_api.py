@@ -2,7 +2,7 @@
 di common/nocobase/prova.py), CIG e CUP dei contratti (20/12/2026):
 - RUP (solo chi è nella tabella `rup`: altrimenti 403): più bozze, salvataggio parziale, natura dalla categoria,
   importi calcolati, allegati PDF (testo estratto, controllo degli importi), «Invia» con errori → 422 con il
-  dizionario, «Invia» giusto → inviata ed e-mail agli Attivatori (Amministrazione → Gruppi); CPV e CCNL non sono
+  dizionario, «Invia» giusto → inviata ed e-mail agli Attivatori (Amministrazione → Organizzazione → Gruppi); CPV e CCNL non sono
   del RUP;
 - amministrativo: titolo con titoli simili e conferma, CPV e CCNL (assistenze non installate: 503), presa in
   carico, respinta, assegnazione, creazione del contratto con cartella 01_Istruttoria (riepilogo, dichiarazioni,
@@ -129,7 +129,8 @@ class ProposteApi(_Base):
             gruppi = await G.assicura_gruppi(db, ente.id)
             for nome, (gruppo, email, sigla) in UTENTI.items():
                 u = User(ente_id=ente.id, username=nome, origine="LOCALE", password_hash=pw.calcola(PASSWORD),
-                         email=email, nome_completo=nome.replace(".", " ").title(), sigla_contratti=sigla,
+                         email=email, nome_completo="Alba Urbani" if sigla is None and gruppo == "AMMINISTRATIVI"
+                         else nome.replace(".", " ").title(), sigla_contratti=sigla,  # Alba Urbani: iniziali già di amm.uno
                          ruoli=[Ruolo.REDATTORE])  # fmt: skip
                 G.assegna(u, gruppi[gruppo])
                 db.add(u)
@@ -857,6 +858,69 @@ class ProposteApi(_Base):
         self.assertEqual(c.put(url, base_url=ENTE, json={"utenti": [uno]}).status_code, 200)  # come all'inizio
 
 
+    def test_8_interim_carta_docx_e_operatore(self):
+        """RUP con un'unità ad interim: la sceglie, la carta intestata ha i dati di quella; documenti in .docx (o .odt se la
+        conversione non va); operatore non censito aggiunto dopo e collegato al contratto (23/12/2026)."""
+
+        class Converter:
+            async def converti(self, contenuto, nome, formato):
+                return formato.encode() + contenuto
+
+        rup, amm, admin = self._c("rup.uno"), self._c("amm.uno"), self._admin()
+        ids = []
+        for codice, nome, tel in (("UA", "U.O. Prima Esempio", "000 1"), ("UB", "U.O. Seconda Esempio", "000 2")):
+            r = admin.post("/api/v1/ente/strutture", base_url=ENTE, json={"codice": codice, "descrizione": nome, "telefono": tel, "fax": "000 9"})
+            self.assertEqual(r.status_code, 201, r.get_data(as_text=True))
+            ids.append(r.get_json()["id"])
+        self._p(admin, "put", "/rup/50", {"unita": [{"struttura_id": i} for i in ids]}, stato=422)  # due principali
+        self._p(admin, "put", "/rup/50", {"unita": [{"struttura_id": "x"}]}, stato=422)
+        d = self._p(admin, "put", "/rup/50", {"unita": [{"struttura_id": ids[1], "interim": True}, {"struttura_id": ids[0]}],
+                                              "qualifica": "Dirigente Ingegnere"})  # fmt: skip
+        self.assertEqual([(u["id"], u["interim"]) for u in d["unita_operative"]], [(ids[0], False), (ids[1], True)])
+        self.assertEqual((d["unita_operativa"], d["qualifica"]), ("U.O. Prima Esempio", "Dirigente Ingegnere"))
+        self._p(admin, "put", "/rup/50", {"unita_operativa": "Altra"}, stato=422)
+        e = admin.get("/api/v1/ente", base_url=ENTE).get_json()
+        self.assertEqual((e["formato_documenti"], e["carta_intestata"]), ("docx", None))
+        carta = odt.nuovo_odt(["{{uo_nome}} tel. {{uo_telefono}} fax {{uo_fax}}", ""])
+        r = admin.post("/api/v1/ente/carta-intestata", base_url=ENTE, content_type="multipart/form-data", data={"file": (BytesIO(carta), "carta.odt")})
+        self.assertEqual(r.status_code, 201, r.get_data(as_text=True))
+        prima = getattr(self.app.state, "documenti", None)
+        self.app.state.documenti = Converter()
+        try:
+            self.assertEqual(len(self._gp(rup, "/proposte/riferimenti")["unita_operative"]), 2)
+            nuovo = {**COMPLETA, "finanziamento": "aziendale", "cup": None, "operatore_id": None, "operatore_nome": "Ditta Mai Vista", "operatore_piva": "00743110157"}
+            b = self._p(rup, "post", "/proposte", nuovo, stato=201)
+            self._allega(rup, b["id"], PREVENTIVO)
+            r = rup.post(PP + f"/proposte/{b['id']}/invia", base_url=ENTE)
+            self.assertEqual((r.status_code, list(r.get_json()["errori"])), (422, ["struttura_id"]))
+            self._p(rup, "put", f"/proposte/{b['id']}", {"struttura_id": "x"}, stato=422)
+            s = self._p(rup, "put", f"/proposte/{b['id']}", {"struttura_id": ids[1]})
+            self.assertEqual(s["struttura_nome"], "U.O. Seconda Esempio")
+            i = self._p(rup, "post", f"/proposte/{b['id']}/invia")
+            self.assertEqual(i["operatore_da_censire"]["denominazione"], "Ditta Mai Vista")
+            self._attiva(amm, b["id"])
+            cr = self._p(amm, "post", f"/proposte/{b['id']}/crea-contratto", stato=201)
+        finally:
+            self.app.state.documenti = prima
+        self.assertEqual(cr["operatore_da_censire"]["tipo"], "impresa")
+        file = [Path(self.archivio.name, *Path(x).parts) for x in cr["documenti"] if "Dichiarazione" in x or "ModuloRUP" in x]
+        self.assertTrue(file and all(f.suffix == ".docx" and f.is_file() for f in file), file)
+        testo = {f.name: odt.estrai_testo(f.read_bytes().removeprefix(b"docx")) for f in file}
+        t = next(v for k, v in testo.items() if "ConflittoRUP" in k)
+        self.assertTrue(t.startswith("U.O. Seconda Esempio tel. 000 2 fax 000 9\nDICHIARAZIONE DEL RUP"), t[:200])
+        self.assertIn("Dirigente Ingegnere in servizio presso l’U.O. Prima Esempio e, con incarico ad interim, presso l’U.O. Seconda Esempio,", " ".join(t.split()))
+        self.assertFalse(any("Seconda" in v for k, v in testo.items() if "ConflittoCSE" in k))  # esterno: senza carta
+        # l'operatore si aggiunge e si collega
+        o = self._p(admin, "post", "/operatori", {"denominazione": "Ditta Mai Vista", "partita_iva": "00743110157"}, stato=201)
+        self.assertEqual(self._p(admin, "post", f"/proposte/{b['id']}/operatore", {"operatore_id": o["id"]})["contratto_codice"], cr["contratto"]["codice"])
+        self.assertEqual(self._sql(f"SELECT operatore_id FROM contratti WHERE id = {cr['contratto']['id']}")[0][0], o["id"])
+        self._p(admin, "post", f"/proposte/{b['id']}/operatore", {"operatore_id": 999999}, stato=404)
+        r = admin.put("/api/v1/ente", base_url=ENTE, json={"formato_documenti": "odt"})
+        self.assertEqual(r.get_json()["formato_documenti"], "odt")
+        self._scrivi("UPDATE rup_anagrafica SET unita_json = NULL WHERE rup_id = 50")
+        self._scrivi("UPDATE enti SET carta_intestata = NULL, carta_intestata_nome = NULL")
+
+
 class SigleAdmin(_Base):
     """La sigla la assegna l'amministratore (ruolo ADMIN), unica."""
 
@@ -896,8 +960,16 @@ class SigleAdmin(_Base):
                         "AND u.attivo AND u.ente_id = (SELECT id FROM enti WHERE codice = 'ausl') ORDER BY u.username")  # fmt: skip
         self.assertTrue(amm)
         mancanti = lambda: {x["id"] for x in c.get(PP + "/proposte/sigle/mancanti", base_url=ENTE).json["utenti"]}  # noqa: E731
+        sigla = lambda: self._sql(f"SELECT sigla_contratti FROM users WHERE id = '{amm[0][0]}'")[0][0]  # noqa: E731
         self._sigla(c, amm[0][0], {"sigla": None})
-        self.assertIn(amm[0][0], mancanti())
+        self.assertNotIn(amm[0][0], mancanti())  # iniziale di nome e cognome, scritta da AURA
+        iniziali = sigla()
+        self.assertRegex(iniziali, "^[A-Z]{2}$")
+        self._sigla(c, amm[0][0], {"sigla": None})
+        self._sigla(c, uid, {"sigla": iniziali})
+        self.assertIn(amm[0][0], mancanti())  # già di un altro: resta vuota
+        self.assertIsNone(sigla())
+        self._sigla(c, uid, {"sigla": "TE"})
         self.assertNotIn(uid, mancanti())  # il tecnico non è un amministrativo
         self._sigla(c, amm[0][0], {"sigla": "ZQ"})
         self.assertNotIn(amm[0][0], mancanti())

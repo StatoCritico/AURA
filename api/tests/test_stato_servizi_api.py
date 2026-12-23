@@ -1,4 +1,4 @@
-"""Amministrazione → Stato dei servizi via HTTP (api/src/routers/stato_servizi.py), con servizi
+"""Amministrazione → Configurazione → Stato dei servizi via HTTP (api/src/routers/stato_servizi.py), con servizi
 finti: converter, RAG, server MCP e WFS che rispondono (ok), Normattiva che risponde 500 e
 RabbitMQ irraggiungibile (errore), servizio visure che non risponde in tempo (tempo scaduto),
 NocoBase, posta, modello esterno ed embedding non configurati; nessun segreto nella risposta;

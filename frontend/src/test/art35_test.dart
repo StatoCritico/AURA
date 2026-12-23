@@ -51,7 +51,7 @@ void main() {
     expect(find.text('Atti e modulistica (link)'), findsOneWidget);
     await scegli(tester, 'Ufficio cui rivolgersi per informazioni e istanze', 'U.O. 4.1 - Sportello');
     // lo sportello non ha recapiti né orari: si vede subito
-    expect(find.text('La struttura non ha orari: aggiungili qui o in Amministrazione → Strutture.'), findsOneWidget);
+    expect(find.text('La struttura non ha orari: aggiungili qui o in Amministrazione → Organizzazione → Strutture.'), findsOneWidget);
     expect(find.textContaining('Manca nella struttura'), findsWidgets);
     await tester.enterText(find.widgetWithText(TextField, 'Telefono').last, '0583 9999');
     await tester.tap(find.text('Orari diversi per questo procedimento'));

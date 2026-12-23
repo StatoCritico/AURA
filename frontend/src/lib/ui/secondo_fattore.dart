@@ -218,7 +218,7 @@ class _SecondoFattorePageState extends State<SecondoFattorePage> {
                         const SizedBox(height: 8),
                         Text(
                           'Hai perso il telefono e i codici di recupero? Chiedi a un altro amministratore di '
-                          'azzerare il tuo secondo fattore (Amministrazione → Utenti).',
+                          'azzerare il tuo secondo fattore (Amministrazione → Organizzazione → Utenti).',
                           textAlign: TextAlign.center,
                           style: tema.textTheme.bodySmall,
                         ),
@@ -420,7 +420,7 @@ Future<void> mostraSecondoFattore(BuildContext context) async {
                 const SizedBox(height: 8),
                 Text(
                   'Telefono perso o cambiato? Un altro amministratore può azzerare il tuo secondo fattore '
-                  '(Amministrazione → Utenti): al prossimo accesso lo attiverai di nuovo.',
+                  '(Amministrazione → Organizzazione → Utenti): al prossimo accesso lo attiverai di nuovo.',
                   style: Theme.of(c).textTheme.bodySmall,
                 ),
               ]);

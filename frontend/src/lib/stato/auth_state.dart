@@ -42,7 +42,7 @@ class Utente {
   final String username;
   final String nomeCompleto;
   final String? ufficio;
-  final String? strutturaId; // struttura organizzativa (Amministrazione → Strutture)
+  final String? strutturaId; // struttura organizzativa (Amministrazione → Organizzazione → Strutture)
   final String? decretoIncarico;
   final List<String> ruoli;
   final String origine; // LDAP, LOCALE

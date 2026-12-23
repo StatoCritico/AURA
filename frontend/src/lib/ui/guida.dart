@@ -105,6 +105,9 @@ const suggerimenti = <String, String>{
   // Amministrazione
   'Profilo dell\'ente': 'Nome, logo e dati dell\'ente',
   'Accesso': 'Accesso con Active Directory o Keycloak',
+  'Organizzazione': 'Profilo dell\'ente, strutture, gruppi, utenti, destinatari delle e-mail e dati per gli atti',
+  'Configurazione': 'Percorsi, collegamento al RAG, posta in uscita e stato dei servizi',
+  'Destinatari delle e-mail': 'Chi riceve ogni tipo di e-mail di AURA; sigle per i contratti',
   'Strutture organizzative': 'Strutture con recapiti e responsabili; utenti di ciascuna',
   'Gruppi': 'Gruppi di utenti e voci di menu che vedono o usano',
   'Utenti': 'Utenti dei gruppi; i nuovi arrivano in Visitatori',
@@ -175,8 +178,13 @@ const _guide = <String, Guida>{
     'Ricerca web: il motore di ricerca su internet dell\'assistente (Tavily, Brave, Anthropic o SearXNG, gratuito sul server dell\'ente), con chiave cifrata o indirizzo del server e domini preferiti; le domande escono pseudonimizzate.',
     'Percorsi: le cartelle dell\'archivio usate da AURA.',
   ]),
-  'Profilo dell\'ente': Guida('Amministrazione', [
-    'Dati dell\'ente, accesso (Active Directory o Keycloak), strutture organizzative, gruppi e utenti.',
+  'Organizzazione': Guida('Amministrazione', [
+    'Accesso: Active Directory o Keycloak.',
+    'Organizzazione: profilo dell\'ente, strutture, gruppi, utenti, destinatari delle e-mail e dati per gli atti.',
+    'Configurazione: percorsi, collegamento al RAG, posta in uscita e stato dei servizi. Un puntino arancio dice che dentro c\'è ancora qualcosa da configurare.',
+  ]),
+  'Profilo dell\'ente': Guida('Organizzazione', [
+    'Dati dell\'ente, strutture organizzative, gruppi, utenti, destinatari delle e-mail (una scheda per tipo) e dati per gli atti.',
     'Ogni utente sta in un solo gruppo; i nuovi entrano in Visitatori. Nella pagina Gruppi si sceglie che cosa ogni gruppo vede o usa.',
   ]),
   'Riferimenti': Guida('Libreria normativa', [

@@ -563,7 +563,7 @@ void main() {
     expect((corpi['PUT /api/v1/contratti/proposte/p1/amministrativo'] as Map)['cpv_secondari'], ['45332000-3']);
   });
 
-  testWidgets('Gruppi → Destinatari delle e-mail: Attivatori scelti solo fra gli Amministrativi', (tester) async {
+  testWidgets('Organizzazione → Destinatari delle e-mail: Attivatori scelti solo fra gli Amministrativi', (tester) async {
     tester.view.physicalSize = const Size(1600, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -591,7 +591,7 @@ void main() {
     });
     await tester.pumpWidget(Provider<ApiClient>.value(
       value: ApiClient('', client: client),
-      child: const MaterialApp(home: Scaffold(body: DestinatariEmailDialog())),
+      child: const MaterialApp(home: Scaffold(body: DestinatariEmailPage())),
     ));
     await tester.pumpAndSettle();
     // solo gli Amministrativi; la scelta di prima fuori dal gruppo (u3) non si ripropone

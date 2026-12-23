@@ -291,6 +291,10 @@ parte ASGI comune in `common/mcp_server/asgi.py`. Strumenti: `elenca_strutture`,
 Dal 22/12/2026 anche `mcp-anac` (contratti pubblici dell'ente dagli open data di ANAC e confronto con i contratti di
 AURA; voce «Contratti pubblici (ANAC)», migrazione 0135), stessa impostazione. Dettagli: progettazione/aura_anac.md.
 
+Dal 23/12/2026 anche `mcp-energia` (archivi dell'energia in sola lettura; voce «Energia», migrazione 0148, disattivata),
+stessa impostazione: la legge chi usa l'assistente, anche senza permessi sulla voce Energia (deciso dall'ufficio). Dettagli:
+progettazione/aura_energia_collegamenti.md.
+
 ## Prove su datitec, passo per passo
 
 1. Aggiornare le immagini e applicare le migrazioni **0087** e **0088** sul database di AURA (non su quello di

@@ -13,7 +13,7 @@ Con la sessione:
 
     GET  /api/v1/auth/secondo-fattore                       il mio secondo fattore (menu utente)
     POST /api/v1/auth/secondo-fattore/codici-recupero       nuovi codici di recupero (serve un codice)
-    GET  /api/v1/amministrazione/secondo-fattore            chi l'ha attivato (Amministrazione → Utenti)
+    GET  /api/v1/amministrazione/secondo-fattore            chi l'ha attivato (Amministrazione → Organizzazione → Utenti)
     DELETE /api/v1/amministrazione/secondo-fattore/<id>     azzeramento per un altro amministratore
 
 Codice sbagliato: 422; token intermedio mancante o scaduto: 401. I codici sbagliati contano nel blocco dei tentativi di accesso (audit_log, entità «login»).

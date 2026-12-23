@@ -15,7 +15,9 @@
     lib/three        three.js r186, MIT (LICENSE): vista «Modello» (18/12/2026), caricato solo alla prima apertura
   Codice di EuGEnio copiato senza modifiche (18/12/2026, versione del sito del 10/12/2026): eugenio/vista3d.js (vista
   three.js con tetti e finestre ipotetiche) ed eugenio/edifici_calcoli.js (calcoli degli edifici: tetti, piani, sole),
-  collegati alla mappa da aura_modello.js; Identifica (correzione delle particelle delle sedi): aura_identifica.js.
+  collegati alla mappa da aura_modello.js; Identifica (correzione delle particelle delle sedi): aura_identifica.js;
+  coperture a falde disegnate a mano: aura_tetti.js; impianti di produzione di Energia: aura_impianti.js, con i moduli in
+  3D di aura_fv.js (23/12/2026).
   Dati inclusi: dati/mappa/*.json (Italia e le 20 regioni), confini ISTAT generalizzati (CC BY 4.0, via Gramscii),
   dai file di mappa di EuGEnio; dati/comuni_nomi.json (punti dei nomi dei comuni dagli stessi file, abitanti ISTAT
   del censimento 2011 via github.com/matteocontrini/comuni-json; deploy/manutenzione/genera_nomi_comuni.py).
@@ -40,6 +42,9 @@
 <script src="eugenio/edifici_calcoli.js"></script>
 <script src="eugenio/vista3d.js"></script>
 <script src="aura_identifica.js"></script>
+<script src="aura_tetti.js"></script>
 <script src="aura_modello.js"></script>
+<script src="aura_fv.js"></script>
+<script src="aura_impianti.js"></script>
 </body>
 </html>

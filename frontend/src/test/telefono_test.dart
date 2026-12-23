@@ -202,6 +202,10 @@ void main() {
             await tester.tap(selettore.first);
             await tester.pumpAndSettle();
           }
+          // l'avviso di errore (il server finto risponde con elenchi vuoti) copre le ultime voci
+          tester.state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first).clearSnackBars();
+          await tester.ensureVisible(voci.at(t)); // con molte schede l'elenco scorre
+          await tester.pumpAndSettle();
           await tester.tap(voci.at(t));
           await tester.pumpAndSettle();
           debugPrint('  SCHEDA ${t + 1} di $schede (selettore)');

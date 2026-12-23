@@ -4,7 +4,7 @@ descrizione: Guida di Archivi: pacchetti, censimento MEF, popola da banche dati,
 lead: Le fonti esterne e le banche dati da cui AURA prende norme, sedi, catasto e contratti, e i collegamenti con altri sistemi.
 -->
 <h2 id="panoramica">A cosa serve</h2>
-<p class="chi">Chi la vede: per i gruppi diversi da Admin le schede di Archivi partono <span class="perm inattivo">Inattivo</span>. L'amministratore può dare <span class="perm usa">Usa</span> o <span class="perm mostra">Mostra</span> a singole schede in <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Gruppi</a>.</p>
+<p class="chi">Chi la vede: per i gruppi diversi da Admin le schede di Archivi partono <span class="perm inattivo">Inattivo</span>. L'amministratore può dare <span class="perm usa">Usa</span> o <span class="perm mostra">Mostra</span> a singole schede in <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Organizzazione → Gruppi</a>.</p>
 <p>Archivi raccoglie tutto ciò che collega AURA al mondo esterno: i pacchetti di modelli e checklist, le banche dati pubbliche da cui popolare sedi, catasto e contratti, le fonti aggiornate ogni notte (Normattiva in testa), i server MCP, gli argomenti dell'assistente specialistico, il motore di ricerca su internet e i webhook verso altri sistemi.</p>
 <div class="nota"><p><strong>Regole comuni.</strong> Nessuna importazione è automatica: prima si vede un'<strong>anteprima</strong>, poi si applicano solo le righe scelte. Non si creano doppioni e non si cancella nulla. Le chiavi dei servizi si salvano cifrate e non si rileggono: per cambiarle si scrivono di nuovo. Una scheda in arancio non è ancora configurata: il «?» della voce dice che cosa manca.</p></div>
 
@@ -22,7 +22,7 @@ lead: Le fonti esterne e le banche dati da cui AURA prende norme, sedi, catasto 
 <p>Confronta le sedi di AURA con gli immobili che l'ente ha dichiarato al censimento degli immobili pubblici del Ministero dell'economia (MEF).</p>
 <!-- figura: guida-b/archivi-censimento-mef.webp | Scheda Censimento MEF: codice fiscale e anno, Scarica dal sito del MEF, Carica ZIP o CSV, Confronta sedi e Confronta catasto | Censimento MEF -->
 <ol>
-<li>Controlla il <strong>Codice fiscale dell'ente</strong>, già compilato con quello di <a href="@/guida/amministrazione.html#profilo-territorio">Amministrazione → Profilo dell'ente → Territorio</a> (se manca, scrivilo: senza codice il file non si filtra).</li>
+<li>Controlla il <strong>Codice fiscale dell'ente</strong>, già compilato con quello di <a href="@/guida/amministrazione.html#profilo-territorio">Amministrazione → Organizzazione → Profilo dell'ente → Territorio</a> (se manca, scrivilo: senza codice il file non si filtra).</li>
 <li>Carica il file esportato dal portale del Tesoro (<span class="tasto">Carica ZIP o CSV</span>) oppure <span class="tasto">Scarica dal sito del MEF</span>, scegliendo l'<strong>Anno dei dati</strong>.</li>
 <li>Avvia il confronto: <span class="tasto">Confronta sedi</span> abbina ogni immobile del censimento a una sede (per particella o indirizzo) e propone i dati mancanti; <span class="tasto">Confronta catasto</span> propone le unità catastali nuove.</li>
 <li>Spunta le proposte da accettare e premi <span class="tasto">Applica</span> (tra parentesi il numero delle proposte scelte).</li>
@@ -145,7 +145,7 @@ nuova restano, segnati non validi, perché possono essere già usati nei contrat
 <li><strong>Server di distribuzione degli elenchi</strong>: gli elenchi delle fonti arrivano dal server del progetto. <span class="tasto">Controlla</span> confronta la versione installata con quella disponibile; <span class="tasto">Applica aggiornamento</span> la installa. Niente si applica da solo, e le fonti aggiunte dall'ente restano.</li>
 <li><strong>Regione dell'ente</strong>: la regione di cui l'assistente usa la normativa regionale; si cambia con <span class="tasto">Salva la regione</span>.</li>
 </ul>
-<p>Gli atti raccolti si salvano anche in una cartella dell'archivio (percorso <strong>normativa</strong>, in <a href="@/guida/amministrazione.html#percorsi">Amministrazione → Percorsi</a>), così restano disponibili quando i siti sono fuori linea.</p>
+<p>Gli atti raccolti si salvano anche in una cartella dell'archivio (percorso <strong>normativa</strong>, in <a href="@/guida/amministrazione.html#percorsi">Amministrazione → Configurazione → Percorsi</a>), così restano disponibili quando i siti sono fuori linea.</p>
 <p><strong>Documenti dell'ente.</strong> Nella cartella di un argomento (anche in sottocartelle proprie) l'ufficio può mettere documenti suoi: PDF con testo, DOCX, ODT, TXT, MD o HTML, per esempio norme tecniche di cui l'ente ha la licenza, guide e manuali. Al giro successivo AURA li legge senza toccarli e li elenca nell'<code>INDICE.csv</code> dell'argomento come «Documenti dell'ente». Non sono fonti ufficiali: l'assistente li usa solo con <a href="@/assistente-ai.html#argomenti-specialistico">Integra con il RAG</a>. Un file tolto o spostato viene dimenticato; uno modificato si rilegge.</p>
 
 <h2 id="ricerca-web">Ricerca web</h2>
@@ -180,7 +180,7 @@ nuova restano, segnati non validi, perché possono essere già usati nei contrat
 <p>Il registro dei giri mostra data, modalità ed esito di ogni invio.</p>
 
 <h2 id="percorsi">Percorsi</h2>
-<p>Le cartelle dell'archivio usate da AURA (contratti, visure, catasto, energia, normativa), con lo stato di ciascuna (scrivibile, sola lettura, spazio libero). Qui sono in consultazione: si modificano in <a href="@/guida/amministrazione.html#percorsi">Amministrazione → Percorsi</a>.</p>
+<p>Le cartelle dell'archivio usate da AURA (contratti, visure, catasto, energia, normativa), con lo stato di ciascuna (scrivibile, sola lettura, spazio libero). Qui sono in consultazione: si modificano in <a href="@/guida/amministrazione.html#percorsi">Amministrazione → Configurazione → Percorsi</a>.</p>
 <!-- figura: guida-b/archivi-percorsi.webp | Archivi, Percorsi: cartelle dell'archivio usate da AURA | Percorsi delle cartelle -->
 
 <h2 id="vedi-anche">Vedi anche</h2>

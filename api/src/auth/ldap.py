@@ -5,7 +5,7 @@ più enti dell'installazione possono avere domini AD diversi. La password non vi
 salvata: si tenta un BIND con le credenziali dell'utente e, se riesce, si leggono gli
 attributi anagrafici e i gruppi con la stessa connessione. In AURA i gruppi AD si leggono
 solo per la prova della configurazione: il gruppo dell'utente (e quindi i ruoli) si decide in
-Amministrazione -> Utenti (common/gruppi.py).
+Amministrazione -> Organizzazione -> Utenti (common/gruppi.py).
 """
 
 from __future__ import annotations

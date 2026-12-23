@@ -116,7 +116,8 @@
       // (18/12/2026) contorno appena ricalcolato di una sede (Identifica, dopo la conferma)
       case "contorno": if (d.contorno) { stato.contorni.set(Number(d.id), d.contorno); stato.contorniErrori.delete(Number(d.id)); disegnaContorni(); } break;
       // (18/12/2026) modalità Identifica (aura_identifica.js)
-      default: if (window.AURA_IDENTIFICA) window.AURA_IDENTIFICA.messaggio(d); break;
+      // (23/12/2026) impianti di produzione di Energia (aura_impianti.js)
+      default: if (!(window.AURA_IMPIANTI && window.AURA_IMPIANTI.messaggio(d)) && window.AURA_IDENTIFICA) window.AURA_IDENTIFICA.messaggio(d); break;
     }
   }
 

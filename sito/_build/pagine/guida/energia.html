@@ -1,23 +1,112 @@
 <!--meta
 titolo: Energia
-descrizione: Guida di Energia: elenco degli edifici con la mappa 2D, 3D e Modello per il lavoro sull'energia degli edifici.
-lead: Gli edifici dell'ente con la mappa 2D, 3D e Modello, per il lavoro sull'energia.
+descrizione: Guida di Energia: scheda energetica di ogni sede, APE e diagnosi, interventi, impianti disegnati sul 3D, contatori, consumi, curve di carico, convenzioni e moduli di adesione, CER, GSE, ARERA.
+lead: I dati dell'energia di ogni sede: attestati, impianti, contatori, consumi, convenzioni e adempimenti.
 -->
 <h2 id="panoramica">A cosa serve</h2>
-<p class="chi">Chi la vede: il permesso è sulla voce intera. <span class="perm usa">Usa</span> o <span class="perm mostra">Mostra</span> la fanno comparire, <span class="perm inattivo">Inattivo</span> la nasconde (<a href="@/guida/amministrazione.html#gruppi">Amministrazione → Gruppi</a>). Per i gruppi diversi da Admin parte con <span class="perm mostra">Mostra</span>.</p>
-<p>Energia ha la stessa pagina di <a href="@/guida/manutenzione.html">Manutenzione</a>: elenco degli edifici a sinistra e mappa a destra. All'apertura la mappa è in vista <strong>3D</strong> (come in Manutenzione), utile per valutare coperture, esposizione e volumi. Per ora la voce contiene solo questo; le funzioni dedicate all'energia arriveranno in seguito.</p>
+<p class="chi">Chi la vede: ogni scheda ha il suo permesso, <span class="perm usa">Usa</span>, <span class="perm mostra">Mostra</span> o <span class="perm inattivo">Inattivo</span> (<a href="@/guida/amministrazione.html#gruppi">Amministrazione → Organizzazione → Gruppi</a>). Per importare e modificare serve <span class="perm usa">Usa</span>.</p>
+<p>Energia raccoglie in un solo posto i dati che di solito stanno in fogli diversi. I fogli si caricano con <span class="tasto">Importa da Excel</span>: AURA riconosce il tipo di file dalle intestazioni, mostra l'anteprima, chiede a quale sede corrispondono i codici che non conosce e salva solo dopo la conferma. Lo stesso file caricato due volte non crea doppioni.</p>
+
+<h2 id="sedi">Sedi</h2>
+<p id="elenco-edifici">L'elenco degli edifici funziona come in <a href="@/guida/manutenzione.html#elenco-edifici">Manutenzione</a>, con la mappa in vista 3D all'apertura.</p>
 <!-- figura: guida-b/energia.webp | Energia: elenco degli edifici e vista 3D dell'edificio scelto | Energia con un edificio selezionato in vista 3D -->
-
-<h2 id="elenco-edifici">L'elenco degli edifici</h2>
-<p>Funziona come in Manutenzione: colonne Codice, Comune, Indirizzo e Denominazione; casella <strong>Cerca per codice, comune, indirizzo o denominazione</strong>; filtro <strong>Ambito</strong>; <span class="tasto">Anche dismessi</span> per vedere anche gli edifici dismessi. Dettagli in <a href="@/guida/manutenzione.html#elenco-edifici">Manutenzione → L'elenco degli edifici</a>.</p>
-
-<h2 id="mappa">La mappa</h2>
-<p>Un clic su un edificio dell'elenco porta la mappa sull'edificio; un clic sulla mappa seleziona l'edificio nell'elenco. Le viste <span class="tasto">2D</span>, <span class="tasto">3D</span> e <span class="tasto">Modello</span> si scelgono sopra la mappa; <span class="tasto">Torna all'edificio</span> la riporta sull'edificio selezionato.</p>
+<p id="mappa">Un clic su un edificio dell'elenco porta la mappa sull'edificio e viceversa. Le viste <span class="tasto">2D</span>, <span class="tasto">3D</span> e <span class="tasto">Modello</span> si scelgono sopra la mappa.</p>
 <!-- figura: guida-b/energia-modello.webp | Energia in vista Modello: edifici con tetti e finestre | La vista Modello: tetti, facciate e finestre -->
-<div class="consiglio"><p><strong>Consiglio.</strong> La vista Modello aiuta a contare piani e finestre e a riconoscere i corpi di fabbrica: utile per preparare sopralluoghi e diagnosi energetiche.</p></div>
+<h3 id="sedi-tetti">Coperture a falde</h3>
+<p>Nella vista <span class="tasto">Modello</span>, qui e nelle altre mappe, il riquadro <strong>Coperture</strong> corregge i tetti: <span class="tasto">Tegola</span> dà a un edificio una forma, <span class="tasto">Ruota</span> la gira, <strong>Gronda</strong> ne cambia l'altezza. Con <span class="tasto">Disegna falde</span> si disegnano le singole falde: per ognuna il lato di gronda (in blu) e la pendenza. <span class="tasto">Parti dalla forma</span> trasforma il tetto attuale in falde da ritoccare. I tetti salvati li vedono tutti.</p>
+<h3 id="sedi-scheda">Scheda della sede</h3>
+<p>Scegliendo una sede, sotto la mappa si apre la scheda con tutti i suoi dati: attestati e diagnosi con l'obbligo secondo la superficie, impianti, officine, clienti nascosti, contatori e consumi, CER, convenzioni GSE, ARERA. Ogni riquadro ha il pulsante che apre la scheda corrispondente. Compaiono solo i dati delle schede che puoi vedere.</p>
+
+<h2 id="ape">APE</h2>
+<p>Gli attestati di prestazione energetica, anche più d'uno per sede. Se la scadenza è vuota AURA la calcola: redazione più dieci anni.</p>
+<h3 id="ape-copertura">Copertura delle sedi</h3>
+<p>Tutte le sedi con la superficie interna (o lorda, se manca), l'obbligo (da 250 m²) e la situazione: valido, in scadenza entro 12 mesi, da aggiornare, mancante. Se la superficie manca, la sede è «da verificare».</p>
+
+<h2 id="diagnosi">Diagnosi</h2>
+<p>Le diagnosi energetiche con data, professionista e relazione tecnica.</p>
+<h3 id="diagnosi-copertura">Copertura delle sedi</h3>
+<p>Come per gli APE, con l'obbligo da 500 m². La diagnosi non scade: AURA segnala quelle con più di 10 anni.</p>
+
+<h3 id="diagnosi-revisioni">Revisioni</h3>
+<p>Ogni revisione è una riga con il suo stato: <strong>Vigente</strong>, <strong>Da verificare</strong> o <strong>Superata</strong>. Le superate restano in archivio e non contano nella copertura.</p>
+
+<h2 id="interventi">Interventi</h2>
+<p>Gli interventi di efficientamento, con l'anno di esercizio e i risparmi annui stimati. Un risparmio negativo è un consumo in più, per esempio il gas di un cogeneratore. <strong>Importa da Excel</strong> legge il foglio dell'ufficio e chiede la sede delle strutture che non riconosce.</p>
+<h3 id="interventi-riepilogo">Riepilogo</h3>
+<p>I risparmi per anno e per sede. Calore ed elettricità si sommano in tonnellate equivalenti di petrolio (tep), non in kWh. Un clic sulla sede apre i suoi interventi.</p>
+
+<h2 id="autoproduzione">Autoproduzione</h2>
+<p>Fotovoltaico, solare termico, cogenerazione, trigenerazione, fuel cell e altri impianti: potenza, codici GAUDÌ, POD, officina collegata, anno di avvio della pratica CB per la cogenerazione ad alto rendimento, percorso della cartella dei documenti (<span class="tasto">Copia il percorso</span>). Lo stato va da <strong>studio</strong> a progetto, lavori, allacciamento, esercizio e dismesso.</p>
+<h3 id="autoproduzione-mappa">Mappa</h3>
+<ol>
+<li>Premi <span class="tasto">Nuovo disegno</span> e scegli che cosa disegnare, oppure scegli un impianto dall'elenco e premi <span class="tasto">Disegna</span>.</li>
+<li>Per il fotovoltaico scegli <strong>Tetto piano</strong>, <strong>Aderente alla falda</strong>, <strong>A terra</strong> o <strong>Pensilina</strong>. Clicca i vertici e chiudi con un doppio clic. Per la cogenerazione basta un clic sulla posizione.</li>
+<li>Controlla quota, inclinazione e orientamento. Sul tetto piano, con un'inclinazione i moduli diventano file su supporti.</li>
+<li>Premi <span class="tasto">Salva</span>: AURA propone la potenza dall'area. Correggila con quella effettiva, poi crea un impianto nuovo o associa il disegno a uno già in elenco.</li>
+</ol>
+<p>La vista <strong>Modello</strong> legge inclinazione e orientamento dalla falda sotto il disegno. Se il tetto non è giusto, si corregge con <span class="tasto">Coperture</span> (<a href="#sedi-tetti">sotto</a>). Il colore e il tratto dicono lo stato: studio e progetto sono chiari e tratteggiati.</p>
+<div class="attenzione"><p><strong>Potenza proposta.</strong> È area per densità, utile per un primo studio: non sostituisce il progetto. La potenza già in archivio cambia solo se lo confermi.</p></div>
+<h3 id="autoproduzione-da-associare">Da associare</h3>
+<p>Gli impianti importati la cui sede non è ancora in AURA, raggruppati per ambito territoriale. Quando la sede c'è, sceglila e premi <span class="tasto">Associa</span>.</p>
+
+<h2 id="officine">Officine</h2>
+<p>Le officine elettriche con codice ditta, tipo, codice tributo e ufficio delle dogane. L'impianto si collega all'officina in Autoproduzione.</p>
+
+<h2 id="clienti-nascosti">Clienti nascosti</h2>
+<p>Le utenze di terzi dentro le sedi (bar, edicole, sportelli): uso, destinatario, separazione elettrica e catastale, attività da fare.</p>
+
+<h2 id="contatori">Contatori</h2>
+<p>Un contatore per riga: elettricità (POD), gas (PDR), acqua e teleriscaldamento. Ci sono anche i dati delle agevolazioni di IVA e accise, che si scaricano con <span class="tasto">Elenco delle agevolazioni</span>: i moduli cambiano ogni anno con il fornitore e AURA non li compila.</p>
+<h3 id="contatori-consumi">Consumi</h3>
+<p>Consumi e costi per anno e mese, caricati con <span class="tasto">Importa i consumi</span>. Comprendono teleriscaldamento, teleraffrescamento e vapore.</p>
+
+<h2 id="curve">Curve di carico</h2>
+<p>Le misure ogni 15 minuti: attiva prelevata e immessa, reattiva, produzione di ogni impianto. <strong>Consulta</strong> mostra il grafico di giorno, settimana, mese o anno e dice quali mesi mancano; un dato mancante resta un buco, non uno zero. I CSV si caricano anche a mano con <span class="tasto">Importa CSV</span>.</p>
+<p>Se i contatori hanno la tensione, i pulsanti <strong>BT</strong> e <strong>MT</strong> mostrano solo quei punti. <strong>Tutti, dal…</strong> elenca i mesi di tutto l'archivio invece degli ultimi 18.</p>
+<h3 id="curve-archivi">Importa più punti</h3>
+<p>Per caricare anni di misure in una volta: uno ZIP di CSV con il POD nel nome del file o della cartella, oppure un Excel con un'ora per riga e un POD per colonna. AURA mostra l'anteprima per ogni punto e segnala i valori da controllare. Dove ci sono i quarti d'ora, le misure orarie non li sostituiscono.</p>
+<h3 id="curve-accedi">Accedi</h3>
+<p>La pagina del portale si apre dentro AURA e l'accesso lo fai tu: AURA non chiede, non scrive e non conserva password o codici, e non risolve i controlli «non sono un robot».</p>
+<h3 id="curve-scarica">Scarica</h3>
+<p>Dopo l'accesso a e-distribuzione scegli i POD: AURA scarica i mesi che mancano: attiva prelevata e, se servono, immessa e reattiva. Se il portale chiede un controllo o la sessione scade, il lavoro si ferma, lo dice e riprende da dove era.</p>
+<h3 id="curve-archivio">Archivio</h3>
+<p>Un mese per riga, con intervalli attesi e presenti, totale, massimo e fasce F1, F2, F3.</p>
+
+<h2 id="utenze">Utenze</h2>
+<p>Le convenzioni di fornitura: centrale di committenza, lotto, fornitore, CIG, durata.</p>
+<h3 id="utenze-punti">Punti</h3>
+<p>I contatori serviti da ogni convenzione.</p>
+<h3 id="utenze-moduli">Moduli di adesione</h3>
+<p>Scegli la convenzione e i punti, carica il modulo Excel della centrale (vuoto o dell'anno prima) e scaricalo compilato. AURA riconosce le colonne, conserva formule ed elenchi a discesa ed elenca prima dello scarico i dati obbligatori che mancano.</p>
+
+<h2 id="cer">CER</h2>
+<p>Le comunità energetiche rinnovabili. Il <strong>Quadro</strong> riassume ogni comunità con i link ad atto, documenti e sito.</p>
+<h3 id="cer-dati">Comunità, cabine, ruoli e POD</h3>
+<p>Cabine primarie, ruolo dell'ente con il periodo, POD presenti. Un POD in due comunità nello stesso periodo si segnala.</p>
+
+<h2 id="gse">GSE</h2>
+<p>Le convenzioni attive (Scambio sul posto, Ritiro dedicato, Conto energia dal II al V, Conto termico) con il filtro istituzionale o commerciale.</p>
+<h3 id="gse-pratiche">Conto termico e CAR</h3>
+<p>Le domande di Conto termico e le pratiche di cogenerazione ad alto rendimento, una per impianto e anno.</p>
+
+<h2 id="arera">ARERA</h2>
+<p>I dati dell'Anagrafica operatori e il termine per comunicare le variazioni.</p>
+<h3 id="arera-raccolte">Indagini, produzione e contributo</h3>
+<p>Le scadenze delle raccolte annuali, i dati di produzione di ogni impianto con i controlli e i dati per compilare i modelli del contributo, che calcola il portale di ARERA. Le scadenze vanno controllate sul sito di ARERA prima di usarle.</p>
+
+<h2 id="rendicontazioni">Rendicontazioni</h2>
+<p><strong>Regione</strong> è il registro delle comunicazioni annuali: anno, scadenza, stato, data di invio e file.</p>
+
+<h2 id="collegamenti">Collegamenti</h2>
+<p>Indirizzo e accesso delle piattaforme Elyx ed Ento. La lettura dei dati si attiverà quando i fornitori daranno la documentazione delle loro API; per ora si salvano le impostazioni e si prova se il sito risponde.</p>
+<h3 id="collegamenti-codici">Codici delle sedi</h3>
+<p>A quale sede corrisponde ogni codice usato nei fogli e nelle altre piattaforme. Si riempie da solo con gli abbinamenti scelti nelle importazioni.</p>
+
+<h3 id="collegamenti-impostazioni">Impostazioni</h3>
+<p>Quando due fonti danno valori diversi vale la prima dell'elenco: per le curve Ento, per consumi e bollette Elyx. L'ordine lo cambia l'amministratore.</p>
 
 <h2 id="dati-energia">Dati e cartelle dell'energia</h2>
-<p>I documenti sull'energia si archiviano nella sottocartella <strong>energia</strong> dell'archivio, impostata in <a href="@/guida/amministrazione.html#percorsi">Amministrazione → Percorsi</a>. Per le norme sull'energia l'assistente ha l'argomento <strong>Energia</strong> (vedi <a href="@/guida/archivi.html#argomenti">Archivi → Argomenti</a> e <a href="@/assistente-ai.html#argomenti-specialistico">Assistente AI</a>).</p>
+<p>Le curve si archiviano nella cartella <strong>energia</strong>, impostata in <a href="@/guida/amministrazione.html#percorsi">Amministrazione → Configurazione → Percorsi</a>. Per le norme sull'energia l'assistente ha l'argomento <strong>Energia</strong> (vedi <a href="@/guida/archivi.html#argomenti">Archivi → Argomenti</a> e <a href="@/assistente-ai.html#argomenti-specialistico">Assistente AI</a>).</p>
 
 <h2 id="vedi-anche">Vedi anche</h2>
 <ul>

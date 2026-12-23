@@ -125,7 +125,7 @@ class PatrimonioApi(_Base):
         self.assertTrue(d["sedi"]["nocobase"])
         self.assertTrue(colonne["uuid"]["sola_lettura"] and colonne["uuid"]["sistema"])
         self.assertIn("superficie_scoperta_mq", colonne)  # v8 e script del 28/10
-        self.assertNotIn("superficie_lorda_mq", colonne)  # non usata da Aura (decisione dell'utente)
+        self.assertIn("superficie_lorda_mq", colonne)  # dal 23/12/2026: soglie di APE e diagnosi se manca l'interna
         self.assertEqual(colonne["possesso"]["opzioni"][:2], ["indisponibile", "proprieta"])
         campi = list(colonne)
         self.assertLess(campi.index("centro_costo"), campi.index("uuid"))  # sistema in fondo
@@ -159,7 +159,6 @@ class PatrimonioApi(_Base):
         self.assertEqual(immobili["etichette"]["ambito_id"]["1"], "1 – Ravenna")
         self.assertEqual(self._get(c, "/sedi", q="brisighella")["totale"], 1)
         self._get(c, "/sedi", stato=422, **{"f.inesistente": "1"})
-        self._get(c, "/sedi", stato=422, **{"f.superficie_lorda_mq": "1"})  # nascosta
         v = self._get(c, "/sedi/voci", **{"f.con_padiglioni": "1"})["voci"]
         self.assertEqual([x["etichetta"] for x in v], ["1RAU – Casa Circondariale", '1RAV – Ospedale "S. Maria delle Croci" Ravenna'])
         sch = self._get(c, "/sedi/9")

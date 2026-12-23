@@ -12,7 +12,8 @@ Percorsi sotto `/api/v1/contratti` (`/api/v1/proposte` è già delle proposte de
   (`POST /proposte/<id>/invia`): se il modulo non è completo per la sua natura la risposta è 422 con
   `errori` (campo → messaggio: l'app li segna in rosso e apre la schermata con l'elenco), altrimenti
   passa agli amministrativi (inviata), avvisati per e-mail: gli **Attivatori** scelti in Amministrazione →
-  Gruppi → Destinatari delle e-mail (common/destinatari_email.py; nessuno scelto = gruppo Amministrativi);
+  Organizzazione →
+  Destinatari delle e-mail (common/destinatari_email.py; nessuno scelto = gruppo Amministrativi);
 - gli **amministrativi** (permesso «Usa» sulla voce `contratti.presa_in_carico`) vedono nella stessa
   pagina gli affidamenti inviati (`GET /proposte?vista=amministrativi`), li **prendono in carico** o li
   **assegnano a un collega**, **confermano il titolo** (oggetto esteso, con l'avviso dei titoli simili
@@ -66,9 +67,12 @@ from common import destinatari_email as DE
 from common import gruppi as G
 from common.contratti import importazione as imp
 from common.contratti import dichiarazioni as D
+from common.contratti import unita as UO
 from common.contratti import motivazione as MOT
+from common.contratti import sigle as SIG
 from common.contratti import moduli_avvio as M
 from common.contratti import proposte as P
+from common.contratti import rup_anagrafica as RA
 from common.contratti.modelli import (
     BOZZA,
     CREATA,
@@ -79,7 +83,8 @@ from common.contratti.modelli import (
     AllegatoProposta,
     PropostaContratto,
 )
-from common.models import Gruppo, ModelloAtto, Ruolo, User
+from common.documenti import DocumentiError
+from common.models import Gruppo, ModelloAtto, Ruolo, Struttura, User
 from common.nocobase import scrittura
 from common.nocobase.db import colonne_presenti, messaggio_errore
 from common.contratti import tipi_ruolo as TR
@@ -198,6 +203,13 @@ async def _sigle(ids: set[str]) -> dict[str, str | None]:
     return {i: s for i, s in righe.all()}
 
 
+async def _compila_sigle(utenti: list[User]) -> None:
+    """Le iniziali a chi non ha la sigla per i contratti, se sono libere (common/contratti/sigle.py)."""
+    if nuove := await SIG.compila(db(), utenti):
+        audit(db(), utente(), "contratti.sigle", ente_id(), "COMPILA", {"sigle": nuove})
+        await db().commit()
+
+
 async def _rup_attivo(email: str | None) -> Rup | None:
     """La riga della tabella `rup` con questa e-mail (senza badare a maiuscole), se il RUP è attivo
     (`attivo` vuoto vale come attivo)."""
@@ -222,6 +234,25 @@ async def _richiede_rup() -> Rup:
 
 def _dati(p: PropostaContratto) -> dict[str, Any]:
     return {k: getattr(p, k) for k in (*P.CAMPI_RUP, *P.CAMPI_AMMINISTRATIVO)}
+
+
+async def _strutture() -> list[Struttura]:
+    return list(await db().scalars(select(Struttura).where(Struttura.ente_id == ente_id()).order_by(Struttura.ordine)))
+
+
+async def _unita_rup(email: str | None) -> list[dict[str, Any]]:
+    """Le unità operative del RUP (prima la principale, poi quelle ad interim)."""
+    trovate = await RA.schede(db(), _nb(), ente_id(), email=email) if email else []
+    return UO.unita(trovate[0].dati(None, riservati=False), await _strutture()) if trovate else []
+
+
+async def _da_censire(p: PropostaContratto) -> dict[str, Any] | None:
+    """L'operatore scritto a mano che non è nell'anagrafica: l'app chiede se aprire Contratti → Operatori."""
+    if not p.operatore_nome or (await _operatore(p))[0] is not None:
+        return None
+    return {"proposta_id": p.id, "denominazione": p.operatore_nome, "partita_iva": (p.operatore_piva or "").removeprefix("IT") or None,
+            "codice_fiscale": p.operatore_cf,
+            "tipo": "professionista" if p.categoria in CATEGORIE_SERVIZI_PROFESSIONALI else "impresa"}  # fmt: skip
 
 
 async def _allegati(p: PropostaContratto) -> list[AllegatoProposta]:
@@ -252,7 +283,9 @@ async def _vista(p: PropostaContratto, *, completa: bool = True) -> dict[str, An
     dati = _dati(p)
     v: dict[str, Any] = {
         "id": p.id, "stato": p.stato, "rup_utente_id": p.rup_utente_id, "rup_email": p.rup_email,
-        "rup_nome": nome(p.rup_utente_id), "procedura": p.procedura, "anno": p.anno,
+        "rup_nome": nome(p.rup_utente_id), "struttura_id": p.struttura_id,
+        "struttura_nome": s.descrizione if p.struttura_id and (s := await db().get(Struttura, p.struttura_id)) else None,
+        "procedura": p.procedura, "anno": p.anno,
         **_json(dati), "cup": P.codici_cup(p.cup), "finanziamento": (P.finanziamenti(p.finanziamento) or [None])[0],
         "soa_categorie": P.categorie_soa(p.soa_categorie),
         "valore_complessivo": _num(p.valore_complessivo), "importo_contrattuale": _num(p.importo_contrattuale),
@@ -307,7 +340,7 @@ async def _avvisa(destinatari: list[str | None], oggetto: str, testo: str, origi
     """Mette le e-mail in coda (nella transazione della richiesta); un avviso se la posta non c'è."""
     e = ente()
     if posta.config_ente(e.smtp_json) is None:
-        return "Posta in uscita non configurata: nessuna e-mail inviata (Amministrazione → Posta in uscita)"
+        return "Posta in uscita non configurata: nessuna e-mail inviata (Amministrazione → Configurazione → Posta in uscita)"
     link = await posta.indirizzo_app(db(), e)
     piede = (f"\nApri AURA, Contratti → Nuovi affidamenti:\n{link}/#/contratti\n" if link
              else "\nApri AURA, Contratti → Nuovi affidamenti.\n") + f"--\nE-mail inviata automaticamente da AURA per {e.nome}.\n"  # fmt: skip
@@ -348,6 +381,7 @@ async def riferimenti_proposte():
     sono_rup = await _rup_attivo(utente().email) is not None
     return {**P.regole_modulo(), "sono_rup": sono_rup, "messaggio": None if sono_rup else P.NON_RUP,
             "amministrativo": await _amministro(), "cpv_disponibile": _pacchetto("cpv") is not None,
+            "unita_operative": await _unita_rup(utente().email) if sono_rup else [],
             "ccnl_disponibile": _pacchetto("ccnl") is not None, "stati": list(STATI_PROPOSTA)}  # fmt: skip
 
 
@@ -507,6 +541,7 @@ class PropostaIn(BaseModel):
     definitivo e il CCNL li sceglie l'attivatore; l'importo del preventivo è quello contrattuale calcolato."""
 
     model_config = ConfigDict(extra="ignore")
+    struttura_id: str | None = Field(None, max_length=36)  # unità operativa, per i RUP che ne hanno più d'una
     categoria: str | None = Field(None, max_length=1)
     natura: str | None = Field(None, max_length=30)
     dec_nome: str | None = Field(None, max_length=150)
@@ -582,6 +617,8 @@ async def _applica(p: PropostaContratto, dati: dict[str, Any]) -> None:
               "operatore_nome"):  # fmt: skip
         if isinstance(dati.get(k), str):
             dati[k] = dati[k].strip() or None
+    if dati.get("struttura_id") and dati["struttura_id"] not in {u["id"] for u in await _unita_rup(p.rup_email)}:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "L'unità operativa scelta non è fra quelle del RUP (Contratti → RUP)")
     for k, v in dati.items():
         setattr(p, k, v)
     valori = P.calcola(_dati(p))
@@ -655,6 +692,8 @@ async def nuova_proposta():
     u = utente()
     p = PropostaContratto(ente_id=ente_id(), rup_utente_id=u.id, rup_email=u.email, stato=BOZZA,
                           anno=date.today().year, procedura=P.PROCEDURA_MODULO)  # fmt: skip
+    if len(unita := await _unita_rup(u.email)) == 1:
+        dati.setdefault("struttura_id", unita[0]["id"])
     await _applica(p, dati)
     db().add(p)
     await db().flush()
@@ -705,6 +744,12 @@ async def invia_proposta(proposta_id: str):
     p = await _del_rup_modificabile(proposta_id)
     await _richiede_rup()
     errori = await _errori(p)
+    if not p.struttura_id:
+        unita = await _unita_rup(p.rup_email)
+        if len(unita) == 1:
+            p.struttura_id = unita[0]["id"]
+        elif unita:
+            errori["struttura_id"] = "Scegli per quale unità operativa fai l'affidamento"
     if errori:
         return _errore_campi("Completa o correggi i campi segnati in rosso", errori)
     await _rifai_controllo(p)
@@ -722,7 +767,42 @@ async def invia_proposta(proposta_id: str):
         avvisi.append(a)
     audit(db(), u, "contratti.proposte", p.id, "INVIA")
     await db().commit()
-    return {**await _vista(p), "avvisi": avvisi}
+    return {**await _vista(p), "avvisi": avvisi, "operatore_da_censire": await _da_censire(p)}
+
+
+class OperatorePropostaIn(BaseModel):
+    operatore_id: int
+
+
+@bp.post("/proposte/<proposta_id>/operatore")
+@richiede_voce(V_PROPOSTE, G.USA)
+async def collega_operatore(proposta_id: str):
+    """Collega all'affidamento, e al suo contratto se non ne ha già uno, l'operatore appena aggiunto in Contratti →
+    Operatori (o già presente con un altro nome): lo fa il RUP del modulo o l'ufficio amministrativo."""
+    p = await _proposta(proposta_id)
+    await _leggibile(p)
+    if not (_mia(p) or await _amministro()):
+        raise ErroreApi(HTTPStatus.FORBIDDEN, "L'operatore lo collega il RUP o l'ufficio amministrativo")
+    await verifica_voce("contratti.operatori", G.USA)
+    s = _nb()
+    o = await scrittura.leggi(s, Operatore, corpo(OperatorePropostaIn).operatore_id)
+    if o is None:
+        raise ErroreApi(HTTPStatus.NOT_FOUND, "Operatore non trovato")
+    codice = None
+    if p.contratto_id and (c := await scrittura.leggi(s, Contratto, p.contratto_id)) is not None:
+        if c.operatore_id not in (None, o.id):
+            raise ErroreApi(HTTPStatus.CONFLICT, f"Il contratto {c.codice} ha già un altro operatore: cambialo dalla sua scheda")
+        codice = c.codice
+        if c.operatore_id is None:
+            await scrittura.aggiorna_campi(s, Contratto, c.id, _chi(), {"operatore_id": o.id})
+            audit(db(), utente(), "contratti.contratti", str(c.id), "MODIFICA", {"campi": ["operatore_id"], "proposta": p.id})
+            from routers import contratti as RC
+
+            await RC._salva(s, db())
+    p.operatore_id = o.id
+    audit(db(), utente(), "contratti.proposte", p.id, "OPERATORE", {"operatore": o.id})
+    await db().commit()
+    return {"operatore_id": o.id, "denominazione": o.denominazione, "contratto_codice": codice}
 
 
 @bp.delete("/proposte/<proposta_id>")
@@ -1124,6 +1204,7 @@ async def _assegna(p: PropostaContratto, a: User) -> list[str]:
     p.stato, p.presa_da, p.presa_il = PRESA_IN_CARICO, io.id, datetime.now().replace(microsecond=0)
     p.assegnatario_id = a.id
     avvisi: list[str] = []
+    await _compila_sigle(await _amministrativi())
     if not (await _sigle({a.id})).get(a.id):
         avvisi.append(f"{a.nome_completo or a.username} non ha ancora una sigla per i contratti: la assegna "
                       "l'amministratore, prima di «Crea contratto»")  # fmt: skip
@@ -1262,6 +1343,7 @@ async def assegnatari():
     """Gli Attivatori e gli utenti attivi del gruppo Amministrativi (e chi chiede, se non ne fa parte) con
     la loro sigla: il menu «Assegna a collega»."""
     elenco = await _amministrativi()
+    await _compila_sigle(elenco)
     if all(x.id != utente().id for x in elenco):
         elenco.append(utente())
     sigle = await _sigle({x.id for x in elenco})
@@ -1277,8 +1359,9 @@ async def sigle_mancanti():
     all'accesso dell'amministratore. Solo l'amministratore; elenco vuoto senza la migrazione 0121."""
     if not utente().ha_ruolo(Ruolo.ADMIN):
         raise ErroreApi(HTTPStatus.FORBIDDEN, "Le sigle le assegna l'amministratore")
-    elenco = [{"id": x.id, "username": x.username, "nome_completo": x.nome_completo, "email": x.email}
-              for x in await _amministrativi()]  # fmt: skip
+    persone = await _amministrativi()
+    await _compila_sigle(persone)
+    elenco = [{"id": x.id, "username": x.username, "nome_completo": x.nome_completo, "email": x.email} for x in persone]
     sigle = await _sigle({x["id"] for x in elenco})
     return {"utenti": [x for x in elenco if x["id"] in sigle and not (sigle[x["id"]] or "").strip()]}
 
@@ -1462,7 +1545,7 @@ async def _dichiarazioni(istruttoria: Path, dati: dict[str, Any]) -> tuple[list[
     """Una dichiarazione di assenza di conflitto di interessi per ogni persona (RUP, DEC o DL, CSE; chi ha più
     ruoli ne firma una), dal modello unico AURA_DICH_CONFLITTO (common/contratti/dichiarazioni.py) con i dati
     dell'anagrafica dei RUP (dipendenti) e di Operatori (esterni); senza modello il vecchio segnaposto."""
-    from composizione import carta_intestata
+    from composizione import CARTA_PREDEFINITA, carta_intestata, formato_documenti, impostazioni_ente
 
     modello = await _modello_dichiarazione()
     if modello is None:
@@ -1470,29 +1553,51 @@ async def _dichiarazioni(istruttoria: Path, dati: dict[str, Any]) -> tuple[list[
         return file, [D.AVVISO_SENZA_MODELLO, *avvisi]
     chiave = risorse().settings.chiave_cifratura or None
     carta = await carta_intestata(db(), ente_id())
-    from composizione import impostazioni_ente
-
     dati_ente = (await impostazioni_ente(db(), ente_id())).dati_json or {}
     contratto = {"oggetto_esteso": dati.get("oggetto_esteso"), "cig": dati.get("cig"), "cup": dati.get("cup")}
+    strutture = await _strutture()
+    struttura = next((s for s in strutture if s.id == dati.get("struttura_id")), None)
+    fissi = UO.valori_carta(struttura)
     pronti: list[tuple[D.Dichiarante, bytes]] = []
     avvisi: list[str] = []
+    if carta == CARTA_PREDEFINITA:
+        avvisi.append("Carta intestata non caricata: le dichiarazioni sono su un foglio senza intestazione (Amministrazione → "
+                      "Organizzazione → Dati per gli atti)")  # fmt: skip
+    elif struttura is None:
+        avvisi.append("Unità operativa dell'affidamento non indicata: nella carta intestata mancano i suoi dati (Contratti → RUP, "
+                      "Unità operative)")  # fmt: skip
     for persona in D.dichiaranti(dati):
         if persona.esterno:
             o = await D.operatore_esterno(_nb(), persona.nome)
             anagrafica = D.dati_da_operatore(o) if o is not None else {}
         else:
             scheda = await D.scheda_dipendente(db(), _nb(), ente_id(), persona.nome, persona.email, chiave)
-            anagrafica = D.dati_da_anagrafica(scheda) if scheda else {}
+            anagrafica = D.dati_da_anagrafica(scheda, UO.unita(scheda, strutture), dati.get("struttura_id") if D.RUP in persona.ruoli else None) if scheda else {}
         if not anagrafica:
             avvisi.append(f"Dichiarazione {persona.sigla()}: dati anagrafici di {persona.nome or persona.email} non "
                           "trovati (anagrafica dei RUP o Operatori): da completare prima della firma")  # fmt: skip
         risposte, valori = D.risposte_e_valori(persona, contratto, anagrafica)
         try:
-            pronti.append((persona, D.componi(modello.definizione_json, risposte, valori, dati_ente, carta)))
+            pronti.append((persona, D.componi(modello.definizione_json, risposte, valori, dati_ente,
+                                              CARTA_PREDEFINITA if persona.esterno else carta, fissi)))  # fmt: skip
         except (ValueError, odt.OdtNonValido) as e:
             avvisi.append(f"Dichiarazione {persona.sigla()} non composta: {e}")
-    file, altri = D.scrivi(istruttoria, pronti, dati.get("codice"))
+    formato, documenti, problema = await _nel_formato(await formato_documenti(db(), ente_id()), [x for _, x in pronti])
+    if problema:
+        avvisi.append(problema)
+    file, altri = D.scrivi(istruttoria, [(x, y) for (x, _), y in zip(pronti, documenti, strict=True)], dati.get("codice"), formato)
     return file, avvisi + altri
+
+
+async def _nel_formato(formato: str, documenti: list[bytes]) -> tuple[str, list[bytes], str | None]:
+    """I documenti ODT convertiti in [formato]; se la conversione non riesce restano ODT, con un avviso."""
+    if formato == "odt" or not documenti:
+        return formato, documenti, None
+    try:
+        return formato, [await risorse().documenti.converti(x, "documento.odt", formato) for x in documenti], None
+    except DocumentiError as e:
+        log.warning("Documenti dell'affidamento non convertiti in %s: %s", formato, e)
+        return "odt", documenti, f"Documenti scritti in .odt: conversione in .{formato} non riuscita ({e})"
 
 
 async def _cartella_e_documenti(p: PropostaContratto, c: Contratto) -> tuple[str | None, list[str], list[str]]:
@@ -1510,10 +1615,21 @@ async def _cartella_e_documenti(p: PropostaContratto, c: Contratto) -> tuple[str
         return relativa, list(p.documenti or []), avvisi
     istruttoria = cartella / P.FASE_ISTRUTTORIA
     documenti = []
+    from composizione import CARTA_PREDEFINITA, formato_documenti
+
     riepilogo = istruttoria / f"01_ModuloRUP_{c.codice}.odt"
-    if not riepilogo.exists():
+    if (esistente := D.gia_presente(riepilogo)) is not None:
+        riepilogo = esistente
+    else:
+        titolo, *righe = riepilogo_modulo(p, c.codice)
         try:
-            riepilogo.write_bytes(odt.nuovo_odt(riepilogo_modulo(p, c.codice)))
+            contenuto = odt.compila(CARTA_PREDEFINITA, {"intestazione": titolo, "preambolo": "\n".join(righe), "dispositivo": "",
+                                                        "chiusura": ""}, impagina=True)  # fmt: skip
+            formato, (contenuto,), problema = await _nel_formato(await formato_documenti(db(), ente_id()), [contenuto])
+            if problema:
+                avvisi.append(problema)
+            riepilogo = riepilogo.with_suffix(f".{formato}")
+            riepilogo.write_bytes(contenuto)
         except (OSError, odt.OdtNonValido) as e:
             avvisi.append(f"Riepilogo del modulo RUP non scritto: {getattr(e, 'strerror', None) or e}")
     if riepilogo.exists():
@@ -1524,7 +1640,9 @@ async def _cartella_e_documenti(p: PropostaContratto, c: Contratto) -> tuple[str
     if riga_rup is not None:
         firma = riga_rup.nome_firma if "nome_firma" in await colonne_presenti(_nb(), Rup) else None
         nome_rup = firma or riga_rup.nome
+    unita = await _unita_rup(p.rup_email)
     dati = {
+        "struttura_id": p.struttura_id or (unita[0]["id"] if unita else None),
         "codice": c.codice, "oggetto_esteso": p.oggetto_esteso, "cig": c.cig, "cup": ", ".join(P.codici_cup(p.cup)),
         "rup_nome": nome_rup or (rup.nome_completo if rup else None) or p.rup_email, "rup_email": p.rup_email,
         "dec_nome": p.dec_nome, "dec_ruolo": P.ruolo_direttore(p.natura), "data": date.today(),
@@ -1648,7 +1766,7 @@ async def crea_contratto(proposta_id: str):
     await db().commit()
     vista = RC._vista_contratto(c, await RC._Nomi.carica([c]))
     return {"contratto": vista, "cartella": c.percorso_cartella, "documenti": p.documenti or [], "avvisi": avvisi,
-            "proposta": await _vista(p, completa=False)}, HTTPStatus.CREATED
+            "operatore_da_censire": None if operatore_id else await _da_censire(p), "proposta": await _vista(p, completa=False)}, HTTPStatus.CREATED
 
 
 @bp.post("/proposte/<proposta_id>/cartella")

@@ -43,6 +43,17 @@ def tutto_configurato() -> CV.Contesto:
 
 
 class Registro(unittest.TestCase):
+    def test_dati_per_gli_atti(self):
+        """Arancio finché manca un dato dell'ente chiesto dai modelli attivi; non letti o completi: come prima."""
+        c = tutto_configurato()
+        for mancanti, configurata in ((None, True), ([], True), (["Sede", "PEC"], False)):
+            c.dati_atti_mancanti = mancanti
+            self.assertEqual(CV.valuta(c)["amministrazione.dati_atti"].configurata, configurata)
+        c.dati_atti_mancanti = [f"D{i}" for i in range(7)]
+        r = CV.valuta(c)["amministrazione.dati_atti"].mancanti[0]
+        self.assertTrue(r.cosa.endswith("D4 e altri 2"))
+        self.assertEqual(r.dove, "Amministrazione → Organizzazione → Dati per gli atti")
+
     def test_chiavi_del_registro_sono_voci_del_menu(self):
         for chiave in CV.REGISTRO:
             self.assertIn(chiave, G.VOCI, chiave)
@@ -69,7 +80,7 @@ class Registro(unittest.TestCase):
         # limitazioni: la funzione va, una parte no
         self.assertEqual([r.dove for r in stati["patrimonio.mappa"].limitazioni], ["file .env del server: PATRIMONIO_CATASTO_WFS"])
         self.assertIn("Archivi → Server MCP: Zornade", [r.dove for r in stati["archivi.popola"].limitazioni])
-        self.assertIn("Amministrazione → Collegamento al RAG", [r.dove for r in stati["atti.assistente"].limitazioni])
+        self.assertIn("Amministrazione → Configurazione → Collegamento al RAG", [r.dove for r in stati["atti.assistente"].limitazioni])
         # cosa e dove, per l'assistente: il modello sul server
         self.assertEqual(stati["atti.assistente"].mancanti[0].dove, "file .env del server: LLM_PROVIDER, LLM_BASE_URL, LLM_MODEL")
         self.assertEqual(stati["archivi.server_mcp"].mancanti[0].dove, "Archivi → Server MCP: aggiungi e attiva un server")

@@ -50,7 +50,7 @@ class MappaEdificiApi(unittest.TestCase):
                 await db.flush()
                 gruppo = gruppi["ENERGIA"]
                 for voce in G.FOGLIE:
-                    permesso = G.MOSTRA if voce == "energia" else G.INATTIVO
+                    permesso = G.MOSTRA if voce.startswith("energia.") else G.INATTIVO
                     gv = await db.get(GruppoVoce, (gruppo.id, voce))
                     if gv is None:
                         db.add(GruppoVoce(gruppo_id=gruppo.id, voce=voce, permesso=permesso))
@@ -114,12 +114,13 @@ class MappaEdificiApi(unittest.TestCase):
         self.assertTrue(all(s["lat"] is not None for s in sulla_mappa))
         self._r(e, "get", "/mappa/contorni", query_string={"ids": ""})
         self._r(e, "get", "/mappa/3dtiles", 404)  # vista 3D Tiles tolta
-        self._r(e, "get", "/sedi", 403)
+        self._r(e, "get", "/sedi")  # 23/12/2026: i selettori di Energia leggono le sedi, come Prev. incendi
+        self._r(e, "get", "/catasto", 403)
         # chi non ha nessuna delle tre voci non apre la mappa
         async def spegni():
             motore = create_async_engine(self.url)
             async with AsyncSession(motore) as db:
-                for gv in (await db.scalars(select(GruppoVoce).where(GruppoVoce.voce == "energia"))).all():
+                for gv in (await db.scalars(select(GruppoVoce).where(GruppoVoce.voce.like("energia.%")))).all():
                     gv.permesso = G.INATTIVO
                 await db.commit()
             await motore.dispose()

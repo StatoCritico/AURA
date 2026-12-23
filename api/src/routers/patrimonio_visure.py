@@ -5,7 +5,7 @@ sezione 4; 19/12/2026). Stesso prefisso del router del Patrimonio (`/api/v1/patr
 - L'utente della sessione del servizio è SEMPRE l'utente AURA della richiesta (mai uno indicato dal client).
 - Gli input verso la pagina dell'Agenzia (clic, testo, tasti) passano al servizio e non si registrano mai:
   né nei log né nel registro delle attività.
-- I file arrivano nella cartella `visure` (Amministrazione → Percorsi) divisa per ambito e sede
+- I file arrivano nella cartella `visure` (Amministrazione → Configurazione → Percorsi) divisa per ambito e sede
   (common/patrimonio/cartelle_visure.py); `GET /visure/lavori/<id>` li copia (idempotente) e, a lavoro
   concluso e tutto copiato, chiede al servizio di cancellare i suoi temporanei.
 
@@ -511,7 +511,7 @@ async def lavori_crea_elenco_ente():
     dell'ente), senza documenti; a lavoro concluso il confronto con il Catasto di AURA (common/patrimonio/elenco_ente.py)
     va nella cartella `visure/_elenco_ente` (JSON e CSV)."""
     if not _cf_dell_ente():
-        raise ErroreApi(HTTPStatus.CONFLICT, "Manca il codice fiscale dell'ente: scrivilo in Amministrazione → Profilo "
+        raise ErroreApi(HTTPStatus.CONFLICT, "Manca il codice fiscale dell'ente: scrivilo in Amministrazione → Organizzazione → Profilo "
                         "dell'ente")  # fmt: skip
     async with _client() as c:
         try:

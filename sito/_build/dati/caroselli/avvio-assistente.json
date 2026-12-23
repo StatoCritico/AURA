@@ -16,7 +16,7 @@
       "img": "assistente-ai/rag.webp",
       "alt": "Collegamento al RAG con indirizzo e chiave",
       "titolo": "Collega il RAG (facoltativo)",
-      "testo": "Per caricare documenti e farci domande, collega il RAG dell'ente in Amministrazione → Collegamento al RAG.",
+      "testo": "Per caricare documenti e farci domande, collega il RAG dell'ente in Amministrazione → Configurazione → Collegamento al RAG.",
       "link": "@/assistente-ai.html#rag",
       "etichetta_link": "Il RAG"
     },
@@ -40,7 +40,7 @@
       "img": "avvio-rapido/gruppi.webp",
       "alt": "Matrice dei permessi con le schede di Atti aperte",
       "titolo": "Permesso ai gruppi",
-      "testo": "In Amministrazione → Gruppi dai il permesso su Atti → Assistente ai gruppi che lo usano.",
+      "testo": "In Amministrazione → Organizzazione → Gruppi dai il permesso su Atti → Assistente ai gruppi che lo usano.",
       "link": "@/guida/amministrazione.html#gruppi",
       "etichetta_link": "Gruppi nella Guida"
     },

@@ -42,7 +42,8 @@ https://github.com/statocritico/eugenio). In AURA: la mappa del Patrimonio
 Visura API incluso e modificato: «Visura API - zornade (https://github.com/zornade/visura-api)»,
 Copyright (C) 2026 zornade (https://zornade.com), AGPL-3.0-only. In AURA: l'originale in
 vendor/visura-api (con i suoi LICENSE e NOTICE, da conservare) e il servizio derivato
-visure-sister (visure catastali con accesso assistito SPID/CIE).
+visure-sister (visure catastali con accesso assistito SPID/CIE), da cui deriva anche portali-energia
+(portali dell'energia con l'accesso dell'utente).
 
 MikeOSS, idee riprese: «MikeOSS – open-legal-products (https://github.com/open-legal-products/mike)»,
 AGPL-3.0. In AURA: citazioni verificate sul testo (common/citazioni.py), ricerca nei documenti, versioni

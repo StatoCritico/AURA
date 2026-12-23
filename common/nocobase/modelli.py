@@ -18,7 +18,7 @@ vincoli CHECK). common/tests/test_tabelle_dati_base.py controlla che la 0029 abb
   tipo         "scelta" (con `opzioni`), "rif" (chiave esterna, `rif` = tabella), "testo_lungo";
   sistema      colonna di sistema (uuid, valido_dal, creato_il, bitrix_id...): sola lettura, in fondo;
   sola_lettura non modificabile da AURA (es. codice del contratto, assegnato dal trigger);
-  nascosta     non mostrata (es. superficie_lorda_mq, "non usata da Aura" per decisione dell'utente);
+  nascosta     non mostrata (dal 23/12/2026 superficie_lorda_mq è di nuovo mostrata: la usa Energia);
   facoltativa  può mancare nello schema reale: "v8", "v9", "v10", "v11" (migrazione 0120 di AURA del
                10/12/2026: colonne nuove di `contratti`) se la migrazione non è ancora eseguita, o
                il nome dello script che l'ha aggiunta; AURA la usa solo se information_schema la elenca;
@@ -188,7 +188,7 @@ class Sede(_Sistema, BaseNocobase):
         "Superficie scoperta m²", facoltativa="superficie_scoperta_2026-10-28",
         aiuto="Coperture calpestabili (ne interne ne esterne)"))
     superficie_lorda_mq: Mapped[Decimal | None] = mapped_column(MQ, info=_i(
-        "Superficie lorda m²", nascosta=True, aiuto="NON USATA (28/10/2026): nascosta e non usata da Aura"))
+        "Superficie lorda m²", aiuto="Lorda totale. Energia la usa per le soglie di APE e diagnosi se manca l'interna (23/12/2026)"))
     # colonna storica censito_infocad: «censita nel gestionale tecnico dell'ente» (nome del prodotto
     # in PATRIMONIO_NOME_GESTIONALE, es. il software di facility management usato dall'ufficio)
     censito_infocad: Mapped[bool | None] = mapped_column(Boolean, info=_i(_ETICHETTA_GESTIONALE))

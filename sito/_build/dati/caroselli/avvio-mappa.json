@@ -40,7 +40,7 @@
       "img": "avvio-rapido/gruppi-mappa.webp",
       "alt": "Matrice dei permessi con la riga Mappa di Patrimonio",
       "titolo": "Permesso",
-      "testo": "In Amministrazione → Gruppi dai il permesso su Patrimonio → Mappa: <span class=\"perm mostra\">Mostra</span> per consultare, <span class=\"perm usa\">Usa</span> per modificare.",
+      "testo": "In Amministrazione → Organizzazione → Gruppi dai il permesso su Patrimonio → Mappa: <span class=\"perm mostra\">Mostra</span> per consultare, <span class=\"perm usa\">Usa</span> per modificare.",
       "link": "@/guida/amministrazione.html#gruppi",
       "etichetta_link": "Gruppi nella Guida"
     },

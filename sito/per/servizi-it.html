@@ -60,7 +60,7 @@
 <ul>
 <li>Software libero (AGPL): il codice si legge, si verifica e si installa senza vincoli di fornitore.</li>
 <li>Sicurezza di base già attiva: secondo fattore per gli amministratori, chiavi cifrate nel database, controllo delle uscite verso l'esterno, intestazioni di sicurezza.</li>
-<li>Una pagina, <span class="percorso">Amministrazione → Stato dei servizi</span>, dice che cosa funziona, che cosa no e come rimediare.</li>
+<li>Una pagina, <span class="percorso">Amministrazione → Configurazione → Stato dei servizi</span>, dice che cosa funziona, che cosa no e come rimediare.</li>
 </ul>
 <p>Per l'installazione passo per passo vedi <a href="../installazione.html">Installazione</a>; qui trovi i punti che interessano la rete, i server e la sicurezza dell'ente.</p>
 <section class="car-sez car-vetrina" aria-labelledby="per-servizi-it-accesso">
@@ -129,7 +129,7 @@
 <div class="tabella-scorri" tabindex="0" role="region" aria-label="Tabella"><table class="tabella">
 <thead><tr><th>Controllo</th><th>Che cosa fa</th><th>Dove</th></tr></thead>
 <tbody>
-<tr><td>Secondo fattore</td><td>Obbligatorio per chi ha il ruolo di amministratore, con qualunque accesso (locale, Active Directory, Keycloak): codice dell'app di autenticazione e 10 codici di recupero. Si azzera da <span class="percorso">Amministrazione → Utenti</span> se il telefono va perso.</td><td><a href="../installazione.html#primo-accesso">Primo accesso</a></td></tr>
+<tr><td>Secondo fattore</td><td>Obbligatorio per chi ha il ruolo di amministratore, con qualunque accesso (locale, Active Directory, Keycloak): codice dell'app di autenticazione e 10 codici di recupero. Si azzera da <span class="percorso">Amministrazione → Organizzazione → Utenti</span> se il telefono va perso.</td><td><a href="../installazione.html#primo-accesso">Primo accesso</a></td></tr>
 <tr><td>Password e sessioni</td><td>Almeno 16 caratteri per l'amministratore e 8 per gli altri; tentativi di accesso limitati; sessione a scadenza.</td><td><a href="../installazione.html#configurazione">Configurazione</a></td></tr>
 <tr><td>Segreti</td><td>Le chiavi dei servizi (modelli, server MCP, posta, Keycloak) sono cifrate nel database e non si rileggono. Nel repository un controllo automatico (gitleaks) cerca segreti a ogni invio e, in sviluppo, prima di ogni commit.</td><td><a rel="noopener" href="https://github.com/StatoCritico/AURA">Repository</a></td></tr>
 <tr><td>Riservatezza</td><td>Prima di mandare un testo a un servizio esterno AURA cerca dati personali e riservati (codici fiscali, IBAN, dati sanitari vicino a un nome…). Modalità rigida, bilanciata (predefinita) o aperta; pseudonimizzazione reversibile verso il modello esterno; registro delle uscite senza il contenuto.</td><td><a href="../guida/amministrazione.html#riservatezza">Riservatezza</a></td></tr>
@@ -161,7 +161,7 @@
 <li>«Prova il collegamento» mostra l'indirizzo di ritorno da registrare nel client: <code>https://&lt;dominio&gt;/api/v1/auth/oidc/callback</code>.</li>
 </ol>
 <h3 id="primo-accesso">Primo accesso e gruppi</h3>
-<p>Chi entra la prima volta con Active Directory o Keycloak finisce nel gruppo <strong>Visitatori</strong>, senza ruoli. L'amministratore lo assegna a un gruppo in <a href="../guida/amministrazione.html#utenti">Amministrazione → Utenti</a>; i permessi si regolano in <a href="../guida/amministrazione.html#gruppi">Gruppi</a>. Oggi i gruppi di AURA non vengono dai gruppi di Active Directory o di Keycloak. L'uscita da AURA chiude solo la sessione di AURA.</p>
+<p>Chi entra la prima volta con Active Directory o Keycloak finisce nel gruppo <strong>Visitatori</strong>, senza ruoli. L'amministratore lo assegna a un gruppo in <a href="../guida/amministrazione.html#utenti">Amministrazione → Organizzazione → Utenti</a>; i permessi si regolano in <a href="../guida/amministrazione.html#gruppi">Gruppi</a>. Oggi i gruppi di AURA non vengono dai gruppi di Active Directory o di Keycloak. L'uscita da AURA chiude solo la sessione di AURA.</p>
 
 <h2 id="rete-server-sito">Rete locale, server e sito dell'ente</h2>
 <h3 id="porte">Porte e nomi</h3>
@@ -198,9 +198,9 @@
 <p>Le <strong>postazioni degli utenti</strong> caricano lo sfondo della mappa da <code>geoportale.agea.gov.it</code> e <code>tile.openstreetmap.org</code> e gli edifici 3D da <code>eugenio.statocritico.it</code>; se la rete blocca le tessere, AURA le fa passare dal proprio server. La cartografia catastale passa sempre dal server.</p>
 <div class="nota"><p><strong>Nota.</strong> Oggi AURA non ha un supporto dedicato per un <strong>proxy in uscita</strong>: il controllo degli indirizzi interni rifiuterebbe l'indirizzo del proxy. Consenti al server di AURA l'uscita diretta verso i domini sopra, oppure segnala il caso dalla pagina <a href="../contatti.html">Contatti</a>.</p></div>
 <h3 id="cartelle-condivise">Cartelle condivise</h3>
-<p>La cartella dei contratti dell'ente (di solito una condivisione CIFS/SMB) si monta sul server di AURA con proprietario uid e gid 10001 e si indica nel <code>.env</code> con <code>AURA_CONTRATTI_HOST</code>: il file di Compose la monta in API e worker (vedi <a href="../installazione.html#env-cartelle">Cartelle dei file</a>). Non è nelle copie di sicurezza di AURA: segue quelle del server di file. Dentro, ogni contratto ha la sua cartella con le sottocartelle di fase. Le sottocartelle per catasto, visure, energia e normativa si impostano in <a href="../guida/amministrazione.html#percorsi">Amministrazione → Percorsi</a>. AURA indicizza il testo dei documenti ogni 10 minuti per la ricerca.</p>
+<p>La cartella dei contratti dell'ente (di solito una condivisione CIFS/SMB) si monta sul server di AURA con proprietario uid e gid 10001 e si indica nel <code>.env</code> con <code>AURA_CONTRATTI_HOST</code>: il file di Compose la monta in API e worker (vedi <a href="../installazione.html#env-cartelle">Cartelle dei file</a>). Non è nelle copie di sicurezza di AURA: segue quelle del server di file. Dentro, ogni contratto ha la sua cartella con le sottocartelle di fase. Le sottocartelle per catasto, visure, energia e normativa si impostano in <a href="../guida/amministrazione.html#percorsi">Amministrazione → Configurazione → Percorsi</a>. AURA indicizza il testo dei documenti ogni 10 minuti per la ricerca.</p>
 <h3 id="posta">Posta</h3>
-<p>AURA manda e-mail (avvisi normativi, monitor delle convenzioni, affidamenti inviati dai RUP e respinti, notifiche) tramite il server SMTP dell'ente, configurato in <a href="../guida/amministrazione.html#posta">Amministrazione → Posta in uscita</a> con un'e-mail di prova. Senza posta, AURA non invia avvisi. Chi riceve gli avvisi degli affidamenti si sceglie in <a href="../guida/amministrazione.html#gruppi-destinatari-email">Amministrazione → Gruppi → Destinatari delle e-mail</a>.</p>
+<p>AURA manda e-mail (avvisi normativi, monitor delle convenzioni, affidamenti inviati dai RUP e respinti, notifiche) tramite il server SMTP dell'ente, configurato in <a href="../guida/amministrazione.html#posta">Amministrazione → Configurazione → Posta in uscita</a> con un'e-mail di prova. Senza posta, AURA non invia avvisi. Chi riceve gli avvisi degli affidamenti si sceglie in <a href="../guida/amministrazione.html#gruppi-destinatari-email">Amministrazione → Organizzazione → Destinatari delle e-mail</a>.</p>
 <h3 id="sito-ente">Pagine pubbliche sul sito dell'ente</h3>
 <p>AURA pubblica due pagine senza accesso, da collegare con un link dal sito istituzionale:</p>
 <ul>
@@ -211,7 +211,7 @@
 <h3 id="collegamenti">Webhook e server MCP</h3>
 <p>Con i <a href="../guida/archivi.html#webhook">webhook</a> AURA scrive verso un gestionale esterno (oggi Bitrix24) il RUP dei contratti; l'indirizzo è cifrato e mascherato. Come <a href="../guida/archivi.html#server-mcp-aura">server MCP</a>, AURA risponde su <code>/api/v1/mcp</code> a programmi esterni autorizzati con la chiave personale dell'utente: strumenti di sola lettura, con i permessi dell'utente, al massimo 300 chiamate ogni 15 minuti, ogni chiamata registrata.</p>
 <h3 id="stato-copie">Stato dei servizi e copie di sicurezza</h3>
-<p><a href="../guida/amministrazione.html#stato-servizi">Amministrazione → Stato dei servizi</a> controlla insieme database, coda dei lavori, modelli, RAG, Normattiva, server MCP, visure, cartella dei contratti, spazio dell'archivio e posta, con impatto e rimedio. Dall'esterno si verifica con <code>/api/v1/health</code> e <code>/api/v1/ready</code>.</p>
+<p><a href="../guida/amministrazione.html#stato-servizi">Amministrazione → Configurazione → Stato dei servizi</a> controlla insieme database, coda dei lavori, modelli, RAG, Normattiva, server MCP, visure, cartella dei contratti, spazio dell'archivio e posta, con impatto e rimedio. Dall'esterno si verifica con <code>/api/v1/health</code> e <code>/api/v1/ready</code>.</p>
 <p>Lo script di copia di sicurezza salva ogni notte il database e i file (14 giorni): portate le copie fuori dal server. Vedi <a href="../installazione.html#copie-di-sicurezza">Copie di sicurezza</a>.</p>
 
 <h2 id="vedi-anche">Vedi anche</h2>

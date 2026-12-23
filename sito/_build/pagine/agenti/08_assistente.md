@@ -79,7 +79,7 @@ AURA **non contiene un modello linguistico**: si collega a quello scelto dall'en
 Si possono combinare: modello interno principale (`LLM_*`) e uno esterno facoltativo (`LLM_ESTERNO_*`) per i
 testi che il controllo delle uscite lascia passare. Per la ricerca per significato serve un modello di
 **embedding** (`EMBEDDING_*`, es. BAAI/bge-m3); senza, la ricerca è solo per parole. Il **RAG** è un servizio
-separato (Amministrazione → Collegamento al RAG), facoltativo. @/assistente-ai.html#ia-interna-esterna
+separato (Amministrazione → Configurazione → Collegamento al RAG), facoltativo. @/assistente-ai.html#ia-interna-esterna
 
 ### MCP: AURA come client
 

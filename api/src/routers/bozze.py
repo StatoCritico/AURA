@@ -37,6 +37,7 @@ from composizione import (
     carta_intestata,
     data_riferimento,
     documento_odt,
+    struttura_atto,
     documento_odt_con_omissis,
     valuta,
 )
@@ -613,13 +614,14 @@ async def _testo(sessione, bozza: Bozza, formato: str, omissis: bool) -> bytes:
     """Il testo dell'atto sulla carta intestata (odt composto, gli altri convertiti)."""
     valutazione = await valuta(sessione, bozza, _profilo(bozza))
     carta = await carta_intestata(sessione, bozza.ente_id)
+    struttura = await struttura_atto(sessione, bozza)
     try:
         odt = (
             await documento_odt_con_omissis(
-                carta, valutazione, risorse().llm if impostazioni().llm_dati_personali else None
+                carta, valutazione, risorse().llm if impostazioni().llm_dati_personali else None, struttura
             )
             if omissis
-            else documento_odt(carta, valutazione, evidenzia=not formato.startswith("pdf"))
+            else documento_odt(carta, valutazione, evidenzia=not formato.startswith("pdf"), struttura=struttura)
         )
     except DatiPersonaliNonDisponibili as e:
         # mai un documento "con omissis" con i dati in chiaro

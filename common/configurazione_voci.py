@@ -47,7 +47,7 @@ ENV = "file .env del server"  # dove si configura ciò che sta solo sul server
 @dataclass(frozen=True)
 class Requisito:
     """Una cosa da configurare: [cosa] in parole semplici, [dove] percorso nell'interfaccia
-    («Amministrazione → Posta in uscita») o variabile del file .env (mai il valore)."""
+    («Amministrazione → Configurazione → Posta in uscita») o variabile del file .env (mai il valore)."""
 
     cosa: str
     dove: str
@@ -67,6 +67,7 @@ class Contesto:
     server_mcp: list[dict] = field(default_factory=list)  # {codice, attivo, url (bool), chiave (bool)}
     cartella_contratti: bool = False  # la cartella CONTRATTI esiste ed è una cartella
     webhook_bitrix: bool = False  # un webhook Bitrix24 attivo con indirizzo e mappatura completa
+    dati_atti_mancanti: list[str] | None = None  # dati dell'ente chiesti dai modelli attivi e ancora vuoti (None: non letti)
     ricerca_web: bool = False  # motore della ricerca web configurato (chiave, o indirizzo di SearXNG)
 
 
@@ -96,7 +97,7 @@ def modello_linguistico(c: Contesto) -> Requisito | None:
 def rag(c: Contesto) -> Requisito | None:
     if c.rag and c.rag.get("url") and c.rag.get("chiave_cifrata"):
         return None
-    return Requisito("Collegamento al RAG dell'ente (indirizzo e chiave)", "Amministrazione → Collegamento al RAG")
+    return Requisito("Collegamento al RAG dell'ente (indirizzo e chiave)", "Amministrazione → Configurazione → Collegamento al RAG")
 
 
 def posta_in_uscita(c: Contesto) -> Requisito | None:
@@ -104,7 +105,16 @@ def posta_in_uscita(c: Contesto) -> Requisito | None:
 
     if posta.config_ente(c.smtp) is not None:
         return None
-    return Requisito("Server di posta per le email di AURA", "Amministrazione → Posta in uscita")
+    return Requisito("Server di posta per le email di AURA", "Amministrazione → Configurazione → Posta in uscita")
+
+
+def dati_per_atti(c: Contesto) -> Requisito | None:
+    """I dati che i modelli di atto attivi prendono dall'ente (23/12/2026): basta che ne manchi uno."""
+    if not c.dati_atti_mancanti:
+        return None
+    primi, altri = c.dati_atti_mancanti[:5], len(c.dati_atti_mancanti) - 5
+    return Requisito("Dati dell'ente per gli atti: " + ", ".join(primi) + (f" e altri {altri}" if altri > 0 else ""),
+                     "Amministrazione → Organizzazione → Dati per gli atti")
 
 
 def servizio_visure(c: Contesto) -> Requisito | None:
@@ -192,6 +202,7 @@ REGISTRO: dict[str, Voce] = {
     "trasparenza.verifiche_anac": Voce(essenziali=(modello_linguistico,)),
     "trasparenza.anticorruzione": Voce(limitazioni=(modello_linguistico,)),
     "strumenti.da_pdf": Voce(limitazioni=(rag,)),  # i PDF scansionati li legge il RAG
+    "amministrazione.dati_atti": Voce(essenziali=(dati_per_atti,)),
     "amministrazione.rag": Voce(essenziali=(rag,)),
     "amministrazione.posta": Voce(essenziali=(posta_in_uscita,)),
     "amministrazione.registro_ia": Voce(limitazioni=(modello_linguistico,)),  # S2: senza modello, solo MCP

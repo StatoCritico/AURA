@@ -10,7 +10,7 @@ import '../crediti.dart';
 /// la revoca. API: /api/v1/mcp/chiavi e /api/v1/mcp/info.
 ///
 /// Si apre dal menu utente («Chiavi per strumenti MCP», voce da collegare in home_shell.dart) con
-/// `mostraChiaviMcp(context)` e da Amministrazione → Utenti con `mostraChiaviMcp(context, utente: u)`
+/// `mostraChiaviMcp(context)` e da Amministrazione → Organizzazione → Utenti con `mostraChiaviMcp(context, utente: u)`
 /// (solo ADMIN: le chiavi di un altro utente).
 Future<void> mostraChiaviMcp(BuildContext context, {Map<String, dynamic>? utente}) => showDialog<void>(
   context: context,

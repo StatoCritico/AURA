@@ -8,7 +8,7 @@ import 'tre_colonne.dart';
 /// fatto l'accesso con Active Directory o Keycloak e non è ancora assegnato), al centro i
 /// gruppi, a destra il gruppo selezionato con i suoi utenti. Le frecce sopra i gruppi
 /// spostano l'utente da Visitatori al gruppo selezionato (→) e dal suo gruppo a Visitatori (←).
-/// I ruoli interni derivano dal gruppo (Amministrazione → Gruppi): qui non si scelgono.
+/// I ruoli interni derivano dal gruppo (Amministrazione → Organizzazione → Gruppi): qui non si scelgono.
 class UtentiEntePage extends StatefulWidget {
   const UtentiEntePage({super.key});
 

@@ -67,6 +67,7 @@ const etichetteCampiProposta = {
   'valore_complessivo': 'Valore complessivo (soglia)',
   'piu_preventivi': 'Più preventivi',
   'numero_preventivi': 'Numero dei preventivi',
+  'struttura_id': 'Unità operativa',
   'operatore_nome': 'Operatore economico',
   'operatore_piva': 'Partita IVA',
   'operatore_cf': 'Codice fiscale',

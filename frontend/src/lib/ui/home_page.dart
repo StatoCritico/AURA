@@ -8,7 +8,7 @@ const _descrizioni = {
   'Patrimonio': 'Immobili dell\'azienda: edifici, dati catastali e documenti.',
   'Contratti': 'Affidamenti diretti, accordi quadro e gare.',
   'Manutenzione': 'Manutenzione degli immobili e degli impianti (disponibile successivamente).',
-  'Energia': 'Consumi, forniture e contratti dell\'energia (disponibile successivamente).',
+  'Energia': 'APE e diagnosi, autoproduzione, contatori e curve, convenzioni, CER, GSE e ARERA.',
   'Archivi': 'Archivi dei documenti e aggiornamenti delle norme da Normattiva.',
   'Atti': 'Redazione degli atti guidata dai modelli, controllo successivo di regolarità, libreria normativa, '
       'modelli e checklist dell\'ente e l\'assistente, che scrive e rivede testi e risponde sui documenti.',

@@ -1,4 +1,4 @@
-"""Amministrazione → Stato dei servizi (AURA, funzione B5 della relazione BCC rev. 2).
+"""Amministrazione → Configurazione → Stato dei servizi (AURA, funzione B5 della relazione BCC rev. 2).
 
 Ispirata al comando `/doctor` di BetterCallClaude Italia (commands/doctor.md): verifica in un
 colpo solo i servizi da cui dipende AURA e, per ciascuno, dice in linguaggio semplice com'è
@@ -493,9 +493,9 @@ def controlli(dati: dict[str, Any]) -> list[Controllo]:
                   "corretta.", _converter),
         Controllo("rag", "RAG dell'ente", DOCUMENTI,
                   "Senza RAG l'assistente non accetta documenti e le scansioni non si leggono.",
-                  "Controlla in Amministrazione → Collegamento al RAG indirizzo e chiave (pulsante «Prova»); "
+                  "Controlla in Amministrazione → Configurazione → Collegamento al RAG indirizzo e chiave (pulsante «Prova»); "
                   "se la chiave è scaduta chiedine una nuova a chi gestisce il RAG.", _rag(dati["rag"]),
-                  come_attivare="Collega il RAG in Amministrazione → Collegamento al RAG."),
+                  come_attivare="Collega il RAG in Amministrazione → Configurazione → Collegamento al RAG."),
         Controllo("normattiva_sync", "Normattiva: aggiornamento notturno", NORMATIVA,
                   "Senza l'aggiornamento notturno i testi delle norme in archivio possono non essere quelli "
                   "vigenti.",
@@ -528,9 +528,9 @@ def controlli(dati: dict[str, Any]) -> list[Controllo]:
                   "Libera spazio sul disco dell'archivio (ARCHIVIO_DIR) o ampliane il volume.", _archivio),
         Controllo("posta", "Posta in uscita", BASE,
                   "Senza posta in uscita le notifiche email non partono.",
-                  "Controlla la configurazione in Amministrazione → Posta in uscita (pulsante «Prova»).",
+                  "Controlla la configurazione in Amministrazione → Configurazione → Posta in uscita (pulsante «Prova»).",
                   _posta(dati["smtp"]),
-                  come_attivare="Configura il server di posta in Amministrazione → Posta in uscita."),
+                  come_attivare="Configura il server di posta in Amministrazione → Configurazione → Posta in uscita."),
     ]  # fmt: skip
     for s in dati["mcp"]:
         elenco.append(Controllo(

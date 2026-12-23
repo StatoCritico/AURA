@@ -17,13 +17,16 @@ import 'vista_mappa.dart';
 /// Manutenzione o Energia); un clic su un edificio della mappa lo sceglie nell'elenco. Gli edifici
 /// senza coordinate restano nell'elenco, segnati, ma non hanno un posto sulla mappa.
 class EdificiMappaPage extends StatefulWidget {
-  const EdificiMappaPage({super.key, required this.titolo, this.controllo});
+  const EdificiMappaPage({super.key, required this.titolo, this.controllo, this.pannello});
 
   /// Nome della voce (Manutenzione, Energia).
   final String titolo;
 
   /// Per le prove: collegamento con la mappa (messaggi mandati e ricevuti).
   final ControlloVistaMappa? controllo;
+
+  /// Scheda dell'edificio scelto, sotto la mappa (Energia, 23/12/2026); si chiude con la X. null: solo la mappa.
+  final Widget Function(int sedeId)? pannello;
 
   /// Larghezza dell'elenco a sinistra.
   static const larghezzaElenco = 600.0;
@@ -75,6 +78,7 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
   String _ordine = 'codice';
   bool _crescente = true;
   int? _scelta;
+  bool _pannelloChiuso = false;
   bool _vistaPronta = false;
   List<String> _avvisi = const [];
   String? _errore;
@@ -202,7 +206,10 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
   void _scegli(int id, {bool dallaMappa = false}) {
     final s = _sedi.where((x) => x['id'] == id).firstOrNull;
     if (s == null) return;
-    setState(() => _scelta = id);
+    setState(() {
+      _scelta = id;
+      _pannelloChiuso = false;
+    });
     if (dallaMappa) {
       // la riga scelta sulla mappa torna in vista nell'elenco (se i filtri la mostrano)
       final i = _filtrati.indexWhere((x) => x['id'] == id);
@@ -437,7 +444,26 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
                     Expanded(child: Text(a, style: tema.textTheme.bodySmall)),
                   ]),
                 ),
-              Expanded(child: VistaMappa(controllo: _vista)),
+              Expanded(flex: 2, child: VistaMappa(controllo: _vista)),
+              if (widget.pannello != null && _scelta != null && !_pannelloChiuso) ...[
+                const Divider(height: 1),
+                Expanded(
+                  flex: 3,
+                  child: Stack(children: [
+                    Positioned.fill(child: KeyedSubtree(key: ValueKey('pannello-$_scelta'), child: widget.pannello!(_scelta!))),
+                    Positioned(
+                      top: 4,
+                      right: 12,
+                      child: IconButton(
+                        key: const ValueKey('chiudi-pannello'),
+                        tooltip: 'Chiudi la scheda',
+                        icon: const Icon(Icons.close),
+                        onPressed: () => setState(() => _pannelloChiuso = true),
+                      ),
+                    ),
+                  ]),
+                ),
+              ],
             ]),
           ),
         ]),

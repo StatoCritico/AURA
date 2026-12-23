@@ -21,7 +21,7 @@ String etichettaRuolo(String r) => _etichetteRuoli[r] ?? r;
 /// Modi di accesso dell'ente: utenti dell'app, Keycloak (AURA, OpenID Connect) e/o Active
 /// Directory dell'ente (URL, dominio, certificato della CA), con la prova. AURA: i ruoli non
 /// vengono più dai gruppi AD: chi accede la prima volta va in Visitatori e l'amministratore
-/// lo assegna a un gruppo in Amministrazione → Utenti.
+/// lo assegna a un gruppo in Amministrazione → Organizzazione → Utenti.
 class AccessoEntePage extends StatefulWidget {
   const AccessoEntePage({super.key});
 
@@ -226,7 +226,7 @@ class _AccessoEntePageState extends State<AccessoEntePage> {
                         const SizedBox(height: 8),
                         const Text(
                           'Al primo accesso l\'utente entra nel gruppo Visitatori; lo assegni a un gruppo '
-                          'in Amministrazione → Utenti.',
+                          'in Amministrazione → Organizzazione → Utenti.',
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 8),

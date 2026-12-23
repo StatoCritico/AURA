@@ -1,6 +1,6 @@
 """Prev. incendi (21/12/2026): ogni lunedì (dalle 7) un'e-mail con i rinnovi periodici di conformità antincendio
 scaduti o in scadenza entro PI_SCADENZE_GIORNI (predefinito 180) ai destinatari del tipo «Scadenze antincendio»
-(Amministrazione → Gruppi → Destinatari delle e-mail; senza scelte: il gruppo Tecnici). Una sola e-mail a
+(Amministrazione → Organizzazione → Destinatari delle e-mail; senza scelte: il gruppo Tecnici). Una sola e-mail a
 settimana per ente; nessuna se non c'è niente in scadenza o se la posta dell'ente non è configurata.
 """
 

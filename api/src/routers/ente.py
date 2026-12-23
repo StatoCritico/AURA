@@ -476,6 +476,7 @@ class StrutturaIn(BaseModel):
     attiva: bool = True
     # recapiti istituzionali (procedimenti, art. 35): facoltativi
     telefono: str | None = Field(default=None, max_length=50)
+    fax: str | None = Field(default=None, max_length=50)
     peo: str | None = Field(default=None, max_length=255)
     pec: str | None = Field(default=None, max_length=255)
     sede: str | None = Field(default=None, max_length=255)
@@ -484,7 +485,7 @@ class StrutturaIn(BaseModel):
     qualifica: str | None = Field(default=None, max_length=255)
 
 
-_RECAPITI = ("telefono", "peo", "pec", "sede", "responsabile", "qualifica")
+_RECAPITI = ("telefono", "fax", "peo", "pec", "sede", "responsabile", "qualifica")
 
 
 def _struttura_out(s: Struttura) -> dict:
@@ -704,7 +705,7 @@ async def importa_strutture():
     errori += [f"{r['codice']}: {k.upper()} non valida" for r in righe for k in ("peo", "pec")
                if r.get(k) and not posta.indirizzo_valido(r[k])]  # fmt: skip
     errori += [f"{r['codice']}: {k} troppo lungo" for r in righe for k in _RECAPITI
-               if len(r.get(k) or "") > (50 if k == "telefono" else 255)]  # fmt: skip
+               if len(r.get(k) or "") > (50 if k in ("telefono", "fax") else 255)]  # fmt: skip
     if errori:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "; ".join(errori[:20]))
     create = aggiornate = 0

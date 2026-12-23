@@ -48,7 +48,7 @@
       "img": "affidamenti/aff-destinatari.webp",
       "alt": "Finestra Destinatari delle e-mail con gli Attivatori e le sigle",
       "titolo": "Chi riceve gli avvisi",
-      "testo": "L'amministratore sceglie gli Attivatori e assegna le sigle per i contratti in <span class=\"percorso\">Amministrazione → Gruppi → Destinatari delle e-mail</span>.",
+      "testo": "L'amministratore sceglie gli Attivatori e assegna le sigle per i contratti in <span class=\"percorso\">Amministrazione → Organizzazione → Destinatari delle e-mail</span>.",
       "link": "@/guida/amministrazione.html#gruppi-destinatari-email",
       "etichetta_link": "Nella Guida"
     }

@@ -7,13 +7,13 @@
 - **Gruppi**: ogni utente appartiene a **un** gruppo. Gruppi predefiniti: **Admin**, **Amministrativi**,
   **RUP**, **Tecnici**, **Energia**, **Provveditore**, **Visitatori**. L'ente può crearne altri. Admin ha
   sempre tutto e non si elimina. Chi entra la prima volta con Active Directory o Keycloak finisce in
-  **Visitatori**; l'amministratore lo sposta nel gruppo giusto (Amministrazione → Utenti). I gruppi di AURA
+  **Visitatori**; l'amministratore lo sposta nel gruppo giusto (Amministrazione → Organizzazione → Utenti). I gruppi di AURA
   oggi non vengono dai gruppi di Active Directory o Keycloak.
-- **Permesso per scheda** (Amministrazione → Gruppi, matrice gruppi × voci; @/guida/amministrazione.html#gruppi):
+- **Permesso per scheda** (Amministrazione → Organizzazione → Gruppi, matrice gruppi × voci; @/guida/amministrazione.html#gruppi):
   - **Usa** (pulsante blu): uso completo, modifiche comprese;
   - **Mostra** (verde): sola consultazione, le modifiche sono disattivate;
   - **Inattivo** (grigio): la scheda non compare.
-  Le voci senza schede (AURA-Home, Manutenzione, Energia) hanno il permesso sulla voce. Una voce compare se
+  Le voci senza schede (AURA-Home) hanno il permesso sulla voce. Una voce compare se
   almeno una sua scheda compare; nella matrice la cella della voce mostra «Misto» se le schede hanno permessi
   diversi. Un pulsante **arancio** («non configurata») indica una funzione a cui manca configurazione:
   l'amministratore vede che cosa manca e dove si configura.

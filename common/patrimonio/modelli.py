@@ -18,11 +18,12 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import JSON, BigInteger, Boolean, Date, DateTime, Double, ForeignKey, Integer, String, Text, UniqueConstraint, func
+from sqlalchemy import JSON, BigInteger, Boolean, Date, DateTime, Double, ForeignKey, Integer, SmallInteger, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from common.models import Base
 from common.nocobase import modelli as nb
+from common.energia import registro as _energia
 from common.prevenzione_incendi import modelli as pi
 
 TIPI_CATASTO = ("F", "T")  # Fabbricati, Terreni
@@ -265,13 +266,16 @@ class VisuraDocumento(Base):
     scaricato_il: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, server_default=func.now())
 
 
-FORME_TETTO = ("auto", "capanna", "padiglione", "monofalda", "piano")
+FORME_TETTO = ("auto", "capanna", "padiglione", "monofalda", "piano", "falde")
+# colonne della migrazione 0149: facoltative finché non è eseguita (le rotte dei tetti leggono e scrivono solo quelle presenti)
+_FALDE = {"facoltativa": "0149_tetti_falde"}
 
 
 class TettoScelto(Base):
     """Tetto disegnato da un utente nella vista «Modello» della mappa (18/12/2026, migrazione 0111): corpo di un archivio
     3D di EuGEnio (archivio come nella chiave di EuGEnio, es. «cc-by/er/cesena», e id del corpo), forma e inclinazione.
-    Vale per tutti gli utenti dell'ente e prevale sulle stime."""
+    Dal 23/12/2026 (migrazione 0149) anche quarti di giro della forma, quota di gronda e falde disegnate a mano
+    (forma «falde»; common/patrimonio/tetti.py). Vale per tutti gli utenti dell'ente e prevale sulle stime."""
 
     __tablename__ = "tetti_scelti"
     __table_args__ = (UniqueConstraint("ente_id", "archivio", "corpo_id", name="uq_tetti_scelti"),)
@@ -282,6 +286,9 @@ class TettoScelto(Base):
     corpo_id: Mapped[str] = mapped_column(String(80))
     forma: Mapped[str] = mapped_column(String(12), default="auto")
     inclinazione: Mapped[float | None] = mapped_column(Double)
+    giro: Mapped[int] = mapped_column(SmallInteger, default=0, server_default="0", deferred=True, info=_FALDE)
+    gronda: Mapped[float | None] = mapped_column(Double, deferred=True, info=_FALDE)
+    falde: Mapped[list | None] = mapped_column(JSON(none_as_null=True), deferred=True, info=_FALDE)
     utente_id: Mapped[str | None] = mapped_column(String(36))
     utente: Mapped[str | None] = mapped_column(String(100))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, server_default=func.now())
@@ -304,9 +311,12 @@ MODELLI: dict[str, type] = {
     "pi_pratiche": pi.PraticaPI,
     "pi_fasi_2015": pi.Fase2015,
 }
+# Energia (23/12/2026): le tabelle di ogni area (common/energia/registro.py)
+ENERGIA = _energia.tabelle()
+MODELLI.update({nome: t.modello for nome, t in ENERGIA.items()})
 TABELLE_AURA = ("visure", "catasto_visure")
 # tabelle che non si modificano dalla griglia (scritte solo dall'allineamento delle visure)
-TABELLE_SOLA_LETTURA = ("catasto_visure",)
+TABELLE_SOLA_LETTURA = ("catasto_visure", *(n for n, t in ENERGIA.items() if t.sola_lettura))
 
 
 def di_nocobase(tabella: str) -> bool:

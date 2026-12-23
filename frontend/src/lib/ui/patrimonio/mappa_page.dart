@@ -46,7 +46,7 @@ class MappaPatrimonio extends StatefulWidget {
   final ControlloVistaMappa? controllo;
 
   /// Vista d'apertura predefinita ([[sud, ovest], [nord, est]]): l'Italia; quella dell'ente arriva da
-  /// /mappa/config (Amministrazione → Profilo dell'ente).
+  /// /mappa/config (Amministrazione → Organizzazione → Profilo dell'ente).
   static const riquadroItalia = [
     [36.6, 6.6],
     [47.1, 18.6],

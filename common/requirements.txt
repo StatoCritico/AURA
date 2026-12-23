@@ -23,6 +23,7 @@ jsonschema==4.26.0
 # sanificazione dell'HTML dei documenti della trasparenza (common/trasparenza/sicurezza.py)
 nh3==0.3.7
 snowballstemmer==3.0.1  # radici delle parole italiane per la ricerca (common/ricerca.py)
+xlrd==2.0.2  # Energia: fogli .xls dell'ufficio (common/energia/importa.py)
 # libreria condivisa con il RAG (https://github.com/francesco74/pa-common): file in ingresso
 # (.p7m, tipo reale), fogli di calcolo in Markdown; versione fissata dal tag
 pa-common[fogli] @ https://github.com/francesco74/pa-common/archive/refs/tags/v0.1.1.tar.gz

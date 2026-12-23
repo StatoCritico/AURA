@@ -16,8 +16,8 @@ import 'navigazione.dart';
 import 'permessi.dart';
 import 'lavori_in_corso.dart' show motivoInAttesaDiVerifica;
 import 'manutenzione/manutenzione_page.dart';
-import 'patrimonio/edifici_mappa_page.dart';
 import 'patrimonio/patrimonio_page.dart';
+import 'energia/energia_page.dart';
 import 'prevenzione_incendi/prevenzione_incendi_page.dart';
 import 'secondo_fattore.dart' show mostraSecondoFattore; // AURA S1
 import 'assistente/assistente_page.dart';
@@ -203,7 +203,7 @@ class _HomeShellState extends State<HomeShell> {
   /// (con l'Assistente come ultima scheda), Manutenzione, Prev. incendi, Energia, Archivi, Trasparenza (Verifiche
   /// ANAC, Anticorruzione, Performance), Strumenti (con Ricerche e feedback), Amministrazione.
   ///
-  /// Permessi del gruppo (Amministrazione → Gruppi, chiavi di [vociMenu]): una voce compare se
+  /// Permessi del gruppo (Amministrazione → Organizzazione → Gruppi, chiavi di [vociMenu]): una voce compare se
   /// il gruppo vede almeno una delle sue schede (o la voce, se non ha schede) e se moduli
   /// dell'ente e ruoli dell'utente la permettono come prima; le pagine tolgono dalla barra le
   /// schede «Inattivo». L'amministratore vede sempre tutto.
@@ -238,7 +238,7 @@ class _HomeShellState extends State<HomeShell> {
       if (u.vedeVoce('prevenzione_incendi'))
         const _Voce('prevenzione_incendi', 'Prev. incendi', Icons.local_fire_department_outlined, PrevenzioneIncendiPage()),
       if (u.vedeVoce('energia'))
-        const _Voce('energia', 'Energia', Icons.bolt_outlined, EdificiMappaPage(titolo: 'Energia')),
+        const _Voce('energia', 'Energia', Icons.bolt_outlined, EnergiaPage()),
       if (u.vedeVoce('archivi')) const _Voce('archivi', 'Archivi', Icons.folder_copy_outlined, ArchiviPage()),
       // attiva se almeno una scheda lo è (Performance: solo per gli amministratori)
       if (trasparenza.isNotEmpty)

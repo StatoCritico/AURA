@@ -134,6 +134,70 @@ class IdentificaApi(_Base):
         finally:
             self._sql_scrivi("UPDATE gruppo_voci SET permesso='usa' WHERE voce IN ('patrimonio.mappa','patrimonio.identifica')")
 
+    def test_03_tetti_falde(self):
+        """Migrazione 0149: lato di discesa, quota di gronda, falde disegnate; e tutto come prima finché manca."""
+        from common.nocobase.db import azzera_cache
+
+        c = self._client()
+        k, q = "cc-by/er/prova|b2", [[12.0, 42.0], [12.0001, 42.0], [12.0001, 42.00005], [12.0, 42.00005]]
+
+        def salva(stato=200, **corpo):
+            r = c.put(P + "/mappa/tetti", base_url=ENTE, json={"chiave": k, **corpo})
+            self.assertEqual(r.status_code, stato, r.get_data(as_text=True))
+            return r.get_json()["tetto"] if stato == 200 else r.get_data(as_text=True)
+
+        self.assertTrue(self._get(c, "/mappa/tetti")["falde"])
+        t = salva(forma="monofalda", inclinazione=15, giro=3, gronda=6.5)
+        self.assertEqual((t["f"], t["i"], t["g"], t["q"], "a" in t), ("monofalda", 15, 3, 6.5, False))
+        t = salva(forma="falde", falde=[{"anello": q, "lato": 0, "pendenza": 20, "gronda": 5}])
+        self.assertEqual((t["f"], t["i"], t["g"], t["q"]), ("falde", 20, 0, None))
+        self.assertEqual((t["a"][0]["anello"][0][2], t["a"][0]["lato"]), (5, 0))
+        self.assertAlmostEqual(t["a"][0]["anello"][2][2], 5 + 5.55 * 0.364, 1)
+        self.assertIn("falda 1", salva(422, forma="falde", falde=[{"anello": q, "lato": 9, "pendenza": 20, "gronda": 5}]))
+        salva(422, forma="falde")
+        salva(422, forma="capanna", giro=7)
+        salva(422, forma="capanna", gronda=900)
+        self.assertEqual(self._get(c, "/mappa/tetti")["tetti"][k], t)  # i rifiuti non cambiano niente
+        # esportato e importato di nuovo
+        r = self._post(c, "/mappa/tetti/importa", {"tetti": {"cc-by/er/prova|b3": {x: t[x] for x in "fiqga" if x in t},
+                                                             "cc-by/er/prova|b4": {"f": "falde", "a": []}}})  # fmt: skip
+        self.assertEqual((r["importati"], r["n_scartati"]), (1, 1))
+        self.assertEqual(self._get(c, "/mappa/tetti")["tetti"]["cc-by/er/prova|b3"]["a"], t["a"])
+        salva(forma="capanna", inclinazione=30)  # torna parametrico: le falde si tolgono
+        self.assertEqual(self._sql("SELECT giro, gronda, falde FROM tetti_scelti WHERE corpo_id='b2'")[0], (0, None, None))
+
+        # senza la 0149
+        for x in ("giro", "gronda", "falde"):
+            self._sql_scrivi(f"ALTER TABLE tetti_scelti DROP COLUMN {x}")
+        azzera_cache()
+        try:
+            d = self._get(c, "/mappa/tetti")
+            self.assertEqual((d["falde"], d["modificabile"], d["tetti"][k]["f"], d["tetti"][k]["g"]), (False, True, "capanna", 0))
+            self.assertEqual(salva(forma="padiglione", inclinazione=25)["i"], 25)
+            self.assertIn("0149", salva(422, forma="capanna", giro=1))
+            self.assertIn("0149", salva(422, forma="falde", falde=[{"anello": q, "lato": 0, "pendenza": 20, "gronda": 5}]))
+            self.assertEqual(c.delete(P + "/mappa/tetti", base_url=ENTE, query_string={"chiave": k}).status_code, 204)
+        finally:
+            for x in ("giro INTEGER NOT NULL DEFAULT 0", "gronda DOUBLE", "falde JSON"):
+                self._sql_scrivi(f"ALTER TABLE tetti_scelti ADD COLUMN {x}")
+            azzera_cache()
+
+    def test_04_tetti_permesso_manutenzione(self):
+        """Con «Usa» solo su Manutenzione → Sedi, o solo su una scheda di Energia, si disegnano i tetti."""
+        c = self._client()
+        self._sql_scrivi("UPDATE gruppo_voci SET permesso='mostra' WHERE voce LIKE 'patrimonio%'")
+        try:
+            for voce in ("manutenzione.sedi", "energia.autoproduzione"):
+                self._get(c, "/mappa/tetti")
+                self._sql_scrivi(f"UPDATE gruppo_voci SET permesso='usa' WHERE voce='{voce}'")
+                self.assertTrue(self._get(c, "/mappa/tetti")["modificabile"], voce)
+                r = c.put(P + "/mappa/tetti", base_url=ENTE, json={"chiave": "cc-by/er/prova|m1", "forma": "piano", "gronda": 4})
+                self.assertEqual(r.status_code, 200, voce)
+                self._sql_scrivi(f"UPDATE gruppo_voci SET permesso='mostra' WHERE voce='{voce}'")
+                self.assertFalse(self._get(c, "/mappa/tetti")["modificabile"])
+        finally:
+            self._sql_scrivi("UPDATE gruppo_voci SET permesso='usa' WHERE voce LIKE 'patrimonio%'")
+
     def _sql_scrivi(self, sql: str):
         import asyncio
 

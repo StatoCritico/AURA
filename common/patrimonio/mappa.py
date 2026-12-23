@@ -94,7 +94,7 @@ ORTOFOTO_AGEA = "https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofot
 ANNI_AGEA = (2024, 2023, 2022)
 EDIFICI3D_EUGENIO = "https://eugenio.statocritico.it"
 # vista d'apertura predefinita, [[sud, ovest], [nord, est]]: l'Italia intera. Ogni ente imposta la
-# propria in Amministrazione → Profilo dell'ente (enti.mappa_riquadro_json, migrazione 0118)
+# propria in Amministrazione → Organizzazione → Profilo dell'ente (enti.mappa_riquadro_json, migrazione 0118)
 RIQUADRO_ITALIA = [[36.6, 6.6], [47.1, 18.6]]
 TERRITORIO_PREDEFINITO = "Territorio"
 # User-Agent delle richieste alle fonti esterne (tessere, WFS, Nominatim...): nome del programma e

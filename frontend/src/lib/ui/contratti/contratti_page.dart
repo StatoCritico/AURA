@@ -20,7 +20,7 @@ import 'tabelle_riferimento.dart';
 ///
 /// Collegamento nel menu (home_shell.dart, agente generale): `ContrattiPage(scheda: _scheda)`;
 /// [solaLettura] true: tutta la pagina in consultazione; altrimenti ogni scheda segue il permesso
-/// del gruppo (AURA, Amministrazione → Gruppi: «Mostra» = sola lettura, «Inattivo» = non c'è).
+/// del gruppo (AURA, Amministrazione → Organizzazione → Gruppi: «Mostra» = sola lettura, «Inattivo» = non c'è).
 class ContrattiPage extends StatefulWidget {
   const ContrattiPage({super.key, this.scheda, this.solaLettura = false});
 
@@ -49,6 +49,16 @@ class _ContrattiPageState extends State<ContrattiPage> {
   // ..ignore(): un caricamento sostituito prima di finire non lascia errori senza chi li ascolta
   late Future<Map<String, dynamic>> _riferimenti = ContrattiApi(apiDi(context)).riferimenti()..ignore();
 
+  /// Operatore di un affidamento da aggiungere all'anagrafica (23/12/2026): lo legge la scheda Operatori quando si apre.
+  final _daCensire = ValueNotifier<Map<String, dynamic>?>(null);
+  void Function()? _vaiAgliOperatori;
+
+  @override
+  void dispose() {
+    _daCensire.dispose();
+    super.dispose();
+  }
+
   /// Le tabelle di riferimento cambiate in una scheda valgono anche nei filtri dei contratti.
   void _ricaricaRiferimenti() {
     setState(() {
@@ -71,7 +81,15 @@ class _ContrattiPageState extends State<ContrattiPage> {
         ),
       )),
       // modulo RUP e attivazione degli affidamenti diretti (20/12/2026); «Presa in carico» è solo un permesso
-      (Icons.edit_note_outlined, 'Nuovi affidamenti', NuoviAffidamentiPage(solaLettura: ro('Nuovi affidamenti'))),
+      (Icons.edit_note_outlined, 'Nuovi affidamenti', NuoviAffidamentiPage(
+        solaLettura: ro('Nuovi affidamenti'),
+        apriOperatori: ro('Operatori') || !vedeScheda(context, 'contratti', 'Operatori')
+            ? null
+            : (o) {
+                _daCensire.value = o;
+                _vaiAgliOperatori?.call();
+              },
+      )),
       (Icons.category_outlined, 'Tipi di contratto', TabellaRiferimento(tabella: 'tipi', titolo: 'Tipi di contratto',
           solaLettura: ro('Tipi di contratto'),
           descrizione: 'Tipi di contratto. AQ → Accordi quadro, CA → Contratti applicativi, BG → Gare (codice AAGNN), '
@@ -93,7 +111,7 @@ class _ContrattiPageState extends State<ContrattiPage> {
           solaLettura: ro('Categorie'),
           descrizione: 'La lettera del codice AAXNN del contratto (valori fissi del database); accordi quadro AQNN, '
               'applicativi AQNNCANN, global service GSNN, gare AAGNN (la G è solo nel codice: la gara ha la sua categoria).')),
-      (Icons.business_outlined, 'Operatori', OperatoriPage(solaLettura: ro('Operatori'))),
+      (Icons.business_outlined, 'Operatori', OperatoriPage(solaLettura: ro('Operatori'), daCensire: _daCensire)),
       // anagrafica dei RUP per gli atti e importazione da Word (progettazione/aura_rup.md)
       (Icons.badge, 'RUP', RupPage(solaLettura: ro('RUP'))),
       // assistenti al RUP dei contratti (19/12/2026, progettazione/aura_rup.md)
@@ -108,6 +126,7 @@ class _ContrattiPageState extends State<ContrattiPage> {
       initialIndex: chiesta >= 0 ? chiesta : (predefinita >= 0 ? predefinita : 0),
       child: Builder(builder: (context) {
         final controller = DefaultTabController.of(context);
+        _vaiAgliOperatori = () => controller.animateTo(contenuti.indexWhere((c) => c.$2 == 'Operatori'));
         return Column(children: [
           BarraSchede(
             schede: [for (final c in contenuti) Scheda(Icon(c.$1), c.$2)],

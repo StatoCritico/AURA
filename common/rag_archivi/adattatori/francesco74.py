@@ -1,6 +1,6 @@
 """Adattatore per il RAG di github.com/francesco74/rag (API per i sistemi esterni, /external/v1).
 
-Rotte usate, con la chiave in `Authorization: Bearer` (la stessa di Amministrazione → Collegamento al RAG):
+Rotte usate, con la chiave in `Authorization: Bearer` (la stessa di Amministrazione → Configurazione → Collegamento al RAG):
 
     GET  /external/v1/info                              versione e capacità (proposta: se manca, 404)
     GET  /external/v1/topics                            archivi della chiave, con le sottocategorie
@@ -35,7 +35,7 @@ class Francesco74(Adattatore):
     def __init__(self, url: str, chiave: str, http: httpx.AsyncClient | None = None, timeout: float = 30.0,
                  **_altro: Any):  # fmt: skip
         if not url or not chiave:
-            raise ValueError("Per il RAG servono indirizzo e chiave (Amministrazione → Collegamento al RAG o RAG_MCP_URL)")
+            raise ValueError("Per il RAG servono indirizzo e chiave (Amministrazione → Configurazione → Collegamento al RAG o RAG_MCP_URL)")
         self.url = url.rstrip("/")
         if self.url.endswith(PREFISSO):
             self.url = self.url[: -len(PREFISSO)]

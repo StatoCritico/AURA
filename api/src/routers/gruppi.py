@@ -344,7 +344,7 @@ async def sposta_in_gruppo(utente_id: str):
     return _utente_out(u, g.id)
 
 
-# --- permessi personali (Amministrazione → Gruppi → Singoli utenti, 21/12/2026) ----------------
+# --- permessi personali (Amministrazione → Organizzazione → Gruppi → Singoli utenti, 21/12/2026) ----------------
 
 
 @bp.get("/utenti/<utente_id>/voci")
@@ -546,6 +546,7 @@ async def email_destinatari():
     """Per ogni tipo di e-mail di AURA (common/destinatari_email.py, primo tipo «Attivatori») gli utenti
     scelti e chi la riceve davvero (senza scelte: il gruppo di ripiego)."""
     from common import destinatari_email as DE
+    from common.contratti.sigle import compila as compila_sigle
 
     sessione = db()
     tipi = []
@@ -561,6 +562,11 @@ async def email_destinatari():
                      "candidati": None if candidati is None else [
                          {"id": u.id, "username": u.username, "nome_completo": u.nome_completo, "email": u.email}
                          for u in candidati]})  # fmt: skip
+    # chi non ha la sigla prende le iniziali, se sono libere (common/contratti/sigle.py)
+    amministrativi = await DE.candidati(sessione, ente().id, DE.ATTIVATORI) or []
+    if nuove := await compila_sigle(sessione, amministrativi):
+        audit(sessione, utente(), "contratti.sigle", ente().id, "COMPILA", {"sigle": nuove})
+        await sessione.commit()
     try:  # sigle per i contratti degli utenti (migrazione 0121): per gli Attivatori
         righe = await sessione.execute(select(User.id, User.sigla_contratti).where(User.ente_id == ente().id))
         sigle = {i: x for i, x in righe.all() if x}

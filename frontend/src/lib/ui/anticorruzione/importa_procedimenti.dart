@@ -441,7 +441,7 @@ class _ImportaProcedimentiPageState extends State<ImportaProcedimentiPage> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(_amministratore
                 ? 'Nella fonte ci sono recapiti che nelle strutture mancano: si possono completare (quelli già presenti non cambiano).'
-                : 'Nella fonte ci sono recapiti che nelle strutture mancano: li inserisce l\'amministratore (Amministrazione → Strutture).'),
+                : 'Nella fonte ci sono recapiti che nelle strutture mancano: li inserisce l\'amministratore (Amministrazione → Organizzazione → Strutture).'),
             for (final MapEntry(key: id, value: valori) in recapiti.entries)
               Text('• ${_struttura(id)?['codice']} - ${_struttura(id)?['descrizione']}: '
                   '${valori.entries.map((e) => e.key == 'orari' ? 'orari' : '${e.key} ${e.value}').join(', ')}'),

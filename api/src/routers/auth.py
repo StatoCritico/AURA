@@ -3,7 +3,7 @@ sessione in cookie.
 
 AURA: chi accede la prima volta con Active Directory o Keycloak viene creato e messo nel
 gruppo Visitatori; i ruoli interni derivano dal gruppo (common/gruppi.py), assegnato in
-Amministrazione -> Utenti. Lo stesso utente può entrare sia con AD sia con Keycloak (stesso
+Amministrazione -> Organizzazione -> Utenti. Lo stesso utente può entrare sia con AD sia con Keycloak (stesso
 nome utente).
 
 L'ente si ricava dal dominio della richiesta solo qui (e per la configurazione pubblica):
@@ -416,7 +416,7 @@ async def profilo():
     """Settore (se Active Directory non lo dà) e decreto di incarico dell'utente, usati per
     precompilare gli atti. La struttura organizzativa l'utente la sceglie una sola volta, se
     non ce l'ha: da lei dipendono proposte e monitoraggio dell'anticorruzione, quindi poi la
-    cambia solo l'amministratore (Amministrazione → Utenti)."""
+    cambia solo l'amministratore (Amministrazione → Organizzazione → Utenti)."""
     dati = corpo(ProfiloIn)
     sessione = db()
     user = await sessione.merge(utente())

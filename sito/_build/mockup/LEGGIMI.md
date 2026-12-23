@@ -149,6 +149,6 @@ rifotografano tutte le scene.
   argomento Sanità, server MCP SISEPS, Ordini di lavoro al posto degli interventi) sono disegnate
   nello stile delle altre pagine: quando il codice arriva, controllare etichette e colonne.
 - Il pulsante della mappa porta il nome breve del territorio del Profilo dell'ente; nel mockup il nome non è impostato
-  (campo vuoto in Amministrazione → Profilo dell'ente → Territorio), quindi il pulsante si chiama «Territorio» come nel codice.
+  (campo vuoto in Amministrazione → Organizzazione → Profilo dell'ente → Territorio), quindi il pulsante si chiama «Territorio» come nel codice.
 - Le pagine meno usate (Popola, Webhook, Performance, Verifiche ANAC) sono riprodotte nelle parti
   principali, non in ogni dettaglio.

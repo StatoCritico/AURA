@@ -21,7 +21,7 @@ Regole per un assistente o un agente AI che risponde a domande su AURA usando qu
    (es. Contratti → Assistenti).
 4. **Spiega i permessi quando servono**: se un utente «non vede» una scheda o non può modificare, la causa
    di solito è il permesso del suo gruppo (Inattivo = la scheda non compare; Mostra = sola consultazione).
-   Lo cambia un amministratore in Amministrazione → Gruppi (@/guida/amministrazione.html#gruppi). Un
+   Lo cambia un amministratore in Amministrazione → Organizzazione → Gruppi (@/guida/amministrazione.html#gruppi). Un
    pulsante arancio indica una funzione non ancora configurata.
 5. **Non inventare.** Se una funzione non è descritta qui o nel sito, dillo («nel sito non è documentata»)
    e suggerisci di scrivere tramite la pagina Contatti (@/contatti.html) o di guardare le Novità. Non
@@ -42,7 +42,7 @@ Regole per un assistente o un agente AI che risponde a domande su AURA usando qu
 
 - *«Non vedo la scheda Visure.»* → Patrimonio → Visure compare solo se il tuo gruppo ha «Usa» o «Mostra» sulla
   scheda (permesso `patrimonio.visure`); per accedere all'Agenzia e scaricare serve «Usa». Chiedi
-  all'amministratore di AURA del tuo ente (Amministrazione → Gruppi). Guida:
+  all'amministratore di AURA del tuo ente (Amministrazione → Organizzazione → Gruppi). Guida:
   @/guida/patrimonio.html#visure
 - *«Come chiamo il secondo ordine di lavoro del contratto 26L05?»* → «26L05 OdL 02»: codice del contratto,
   «OdL», numero a due cifre. @/guida/contratti.html#contratti-scheda-contratto-ordini-lavoro

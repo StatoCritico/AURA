@@ -108,6 +108,9 @@ class Ente(Base):
     dati_json: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     carta_intestata_nome: Mapped[str | None] = mapped_column(String(255))
     carta_intestata: Mapped[bytes | None] = mapped_column(FileBinario, deferred=True)
+    # formato dei documenti che AURA crea da sola: docx (predefinito, anche se vuoto), odt o pdf (migrazione 0151;
+    # caricata a richiesta, così prima della migrazione l'accesso funziona)
+    formato_documenti: Mapped[str | None] = mapped_column(String(5), deferred=True)
     # profilo dell'ente, per tutti i moduli: logo (immagine) nei documenti generati e
     # caratteristiche dell'amministrazione (testo libero dato all'LLM come contesto)
     logo_mime: Mapped[str | None] = mapped_column(String(50))
@@ -179,6 +182,7 @@ class Struttura(Base):
     # recapiti istituzionali (procedimenti, art. 35 d.lgs. 33/2013): ufficio responsabile, ufficio
     # del provvedimento finale, ufficio per le istanze, potere sostitutivo
     telefono: Mapped[str | None] = mapped_column(String(50))
+    fax: Mapped[str | None] = mapped_column(String(50))  # migrazione 0151: carta intestata
     peo: Mapped[str | None] = mapped_column(String(255))
     pec: Mapped[str | None] = mapped_column(String(255))
     sede: Mapped[str | None] = mapped_column(String(255))  # indirizzo

@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../stato/auth_state.dart';
 import 'guida.dart';
 
-/// AURA – permessi dei gruppi sulle schede delle voci del menu (Amministrazione → Gruppi), per
+/// AURA – permessi dei gruppi sulle schede delle voci del menu (Amministrazione → Organizzazione → Gruppi), per
 /// le pagine: una scheda «Inattivo» non compare nella barra, una scheda «Mostra» è in sola
 /// consultazione. Senza utente (test delle singole pagine, API precedente ad AURA) tutto si vede
 /// e si usa.

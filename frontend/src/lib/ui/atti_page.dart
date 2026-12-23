@@ -29,7 +29,7 @@ class AttiPage extends StatelessWidget {
   final String? scheda;
 
   /// Le schede che l'utente vede: nessuna, niente voce "Atti" nel menu. Oltre ai ruoli conta il
-  /// permesso del gruppo sulla scheda (AURA, Amministrazione → Gruppi: «Inattivo» = non c'è).
+  /// permesso del gruppo sulla scheda (AURA, Amministrazione → Organizzazione → Gruppi: «Inattivo» = non c'è).
   static List<(String, IconData, Widget)> schede(Utente u, {String? contrattoId}) =>
       [for (final s in _perRuolo(u, contrattoId: contrattoId)) if (u.vedeScheda('atti', s.$1)) s];
 

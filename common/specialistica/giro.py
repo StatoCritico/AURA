@@ -13,6 +13,7 @@ b) **novità**: i raccoglitori indicati negli elenchi (fonti_aggiornamento) con 
    tutti gli argomenti; ogni novità va negli argomenti di cui contiene le parole, come documento
    `notturno`, `da_verificare`, non confermato;
 c) **archivio** (18/12/2026): copia leggibile degli atti nella cartella «normativa» di Amministrazione →
+   Configurazione →
    Percorsi (archivio.py): file riscritti solo se il testo è cambiato, versioni superate in _storico;
 d) **server di distribuzione**: legge indice.json e annota la versione disponibile (mai applicata).
 

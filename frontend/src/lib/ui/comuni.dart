@@ -996,7 +996,7 @@ Future<bool> conferma(BuildContext context, String titolo, String testo) async {
   return esito ?? false;
 }
 
-/// Testo per l'assistenza agli utenti configurato dall'ente (Amministrazione → Profilo): gli
+/// Testo per l'assistenza agli utenti configurato dall'ente (Amministrazione → Organizzazione → Profilo): gli
 /// indirizzi email e i link diventano cliccabili.
 class TestoAssistenza extends StatelessWidget {
   const TestoAssistenza(this.testo, {super.key, this.stile, this.allineamento = TextAlign.start});

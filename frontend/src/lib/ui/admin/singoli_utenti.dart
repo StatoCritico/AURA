@@ -4,7 +4,7 @@ import '../../stato/voci_menu.dart';
 import '../comuni.dart';
 import 'gruppi.dart' show permessiGruppi;
 
-/// AURA – Amministrazione → Gruppi → «Singoli utenti» (21/12/2026): permessi personali voce per voce. Per ogni
+/// AURA – Amministrazione → Organizzazione → Gruppi → «Singoli utenti» (21/12/2026): permessi personali voce per voce. Per ogni
 /// utente e ogni scheda del menu c'è «Da gruppo» (predefinito: vale il permesso del suo gruppo) oppure Usa, Mostra,
 /// Inattivo, che sovrascrivono il gruppo solo per quella voce e quell'utente. Nel gruppo Admin tutto è «Usa» e non
 /// ci sono permessi personali. Le modifiche si salvano subito e valgono dal prossimo accesso (o ricaricamento) dell'utente.
@@ -192,7 +192,7 @@ class _SingoliUtentiPageState extends State<SingoliUtentiPage> {
   }
 }
 
-/// Amministrazione → Gruppi con le due sottoschede: la matrice dei gruppi e i permessi dei singoli utenti.
+/// Amministrazione → Organizzazione → Gruppi con le due sottoschede: la matrice dei gruppi e i permessi dei singoli utenti.
 class GruppiEUtentiPage extends StatelessWidget {
   const GruppiEUtentiPage({super.key, required this.gruppi});
 

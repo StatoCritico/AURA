@@ -208,7 +208,7 @@ class _FinestraArt35State extends State<_FinestraArt35> {
                       floatingLabelBehavior: FloatingLabelBehavior.always,
                       hintText: dallaStruttura(attributo),
                       helperText: dallaStruttura(attributo) == null
-                          ? 'Manca nella struttura: scrivilo qui o completalo in Amministrazione → Strutture'
+                          ? 'Manca nella struttura: scrivilo qui o completalo in Amministrazione → Organizzazione → Strutture'
                           : 'Vuoto: quello della struttura',
                       helperStyle: dallaStruttura(attributo) == null ? TextStyle(color: tema.colorScheme.error) : null,
                     ),
@@ -228,7 +228,7 @@ class _FinestraArt35State extends State<_FinestraArt35> {
         _orari.isNotEmpty
             ? 'Orari propri di questo procedimento.'
             : dallaStruttura == null
-                ? 'La struttura non ha orari: aggiungili qui o in Amministrazione → Strutture.'
+                ? 'La struttura non ha orari: aggiungili qui o in Amministrazione → Organizzazione → Strutture.'
                 : 'Dalla struttura: $dallaStruttura',
         style: tema.textTheme.bodySmall?.copyWith(color: _orari.isEmpty && dallaStruttura == null ? tema.colorScheme.error : null),
       ),

@@ -23,6 +23,8 @@
 //      4) **tetto ipotizzato** (E.tettoIpotizzato, sospeso in EuGEnio dal 09/11/2026): a falde di 22° in pianura e 32°
 //         in montagna; piani i capannoni, i corpi grandi (oltre 1.500 m² o lato corto oltre 25 m), bassi, con cortile o
 //         poco rettangolari.
+//      Dal 23/12/2026 (progettazione/aura_tetti_falde.md) la forma si gira a quarti («Ruota»: il lato verso cui scende), la
+//      quota di gronda si corregge e le falde si disegnano a mano (forma «falde», editor in aura_tetti.js);
 //    «Tetti» nella barra: stimati (tutto), solo scelti (gli altri piani), tutti piani;
 //  - le finestre **ipotetiche** della vista three.js: per ogni piano superficie finestrata = superficie in pianta ÷ 8
 //    (rapporto aeroilluminante, DM 5/7/1975), finestre 1,20 × 1,50 m sui lati esposti; piani stimati dalla gronda
@@ -32,8 +34,8 @@
 //  - il sole nella posizione dell'ora attuale (E.sole), le ombre portate e le finestre accese di notte come in EuGEnio.
 // Fuori dal raggio e sotto lo zoom 15 restano le estrusioni di MapLibre della vista 3D.
 (function () {
-  const A = window.AURA_MAPPA, E = window.EUGENIO_EDIFICI, V = window.EUGENIO_VISTA3D;
-  if (!A || !E || !V) return;
+  const A = window.AURA_MAPPA, E = window.EUGENIO_EDIFICI, V = window.EUGENIO_VISTA3D, TT = window.AURA_TETTI;
+  if (!A || !E || !V || !TT) return;
   const RAGGIO = 300, SPOSTAMENTO = 120, ZOOM = 15, CELLE_MAX = 40;
   const COLORE_SEDI = "#1e88e5", COLORE_EDIFICI = "#b9b2a8";
   const FONTE_IPOTESI = "tetto ipotizzato";
@@ -41,10 +43,12 @@
     celle: new Map(), collegata: false, tetti: "stimati", giro: 0, sole: 0, errore: null,
     // tetti scelti dagli utenti (dal server), LiDAR di EuGEnio, tegola
     scelti: {}, sceltiCaricati: false, modificabile: false, lidarBase: null, lidarIndice: null, celleLidar: new Map(),
-    tegola: false, forma: "auto", inclinazione: 22, inCorso: false };
+    tegola: false, forma: "auto", inclinazione: 22, quarti: 0, inCorso: false, conFalde: false,   // conFalde: migrazione 0149
+    attivo: null, daSostituire: null };                      // quarti: giri di «Ruota»; ultimo edificio a cui la tegola ha dato il tetto; falde a mano da confermare
   const MODI_TETTI = ["stimati", "scelti", "piani"];
   const NOMI_MODI_TETTI = { stimati: "Tetti: scelti e stimati", scelti: "Tetti: solo scelti", piani: "Tetti: tutti piani" };
   const FORME = { auto: "automatica", capanna: "a capanna", padiglione: "a padiglione", monofalda: "a una falda", piano: "piano" };
+  const FORMA_GIRA = ["auto", "capanna", "monofalda"];
   const CURSORE_TEGOLA = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"><path d="M3 12.2 12 7l9 5.2-9 5.2z" fill="#c4572e" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 12.2v2.4l9 5.2 9-5.2v-2.4" fill="none" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/><path d="M1 1h5M1 1v5" stroke="#111" stroke-width="1.6"/></svg>')}") 1 1, crosshair`;
 
   const numero = (v) => (v === null || v === undefined || v === "" ? null : Number.isFinite(+v) ? +v : null);
@@ -80,6 +84,28 @@
     barra.appendChild(g);
     pannelloTetti();
   }
+  // ---- editor delle falde disegnate a mano (aura_tetti.js)
+  const F = TT.crea({ A, proj: () => S.stato.proj, corpo: (k) => S.stato.vicini.find((c) => c.chiave === k) || null, salvato: (k) => S.scelti[k] || null,
+    applica: (k) => rifai(k), inclinazione: () => S.inclinazione, stato: (t) => statoTetti(t), cambiato: () => clicPresi(),
+    salva: async (k, falde) => { if (falde.length) await salvaTetto(k, { forma: "falde", falde }); else await togliTetto(k); } });
+  // con la tegola o con le falde i clic non aprono la scheda della sede, Identifica o gli impianti
+  function clicPresi() {
+    A.stato.tegola = A.stato.modo === "modello" && (S.tegola || (F.attivo() && !F.impianto()));
+    const b = document.getElementById("disegna-falde");
+    if (!b) return;
+    b.setAttribute("aria-pressed", String(F.attivo())); b.classList.toggle("attivo", F.attivo());
+    document.getElementById("ritocchi-tetto").hidden = !!F.corpo();      // mentre si disegnano le falde la gronda è quella della falda
+  }
+  function accendiFalde(si) {
+    if (!si) { if (F.modificata()) statoTetti("Falde non salvate: premi «Salva» o «Annulla»."); else F.chiudi(""); return; }
+    if (F.impianto()) { statoTetti("Finisci prima la modifica dell'impianto."); return; }
+    const c = S.tegola && S.attivo ? S.stato.vicini.find((x) => x.chiave === S.attivo) : null;
+    accendiTegola(false);
+    F.prepara();
+    if (c) { F.apri(c); statoTetti(); return; }
+    F.accendi(true);
+    statoTetti("Clic sull'edificio di cui disegnare le falde (Esc: lascia perdere).");
+  }
   // ---- «Coperture» (tegola): pannello in alto a destra, solo nella vista Modello
   function pannelloTetti() {
     if (document.getElementById("pannello-tetti")) return;
@@ -95,7 +121,21 @@
     forma.id = "forma-tetto";
     forma.title = "Forma del tetto da dare con la tegola";
     for (const [v, t] of Object.entries(FORME)) { const o = h("option", null, t); o.value = v; forma.appendChild(o); }
-    forma.addEventListener("change", () => { S.forma = forma.value; if (S.tegola) accendiTegola(true); });
+    forma.addEventListener("change", () => { S.forma = forma.value; S.quarti = 0; lascia(); comandiForma(); if (S.tegola) accendiTegola(true); });
+    const ruota = h("button", null, "Ruota ↻");
+    ruota.type = "button"; ruota.id = "ruota-tetto";
+    ruota.title = "Cambia il lato verso cui scende il tetto: la capanna gira il colmo di 90°, la falda unica passa al lato seguente. Con la tegola accesa gira l'ultimo edificio cliccato";
+    ruota.addEventListener("click", ruotaTetto);
+    const gronda = h("input");
+    gronda.type = "number"; gronda.id = "gronda-tetto"; gronda.min = "0.5"; gronda.max = "200"; gronda.step = "0.1";
+    gronda.title = "Quota di gronda dell'edificio appena cliccato con la tegola, metri dal suolo. Vuota: quella dell'archivio 3D";
+    gronda.addEventListener("change", cambiaGronda);
+    const eg = h("label", "campo");
+    eg.append("Gronda", gronda, "m");
+    const falde = h("button", "tegola", "Disegna falde");
+    falde.type = "button"; falde.id = "disegna-falde";
+    falde.setAttribute("aria-pressed", "false");
+    falde.addEventListener("click", () => accendiFalde(!F.attivo()));
     const incl = h("input");
     incl.type = "number"; incl.id = "inclinazione-tetto"; incl.min = "5"; incl.max = "60"; incl.step = "1"; incl.value = "22";
     incl.title = "Inclinazione delle falde in gradi (5-60)";
@@ -110,13 +150,23 @@
     file.type = "file"; file.accept = ".json,application/json"; file.id = "importa-tetti";
     file.addEventListener("change", (e) => { importaTetti(e.target.files && e.target.files[0]); e.target.value = ""; });
     importa.appendChild(file);
-    const riga1 = h("div", "riga"), riga2 = h("div", "riga");
-    riga1.append(h("b", null, "Coperture"), tegola, forma, incl, h("span", null, "°"));
-    riga2.append(esporta, importa);
+    const gradi = h("span", "campo");
+    gradi.append(incl, "°");
+    const riga1 = h("div", "riga"), riga2 = h("div", "riga"), riga3 = h("div", "riga");
+    // il titolo chiude e riapre il pannello: accanto all'elenco di Manutenzione la mappa può essere stretta
+    const titolo = h("button", "titolo");
+    titolo.type = "button"; titolo.id = "titolo-coperture"; titolo.title = "Chiude o riapre i comandi delle coperture";
+    const piega = (chiuso) => { p.classList.toggle("chiuso", chiuso); titolo.textContent = `Coperture ${chiuso ? "▸" : "▾"}`; titolo.setAttribute("aria-expanded", String(!chiuso)); };
+    titolo.addEventListener("click", () => piega(!p.classList.contains("chiuso")));
+    piega(window.innerWidth < 560);
+    riga1.append(titolo, tegola, forma, gradi);
+    riga2.append(ruota, eg);
+    riga2.id = "ritocchi-tetto";
+    riga3.append(falde, esporta, importa);
     const st = h("p", "stato-tetti");
     st.id = "stato-tetti";
     st.setAttribute("aria-live", "polite");
-    p.append(riga1, riga2, st);
+    p.append(riga1, riga2, riga3, F.sezione(), st);
     document.querySelector(".pagina").appendChild(p);
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.tegola) accendiTegola(false); });
     statoTetti();
@@ -124,6 +174,7 @@
   function mostraComandi() {
     for (const el of document.querySelectorAll(".modello-solo")) el.hidden = A.stato.modo !== "modello";
     if (A.stato.modo !== "modello" && S.tegola) accendiTegola(false);
+    F.sincronizza(); F.sopra();                              // falde in modifica: restano, e si riprendono tornando nel Modello
   }
   function nScelti() { return Object.keys(S.scelti).length; }
   function statoTetti(extra = "") {
@@ -138,15 +189,32 @@
       : "Solo consultazione: permesso «Mostra»"; }
     const x = document.getElementById("esporta-tetti"); if (x) x.disabled = !n;
     const im = document.getElementById("importa-tetti"); if (im) im.disabled = !S.modificabile;
+    comandiForma();
   }
+  function comandiForma() {
+    const manca = "Serve l'aggiornamento del database (migrazione 0149)", solo = "Solo consultazione: permesso «Mostra»";
+    const d = document.getElementById("disegna-falde");
+    if (!d) return;
+    d.disabled = !S.modificabile || !S.conFalde;
+    d.title = !S.modificabile ? solo : !S.conFalde ? manca : "Disegna a mano le falde di un edificio: forma, lato di gronda, pendenza e quota di ognuna";
+    document.getElementById("ruota-tetto").disabled = !S.modificabile || !S.conFalde || !FORMA_GIRA.includes(S.forma);
+    const g = document.getElementById("gronda-tetto"), c = S.attivo && S.stato.vicini.find((x) => x.chiave === S.attivo), sc = S.attivo && S.scelti[S.attivo];
+    g.disabled = !S.modificabile || !S.conFalde || !c || !sc;
+    g.value = sc && sc.q ? sc.q : "";
+    g.placeholder = c ? String(Math.round(c.archivio.gronda * 10) / 10) : "";
+  }
+  function lascia() { S.attivo = S.daSostituire = null; F.evidenzia(null); }
   function accendiTegola(si) {
+    if (si && F.impianto()) { statoTetti("Finisci prima la modifica dell'impianto."); si = false; }
+    if (si && F.attivo()) { if (F.modificata()) { statoTetti("Falde non salvate: premi «Salva» o «Annulla»."); return; } F.chiudi(""); }
     S.tegola = !!si && S.modificabile;
-    A.stato.tegola = S.tegola;
+    if (!S.tegola) lascia();
+    clicPresi();
     const b = document.getElementById("tegola");
     if (b) { b.setAttribute("aria-pressed", String(S.tegola)); b.classList.toggle("attivo", S.tegola); }
     const m = A.stato.mappa;
     if (m) m.getCanvas().style.cursor = S.tegola ? CURSORE_TEGOLA : "";
-    statoTetti(S.tegola ? (S.forma === "piano" ? "Tegola accesa: clic su un edificio per renderlo piano (secondo clic: torna alla stima)."
+    if (si || !F.attivo()) statoTetti(S.tegola ? (S.forma === "piano" ? "Tegola accesa: clic su un edificio per renderlo piano (secondo clic: torna alla stima)."
       : `Tegola accesa: clic su un edificio per dargli un tetto ${FORME[S.forma]} di ${S.inclinazione}° (secondo clic: torna alla stima).`) : "");
   }
 
@@ -158,7 +226,7 @@
     comandi();
     V.collega(m, { stato: S.stato, filtri, osm: () => false,
       colori: () => ({ primario: COLORE_SEDI, edifici: COLORE_EDIFICI }) });
-    m.on("click", (e) => { if (S.tegola) cliccaTegola(e); });
+    m.on("click", (e) => { if (S.tegola) cliccaTegola(e); else if (F.attivo() && !F.corpo() && S.stato.in3d) cliccaFalde(e); });
     m.on("mousemove", () => { if (S.tegola) m.getCanvas().style.cursor = CURSORE_TEGOLA; });
     caricaScelti();
   }
@@ -173,6 +241,7 @@
       const d = await r.json();
       S.scelti = d.tetti || {};
       S.modificabile = !!d.modificabile;
+      S.conFalde = !!d.falde;
       S.sceltiCaricati = true;
       if (d.installata === false) S.modificabile = false;
     } catch (e) { S.errore = `tetti scelti non letti: ${e.message || e}`; }
@@ -193,36 +262,92 @@
     }
     return f.length ? "lontano" : null;
   }
+  function corpoCliccato(e) {
+    const c = corpoSotto(e);
+    if (c && c !== "lontano") return c;
+    statoTetti(c ? "Edificio fuori dal modello: porta la mappa più vicino (il modello copre 300 m attorno al centro)." : "Nessun edificio sotto il clic.");
+    return null;
+  }
+  function cliccaFalde(e) { const c = corpoCliccato(e); if (c) { F.apri(c); statoTetti(); } }
+  async function rispostaTetti(r) {
+    if (r.ok) return r.status === 204 ? null : r.json();
+    let m = `il server risponde ${r.status}`;
+    try { const d = await r.json(); if (d && d.detail) m = typeof d.detail === "string" ? d.detail : JSON.stringify(d.detail); } catch { /* testo */ }
+    throw new Error(m);
+  }
+  async function salvaTetto(k, dati) {
+    const d = await rispostaTetti(await fetch(urlTetti(), { method: "PUT", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chiave: k, ...dati }) }));
+    S.scelti[k] = d.tetto;
+  }
+  async function togliTetto(k) {
+    await rispostaTetti(await fetch(`${urlTetti()}?chiave=${encodeURIComponent(k)}`, { method: "DELETE", credentials: "include" }));
+    delete S.scelti[k];
+  }
+  // tetto di un edificio rifatto nel modello; i pannelli disegnati in Energia si rimettono sulle falde nuove
+  function rifai(k) {
+    const c = S.stato.vicini.find((x) => x.chiave === k);
+    if (!c || !S.stato.proj) return;
+    tetto(c, S.stato.proj);
+    aggiornaVista();
+  }
+  function aggiornaVista() { V.aggiorna(); if (window.AURA_IMPIANTI) window.AURA_IMPIANTI._I.firma = ""; }
+  // «Ruota» e «Gronda» valgono per l'ultimo edificio cliccato con la tegola
+  async function ritocca(cambia, testo) {
+    const k = S.attivo, p = S.scelti[k];
+    if (S.inCorso || !p) return;
+    S.inCorso = true;
+    try {
+      await salvaTetto(k, { forma: p.f, inclinazione: p.i, giro: p.g || 0, gronda: p.q ?? null, ...cambia });
+      rifai(k); F.sopra();
+      statoTetti(testo);
+    } catch (err) { statoTetti(`Tetto non salvato: ${err.message || err}.`); }
+    finally { S.inCorso = false; }
+  }
+  function ruotaTetto() {
+    const giri = S.forma === "monofalda" ? 4 : 2, p = S.tegola && S.scelti[S.attivo], c = p && S.stato.vicini.find((x) => x.chiave === S.attivo);
+    S.quarti = ((p ? p.g || 0 : S.quarti) + 1) % giri;
+    if (!p) { statoTetti(`I prossimi tetti ${S.forma === "monofalda" ? `scendono verso il lato ${S.quarti + 1} di 4` : S.quarti ? "hanno il colmo girato di 90°" : "hanno il colmo sul lato lungo"}: accendi la tegola e clicca un edificio.`); return; }
+    if (c && c.tetto === "padiglione") { statoTetti("Un tetto a padiglione scende già da tutti i lati: scegli «a capanna» o «a una falda»."); S.quarti = 0; return; }
+    ritocca({ giro: S.quarti }, "Tetto girato di 90°, salvato in AURA.");
+  }
+  function cambiaGronda(e) {
+    const t = e.target.value.trim(), v = t === "" ? null : Math.round(Math.min(200, Math.max(0.5, Number(t))) * 100) / 100;
+    if (!S.attivo || Number.isNaN(v)) { comandiForma(); return; }
+    ritocca({ gronda: v }, v === null ? "Gronda tornata a quella dell'archivio." : `Gronda a ${String(v).replace(".", ",")} m dal suolo, salvata in AURA.`);
+  }
   async function cliccaTegola(e) {
     if (S.inCorso) return;
-    const c = corpoSotto(e);
-    if (!c) { statoTetti("Nessun edificio sotto il clic."); return; }
-    if (c === "lontano") { statoTetti("Edificio fuori dal modello: porta la mappa più vicino (il modello copre 300 m attorno al centro)."); return; }
+    const c = corpoCliccato(e);
+    if (!c) return;
     const k = c.chiave, prima = S.scelti[k];
-    const stesso = prima && prima.f === S.forma && (S.forma === "piano" || Number(prima.i) === S.inclinazione);
+    if (prima && prima.f === "falde" && S.daSostituire !== k) {
+      S.daSostituire = k;
+      statoTetti("Questo tetto ha le falde disegnate a mano: clicca ancora per sostituirle, oppure «Disegna falde» per modificarle.");
+      return;
+    }
+    S.daSostituire = null;
+    const giro = FORMA_GIRA.includes(S.forma) ? S.quarti : 0;
+    const stesso = prima && prima.f === S.forma && (S.forma === "piano" || (Number(prima.i) === S.inclinazione && (k === S.attivo || (prima.g || 0) === giro)));
     if (!stesso && S.forma !== "piano") {
-      const prova = tettoScelto(c, S.forma, S.inclinazione);
+      const prova = tettoScelto(c, S.forma, S.inclinazione, giro);
       if (prova.piano) { statoTetti(`Il tetto ${FORME[S.forma]} non si può disegnare su questo corpo (${prova.motivo}).`); return; }
     }
     S.inCorso = true;
     try {
-      const u = urlTetti();
-      const r = stesso ? await fetch(`${u}?chiave=${encodeURIComponent(k)}`, { method: "DELETE", credentials: "include" })
-        : await fetch(u, { method: "PUT", credentials: "include", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chiave: k, forma: S.forma, inclinazione: S.inclinazione }) });
-      if (!r.ok) { let m = `il server risponde ${r.status}`; try { const d = await r.json(); if (d && d.detail) m = typeof d.detail === "string" ? d.detail : JSON.stringify(d.detail); } catch { /* testo */ } throw new Error(m); }
-      if (stesso) delete S.scelti[k]; else S.scelti[k] = (await r.json()).tetto;
-      tetto(c, S.stato.proj);
-      V.aggiorna();
+      // la quota di gronda già corretta resta anche cambiando forma
+      if (stesso) await togliTetto(k); else await salvaTetto(k, { forma: S.forma, inclinazione: S.inclinazione, giro, gronda: (prima && prima.q) || null });
+      S.attivo = stesso ? null : k;
+      rifai(k);
+      F.evidenzia(S.attivo);
       statoTetti(stesso ? "Tetto tornato alla stima." : S.forma === "piano" ? "Tetto piano, salvato in AURA."
-        : `Tetto ${FORME[c.tetto] || c.tetto} di ${S.inclinazione}°, salvato in AURA (lo vedono tutti).`);
+        : `Tetto ${FORME[c.tetto] || c.tetto} di ${S.inclinazione}°, salvato in AURA (lo vedono tutti).${S.conFalde ? " «Ruota» e «Gronda» lo ritoccano." : ""}`);
     } catch (err) { statoTetti(`Tetto non salvato: ${err.message || err}.`); }
     finally { S.inCorso = false; }
   }
   function esportaTetti() {
     const dati = JSON.stringify({ tipo: "eugenio-tetti", versione: 1, creato: new Date().toISOString(),
-      nota: "Tetti scelti in AURA (vista Modello): archivio|id del corpo → forma (f) e inclinazione in gradi (i)",
-      tetti: Object.fromEntries(Object.entries(S.scelti).map(([k, v]) => [k, { f: v.f, i: v.i, t: Date.parse(v.t) || Date.now() }])) }, null, 1);
+      nota: "Tetti scelti in AURA (vista Modello): archivio|id del corpo → forma (f), inclinazione in gradi (i), quarti di giro (g), quota di gronda (q), falde disegnate (a)",
+      tetti: Object.fromEntries(Object.entries(S.scelti).map(([k, v]) => [k, { f: v.f, i: v.i, ...(v.g ? { g: v.g } : {}), ...(v.q ? { q: v.q } : {}), ...(v.a ? { a: v.a } : {}), t: Date.parse(v.t) || Date.now() }])) }, null, 1);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([dati], { type: "application/json" }));
     a.download = `aura_tetti_${new Date().toISOString().slice(0, 10)}.json`;
@@ -233,7 +358,7 @@
   async function importaTetti(file) {
     if (!file) return;
     try {
-      if (file.size > 4e6) throw new Error("file troppo grande (oltre 4 MB)");
+      if (file.size > 15e6) throw new Error("file troppo grande (oltre 15 MB)");
       const d = JSON.parse(await file.text());
       const r = await fetch(`${urlTetti()}/importa`, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ tetti: d && d.tetti }) });
@@ -247,7 +372,7 @@
   function ritetta() {
     if (!S.stato.proj) return;
     for (const c of S.stato.vicini) tetto(c, S.stato.proj);
-    V.aggiorna();
+    aggiornaVista();
   }
   // le estrusioni di MapLibre (vista 3D) nascondono i corpi che disegna three.js
   function filtri() {
@@ -305,7 +430,7 @@
       foglio: p.foglio || null, numero: p.numero || null, area: numero(p.area), quota: q === null ? 0 : q, quotaNota: q !== null,
       fonte_altezza: p.fonte_altezza || "", qualita: p.qualita || "", istat: a.istat || null, chiave: `${chiaveArchivio(a)}|${p.id}`,
       lidarRec: S.lidar ? S.lidar.get(String(p.id)) || null : null };
-    c.base = { gronda: c.gronda, colmo: c.colmo, tetto: c.tetto, fonte_altezza: c.fonte_altezza, qualita: c.qualita };
+    c.archivio = { gronda: c.gronda, colmo: c.colmo, tetto: c.tetto, fonte_altezza: c.fonte_altezza, qualita: c.qualita };
     return c;
   }
 
@@ -360,7 +485,13 @@
   }
   // forma voluta con l'inclinazione: automatica = E.tettoScelto di EuGEnio (capanna sul lato lungo, padiglione se quasi
   // quadrato o se la pianta è complessa, anche con i cortili); capanna, padiglione o una falda sul rettangolo minimo
-  function tettoScelto(c, forma, i) {
+  // giro: quarti di giro di capanna e falda unica (aura_tetti.js); 0 = come EuGEnio
+  function tettoScelto(c, forma, i, giro = 0) {
+    if (giro) {
+      const tipo = forma === "auto" ? E.tettoScelto(c, i).tipo : forma;
+      const r = (tipo === "monofalda" || (tipo === "capanna" && giro % 2)) && !E.cortiliDi(c).length ? TT.calcoli.faldeForma(c, tipo, i, giro) : null;
+      if (r) return r;
+    }
     if (forma === "auto") return E.tettoScelto(c, i);
     const m = E.rettangoloTetto(c);
     if (!m || m.A < 1) return { piano: true, motivo: "forma non valida" };
@@ -385,17 +516,31 @@
     return { falde: out, gronda: ok(r.gronda) ? Math.round(+r.gronda * 10) / 10 : null, colmo: ok(r.colmo) ? Math.round(+r.colmo * 10) / 10 : null, forma: r.tetto };
   }
   function tetto(c, pr) {
-    const b = c.base, t = c.tettoDato;
+    // c.archivio: dati dell'archivio; c.base: gli stessi con la gronda corretta dall'utente (la leggono gli impianti)
+    const b = c.archivio, t = c.tettoDato;
+    c.base = { ...b };
     Object.assign(c, { gronda: b.gronda, colmo: null, tetto: "piano", falde: null, falde3d: null, tettoStimato: false, fonteTetto: "piano",
       pezzi: null, volumi: null, appoggio: null, formaRilievo: null, inclinazione: null });
-    if (S.tetti === "piani") return c;
+    // falde a mano: quelle in modifica (sempre in vista) o salvate. Sotto le falde vista3d.js mette un piano alla gronda del
+    // corpo: qui la gronda è la quota più bassa delle falde, se è sotto quella dell'archivio
+    const bozza = F.bozza(c.chiave);
+    if (S.tetti === "piani" && !(bozza && bozza.length)) return c;
+    const mano = bozza || (S.scelti[c.chiave] && S.scelti[c.chiave].f === "falde" ? S.scelti[c.chiave].a : null);
+    const m = mano && mano.length ? TT.calcoli.daFalde(mano, pr, "falda disegnata in AURA") : null;
+    if (m) {
+      const gronda = Math.max(0.2, Math.min(+S.scelti[c.chiave]?.q || b.gronda, m.basso));
+      Object.assign(c, { gronda, colmo: m.colmo, tetto: "falde", falde: m.falde, falde3d: m.falde3d, tettoStimato: true, fonteTetto: "scelto" });
+      c.base.gronda = gronda;
+      return c;
+    }
     // 0) scelto da un utente (salvato in AURA)
-    const sc = S.scelti[c.chiave];
+    const sc = bozza ? null : S.scelti[c.chiave];
     if (sc) {
+      if (+sc.q > 0) c.gronda = c.base.gronda = +sc.q;
       if (sc.f === "piano") { c.fonteTetto = "scelto"; return c; }
-      const r = tettoScelto(c, sc.f || "auto", +sc.i || 22);
+      const r = tettoScelto(c, sc.f === "falde" ? "auto" : sc.f || "auto", +sc.i || 22, sc.g || 0);
       if (!r.piano) {
-        Object.assign(c, { colmo: r.colmo, tetto: r.tipo, falde: r.falde.map((f) => ({ ...f, fonte: `tetto scelto in AURA (${sc.i}°)` })),
+        Object.assign(c, { colmo: r.colmo, tetto: r.tipo, falde: r.falde.map((f) => ({ ...f, fonte: `tetto scelto in AURA (${sc.i}°)` })), falde3d: r.falde3d || null,
           tettoStimato: true, fonteTetto: "scelto", inclinazione: +sc.i });
         return c;
       }
@@ -539,7 +684,7 @@
     S.centro = null;
     spostata();
   }
-  window.AURA_MODELLO = { modo, spostata, filtri, tegola: () => S.tegola, info: () => ({ ...V.info(), corpiCaricati: S.stato.vicini.length,
+  window.AURA_MODELLO = { modo, spostata, filtri, tegola: () => S.tegola, falde: F, info: () => ({ ...V.info(), corpiCaricati: S.stato.vicini.length,
     corpiSedi: S.stato.corpi.length, tetti: S.tetti, scelti: nScelti(), modificabile: S.modificabile, tegola: S.tegola,
     lidar: S.lidar ? S.lidar.size : 0, conTetto: S.stato.vicini.filter((c) => c.tettoStimato).length,
     fonti: S.stato.vicini.reduce((o, c) => ({ ...o, [c.fonteTetto]: (o[c.fonteTetto] || 0) + 1 }), {}), errore: S.errore }), _S: S };

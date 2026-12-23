@@ -16,8 +16,9 @@ AURA riunisce in un solo posto:
   contratti, libreria normativa aggiornata da Normattiva, controllo degli atti, modelli e checklist.
 - **Assistente AI**: chat, assistente specialistico sulle norme vigenti per argomento, documenti caricati,
   citazioni verificate, ricerca nei documenti dei contratti e negli atti.
-- **Manutenzione** ed **Energia**: per ora l'elenco degli edifici con la mappa 2D/3D (funzioni dedicate in
-  arrivo).
+- **Manutenzione**: per ora l'elenco degli edifici con la mappa 2D/3D (funzioni dedicate in arrivo);
+- **Energia**: scheda energetica di ogni sede, APE e diagnosi, interventi di efficientamento, impianti di produzione disegnati sul 3D, contatori e
+  consumi, curve di carico, convenzioni e moduli di adesione, CER, GSE, ARERA;
 - **Archivi**: importazioni da banche dati pubbliche (ISTAT, MEF, ANNCSU, catasto, ANAC), aggiornamenti
   normativi, monitor di convenzioni e listini, server MCP, fonti dell'assistente specialistico, ricerca web,
   webhook.

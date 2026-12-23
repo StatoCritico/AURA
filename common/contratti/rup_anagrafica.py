@@ -124,6 +124,7 @@ class Scheda:
             "attivo": self.rup.attivo, "titolo": self.titolo(), "nome_firma": self.nome_firma(),
             "nome": a.nome if a else None, "cognome": a.cognome if a else None, "forma": a.forma if a else None,
             "luogo_nascita": a.luogo_nascita if a else None, "unita_operativa": a.unita_operativa if a else None,
+            "unita": (a.unita_json or []) if a else [], "qualifica": a.qualifica if a else None,
             "articolo_uo": a.articolo_uo if a else None, "testo_seguente": a.testo_seguente if a else None,
             "data_nascita_formato": a.data_nascita_formato if a else None,
             "fonte_import": a.fonte_import if a else None,
@@ -735,13 +736,15 @@ async def modifica(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: st
     e-mail sposta i contratti del RUP sulla nuova, nella stessa transazione, come l'importazione.
     Restituisce {email_cambiata, contratti_aggiornati, _email_nuove}."""
     esito: dict[str, Any] = {"email_cambiata": False, "contratti_aggiornati": 0}
+    # solo a mano, fuori dall'importazione (migrazione 0151)
+    a_mano = {k: dati[k] for k in ("unita", "qualifica") if k in dati}
     ammessi = ({k for k, _ in CAMPI} - {"email", "nome_rup"}) | {"attivo"}
     if amministratore:
         ammessi |= {"email", "nome_rup"}
     elif {"email", "nome_rup"} & set(dati):
         raise ErroreRighe([(1, "e-mail e «Nome e cognome» della tabella RUP li cambia solo l'amministratore")])
     campi = set(dati) & ammessi
-    if not campi:
+    if not campi and not a_mano:
         return esito
     s = (await schede(db, dbn, ente_id, rup_id=rup_id) or [None])[0]
     if s is None:
@@ -770,7 +773,8 @@ async def modifica(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: st
                       and x.anagrafica.codice_fiscale_impronta == impronta), None)  # fmt: skip
         if altro is not None:
             motivi.append(f"il codice fiscale è già di un altro RUP (id {altro}): per unirli usa «Unisci RUP»")
-    if motivi:
+    # le unità operative si scelgono anche se un altro dato, già salvato, non supera i controlli
+    if motivi and not (a_mano and campi <= {"unita_operativa"}):
         raise ErroreRighe([(1, "; ".join(motivi))])
     tabella: dict[str, Any] = {}
     if "attivo" in campi:
@@ -802,11 +806,15 @@ async def modifica(db: AsyncSession, dbn: AsyncSession, ente_id: str, chiave: st
         await assistenti.sposta(dbn, vecchia, d["email"], utente)  # assistente al RUP (19/12/2026)
     campi -= {"attivo", "titolo", "email", "nome_rup"}
     a = s.anagrafica
-    if campi or "email" in tabella:
+    if campi or a_mano or "email" in tabella:
         if a is None:
             a = RupAnagrafica(ente_id=ente_id, rup_id=rup_id, email=s.rup.email)
             db.add(a)
         _scrivi_anagrafica(a, d, campi, chiave)
+        if "unita" in a_mano:
+            a.unita_json = a_mano["unita"] or None
+        if "qualifica" in a_mano:
+            a.qualifica = " ".join((a_mano["qualifica"] or "").split()) or None
         if "email" in tabella:
             a.email = d["email"]
     return esito

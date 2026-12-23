@@ -574,7 +574,7 @@ class AuraAmministrazione(unittest.TestCase):
         b, _ = self._login(B, "admin")
         r = b.get("/api/v1/ente/strutture/esporta", base_url=B)
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(r.data.decode("utf-8-sig").strip(), "codice;descrizione;padre;telefono;peo;pec;sede;responsabile;qualifica")
+        self.assertEqual(r.data.decode("utf-8-sig").strip(), "codice;descrizione;padre;telefono;fax;peo;pec;sede;responsabile;qualifica")
 
         csv = ("codice;descrizione;padre;telefono;peo;pec;sede;responsabile;qualifica\n"
                "UT;Ufficio tecnico;;0543 1;ut@ausl.example.it;;Forlì;Anna Neri;Dirigente\n"

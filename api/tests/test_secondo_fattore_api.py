@@ -350,7 +350,7 @@ class SecondoFattoreApi(unittest.TestCase):
         segreto, _ = self._attiva(rossi)
         self._ok(rossi.get(ME, base_url=A))
         self.assertEqual(self._registro("rossi")[-1], ("LOGIN", {"modo": "ldap", "secondo_fattore": "attivazione"}))
-        # Amministrazione → Utenti: chi ha il secondo fattore; azzeramento di un altro amministratore
+        # Amministrazione → Organizzazione → Utenti: chi ha il secondo fattore; azzeramento di un altro amministratore
         elenco = self._ok(admin.get("/api/v1/amministrazione/secondo-fattore", base_url=A))
         self.assertTrue(elenco["obbligatorio"])
         self.assertIn(utenti["rossi"]["id"], elenco["utenti"])

@@ -71,7 +71,7 @@ def testo_fermo(modello: str, dal: datetime, adesso: datetime, errore: str, indi
         "",
         "Che cosa controllare: che il server del modello sia acceso, che la scheda grafica sia riconosciuta e che i "
         "servizi del modello e del gateway siano avviati.",
-        f"Stato dei servizi: {dove} (Amministrazione → Stato dei servizi).",
+        f"Stato dei servizi: {dove} (Amministrazione → Configurazione → Stato dei servizi).",
         "",
         "L'avviso si ripete ogni 24 ore finché il modello non risponde; quando torna arriva un'altra e-mail.",
     ])  # fmt: skip

@@ -30,7 +30,7 @@ void main() {
           {'codice': 'rag', 'nome': 'RAG dell\'ente', 'gruppo': 'Documenti', 'stato': 'errore', 'durata_ms': 8000,
            'dettaglio': 'Nessuna risposta entro 8 secondi',
            'impatto': 'Senza RAG l\'assistente non accetta documenti e le scansioni non si leggono.',
-           'rimedio': 'Controlla in Amministrazione → Collegamento al RAG.'},
+           'rimedio': 'Controlla in Amministrazione → Configurazione → Collegamento al RAG.'},
           {'codice': 'posta', 'nome': 'Posta in uscita', 'gruppo': 'Servizi di base', 'stato': 'non_configurato',
            'durata_ms': 0, 'dettaglio': 'Posta in uscita non configurata',
            'impatto': 'Senza posta in uscita le notifiche email non partono.',

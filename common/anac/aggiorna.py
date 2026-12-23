@@ -234,7 +234,7 @@ async def aggiorna_ente(sessioni: async_sessionmaker[AsyncSession], ente_id: str
             select(M.AnacFile).where(M.AnacFile.ente_id == ente_id))).all()}  # fmt: skip
         await db.commit()
     if not cf:
-        messaggio = "Codice fiscale dell'ente non indicato (qui o in Amministrazione → Profilo dell'ente)"
+        messaggio = "Codice fiscale dell'ente non indicato (qui o in Amministrazione → Organizzazione → Profilo dell'ente)"
         await _imposta(sessioni, ente_id, in_corso_dal=None, avanzamento=None, esito=M.ERRORE, messaggio=messaggio,
                        ultima_verifica=adesso())  # fmt: skip
         esito.errori.append(messaggio)

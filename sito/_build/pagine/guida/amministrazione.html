@@ -5,35 +5,8 @@ lead: La configurazione dell'ente: chi entra e come, che cosa vede ciascun grupp
 -->
 <h2 id="panoramica">A cosa serve</h2>
 <p class="chi">Chi la vede: gli amministratori (gruppo Admin), che hanno sempre tutto <span class="perm usa">Usa</span>. Per gli altri gruppi le schede partono <span class="perm inattivo">Inattivo</span>; l'amministratore può aprirne qualcuna in <a href="#gruppi">Gruppi</a>. Chi ha il ruolo di amministratore deve usare il <strong>secondo fattore</strong> (codice dell'app di autenticazione), qualunque sia il modo di accesso.</p>
-<p>Amministrazione è il pannello di configurazione dell'ente. Le schede sono molte: a 1440 pixel di larghezza la barra mostra solo le icone; fermando il puntatore su un'icona compare il nome della scheda. Le chiavi e le password dei servizi si salvano cifrate e non si rileggono: un campo vuoto con «Impostata: lascia vuoto per non cambiarla» vuol dire che il valore c'è già.</p>
+<p>Amministrazione è il pannello di configurazione dell'ente. Le schede sono Accesso, <a href="#organizzazione">Organizzazione</a>, <a href="#configurazione">Configurazione</a>, Riservatezza, Registro IA e Pacchetti; Organizzazione e Configurazione hanno le loro sottovoci. Le chiavi e le password dei servizi si salvano cifrate e non si rileggono: un campo vuoto con «Impostata: lascia vuoto per non cambiarla» vuol dire che il valore c'è già.</p>
 <div class="nota"><p><strong>Configurazione del server.</strong> Alcune impostazioni (modelli di IA, chiave di cifratura, conservazione dei registri, server MCP con contenitore proprio) stanno nel file <code>.env</code> dell'installazione e qui si vedono in sola lettura. Vedi <a href="@/installazione.html#configurazione">Installazione → Configurazione</a>.</p></div>
-
-<h2 id="profilo">Profilo dell'ente</h2>
-<p>I dati che presentano l'ente agli utenti, ai documenti e all'IA, e il suo territorio. La pagina è divisa in sezioni: ognuna ha il suo <span class="tasto">Salva</span>, che salva solo i campi di quella sezione.</p>
-<!-- figura: guida-b/admin-profilo.webp | Amministrazione, Profilo dell'ente: sezioni Logo, Caratteristiche dell'amministrazione e Assistenza agli utenti | Amministrazione: barra delle schede (solo icone) e Profilo dell'ente -->
-<ul>
-<li><strong>Logo</strong>: immagine PNG o JPEG, al massimo 2 MB, riportata in testa ai documenti generati e usata come icona e sfondo dell'app. <span class="tasto">Carica il logo</span> (o <span class="tasto">Sostituisci</span>); <span class="tasto">Togli</span> lo rimuove.</li>
-<li><strong>Caratteristiche dell'amministrazione</strong>: che cosa fa l'ente, dimensione, organi, società partecipate, obblighi che non lo riguardano. L'assistente la usa come contesto per rispondere in modo pertinente.</li>
-<li><strong>Assistenza agli utenti</strong>: la frase mostrata nella pagina di accesso («Serve aiuto?»), alla voce Assistenza del menu dell'utente e nella pagina della normativa della trasparenza (chi contattare, come). Vuota: non compare.</li>
-<li><strong>Messaggio nella pagina iniziale</strong>: compare in evidenza nella Home di tutti gli utenti (es. una scadenza o un avviso). Vuoto: non compare.</li>
-<li><strong>Territorio</strong>: codice fiscale dell'ente, nome breve del territorio e vista d'apertura della mappa (vedi <a href="#profilo-territorio">qui sotto</a>).</li>
-<li><strong>Dichiarazione di accessibilità</strong>: l'indirizzo della dichiarazione dell'ente, compilata sul sito di AgID, collegata dalle pagine pubbliche insieme al modulo per segnalare un problema di accessibilità.</li>
-</ul>
-<h3 id="profilo-territorio">Territorio</h3>
-<p>Le impostazioni che dicono ad AURA dove lavora l'ente. Vanno compilate subito dopo l'installazione: senza, AURA usa valori generici.</p>
-<!-- figura: guida-b/admin-profilo-territorio.webp | Profilo dell'ente, sezione Territorio: codice fiscale dell'ente, nome breve del territorio vuoto, vista d'apertura della mappa con Sud, Ovest, Nord, Est e Salva | La sezione Territorio del Profilo dell'ente -->
-<table class="tabella">
-<thead><tr><th>Campo</th><th>A che cosa serve</th><th>Se è vuoto</th></tr></thead>
-<tbody>
-<tr><td>Codice fiscale dell'ente</td><td>Codice fiscale o partita IVA dell'ente (11 cifre o 16 caratteri). È proposto negli import del <a href="@/guida/archivi.html#censimento-mef">censimento MEF</a> e dei contratti ANAC in <a href="@/guida/archivi.html#popola">Popola da banche dati</a>.</td><td>Si propone il codice dell'installazione, se il sistemista l'ha impostato; altrimenti il campo «Codice fiscale dell'ente» delle pagine di import resta vuoto e va scritto ogni volta: senza codice lo scaricamento non parte.</td></tr>
-<tr><td>Nome breve del territorio</td><td>Il nome del pulsante della <a href="@/guida/patrimonio.html#mappa">Mappa</a> che torna alla vista d'insieme (es. il nome della provincia o della zona servita).</td><td>Il pulsante si chiama «Territorio».</td></tr>
-<tr><td>Sud, Ovest, Nord, Est</td><td>La vista d'apertura della mappa: il riquadro che comprende il territorio dell'ente, in gradi decimali (latitudine per Sud e Nord, longitudine per Ovest ed Est; si può scrivere anche con la virgola).</td><td>La mappa si apre sull'Italia intera.</td></tr>
-</tbody>
-</table>
-<p>I quattro valori del riquadro vanno scritti tutti o nessuno; Sud deve essere minore di Nord e Ovest minore di Est, altrimenti AURA non salva e lo dice. Premi <span class="tasto">Salva</span> della sezione; la mappa usa i valori nuovi alla prossima apertura.</p>
-<div class="consiglio">
-<p><strong>Come trovare il riquadro.</strong> Su una mappa qualsiasi (per esempio OpenStreetMap) leggi le coordinate dell'angolo in basso a sinistra (Sud e Ovest) e di quello in alto a destra (Nord ed Est) di un rettangolo che contiene tutti i comuni dell'ente, con un po' di margine.</p>
-</div>
 
 <h2 id="accesso">Accesso</h2>
 <p>Come entrano gli utenti. Si possono attivare insieme tre modi; nella pagina di accesso compaiono i pulsanti corrispondenti.</p>
@@ -69,17 +42,50 @@ lead: La configurazione dell'ente: chi entra e come, che cosa vede ciascun grupp
 <p><span class="tasto">Prova il collegamento</span> usa i dati scritti, anche se non ancora salvati, e mostra l'<strong>indirizzo di ritorno da registrare nel client</strong> (Valid redirect URIs). Se Keycloak usa un certificato della CA aziendale, il server lo riceve dall'installazione. Premi <span class="tasto">Salva</span> in fondo alla pagina.</p>
 <p>Passi completi e configurazione del server: <a href="@/installazione.html#keycloak-active-directory">Installazione → Keycloak e Active Directory</a> e <a href="@/per/servizi-it.html#keycloak-active-directory">AURA per i servizi IT</a>.</p>
 
-<h2 id="strutture">Strutture organizzative</h2>
-<p>L'albero delle strutture dell'ente (direzioni, uffici, unità operative) con i responsabili, i recapiti e gli utenti di ciascuna. Le strutture servono ai procedimenti dell'art. 35 (ufficio responsabile, recapiti, orari) e alla mappatura anticorruzione.</p>
+<h2 id="organizzazione">Organizzazione</h2>
+<p>Chi è l'ente e come è organizzato. Le sottovoci: <a href="#profilo">Profilo dell'ente</a>, <a href="#strutture">Strutture
+organizzative</a>, <a href="#gruppi">Gruppi</a>, <a href="#utenti">Utenti</a>, <a href="#gruppi-destinatari-email">Destinatari delle
+e-mail</a>, <a href="#dati-atti">Dati per gli atti</a>. Ognuna ha il suo permesso; un puntino arancio dice che una sottovoce è da
+configurare.</p>
+
+<h3 id="profilo">Profilo dell'ente</h3>
+<p>I dati che presentano l'ente agli utenti, ai documenti e all'IA, e il suo territorio. La pagina è divisa in sezioni: ognuna ha il suo <span class="tasto">Salva</span>, che salva solo i campi di quella sezione.</p>
+<!-- figura: guida-b/admin-profilo.webp | Amministrazione, Profilo dell'ente: sezioni Logo, Caratteristiche dell'amministrazione e Assistenza agli utenti | Amministrazione: barra delle schede (solo icone) e Profilo dell'ente -->
+<ul>
+<li><strong>Logo</strong>: immagine PNG o JPEG, al massimo 2 MB, riportata in testa ai documenti generati e usata come icona e sfondo dell'app. <span class="tasto">Carica il logo</span> (o <span class="tasto">Sostituisci</span>); <span class="tasto">Togli</span> lo rimuove.</li>
+<li><strong>Caratteristiche dell'amministrazione</strong>: che cosa fa l'ente, dimensione, organi, società partecipate, obblighi che non lo riguardano. L'assistente la usa come contesto per rispondere in modo pertinente.</li>
+<li><strong>Assistenza agli utenti</strong>: la frase mostrata nella pagina di accesso («Serve aiuto?»), alla voce Assistenza del menu dell'utente e nella pagina della normativa della trasparenza (chi contattare, come). Vuota: non compare.</li>
+<li><strong>Messaggio nella pagina iniziale</strong>: compare in evidenza nella Home di tutti gli utenti (es. una scadenza o un avviso). Vuoto: non compare.</li>
+<li><strong>Territorio</strong>: codice fiscale dell'ente, nome breve del territorio e vista d'apertura della mappa (vedi <a href="#profilo-territorio">qui sotto</a>).</li>
+<li><strong>Dichiarazione di accessibilità</strong>: l'indirizzo della dichiarazione dell'ente, compilata sul sito di AgID, collegata dalle pagine pubbliche insieme al modulo per segnalare un problema di accessibilità.</li>
+</ul>
+<h4 id="profilo-territorio">Territorio</h4>
+<p>Le impostazioni che dicono ad AURA dove lavora l'ente. Vanno compilate subito dopo l'installazione: senza, AURA usa valori generici.</p>
+<!-- figura: guida-b/admin-profilo-territorio.webp | Profilo dell'ente, sezione Territorio: codice fiscale dell'ente, nome breve del territorio vuoto, vista d'apertura della mappa con Sud, Ovest, Nord, Est e Salva | La sezione Territorio del Profilo dell'ente -->
+<table class="tabella">
+<thead><tr><th>Campo</th><th>A che cosa serve</th><th>Se è vuoto</th></tr></thead>
+<tbody>
+<tr><td>Codice fiscale dell'ente</td><td>Codice fiscale o partita IVA dell'ente (11 cifre o 16 caratteri). È proposto negli import del <a href="@/guida/archivi.html#censimento-mef">censimento MEF</a> e dei contratti ANAC in <a href="@/guida/archivi.html#popola">Popola da banche dati</a>.</td><td>Si propone il codice dell'installazione, se il sistemista l'ha impostato; altrimenti il campo «Codice fiscale dell'ente» delle pagine di import resta vuoto e va scritto ogni volta: senza codice lo scaricamento non parte.</td></tr>
+<tr><td>Nome breve del territorio</td><td>Il nome del pulsante della <a href="@/guida/patrimonio.html#mappa">Mappa</a> che torna alla vista d'insieme (es. il nome della provincia o della zona servita).</td><td>Il pulsante si chiama «Territorio».</td></tr>
+<tr><td>Sud, Ovest, Nord, Est</td><td>La vista d'apertura della mappa: il riquadro che comprende il territorio dell'ente, in gradi decimali (latitudine per Sud e Nord, longitudine per Ovest ed Est; si può scrivere anche con la virgola).</td><td>La mappa si apre sull'Italia intera.</td></tr>
+</tbody>
+</table>
+<p>I quattro valori del riquadro vanno scritti tutti o nessuno; Sud deve essere minore di Nord e Ovest minore di Est, altrimenti AURA non salva e lo dice. Premi <span class="tasto">Salva</span> della sezione; la mappa usa i valori nuovi alla prossima apertura.</p>
+<div class="consiglio">
+<p><strong>Come trovare il riquadro.</strong> Su una mappa qualsiasi (per esempio OpenStreetMap) leggi le coordinate dell'angolo in basso a sinistra (Sud e Ovest) e di quello in alto a destra (Nord ed Est) di un rettangolo che contiene tutti i comuni dell'ente, con un po' di margine.</p>
+</div>
+
+<h3 id="strutture">Strutture organizzative</h3>
+<p>L'albero delle strutture dell'ente (direzioni, uffici, unità operative) con i responsabili, i recapiti e gli utenti di ciascuna. Le strutture servono ai procedimenti dell'art. 35 (ufficio responsabile, recapiti, orari) e alla mappatura anticorruzione; i recapiti compilano la <a href="#dati-atti">carta intestata</a>.</p>
 <!-- figura: guida-b/admin-strutture.webp | Amministrazione, Strutture organizzative: strutture con codice e responsabile | Strutture organizzative -->
 <ul>
 <li>La pagina è su tre colonne: a sinistra gli utenti senza struttura, al centro l'albero, a destra la struttura scelta con i suoi utenti. Le frecce spostano un utente dentro o fuori la struttura.</li>
 <li><span class="tasto">Nuova struttura</span> e <strong>Aggiungi una struttura sottostante</strong>: codice, descrizione, posizione tra le strutture dello stesso livello, recapiti istituzionali, orari di apertura al pubblico (giorni e fasce orarie).</li>
 <li><span class="tasto">Modifica</span> ed <span class="tasto">Elimina</span>. Una struttura soppressa si disattiva: resta nello storico ma non si può più scegliere.</li>
-<li><span class="tasto">Importa da Excel o CSV</span> (colonne codice, descrizione, padre e recapiti) e <span class="tasto">Scarica CSV</span>.</li>
+<li><span class="tasto">Importa da Excel o CSV</span> (colonne codice, descrizione, padre e recapiti, fax compreso) e <span class="tasto">Scarica CSV</span>.</li>
 </ul>
 
-<h2 id="gruppi">Gruppi</h2>
+<h3 id="gruppi">Gruppi</h3>
 <p>Decide che cosa vede e che cosa può fare ogni gruppo. Ogni utente fa parte di un solo gruppo. Nelle colonne i gruppi, nelle righe le voci del menu: aprendo una voce si vedono le sue schede.</p>
 <!-- figura: guida-b/admin-gruppi.webp | Amministrazione, Gruppi: matrice dei permessi Usa, Mostra, Inattivo e Misto per gruppo e voce, con la legenda evidenziata | La matrice dei permessi -->
 <table class="tabella">
@@ -100,7 +106,7 @@ lead: La configurazione dell'ente: chi entra e come, che cosa vede ciascun grupp
 </ul>
 <!-- figura: guida-b/admin-gruppi-pennello.webp | Pulsanti Usa, Mostra e Inattivo per assegnare i permessi a più celle, con il pulsante Mostra attivo | Assegnare un valore a più celle -->
 <!-- figura: guida-b/admin-gruppi-cella.webp | Menu di una cella della matrice con le scelte Usa, Mostra e Inattivo | Il menu di una cella -->
-<h3 id="gruppi-singoli-utenti">Singoli utenti</h3>
+<h4 id="gruppi-singoli-utenti">Singoli utenti</h4>
 <p>La sottoscheda <strong>Singoli utenti</strong> (in alto, accanto a <strong>Gruppi</strong>) dà a un utente un
 permesso diverso da quello del suo gruppo. A sinistra l'elenco degli utenti, con la ricerca; scelto un utente, a
 destra ogni voce e ogni scheda del menu ha un menu con <strong>Da gruppo</strong> (il predefinito, con tra
@@ -108,29 +114,14 @@ parentesi il permesso del gruppo), <span class="tasto">Usa</span>, <span class="
 <span class="tasto">Inattivo</span>. Un valore diverso da «Da gruppo» vale solo per quell'utente e prevale sul
 gruppo; tornare a «Da gruppo» lo toglie. La scelta sulla riga di una voce vale per tutte le sue schede. Le modifiche si
 salvano subito e valgono dal prossimo accesso dell'utente. Nel gruppo Admin non ci sono permessi personali.</p>
-<h3 id="gruppi-gestione">Creare e gestire i gruppi</h3>
+<h4 id="gruppi-gestione">Creare e gestire i gruppi</h4>
 <p><span class="tasto">Nuovo gruppo</span>: il gruppo nasce con Strumenti «Usa», Archivi e Amministrazione «Inattivo» e il resto «Mostra». Dal menu ⋮ in testa alla colonna di un gruppo: <strong>Rinomina</strong>, <strong>Duplica…</strong> (stessi permessi e ruoli), <strong>Ruoli interni…</strong> e l'eliminazione (prima si scelgono il gruppo in cui spostare gli utenti, poi <span class="tasto">Sposta ed elimina</span>).</p>
 <p>I <strong>ruoli interni</strong> sono le funzioni che il gruppo può svolgere in Atti e Trasparenza (redattore, controllore, gestore dei modelli, trasparenza, referente anticorruzione, responsabile performance). I gruppi predefiniti sono Admin, Amministrativi, RUP, Tecnici, Energia, Provveditore e Visitatori (senza ruoli).</p>
 
 <p>Nella riga di Contratti c'è anche <strong>Presa in carico</strong>: non è una scheda ma il permesso degli
 attivatori, che apre in <a href="@/guida/contratti.html#nuovi-affidamenti-da-attivare">Nuovi affidamenti</a> la
 parte dell'ufficio amministrativo.</p>
-<h3 id="gruppi-destinatari-email">Destinatari delle e-mail</h3>
-<p>Il pulsante <span class="tasto">Destinatari delle e-mail</span> (accanto a <span class="tasto">Nuovo gruppo</span>)
-apre la finestra <strong>Destinatari delle e-mail di AURA</strong>: per ogni tipo di e-mail che AURA manda si
-scelgono gli utenti che la ricevono e si preme <span class="tasto">Salva</span>. Il primo tipo è
-<strong>Attivatori</strong>: chi riceve l'avviso che un affidamento preparato da un RUP è completo e lo attiva come
-contratto. Finché non si sceglie nessuno ricevono tutti gli utenti del gruppo Amministrativi.</p>
-<p>Accanto a ogni utente, <span class="tasto">Sigla</span> assegna la <strong>sigla per i contratti</strong> (2-4
-lettere): entra nel codice dei contratti che quell'utente crea. Senza sigla un attivatore non può creare il contratto
-e non compare fra i colleghi a cui assegnarlo. Appena un amministratore entra in AURA, se degli Amministrativi non hanno la
-sigla si apre la finestra <strong>Amministrativi senza sigla</strong>, da cui si assegna subito.</p>
-<!-- figura: affidamenti/aff-destinatari.webp | Finestra Destinatari delle e-mail di AURA con il tipo Attivatori, gli utenti scelti e le sigle | Destinatari delle e-mail -->
-<p>Il secondo tipo è <strong>Scadenze antincendio</strong>: chi riceve ogni lunedì l'elenco dei rinnovi antincendio
-scaduti o in scadenza nei prossimi sei mesi (<a href="@/guida/prevenzione_incendi.html#scadenze">Prev. incendi →
-Scadenze</a>). Finché non si sceglie nessuno ricevono gli utenti del gruppo Tecnici.</p>
-
-<h2 id="utenti">Utenti</h2>
+<h3 id="utenti">Utenti</h3>
 <p>Assegna gli utenti ai gruppi. La pagina è su tre colonne.</p>
 <!-- figura: guida-b/admin-utenti.webp | Amministrazione, Utenti: Visitatori da assegnare, gruppi con le frecce e utenti del gruppo RUP | Visitatori, gruppi e utenti del gruppo scelto -->
 <ol>
@@ -141,7 +132,45 @@ Scadenze</a>). Finché non si sceglie nessuno ricevono gli utenti del gruppo Tec
 <!-- figura: guida-b/admin-utenti-frecce.webp | Colonna Gruppi con le frecce per spostare un utente da Visitatori al gruppo scelto e viceversa | Le frecce per spostare gli utenti -->
 <p>Accanto a ogni utente: <strong>Modifica</strong> (nome e cognome, email, utente attivo o disattivato: un utente disattivato non accede e le sue sessioni si chiudono), <strong>Reimposta la password</strong> (solo utenti dell'app), <strong>Chiavi per strumenti MCP</strong> e <strong>Azzera secondo fattore</strong> (per chi ha perso il telefono: al prossimo accesso lo riattiva). <span class="tasto">Nuovo utente dell'app</span> crea un utente locale con una password iniziale da cambiare al primo accesso.</p>
 
-<h2 id="percorsi">Percorsi</h2>
+<h3 id="gruppi-destinatari-email">Destinatari delle e-mail</h3>
+<p>Per ogni tipo di e-mail che AURA manda c'è una scheda: scegli gli utenti che la ricevono e premi
+<span class="tasto">Salva</span>. Il primo tipo è <strong>Attivatori</strong>: chi riceve l'avviso che un affidamento preparato
+da un RUP è completo e lo attiva come contratto. Finché non si sceglie nessuno ricevono tutti gli utenti del gruppo
+Amministrativi. La sottovoce ha lo stesso permesso di Gruppi.</p>
+<p>La <strong>sigla per i contratti</strong> entra nel codice dei contratti che l'utente crea. AURA la compila da sola per gli
+Amministrativi con le iniziali di nome e cognome (Mario Rossi: <strong>MR</strong>); se le iniziali sono già di un altro resta vuota e la
+scrivi tu con <span class="tasto">Sigla</span> (2-4 lettere). Una sigla già scritta non cambia mai da sola. Senza sigla un attivatore
+non può creare il contratto: appena un amministratore entra in AURA, la finestra <strong>Amministrativi senza sigla</strong> elenca chi
+manca.</p>
+<!-- figura: affidamenti/aff-destinatari.webp | Destinatari delle e-mail di AURA con il tipo Attivatori, gli utenti scelti e le sigle | Destinatari delle e-mail -->
+<p>Il secondo tipo è <strong>Scadenze antincendio</strong>: chi riceve ogni lunedì l'elenco dei rinnovi antincendio
+scaduti o in scadenza nei prossimi sei mesi (<a href="@/guida/prevenzione_incendi.html#scadenze">Prev. incendi →
+Scadenze</a>). Finché non si sceglie nessuno ricevono gli utenti del gruppo Tecnici.</p>
+
+<h3 id="dati-atti">Dati per gli atti</h3>
+<p>La sottovoce è <strong>arancio</strong> finché manca la carta intestata o un dato chiesto dai modelli attivi. Compare se l'ente usa la
+redazione degli atti.</p>
+<ul>
+<li><strong>Formato dei documenti</strong>: Word (.docx, il predefinito), LibreOffice (.odt) o PDF. Vale per i documenti che AURA scrive da
+sola nella cartella del contratto (dichiarazioni di conflitto di interessi, modulo del RUP); negli atti il formato si sceglie ogni
+volta.</li>
+<li><strong>Dati dell'ente</strong>: quelli che si ripetono in tutti gli atti (intestazione, organo che adotta le determine, luogo,
+delibere di programmazione…).</li>
+<li><strong>Carta intestata</strong>: un documento DOCX o ODT con logo e impaginazione (<span class="tasto">Carica .odt o .docx</span>,
+<span class="tasto">Scarica</span>, <span class="tasto">Togli</span>). Se non ha i segnaposto delle quattro parti dell'atto, AURA li aggiunge in fondo.</li>
+</ul>
+<p><strong>Una carta per tutte le unità operative.</strong> Scrivi nella carta, anche a piè di pagina, i segnaposto
+<code>{{uo_nome}}</code>, <code>{{uo_direttore}}</code>, <code>{{uo_qualifica}}</code>, <code>{{uo_telefono}}</code>,
+<code>{{uo_fax}}</code>, <code>{{uo_email}}</code>, <code>{{uo_pec}}</code>, <code>{{uo_sede}}</code>: AURA li compila con i dati
+dell'unità operativa dell'affidamento, presi da <a href="#strutture">Strutture organizzative</a>. Se cambia il direttore si corregge lì.</p>
+<!-- figura: guida-b/admin-dati-atti.webp | Dati per gli atti: intestazione, organo, luogo e formula di chiusura | Dati dell'ente per gli atti -->
+<p>Vedi <a href="@/guida/atti.html#modelli">Atti → Modelli e checklist</a> e <a href="@/manuale/atto-da-modello.html">Redigere un atto da modello</a>.</p>
+
+<h2 id="configurazione">Configurazione</h2>
+<p>Dove stanno i file e con quali servizi parla AURA: <a href="#percorsi">Percorsi</a>, <a href="#rag">Collegamento al RAG</a>,
+<a href="#posta">Posta in uscita</a>, <a href="#stato-servizi">Stato dei servizi</a>.</p>
+
+<h3 id="percorsi">Percorsi</h3>
 <p>Dove AURA archivia i file: la cartella <strong>CONTRATTI</strong> montata sul server (con le cartelle dei contratti) e le sottocartelle delle altre funzioni: catasto, visure, energia, normativa (copia degli atti normativi raccolti dall'assistente).</p>
 <!-- figura: guida-b/admin-percorsi.webp | Amministrazione, Percorsi: cartella CONTRATTI e sottocartelle | Percorsi delle cartelle -->
 <ul>
@@ -150,13 +179,13 @@ Scadenze</a>). Finché non si sceglie nessuno ricevono gli utenti del gruppo Tec
 <li>Se la pagina dice che la cartella non è raggiungibile, la condivisione non è montata sul server: è un compito dei servizi IT (<a href="@/per/servizi-it.html#rete-server-sito">AURA per i servizi IT</a>).</li>
 </ul>
 
-<h2 id="rag">Collegamento al RAG</h2>
+<h3 id="rag">Collegamento al RAG</h3>
 <p>Il RAG è l'archivio documentale che converte in testo i documenti allegati all'assistente, anche le scansioni, e cerca i passaggi più vicini alla domanda. È facoltativo: senza, l'assistente funziona in chat libera e sulle fonti normative, ma non sui documenti.</p>
 <p class="vedi">Approfondisci: <a href="@/assistente-ai.html#rag">RAG dell'ente nella pagina Assistente AI</a>.</p>
 <!-- figura: guida-b/admin-rag.webp | Collegamento al RAG: indirizzo dell'API, chiave e prova del collegamento | Collegamento al RAG -->
 <p>Scrivi l'<strong>Indirizzo dell'API</strong> e la <strong>Chiave</strong> (salvata cifrata), poi <span class="tasto">Salva</span> e <span class="tasto">Prova</span>. <span class="tasto">Togli il collegamento</span> lo rimuove. Come installarlo: <a href="@/assistente-ai.html#ia-interna-esterna">Assistente AI</a> e <a href="@/installazione.html#profili">Installazione</a>.</p>
 
-<h2 id="posta">Posta in uscita</h2>
+<h3 id="posta">Posta in uscita</h3>
 <p>Il server da cui partono le email di AURA: avvisi normativi, monitor delle convenzioni, notifiche al RPCT sulle proposte. Senza posta in uscita AURA non manda email né avvisi per posta.</p>
 <!-- figura: guida-b/admin-posta.webp | Posta in uscita: server SMTP, porta, sicurezza, utente, mittente e prova | Posta in uscita con il pulsante di prova -->
 <ul>
@@ -167,13 +196,13 @@ Scadenze</a>). Finché non si sceglie nessuno ricevono gli utenti del gruppo Tec
 <li><span class="tasto">Invia un'email di prova</span> all'indirizzo scritto in «Invia a» (vuoto: il tuo indirizzo).</li>
 </ul>
 
-<h2 id="stato-servizi">Stato dei servizi</h2>
+<h3 id="stato-servizi">Stato dei servizi</h3>
 <p>Controlla in un colpo solo tutti i servizi da cui dipende AURA e spiega, per ciascuno, che cosa non funziona se manca e che cosa fare.</p>
 <p class="vedi">Approfondisci: <a href="@/installazione.html#verifica">Verifica dell'installazione</a>.</p>
 <!-- figura: guida-b/admin-stato-servizi.webp | Stato dei servizi: riepilogo dei controlli evidenziato e servizi con l'impatto e cosa fare | Stato dei servizi -->
 <p>I controlli girano in parallelo: database, coda dei lavori, modello linguistico, modello per la ricerca per significato (embedding), modello esterno (se configurato), conversione dei documenti, RAG, aggiornamento e API di Normattiva, ogni server MCP, servizio visure, cartografia catastale, cartella dei contratti, spazio dell'archivio, posta. Ogni servizio risulta <strong>Funziona</strong>, <strong>Da controllare</strong>, <strong>Non funziona</strong> o <strong>Non configurato</strong>, con la durata del controllo, l'impatto e il rimedio. In alto il riepilogo; <span class="tasto">Controlla di nuovo</span> ripete i controlli (un risultato resta valido 30 secondi).</p>
 <div class="consiglio"><p><strong>Consiglio.</strong> È la prima pagina da aprire quando qualcosa non va, e dopo ogni aggiornamento di AURA.</p></div>
-<h3 id="stato-servizi-avviso-modello">Avviso se il modello di IA si ferma</h3>
+<h4 id="stato-servizi-avviso-modello">Avviso se il modello di IA si ferma</h4>
 <p>Senza il modello AURA continua a funzionare, quindi un guasto può passare inosservato. AURA prova ogni 5 minuti il modello interno: se non risponde da più di 60 minuti manda un'e-mail con l'ora di inizio e l'errore, la ripete una volta al giorno finché il guasto dura e avvisa quando il modello torna. La ricevono gli utenti scelti per il tipo «Modello di IA fermo» in <a href="@/guida/amministrazione.html#gruppi-destinatari-email">Destinatari delle e-mail</a>; senza scelte, il gruppo Admin. Il controllo c'è solo se è configurato un modello interno; i modelli esterni non si provano.</p>
 
 <h2 id="riservatezza">Riservatezza</h2>
@@ -208,11 +237,6 @@ Scadenze</a>). Finché non si sceglie nessuno ricevono gli utenti del gruppo Tec
 <li><span class="tasto">Conservazione…</span>: per quanti giorni tenere il registro (predefiniti 184, cioè sei mesi, il minimo che l'AI Act chiede per i log dei sistemi ad alto rischio; con 0 il registro non si cancella mai). Sotto i sei mesi AURA mostra un avviso. Le righe più vecchie si cancellano ogni giorno.</li>
 </ul>
 <p>Ogni riga è collegata al registro delle uscite di <a href="#riservatezza">Riservatezza</a>. Il registro IA lo vedono solo gli amministratori.</p>
-
-<h2 id="dati-atti">Dati per gli atti</h2>
-<p>I dati dell'ente che si ripetono in tutti gli atti (intestazione, organo che adotta le determine, luogo, formula di chiusura, delibere di programmazione…) e la <strong>carta intestata</strong>: un documento ODT o DOCX con logo e impaginazione (<span class="tasto">Carica .odt o .docx</span>, <span class="tasto">Scarica</span>, <span class="tasto">Togli</span>). La scheda compare se l'ente usa la redazione degli atti; i campi sono quelli richiesti dai modelli attivi.</p>
-<!-- figura: guida-b/admin-dati-atti.webp | Dati per gli atti: intestazione, organo, luogo e formula di chiusura | Dati dell'ente per gli atti -->
-<p>Vedi <a href="@/guida/atti.html#modelli">Atti → Modelli e checklist</a> e <a href="@/manuale/atto-da-modello.html">Redigere un atto da modello</a>.</p>
 
 <h2 id="pacchetti">Pacchetti</h2>
 <p>Come <a href="@/guida/archivi.html#pacchetti">Archivi → Pacchetti</a>: installazione e aggiornamento dei pacchetti di modelli, checklist, fasi, schemi ANAC ed elenchi degli argomenti, con l'analisi oggetto per oggetto. La scheda compare se l'ente usa la redazione o l'anticorruzione.</p>

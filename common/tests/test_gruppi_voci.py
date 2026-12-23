@@ -26,9 +26,11 @@ SCHEDE_DOPO_0080 = {"amministrazione.stato_servizi", "amministrazione.riservatez
                     "prevenzione_incendi.attivita", "prevenzione_incendi.scadenze", "prevenzione_incendi.squadra",
                     "prevenzione_incendi.elenco",
                     # 22/12/2026: Trasparenza → Obblighi e Contratti pubblicati
-                    "trasparenza.obblighi", "trasparenza.contratti"}
+                    "trasparenza.obblighi", "trasparenza.contratti",
+                    # 23/12/2026: Energia con le schede
+                    *(k for k, _, p in G.VOCI_MENU if p == "energia")}
 # voci della 0080 che oggi sono principali con schede (le schede prendono il loro permesso)
-DIVENTATE_PRINCIPALI = {"manutenzione"}
+DIVENTATE_PRINCIPALI = {"manutenzione", "energia"}
 
 
 class VociMenu(unittest.TestCase):
@@ -54,7 +56,7 @@ class VociMenu(unittest.TestCase):
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["strumenti"]][-1], "Ricerche e feedback")
         self.assertEqual(G.SECONDARIE["home"], [])
         # si memorizzano le schede e le principali senza schede
-        self.assertEqual(set(G.FOGLIE), {k for k, _, p in G.VOCI_MENU if p} | {"home", "energia"})
+        self.assertEqual(set(G.FOGLIE), {k for k, _, p in G.VOCI_MENU if p} | {"home"})
         # 21/12/2026: Manutenzione con Sedi e Padiglioni, Prev. incendi fra Manutenzione ed Energia
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["manutenzione"]], ["Sedi", "Padiglioni"])
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["prevenzione_incendi"]],
@@ -73,7 +75,7 @@ class VociMenu(unittest.TestCase):
         self.assertEqual(G.voce_precedente("home"), "home")
         # Assistenti (19/12/2026) nasce con il permesso della scheda Contratti (o della vecchia voce)
         self.assertEqual(G.voci_precedenti("contratti.assistenti"), ("contratti.contratti", "contratti"))
-        self.assertEqual(G.foglie_di("energia"), ["energia"])
+        self.assertEqual(G.foglie_di("home"), ["home"])
         self.assertEqual(G.foglie_di("contratti"), G.SECONDARIE["contratti"])
 
     def test_allineate_al_frontend(self):

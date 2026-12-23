@@ -38,8 +38,11 @@ from routers import patrimonio  # AURA
 from routers import patrimonio_visure  # AURA: Patrimonio → Visure da SISTER (accesso SPID/CIE, scarico)
 from routers import patrimonio_catasto  # AURA: Identifica in tre schede e catasto dell'ente (22/12/2026)
 from routers import trasparenza_sito  # AURA: Trasparenza → Obblighi e Contratti pubblicati (22/12/2026)
+from routers import energia, energia_arera, energia_collegamenti, energia_forniture, energia_gse, energia_portali  # AURA: Energia (23/12/2026)
+from routers import energia_da_associare  # AURA: Energia, impianti senza sede da associare
+from routers import energia_edifici, energia_impianti  # AURA: Energia, copertura di APE e diagnosi, disegno degli impianti
 from routers import prevenzione_incendi  # AURA: Prev. incendi (attività soggette, squadra, 21/12/2026)
-from routers import stato_servizi  # AURA: Amministrazione → Stato dei servizi
+from routers import stato_servizi  # AURA: Amministrazione → Configurazione → Stato dei servizi
 from routers import mcp  # AURA: server MCP (strumenti per i client esterni)
 from routers import monitoraggio  # AURA: monitoraggio normativo (Archivi → Aggiornamenti)
 from routers import riservatezza  # AURA: Amministrazione → Riservatezza
@@ -269,6 +272,11 @@ def create_app(
     app.register_blueprint(anac.bp)  # AURA: contratti pubblici da ANAC (server MCP mcp-anac)
     app.register_blueprint(siseps.bp)  # AURA: dati ospedalieri SISEPS (server MCP mcp-siseps)
     app.register_blueprint(trasparenza_sito.bp)  # AURA: obblighi di pubblicazione (common/trasparenza_sito)
+    for area in (energia, energia_forniture, energia_gse, energia_arera, energia_collegamenti, energia_portali):
+        app.register_blueprint(area.bp)  # AURA: Energia (common/energia)
+    app.register_blueprint(energia_impianti.bp)
+    app.register_blueprint(energia_da_associare.bp)
+    app.register_blueprint(energia_edifici.bp)
     app.register_blueprint(prevenzione_incendi.bp)  # AURA: Prev. incendi (common/prevenzione_incendi)
 
     log.info(

@@ -13,7 +13,7 @@ CONTRATTI montata nel container). I contratti seguono la struttura delle regole 
 e la cartella di ciascuno è `contratti.percorso_cartella` di NocoBase: la chiave "contratti" è
 quindi la radice stessa (sottocartella "."). Catasto (visure), energia, normativa (archivio degli
 atti dell'assistente specialistico) e visure (SISTER e Consultazione personale, per ambito e sede) hanno una sottocartella
-configurabile per ente in Amministrazione -> Percorsi (tabella `percorsi`); senza configurazione
+configurabile per ente in Amministrazione -> Configurazione -> Percorsi (tabella `percorsi`); senza configurazione
 valgono le variabili `AURA_SOTTOCARTELLA_<CHIAVE>` e poi i nomi predefiniti.
 
 Uso dagli altri moduli:

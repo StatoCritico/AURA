@@ -100,6 +100,10 @@ class RupAnagrafica(Base):
     codice_fiscale_impronta: Mapped[str | None] = mapped_column(String(64))
     unita_operativa: Mapped[str | None] = mapped_column(String(255))
     articolo_uo: Mapped[str | None] = mapped_column(String(10))  # «l’», «la »... come nel documento
+    # migrazione 0151 (23/12/2026): strutture dell'ente in cui presta servizio, una o più (incarichi ad interim):
+    # [{"struttura_id", "interim"}]; vuoto: la struttura si cerca dal testo di unita_operativa
+    unita_json: Mapped[list | None] = mapped_column(JSON)
+    qualifica: Mapped[str | None] = mapped_column(String(150))  # «Dirigente Ingegnere»
     testo_seguente: Mapped[str | None] = mapped_column(String(500))  # dopo «individuato quale»
     fonte_import: Mapped[str | None] = mapped_column(String(255))  # nome del file Word
     importato_il: Mapped[datetime | None] = mapped_column(DateTime)
@@ -141,6 +145,7 @@ class PropostaContratto(Base):
     procedura: Mapped[str | None] = mapped_column(String(40), default="affidamento_diretto")
     tipo_contratto_id: Mapped[int | None] = mapped_column(BigInteger().with_variant(Integer(), "sqlite"))
     anno: Mapped[int | None] = mapped_column(SmallInteger)
+    struttura_id: Mapped[str | None] = mapped_column(String(36))  # 0151: unità operativa dell'affidamento
     categoria: Mapped[str | None] = mapped_column(String(1))
     natura: Mapped[str | None] = mapped_column(String(30))
     dec_nome: Mapped[str | None] = mapped_column(String(150))

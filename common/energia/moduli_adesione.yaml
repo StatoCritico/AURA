@@ -1,0 +1,99 @@
+# Moduli Excel di adesione alle convenzioni di fornitura: intestazione della colonna -> dato di AURA.
+#
+# Le intestazioni si confrontano senza maiuscole, accenti, punteggiatura e a capo («COMUNE/LOCALITA'» = «comune
+# localita»). Un sinonimo che finisce con * vale come inizio dell'intestazione. `sezione`: la riga sopra le intestazioni
+# deve contenere quel testo (es. l'indirizzo della fattura e quello di fornitura hanno le stesse intestazioni); le voci
+# con sezione si provano per prime. `obbligatoria: true` vale solo per i moduli che non dichiarano da sé le colonne
+# obbligatorie. `suggerisci: true`: se nel modulo caricato (quello dell'anno prima) la colonna ha lo stesso valore in
+# tutte le righe, AURA lo propone per i punti che non hanno il dato.
+# Per una convenzione con intestazioni diverse si aggiunge qui un sinonimo o si sceglie il dato nella pagina Utenze.
+
+codice:
+  POD: [pod, codice pod]
+  PDR: [pdr, codice pdr, codice pdr obbligatorio]
+
+colonne:
+  # indirizzo e intestazione della fattura: dati dell'ente
+  - {campo: ente.nome, sezione: fattur, intestazioni: [intestazione, denominazione, ragione sociale], suggerisci: true, obbligatoria: true}
+  - {campo: ente.toponimo, sezione: fattur, intestazioni: [toponimo], suggerisci: true}
+  - {campo: ente.indirizzo, sezione: fattur, intestazioni: [indirizzo], suggerisci: true, obbligatoria: true}
+  - {campo: ente.civico, sezione: fattur, intestazioni: [numero civico, civico], suggerisci: true}
+  - {campo: ente.comune, sezione: fattur, intestazioni: [comune, localita, comune localita], suggerisci: true, obbligatoria: true}
+  - {campo: ente.provincia, sezione: fattur, intestazioni: [provincia], suggerisci: true, obbligatoria: true}
+  - {campo: ente.cap, sezione: fattur, intestazioni: [cap], suggerisci: true, obbligatoria: true}
+
+  # punto di fornitura
+  - {campo: toponimo, intestazioni: [toponimo], obbligatoria: true}
+  - {campo: indirizzo, intestazioni: [indirizzo, indirizzo fornitura, indirizzo di fornitura], obbligatoria: true}
+  - {campo: civico, intestazioni: [civico, numero civico], obbligatoria: true}
+  - {campo: cap, intestazioni: [cap, cap fornitura], obbligatoria: true}
+  - {campo: comune, intestazioni: [comune, localita, comune localita, comune fornitura], obbligatoria: true}
+  - {campo: provincia, intestazioni: [provincia], obbligatoria: true}
+  - {campo: remi, intestazioni: [remi]}
+  - {campo: tensione_v, intestazioni: [tensione, tensione di consegna v], obbligatoria: true}
+  - {campo: potenza_impegnata_kw, intestazioni: [pot impegnata kw, potenza impegnata, potenza contrattuale, potenza contrattatuale], obbligatoria: true}
+  - {campo: potenza_disponibile_kw, intestazioni: [pot disponibile kw, potenza disponibile], obbligatoria: true}
+  - {campo: distributore, intestazioni: [distributore]}
+  - {campo: trifase, intestazioni: [trifase]}
+  - {campo: matricola, intestazioni: [matricola contatore]}
+  - {campo: cifre_contatore, intestazioni: [cifre contatore]}
+  - {campo: matricola_correttore, intestazioni: [matricola correttore]}
+  - {campo: cifre_correttore, intestazioni: [cifre correttore]}
+  - {campo: classe_misuratore, intestazioni: [classe misuratore]}
+  - {campo: categoria_uso, intestazioni: [categoria d uso, categoria uso]}
+  - {campo: tipo_utilizzo, intestazioni: [tipo utilizzo], suggerisci: true}
+  - {campo: disalimentabile, intestazioni: [disalimentabilita], suggerisci: true}
+  - {campo: cogeneratore, intestazioni: [cogeneratore]}
+  - {campo: capacita_giornaliera, intestazioni: [capacita giornaliera]}
+  - {campo: consumo_annuo, intestazioni: ["consumo annuo stimato*", "quantitativo stimato annuo*", consumo totale], obbligatoria: true}
+  - {campo: centro_costo, intestazioni: [centro di costo]}
+
+  # fornitura, fatturazione, agevolazioni
+  - {campo: fornitore, intestazioni: [fornitore di provenienza, attuale fornitore], suggerisci: true, obbligatoria: true}
+  - {campo: data_inizio, intestazioni: [data inizio fornitura, data decorrenza, "data richiesta di attivazione*"], obbligatoria: true}
+  - {campo: data_fine, intestazioni: [data fine fornitura, data scadenza]}
+  - {campo: cuu, intestazioni: [cuu, codice unico uffico, codice univoco uffico, codice unico ufficio, codice univoco ufficio], suggerisci: true, obbligatoria: true}
+  - {campo: cig_derivato, intestazioni: [cig derivato, cig derivato ente]}
+  - {campo: determina, intestazioni: [num determina di impegno di spesa]}
+  - {campo: aliquota_iva, intestazioni: [aliquota iva, trattamento iva], suggerisci: true, obbligatoria: true}
+  - {campo: accise, intestazioni: [accise, agevolazione accise], suggerisci: true, obbligatoria: true}
+
+  # ente
+  - {campo: ente.nome_esistente, intestazioni: [ragione sociale esistente], suggerisci: true, sempre: true}
+  - {campo: ente.nome, intestazioni: [ragione sociale], suggerisci: true, obbligatoria: true, alternativa: ente.nome_esistente}
+  - {campo: ente.partita_iva, intestazioni: [p iva, partita iva], suggerisci: true, obbligatoria: true}
+  - {campo: ente.codice_fiscale, intestazioni: [codice fiscale, codice fiscale fattura elettronica], suggerisci: true, obbligatoria: true}
+  - {campo: ente.pec, intestazioni: [email pec fatturazione elettronica, indirizzo pec per fattura digitale], suggerisci: true}
+
+# Dati dell'ordine e dell'ente fuori dalla tabella dei punti: il valore sta sotto l'etichetta (o a destra, se finisce
+# con «:»). Quello che AURA non ha resta com'è nel modulo caricato.
+testata:
+  - {campo: numero_ordine, intestazioni: [numero ordine]}
+  - {campo: lotto, intestazioni: [lotto, lotto cig]}
+  - {campo: determina_e_data, intestazioni: [numero e data determina]}
+  - {campo: determina, intestazioni: [numero determina]}
+  - {campo: data_determina, intestazioni: [data determina]}
+  - {campo: ente.nome, intestazioni: [ragione sociale]}
+  - {campo: ente.codice_fiscale, intestazioni: [codice fiscale]}
+  - {campo: ente.partita_iva, intestazioni: [partita iva]}
+  - {campo: ente.toponimo, intestazioni: [toponimo]}
+  - {campo: ente.indirizzo, intestazioni: [indirizzo]}
+  - {campo: ente.indirizzo_completo, intestazioni: [indirizzo sede legale]}
+  - {campo: ente.civico, intestazioni: [numero civico]}
+  - {campo: ente.comune, intestazioni: [comune, comune localita, localita sede legale]}
+  - {campo: ente.provincia, intestazioni: [provincia, provincia sede legale]}
+  - {campo: ente.cap, intestazioni: [cap, cap sede legale]}
+  - {campo: ente.pec, intestazioni: [pec, email pec amministrazione]}
+
+# Valori di AURA -> testi possibili nell'elenco a discesa della colonna (in ordine; * = inizio della voce).
+valori:
+  "si": ["si", "si *"]
+  "no": ["no"]
+  accise:
+    Ordinarie: [ordinarie, "no"]
+    Agevolate: [agevolate, "si", "si *"]
+    Esente: [esente, esenti, "si", "si *"]
+
+# Distributore dalle cifre del POD dopo «IT», quando il contatore non lo indica.
+distributori_pod:
+  "001": E-DISTRIBUZIONE

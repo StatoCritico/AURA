@@ -14,6 +14,36 @@ const titoliTabelle = <String, (String, String)>{
   'visure': ('Visura', 'Visure'),
 };
 
+/// Titoli delle tabelle di Energia (23/12/2026): solo per i nomi nella scheda singola, non fra le destinazioni di
+/// «Vai a scheda…», che sono le pagine di Patrimonio.
+const titoliEnergia = <String, (String, String)>{
+  'energia_codici_sede': ('Codice', 'Codici delle sedi'),
+  'energia_codici_impianto': ('Codice', 'Codici degli impianti'),
+  'energia_ape': ('APE', 'APE'),
+  'energia_diagnosi': ('Diagnosi', 'Diagnosi energetiche'),
+  'energia_interventi': ('Intervento', 'Interventi di efficientamento'),
+  'energia_clienti_nascosti': ('Utenza', 'Clienti nascosti'),
+  'energia_impianti': ('Impianto', 'Impianti di produzione'),
+  'energia_officine': ('Officina', 'Officine elettriche'),
+  'energia_contatori': ('Contatore', 'Contatori'),
+  'energia_consumi': ('Consumo', 'Consumi'),
+  'energia_convenzioni': ('Convenzione', 'Convenzioni di fornitura'),
+  'energia_convenzioni_punti': ('Punto', 'Punti delle convenzioni'),
+  'energia_curve': ('Curva', 'Curve di carico'),
+  'energia_portali_lavori': ('Scarico', 'Scarichi dai portali'),
+  'energia_cer': ('Comunità', 'Comunità energetiche'),
+  'energia_cer_cabine': ('Cabina', 'Cabine primarie'),
+  'energia_cer_ruoli': ('Ruolo', 'Ruoli nelle CER'),
+  'energia_cer_pod': ('POD', 'POD nelle CER'),
+  'energia_gse_convenzioni': ('Convenzione', 'Convenzioni GSE'),
+  'energia_gse_conto_termico': ('Pratica', 'Pratiche conto termico'),
+  'energia_gse_car': ('Pratica', 'Pratiche CAR'),
+  'energia_arera_anagrafica': ('Voce', 'Anagrafica operatori ARERA'),
+  'energia_arera_adempimenti': ('Adempimento', 'Adempimenti ARERA'),
+  'energia_arera_produzioni': ('Produzione', 'Produzioni per ARERA'),
+  'energia_rendicontazioni': ('Rendicontazione', 'Rendicontazioni'),
+};
+
 /// Una colonna di una tabella (da GET /patrimonio/tabelle).
 class ColonnaPatrimonio {
   ColonnaPatrimonio.daJson(Map<String, dynamic> j)
@@ -109,6 +139,17 @@ class ApiPatrimonio {
     return [
       for (final v in r['voci'] as List) Voce((v as Map<String, dynamic>)['id'] as int, v['etichetta'].toString()),
     ];
+  }
+
+  /// Voci di una colonna di riferimento. Senza il permesso di leggere quella tabella (es. gli impianti senza le
+  /// officine) la pagina si apre lo stesso: i nomi arrivano con le righe, la casella non propone altre voci.
+  Future<List<Voce>> vociRiferimento(String tabella) async {
+    try {
+      return await voci(tabella);
+    } on ApiException catch (e) {
+      if (e.status == 403) return const [];
+      rethrow;
+    }
   }
 
   Future<Map<String, dynamic>> scheda(String tabella, int id) async =>

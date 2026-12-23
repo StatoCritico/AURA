@@ -19,7 +19,7 @@ from sqlalchemy import Boolean, Date, DateTime, Double, Float, Integer, Numeric,
 from sqlalchemy.sql import Select
 
 from common.nocobase.modelli import Padiglione, Sede
-from common.patrimonio.modelli import MODELLI, TABELLE_SOLA_LETTURA
+from common.patrimonio.modelli import ENERGIA, MODELLI, TABELLE_SOLA_LETTURA
 
 # colonne di sistema delle tabelle di AURA, in fondo alla griglia
 _IN_FONDO = ("note", "extra", "created_at", "updated_at")
@@ -287,6 +287,8 @@ def etichetta(tabella: str, o) -> str:
         return f"{o.tipo} del {o.data:%d/%m/%Y}" if o.data else o.tipo
     if tabella == "pi_fasi_2015":
         return f"{o.articolo} lett. {o.fase}"
+    if tabella in ENERGIA:
+        return ENERGIA[tabella].etichetta(o)
     return str(o.id)
 
 
@@ -296,6 +298,7 @@ ORDINE_PREDEFINITO = {
     "catasto": "foglio", "visure": "id", "catasto_visure": "id",
     "pi_attivita": "numero", "sedi_attivita_pi": "numero", "pi_pratiche": "data", "pi_fasi_2015": "scadenza",
 }  # fmt: skip
+ORDINE_PREDEFINITO.update({nome: t.ordine for nome, t in ENERGIA.items()})
 
 
 # --------------------------------------------------------------------------- filtri

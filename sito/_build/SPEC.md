@@ -91,7 +91,7 @@ nel piè di pagina, generata da `CHANGELOG.md`; + `Licenza` nel piè di pagina).
    argomenti e assistente specialistico sulle norme vigenti, citazioni verificate, ricerca nei documenti,
    istruzioni ostili, approvazione delle scritture MCP, Registro IA, riservatezza; **collegamento a IA interna
    (modelli locali, es. via gateway/Ollama/vLLM, RAG) ed esterna (fornitori cloud)**, con la configurazione
-   (`.env.example`, Amministrazione → Collegamento al RAG, server MCP). Collegare Pseudomania come gateway di
+   (`.env.example`, Amministrazione → Configurazione → Collegamento al RAG, server MCP). Collegare Pseudomania come gateway di
    pseudonimizzazione verso IA esterne se il codice/documenti lo prevedono, altrimenti come progetto affine.
 6. **`installazione.html`** — scaricare (GitHub, release), requisiti, installazione con Docker Compose
    (`manuale/installazione_docker.md`, `docker-compose.yml`, `deploy/`), configurazione (`.env.example` voce

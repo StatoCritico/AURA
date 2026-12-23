@@ -105,5 +105,9 @@ class AffidamentiApi {
   /// Crea il contratto: {contratto, cartella, documenti, avvisi}; 422 con `errori` se manca qualcosa.
   Future<Map<String, dynamic>> creaContratto(String id) async => _m(await api.post('$base/$id/crea-contratto'));
 
+  /// Collega all'affidamento e al suo contratto l'operatore aggiunto in Contratti → Operatori.
+  Future<Map<String, dynamic>> collegaOperatore(String id, Object operatore) async =>
+      _m(await api.post('$base/$id/operatore', {'operatore_id': operatore}));
+
   Future<Map<String, dynamic>> riprovaCartella(String id) async => _m(await api.post('$base/$id/cartella'));
 }

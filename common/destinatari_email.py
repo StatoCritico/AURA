@@ -1,4 +1,4 @@
-"""AURA – destinatari delle e-mail per tipo (Amministrazione → Gruppi → «Destinatari delle e-mail»,
+"""AURA – destinatari delle e-mail per tipo (Amministrazione → Organizzazione → «Destinatari delle e-mail»,
 20/12/2026, migrazione 0122).
 
 Alcuni avvisi che AURA manda per e-mail non vanno a un gruppo intero ma a utenti scelti

@@ -49,6 +49,7 @@ class _ServerMcpPanelState extends State<ServerMcpPanel> {
     'anac' => Icons.gavel_outlined,
     'specialistica' => Icons.school_outlined,
     'siseps' => Icons.local_hospital_outlined,
+    'energia' => Icons.bolt_outlined,
     _ when codice.startsWith('normattiva') => Icons.menu_book_outlined,
     _ => Icons.hub_outlined,
   };
@@ -91,6 +92,9 @@ class _ServerMcpPanelState extends State<ServerMcpPanel> {
                   'alle sedi di AURA.',
               '«Contratti pubblici (ANAC)» dà i contratti dell\'ente pubblicati da ANAC e il confronto con quelli di '
                   'AURA (contenitore mcp-anac), dalla copia che si scarica con «Aggiorna ora» nella sua scheda.',
+              '«Energia» dà in sola lettura sedi, APE e diagnosi, impianti, consumi, CER e pratiche GSE degli archivi di '
+                  'AURA (contenitore mcp-energia), senza nominativi. Li legge chiunque usi l\'assistente, anche senza permessi '
+                  'sulla voce Energia. Si attiva qui a mano dopo aver avviato il contenitore.',
               'Interno o esterno: un server esterno riceve dati che escono dall\'ente, perciò ogni richiesta passa '
                   'dal controllo delle uscite (Amministrazione → Riservatezza) e resta nel registro. I server nuovi '
                   'sono esterni; interno solo se gira nella rete dell\'ente.',

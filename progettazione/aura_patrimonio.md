@@ -203,6 +203,8 @@ postMessage; la mappa rimanda lo stato (zoom, modo, avvisi sulle tessere) e il c
   Manutenzione, Energia); chiave «archivio|id del corpo» come in EuGEnio: **Esporta** scarica un file «eugenio-tetti»
   (con anche la forma) e **Importa** accetta i file esportati da AURA o da EuGEnio. Leggere: chi apre la mappa;
   disegnare: «Usa» su Mappa, Identifica, Manutenzione o Energia (altrimenti la tegola è spenta).
+  Dal 23/12/2026 (migrazione 0149) la forma si gira, la quota di gronda si corregge e le falde si disegnano a mano:
+  `aura_tetti_falde.md`.
 - **Identifica** (18/12/2026, `common/patrimonio/identifica.py`, rotte `/identifica/...`, migrazione 0111,
   `frontend/.../identifica_page.dart`, `web/mappa3d/aura_identifica.js`): voce del menu propria
   (`patrimonio.identifica`, «Mostra» per guardare e fare l'anteprima, «Usa» per confermare). Rotte:

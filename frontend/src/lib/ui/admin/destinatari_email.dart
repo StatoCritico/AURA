@@ -1,26 +1,22 @@
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import '../permessi.dart';
 import 'sigle_contratti.dart';
 
-/// AURA – Amministrazione → Gruppi → «Destinatari delle e-mail» (20/12/2026): per ogni tipo di e-mail
-/// che AURA manda (common/destinatari_email.py; il primo è «Attivatori»: chi riceve l'avviso che un
-/// affidamento del modulo RUP è pronto) gli utenti che la ricevono. Senza nessuno scelto vale il gruppo
-/// di ripiego del tipo (per gli Attivatori il gruppo Amministrativi). Un tipo può limitare la scelta a un gruppo
-/// (`candidati` dell'API): gli Attivatori si scelgono solo fra gli Amministrativi.
-Future<void> apriDestinatariEmail(BuildContext context) => showDialog<void>(
-      context: context,
-      builder: (_) => const DestinatariEmailDialog(),
-    );
-
-class DestinatariEmailDialog extends StatefulWidget {
-  const DestinatariEmailDialog({super.key});
+/// AURA – Amministrazione → Organizzazione → «Destinatari delle e-mail» (20/12/2026; pagina a sé dal 23/12): per ogni
+/// tipo di e-mail che AURA manda (common/destinatari_email.py; il primo è «Attivatori»: chi riceve l'avviso che un
+/// affidamento del modulo RUP è pronto) una scheda con gli utenti che la ricevono. Senza nessuno scelto vale il gruppo
+/// di ripiego del tipo. Un tipo può limitare la scelta a un gruppo (`candidati` dell'API): gli Attivatori si scelgono solo
+/// fra gli Amministrativi. Le sigle per i contratti vuote le compila AURA con le iniziali (common/contratti/sigle.py).
+class DestinatariEmailPage extends StatefulWidget {
+  const DestinatariEmailPage({super.key});
 
   @override
-  State<DestinatariEmailDialog> createState() => _DestinatariEmailDialogState();
+  State<DestinatariEmailPage> createState() => _DestinatariEmailPageState();
 }
 
-class _DestinatariEmailDialogState extends State<DestinatariEmailDialog> {
+class _DestinatariEmailPageState extends State<DestinatariEmailPage> {
   static const _base = '/api/v1/amministrazione';
   List<Map<String, dynamic>>? _tipi;
   List<Map<String, dynamic>> _utenti = const [];
@@ -89,64 +85,83 @@ class _DestinatariEmailDialogState extends State<DestinatariEmailDialog> {
   @override
   Widget build(BuildContext context) {
     final tipi = _tipi;
-    return AlertDialog(
-      title: const Text('Destinatari delle e-mail di AURA'),
-      content: SizedBox(
-        width: 640,
-        height: 520,
-        child: _errore != null
-            ? Text('$_errore')
-            : tipi == null
-                ? const Center(child: CircularProgressIndicator())
-                : ListView(children: [
-                    for (final t in tipi) ...[
-                      Text('${t['nome']}', style: Theme.of(context).textTheme.titleMedium),
-                      Text('${t['descrizione']}'),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Text(
-                          (_scelti['${t['codice']}'] ?? const {}).isEmpty
-                              ? 'Nessuno scelto: ricevono gli utenti del gruppo ${t['ripiego'] ?? '—'} '
-                                  '(${(t['effettivi'] as List).length})'
-                              : 'Ricevono ${(_scelti['${t['codice']}'] ?? const {}).length} utenti scelti'
-                                  '${t['solo_gruppo'] != null ? ' (solo del gruppo ${t['solo_gruppo']})' : ''}',
-                          style: const TextStyle(fontStyle: FontStyle.italic),
-                        ),
-                      ),
-                      if (t['candidati'] is List && (t['candidati'] as List).isEmpty)
-                        Text('Nessun utente attivo nel gruppo ${t['solo_gruppo'] ?? ''}',
-                            style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                      for (final u in _sceglibili(t))
-                        CheckboxListTile(
-                          key: Key('destinatario-${t['codice']}-${u['id']}'),
-                          dense: true,
-                          value: _scelti['${t['codice']}']!.contains('${u['id']}'),
-                          title: Text('${u['nome_completo'] ?? u['username']}'),
-                          subtitle: Text('${u['email'] ?? 'senza e-mail'}'),
-                          secondary: t['codice'] == 'attivatori'
-                              ? TextButton(
-                                  key: Key('sigla-${u['id']}'),
-                                  onPressed: () => _sigla(u),
-                                  child: Text('Sigla: ${_sigle['${u['id']}'] ?? '—'}'),
-                                )
-                              : null,
-                          onChanged: (v) => setState(() => v == true
-                              ? _scelti['${t['codice']}']!.add('${u['id']}')
-                              : _scelti['${t['codice']}']!.remove('${u['id']}')),
-                        ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: FilledButton(
-                          key: Key('salva-destinatari-${t['codice']}'),
-                          onPressed: _salvataggio ? null : () => _salva('${t['codice']}'),
-                          child: const Text('Salva'),
-                        ),
-                      ),
-                      const Divider(),
-                    ],
-                  ]),
+    if (_errore != null) return Center(child: Text('$_errore'));
+    if (tipi == null) return const Center(child: CircularProgressIndicator());
+    return DefaultTabController(
+      length: tipi.length,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
+          for (final t in tipi) Tab(key: Key('tipo-email-${t['codice']}'), text: '${t['nome']}'),
+        ]),
+        Expanded(child: TabBarView(children: [for (final t in tipi) _tipo(context, t)])),
+      ]),
+    );
+  }
+
+  Widget _tipo(BuildContext context, Map<String, dynamic> t) {
+    final codice = '${t['codice']}';
+    final scelti = _scelti[codice]!;
+    final sceglibili = _sceglibili(t);
+    return Align(
+      alignment: Alignment.topLeft,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 820),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('${t['descrizione']}'),
+              const SizedBox(height: 4),
+              Text(
+                scelti.isEmpty
+                    ? 'Nessuno scelto: ricevono gli utenti del gruppo ${t['ripiego'] ?? '—'} (${(t['effettivi'] as List).length})'
+                    : 'Ricevono ${scelti.length} utenti scelti'
+                        '${t['solo_gruppo'] != null ? ' (solo del gruppo ${t['solo_gruppo']})' : ''}',
+                style: const TextStyle(fontStyle: FontStyle.italic),
+              ),
+              if (codice == 'attivatori')
+                const Text('Sigla per i contratti: se è vuota AURA mette le iniziali di nome e cognome, quando sono di uno solo.'),
+              if (sceglibili.isEmpty)
+                Text('Nessun utente attivo${t['solo_gruppo'] == null ? '' : ' nel gruppo ${t['solo_gruppo']}'}',
+                    style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            ]),
+          ),
+          Expanded(
+            child: ListView(children: [
+              for (final u in sceglibili)
+                CheckboxListTile(
+                  key: Key('destinatario-$codice-${u['id']}'),
+                  dense: true,
+                  value: scelti.contains('${u['id']}'),
+                  title: Text('${u['nome_completo'] ?? u['username']}'),
+                  subtitle: Text('${u['email'] ?? 'senza e-mail'}'),
+                  secondary: codice == 'attivatori'
+                      ? TextButton(
+                          key: Key('sigla-${u['id']}'),
+                          onPressed: soloConsultazione(context) ? null : () => _sigla(u),
+                          child: Text('Sigla: ${_sigle['${u['id']}'] ?? '—'}'),
+                        )
+                      : null,
+                  onChanged: (v) => setState(() => v == true ? scelti.add('${u['id']}') : scelti.remove('${u['id']}')),
+                ),
+            ]),
+          ),
+          const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: AzioneModifica(
+                child: FilledButton(
+                  key: Key('salva-destinatari-$codice'),
+                  onPressed: _salvataggio ? null : () => _salva(codice),
+                  child: const Text('Salva'),
+                ),
+              ),
+            ),
+          ),
+        ]),
       ),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Chiudi'))],
     );
   }
 }

@@ -160,7 +160,7 @@ class ContrattiApi {
       (((await api.post('$base/rup/import/ricontrolla', {'righe': righe})) as Map)['righe'] as List)
           .cast<Map<String, dynamic>>();
 
-  /// Strutture dell'ente (Amministrazione → Strutture), per scegliere l'unità operativa.
+  /// Strutture dell'ente (Amministrazione → Organizzazione → Strutture), per scegliere l'unità operativa.
   Future<List<Map<String, dynamic>>> strutture() async =>
       ((await api.get('/api/v1/ente/strutture')) as List).cast<Map<String, dynamic>>();
 

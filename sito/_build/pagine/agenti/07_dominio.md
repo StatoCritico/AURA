@@ -62,7 +62,7 @@ Flusso degli affidamenti diretti (@/guida/contratti.html#nuovi-affidamenti, @/ma
    contrattuale calcolato. C'è il
    controllo degli importi (coerenti, da verificare, non verificabili): solo avvisi.
 3. **Invia all'ufficio**: tutto controllato (schermata «Da completare»), e-mail agli **Attivatori** (scelti in
-   Amministrazione → Gruppi → Destinatari delle e-mail; se nessuno, il gruppo Amministrativi).
+   Amministrazione → Organizzazione → Destinatari delle e-mail; se nessuno, il gruppo Amministrativi).
 4. **L'attivatore** (permesso «Presa in carico», senza scheda propria) prende in carico o assegna, respinge con il
    motivo, conferma l'**oggetto completo** (con i titoli simili) e quello **compatto** proposto da AURA, conferma o cambia il **CPV** (principale e secondari) e sceglie il **CCNL**. **Il
    RUP può proporre il CPV, non sceglie il CCNL.** Un affidamento respinto torna al RUP per e-mail e in cima al suo elenco.
@@ -179,7 +179,7 @@ gestisce, e quindi può eliminare, gli atti della fase: **Amministrativi** (di q
 - Nelle tabelle **nessuna riga si cancella: si chiude** (validità). Comandi comuni: Elenco/Scheda singola,
   filtri per colonna, esportazione `.ods`, `.xlsx`, CSV e reimportazione del foglio modificato con anteprima.
 - **Mappa**: ortofoto, confini amministrativi, particelle catastali ed edifici; viste 2D, 3D e Modello. Si apre
-  sulla vista del territorio impostata in Amministrazione → Profilo dell'ente → Territorio (vuota: l'Italia intera);
+  sulla vista del territorio impostata in Amministrazione → Organizzazione → Profilo dell'ente → Territorio (vuota: l'Italia intera);
   il pulsante che torna alla vista d'insieme porta il nome breve del territorio (vuoto: «Territorio»).
   @/guida/amministrazione.html#profilo-territorio
   **Identifica**: correzione delle particelle di una sede scegliendole sulla mappa catastale (WFS
@@ -201,7 +201,7 @@ gestisce, e quindi può eliminare, gli atti della fase: **Amministrativi** (di q
   registrati.
 - **Scarica**: sedi (filtri ambito, comune, in uso/dismesse), documenti (visura aggiornata e storica in PDF
   e XML, planimetria, elaborato planimetrico, mappa) e tipo di catasto (fabbricati e/o terreni).
-- **Archivio**: i file per sede, nella cartella delle visure (Amministrazione → Percorsi).
+- **Archivio**: i file per sede, nella cartella delle visure (Amministrazione → Configurazione → Percorsi).
   **Allinea dati**: legge le visure, mostra le differenze con il catasto di AURA e lo aggiorna dopo conferma.
 - Limiti: una sessione per utente, al massimo 4 insieme; chiusa dopo 30 minuti di inattività; file
   temporanei conservati 24 ore. Ogni visura è registrata (chi, quando, particella, esito). L'automazione di

@@ -115,7 +115,7 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
       widget.onRicerca?.call(_cerca.text.trim());
       final dati = await _ap.tutte(widget.tabella, widget.filtri, q: _cerca.text.trim());
       for (final c in colonne.where((c) => c.tipo == 'rif')) {
-        _vociRif[c.campo] = await _ap.voci(c.rif!);
+        _vociRif[c.campo] = await _ap.vociRiferimento(c.rif!);
       }
       if (!mounted) return;
       _doppioClic.azzera();
@@ -411,10 +411,12 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
       corpo = const Center(child: CircularProgressIndicator(semanticsLabel: 'Caricamento in corso'));
     } else if (_errore != null) {
       corpo = Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(_errore!, textAlign: TextAlign.center),
-          TextButton.icon(onPressed: _carica, icon: const Icon(Icons.refresh), label: const Text('Riprova')),
-        ]),
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(_errore!, textAlign: TextAlign.center),
+            TextButton.icon(onPressed: _carica, icon: const Icon(Icons.refresh), label: const Text('Riprova')),
+          ]),
+        ),
       );
     } else {
       // doppio clic riconosciuto qui ([DoppioClic]): quello della griglia (300 ms con l'orologio,

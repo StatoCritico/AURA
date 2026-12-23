@@ -55,6 +55,10 @@ List<ColonnaTabella> colonneRup({required bool modificabili, required bool riser
       testo: (r) => mascherato(r, 'codice_fiscale', 'codice_fiscale_presente'),
     ),
     ColonnaTabella('unita_operativa', 'Unità operativa', larghezza: 300, modificabile: m),
+    ColonnaTabella('unita_operative', 'Unità dirette ad interim', larghezza: 300, testo: (r) => [
+          for (final u in (r['unita_operative'] as List? ?? const [])) if (u['interim'] == true) '${u['nome']}',
+        ].join('; ')), // fmt: skip
+    ColonnaTabella('qualifica', 'Qualifica', larghezza: 180, modificabile: m),
     const ColonnaTabella('nome_firma', 'Nome per i documenti', larghezza: 200),
     const ColonnaTabella(
       'dichiarazione',
@@ -130,6 +134,14 @@ class _RupPageState extends State<RupPage> {
 
   void _ricarica() => setState(() => _dati = _api.rup());
 
+  /// «Unità operative» (23/12/2026): la principale e quelle dirette ad interim, scelte fra le strutture dell'ente.
+  Future<void> _unita() async {
+    final sel = _selezionato;
+    if (sel == null) return;
+    final fatto = await showDialog<bool>(context: context, builder: (_) => UnitaRupDialog(api: _api, rup: sel));
+    if (fatto == true) _ricarica();
+  }
+
   List<Map<String, dynamic>> _righeDi(Map<String, dynamic>? dati) {
     if (!identical(dati, _datiRighe)) {
       _datiRighe = dati;
@@ -163,6 +175,20 @@ class _RupPageState extends State<RupPage> {
             onPressed: _importa,
             icon: const Icon(Icons.upload_file),
             label: const Text('Importa o aggiorna RUP'),
+          ),
+        ),
+      ),
+      TestoGuida(
+        titolo: 'Unità operative',
+        testo: 'Per il RUP selezionato: l\'unità operativa principale e quelle che dirige ad interim. Chi ne ha più d\'una '
+            'sceglie, in Nuovi affidamenti, per quale fa l\'affidamento: la carta intestata è di quella unità.',
+        child: AzioneModifica(
+          consultazione: widget.solaLettura,
+          child: OutlinedButton.icon(
+            key: const Key('unita-rup'),
+            onPressed: _selezionato == null ? null : _unita,
+            icon: const Icon(Icons.account_tree_outlined),
+            label: const Text('Unità operative…'),
           ),
         ),
       ),
@@ -214,6 +240,97 @@ class _RupPageState extends State<RupPage> {
       },
     );
   }
+}
+
+/// Unità operative di un RUP: una principale e, se ne dirige altre, quelle ad interim.
+class UnitaRupDialog extends StatefulWidget {
+  const UnitaRupDialog({super.key, required this.api, required this.rup});
+
+  final ContrattiApi api;
+  final Map<String, dynamic> rup;
+
+  @override
+  State<UnitaRupDialog> createState() => _UnitaRupDialogState();
+}
+
+class _UnitaRupDialogState extends State<UnitaRupDialog> {
+  late final Future<List<Map<String, dynamic>>> _strutture = widget.api.strutture();
+  late final Map<String, bool> _scelte = {
+    for (final u in (widget.rup['unita_operative'] as List? ?? const [])) '${u['id']}': u['interim'] == true,
+  };
+  String? _errore;
+  bool _salvataggio = false;
+
+  void _scegli(String id, String? ruolo) => setState(() {
+        _errore = null;
+        if (ruolo == null) {
+          _scelte.remove(id);
+        } else {
+          if (ruolo == 'principale') _scelte.removeWhere((_, interim) => !interim);
+          _scelte[id] = ruolo == 'interim';
+        }
+      });
+
+  Future<void> _salva() async {
+    setState(() => _salvataggio = true);
+    try {
+      await widget.api.modificaRup(widget.rup['id'] as Object, {
+        'unita': [for (final e in _scelte.entries) {'struttura_id': e.key, 'interim': e.value}],
+      });
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _errore = '$e';
+        _salvataggio = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: Text('Unità operative di ${widget.rup['nome_rup'] ?? ''}'),
+        content: SizedBox(
+          width: 640,
+          child: Caricamento<List<Map<String, dynamic>>>(
+            future: _strutture,
+            builder: (context, tutte) => SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(tutte.isEmpty
+                    ? 'Nessuna struttura: aggiungile in Amministrazione → Organizzazione → Strutture organizzative.'
+                    : 'Una sola è la principale; le altre sono ad interim.'),
+                const SizedBox(height: 8),
+                for (final s in tutte)
+                  if (s['attiva'] != false || _scelte.containsKey(s['id']))
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(children: [
+                        Expanded(child: Text('${s['descrizione']}')),
+                        const SizedBox(width: 12),
+                        SegmentedButton<String>(
+                          key: Key('unita-${s['id']}'),
+                          showSelectedIcon: false,
+                          emptySelectionAllowed: true,
+                          style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                          segments: const [
+                            ButtonSegment(value: 'principale', label: Text('Principale')),
+                            ButtonSegment(value: 'interim', label: Text('Ad interim')),
+                          ],
+                          selected: {if (_scelte.containsKey(s['id'])) _scelte[s['id']]! ? 'interim' : 'principale'},
+                          onSelectionChanged: (v) => _scegli('${s['id']}', v.firstOrNull),
+                        ),
+                      ]),
+                    ),
+              ]),
+            ),
+          ),
+        ),
+        actions: [
+          if (_errore != null) Text(_errore!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annulla')),
+          FilledButton(key: const Key('salva-unita'), onPressed: _salvataggio ? null : _salva, child: const Text('Salva')),
+        ],
+      );
 }
 
 const _etichetteAzione = {
@@ -400,7 +517,7 @@ class _ImportaRupDialogState extends State<ImportaRupDialog> {
   List<_Riga> _righe = const [];
   String _filtro = '';
 
-  /// Descrizioni delle strutture attive (Amministrazione → Strutture), per l'unità operativa.
+  /// Descrizioni delle strutture attive (Amministrazione → Organizzazione → Strutture), per l'unità operativa.
   List<String> _strutture = const [];
 
   @override

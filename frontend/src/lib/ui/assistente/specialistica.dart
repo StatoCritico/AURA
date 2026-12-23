@@ -245,7 +245,7 @@ const guidaAssistente = Guida('Assistente', [
       'confermate dall\'amministratore non si usano.',
   '«Integra con il RAG»: aggiunge i passaggi dell\'archivio documentale dell\'ente, dei documenti caricati nella '
       'conversazione e dei documenti che l\'ufficio ha messo nella cartella dell\'argomento dentro NORMATIVA '
-      '(Amministrazione → Percorsi), che non sono fonti ufficiali.',
+      '(Amministrazione → Configurazione → Percorsi), che non sono fonti ufficiali.',
   '«Integra con ricerche su internet»: aggiunge i risultati del motore di ricerca configurato in Archivi → Ricerca web. '
       'La domanda viene pseudonimizzata prima di uscire dall\'ente e resta nel registro delle uscite.',
   'Regione: con un argomento il menu «Regione» indica dove opera l\'ente (all\'inizio la regione dell\'ente, '
@@ -520,7 +520,7 @@ class OpzioniAssistente extends StatelessWidget {
                 onChanged: attivo && ragDisponibile ? onRag : null,
                 suggerimento: ragDisponibile
                     ? 'Aggiunge i passaggi dell\'archivio documentale dell\'ente e dei documenti caricati'
-                    : 'Nessun RAG: l\'ente non è collegato al RAG (Amministrazione → Collegamento al RAG o Archivi → '
+                    : 'Nessun RAG: l\'ente non è collegato al RAG (Amministrazione → Configurazione → Collegamento al RAG o Archivi → '
                         'Server MCP → «RAG degli archivi») e la cartella NORMATIVA dell\'argomento non ha documenti '
                         'dell\'ente',
                 guida:

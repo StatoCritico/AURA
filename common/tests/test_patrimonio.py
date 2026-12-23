@@ -132,7 +132,7 @@ class Colonne(unittest.TestCase):
         self.assertTrue(sedi["id"]["sola_lettura"] and sedi["uuid"]["sola_lettura"] and sedi["bitrix_id"]["sistema"])
         self.assertTrue(sedi["denominazione"]["obbligatoria"] and sedi["codice"]["obbligatoria"])
         self.assertFalse(sedi["dismessa"]["obbligatoria"])  # valore predefinito
-        self.assertNotIn("superficie_lorda_mq", sedi)  # non usata da Aura
+        self.assertIn("superficie_lorda_mq", sedi)  # usata da Energia dal 23/12/2026
         self.assertEqual(list(sedi)[-2:], ["modificato_il", "modificato_da"])
         # colonna facoltativa: solo se presente nello schema reale
         self.assertNotIn("superficie_scoperta_mq", {c["campo"] for c in tabelle.descrivi("sedi", {"id", "codice"})})

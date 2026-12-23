@@ -49,6 +49,7 @@ x-db-esterno: &db-esterno
   LLM_ESTERNO_API_KEY: ${LLM_ESTERNO_API_KEY:-}
   RISERVATEZZA_MODALITA: ${RISERVATEZZA_MODALITA:-bilanciata}
   RISERVATEZZA_HOST_INTERNI: ${RISERVATEZZA_HOST_INTERNI:-}
+  ENERGIA_HOST_INTERNI: ${ENERGIA_HOST_INTERNI:-}  # collegamenti a Elyx ed Ento
   RISERVATEZZA_CONSERVAZIONE_MESI: ${RISERVATEZZA_CONSERVAZIONE_MESI:-12}
   EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
   EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
@@ -169,6 +170,19 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL di NocoBase su datitec)}
       NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # contratti di AURA; vuoto = lo stesso database
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+    depends_on: !reset []
+    mem_limit: 256m
+
+  # Server MCP dei dati dell'energia (AURA, mcp-energia/; Archivi → Server MCP → «Energia»): sola lettura su sedi,
+  # impianti, consumi, APE e diagnosi, CER, GSE. Nessuna porta sull'host, nessuna rete esterna: http://mcp-energia:8000/mcp
+  #   docker compose --profile mcp build mcp-energia && docker compose --profile mcp up -d mcp-energia
+  mcp-energia:
+    <<: *host
+    container_name: aura-mcp-energia
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL di NocoBase su datitec)}
+      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # dati dell'energia; vuoto = lo stesso database
       NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
     depends_on: !reset []
     mem_limit: 256m

@@ -7,7 +7,7 @@ import 'guida.dart';
 /// AURA – colori dei pulsanti dei menu secondo permesso e configurazione (richiesta dell'utente
 /// dell'8/12/2026, progettazione/aura_colori_voci.md). Un solo punto per i colori: li usano le
 /// barre delle schede ([BarraSchede] in comuni.dart), il menu laterale (home_shell.dart) e la
-/// matrice dei permessi (Amministrazione → Gruppi), così i tre restano coerenti.
+/// matrice dei permessi (Amministrazione → Organizzazione → Gruppi), così i tre restano coerenti.
 ///
 /// - «Usa»: il blu di sempre (nessun cambiamento: [ColoriVoci.usa] è il primario del tema);
 /// - «Mostra» (sola consultazione): verde acceso [ColoriVoci.mostra];

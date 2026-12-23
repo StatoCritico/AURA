@@ -5,7 +5,6 @@ import '../../stato/configurazione_voci.dart';
 import '../../stato/voci_menu.dart';
 import '../colori_voci.dart';
 import '../comuni.dart';
-import 'destinatari_email.dart';
 import 'ente_accesso.dart' show etichettaRuolo;
 
 /// Permesso di una voce del menu: icona, nome, colore e spiegazione (legenda). I colori sono
@@ -32,7 +31,7 @@ Widget _segnoNonConfigurata(String chiave) => Padding(
       ),
     );
 
-/// AURA – Amministrazione → Gruppi: tabella con i gruppi in colonna e le voci del menu in riga.
+/// AURA – Amministrazione → Organizzazione → Gruppi: tabella con i gruppi in colonna e le voci del menu in riga.
 /// Ogni voce del menu verticale (riga principale) si espande nelle schede della sua barra
 /// orizzontale (righe secondarie; il pulsante «Guida» non è una funzione e non c'è). Ogni cella
 /// vale Usa, Mostra o Inattivo e si cambia dal menu a tendina della cella, con salvataggio
@@ -51,9 +50,6 @@ Widget _segnoNonConfigurata(String chiave) => Padding(
 /// (righe) e più gruppi (colonne); un secondo clic sul pulsante o Esc tornano al menu a tendina.
 /// Nel menu ⋮ del gruppo anche «Duplica…» (nuovo gruppo con gli stessi permessi e ruoli) e
 /// «Svuota…» (tutte le voci a «Inattivo», con conferma).
-///
-/// «Destinatari delle e-mail» (20/12/2026): per ogni tipo di e-mail di AURA gli utenti che la ricevono
-/// (primo tipo «Attivatori», destinatari_email.dart).
 class GruppiPage extends StatefulWidget {
   const GruppiPage({super.key});
 
@@ -629,7 +625,7 @@ class _GruppiPageState extends State<GruppiPage> {
           Sezione(
             titolo: 'Gruppi e permessi sulle voci del menu',
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Ogni utente fa parte di un solo gruppo (Amministrazione → Utenti). Nelle colonne i '
+              const Text('Ogni utente fa parte di un solo gruppo (Amministrazione → Organizzazione → Utenti). Nelle colonne i '
                   'gruppi, nelle righe le voci del menu verticale: aprile per vedere le schede della loro '
                   'barra. Il valore scelto su una voce vale per tutte le sue schede; «Misto» vuol dire che '
                   'le schede hanno valori diversi. Le modifiche si salvano subito e valgono dal prossimo '
@@ -654,12 +650,6 @@ class _GruppiPageState extends State<GruppiPage> {
                   onPressed: () => _nome(),
                   icon: const Icon(Icons.group_add_outlined),
                   label: const Text('Nuovo gruppo'),
-                ),
-                OutlinedButton.icon(
-                  key: const Key('destinatari-email'),
-                  onPressed: () => apriDestinatariEmail(context),
-                  icon: const Icon(Icons.mark_email_read_outlined),
-                  label: const Text('Destinatari delle e-mail'),
                 ),
                 OutlinedButton.icon(
                   onPressed: () => setState(() => _aperte.addAll(conSchede)),

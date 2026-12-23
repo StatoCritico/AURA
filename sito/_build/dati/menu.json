@@ -871,17 +871,341 @@
    "chiave": "energia",
    "etichetta": "Energia",
    "icona": "bolt",
-   "descrizione": "Come Manutenzione: elenco degli edifici e mappa 2D/3D per il lavoro sull'energia degli edifici.",
-   "chi": "Gruppi con permesso sulla voce «Energia».",
-   "comandi": [
-    "Cerca per codice, comune, indirizzo o denominazione",
-    "Anche dismessi",
-    "Filtra per ambito",
-    "Torna all'edificio"
-   ],
-   "stato": "attiva",
-   "fonte": "frontend/src/lib/ui/patrimonio/edifici_mappa_page.dart",
-   "schede": []
+   "descrizione": "Energia delle sedi: edifici con la mappa e la scheda di ogni sede, APE e diagnosi, interventi di efficientamento, impianti di produzione disegnati sul 3D, contatori e consumi, curve di carico, convenzioni, CER, GSE, ARERA.",
+   "fonte": "frontend/src/lib/ui/energia/energia_page.dart",
+   "schede": [
+    {
+     "chiave": "sedi",
+     "etichetta": "Sedi",
+     "permesso": "energia.sedi",
+     "icona_material": "apartment_outlined",
+     "descrizione": "Elenco degli edifici con la mappa 2D/3D; scegliendo una sede si apre la scheda con tutti i suoi dati di energia.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». Le schede nascono con il permesso che il gruppo aveva su Energia.",
+     "comandi": [
+      "Cerca per codice, comune, indirizzo o denominazione",
+      "Anche dismessi",
+      "Filtra per ambito",
+      "Torna all'edificio"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "scheda",
+       "etichetta": "Scheda della sede",
+       "descrizione": "Attestati, diagnosi, impianti, officine, contatori, consumi, CER, convenzioni GSE e ARERA della sede scelta."
+      },
+      {
+       "chiave": "tetti",
+       "etichetta": "Coperture a falde",
+       "descrizione": "Nella vista Modello i tetti si girano e si disegnano falda per falda."
+      }
+     ]
+    },
+    {
+     "chiave": "ape",
+     "etichetta": "APE",
+     "permesso": "energia.ape",
+     "icona_material": "eco_outlined",
+     "descrizione": "Attestati di prestazione energetica: codice, redazione, scadenza (10 anni), stato, professionista.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». Le schede nascono con il permesso che il gruppo aveva su Energia.",
+     "comandi": [
+      "Importa da Excel",
+      "Filtro Sede",
+      "Elenco / Scheda singola"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "copertura",
+       "etichetta": "Copertura delle sedi",
+       "descrizione": "Sedi con obbligo (da 250 m² di superficie interna) e situazione: valido, in scadenza, da aggiornare, mancante, da verificare."
+      }
+     ]
+    },
+    {
+     "chiave": "diagnosi",
+     "etichetta": "Diagnosi",
+     "permesso": "energia.diagnosi",
+     "icona_material": "fact_check_outlined",
+     "descrizione": "Diagnosi energetiche delle sedi con revisione, stato (vigente, da verificare, superata), superficie e consumi reali.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». Le schede nascono con il permesso che il gruppo aveva su Energia.",
+     "comandi": [
+      "Importa da Excel",
+      "Filtro Sede"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "copertura",
+       "etichetta": "Copertura delle sedi",
+       "descrizione": "Sedi con obbligo da 500 m² di superficie interna."
+      }
+     ]
+    },
+    {
+     "chiave": "interventi",
+     "etichetta": "Interventi",
+     "permesso": "energia.interventi",
+     "icona_material": "construction_outlined",
+     "descrizione": "Interventi di efficientamento con anno di esercizio e risparmi annui stimati di calore, elettricità, acqua ed euro.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». Le schede nascono con il permesso che il gruppo aveva su Energia.",
+     "comandi": [
+      "Importa da Excel",
+      "Filtro Sede"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "riepilogo",
+       "etichetta": "Riepilogo",
+       "descrizione": "Risparmi per anno e per sede, in kWh, tep ed euro."
+      }
+     ]
+    },
+    {
+     "chiave": "autoproduzione",
+     "etichetta": "Autoproduzione",
+     "permesso": "energia.autoproduzione",
+     "icona_material": "solar_power_outlined",
+     "descrizione": "Impianti di produzione: tipo, potenza, codici GAUDÌ, POD, stato (studio, progetto, lavori, allacciamento, esercizio, dismesso), anno della pratica CB, cartella dei documenti.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». Le schede nascono con il permesso che il gruppo aveva su Energia.",
+     "comandi": [
+      "Importa da Excel",
+      "Filtro Sede",
+      "Copia il percorso"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "mappa",
+       "etichetta": "Mappa",
+       "descrizione": "Il fotovoltaico si disegna come superficie (tetto piano, falda, terra, pensilina), la cogenerazione si colloca come punto sull'edificio 3D."
+      },
+      {
+       "chiave": "da-associare",
+       "etichetta": "Da associare",
+       "descrizione": "Impianti senza sede, raggruppati per ambito territoriale."
+      }
+     ]
+    },
+    {
+     "chiave": "officine",
+     "etichetta": "Officine",
+     "permesso": "energia.officine",
+     "icona_material": "factory_outlined",
+     "descrizione": "Officine elettriche: codice ditta, tipo, codice tributo, ufficio delle dogane.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». Le schede nascono con il permesso che il gruppo aveva su Energia.",
+     "comandi": [
+      "Filtro Sede"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "clienti-nascosti",
+     "etichetta": "Clienti nascosti",
+     "permesso": "energia.clienti_nascosti",
+     "icona_material": "storefront_outlined",
+     "descrizione": "Utenze di terzi dentro le sedi: uso, destinatario, POD, separazione elettrica e catastale, attività da fare.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». Le schede nascono con il permesso che il gruppo aveva su Energia.",
+     "comandi": [
+      "Importa da Excel",
+      "Filtro Sede"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "contatori",
+     "etichetta": "Contatori",
+     "permesso": "energia.contatori",
+     "icona_material": "speed_outlined",
+     "descrizione": "Punti di fornitura di elettricità (bassa o media tensione), gas, acqua e teleriscaldamento con i dati delle agevolazioni.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». Le schede nascono con il permesso che il gruppo aveva su Energia.",
+     "comandi": [
+      "Importa da Excel",
+      "Importa i consumi",
+      "Elenco delle agevolazioni"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "consumi",
+       "etichetta": "Consumi",
+       "descrizione": "Consumi e costi per contatore, anno e mese, in sola lettura."
+      }
+     ]
+    },
+    {
+     "chiave": "curve",
+     "etichetta": "Curve di carico",
+     "permesso": "energia.curve",
+     "icona_material": "show_chart",
+     "descrizione": "Misure ogni 15 minuti, o ogni ora per gli anni passati, di energia attiva e reattiva, prelevata e immessa, e della produzione di ogni impianto.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». Le schede nascono con il permesso che il gruppo aveva su Energia.",
+     "comandi": [
+      "Importa CSV",
+      "Importa più punti",
+      "Excel",
+      "CSV"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "accedi",
+       "etichetta": "Accedi",
+       "descrizione": "Accesso personale a e-distribuzione e al Portale Consumi dentro AURA."
+      },
+      {
+       "chiave": "scarica",
+       "etichetta": "Scarica",
+       "descrizione": "I mesi mancanti da e-distribuzione dopo l'accesso."
+      },
+      {
+       "chiave": "archivio",
+       "etichetta": "Archivio",
+       "descrizione": "Un mese per riga, con intervalli attesi e presenti."
+      }
+     ]
+    },
+    {
+     "chiave": "utenze",
+     "etichetta": "Utenze",
+     "permesso": "energia.utenze",
+     "icona_material": "receipt_long_outlined",
+     "descrizione": "Convenzioni di fornitura con i punti serviti.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». Le schede nascono con il permesso che il gruppo aveva su Energia.",
+     "comandi": [
+      "Elenco / Scheda singola"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "punti",
+       "etichetta": "Punti",
+       "descrizione": "Contatori di ogni convenzione."
+      },
+      {
+       "chiave": "moduli",
+       "etichetta": "Moduli di adesione",
+       "descrizione": "Compila il modulo Excel della centrale di committenza con i punti scelti."
+      }
+     ]
+    },
+    {
+     "chiave": "cer",
+     "etichetta": "CER",
+     "permesso": "energia.cer",
+     "icona_material": "hub_outlined",
+     "descrizione": "Comunità energetiche rinnovabili a cui l'ente aderisce, con documenti e atti.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». Le schede nascono con il permesso che il gruppo aveva su Energia.",
+     "comandi": [
+      "Quadro",
+      "Elenco / Scheda singola"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "dati",
+       "etichetta": "Comunità, cabine, ruoli e POD",
+       "descrizione": "Cabine primarie, ruolo dell'ente (socio fondatore, prosumer, produttore, consumer) e POD presenti."
+      }
+     ]
+    },
+    {
+     "chiave": "gse",
+     "etichetta": "GSE",
+     "permesso": "energia.gse",
+     "icona_material": "savings_outlined",
+     "descrizione": "Convenzioni di Scambio sul posto, Ritiro dedicato, Conto energia e Conto termico, con l'attività istituzionale o commerciale.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». Le schede nascono con il permesso che il gruppo aveva su Energia.",
+     "comandi": [
+      "Tutte / Istituzionale / Commerciale / Da indicare",
+      "Solo attive"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "pratiche",
+       "etichetta": "Conto termico e CAR",
+       "descrizione": "Domande di Conto termico e pratiche annuali di cogenerazione ad alto rendimento."
+      }
+     ]
+    },
+    {
+     "chiave": "arera",
+     "etichetta": "ARERA",
+     "permesso": "energia.arera",
+     "icona_material": "account_balance_outlined",
+     "descrizione": "Anagrafica operatori, con il termine di 15 giorni per comunicare le variazioni.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». Le schede nascono con il permesso che il gruppo aveva su Energia.",
+     "comandi": [
+      "Elenco / Scheda singola"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "raccolte",
+       "etichetta": "Indagini, produzione e contributo",
+       "descrizione": "Scadenze delle raccolte annuali, dati di produzione per impianto con i controlli ed Excel, dati per i modelli del contributo."
+      }
+     ]
+    },
+    {
+     "chiave": "rendicontazioni",
+     "etichetta": "Rendicontazioni",
+     "permesso": "energia.rendicontazioni",
+     "icona_material": "outbox_outlined",
+     "descrizione": "Regione: registro delle comunicazioni annuali con scadenza, stato, invio e file.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». Le schede nascono con il permesso che il gruppo aveva su Energia.",
+     "comandi": [
+      "Elenco / Scheda singola"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "collegamenti",
+     "etichetta": "Collegamenti",
+     "permesso": "energia.collegamenti",
+     "icona_material": "cable_outlined",
+     "descrizione": "Indirizzo e accesso delle piattaforme di gestione dell'energia (Elyx, Ento) e confronto di siti e contatori.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». Le schede nascono con il permesso che il gruppo aveva su Energia.",
+     "comandi": [
+      "Salva",
+      "Prova collegamento",
+      "Confronta"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "codici",
+       "etichetta": "Codici delle sedi",
+       "descrizione": "A quale sede corrispondono i codici usati nei file e nelle altre piattaforme."
+      },
+      {
+       "chiave": "impostazioni",
+       "etichetta": "Impostazioni",
+       "descrizione": "Quale fonte prevale per le curve e per i consumi."
+      }
+     ]
+    }
+   ]
   },
   {
    "chiave": "archivi",
@@ -896,7 +1220,7 @@
      "permesso": "archivi.pacchetti",
      "icona_material": "inventory_2_outlined",
      "descrizione": "Pacchetti di modelli e checklist da installare o aggiornare, con l'analisi oggetto per oggetto.",
-     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.",
+     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Organizzazione → Gruppi.",
      "comandi": [
       "Carica pacchetto",
       "Importa",
@@ -912,7 +1236,7 @@
      "permesso": "archivi.censimento_mef",
      "icona_material": "domain_add_outlined",
      "descrizione": "Confronto con il censimento degli immobili pubblici del MEF: proposte di dati mancanti delle sedi e unità catastali nuove, applicate solo se scelte.",
-     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.",
+     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Organizzazione → Gruppi.",
      "comandi": [
       "Carica il file / scarica dal sito del MEF",
       "Anteprima",
@@ -928,7 +1252,7 @@
      "permesso": "archivi.popola",
      "icona_material": "cloud_sync_outlined",
      "descrizione": "Importazione da banche dati pubbliche: si scarica, si confronta (nuovi, uguali, diversi) e si importano solo le righe scelte. Mai doppioni, mai cancellazioni.",
-     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.",
+     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Organizzazione → Gruppi.",
      "comandi": [
       "Scarica",
       "Anteprima",
@@ -975,7 +1299,7 @@
      "permesso": "archivi.aggiornamenti",
      "icona_material": "sync",
      "descrizione": "Fonti aggiornate ogni notte (Normattiva…), temi sorvegliati e i tuoi avvisi normativi.",
-     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.",
+     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Organizzazione → Gruppi.",
      "comandi": [
       "Aggiorna ora",
       "Nuovo tema",
@@ -1020,7 +1344,7 @@
      "permesso": "archivi.monitor_convenzioni",
      "icona_material": "travel_explore",
      "descrizione": "Pagine di convenzioni e listini controllate ogni notte, con avviso via email a chi le segue quando cambiano.",
-     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.",
+     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Organizzazione → Gruppi.",
      "comandi": [
       "Aggiungi pagina",
       "Controlla ora"
@@ -1035,7 +1359,7 @@
      "permesso": "archivi.server_mcp",
      "icona_material": "hub_outlined",
      "descrizione": "I servizi che danno ad AURA dati esterni aggiornati: una sotto-scheda per server con indirizzo, chiave, Interno/Esterno, Attivo, prova della connessione e classificazione degli strumenti.",
-     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.",
+     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Organizzazione → Gruppi.",
      "comandi": [
       "Salva",
       "Prova connessione",
@@ -1090,7 +1414,7 @@
      "permesso": "archivi.argomenti",
      "icona_material": "topic_outlined",
      "descrizione": "Norme e documenti di ogni argomento dell'assistente specialistico, aggiornamento notturno e server di distribuzione degli elenchi.",
-     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.",
+     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Organizzazione → Gruppi.",
      "comandi": [
       "Aggiungi",
       "Conferma (novità)",
@@ -1120,7 +1444,7 @@
      "permesso": "archivi.ricerca_web",
      "icona_material": "manage_search",
      "descrizione": "Motore di ricerca su internet dell'assistente (Tavily, Brave, Anthropic o SearXNG gratuito sul server dell'ente), con chiave cifrata o indirizzo del server e domini preferiti; le domande escono pseudonimizzate.",
-     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.",
+     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Organizzazione → Gruppi.",
      "comandi": [
       "Salva",
       "Aggiungi i consigliati",
@@ -1136,7 +1460,7 @@
      "permesso": "archivi.webhook",
      "icona_material": "webhook_outlined",
      "descrizione": "Webhook in uscita verso altri sistemi (oggi Bitrix24): indirizzo cifrato, mappatura dei campi, anteprima, applica e registro dei giri.",
-     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.",
+     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Organizzazione → Gruppi.",
      "comandi": [
       "Aggiungi webhook",
       "Salva indirizzo",
@@ -1155,7 +1479,7 @@
      "permesso": "archivi.percorsi",
      "icona_material": "folder_open_outlined",
      "descrizione": "Cartelle dell'archivio usate da AURA (contratti, catasto, visure, energia, normativa): qui in consultazione.",
-     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Gruppi.",
+     "chi": "Predefinito «Inattivo» per i gruppi diversi da Admin; si apre ad altri gruppi in Amministrazione → Organizzazione → Gruppi.",
      "comandi": [],
      "stato": "attiva",
      "in_arrivo": false,
@@ -1396,23 +1720,9 @@
    "chiave": "amministrazione",
    "etichetta": "Amministrazione",
    "icona": "admin_panel_settings",
-   "descrizione": "Configurazione dell'ente: profilo, accesso, strutture, gruppi e utenti, percorsi, collegamento al RAG, posta, stato dei servizi, riservatezza, registro IA, dati per gli atti e pacchetti.",
+   "descrizione": "Configurazione dell'ente: accesso, organizzazione (profilo, strutture, gruppi, utenti, destinatari delle e-mail, dati per gli atti), configurazione (percorsi, RAG, posta, stato dei servizi), riservatezza, registro IA e pacchetti.",
    "fonte": "frontend/src/lib/ui/admin/admin_page.dart",
    "schede": [
-    {
-     "chiave": "profilo",
-     "etichetta": "Profilo dell'ente",
-     "permesso": "amministrazione.profilo",
-     "icona_material": "badge_outlined",
-     "descrizione": "Nome, logo, caratteristiche dell'ente (contesto per l'IA) e testo per l'assistenza agli utenti.",
-     "chi": "Amministratori.",
-     "comandi": [
-      "Salva"
-     ],
-     "stato": "attiva",
-     "in_arrivo": false,
-     "sottoschede": []
-    },
     {
      "chiave": "accesso",
      "etichetta": "Accesso",
@@ -1433,134 +1743,201 @@
       {
        "chiave": "active-directory",
        "etichetta": "Active Directory",
-       "descrizione": "URL, dominio, certificato della CA; i gruppi AD sono solo informativi."
+       "descrizione": "URL, dominio, certificato della CA; i gruppi AD sono solo informativi.",
+       "ancora": "accesso-active-directory"
       },
       {
        "chiave": "keycloak",
        "etichetta": "Keycloak",
-       "descrizione": "Issuer, client ID, client secret cifrato, scope, testo del pulsante, indirizzo di ritorno."
+       "descrizione": "Issuer, client ID, client secret cifrato, scope, testo del pulsante, indirizzo di ritorno.",
+       "ancora": "accesso-keycloak"
       }
-     ]
+     ],
+     "ancora": "accesso"
     },
     {
-     "chiave": "strutture",
-     "etichetta": "Strutture organizzative",
-     "permesso": "amministrazione.strutture",
-     "icona_material": "account_tree_outlined",
-     "descrizione": "Albero delle strutture con recapiti e responsabili; utenti di ciascuna.",
+     "chiave": "organizzazione",
+     "etichetta": "Organizzazione",
+     "icona_material": "corporate_fare_outlined",
+     "descrizione": "Chi è l'ente e come è organizzato: profilo, strutture, gruppi, utenti, destinatari delle e-mail, dati per gli atti.",
      "chi": "Amministratori.",
-     "comandi": [
-      "Nuova",
-      "Sottostante",
-      "Modifica",
-      "Elimina",
-      "Importa / Esporta CSV",
-      "frecce → ←"
-     ],
-     "stato": "attiva",
-     "in_arrivo": false,
-     "sottoschede": []
-    },
-    {
-     "chiave": "gruppi",
-     "etichetta": "Gruppi",
-     "permesso": "amministrazione.gruppi",
-     "icona_material": "groups_outlined",
-     "descrizione": "Matrice gruppi × voci del menu: per ogni scheda Usa, Mostra o Inattivo; ruoli interni del gruppo; permessi dei singoli utenti.",
-     "chi": "Amministratori.",
-     "comandi": [
-      "Nuovo gruppo",
-      "menu a tendina della cella (Usa / Mostra / Inattivo / Misto)"
-     ],
+     "comandi": [],
      "stato": "attiva",
      "in_arrivo": false,
      "sottoschede": [
       {
-       "chiave": "singoli-utenti",
-       "etichetta": "Singoli utenti",
-       "descrizione": "Per ogni utente e ogni scheda: «Da gruppo» (predefinito) oppure Usa, Mostra, Inattivo solo per lui, che prevalgono sul gruppo."
+       "chiave": "profilo",
+       "etichetta": "Profilo dell'ente",
+       "permesso": "amministrazione.profilo",
+       "icona_material": "badge_outlined",
+       "descrizione": "Nome, logo, caratteristiche dell'ente (contesto per l'IA) e testo per l'assistenza agli utenti.",
+       "chi": "Amministratori.",
+       "comandi": [
+        "Salva"
+       ],
+       "stato": "attiva",
+       "in_arrivo": false,
+       "sottoschede": [],
+       "ancora": "profilo"
+      },
+      {
+       "chiave": "strutture",
+       "etichetta": "Strutture organizzative",
+       "permesso": "amministrazione.strutture",
+       "icona_material": "account_tree_outlined",
+       "descrizione": "Albero delle strutture con recapiti e responsabili; utenti di ciascuna.",
+       "chi": "Amministratori.",
+       "comandi": [
+        "Nuova",
+        "Sottostante",
+        "Modifica",
+        "Elimina",
+        "Importa / Esporta CSV",
+        "frecce → ←"
+       ],
+       "stato": "attiva",
+       "in_arrivo": false,
+       "sottoschede": [],
+       "ancora": "strutture"
+      },
+      {
+       "chiave": "gruppi",
+       "etichetta": "Gruppi",
+       "permesso": "amministrazione.gruppi",
+       "icona_material": "groups_outlined",
+       "descrizione": "Matrice gruppi × voci del menu: per ogni scheda Usa, Mostra o Inattivo; ruoli interni del gruppo; permessi dei singoli utenti.",
+       "chi": "Amministratori.",
+       "comandi": [
+        "Nuovo gruppo",
+        "menu a tendina della cella (Usa / Mostra / Inattivo / Misto)"
+       ],
+       "stato": "attiva",
+       "in_arrivo": false,
+       "sottoschede": [
+        {
+         "chiave": "singoli-utenti",
+         "etichetta": "Singoli utenti",
+         "descrizione": "Per ogni utente e ogni scheda: «Da gruppo» (predefinito) oppure Usa, Mostra, Inattivo solo per lui, che prevalgono sul gruppo.",
+         "ancora": "gruppi-singoli-utenti"
+        }
+       ],
+       "ancora": "gruppi"
+      },
+      {
+       "chiave": "utenti",
+       "etichetta": "Utenti",
+       "permesso": "amministrazione.utenti",
+       "icona_material": "people_outline",
+       "descrizione": "Utenti in tre colonne: Visitatori da assegnare, gruppi, utenti del gruppo scelto; azzeramento del secondo fattore.",
+       "chi": "Amministratori.",
+       "comandi": [
+        "frecce → ←",
+        "Nuovo utente (locale)",
+        "Azzera secondo fattore"
+       ],
+       "stato": "attiva",
+       "in_arrivo": false,
+       "sottoschede": [],
+       "ancora": "utenti"
       },
       {
        "chiave": "destinatari-email",
        "etichetta": "Destinatari delle e-mail",
-       "descrizione": "Per ogni tipo di e-mail di AURA gli utenti che la ricevono (primo tipo: Attivatori), con la sigla per i contratti."
+       "descrizione": "Una scheda per ogni tipo di e-mail di AURA, con gli utenti che la ricevono e la loro sigla per i contratti.",
+       "permesso": "amministrazione.gruppi",
+       "ancora": "gruppi-destinatari-email"
+      },
+      {
+       "chiave": "dati-atti",
+       "etichetta": "Dati per gli atti",
+       "permesso": "amministrazione.dati_atti",
+       "icona_material": "apartment",
+       "descrizione": "Formato dei documenti che AURA crea, dati dell'ente richiesti dai modelli di atto e carta intestata. Arancio finché manca qualcosa.",
+       "chi": "Amministratori, se l'ente usa la redazione degli atti.",
+       "comandi": [
+        "Salva"
+       ],
+       "stato": "attiva",
+       "in_arrivo": false,
+       "sottoschede": [],
+       "ancora": "dati-atti"
       }
      ]
     },
     {
-     "chiave": "utenti",
-     "etichetta": "Utenti",
-     "permesso": "amministrazione.utenti",
-     "icona_material": "people_outline",
-     "descrizione": "Utenti in tre colonne: Visitatori da assegnare, gruppi, utenti del gruppo scelto; azzeramento del secondo fattore.",
+     "chiave": "configurazione",
+     "etichetta": "Configurazione",
+     "icona_material": "settings_outlined",
+     "descrizione": "I collegamenti di AURA: percorsi delle cartelle, RAG, posta in uscita, stato dei servizi.",
      "chi": "Amministratori.",
-     "comandi": [
-      "frecce → ←",
-      "Nuovo utente (locale)",
-      "Azzera secondo fattore"
-     ],
+     "comandi": [],
      "stato": "attiva",
      "in_arrivo": false,
-     "sottoschede": []
-    },
-    {
-     "chiave": "percorsi",
-     "etichetta": "Percorsi",
-     "permesso": "amministrazione.percorsi",
-     "icona_material": "folder_open_outlined",
-     "descrizione": "Cartella dell'archivio dei contratti montata sul server e sottocartelle di catasto, visure, energia e normativa.",
-     "chi": "Amministratori (modificabile).",
-     "comandi": [
-      "Salva",
-      "Crea cartella"
-     ],
-     "stato": "attiva",
-     "in_arrivo": false,
-     "sottoschede": []
-    },
-    {
-     "chiave": "rag",
-     "etichetta": "Collegamento al RAG",
-     "permesso": "amministrazione.rag",
-     "icona_material": "hub_outlined",
-     "descrizione": "Collegamento all'archivio documentale (RAG) per l'assistente: indirizzo e chiave cifrata.",
-     "chi": "Amministratori.",
-     "comandi": [
-      "Prova",
-      "Salva"
-     ],
-     "stato": "attiva",
-     "in_arrivo": false,
-     "sottoschede": []
-    },
-    {
-     "chiave": "posta",
-     "etichetta": "Posta in uscita",
-     "permesso": "amministrazione.posta",
-     "icona_material": "outgoing_mail",
-     "descrizione": "Server SMTP da cui partono le email di AURA (avvisi, proposte, monitor).",
-     "chi": "Amministratori.",
-     "comandi": [
-      "Salva",
-      "Invia un'email di prova"
-     ],
-     "stato": "attiva",
-     "in_arrivo": false,
-     "sottoschede": []
-    },
-    {
-     "chiave": "stato-servizi",
-     "etichetta": "Stato dei servizi",
-     "permesso": "amministrazione.stato_servizi",
-     "icona_material": "monitor_heart_outlined",
-     "descrizione": "Controllo in un colpo solo dei servizi da cui dipende AURA, con l'impatto e cosa fare.",
-     "chi": "Amministratori e gruppi con almeno «Mostra» sulla scheda.",
-     "comandi": [
-      "Controlla di nuovo"
-     ],
-     "stato": "attiva",
-     "in_arrivo": false,
-     "sottoschede": []
+     "sottoschede": [
+      {
+       "chiave": "percorsi",
+       "etichetta": "Percorsi",
+       "permesso": "amministrazione.percorsi",
+       "icona_material": "folder_open_outlined",
+       "descrizione": "Cartella dell'archivio dei contratti montata sul server e sottocartelle di catasto, visure, energia e normativa.",
+       "chi": "Amministratori (modificabile).",
+       "comandi": [
+        "Salva",
+        "Crea cartella"
+       ],
+       "stato": "attiva",
+       "in_arrivo": false,
+       "sottoschede": [],
+       "ancora": "percorsi"
+      },
+      {
+       "chiave": "rag",
+       "etichetta": "Collegamento al RAG",
+       "permesso": "amministrazione.rag",
+       "icona_material": "hub_outlined",
+       "descrizione": "Collegamento all'archivio documentale (RAG) per l'assistente: indirizzo e chiave cifrata.",
+       "chi": "Amministratori.",
+       "comandi": [
+        "Prova",
+        "Salva"
+       ],
+       "stato": "attiva",
+       "in_arrivo": false,
+       "sottoschede": [],
+       "ancora": "rag"
+      },
+      {
+       "chiave": "posta",
+       "etichetta": "Posta in uscita",
+       "permesso": "amministrazione.posta",
+       "icona_material": "outgoing_mail",
+       "descrizione": "Server SMTP da cui partono le email di AURA (avvisi, proposte, monitor).",
+       "chi": "Amministratori.",
+       "comandi": [
+        "Salva",
+        "Invia un'email di prova"
+       ],
+       "stato": "attiva",
+       "in_arrivo": false,
+       "sottoschede": [],
+       "ancora": "posta"
+      },
+      {
+       "chiave": "stato-servizi",
+       "etichetta": "Stato dei servizi",
+       "permesso": "amministrazione.stato_servizi",
+       "icona_material": "monitor_heart_outlined",
+       "descrizione": "Controllo in un colpo solo dei servizi da cui dipende AURA, con l'impatto e cosa fare.",
+       "chi": "Amministratori e gruppi con almeno «Mostra» sulla scheda.",
+       "comandi": [
+        "Controlla di nuovo"
+       ],
+       "stato": "attiva",
+       "in_arrivo": false,
+       "sottoschede": [],
+       "ancora": "stato-servizi"
+      }
+     ]
     },
     {
      "chiave": "riservatezza",
@@ -1577,7 +1954,8 @@
      ],
      "stato": "attiva",
      "in_arrivo": false,
-     "sottoschede": []
+     "sottoschede": [],
+     "ancora": "riservatezza"
     },
     {
      "chiave": "registro-ia",
@@ -1592,21 +1970,8 @@
      ],
      "stato": "attiva",
      "in_arrivo": false,
-     "sottoschede": []
-    },
-    {
-     "chiave": "dati-atti",
-     "etichetta": "Dati per gli atti",
-     "permesso": "amministrazione.dati_atti",
-     "icona_material": "apartment",
-     "descrizione": "Dati dell'ente usati nei modelli degli atti e carta intestata.",
-     "chi": "Amministratori, se l'ente usa la redazione degli atti.",
-     "comandi": [
-      "Salva"
-     ],
-     "stato": "attiva",
-     "in_arrivo": false,
-     "sottoschede": []
+     "sottoschede": [],
+     "ancora": "registro-ia"
     },
     {
      "chiave": "pacchetti",
@@ -1622,7 +1987,8 @@
      ],
      "stato": "attiva",
      "in_arrivo": false,
-     "sottoschede": []
+     "sottoschede": [],
+     "ancora": "pacchetti"
     }
    ]
   }

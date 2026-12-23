@@ -7,6 +7,7 @@ import '../../util/download.dart';
 import '../../util/scelta_file.dart';
 import '../comune/tabella_scheda.dart';
 import '../comuni.dart';
+import 'affidamenti_api.dart';
 import 'contratti_api.dart';
 
 /// Colonne della tabella operatori (tutte; gli id di Bitrix24 sono tecnici, come bitrix_id: si vedono,
@@ -36,7 +37,11 @@ List<ColonnaTabella> colonneOperatori({bool modificabili = true}) {
 /// Elenco/Scheda, nuovo operatore, importazione da CSV ed esportazione in CSV (dati presenti o
 /// modello vuoto). Un operatore non si cancella: si chiude (valido_al).
 class OperatoriPage extends StatefulWidget {
-  const OperatoriPage({super.key, this.solaLettura = false});
+  const OperatoriPage({super.key, this.solaLettura = false, this.daCensire});
+
+  /// Operatore di un affidamento appena creato da aggiungere o collegare: {proposta_id, denominazione, partita_iva,
+  /// codice_fiscale, tipo}.
+  final ValueNotifier<Map<String, dynamic>?>? daCensire;
 
   final bool solaLettura;
 
@@ -60,6 +65,15 @@ class _OperatoriPageState extends State<OperatoriPage> {
   void initState() {
     super.initState();
     _operatori = _carica();
+    widget.daCensire?.addListener(_censisci);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _censisci());
+  }
+
+  void _censisci() {
+    final o = widget.daCensire?.value;
+    if (o == null || !mounted) return;
+    widget.daCensire!.value = null;
+    _nuovo(o);
   }
 
   Future<Map<String, dynamic>> _carica() async {
@@ -71,6 +85,7 @@ class _OperatoriPageState extends State<OperatoriPage> {
 
   @override
   void dispose() {
+    widget.daCensire?.removeListener(_censisci);
     _attesa?.cancel();
     _ricerca.dispose();
     super.dispose();
@@ -124,38 +139,60 @@ class _OperatoriPageState extends State<OperatoriPage> {
         query: modello ? {'modello': '1'} : null,
       );
 
-  Future<void> _nuovo() async {
-    final nome = TextEditingController(), piva = TextEditingController(), cf = TextEditingController();
+  /// Nuovo operatore; con [da] (operatore di un affidamento) i campi sono già compilati, si può scegliere invece uno già
+  /// presente e alla fine si collega all'affidamento e al suo contratto.
+  Future<void> _nuovo([Map<String, dynamic>? da]) async {
+    final nome = TextEditingController(text: '${da?['denominazione'] ?? ''}'), piva = TextEditingController(text: '${da?['partita_iva'] ?? ''}'),
+        cf = TextEditingController(text: '${da?['codice_fiscale'] ?? ''}');
+    Map<String, dynamic>? presente;
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => LiberaAllaFine(
         [nome, piva, cf],
-        child: AlertDialog(
-          title: const Text('Nuovo operatore'),
+        child: StatefulBuilder(builder: (c, aggiorna) => AlertDialog(
+          title: Text(da == null ? 'Nuovo operatore' : 'Operatore dell\'affidamento'),
           content: SizedBox(
             width: 440,
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              TextField(controller: nome, autofocus: true, decoration: const InputDecoration(labelText: 'Denominazione *')),
-              TextField(controller: piva, decoration: const InputDecoration(labelText: 'Partita IVA')),
-              TextField(controller: cf, decoration: const InputDecoration(labelText: 'Codice fiscale')),
+            child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (da != null) ...[
+                const Text('È già in anagrafica con un altro nome? Cercalo e collegalo:'),
+                const SizedBox(height: 8),
+                CampoOperatore(larghezza: 440, etichetta: 'Operatore già presente', onScelto: (o) => aggiorna(() => presente = o)),
+                const Divider(height: 32),
+                const Text('Altrimenti aggiungilo:'),
+              ],
+              TextField(controller: nome, enabled: presente == null, autofocus: da == null, decoration: const InputDecoration(labelText: 'Denominazione *')),
+              TextField(controller: piva, enabled: presente == null, decoration: const InputDecoration(labelText: 'Partita IVA')),
+              TextField(controller: cf, enabled: presente == null, decoration: const InputDecoration(labelText: 'Codice fiscale')),
               const SizedBox(height: 8),
               const Text('Gli altri dati si completano nella scheda.'),
-            ]),
+            ])),
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annulla')),
-            FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Crea')),
+            FilledButton(key: const Key('crea-operatore'), onPressed: () => Navigator.pop(c, true),
+                child: Text(da == null ? 'Crea' : presente == null ? 'Crea e collega' : 'Collega')), // fmt: skip
           ],
-        ),
+        )),
       ),
     );
     if (ok != true) return;
     try {
-      await _api.nuovoOperatore({
-        'denominazione': nome.text.trim(),
-        if (piva.text.trim().isNotEmpty) 'partita_iva': piva.text.trim(),
-        if (cf.text.trim().isNotEmpty) 'codice_fiscale': cf.text.trim(),
-      });
+      final id = presente?['id'] ??
+          (await _api.nuovoOperatore({
+            'denominazione': nome.text.trim(),
+            if (piva.text.trim().isNotEmpty) 'partita_iva': piva.text.trim(),
+            if (cf.text.trim().isNotEmpty) 'codice_fiscale': cf.text.trim(),
+            if (da?['tipo'] != null) 'tipo': da!['tipo'],
+          }))['id'];
+      if (da != null && id != null) {
+        final r = await AffidamentiApi(_api.api).collegaOperatore('${da['proposta_id']}', id as Object);
+        if (mounted) {
+          mostraMessaggio(context, '«${r['denominazione']}» collegato '
+              '${r['contratto_codice'] == null ? 'all\'affidamento' : 'al contratto ${r['contratto_codice']}'}'); // fmt: skip
+          _ricerca.text = '${r['denominazione']}';
+        }
+      }
       _ricarica();
     } catch (e) {
       if (mounted) mostraErrore(context, e);

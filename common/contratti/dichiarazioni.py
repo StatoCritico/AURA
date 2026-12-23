@@ -4,10 +4,10 @@
 Quando l'attivatore crea il contratto da un Nuovo affidamento (Contratti → Nuovi affidamenti), AURA scrive
 nella cartella `01_Istruttoria` una dichiarazione per ogni **persona**:
 
-    01_DichiarazioneConflittoRUP_<codice>.odt        RUP (sempre dipendente)
-    01_DichiarazioneConflittoDEC_<codice>.odt        DEC (servizi e forniture) o DL (lavori), dipendente o esterno
-    01_DichiarazioneConflittoCSE_<codice>.odt        CSE (lavori, se indicato), dipendente o esterno
-    01_DichiarazioneConflittoRUP-DEC_<codice>.odt    una sola dichiarazione per chi ha più ruoli
+    01_DichiarazioneConflittoRUP_<codice>.docx        RUP (sempre dipendente)
+    01_DichiarazioneConflittoDEC_<codice>.docx        DEC (servizi e forniture) o DL (lavori), dipendente o esterno
+    01_DichiarazioneConflittoCSE_<codice>.docx        CSE (lavori, se indicato), dipendente o esterno
+    01_DichiarazioneConflittoRUP-DEC_<codice>.docx    una sola dichiarazione per chi ha più ruoli
 
 Chi ha più ruoli si riconosce dall'e-mail o dal nome (senza accenti, maiuscole e titoli).
 
@@ -17,6 +17,9 @@ così come sono (decisione dell'utente del 21/12/2026; il modello del pacchetto 
   cercati per e-mail e poi per nome: titolo e nome, luogo e data di nascita, codice fiscale (decifrati con
   CHIAVE_CIFRATURA), struttura di servizio, forma (il sottoscritto/la sottoscritta);
 - professionisti esterni: da Operatori (stesso nome): codice fiscale, ordine professionale, numero di iscrizione.
+**Carta intestata e formato (23/12/2026).** Le dichiarazioni dei dipendenti vanno sulla carta intestata dell'ente con i
+dati dell'unità operativa dell'affidamento (common/contratti/unita.py), quelle dei professionisti esterni su un foglio
+senza intestazione; il formato è quello dell'ente (docx se non cambiato: Dati per gli atti).
 Ciò che AURA non ha resta «……», da completare prima della firma. Nessuno di questi dati va al modello
 linguistico: il documento si compone con le regole del modello (common/modelli.py), senza IA.
 
@@ -39,7 +42,7 @@ from common.modelli import DatiBozza, Valutazione, leggi_modello
 
 CODICE_MODELLO = "AURA_DICH_CONFLITTO"
 PACCHETTO = "Dichiarazione conflitto di interessi AURA"
-NOME_FILE = "01_DichiarazioneConflitto{ruoli}_{codice}.odt"
+NOME_FILE = "01_DichiarazioneConflitto{ruoli}_{codice}.{estensione}"
 RUP, DEC, DL, CSE = "rup", "dec", "dl", "cse"
 ORDINE_RUOLI = (RUP, DEC, DL, CSE)
 AVVISO_SENZA_MODELLO = (f"Modello {CODICE_MODELLO} non presente: dichiarazioni scritte con il segnaposto. Importa il "
@@ -65,8 +68,8 @@ class Dichiarante:
     def sigla(self) -> str:
         return "-".join(r.upper() for r in ORDINE_RUOLI if r in self.ruoli)
 
-    def nome_file(self, codice: str | None) -> str:
-        return NOME_FILE.format(ruoli=self.sigla(), codice=codice or "senza_codice")
+    def nome_file(self, codice: str | None, estensione: str = "odt") -> str:
+        return NOME_FILE.format(ruoli=self.sigla(), codice=codice or "senza_codice", estensione=estensione)
 
 
 def _chiave_nome(testo: str | None) -> str:
@@ -115,8 +118,12 @@ def _genere(forma: str | None) -> str:
     return {ri.MASCHILE: "m", ri.FEMMINILE: "f"}.get(forma or "", "n")
 
 
-def dati_da_anagrafica(scheda: Mapping[str, Any]) -> dict[str, Any]:
-    """Valori del modello da una scheda dell'anagrafica dei RUP (Scheda.dati con i riservati)."""
+def dati_da_anagrafica(scheda: Mapping[str, Any], unita: list[dict[str, Any]] | None = None,
+                       struttura_id: str | None = None) -> dict[str, Any]:  # fmt: skip
+    """Valori del modello da una scheda dell'anagrafica dei RUP (Scheda.dati con i riservati). [unita]: le sue unità
+    operative; [struttura_id]: quella dell'affidamento, nominata anche se la dirige ad interim."""
+    from common.contratti.unita import testo_servizio
+
     from common.contratti import rup_anagrafica as ra
 
     s = ra.segnaposto(dict(scheda))
@@ -127,7 +134,8 @@ def dati_da_anagrafica(scheda: Mapping[str, Any]) -> dict[str, Any]:
         "dichiarante_luogo_nascita": s["rup_luogo_nascita"] or None,
         "dichiarante_data_nascita": s["rup_data_nascita"] or None,
         "dichiarante_codice_fiscale": s["rup_codice_fiscale"] or None,
-        "dichiarante_servizio": f"{articolo}{uo}" if uo else None,
+        "dichiarante_qualifica": scheda.get("qualifica"),
+        "dichiarante_servizio": testo_servizio(f"{articolo}{uo}" if uo else None, unita or [], struttura_id),
         "_genere": _genere(scheda.get("forma")),
     }
 
@@ -209,19 +217,25 @@ def risposte_e_valori(persona: Dichiarante, contratto: Mapping[str, Any], dati: 
 
 
 def componi(definizione: Mapping[str, Any] | str, risposte: dict, valori: dict, ente: Mapping[str, Any],
-            carta: bytes) -> bytes:  # fmt: skip
-    """Il documento ODT del modello con risposte e valori, nella carta intestata dell'ente (come Atti)."""
+            carta: bytes, fissi: dict[str, str] | None = None) -> bytes:  # fmt: skip
+    """[fissi]: dati dell'unità operativa nella carta. Il documento ODT del modello con risposte e valori, nella carta intestata dell'ente (come Atti)."""
     v = Valutazione(leggi_modello(definizione), DatiBozza(risposte=risposte, valori=valori, ente=dict(ente or {})))
-    return odt.compila(carta, v.parti())
+    return odt.compila(carta, v.parti(), impagina=True, fissi=fissi)
 
 
-def scrivi(cartella: Path, persone: list[tuple[Dichiarante, bytes]], codice: str | None) -> tuple[list[Path], list[str]]:
+def gia_presente(file: Path) -> Path | None:
+    """Il documento con questo nome in uno dei formati di AURA: chi l'ha già (magari firmato) non ne riceve un altro."""
+    return next((x for x in (file, *(file.with_suffix(e) for e in (".docx", ".odt", ".pdf"))) if x.exists()), None)
+
+
+def scrivi(cartella: Path, persone: list[tuple[Dichiarante, bytes]], codice: str | None, estensione: str = "odt") -> tuple[list[Path], list[str]]:
     """Scrive i documenti in [cartella] (che deve esistere); un file che esiste già non si sovrascrive."""
     scritti: list[Path] = []
     avvisi: list[str] = []
     for persona, contenuto in persone:
-        file = cartella / persona.nome_file(codice)
-        if file.exists():
+        file = cartella / persona.nome_file(codice, estensione)
+        if (c := gia_presente(file)) is not None:
+            file = c
             avvisi.append(f"Il documento {file.name} esisteva già: non è stato sovrascritto")
         else:
             try:

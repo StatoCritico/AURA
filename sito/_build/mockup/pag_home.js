@@ -89,5 +89,5 @@ PAGINE.secondo_fattore = st => {
   return schermataAccesso(`<div class="t-hs" style="text-align:center;margin-top:12px">Secondo fattore</div><div class="t-tm" style="text-align:center">g.bianchi</div><div style="height:12px"></div>` +
     `<div style="text-align:center">Scrivi il codice a 6 cifre dell'app di autenticazione.</div><div style="height:16px"></div>${campoCodice}<div style="height:20px"></div>` +
     `${btn('filled', 'Verifica', { ui: 'verifica-codice' })}${btn('text', 'Usa un codice di recupero')}${btn('text', 'Torna all\'accesso')}` +
-    `<div style="height:8px"></div><div class="t-bs" style="text-align:center">Hai perso il telefono e i codici di recupero? Chiedi a un altro amministratore di azzerare il tuo secondo fattore (Amministrazione → Utenti).</div>`);
+    `<div style="height:8px"></div><div class="t-bs" style="text-align:center">Hai perso il telefono e i codici di recupero? Chiedi a un altro amministratore di azzerare il tuo secondo fattore (Amministrazione → Organizzazione → Utenti).</div>`);
 };

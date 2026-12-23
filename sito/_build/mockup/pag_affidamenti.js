@@ -231,7 +231,7 @@ function paginaAffidamenti(st) {
   return { html: `<div class="riga" style="flex:1;min-height:0;align-items:stretch;gap:0">${elencoAffidamenti(st, attivatore)}${destra}</div>`, sopra };
 }
 
-/** Amministrazione → Gruppi → Destinatari delle e-mail (destinatari_email.dart). */
+/** Amministrazione → Organizzazione → Destinatari delle e-mail (destinatari_email.dart). */
 function dialogoDestinatari() {
   const utenti = [['Francesca Pini', 'f.pini@ausl-esempio.it', true, 'FP'], ['Andrea Moretti', 'a.moretti@ausl-esempio.it', true, 'AM'], ['Giulia Bianchi', 'g.bianchi@ausl-esempio.it', false, null],
     ['Marco Ferretti', 'm.ferretti@ausl-esempio.it', false, null], ['Laura Conti', 'l.conti@ausl-esempio.it', false, null]];

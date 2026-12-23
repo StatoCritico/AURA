@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../comuni.dart';
 
-/// Amministrazione → Stato dei servizi (AURA): verifica in un colpo solo i servizi da cui dipende
+/// Amministrazione → Configurazione → Stato dei servizi (AURA): verifica in un colpo solo i servizi da cui dipende
 /// AURA (database, coda, modelli, converter, RAG, Normattiva, server MCP, visure, catasto,
 /// cartelle, posta) e per ciascuno dice com'è, che cosa non funziona se manca e che cosa fare.
 /// Ispirata al comando /doctor di BetterCallClaude Italia. Il risultato del server resta valido

@@ -56,6 +56,7 @@ x-comune: &comune
     LLM_ESTERNO_API_KEY: ${LLM_ESTERNO_API_KEY:-}
     RISERVATEZZA_MODALITA: ${RISERVATEZZA_MODALITA:-bilanciata}
     RISERVATEZZA_HOST_INTERNI: ${RISERVATEZZA_HOST_INTERNI:-}
+    ENERGIA_HOST_INTERNI: ${ENERGIA_HOST_INTERNI:-}  # collegamenti a Elyx ed Ento
     RISERVATEZZA_CONSERVAZIONE_MESI: ${RISERVATEZZA_CONSERVAZIONE_MESI:-12}
     # modello di embedding per la ricerca (vuoto = solo per parole), es. vLLM sul computer:
     # EMBEDDING_BASE_URL=http://host.docker.internal:8002/v1 EMBEDDING_MODEL=BAAI/bge-m3
@@ -66,6 +67,9 @@ x-comune: &comune
     # servizio visure catastali (profilo "visure", servizio visure-sister): stessa chiave nel servizio
     VISURA_URL: ${VISURA_URL:-http://visure:8000}
     VISURA_API_KEY: ${VISURA_API_KEY:-}
+    # portali dell'energia con l'accesso dell'utente (profilo "portali-energia"): stessa chiave nel servizio
+    PORTALI_ENERGIA_URL: ${PORTALI_ENERGIA_URL:-http://portali-energia:8000}
+    PORTALI_ENERGIA_API_KEY: ${PORTALI_ENERGIA_API_KEY:-}
   extra_hosts:
     - "host.docker.internal:host-gateway"
 
@@ -214,6 +218,26 @@ services:
     shm_size: 1gb
     restart: unless-stopped
 
+  # Portali dell'energia (facoltativo, 23/12/2026, progettazione/aura_energia_curve.md): servizio gemello di
+  # visure-sister per e-distribuzione e il Portale Consumi. L'utente entra da sé (password, codici e CAPTCHA) nella
+  # pagina mostrata in Energia → Curve di carico → Accedi; il servizio non conosce né conserva credenziali.
+  #   docker compose --profile portali-energia up -d --build portali-energia
+  # Nessuna porta pubblicata. Deve uscire verso *.e-distribuzione.it, *.consumienergia.it e i gestori SPID e CIE.
+  portali-energia:
+    container_name: aura-portali-energia
+    build: { context: ./portali-energia }
+    profiles: [portali-energia]
+    environment:
+      API_KEY: ${PORTALI_ENERGIA_API_KEY:-}   # vuota = il servizio non parte
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      SESSIONI_MASSIME: ${PORTALI_ENERGIA_SESSIONI_MASSIME:-3}
+      INATTIVITA_MINUTI: ${PORTALI_ENERGIA_INATTIVITA_MINUTI:-30}
+      CONSERVA_ORE: ${PORTALI_ENERGIA_CONSERVA_ORE:-24}
+    volumes:
+      - portali-energia-dati:/dati
+    shm_size: 1gb
+    restart: unless-stopped
+
   # Server MCP normattiva-mcp (adellorto, MIT; Archivi → Server MCP → Normattiva): nessuna porta
   # sull'host, lo raggiungono API e worker sulla rete interna (http://mcp-normattiva-adellorto:8000/mcp)
   #   docker compose --profile mcp up -d mcp-normattiva-adellorto
@@ -323,6 +347,25 @@ services:
     depends_on:
       mysql: { condition: service_healthy }
 
+  # Server MCP dei dati dell'energia (AURA, mcp-energia/; Archivi → Server MCP → «Energia»): sola lettura su sedi,
+  # impianti, consumi, APE e diagnosi, CER, GSE. Nessuna porta sull'host, nessuna rete esterna: http://mcp-energia:8000/mcp
+  #   docker compose --profile mcp build mcp-energia && docker compose --profile mcp up -d mcp-energia
+  mcp-energia:
+    container_name: aura-mcp-energia
+    build: { context: ., dockerfile: mcp-energia/Dockerfile }
+    profiles: [mcp]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: mysql+aiomysql://atti_pa:password@mysql:3306/atti_pa
+      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # dati dell'energia; vuoto = lo stesso database
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ENERGIA_MCP_ENTE: ${ENERGIA_MCP_ENTE:-}
+      ENERGIA_MCP_CHIAVE: ${ENERGIA_MCP_CHIAVE:-}
+      ENERGIA_MCP_INTESTAZIONE: ${ENERGIA_MCP_INTESTAZIONE:-Authorization}
+    depends_on:
+      mysql: { condition: service_healthy }
+
   # Server MCP del RAG degli archivi (AURA, mcp-rag/; Archivi → Server MCP → «RAG degli archivi», codice rag):
   # ponte tra il contratto MCP del RAG (common/rag_archivi) e il RAG dell'ente. Indirizzo e chiave del RAG:
   # quelli di Amministrazione → Collegamento al RAG (per questo servono il database e CHIAVE_CIFRATURA, la
@@ -354,6 +397,7 @@ services:
       mysql: { condition: service_healthy }
 
 volumes:
+  portali-energia-dati:  # CSV temporanei dei portali dell'energia (cancellati dopo la copia in ENERGIA/curve)
   visure-dati:  # file temporanei dei lavori del servizio visure (cancellati dopo la copia in VISURE)
   mysql:
   rabbitmq:

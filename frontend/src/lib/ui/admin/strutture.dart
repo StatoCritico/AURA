@@ -167,7 +167,7 @@ class _StrutturePageState extends State<StrutturePage> {
     var attiva = s?['attiva'] != false;
     // recapiti istituzionali (procedimenti, art. 35)
     final recapiti = {
-      for (final k in const ['telefono', 'peo', 'pec', 'sede', 'responsabile', 'qualifica'])
+      for (final k in const ['telefono', 'fax', 'peo', 'pec', 'sede', 'responsabile', 'qualifica'])
         k: TextEditingController(text: s?[k] as String? ?? ''),
     };
     final orari = [
@@ -257,8 +257,9 @@ class _StrutturePageState extends State<StrutturePage> {
                   child: Text('Recapiti istituzionali', style: Theme.of(c).textTheme.titleSmall),
                 ),
                 const Text('Usati per i procedimenti (art. 35 d.lgs. 33/2013): ufficio responsabile, ufficio del '
-                    'provvedimento finale, ufficio per le istanze, potere sostitutivo.'),
+                    'provvedimento finale, ufficio per le istanze, potere sostitutivo; e nella carta intestata dei documenti.'),
                 campo('telefono', 'Telefono'),
+                campo('fax', 'Fax'),
                 campo('peo', 'PEO (posta elettronica ordinaria)'),
                 campo('pec', 'PEC'),
                 campo('sede', 'Sede (indirizzo)'),
@@ -398,7 +399,7 @@ class _StrutturePageState extends State<StrutturePage> {
               ]),
               const SizedBox(height: 4),
               Text('Il file ha le colonne codice, descrizione, padre (codice della struttura superiore) e i recapiti '
-                  '(telefono, peo, pec, sede, responsabile, qualifica). "Scarica CSV" dà il modello con le strutture '
+                  '(telefono, fax, peo, pec, sede, responsabile, qualifica). "Scarica CSV" dà il modello con le strutture '
                   'presenti. L\'importazione crea o aggiorna le strutture per codice e non sposta gli utenti.',
                   style: TextStyle(color: colori.onSurfaceVariant)),
             ]),

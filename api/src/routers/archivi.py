@@ -123,7 +123,7 @@ def _cf_ente(obbligatorio: bool = False) -> str:
     cf = allinea.cf_predefinito(ente())
     if not cf and obbligatorio:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Indicare il codice fiscale dell'ente (oppure impostarlo in "
-                        "Amministrazione → Profilo dell'ente)")
+                        "Amministrazione → Organizzazione → Profilo dell'ente)")
     return cf
 
 

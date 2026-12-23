@@ -41,8 +41,10 @@ from common.nocobase import scrittura
 from common.nocobase.db import colonne_presenti, messaggio_errore
 from common.nocobase.modelli import Catasto, Comune, Sede
 from common.patrimonio import allinea, archivio_catasto, belfiore, contorni, fogli, identifica, mappa, tabelle
+from common.patrimonio import tetti as falde_tetti
 from common.patrimonio import province as _province
 from common.patrimonio.modelli import (
+    ENERGIA,
     MODELLI,
     TABELLE_SOLA_LETTURA,
     FORME_TETTO,
@@ -62,9 +64,10 @@ from common.patrimonio.visura_client import (
     configurato,
     unita_da_risposta,
 )
+from common.energia import registro as EN
 from common.prevenzione_incendi import attivita as PIA
 from flask import Blueprint, current_app, request
-from sqlalchemy import String, func, select, type_coerce
+from sqlalchemy import String, delete, func, insert, select, type_coerce, update
 from sqlalchemy.exc import DBAPIError
 
 from deps import (
@@ -108,8 +111,10 @@ PROVINCE = _province.PROVINCE
 # Prevenzione incendi (21/12/2026): le sue tabelle si scrivono con «Usa» sulle schede di Prev. incendi
 _SCHEDE_PI = {"sedi_attivita_pi": "prevenzione_incendi.attivita", "pi_pratiche": "prevenzione_incendi.attivita",
               "pi_attivita": "prevenzione_incendi.elenco", "pi_fasi_2015": "prevenzione_incendi.elenco"}  # fmt: skip
+# Energia (23/12/2026): scheda di Energia che modifica ogni sua tabella
+_SCHEDE_ENERGIA = {nome: f"energia.{t.scheda}" for nome, t in ENERGIA.items()}
 # le tabelle di base (sedi, padiglioni, comuni, ambiti) si leggono anche da Prev. incendi e Manutenzione
-_LETTURE_ANCHE = ("prevenzione_incendi", "manutenzione")
+_LETTURE_ANCHE = ("prevenzione_incendi", "manutenzione", "energia")
 
 
 def _scheda_della_richiesta(kwargs: dict) -> str | None:
@@ -117,6 +122,8 @@ def _scheda_della_richiesta(kwargs: dict) -> str | None:
     if tabella := kwargs.get("tabella"):
         if tabella in _SCHEDE_PI:
             return _SCHEDE_PI[tabella]
+        if tabella in _SCHEDE_ENERGIA:
+            return _SCHEDE_ENERGIA[tabella]
         return {"catasto_visure": "visure"}.get(tabella, tabella)
     return {"visure": "visure", "mappa": "mappa"}.get(request.path.split("/api/v1/patrimonio/", 1)[-1].split("/")[0])
 
@@ -127,6 +134,10 @@ def _voci_lettura(kwargs: dict) -> tuple[str, ...] | None:
     tabella = kwargs.get("tabella")
     if tabella in _SCHEDE_PI:
         return ("prevenzione_incendi", "patrimonio")
+    if tabella in _SCHEDE_ENERGIA and request.path.rstrip("/").endswith("/voci"):
+        return ("energia",)  # selettori (id e nome) fra le schede di Energia: es. l'impianto di una convenzione GSE
+    if tabella in _SCHEDE_ENERGIA:  # ogni dato segue il permesso della sua scheda
+        return (_SCHEDE_ENERGIA[tabella],)
     if tabella in ("sedi", "padiglioni", "comuni", "ambiti") or request.path.rstrip("/").endswith("/patrimonio/tabelle"):
         return ("patrimonio", *_LETTURE_ANCHE)
     return None
@@ -482,7 +493,8 @@ async def prova_tessere():
 # --------------------------------------------------------------------------- tetti scelti (18/12/2026 sera)
 # Vista «Modello» della mappa (web/mappa3d/aura_modello.js): con la tegola l'utente dà a un corpo degli archivi di EuGEnio
 # un tetto a falde (forma e inclinazione) o lo riporta piano; AURA lo ricorda per tutti gli utenti dell'ente (tabella
-# tetti_scelti, migrazione 0111). Leggere: chi apre la mappa; scrivere: «Usa» su Mappa, Identifica, Manutenzione o Energia.
+# tetti_scelti, migrazione 0111). Dal 23/12/2026 (0149) anche il lato di discesa, la quota di gronda e le falde disegnate
+# a mano (common/patrimonio/tetti.py, progettazione/aura_tetti_falde.md). Leggere: chi apre la mappa; scrivere: «Usa» su Mappa, Identifica, Manutenzione o Energia.
 VOCI_TETTI = ("patrimonio.mappa", "patrimonio.identifica", "manutenzione", "energia", "prevenzione_incendi")
 _CHIAVE_TETTO = re.compile(r"^([A-Za-z0-9_./-]{1,200})\|([A-Za-z0-9_.:-]{1,80})$")
 
@@ -492,21 +504,26 @@ def scrittura_tetti(vista):
     return wraps(vista)(autenticato(modulo=None)(interna))
 
 
-def _tetto_valido(chiave: Any, forma: Any, inclinazione: Any) -> tuple[str, str, str, float | None]:
-    """(archivio, corpo, forma, inclinazione) controllati; ValueError con il motivo."""
+def _tetto_valido(chiave: Any, dati: dict | None = None) -> tuple[str, str, dict]:
+    """(archivio, corpo, valori delle colonne) controllati; ValueError con il motivo. Dati con i nomi di _tetto_json."""
     m = _CHIAVE_TETTO.match(str(chiave or ""))
     if not m or ".." in m.group(1):
-        raise ValueError(f"corpo non valido: {chiave}")
-    f = str(forma or "auto").lower()
+        raise ValueError(f"corpo non valido: {str(chiave)[:120]}")
+    dati = dati or {}
+    f, inclinazione = str(dati.get("f") or "auto").lower(), dati.get("i")
     if f not in FORME_TETTO:
-        raise ValueError(f"forma del tetto non valida: {forma} (auto, capanna, padiglione, monofalda, piano)")
-    i = None
-    if f != "piano":
+        raise ValueError(f"forma del tetto non valida: {f[:40]} ({', '.join(FORME_TETTO)})")
+    v = {"forma": f, "inclinazione": None, "giro": 0, "gronda": falde_tetti.gronda_valida(dati.get("q")), "falde": None}
+    if f == "falde":
+        v["falde"] = falde_tetti.valida_falde(dati.get("a"))
+        v["inclinazione"] = falde_tetti.pendenza_media(v["falde"])
+    elif f != "piano":
+        v["giro"] = falde_tetti.giro_valido(dati.get("g"))
         try:
-            i = round(min(60.0, max(5.0, float(inclinazione if inclinazione not in (None, "") else 22))), 1)
+            v["inclinazione"] = round(min(60.0, max(5.0, float(inclinazione if inclinazione not in (None, "") else 22))), 1)
         except (TypeError, ValueError) as e:
             raise ValueError(f"inclinazione non valida: {inclinazione}") from e
-    return m.group(1), m.group(2), f, i
+    return m.group(1), m.group(2), v
 
 
 async def _sessione_tetti():
@@ -516,20 +533,31 @@ async def _sessione_tetti():
     return s
 
 
-def _tetto_json(t: TettoScelto) -> dict:
-    return {"f": t.forma, "i": t.inclinazione, "u": t.utente,
-            "t": (t.updated_at or t.created_at).isoformat(timespec="seconds") if (t.updated_at or t.created_at) else None}
+async def _colonne_tetti(s) -> list:
+    """Colonne di tetti_scelti che esistono: giro, gronda e falde arrivano con la migrazione 0149."""
+    return [TettoScelto.__table__.c[n] for n in await colonne_presenti(s, TettoScelto)]
+
+
+def _tetto_json(t) -> dict:
+    """f forma, i inclinazione, g quarti di giro, q quota di gronda, a falde disegnate, u utente, t data e ora."""
+    il = t["updated_at"] or t["created_at"]
+    d = {"f": t["forma"], "i": t["inclinazione"], "g": t.get("giro") or 0, "q": t.get("gronda"), "u": t["utente"],
+         "t": il.isoformat(timespec="seconds") if il else None}  # fmt: skip
+    return {**d, "a": t["falde"]} if t.get("falde") else d
 
 
 @bp.get("/mappa/tetti")
 @lettura_mappa
 async def mappa_tetti():
-    """Tetti scelti dagli utenti dell'ente: {"tetti": {"archivio|corpo": {f, i, u, t}}, "modificabile": bool}."""
+    """Tetti scelti dagli utenti dell'ente: {"tetti": {"archivio|corpo": {f, i, g, q, a, u, t}}, "modificabile": bool}.
+    `falde`: si possono salvare anche giro, gronda e falde disegnate (migrazione 0149)."""
     s = await _sessione_identifica()
-    tetti = {}
+    tetti, falde = {}, False
     if s is not None:
-        for t in (await s.scalars(select(TettoScelto).where(TettoScelto.ente_id == ente_id()))).all():
-            tetti[f"{t.archivio}|{t.corpo_id}"] = _tetto_json(t)
+        colonne = await _colonne_tetti(s)
+        falde = any(c.name == "falde" for c in colonne)
+        for t in (await s.execute(select(*colonne).where(TettoScelto.ente_id == ente_id()))).mappings():
+            tetti[f"{t['archivio']}|{t['corpo_id']}"] = _tetto_json(t)
     modificabile = False
     if _controlla_voce is not None and s is not None:
         from auth.gruppi import verifica_voce
@@ -541,32 +569,43 @@ async def mappa_tetti():
             modificabile = False
     elif s is not None:
         modificabile = True
-    return {"tetti": tetti, "modificabile": modificabile, "installata": s is not None}
+    return {"tetti": tetti, "modificabile": modificabile, "installata": s is not None, "falde": falde}
 
 
-async def _salva_tetto(s, archivio: str, corpo: str, forma: str, inclinazione: float | None) -> TettoScelto:
-    t = (await s.scalars(select(TettoScelto).where(TettoScelto.ente_id == ente_id(), TettoScelto.archivio == archivio,
-                                                   TettoScelto.corpo_id == corpo))).first()  # fmt: skip
-    if t is None:
-        t = TettoScelto(ente_id=ente_id(), archivio=archivio, corpo_id=corpo)
-        s.add(t)
-    t.forma, t.inclinazione, t.utente_id, t.utente = forma, inclinazione, utente().id, utente().username
-    return t
+def _dove_tetto(archivio: str, corpo: str):
+    return (TettoScelto.ente_id == ente_id(), TettoScelto.archivio == archivio, TettoScelto.corpo_id == corpo)
+
+
+async def _salva_tetto(s, archivio: str, corpo: str, valori: dict, colonne: list) -> None:
+    """Scrive solo le colonne presenti; senza la 0149 rifiuta (ValueError) giro, gronda e falde."""
+    nomi, tabella = {c.name for c in colonne}, TettoScelto.__table__
+    if any(valori[k] and k not in nomi for k in ("giro", "gronda", "falde")):
+        raise ValueError("lato, quota di gronda e falde disegnate non sono ancora installati: manca la migrazione 0149")
+    v = {**{k: x for k, x in valori.items() if k in nomi}, "utente_id": utente().id, "utente": utente().username}
+    dove = _dove_tetto(archivio, corpo)
+    if (await s.scalar(select(tabella.c.id).where(*dove))) is None:
+        await s.execute(insert(tabella).values(ente_id=ente_id(), archivio=archivio, corpo_id=corpo, **v))
+    else:
+        await s.execute(update(tabella).where(*dove).values(**v))
 
 
 @bp.put("/mappa/tetti")
 @scrittura_tetti
 async def mappa_tetti_salva():
-    """Un tetto: {chiave: "archivio|corpo", forma, inclinazione}."""
+    """Un tetto: {chiave: "archivio|corpo", forma, inclinazione, giro, gronda, falde: [{anello, lato, pendenza, gronda}]}."""
     s = await _sessione_tetti()
-    corpo = request.get_json(silent=True) or {}
+    c = request.get_json(silent=True) or {}
+    dati = {"f": c.get("forma"), "i": c.get("inclinazione"), "g": c.get("giro"), "q": c.get("gronda"), "a": c.get("falde")}
+    colonne = await _colonne_tetti(s)
     try:
-        archivio, cid, forma, incl = _tetto_valido(corpo.get("chiave"), corpo.get("forma"), corpo.get("inclinazione"))
+        archivio, cid, valori = _tetto_valido(c.get("chiave"), dati)
+        await _salva_tetto(s, archivio, cid, valori, colonne)
     except ValueError as e:
         raise _errore_valore(e) from e
-    t = await _salva_tetto(s, archivio, cid, forma, incl)
-    audit(db(), utente(), "tetto", f"{archivio}|{cid}", "SCELTO", {"forma": forma, "inclinazione": incl})
+    audit(db(), utente(), "tetto", f"{archivio}|{cid}", "SCELTO", {
+        **{k: valori[k] for k in ("forma", "inclinazione", "giro", "gronda")}, "falde": len(valori["falde"] or [])})
     await _commit(s)
+    t = (await s.execute(select(*colonne).where(*_dove_tetto(archivio, cid)))).mappings().one()
     return {"chiave": f"{archivio}|{cid}", "tetto": _tetto_json(t)}
 
 
@@ -576,13 +615,11 @@ async def mappa_tetti_togli():
     """Toglie la scelta di un tetto (?chiave=archivio|corpo): il corpo torna alla stima."""
     s = await _sessione_tetti()
     try:
-        archivio, cid, _f, _i = _tetto_valido(request.args.get("chiave"), "auto", 22)
+        archivio, cid, _ = _tetto_valido(request.args.get("chiave"))
     except ValueError as e:
         raise _errore_valore(e) from e
-    t = (await s.scalars(select(TettoScelto).where(TettoScelto.ente_id == ente_id(), TettoScelto.archivio == archivio,
-                                                   TettoScelto.corpo_id == cid))).first()  # fmt: skip
-    if t is not None:
-        await s.delete(t)
+    tolti = await s.execute(delete(TettoScelto.__table__).where(*_dove_tetto(archivio, cid)))
+    if tolti.rowcount:
         audit(db(), utente(), "tetto", f"{archivio}|{cid}", "TOLTO", {})
         await _commit(s)
     return nessun_contenuto()
@@ -591,7 +628,7 @@ async def mappa_tetti_togli():
 @bp.post("/mappa/tetti/importa")
 @scrittura_tetti
 async def mappa_tetti_importa():
-    """Tetti da un file esportato da AURA o da EuGEnio («eugenio-tetti»: {tetti: {archivio|corpo: {i} | {f, i}}}), al più
+    """Tetti da un file esportato da AURA o da EuGEnio («eugenio-tetti»: {tetti: {archivio|corpo: {i} | {f, i} | {f, i, g, q, a}}}), al più
     20.000; uniti a quelli che ci sono (stessa chiave: vince il file)."""
     s = await _sessione_tetti()
     tetti = (request.get_json(silent=True) or {}).get("tetti")
@@ -599,15 +636,14 @@ async def mappa_tetti_importa():
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Nessun tetto nel file")
     if len(tetti) > 20000:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Al più 20.000 tetti per file")
-    fatti, scartati = 0, []
+    fatti, scartati, colonne = 0, [], await _colonne_tetti(s)
     for k, v in tetti.items():
-        v = v if isinstance(v, dict) else {"i": v}
         try:
-            archivio, cid, forma, incl = _tetto_valido(k, v.get("f") or "auto", v.get("i"))
+            archivio, cid, valori = _tetto_valido(k, v if isinstance(v, dict) else {"i": v})
+            await _salva_tetto(s, archivio, cid, valori, colonne)
         except ValueError as e:
-            scartati.append(str(e))
+            scartati.append(f"{str(k)[:120]}: {e}")
             continue
-        await _salva_tetto(s, archivio, cid, forma, incl)
         fatti += 1
     audit(db(), utente(), "tetto", "importa", "IMPORTATI", {"tetti": fatti, "scartati": len(scartati)})
     await _commit(s)
@@ -1421,9 +1457,18 @@ async def _regole_pi(tabella: str, valori: dict[str, Any], o) -> dict[str, Any]:
             return await PIA.prepara_attivita_sede(db_nocobase(), valori, o)
         if tabella == "pi_pratiche" and o is None:
             return await PIA.prepara_pratica(db_nocobase(), valori)
-    except PIA.RegolaViolata as e:
+        if tabella in ENERGIA:
+            return await EN.prepara(db_nocobase(), tabella, valori, o)
+    except (PIA.RegolaViolata, EN.RegolaViolata) as e:
         raise ErroreApi(HTTPStatus.CONFLICT, str(e)) from e
     return valori
+
+
+async def _crea_energia(tabella: str, valori: dict[str, Any]) -> int:
+    """Riga nuova di Energia dalla griglia o da un foglio, con le regole della sua area."""
+    nuovo_id = await _crea(tabella, await _regole_pi(tabella, valori, None))
+    await EN.dopo(db_nocobase(), tabella, await _oggetto(tabella, nuovo_id))
+    return nuovo_id
 
 
 async def _crea(tabella: str, valori: dict[str, Any]):
@@ -1555,6 +1600,8 @@ async def crea(tabella: str):
         nuovo_id = await _crea(tabella, valori)
         if tabella == "pi_pratiche":
             await PIA.dopo_pratica(db_nocobase(), valori)
+        if tabella in ENERGIA:
+            await EN.dopo(db_nocobase(), tabella, await _oggetto(tabella, nuovo_id))
     except DBAPIError as e:
         await _sessione(tabella).rollback()
         raise ErroreApi(HTTPStatus.CONFLICT if "già usato" in messaggio_errore(e) else HTTPStatus.UNPROCESSABLE_ENTITY,
@@ -1578,6 +1625,8 @@ async def modifica(tabella: str, id_: int):
     if tabella == "pi_pratiche":
         await PIA.dopo_pratica(db_nocobase(), {"sede_attivita_id": o.sede_attivita_id, "tipo": o.tipo, "data": o.data,
                                                "riferimenti": o.riferimenti})  # fmt: skip
+    if tabella in ENERGIA:
+        await EN.dopo(db_nocobase(), tabella, o)
     await _commit(_sessione(tabella))
     return await _rileggi(tabella, id_, presenti)
 
@@ -1624,10 +1673,14 @@ async def blocco(tabella: str):
     create = []
     try:
         for o, valori in da_modificare:
+            if tabella in ENERGIA:
+                valori = await _regole_pi(tabella, valori, o)
             _modifica(tabella, o, valori)
+            if tabella in ENERGIA:
+                await EN.dopo(sessione, tabella, o)
         await sessione.flush()
         for valori in nuove:
-            create.append(await _crea(tabella, valori))
+            create.append(await _crea_energia(tabella, valori) if tabella in ENERGIA else await _crea(tabella, valori))
         for o in da_eliminare:
             await _elimina(tabella, o)
     except DBAPIError as e:
@@ -1772,9 +1825,13 @@ async def importa(tabella: str):
     sessione = _sessione(tabella)
     try:
         for o, valori in da_modificare:
+            if tabella in ENERGIA:
+                valori = await _regole_pi(tabella, valori, o)
             _modifica(tabella, o, valori)
+            if tabella in ENERGIA:
+                await EN.dopo(sessione, tabella, o)
         for valori in da_creare:
-            await _crea(tabella, valori)
+            await (_crea_energia(tabella, valori) if tabella in ENERGIA else _crea(tabella, valori))
     except DBAPIError as e:
         await sessione.rollback()
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database ha rifiutato le modifiche: {messaggio_errore(e)}") from e
