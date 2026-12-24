@@ -51,7 +51,7 @@ Future<List<String>> apri(WidgetTester tester, Widget pagina, {Size misura = con
 
 void main() {
   testWidgets('senza contratto: si sceglie dall\'elenco, poi la tabella delle fasi con i flag e il contenuto', (tester) async {
-    final richieste = await apri(tester, const ProcedimentoPage());
+    final richieste = await apri(tester, const ProcedimentoPage(scheda: 'Fasi'));
     expect(find.text('Scegli un contratto per vederne il procedimento.'), findsOneWidget);
     await tester.tap(find.text('Scegli'));
     await tester.pumpAndSettle();
@@ -75,7 +75,7 @@ void main() {
     final fasi = (dati['fasi']['fasi'] as List).cast<Map<String, dynamic>>();
     final vuote = [for (final f in fasi) if (f['stato'] == 'NON_NECESSARIA' && f['documenti'] == 0 && f['atti'] == 0) f];
     expect(vuote, isNotEmpty);
-    await apri(tester, const ProcedimentoPage(contrattoId: '1'), misura: const Size(1500, 6000));
+    await apri(tester, const ProcedimentoPage(contrattoId: '1', scheda: 'Fasi'), misura: const Size(1500, 6000));
     for (final f in vuote) {
       expect(find.byKey(Key('fase-${f['codice']}')), findsNothing);
     }
@@ -86,7 +86,7 @@ void main() {
 
   testWidgets('«Non è necessaria» chiede il motivo e lo manda', (tester) async {
     Map<String, dynamic>? mandato;
-    await apri(tester, const ProcedimentoPage(contrattoId: '1'), altro: (r) {
+    await apri(tester, const ProcedimentoPage(contrattoId: '1', scheda: 'Fasi'), altro: (r) {
       if (r.method != 'PUT') return null;
       mandato = jsonDecode(r.body) as Map<String, dynamic>;
       return dati['fasi/20'];
@@ -104,13 +104,23 @@ void main() {
     expect(mandato, {'necessaria': false, 'completata': null, 'motivo': 'Già fatti per l\'accordo quadro'});
   });
 
+  testWidgets('Quadro economico è la prima scheda; Riepilogo e Revisione prezzi hanno la loro ricerca del contratto', (tester) async {
+    expect([for (final v in ProcedimentoPage.voci) v.$2],
+        ['Quadro economico', 'Fasi', 'Attività', 'Corrispondenza', 'Protocollo', 'Riepilogo', 'CRE e collaudo', 'Collegamenti', 'Revisione prezzi']);
+    final richieste = await apri(tester, const ProcedimentoPage(contrattoId: '1'), altro: (r) => r.url.path.endsWith('/contratti/1/quadro')
+        ? {'quadri': [], 'tipi': {'lavori': 'Lavori'}, 'fasi': {'iniziale': 'Iniziale'}, 'fonti': {}, 'tipo_predefinito': 'lavori'}
+        : null);
+    expect(richieste.last, 'GET /api/v1/contabilita/contratti/1/quadro');
+    expect(find.textContaining('non ha ancora un quadro economico'), findsOneWidget);
+    expect(find.text('Cambia'), findsNothing); // la barra del contratto sarebbe un doppione
+  });
+
   testWidgets('tutte le schede si aprono, su schermo grande e su telefono', (tester) async {
     for (final misura in const [Size(1500, 1100), Size(390, 844)]) {
       for (final (scheda, testo) in const [
         ('Attività', 'Fasi saltate:'),
         ('Corrispondenza', 'Aggiorna ora'),
         ('Protocollo', 'Collegamento'),
-        ('Riepilogo economico', 'Importo aggiornato'),
         ('CRE e collaudo', 'Lo emette il direttore dei lavori'),
         ('Collegamenti', 'Scegli i ruoli da vedere'),
       ]) {

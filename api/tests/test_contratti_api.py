@@ -285,6 +285,35 @@ class ContrattiApi(_Base):
         self.assertEqual(len(atto["ruoli"]), 2)
         self.assertEqual(self._get(c, "/contratti/3/dati-atto")["accordo_quadro"]["codice"], "24S05")
 
+    def test_prezzario_applicabile(self):
+        """Il prezzario vale per ogni famiglia; un applicativo senza il suo usa quello dell'accordo quadro. Usato, non si toglie."""
+        async def scrivi():
+            from common.contabilita.modelli import Prezzario
+
+            motore = create_async_engine(self.url)
+            async with AsyncSession(motore) as db:
+                e = (await db.execute(text("SELECT id FROM enti WHERE codice = 'ausl'"))).scalar_one()
+                p = [Prezzario(ente_id=e, nome=f"Prezzario di prova {a}", territorio="Emilia-Romagna", anno=a, numero_voci=1) for a in (2024, 2026)]
+                db.add_all(p)
+                await db.flush()
+                ids = [x.id for x in p]
+                await db.commit()
+            await motore.dispose()
+            return ids
+
+        vecchio, nuovo = asyncio.run(scrivi())
+        c = self._client()
+        self.assertEqual([x["anno"] for x in self._get(c, "/riferimenti")["prezzari"]], [2026, 2024])
+        figlio, padre = self._sql("SELECT id, padre_id FROM contratti WHERE padre_id IS NOT NULL ORDER BY id LIMIT 1")[0]
+        x = self._invia(c, "put", f"/contratti/{padre}", {"prezzario_id": vecchio})
+        self.assertEqual((x["prezzario"], x["prezzario_ereditato"]), ("Prezzario di prova 2024", False))
+        x = self._get(c, f"/contratti/{figlio}")
+        self.assertEqual((x["prezzario_id"], x["prezzario"], x["prezzario_ereditato"]), (None, "Prezzario di prova 2024", True))
+        x = self._invia(c, "put", f"/contratti/{figlio}", {"prezzario_id": nuovo})
+        self.assertEqual((x["prezzario"], x["prezzario_ereditato"]), ("Prezzario di prova 2026", False))
+        self._invia(c, "put", f"/contratti/{figlio}", {"prezzario_id": "boh"}, 422)
+        self.assertIsNone(self._invia(c, "put", f"/contratti/{figlio}", {"prezzario_id": None})["prezzario_id"])
+
     def test_6_altro_ente(self):
         c = self._client(ALTRO)
         self._get(c, "/contratti", atteso=404, base=ALTRO)

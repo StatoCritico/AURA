@@ -532,6 +532,9 @@ class Contratto(_Sistema, BaseNocobase):
         "Proposta del RUP", facoltativa="v11", aiuto="Modulo RUP (proposte_contratto) da cui è nato"))
     referente_amministrativo: Mapped[str | None] = mapped_column(String(255), info=_i(
         "Referente amministrativo (e-mail)", facoltativa="v11"))
+    prezzario_id: Mapped[str | None] = mapped_column(String(36), info=_s(
+        "Prezzario applicabile", facoltativa="0178_quadro_e_prezzario",
+        aiuto="Edizione del prezzario del contratto (prezzari.id): si sceglie nella scheda del contratto"))
     dec_nome: Mapped[str | None] = mapped_column(String(150), info=_i("DEC o DL", facoltativa="v11"))
     dec_email: Mapped[str | None] = mapped_column(String(255), info=_i("E-mail del DEC", facoltativa="v11"))
     importo_base: Mapped[Decimal | None] = mapped_column(IMPORTO, info=_i("Importo a base €", facoltativa="v11"))

@@ -33,6 +33,7 @@ verifica. Ogni minuto il worker:
 - controlla le pagine degli obblighi di pubblicazione (ogni notte e con «Controlla ora») e il lunedì manda le
   scadenze (trasparenza_sito.py, Trasparenza → Obblighi);
 - legge il gestionale contabile (contabilita.py, Contabilità → Gestionale contabile) se il collegamento è attivo e ha un intervallo;
+- controlla ogni giorno i siti ufficiali dei prezzari regionali accesi (prezzari_fonti.py, Contabilità → Prezzari → Aggiornamenti);
 - scarica i CCNL dall'Archivio del CNEL (ccnl.py): ogni CCNL_AGGIORNA_GIORNI giorni e con «Aggiorna ora»;
 - vocabolario CPV: carica il seme se la tabella è vuota, esegue «Controlla ora» e il controllo mensile
   della versione pubblicata nel repository di AURA (cpv.py, common/cpv/aggiornamento.py);
@@ -84,6 +85,7 @@ from archivi import LavoriArchivi
 from webhook import LavoriWebhook
 from belfiore import LavoriBelfiore
 from anac import LavoriAnac
+from prezzari_fonti import LavoriPrezzari  # prezzari regionali dai siti ufficiali (23/12/2026)
 from corrispondenza import LavoriCorrispondenza
 from contabilita import LavoriContabilita  # gestionale contabile (23/12/2026)
 from siseps import LavoriSiseps
@@ -172,6 +174,8 @@ class Worker:
         self.siseps = LavoriSiseps(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
         # Contratti ANAC (22/12/2026): copia locale per mcp-anac e Popola da banche dati
         self.anac = LavoriAnac(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
+        # Prezzari regionali (23/12/2026): controllo quotidiano dei siti ufficiali, solo per le fonti accese
+        self.prezzari = LavoriPrezzari(sessionmaker, settings)
         # Corrispondenza dei contratti e protocollo (23/12/2026)
         self.corrispondenza = LavoriCorrispondenza(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
         # Contabilità (23/12/2026): giro periodico del gestionale contabile, solo se attivo
@@ -664,6 +668,10 @@ class Worker:
         except Exception:
             log.exception("Errore nell'avvio del giro dei dati ANAC")
         try:
+            self.prezzari.controlla()
+        except Exception:
+            log.exception("Errore nell'avvio del controllo dei prezzari")
+        try:
             await self.corrispondenza.controlla()
         except Exception:
             log.exception("Errore nell'avvio del giro della corrispondenza")
@@ -821,6 +829,7 @@ class Worker:
         await self.anac.ferma()
         await self.contabilita.ferma()
         await self.affitti.ferma()
+        await self.prezzari.ferma()
         await self.corrispondenza.ferma()
         await self.ccnl.ferma()
         await self.cpv.ferma()

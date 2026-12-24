@@ -1,20 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../comuni.dart';
+import '../contabilita/comune.dart' show ContrattoScelto;
+import '../contabilita/riepilogo.dart';
 import '../icone_aura.dart';
 import '../permessi.dart';
 import 'attivita.dart';
 import 'certificato.dart';
 import 'collegamenti.dart';
 import 'corrispondenza.dart';
-import 'economico.dart';
 import 'fasi.dart';
+import 'prezzi.dart';
 import 'procedimento_api.dart';
 import 'protocollo.dart';
+import 'quadro.dart';
 
 /// Voce «Procedimento» del menu (23/12/2026, progettazione/aura_procedimento.md): si sceglie un contratto e si vede che cosa
-/// è stato fatto e che cosa manca. Fasi, Attività, Corrispondenza, Protocollo, Riepilogo economico, CRE e collaudo,
-/// Collegamenti con gli incarichi. Il contratto resta scelto passando da una scheda all'altra.
+/// è stato fatto e che cosa manca. Quadro economico (anche prima dell'appalto), Fasi, Attività, Corrispondenza, Protocollo, Riepilogo,
+/// CRE e collaudo, Collegamenti con gli incarichi, Revisione prezzi. Riepilogo e Revisione prezzi sono anche in Contabilità. Il contratto resta scelto passando da una scheda all'altra.
 class ProcedimentoPage extends StatefulWidget {
   const ProcedimentoPage({super.key, this.contrattoId, this.scheda});
 
@@ -22,13 +26,15 @@ class ProcedimentoPage extends StatefulWidget {
   final String? scheda;
 
   static const voci = <(IconData, String)>[
+    (Icons.request_quote_outlined, 'Quadro economico'),
     (Icons.account_tree_outlined, 'Fasi'),
     (Icons.timeline, 'Attività'),
     (Icons.swap_horiz, 'Corrispondenza'),
     (Icons.confirmation_number_outlined, 'Protocollo'),
-    (Icons.euro_outlined, 'Riepilogo economico'),
+    (Icons.euro_outlined, 'Riepilogo'),
     (Icons.verified_outlined, 'CRE e collaudo'),
     (IconeAura.collegamenti, 'Collegamenti'),
+    (Icons.price_change_outlined, 'Revisione prezzi'),
   ];
 
   @override
@@ -40,6 +46,10 @@ class _ProcedimentoPageState extends State<ProcedimentoPage> with SingleTickerPr
   late final List<int> _visibili;
   late Future<List<Map<String, dynamic>>> _contratti;
   String? _id;
+  List<Map<String, dynamic>> _elenco = const [];
+
+  /// Il contratto per Quadro economico, Riepilogo e Revisione prezzi, che hanno la ricerca di Contabilità.
+  final _scelto = ContrattoScelto();
 
   /// L'ultimo contratto aperto: si ritrova tornando nella voce.
   static String? _ultimo;
@@ -54,16 +64,25 @@ class _ProcedimentoPageState extends State<ProcedimentoPage> with SingleTickerPr
     final iniziale = _visibili.indexWhere((i) => ProcedimentoPage.voci[i].$2 == widget.scheda);
     _schede = TabController(length: _visibili.length, vsync: this, initialIndex: iniziale < 0 ? 0 : iniziale);
     _id = widget.contrattoId ?? _ultimo;
+    _schede.addListener(() => setState(() {})); // la barra del contratto non serve alle schede che hanno la loro
+    _scelto.addListener(() {
+      final id = _scelto.id?.toString();
+      if (id != _id) setState(() => _ultimo = _id = id);
+    });
     _contratti = ProcedimentoApi(apiDi(context)).contratti();
   }
 
   @override
   void dispose() {
     _schede.dispose();
+    _scelto.dispose();
     super.dispose();
   }
 
-  void _scegli(String id) => setState(() => _ultimo = _id = id);
+  void _scegli(String id) {
+    setState(() => _ultimo = _id = id);
+    _scelto.scegli({'id': int.tryParse(id), 'titolo': _elenco.where((c) => c['id'] == id).firstOrNull?['etichetta']});
+  }
 
   void _vaiA(String scheda) {
     final i = _visibili.indexWhere((i) => ProcedimentoPage.voci[i].$2 == scheda);
@@ -74,32 +93,39 @@ class _ProcedimentoPageState extends State<ProcedimentoPage> with SingleTickerPr
     final chiave = ValueKey('$i-$id');
     if (ProcedimentoPage.voci[i].$2 == 'Corrispondenza') return CorrispondenzaProcedimento(key: chiave, contrattoId: id);
     if (ProcedimentoPage.voci[i].$2 == 'Protocollo') return ProtocolloProcedimento(key: chiave, contrattoId: id);
+    if (ProcedimentoPage.voci[i].$2 == 'Quadro economico') return const QuadroEconomicoPagina();
+    if (ProcedimentoPage.voci[i].$2 == 'Riepilogo') return const RiepilogoPagina();
+    if (ProcedimentoPage.voci[i].$2 == 'Revisione prezzi') return const PrezziPagina();
     if (id == null) return const _SenzaContratto();
     return switch (ProcedimentoPage.voci[i].$2) {
       'Fasi' => FasiProcedimento(key: chiave, contrattoId: id),
       'Attività' => AttivitaProcedimento(key: chiave, contrattoId: id),
-      'Riepilogo economico' => EconomicoProcedimento(key: chiave, contrattoId: id),
       'CRE e collaudo' => CertificatoProcedimento(key: chiave, contrattoId: id, vaiA: _vaiA),
       _ => CollegamentiProcedimento(key: chiave, contrattoId: id, apri: _scegli),
     };
   }
 
   @override
-  Widget build(BuildContext context) => Caricamento<List<Map<String, dynamic>>>(
+  Widget build(BuildContext context) => ChangeNotifierProvider<ContrattoScelto>.value(value: _scelto, child: Caricamento<List<Map<String, dynamic>>>(
         future: _contratti,
         riprova: () => setState(() {
               _contratti = ProcedimentoApi(apiDi(context)).contratti();
             }),
         builder: (context, contratti) {
+          _elenco = contratti;
           final scelto = contratti.where((c) => c['id'] == _id).firstOrNull;
           final id = scelto == null ? null : _id;
+          if (scelto != null && _scelto.contratto == null) {
+            _scelto.contratto = {'id': int.tryParse(_id!), 'titolo': scelto['etichetta']}; // nessuno lo ascolta ancora: non serve avvisare
+          }
+          final senzaBarra = const {'Quadro economico', 'Riepilogo', 'Revisione prezzi'}.contains(ProcedimentoPage.voci[_visibili[_schede.index]].$2);
           return Column(children: [
             BarraSchede(
               controller: _schede,
               schede: [for (final i in _visibili) Scheda(Icon(ProcedimentoPage.voci[i].$1), ProcedimentoPage.voci[i].$2)],
               guida: guidaProcedimento,
             ),
-            BarraContratto(contratti: contratti, scelto: scelto, onScelto: _scegli),
+            if (!senzaBarra) BarraContratto(contratti: contratti, scelto: scelto, onScelto: _scegli),
             Expanded(
               child: TabBarView(controller: _schede, physics: const NeverScrollableScrollPhysics(), children: [
                 for (final i in _visibili)
@@ -108,19 +134,21 @@ class _ProcedimentoPageState extends State<ProcedimentoPage> with SingleTickerPr
             ),
           ]);
         },
-      );
+      ));
 }
 
 const guidaProcedimento = Guida('Procedimento', [
   'Scegli il contratto in alto: vale per tutte le schede.',
+  'Quadro economico: si scrive prima dell\'appalto, anche senza contratto, nella tabella o nel modello Excel; poi si collega al contratto e continua per versioni.',
   'Fasi: a sinistra tutte le fasi, a destra che cosa contiene quella scelta. AURA dice se la fase è necessaria secondo il codice dei '
       'contratti e perché; se non sei d\'accordo cambi l\'esito e scrivi il motivo.',
   '«Saltata» vuol dire: necessaria, senza documenti in cartella, con fasi successive già avviate. Il documento può esistere altrove.',
   'Attività: atti, lettere, documenti e date in ordine, per data o per fase.',
   'Corrispondenza: lettere, PEC ed e-mail ricostruite dalle cartelle e dal protocollo. Un clic apre il documento.',
-  'Riepilogo economico: importi IVA esclusa. Varianti, SAL e pagamenti che non sono atti di AURA si aggiungono a mano.',
+  'Riepilogo: ogni fattura in una voce del quadro, e i limiti di lavori e somme a disposizione verificati separatamente. È la stessa scheda di Contabilità.',
   'CRE e collaudo: quale certificato serve, entro quando, che cosa manca, e «Redigi».',
   'Collegamenti: per un contratto di lavori, gli incarichi professionali e i servizi che lo riguardano, ruolo per ruolo.',
+  'Revisione prezzi: adeguamento e revisione dal file di contabilità, come in Contabilità. I prezzari sono in Contabilità → Prezzari.',
   'I riferimenti normativi sono una guida: vanno controllati prima di usarli in un atto.',
 ]);
 

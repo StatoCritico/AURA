@@ -326,6 +326,8 @@ class Settings(BaseSettings):
     contabilita_certificato_password: str = ""
     contabilita_ca: str = ""
     contabilita_giro: bool = True  # False = nessun giro periodico, qualunque sia la configurazione degli enti
+    prezzari_ora: int = 3  # ora di notte del controllo dei siti dei prezzari regionali; -1 = solo «Controlla ora»
+    prezzari_giorno: int = 7  # giorno del controllo: 1 = lunedì ... 7 = domenica; 0 = ogni notte
     # servizio mcp-contabilita
     contabilita_mcp_ente: str = ""
     contabilita_mcp_chiave: str = ""

@@ -79,9 +79,11 @@ jobs:
           python test_energia_cer_api.py
           python test_contabilita_computi_api.py
           python test_contabilita_prezzari_api.py
+          python test_contabilita_fonti_api.py
           python test_contabilita_fatture_api.py
           python test_contabilita_liquidazione_api.py
           python test_contabilita_revisione_api.py
+          python test_procedimento_prezzi_api.py
           python test_contabilita_collegamento_api.py
           python test_mappa_edifici_api.py
           python test_assistenti_rup_api.py
@@ -97,6 +99,7 @@ jobs:
           python test_ricerca_documenti_worker.py
           python test_siseps_worker.py
           python test_anac_worker.py
+          python test_prezzari_fonti.py
           python test_corrispondenza_worker.py
           python test_contabilita_worker.py
       - name: Test di normattiva-sync

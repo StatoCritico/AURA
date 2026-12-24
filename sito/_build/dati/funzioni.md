@@ -347,9 +347,11 @@ CHANGELOG.md)
 
 ## 4 bis. Procedimento (ui/procedimento/)
 
+- **Quadro economico**: prima dell'appalto, anche senza contratto, tutte le voci dell'allegato I.7 (art. 5) in tabella o nel modello Excel; poi per versioni.
 - Un contratto alla volta: **Fasi** (necessità dal codice dei contratti, cartella, documenti, stato fatta/saltata/da fare), **Attività**,
   **Corrispondenza** (ricostruita da documenti, PEC ed e-mail delle cartelle e dal protocollo), **Protocollo** (web service SOAP, sola lettura),
-  **Riepilogo economico**, **CRE e collaudo** («Redigi»), **Collegamenti** (ruoli professionali e incarichi di un lavoro)
+  **Riepilogo** (fatture classificate, limiti distinti per lavori e somme a disposizione; stessa scheda in Contabilità), **CRE e collaudo** («Redigi»), **Collegamenti** (ruoli professionali e incarichi di un lavoro),
+  **Revisione prezzi** (stessa scheda in Contabilità). I prezzari stanno solo in Contabilità
   (progettazione/aura_procedimento.md, progettazione/aura_corrispondenza.md).
 
 ## 5. Manutenzione ed Energia

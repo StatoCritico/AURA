@@ -1,14 +1,14 @@
 <!--meta
 titolo: Contabilità
-descrizione: Guida di Contabilità: file XPWE di PriMus, SAL, certificati di pagamento, revisione prezzi, prezzari, fatture elettroniche, liquidazione, quadro economico e collegamento al gestionale contabile.
+descrizione: Guida di Contabilità: file XPWE di PriMus, SAL, certificati di pagamento, revisione prezzi, prezzari, fatture elettroniche, liquidazione, riepilogo con i limiti di spesa e collegamento al gestionale contabile.
 lead: Dai file di PriMus ai documenti, dalle fatture al quadro economico: tutto collegato ai contratti.
 -->
 <h2 id="panoramica">A cosa serve</h2>
 <p class="chi">Chi la vede: il permesso è scheda per scheda. <span class="perm usa">Usa</span> o <span class="perm mostra">Mostra</span> fanno comparire la scheda, <span class="perm inattivo">Inattivo</span> la nasconde. Si assegna in <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Organizzazione → Gruppi</a>. All'arrivo della voce i gruppi la ricevono con il permesso che avevano sulla scheda Contratti; «Gestionale contabile» è solo dell'amministratore. Per esportare serve <span class="perm usa">Usa</span>.</p>
 <p>AURA <strong>non tiene la contabilità dei lavori</strong>: legge i file XPWE che l'ufficio ha già in PriMus, ne ricava i documenti e li collega alle fatture e al quadro economico. Il file caricato resta com'è: gli XPWE che AURA produce sono sempre file nuovi. Tutti i conti sono regole fisse, con i passaggi visibili; nessun importo viene da un modello di intelligenza artificiale. Il contratto scelto in alto vale per tutte le schede.</p>
 
-<h2 id="quadro">Quadro economico</h2>
-<p>Senza un contratto scelto vedi tutti i contratti con le barre di avanzamento e il semaforo. Scegline uno e premi <span class="tasto">Prepara il quadro economico</span>: AURA mette le voci e gli importi che conosce, gli altri li scrivi tu. A ogni variante usa <span class="tasto">Nuova versione</span>: la precedente resta.</p>
+<h2 id="riepilogo">Riepilogo</h2>
+<p>Senza un contratto scelto vedi tutti i contratti con le barre di avanzamento e il semaforo. Scegline uno: le fatture sono classificate nelle voci del quadro economico e i limiti di <strong>lavori</strong> e <strong>somme a disposizione</strong> sono verificati separatamente. È la stessa scheda di Procedimento: come funziona è spiegato in <a href="@/guida/procedimento.html#riepilogo">Procedimento → Riepilogo</a>. Il quadro si scrive in <a href="@/guida/procedimento.html#quadro">Procedimento → Quadro economico</a>.</p>
 <ul>
 <li><strong>Avanzamento</strong>: affidato, contabilizzato, certificato, fatturato, liquidato e pagato, con i residui, per contratto e per ordine di lavoro.</li>
 <li><strong>Quadratura</strong>: le cifre che non tornano, con la differenza in euro e il perché. Con «Tutte le verifiche» vedi anche quelle a posto e quelle che non si possono fare perché manca un dato.</li>
@@ -44,15 +44,27 @@ lead: Dai file di PriMus ai documenti, dalle fatture al quadro economico: tutto 
 <p><strong>Firme.</strong> SAL, certificati e revisioni si firmano fuori da AURA. Scarica il PDF, fallo firmare a tutti e ricaricalo dal menu dei documenti, <strong>Copie firmate</strong>: AURA mostra chi ha firmato e, se vuoi, salva il file nella cartella del contratto.</p>
 
 <h2 id="revisione">Revisione prezzi</h2>
-<p>Il SAL revisionale di un periodo. Scrivi l'importo del periodo e gli indici ISTAT, di base e del periodo; con più indici servono i pesi. Scegli la regola del contratto (soglia, quota, sola eccedenza o intera variazione): AURA propone quelle di legge, ma vale la clausola del contratto. <span class="tasto">Calcola</span> mostra la variazione e l'importo, anche negativo.</p>
+<p>Adeguamento straordinario, revisione, indici TOL e «Quale si applica»: è la stessa scheda di Procedimento, con gli stessi calcoli salvati. Vedi <a href="@/guida/procedimento.html#revisione">Procedimento → Revisione prezzi</a>.</p>
 
 <h2 id="prezzari">Prezzari</h2>
+<p>AURA conserva tutte le edizioni, anche quelle superate: ogni contratto usa la sua. Si indica in <a href="@/guida/contratti.html">Contratti</a>, nel campo «Prezzario», per affidamenti, accordi quadro, gare e contratti applicativi; un applicativo senza il suo usa quello dell'accordo quadro. Un prezzario usato da un contratto non si può togliere né riscrivere.</p>
 <ul>
-<li><strong>Portare il prezzario in PriMus.</strong> Scarica il prezzario dal sito della Regione, meglio in XML. In Elenco premi <span class="tasto">Importa un prezzario</span>, controlla l'anteprima e conferma nome e anno. Poi premi <span class="tasto">XPWE per PriMus</span>: tutto il prezzario o un solo capitolo.</li>
+<li><strong>Sfogliare per categorie</strong>: in Categorie, a sinistra Regione, edizione e categorie con il numero di voci, a destra le voci con prezzo e manodopera. «Filtra le categorie» cerca nei nomi, «Cerca in questa categoria» nelle voci.</li>
+<li><strong>Portare il prezzario in PriMus.</strong> Se la tua Regione è fra gli <a href="#prezzari-aggiornamenti">Aggiornamenti</a> ci pensa AURA; altrimenti scarica il prezzario dal sito della Regione, meglio in XML, e in Elenco premi <span class="tasto">Importa un prezzario</span>, controlla l'anteprima e conferma nome e anno. Poi premi <span class="tasto">XPWE per PriMus</span>: tutto il prezzario o un solo capitolo.</li>
 <li><strong>Cercare una voce</strong>: per codice o parole, anche parziali, con il confronto fra le edizioni; le voci scelte si esportano in XPWE, Excel o CSV.</li>
 <li><strong>Aggiornare i prezzi di un computo</strong>: in Verifica XPWE scegli il prezzario e il file, poi voce per voce quale prezzo tenere. <span class="tasto">XPWE aggiornato</span> crea un file nuovo.</li>
 <li><strong>Nuovi prezzi</strong>: l'analisi con manodopera, materiali, noli e trasporti, spese generali (16%, modificabile) e utile, e il suo documento.</li>
 </ul>
+
+<h3 id="prezzari-aggiornamenti">Aggiornamenti dai siti delle Regioni</h3>
+<p>Una notte alla settimana, di solito fra sabato e domenica, AURA legge le pagine ufficiali di tutte le Regioni e Province autonome che lo permettono e avvisa per e-mail quando esce un'edizione nuova. Per averla anche fra i prezzari:</p>
+<ol>
+<li>In Prezzari apri <span class="tasto">Aggiornamenti</span> e accendi la tua Regione, o premi <span class="tasto">Accendi tutte le Regioni</span>. Il primo scaricamento parte entro un minuto e può durarne alcuni; per tutte servono alcune ore.</li>
+<li>Se il prezzario ha un file per provincia, scegli la zona.</li>
+<li>Da allora AURA aggiunge ai prezzari ogni edizione nuova, e i file che la Regione corregge.</li>
+</ol>
+<p>Le edizioni già presenti non cambiano mai: i computi fatti restano con la loro. Se il file non si legge con certezza resta «da controllare», con il motivo: scaricalo e importalo da Elenco guardando l'anteprima. Alcuni siti non ammettono lo scaricamento automatico: per quelli trovi il collegamento alla pagina. Le condizioni d'uso di ogni fonte sono scritte nella sua scheda.</p>
+<p>Chi riceve le e-mail si sceglie in Amministrazione → Organizzazione → Destinatari delle e-mail, «Prezzari regionali»; senza scelte vanno al gruppo Tecnici.</p>
 
 <h2 id="collegamento">Gestionale contabile</h2>
 <p>Da dove AURA prende le fatture, in sola lettura. <strong>Cartella</strong>: una sottocartella dell'archivio in cui si depositano i file, che AURA legge senza spostarli. <strong>Web service</strong>: il gestionale contabile dell'ente, quando il fornitore dà il WSDL e le credenziali; l'amministratore abbina le operazioni e le prova dalla scheda, senza modifiche al programma. <span class="tasto">Anteprima</span> mostra le fatture nuove prima di registrarle.</p>

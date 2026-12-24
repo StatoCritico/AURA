@@ -1,4 +1,4 @@
-"""Lettura di un prezzario da XPWE, foglio di calcolo (xlsx, xls), CSV e XML (23/12/2026).
+"""Lettura di un prezzario da XPWE, foglio di calcolo (xlsx, xls, ods), CSV e XML (23/12/2026).
 
 Un foglio o un CSV diventa una griglia: AURA riconosce la riga dei titoli e propone che cosa contiene ogni colonna; l'utente
 corregge l'abbinamento nell'anteprima. L'XML «six.xsd» (radice Documento) è quello che pubblicano le Regioni con i programmi di
@@ -364,6 +364,60 @@ def _xlsx(contenuto: bytes) -> Griglia:
                 break
         out[f.title] = righe[: len(righe) - vuote]
     libro.close()
+    return out
+
+
+_ODS = {"o": "urn:oasis:names:tc:opendocument:xmlns:office:1.0", "t": "urn:oasis:names:tc:opendocument:xmlns:table:1.0",
+        "x": "urn:oasis:names:tc:opendocument:xmlns:text:1.0"}  # fmt: skip
+
+
+def _ods(contenuto: bytes) -> Griglia:
+    """Foglio OpenDocument (OpenOffice, LibreOffice). Le celle e le righe ripetute in fondo al foglio sono vuote e si tralasciano."""
+    _zip_sicuro(contenuto)
+    try:
+        with zipfile.ZipFile(io.BytesIO(contenuto)) as z:
+            r = _radice_xml(z.read("content.xml"), grande=True)
+    except (KeyError, zipfile.BadZipFile, RuntimeError, OSError) as e:
+        raise PrezzarioNonValido("Il foglio .ods è danneggiato o protetto") from e
+    o, t, x = (f"{{{_ODS[k]}}}" for k in "otx")
+
+    def valore(c) -> Any:
+        tipo = c.get(f"{o}value-type")
+        if tipo in ("float", "currency", "percentage"):
+            n = float(c.get(f"{o}value") or 0)
+            return int(n) if n.is_integer() and abs(n) < 2**53 else n
+        if tipo == "date":
+            try:
+                return datetime.fromisoformat((c.get(f"{o}date-value") or "")[:19])
+            except ValueError:
+                return c.get(f"{o}date-value")
+        return "\n".join("".join(p.itertext()) for p in c.findall(f"{x}p")) or None
+
+    out: Griglia = {}
+    for tabella in r.iter(f"{t}table"):
+        righe: list[list[Any]] = []
+        vuote = 0
+        for riga in tabella.iter(f"{t}table-row"):
+            celle: list[Any] = []
+            sospese = 0
+            for c in riga:
+                if c.tag not in (f"{t}table-cell", f"{t}covered-table-cell"):
+                    continue
+                v, n = valore(c), int(c.get(f"{t}number-columns-repeated") or 1)
+                if v is None:
+                    sospese += n
+                    continue
+                celle += [None] * min(sospese, 1000) + [v] * min(n, 1000)
+                sospese = 0
+            ripetute = int(riga.get(f"{t}number-rows-repeated") or 1)
+            if not celle:
+                vuote += ripetute
+                continue
+            righe += [[]] * min(vuote, 1000) + [celle] * min(ripetute, 1000)
+            vuote = 0
+            if len(righe) > MASSIMO_VOCI * 2:
+                break
+        out[tabella.get(f"{t}name") or f"Foglio{len(out) + 1}"] = righe
     return out
 
 
@@ -888,11 +942,11 @@ def _nome(e) -> str:
     return etree.QName(e).localname if isinstance(e.tag, str) else ""
 
 
-def _radice_xml(contenuto: bytes):
+def _radice_xml(contenuto: bytes, grande: bool = False):
     if re.search(rb"<!\s*(DOCTYPE|ENTITY)", contenuto[:100_000], re.I):
         raise PrezzarioNonValido("Il file XML contiene una DTD: non viene letto")
     try:
-        r = etree.fromstring(contenuto, etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False, huge_tree=False,
+        r = etree.fromstring(contenuto, etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False, huge_tree=grande,
                                                         remove_comments=True, remove_pis=True))  # fmt: skip
     except (etree.XMLSyntaxError, ValueError) as e:
         raise PrezzarioNonValido(f"Il file XML non è valido (riga {getattr(e, 'lineno', None) or '?'})") from e
@@ -1103,7 +1157,31 @@ def da_xpwe(doc: X.DocumentoXpwe) -> Prezzario:
 # --------------------------------------------------------------------------- ingresso
 
 
-ESTENSIONI = ("xpwe", "xlsx", "xlsm", "xls", "csv", "txt", "xml", "zip")
+ESTENSIONI = ("xpwe", "xlsx", "xlsm", "xls", "ods", "csv", "txt", "xml", "zip")
+
+
+def griglia(contenuto: bytes, nome: str) -> Griglia:
+    """Righe e celle di un foglio di calcolo (.xlsx, .xls, .ods) o di un CSV."""
+    estensione = nome.rsplit(".", 1)[-1].lower() if "." in nome else ""
+    if estensione in ("csv", "txt"):
+        return _csv(contenuto)
+    if estensione == "ods":
+        return _ods(contenuto)
+    if contenuto[:4] == b"PK\x03\x04":
+        try:
+            return _xlsx(contenuto)
+        except PrezzarioNonValido:
+            raise
+        except Exception as e:  # noqa: BLE001 - openpyxl solleva errori di ogni tipo su un file danneggiato
+            raise PrezzarioNonValido("Il foglio di calcolo non si legge: salvalo di nuovo in .xlsx") from e
+    if contenuto[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1":
+        from common.energia.importa import leggi_fogli
+
+        try:
+            return leggi_fogli(contenuto, "x.xls")
+        except Exception as e:  # noqa: BLE001 - idem per xlrd
+            raise PrezzarioNonValido("Il foglio di calcolo .xls non si legge: salvalo in .xlsx") from e
+    raise PrezzarioNonValido("Il contenuto del file non è un foglio di calcolo Excel")
 
 
 def leggi(contenuto: bytes, nome: str, mappa: dict[str, str] | None = None, fogli: list[str] | None = None, scala: str = "auto",
@@ -1115,7 +1193,7 @@ def leggi(contenuto: bytes, nome: str, mappa: dict[str, str] | None = None, fogl
 
     estensione = nome.rsplit(".", 1)[-1].lower() if "." in nome else ""
     if estensione not in ESTENSIONI:
-        raise PrezzarioNonValido("Formato non previsto: XPWE, Excel (.xlsx, .xls), CSV o XML")
+        raise PrezzarioNonValido("Formato non previsto: XPWE, Excel (.xlsx, .xls), OpenOffice (.ods), CSV o XML")
     if not contenuto.strip():
         raise PrezzarioNonValido("Il file è vuoto")
     if contenuto[:4] == b"PK\x03\x04" and estensione == "zip":
@@ -1136,34 +1214,17 @@ def leggi(contenuto: bytes, nome: str, mappa: dict[str, str] | None = None, fogl
             if _nome(r) == "Documento" and any(_nome(e) == "prodotto" for e in r.iter()):
                 p = controlla(_six(r), doppi)
             else:
-                griglia, dubbi = _griglia_xml(r)
-                p = _da_griglia(griglia, "XML", mappa, fogli, scala, doppi)
+                fogli_xml, dubbi = _griglia_xml(r)
+                p = _da_griglia(fogli_xml, "XML", mappa, fogli, scala, doppi)
                 for dubbio in dubbi:
                     p.dubbio(dubbio)
         p.avvisi += avvisi
         return p
-    if estensione in ("csv", "txt"):
-        griglia = _csv(contenuto)
-        if mappa is None and (parti := F.tariffa_per_parti(griglia["CSV"])) is not None:
-            return controlla(parti, doppi)
-        return _da_griglia(griglia, "CSV", mappa, fogli, scala, doppi)
-    if contenuto[:4] == b"PK\x03\x04":
-        try:
-            griglia = _xlsx(contenuto)
-        except PrezzarioNonValido:
-            raise
-        except Exception as e:  # noqa: BLE001 - openpyxl solleva errori di ogni tipo su un file danneggiato
-            raise PrezzarioNonValido("Il foglio di calcolo non si legge: salvalo di nuovo in .xlsx") from e
-    elif contenuto[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1":
-        from common.energia.importa import leggi_fogli
-
-        try:
-            griglia = leggi_fogli(contenuto, "x.xls")
-        except Exception as e:  # noqa: BLE001 - idem per xlrd
-            raise PrezzarioNonValido("Il foglio di calcolo .xls non si legge: salvalo in .xlsx") from e
-    else:
-        raise PrezzarioNonValido("Il contenuto del file non è un foglio di calcolo Excel")
-    return _da_griglia(griglia, "Excel", mappa, fogli, scala, doppi)
+    contenuti = griglia(contenuto, nome)
+    if estensione in ("csv", "txt") and mappa is None and (parti := F.tariffa_per_parti(contenuti["CSV"])) is not None:
+        return controlla(parti, doppi)
+    tipo = {"csv": "CSV", "txt": "CSV", "ods": "OpenDocument"}.get(estensione, "Excel")
+    return _da_griglia(contenuti, tipo, mappa, fogli, scala, doppi)
 
 
 def leggi_insieme(files: list[tuple[bytes, str]], mappa: dict[str, str] | None = None, fogli: list[str] | None = None, scala: str = "auto",

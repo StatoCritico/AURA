@@ -5,7 +5,7 @@
     POST /fasi/<codice>/cartella      crea la cartella della fase
     GET  /attivita                    sequenza: atti, corrispondenza, documenti, date registrate; con le fasi
     GET  /file?percorso=              un documento della cartella (PDF nel browser; gli altri formati con «Usa»)
-    GET  /economico                   riepilogo economico; POST /economico/voci, DELETE /economico/voci/<id>
+    GET  /economico                   importi scritti a mano nel Riepilogo; POST /economico/voci, DELETE /economico/voci/<id>
     GET  /certificato                 certificato dovuto, termini, che cosa manca, modelli e bozze; PUT dati e scelte
     GET  /collegamenti                ruoli professionali del contratto di lavori (o lavori serviti da un incarico)
     GET  /collegamenti/candidati?q=   incarichi e servizi collegabili, prima quelli con lo stesso CUP
@@ -54,6 +54,9 @@ from deps import audit, db, db_nocobase, db_nocobase_ente, ente_id, richiede_ent
 from web import ErroreApi, allegato, corpo, nessun_contenuto
 
 bp = Blueprint("procedimento", __name__, url_prefix="/api/v1/procedimento")
+
+
+RIEPILOGO = ("procedimento.riepilogo", "contabilita.riepilogo")  # la stessa scheda nelle due voci
 
 
 def _scheda(chiave: str, livello: str = G.MOSTRA):
@@ -420,7 +423,7 @@ async def _economico(d: Dati) -> dict[str, Any]:
 
 
 @bp.get("/<int:contratto_id>/economico")
-@_scheda("economico")
+@richiede_voce(RIEPILOGO, G.MOSTRA)
 async def economico(contratto_id: int):
     d = await _leggi(contratto_id)
     return _testata(d) | await _economico(d) | {"tipi": [{"codice": k, "nome": v} for k, v in M.TIPI_VOCE.items()],
@@ -436,7 +439,7 @@ class VoceIn(BaseModel):
 
 
 @bp.post("/<int:contratto_id>/economico/voci")
-@_scheda("economico", G.USA)
+@richiede_voce(RIEPILOGO, G.USA)
 async def nuova_voce(contratto_id: int):
     dati = corpo(VoceIn)
     d = await _leggi(contratto_id, scrivi=True)
@@ -450,7 +453,7 @@ async def nuova_voce(contratto_id: int):
 
 
 @bp.delete("/<int:contratto_id>/economico/voci/<int:voce_id>")
-@_scheda("economico", G.USA)
+@richiede_voce(RIEPILOGO, G.USA)
 async def togli_voce(contratto_id: int, voce_id: int):
     d = await _leggi(contratto_id, scrivi=True)
     v = await db().get(M.ProcedimentoVoce, voce_id)
@@ -501,7 +504,7 @@ def _controlli(d: Dati, fasi: list[S.Fase], economia: dict[str, Any], cert: R.Ce
         if codice in per and (per[codice].documenti or codice == "58"):
             righe.append((nome, None if per[codice].documenti else (False if d.lavori else None), f"Fase {codice}: controllare"))
     if r["contabilizzato"] is not None and r["importo_aggiornato"] is not None:
-        righe.append(("Contabilizzato entro l'importo aggiornato", r["contabilizzato"] <= r["importo_aggiornato"], "Riepilogo economico"))
+        righe.append(("Contabilizzato entro l'importo aggiornato", r["contabilizzato"] <= r["importo_aggiornato"], "Riepilogo"))
     return [{"nome": n, "esito": e, "dove": w} for n, e, w in righe]
 
 

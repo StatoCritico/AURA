@@ -42,7 +42,8 @@ from routers import affitti  # AURA: Affitti (23/12/2026)
 from routers import energia, energia_arera, energia_collegamenti, energia_forniture, energia_gse, energia_portali  # AURA: Energia (23/12/2026)
 from routers import energia_da_associare  # AURA: Energia, impianti senza sede da associare
 from routers import energia_edifici, energia_impianti  # AURA: Energia, copertura di APE e diagnosi, disegno degli impianti
-from routers import contabilita_collegamento, contabilita_comune, contabilita_computi, contabilita_fatture, contabilita_firmati, contabilita_liquidazione, contabilita_prezzari, contabilita_revisione  # AURA: Contabilità
+from routers import contabilita_collegamento, contabilita_comune, contabilita_computi, contabilita_fatture, contabilita_firmati, contabilita_fonti, contabilita_liquidazione, contabilita_prezzari, contabilita_revisione  # AURA: Contabilità
+from routers import procedimento_prezzi  # AURA: Procedimento → Prezzi (adeguamento, revisione, indici TOL)
 from routers import prevenzione_incendi  # AURA: Prev. incendi (attività soggette, squadra, 21/12/2026)
 from routers import stato_servizi  # AURA: Amministrazione → Configurazione → Stato dei servizi
 from routers import mcp  # AURA: server MCP (strumenti per i client esterni)
@@ -285,7 +286,7 @@ def create_app(
     app.register_blueprint(energia_impianti.bp)
     app.register_blueprint(energia_da_associare.bp)
     app.register_blueprint(energia_edifici.bp)
-    for area in (contabilita_comune, contabilita_computi, contabilita_prezzari, contabilita_fatture, contabilita_liquidazione, contabilita_revisione, contabilita_firmati, contabilita_collegamento):
+    for area in (contabilita_comune, contabilita_computi, contabilita_prezzari, contabilita_fonti, contabilita_fatture, contabilita_liquidazione, contabilita_revisione, contabilita_firmati, contabilita_collegamento, procedimento_prezzi):
         app.register_blueprint(area.bp)  # AURA: Contabilità (common/contabilita)
     app.register_blueprint(prevenzione_incendi.bp)  # AURA: Prev. incendi (common/prevenzione_incendi)
 

@@ -67,6 +67,42 @@ tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principal
 - **E-mail del lunedì** «Scadenze degli affitti».
 - Istruzioni: `deploy/datitec/aggiornamenti/2026-12-24_affitti.md`.
 
+## 24/12/2026 – Quadro economico prima dell'appalto, Riepilogo unico con i limiti, prezzario del contratto, controllo settimanale
+
+- **Procedimento → Quadro economico** (prima scheda, `procedimento.quadro`): quadro senza contratto, poi collegato (0178); tutte le voci dell'allegato I.7, art. 5, con i codici che
+  seguono la legge (A4 mitigazione, B5 imprevisti, B8 spese tecniche); modello Excel con formule e controlli (`quadro_modello.py`), anche per rileggerlo. Soglia 5-10% estesa ai lavori in
+  amministrazione diretta, limite del 2% per la mitigazione.
+- **Riepilogo** al posto di «Quadro economico» (Contabilità) e «Riepilogo economico» (Procedimento): una sola scheda nelle due voci (`riepilogo.py`). Classifica le fatture, anche degli
+  incarichi collegati (`quadri_contratti`, 0178), e verifica limiti distinti per lavori e somme a disposizione. Le economie da ribasso allargano il limite delle somme (decisione del 25/12/2026).
+  I permessi già dati alle schede sostituite passano a Riepilogo.
+- **Revisione prezzi** uguale nelle due voci. **Prezzari** solo in Contabilità, con l'albero in «Categorie»; edizioni superate segnate e conservate.
+- **`contratti.prezzario_id`** (0178): prezzario applicabile per affidamenti, accordi quadro, gare e applicativi, che lo ereditano. Un prezzario usato non si toglie né si riscrive.
+- **Siti dei prezzari**: controllo una notte alla settimana per tutte le Regioni (`PREZZARI_ORA` 3, `PREZZARI_GIORNO` 7); si scarica solo dalle fonti accese, delle altre si avvisa.
+- Permessi: `contabilita.quadro` → `contabilita.riepilogo`, `procedimento.economico` → `procedimento.riepilogo`, `procedimento.prezzi` → `procedimento.revisione`; via `procedimento.prezzari`.
+- Istruzioni: `deploy/datitec/aggiornamenti/2026-12-24_prezzi_e_quadro_economico.md`.
+
+## 23/12/2026 – Procedimento: prezzari ad albero, adeguamento e revisione dei prezzi (regole 2026)
+
+- **Procedimento, due schede nuove** (`ui/procedimento/`, `routers/procedimento_prezzi.py`): «Prezzari» e «Prezzi», con permesso proprio, ereditato dalla scheda Contratti. Usano le
+  tabelle di Contabilità; `richiede_voce` accetta più voci alternative.
+- **Prezzari**: albero Regione → edizione → categorie, con le voci a lato. Prezzari importabili anche da `.ods`.
+- **Adeguamento** (0176, `common/contabilita/adeguamento.py`): L. 199/2025, art. 1, cc. 490-494, e circolare MIT 22107/2026. File di contabilità xlsx, xls, csv, ods o xpwe
+  (`foglio_lavori.py`, anche nella forma della stampa di PriMus), abbinamento per codice, scelte a mano, copertura, prospetto e CSV.
+- **Revisione**: tabella C, importo da file, indici dalle TOL (`indici_tol.py`: aprile-settembre 2026, gli altri mesi da importare). **Corretto** l'indice sintetico: ogni TOL vale 100
+  nel mese di aggiudicazione (allegato II.2-bis, tabella B); prima era la media degli indici grezzi. Con più indici il risultato può cambiare.
+- Istruzioni: `deploy/datitec/aggiornamenti/2026-12-24_prezzi_e_quadro_economico.md`.
+
+## 23/12/2026 – Prezzari regionali: controllo quotidiano dei siti ufficiali e lettori dedicati
+
+- **Prezzari → Aggiornamenti** (0177): controllo quotidiano delle pagine ufficiali (`common/contabilita/fonti_prezzari.py`, catalogo `fonti_prezzari.yaml`,
+  `worker/src/prezzari_fonti.py`, `routers/contabilita_fonti.py`). Riconosce un'edizione nuova o un file corretto allo stesso indirizzo, lo archivia e lo aggiunge come prezzario
+  a parte; con una lettura dubbia si ferma e lo dice. E-mail ai destinatari «Prezzari regionali». Fonti tutte spente all'inizio. `PREZZARI_ORA` (5; -1 = solo a richiesta).
+  Dove il sito non ammette programmi resta il collegamento.
+- **Corretto: prezzi sbagliati senza avviso** dagli XML di Piemonte, Sardegna, Toscana, Campania, Bolzano e Lombardia, letti dai componenti delle analisi. Lettori dedicati
+  (`prezzari_formati.py`) per i formati di 16 fonti, archivi con più file, manodopera riportata al prezzo finale. Un XML sconosciuto con analisi è rifiutato; una lettura incerta
+  chiede la conferma dell'utente.
+- Istruzioni: `deploy/datitec/aggiornamenti/2026-12-24_prezzi_e_quadro_economico.md`.
+
 ## 23/12/2026 – Nuovo atto: modello per parole, dati già compilati; RUP e Dati strutture in Amministrazione; nota delle mappe riducibile
 
 - **Nuovo atto**: finestra da 620 a 920 px, codice dei contratti pubblici su una riga sua. Con una fase scelta il modello è una casella a

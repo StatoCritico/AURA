@@ -26,6 +26,13 @@ Map<String, dynamic> _v(int id, {bool analisi = false}) => {
       'descrizione_ridotta': 'in roccia $id', 'capitolo': 'A01 - MOVIMENTI DI TERRA > A01.001 - SCAVI DI SBANCAMENTO', 'ha_analisi': analisi, //
     };
 
+Map<String, dynamic> _fonte(String sigla, String territorio, {bool attiva = false, List<Map<String, dynamic>> edizioni = const []}) => {
+      'sigla': sigla, 'territorio': territorio, 'pagina': 'https://www.example.org/$sigla', 'controllabile': true, 'automatica': true, 'provata': true, 'motivo': null,
+      'condizioni': 'CC BY 3.0', 'condizioni_url': null, 'cadenza': 'annuale, a fine dicembre, con possibili correzioni in corso d\'anno', 'attiva': attiva, 'importa': true,
+      'variante': null, 'varianti': <String>[], 'in_corso': false, 'ultimo_controllo': attiva ? '2026-12-23T05:03:00' : null, 'esito': attiva ? 'invariata' : null,
+      'messaggio': null, 'edizioni': edizioni, //
+    };
+
 final _anteprima = {
   'applicata': false, 'incerto': true, 'formato': 'Excel', 'voci': 2, 'proposta': {'nome': 'Prezzario 2027', 'anno': 2027},
   'avvisi': ['Incidenze scritte come frazioni (0,35): importate come percentuali (35%)'],
@@ -82,6 +89,20 @@ Object? _rotte(String rotta, http.Request r) => switch (rotta) {
         },
       'POST $_b/xpwe/esame' => _esame,
       'POST $_b/xpwe/aggiorna' || 'GET $_b/a/esporta' || 'POST $_b/voci/esporta' => http.Response.bytes([60, 63], 200),
+      'GET $_b/fonti' => {
+          'ora': 3, 'giorno': 7,
+          'fonti': [
+            _fonte('ER', 'Emilia-Romagna', attiva: true, edizioni: [
+              {'id': 'e1', 'anno': 2026, 'variante': null, 'motivo': 'corretta', 'stato': 'importata', 'voci': 23170, 'messaggio': null, 'prezzario_id': 'a', 'trovata_il': '2026-12-23T05:03:00', 'file': ['p.xml']},
+              {'id': 'e0', 'anno': 2026, 'variante': null, 'motivo': 'prima', 'stato': 'da_vedere', 'voci': 12, 'prezzario_id': null, 'trovata_il': '2026-12-20T05:03:00', 'file': ['p.xml'],
+                'messaggio': 'Il file dà solo 12 voci: scarica il file e importalo da «Elenco», controllando l\'anteprima'},
+            ]),
+            {..._fonte('TOS', 'Toscana', attiva: true), 'esito': 'scegli', 'messaggio': 'Il prezzario ha un file per zona: scegli la tua', 'varianti': ['firenze', 'massa-carrara']},
+            _fonte('PIE', 'Piemonte'),
+            {..._fonte('LIG', 'Liguria'), 'controllabile': false, 'automatica': false, 'motivo': 'Il sito esclude i programmi dalla cartella dei file'},
+          ],
+        },
+      'PUT $_b/fonti/PIE' || 'PUT $_b/fonti/TOS' || 'POST $_b/fonti/ER/controlla' || 'POST $_b/fonti/edizioni/e0/importa' => {},
       'GET $_b/file-computi' => {'file': [{'id': 'f1', 'nome_file': 'c.xpwe', 'titolo': 'Computo', 'tipo': 'computo', 'totale': '800.00'}]},
       'GET $_b/analisi/parametri' => {
           'spese_percento': null, 'utile_percento': '10', 'spese_minime': '13', 'spese_massime': '17', 'fonte': 'Allegato I.14, art. 5',
@@ -158,6 +179,33 @@ void main() {
     expect(find.text('Importa «c.xpwe»'), findsNothing);
   });
 
+  testWidgets('Aggiornamenti: fonti accese, edizioni trovate, zona, controllo a richiesta', (tester) async {
+    final (richieste, _) = await _apri(tester, misura: const Size(1280, 2600));
+    await _scheda(tester, 2);
+    expect(find.text('Edizione 2026, file corretto · fra i prezzari · 23.170 voci'), findsOneWidget);
+    expect(find.textContaining('nessuna novità'), findsOneWidget);
+    expect(find.byKey(const ValueKey('attiva-LIG')), findsNothing);
+
+    Map<String, dynamic> ultimo(String metodo) => jsonDecode(richieste.lastWhere((r) => r.method == metodo).body) as Map<String, dynamic>;
+    await tester.tap(find.byKey(const ValueKey('attiva-PIE')));
+    await tester.pumpAndSettle();
+    expect(ultimo('PUT'), {'attiva': true, 'importa': true, 'variante': null});
+    await tester.tap(find.byKey(const ValueKey('zona-TOS-null')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Massa Carrara').last);
+    await tester.pumpAndSettle();
+    expect(ultimo('PUT')['variante'], 'massa-carrara');
+    await tester.tap(find.byKey(const ValueKey('controlla-ER')));
+    await tester.pumpAndSettle();
+    expect(richieste.any((r) => r.url.path.endsWith('/fonti/ER/controlla')), isTrue);
+    await tester.tap(find.byKey(const ValueKey('importa-e0')));
+    await tester.pumpAndSettle();
+    expect(richieste.any((r) => r.url.path.endsWith('/edizioni/e0/importa')), isTrue);
+    await tester.tap(find.widgetWithText(TextButton, 'Cerca voci').first);
+    await tester.pumpAndSettle();
+    expect(find.text('60 voci'), findsOneWidget);
+  });
+
   testWidgets('Cerca voci: filtri, scelta, scheda con le altre edizioni, copia ed esportazione', (tester) async {
     final (richieste, scaricati) = await _apri(tester);
     String? copiato;
@@ -165,7 +213,7 @@ void main() {
       if (c.method == 'Clipboard.setData') copiato = (c.arguments as Map)['text'] as String;
       return null;
     });
-    await _scheda(tester, 1);
+    await _scheda(tester, 3);
     expect(find.text('60 voci'), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('cerca-voci')), 'scavo roccia');
     await tester.pump(const Duration(milliseconds: 500));
@@ -195,7 +243,7 @@ void main() {
 
   testWidgets('Verifica XPWE: scelta voce per voce; con unità di misura diversa il prezzo resta quello del file', (tester) async {
     final (richieste, scaricati) = await _apri(tester, contratto: _contratto);
-    await _scheda(tester, 3);
+    await _scheda(tester, 5);
     expect(find.text('Oppure un file di Computi e SAL'), findsOneWidget);
     await tester.tap(find.byType(DropdownButtonFormField<String?>).first);
     await tester.pumpAndSettle();
@@ -217,7 +265,7 @@ void main() {
 
   testWidgets('Nuovi prezzi: le spese generali si scelgono, il prezzo lo calcola l\'API', (tester) async {
     final (richieste, _) = await _apri(tester, contratto: _contratto);
-    await _scheda(tester, 4);
+    await _scheda(tester, 6);
     await tester.tap(find.byKey(const ValueKey('nuova-analisi')));
     await tester.pumpAndSettle();
     Future<void> scrivi(String etichetta, String testo, [int i = 0]) => tester.enterText(find.widgetWithText(TextField, etichetta).at(i), testo);
@@ -250,7 +298,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Annulla'));
       await tester.pumpAndSettle();
-      await _scheda(tester, 1);
+      await _scheda(tester, 2);
+      await tester.drag(find.byType(ListView).last, const Offset(0, -900));
+      await tester.pumpAndSettle();
+      await _scheda(tester, 3);
       await tester.dragUntilVisible(find.byKey(const ValueKey('scegli-1')), find.byType(ListView).last, const Offset(0, -100));
       await tester.tap(find.byKey(const ValueKey('scegli-1')));
       await tester.pumpAndSettle();
@@ -258,7 +309,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Chiudi'));
       await tester.pumpAndSettle();
-      await _scheda(tester, 2);
+      await _scheda(tester, 4);
       for (final (i, nome) in const [(0, 'Prezzario 2025'), (1, 'Prezzario 2026')]) {
         await tester.tap(find.byType(DropdownButtonFormField<String?>).at(i));
         await tester.pumpAndSettle();
@@ -266,7 +317,7 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(find.textContaining('Variazione media +3,68%'), findsOneWidget);
-      await _scheda(tester, 3);
+      await _scheda(tester, 5);
       await tester.tap(find.byType(DropdownButtonFormField<String?>).first);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Prezzario 2026').last);
@@ -275,7 +326,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.drag(find.byType(ListView).last, const Offset(0, -600));
       await tester.pumpAndSettle();
-      await _scheda(tester, 4);
+      await _scheda(tester, 6);
       await tester.tap(find.byKey(const ValueKey('nuova-analisi')));
       await tester.pumpAndSettle();
       await tester.drag(find.byType(SingleChildScrollView).last, const Offset(0, -900));

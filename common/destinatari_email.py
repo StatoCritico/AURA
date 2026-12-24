@@ -70,6 +70,12 @@ TIPI_EMAIL: dict[str, TipoEmail] = {
         "Gli Amministrativi che liquidano: ricevono dal RUP le fatture firmate e solo loro hanno la pagina Contabilità → "
         "Liquidazione → Da liquidare, dove le scaricano e le segnano liquidate.",
         ripiego_gruppo="AMMINISTRATIVI", solo_gruppo="AMMINISTRATIVI"),
+    # 23/12/2026: Contabilità → Prezzari → Aggiornamenti (worker/src/prezzari_fonti.py)
+    "prezzari": TipoEmail(
+        "prezzari", "Prezzari regionali",
+        "Ricevono l'avviso quando esce o viene corretto un prezzario regionale fra quelli controllati, e quando un sito non si "
+        "legge da una settimana (Contabilità → Prezzari → Aggiornamenti).",
+        ripiego_gruppo="TECNICI"),
 }  # fmt: skip
 
 

@@ -24,6 +24,7 @@ class _VerificaXpweState extends State<VerificaXpwe> {
   };
   FileScelto? _file;
   String? _fileId, _prezzario;
+  Dati? _delContratto;
   List<Dati> _daComputi = const [];
   int? _contratto;
   Dati? _esito;
@@ -32,6 +33,16 @@ class _VerificaXpweState extends State<VerificaXpwe> {
   String _filtro = 'da_vedere';
   final Map<int, bool> _scelte = {};
   int _mostrate = 50;
+
+  /// Il prezzario applicabile al contratto, se è indicato.
+  Future<void> _propone(int? id) async {
+    final p = await prezzarioDelContratto(widget.stato.api, id);
+    if (!mounted || id != _contratto) return;
+    setState(() {
+      _delContratto = p;
+      if (p != null && _esito == null) _prezzario = '${p['id']}';
+    });
+  }
 
   Future<void> _caricaComputi(int? id) async {
     _daComputi = const [];
@@ -123,6 +134,7 @@ class _VerificaXpweState extends State<VerificaXpwe> {
       _fileId = null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _caricaComputi(contratto);
+        _propone(contratto);
       });
     }
     final testi = Theme.of(context).textTheme;
@@ -170,6 +182,12 @@ class _VerificaXpweState extends State<VerificaXpwe> {
       ]),
       const SizedBox(height: 8),
       AvvisoValidita(widget.stato.conId(_prezzario)),
+      if (_delContratto != null)
+        Text(
+            _delContratto!['id'] == _prezzario
+                ? 'È il prezzario ${_delContratto!['ereditato'] == true ? 'dell\'accordo quadro' : 'del contratto'}.'
+                : 'Il prezzario del contratto è «${_delContratto!['nome']}».',
+            style: testi.bodySmall),
       if (_lavoro) const LinearProgressIndicator(),
       if (_errore != null) Text(_errore!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
       if (e != null) ..._risultato(e, testi),

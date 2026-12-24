@@ -30,12 +30,14 @@ from common.contabilita import prezzari_documenti as D
 from common.contabilita import prezzari_lettura as L
 from common.contabilita import prezzari_xpwe as E
 from common.contabilita import xpwe as X
-from common.contabilita.modelli import FileXpwe, Prezzario, VocePrezzario
+from common.contabilita.modelli import Adeguamento, FileXpwe, Prezzario, VocePrezzario
 from common.contabilita.numeri import d, testo
+from common.nocobase.db import ha_colonna
 from common.nocobase.modelli import Contratto
 
 bp = Blueprint("contabilita_prezzari", __name__, url_prefix="/api/v1/contabilita")
 SCHEDA = "contabilita.prezzari"
+LETTURA = (SCHEDA, "contabilita.revisione", "procedimento.revisione")  # Revisione prezzi sceglie prezzario e voci
 V = VocePrezzario
 MAX_PDF = 3000  # voci in un documento da stampare
 MAX_SELEZIONE = 5000
@@ -58,6 +60,18 @@ async def _voce(id_: int) -> tuple[VocePrezzario, Prezzario]:
     if v is None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Voce non trovata")
     return v, await _prezzario(v.prezzario_id)
+
+
+async def _usato(p: Prezzario) -> str | None:
+    """Perché il prezzario non si può togliere né riscrivere: serve ai contratti e ai calcoli che lo citano."""
+    s = db_nocobase_ente()
+    codici: list[str] = []
+    if s is not None and await ha_colonna(s, Contratto, "prezzario_id"):
+        codici = [c or "?" for c in (await s.scalars(select(Contratto.codice).where(Contratto.prezzario_id == p.id, Contratto.valido_al.is_(None)).limit(6))).all()]
+    if codici:
+        return "È il prezzario dei contratti " + ", ".join(codici[:5]) + (" e altri" if len(codici) > 5 else "")
+    dati = (await db().scalars(select(Adeguamento.dati).where(Adeguamento.ente_id == ente_id(), Adeguamento.eliminato_il.is_(None)))).all()
+    return "È usato in un adeguamento dei prezzi" if any((x or {}).get("prezzario_id") == p.id for x in dati) else None
 
 
 def _miei():
@@ -104,10 +118,10 @@ def validita(p: Prezzario, oggi: date | None = None) -> dict[str, Any]:
     return {"stato": "scaduto", "fine": fine, "messaggio": f"Edizione scaduta il {fine:%d/%m/%Y}: per un nuovo progetto usa quella in vigore"}
 
 
-def _out(p: Prezzario, contratto: str | None = None) -> dict[str, Any]:
+def _out(p: Prezzario, contratto: str | None = None, superato: bool = False, contratti: int = 0) -> dict[str, Any]:
     return {"id": p.id, "nome": p.nome, "territorio": p.territorio, "anno": p.anno, "valido_dal": p.valido_dal, "valido_al": p.valido_al,
             "tipo": p.tipo, "contratto_id": p.contratto_id, "contratto": contratto, "fonte": p.fonte, "note": p.note, "nome_file": p.nome_file,
-            "numero_voci": p.numero_voci, "aggiornato": p.updated_at, "modificabile": p.tipo != P.REGIONALE, "validita": validita(p)}  # fmt: skip
+            "numero_voci": p.numero_voci, "aggiornato": p.updated_at, "modificabile": p.tipo != P.REGIONALE, "superato": superato, "contratti": contratti, "validita": validita(p)}  # fmt: skip
 
 
 async def _codici_contratti(ids: set[int]) -> dict[int, str]:
@@ -152,16 +166,25 @@ async def _salva(p: Prezzario, azione: str, dettaglio: dict[str, Any]) -> None:
 
 
 @bp.get("/prezzari")
-@richiede_voce(SCHEDA, "mostra")
+@richiede_voce(LETTURA, "mostra")
 async def elenco():
-    """I prezzari dell'ente, dal più recente. `contratto_id`: solo quelli generali e quelli del contratto."""
+    """I prezzari dell'ente, dal più recente, con quelli superati (servono ai lavori precedenti) e quanti contratti li usano.
+    `contratto_id`: solo quelli generali e quelli del contratto."""
     q = _miei()
     contratto_id = request.args.get("contratto_id", type=int)
     if contratto_id:
         q = q.where((Prezzario.contratto_id == contratto_id) | Prezzario.contratto_id.is_(None))
     righe = (await db().scalars(q.order_by(Prezzario.anno.desc(), Prezzario.nome))).all()
     nomi = await _codici_contratti({p.contratto_id for p in righe if p.contratto_id})
-    return {"prezzari": [_out(p, nomi.get(p.contratto_id)) for p in righe], "tipi": P.TIPI, "campi": L.CAMPI}
+    recente: dict[str, int] = {}
+    for p in righe:
+        if p.tipo == P.REGIONALE and p.territorio and p.anno and p.anno <= date.today().year:
+            recente[p.territorio] = max(recente.get(p.territorio, 0), p.anno)
+    s, usi = db_nocobase_ente(), {}
+    if s is not None and await ha_colonna(s, Contratto, "prezzario_id"):
+        q = select(Contratto.prezzario_id, func.count()).where(Contratto.prezzario_id.is_not(None), Contratto.valido_al.is_(None)).group_by(Contratto.prezzario_id)
+        usi = dict((await s.execute(q)).tuples().all())
+    return {"prezzari": [_out(p, nomi.get(p.contratto_id), p.tipo == P.REGIONALE and bool(p.anno) and p.anno < recente.get(p.territorio, 0), usi.get(p.id, 0)) for p in righe], "tipi": P.TIPI, "campi": L.CAMPI}
 
 
 @bp.post("/prezzari")
@@ -190,6 +213,8 @@ async def modifica(prezzario_id: str):
 async def elimina(prezzario_id: str):
     """Toglie il prezzario dagli elenchi; le voci e il file restano nel database e nell'archivio."""
     p = await _prezzario(prezzario_id)
+    if motivo := await _usato(p):
+        raise ErroreApi(HTTPStatus.CONFLICT, f"{motivo}: resta fra i prezzari")
     p.eliminato_il = datetime.now(timezone.utc).replace(tzinfo=None)
     await _salva(p, "elimina", {"nome": p.nome, "voci": p.numero_voci})
     return "", HTTPStatus.NO_CONTENT
@@ -210,7 +235,7 @@ async def file_originale(prezzario_id: str):
 
 
 @bp.get("/prezzari/<prezzario_id>/capitoli")
-@richiede_voce(SCHEDA, "mostra")
+@richiede_voce(LETTURA, "mostra")
 async def capitoli(prezzario_id: str):
     p = await _prezzario(prezzario_id)
     um = (await db().execute(select(V.um, func.count()).where(V.prezzario_id == p.id, V.um.is_not(None)).group_by(V.um).order_by(func.count().desc()))).all()
@@ -255,6 +280,8 @@ async def importa():
     except L.PrezzarioNonValido as e:
         raise ErroreApi(_NON_VALIDO, str(e)) from e
     p = await _prezzario(o.prezzario_id) if o.modo != P.NUOVO else None
+    if p is not None and p.tipo == P.REGIONALE and (motivo := await _usato(p)):
+        raise ErroreApi(HTTPStatus.CONFLICT, f"{motivo}: non si riscrive. Importa il file come edizione nuova")
     conteggi: dict[str, int] = {}
     for x in letto.problemi:
         conteggi[x["tipo"]] = conteggi.get(x["tipo"], 0) + 1
@@ -356,7 +383,7 @@ async def da_file():
 
 
 @bp.get("/prezzari/voci")
-@richiede_voce(SCHEDA, "mostra")
+@richiede_voce(LETTURA, "mostra")
 async def cerca():
     """Ricerca: `q` parole o codice, `prezzario` (anche più d'uno), `capitolo`, `um`, `ordina`=prezzo, `da`, `n` (massimo 100)."""
     ids = [x for x in request.args.getlist("prezzario") if x]
@@ -377,7 +404,7 @@ async def cerca():
 
 
 @bp.get("/prezzari/voci/<int:voce_id>")
-@richiede_voce(SCHEDA, "mostra")
+@richiede_voce(LETTURA, "mostra")
 async def leggi_voce(voce_id: int):
     """La voce intera e la stessa voce (stesso codice, senza il prefisso dell'edizione) negli altri prezzari."""
     v, p = await _voce(voce_id)

@@ -77,7 +77,7 @@ class ElencoPrezzari extends StatelessWidget {
       const SizedBox(height: 8),
       Text(
           'Formati: XPWE di PriMus, Excel, CSV e XML dei prezzari regionali. Quando la Regione pubblica anche l\'XML, è il più completo. '
-          'Ogni prezzario si scarica in XPWE e si apre in PriMus come listino.',
+          'Ogni prezzario si scarica in XPWE e si apre in PriMus come listino. Le edizioni superate restano: servono ai lavori precedenti.',
           style: testi.bodySmall),
       const SizedBox(height: 12),
       if (stato.prezzari != null && elenco.isEmpty) const Text('Nessun prezzario: importane uno per cercare le voci, confrontare le edizioni e verificare i computi.'),
@@ -102,6 +102,7 @@ class ElencoPrezzari extends StatelessWidget {
                         style: testi.bodyMedium),
                     if (p['fonte'] != null) Text('Fonte: ${p['fonte']}', style: testi.bodySmall),
                     AvvisoValidita(p),
+                    if (statoEdizione(p) != null) Text('${statoEdizione(p)![0].toUpperCase()}${statoEdizione(p)!.substring(1)}', style: testi.bodySmall),
                   ]),
                 ),
                 PopupMenuButton<String>(

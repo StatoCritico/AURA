@@ -1,11 +1,21 @@
 <!--meta
 titolo: Procedimento
-descrizione: Guida di Procedimento: fasi del contratto fatte e saltate, attività in sequenza, corrispondenza e protocollo, riepilogo economico, CRE e collaudo, incarichi collegati ai lavori.
+descrizione: Guida di Procedimento: quadro economico prima dell'appalto, fasi del contratto fatte e saltate, attività, corrispondenza e protocollo, riepilogo con i limiti di spesa, CRE e collaudo, incarichi collegati, adeguamento e revisione dei prezzi.
 lead: Un contratto alla volta: che cosa è stato fatto, che cosa manca, chi ci lavora e quanto costa.
 -->
 <h2 id="panoramica">A cosa serve</h2>
 <p class="chi">Chi la vede: il permesso è scheda per scheda. <span class="perm usa">Usa</span> o <span class="perm mostra">Mostra</span> fanno comparire la scheda, <span class="perm inattivo">Inattivo</span> la nasconde. Si assegna in <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Organizzazione → Gruppi</a>. All'arrivo della voce i gruppi la ricevono con i permessi che avevano su Contratti; Corrispondenza e Protocollo con quelli di I miei atti.</p>
 <p>Si sceglie il contratto in alto, per codice, oggetto, operatore o CIG, e resta scelto in tutte le schede. Modificano Admin e Amministrativi, e il RUP con il suo assistente sui propri contratti.</p>
+
+<h2 id="quadro">Quadro economico</h2>
+<p>È la prima scheda perché viene prima dell'appalto. Contiene tutte le voci dell'allegato I.7 del codice dei contratti (art. 5): lavori e sicurezza nella sezione A, somme a disposizione nella B. I codici B seguono i numeri della legge: B5 sono gli imprevisti, B8 le spese tecniche.</p>
+<ol>
+<li>Se il contratto non c'è ancora, premi <span class="tasto">Nuovo quadro</span> e scrivi l'oggetto. Se c'è, sceglilo in alto: AURA mette gli importi che conosce già.</li>
+<li>Compila la tabella con «Modifica», oppure scarica il <strong>Modello Excel</strong>, compilalo e ricaricalo con <span class="tasto">Da foglio Excel</span>. Il modello calcola IVA e totali e controlla le soglie di legge.</li>
+<li>Quando il contratto nasce, apri il quadro e premi <span class="tasto">Collega al contratto</span>.</li>
+<li>Dopo l'affidamento e a ogni variante usa <span class="tasto">Nuova versione</span>: le precedenti restano, con le differenze.</li>
+</ol>
+<p>AURA segnala se imprevisti e lavori in amministrazione diretta non stanno insieme fra il 5 e il 10% dell'importo a base di gara, e se le opere di mitigazione superano il 2% del costo. Per servizi e forniture il codice non fissa un elenco: le voci sono una proposta.</p>
 
 <h2 id="fasi">Fasi</h2>
 <p>A sinistra la tabella delle fasi, a destra il contenuto di quella scelta: documenti, atti e lettere, che si aprono con un clic.</p>
@@ -30,11 +40,50 @@ lead: Un contratto alla volta: che cosa è stato fatto, che cosa manca, chi ci l
 <h2 id="protocollo">Protocollo</h2>
 <p>AURA può leggere il protocollo informatico dell'ente (web service SOAP), senza mai scriverci. Lo collega l'amministratore in <a href="@/guida/archivi.html#server-mcp">Archivi → Server MCP</a>. Qui si vede se è collegato e si cerca un numero in tutto il protocollo: si vede ciò che può leggere l'utenza con cui AURA si collega. Le registrazioni riservate restano senza oggetto e ogni ricerca resta registrata.</p>
 
-<h2 id="economico">Riepilogo economico</h2>
-<p>Importi al netto dell'IVA: contratto e ribasso, varianti, importo aggiornato, ultimo SAL, pagato e ancora da pagare; per i lavori anche il costo degli incarichi collegati. SAL e certificati di pagamento redatti in AURA entrano da soli, gli altri si aggiungono a mano.</p>
+<h2 id="riepilogo">Riepilogo</h2>
+<p>È la stessa scheda di Contabilità. AURA mette ogni fattura in una voce del quadro e verifica <strong>due limiti separati</strong>: quello che avanza nei lavori non copre le somme a disposizione, e viceversa.</p>
+<table class="tabella">
+<thead><tr><th>Fattura</th><th>Dove va</th></tr></thead>
+<tbody>
+<tr><td>Del contratto, o di un applicativo dell'accordo quadro</td><td>Lavori (o prestazioni)</td></tr>
+<tr><td>Del contratto, con «revisione» o «adeguamento dei prezzi» nella causale</td><td>Accantonamenti, fra le somme a disposizione</td></tr>
+<tr><td>Di un incarico o servizio collegato</td><td>La voce del suo ruolo: spese tecniche, collaudi, verifica del progetto, indagini</td></tr>
+<tr><td>Con una voce scelta dall'ufficio</td><td>Quella voce, sempre</td></tr>
+</tbody>
+</table>
+<ul>
+<li>L'etichetta accanto a una fattura cambia la voce. «Classifica AURA» torna alla proposta.</li>
+<li>Gli incarichi arrivano dai <a href="#collegamenti">Collegamenti</a>; altri contratti si aggiungono a mano. Se un incarico serve più lavori indica la parte che riguarda questo: finché manca non è contato.</li>
+<li>Una voce superata con il totale capiente chiede di spostare le somme; un totale superato chiede una variante o una nuova copertura. Le economie da ribasso allargano il limite delle somme a disposizione.</li>
+<li>Più sotto: avanzamento, residui, quadratura e gli importi scritti a mano per i contratti senza SAL e fatture in AURA.</li>
+</ul>
+<p>Si scarica in PDF, Excel, OpenOffice; le fatture classificate anche in CSV.</p>
 
 <h2 id="certificato">CRE e collaudo</h2>
 <p>AURA dice quale certificato serve, chi lo emette ed entro quando, propone le date trovate nei documenti ed elenca che cosa controllare prima di firmare. <strong>Redigi</strong> apre una bozza con contratto, operatore, date e importi già scritti. I modelli sono nel pacchetto dei certificati, da adattare all'ufficio.</p>
 
 <h2 id="collegamenti">Collegamenti</h2>
 <p>Per un contratto di lavori: i ruoli professionali (direttore dei lavori, coordinatori, progettista, verificatore, collaudatore), quali servono e chi li copre. <strong>Collega un incarico</strong> associa un incarico professionale, un servizio o un dipendente; per primi compaiono gli incarichi con lo stesso CUP. Aprendo un incarico si vedono i lavori che serve.</p>
+
+<h2 id="revisione">Revisione prezzi</h2>
+<p>È la stessa scheda di Contabilità; i prezzari sono in <a href="@/guida/contabilita.html#prezzari">Contabilità → Prezzari</a>. Quattro schede: Adeguamento, Revisione, Indici TOL e «Quale si applica», che dalle date della gara dice quale regola vale.</p>
+
+<h3 id="prezzi-adeguamento">Adeguamento</h3>
+<p>Per i lavori con offerte presentate entro il 30/6/2023 e le lavorazioni dal 1/1/2026 (legge 199/2025, art. 1, commi 490-494).</p>
+<ol>
+<li>Carica il file di contabilità: <code>.xlsx</code>, <code>.xls</code>, <code>.csv</code>, <code>.ods</code> o <code>.xpwe</code>. Se AURA non riconosce le colonne, abbinale in «Colonne del file».</li>
+<li>Indica il termine delle offerte, il periodo, il ribasso e il prezzario: AURA propone l'edizione in vigore della Regione del contratto. Per un file progressivo scrivi la prima e l'ultima voce del periodo.</li>
+<li>Premi «Calcola». AURA abbina le voci per codice e confronta gli importi al netto del ribasso.</li>
+<li>In «Da guardare» sistema le voci senza un prezzo aggiornato: abbinale a una voce del prezzario, scrivi il prezzo o escludile.</li>
+<li>Salva con un titolo: dal menu della riga scarichi il prospetto in PDF, Excel o OpenOffice e le voci in CSV.</li>
+</ol>
+<p>Si riconosce il 90% del saldo positivo per offerte entro il 31/12/2021, l'80% dal 1/1/2022 al 30/6/2023, meno quanto già riconosciuto. Un saldo negativo vale zero: il corrispettivo di contratto non si riduce. Con gli importi del quadro economico AURA controlla anche se le risorse bastano.</p>
+
+<h3 id="prezzi-revisione">Revisione</h3>
+<p>Per i contratti con il D.Lgs. 36/2023 (art. 60 e allegato II.2-bis). L'importo del periodo si scrive o si prende «Da un file»; gli indici si compongono «Dalle TOL del progetto» con il mese di aggiudicazione, i mesi del SAL e i pesi. «Tabella C» usa i pesi del singolo SAL, se la gara la prevede. La clausola del contratto prevale sui valori proposti.</p>
+
+<h3 id="prezzi-indici">Indici TOL</h3>
+<p>Gli indici ISTAT delle 20 tipologie di lavorazioni, base 2022 = 100. AURA porta i mesi da aprile a settembre 2026; gli altri si importano dal file dell'ISTAT (Excel, OpenOffice, CSV) o si scrivono a mano. Prima di un SAL controllali su IstatData.</p>
+
+<h3 id="prezzi-regole">Quale si applica</h3>
+<p>Dal termine delle offerte e dall'avvio della procedura, la regola del 2026 per lavori, servizi e forniture, con i riferimenti. I contratti RFI e ANAS e le lavorazioni prima del 2026 seguono regole diverse, che AURA non calcola.</p>

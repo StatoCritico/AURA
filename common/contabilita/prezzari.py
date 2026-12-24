@@ -320,3 +320,19 @@ def filtra(c: Confronto, stato: str | None, q: str | None, cerca: Callable[[str]
         t = cerca(q.strip())
         righe = [x for x in righe if any(t in cerca(y) for r in (x.prima, x.dopo) if r is not None for y in (r.codice, r.capitolo or ""))]
     return righe
+
+
+async def applicabili(db: AsyncSession, sd: AsyncSession, contratti: Iterable[Any], colonne: Iterable[str]) -> dict[int, dict[str, Any]]:
+    """{contratto: {id, nome, anno, territorio, ereditato}}: il prezzario scritto nel contratto o, se manca, quello del suo accordo quadro.
+    [colonne]: quelle presenti nella tabella dei contratti (senza la migrazione 0178 non ce n'è nessuno)."""
+    from common.nocobase.modelli import Contratto
+
+    if "prezzario_id" not in colonne:
+        return {}
+    contratti = list(contratti)
+    padri = {c.padre_id for c in contratti if not c.prezzario_id and c.padre_id}
+    del_padre = dict((await sd.execute(select(Contratto.id, Contratto.prezzario_id).where(Contratto.id.in_(padri)))).tuples().all()) if padri else {}
+    scelti = {c.id: (c.prezzario_id, False) if c.prezzario_id else (del_padre.get(c.padre_id), True) for c in contratti}
+    ids = {p for p, _ in scelti.values() if p}
+    nomi = {p.id: p for p in (await db.scalars(select(Prezzario).where(Prezzario.id.in_(ids)))).all()} if ids else {}
+    return {i: {"id": p, "nome": nomi[p].nome, "anno": nomi[p].anno, "territorio": nomi[p].territorio, "ereditato": e} for i, (p, e) in scelti.items() if p in nomi}

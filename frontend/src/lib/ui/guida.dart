@@ -79,7 +79,9 @@ const suggerimenti = <String, String>{
   'Attività': 'Atti, lettere, documenti e date del contratto in ordine, per data o per fase',
   'Corrispondenza': 'Lettere, PEC ed e-mail in ingresso e in uscita, dalle cartelle e dal protocollo',
   'Protocollo': 'Collegamento al protocollo informatico e ricerca di un numero',
-  'Riepilogo economico': 'Importi, varianti, SAL, pagamenti e incarichi collegati',
+  'Quadro economico': 'Tutte le voci del quadro, prima dell\'appalto e a ogni variante; modello Excel',
+  'Riepilogo': 'Fatture classificate nelle voci e limiti di lavori e somme a disposizione',
+  'Revisione prezzi': 'Adeguamento straordinario, revisione e indici TOL',
   'CRE e collaudo': 'Quale certificato serve, che cosa manca, e la sua redazione',
   'Collegamenti': 'Incarichi professionali e servizi collegati a un lavoro, per ruolo',
   // Atti
@@ -182,13 +184,18 @@ const _guide = <String, Guida>{
     'Contabilità: nei contratti applicativi SAL e certificati di pagamento sono del contratto; negli altri contratti ogni OdL ha la sua contabilità (cartella «OdL 02» in 49_Contab, atti contabili collegati con la loro numerazione, contabilizzato, liquidato e residuo). In Atti → Nuovo atto si sceglie l\'ordine di lavoro.',
     'Storico: ogni modifica, campo per campo, con chi l\'ha fatta.',
   ]),
-  'Quadro economico': Guida('Contabilità', [
+  'Riepilogo': Guida('Contabilità', [
     'AURA non tiene la contabilità dei lavori: legge i file XPWE di PriMus che l\'ufficio ha già e ne ricava i documenti. Il contratto scelto in alto vale per tutte le schede.',
-    'Quadro economico: versioni del quadro, avanzamento (contabilizzato, certificato, fatturato, liquidato, pagato), residui e quadratura delle cifre. Senza un contratto scelto, tutti i contratti con il semaforo.',
+    'Riepilogo: ogni fattura in una voce del quadro economico, limiti distinti per lavori e somme a disposizione, avanzamento, residui e quadratura. Senza un contratto scelto, tutti i contratti con il semaforo. Il quadro si scrive in Procedimento → Quadro economico.',
     'Fatture: file XML, .p7m, zip e PDF letti, controllati e abbinati ai contratti dal CIG. Liquidazione: firma in blocco e invio agli amministrativi.',
     'Computi e SAL: file XPWE, controlli, SAL («fino alla voce n.»), confronti e prospetti. Certificati di pagamento: il conto passo per passo, l\'emissione e il documento.',
-    'Revisione prezzi: il SAL revisionale dagli indici ISTAT scritti da te. Prezzari: importazione, ricerca, confronto, XPWE per PriMus, analisi dei nuovi prezzi.',
+    'Revisione prezzi: adeguamento e revisione, come in Procedimento. Prezzari: tutte le edizioni, anche superate, per categorie; importazione, controllo settimanale dei siti delle Regioni, ricerca, confronto, XPWE per PriMus, analisi dei nuovi prezzi.',
     'Gestionale contabile: da dove AURA prende le fatture, una cartella o il web service del gestionale (lo configura l\'amministratore).',
+  ]),
+  'Quale si applica': Guida('Revisione prezzi', [
+    'Adeguamento: per i lavori con offerte entro il 30/6/2023. Carichi il file di contabilità (Excel, CSV, OpenOffice o XPWE), indichi periodo, ribasso e prezzario; AURA abbina le voci per codice e calcola il 90% o l\'80% del saldo positivo. Le voci che non trova le abbini tu.',
+    'Revisione: per i contratti con il D.Lgs. 36/2023. L\'importo del periodo si prende da un file o si scrive, gli indici dalle TOL del progetto.',
+    'Indici TOL: gli indici ISTAT mese per mese; quelli che mancano si importano dal file dell\'ISTAT o si scrivono. Quale si applica: dalle date della gara, la regola del 2026.',
   ]),
   'I miei atti': Guida('Atti', [
     'I miei atti: gli atti che stai scrivendo, filtrabili per contratto; un atto nuovo si salva nella cartella del contratto e della fase.',

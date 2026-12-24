@@ -105,6 +105,8 @@ x-ambiente: &ambiente
   CONTABILITA_CERTIFICATO_PASSWORD: ${CONTABILITA_CERTIFICATO_PASSWORD:-}
   CONTABILITA_CA: ${CONTABILITA_CA:-}  # autorità di certificazione interna (PEM)
   CONTABILITA_GIRO: ${CONTABILITA_GIRO:-true}  # false = nessun giro periodico
+  PREZZARI_ORA: ${PREZZARI_ORA:-3}  # ora di notte del controllo dei siti dei prezzari; -1 = solo «Controlla ora»
+  PREZZARI_GIORNO: ${PREZZARI_GIORNO:-7}  # 1 = lunedì ... 7 = domenica; 0 = ogni notte
   RISERVATEZZA_CONSERVAZIONE_MESI: ${RISERVATEZZA_CONSERVAZIONE_MESI:-12}
   # Caratteri al massimo, secondo il contesto del modello: contenuto di un'analisi della
   # trasparenza e conversazione dell'assistente

@@ -413,17 +413,17 @@ Contratti dell'ente (diretti, accordi quadro, applicativi, gare, global service)
 
 ### Contabilità
 
-Documenti dai file XPWE di PriMus, certificati di pagamento, prezzari, fatture e quadro economico dei contratti. AURA non tiene la contabilità dei lavori: la legge.
+Riepilogo economico dei contratti, documenti dai file XPWE di PriMus, certificati di pagamento, fatture, revisione dei prezzi e prezzari. AURA non tiene la contabilità dei lavori: la legge.
 
 - Guida: https://aura.statocritico.it/guida/contabilita.html
-- Schede (8): Quadro economico, Fatture, Liquidazione, Computi e SAL, Certificati di pagamento, Revisione prezzi, Prezzari, Gestionale contabile
+- Schede (8): Riepilogo, Fatture, Liquidazione, Computi e SAL, Certificati di pagamento, Revisione prezzi, Prezzari, Gestionale contabile
 
-#### Contabilità → Quadro economico
+#### Contabilità → Riepilogo
 
-- A cosa serve: Il quadro economico di ogni contratto con le sue versioni, l'avanzamento fino al pagato, i residui e la quadratura; senza un contratto scelto, tutti i contratti con il semaforo.
-- Permesso: `contabilita.quadro`
-- Comandi: Prepara il quadro economico · Nuova versione · Tutte le verifiche · Esporta
-- Guida: https://aura.statocritico.it/guida/contabilita.html#quadro
+- A cosa serve: Le fatture di un contratto, e degli incarichi collegati, classificate nelle voci del quadro economico; i limiti verificati separatamente per lavori e somme a disposizione; avanzamento, residui e quadratura. Senza un contratto scelto, tutti i contratti con il semaforo.
+- Permesso: `contabilita.riepilogo`
+- Comandi: Cambia la voce · Aggiungi un contratto · Tutte le verifiche · Scarica
+- Guida: https://aura.statocritico.it/guida/contabilita.html#riepilogo
 
 #### Contabilità → Fatture
 
@@ -455,16 +455,16 @@ Documenti dai file XPWE di PriMus, certificati di pagamento, prezzari, fatture e
 
 #### Contabilità → Revisione prezzi
 
-- A cosa serve: Il SAL revisionale di un periodo, dagli indici scritti dall'ufficio e dalla clausola del contratto.
+- A cosa serve: Adeguamento straordinario, revisione dei prezzi e indici TOL secondo le regole del 2026, dal file di contabilità in Excel, CSV, OpenOffice o XPWE. È la stessa scheda di Procedimento.
 - Permesso: `contabilita.revisione`
-- Comandi: Nuova revisione · Calcola · Prospetto
+- Comandi: Nuovo adeguamento · Nuova revisione · Importa dal file ISTAT · Prospetto
 - Guida: https://aura.statocritico.it/guida/contabilita.html#revisione
 
 #### Contabilità → Prezzari
 
-- A cosa serve: Prezzari regionali ed elenchi prezzi: importazione, ricerca, confronto fra edizioni, XPWE per PriMus, verifica di un computo, analisi dei nuovi prezzi.
+- A cosa serve: Tutti i prezzari regionali, anche superati, come albero di categorie; controllo settimanale dei siti delle Regioni, importazione, ricerca, confronto fra edizioni, XPWE per PriMus, verifica di un computo, analisi dei nuovi prezzi.
 - Permesso: `contabilita.prezzari`
-- Comandi: Importa un prezzario · Cerca voci · Confronta · Verifica XPWE · Nuovi prezzi
+- Comandi: Importa un prezzario · Filtra le categorie · Accendi tutte le Regioni · Cerca voci · Confronta · Verifica XPWE · Nuovi prezzi
 - Guida: https://aura.statocritico.it/guida/contabilita.html#prezzari
 
 #### Contabilità → Gestionale contabile
@@ -557,10 +557,17 @@ Redazione guidata degli atti dai modelli, l'assistente con l'intelligenza artifi
 
 ### Procedimento
 
-Lo stato di un contratto: fasi fatte, saltate e da fare, attività, corrispondenza e protocollo, conti, CRE e collaudo, incarichi collegati ai lavori.
+Lo stato di un contratto: quadro economico prima dell'appalto, fasi fatte, saltate e da fare, attività, corrispondenza e protocollo, riepilogo, CRE e collaudo, incarichi collegati ai lavori, revisione dei prezzi.
 
 - Guida: https://aura.statocritico.it/guida/procedimento.html
-- Schede (7): Fasi, Attività, Corrispondenza, Protocollo, Riepilogo economico, CRE e collaudo, Collegamenti
+- Schede (9): Quadro economico, Fasi, Attività, Corrispondenza, Protocollo, Riepilogo, CRE e collaudo, Collegamenti, Revisione prezzi
+
+#### Procedimento → Quadro economico
+
+- A cosa serve: Il quadro economico prima dell'appalto, anche senza contratto, con tutte le voci dell'allegato I.7 del codice dei contratti, nella tabella o nel modello Excel; poi le versioni dopo l'affidamento e a ogni variante.
+- Permesso: `procedimento.quadro`
+- Comandi: Nuovo quadro · Da foglio Excel · Modello Excel · Collega al contratto · Nuova versione
+- Guida: https://aura.statocritico.it/guida/procedimento.html#quadro
 
 #### Procedimento → Fasi
 
@@ -590,12 +597,12 @@ Lo stato di un contratto: fasi fatte, saltate e da fare, attività, corrisponden
 - Comandi: Cerca numero e anno
 - Guida: https://aura.statocritico.it/guida/procedimento.html#protocollo
 
-#### Procedimento → Riepilogo economico
+#### Procedimento → Riepilogo
 
-- A cosa serve: Contratto, varianti, contabilizzato, pagato e costo complessivo con gli incarichi collegati.
-- Permesso: `procedimento.economico`
-- Comandi: Aggiungi una voce
-- Guida: https://aura.statocritico.it/guida/procedimento.html#economico
+- A cosa serve: Le fatture di un contratto, e degli incarichi collegati, classificate nelle voci del quadro economico; i limiti verificati separatamente per lavori e somme a disposizione; avanzamento, residui e quadratura. Senza un contratto scelto, tutti i contratti con il semaforo. È la stessa scheda di Contabilità.
+- Permesso: `procedimento.riepilogo`
+- Comandi: Cambia la voce · Aggiungi un contratto · Tutte le verifiche · Scarica
+- Guida: https://aura.statocritico.it/guida/procedimento.html#riepilogo
 
 #### Procedimento → CRE e collaudo
 
@@ -610,6 +617,13 @@ Lo stato di un contratto: fasi fatte, saltate e da fare, attività, corrisponden
 - Permesso: `procedimento.collegamenti`
 - Comandi: Scegli i ruoli · Collega un incarico
 - Guida: https://aura.statocritico.it/guida/procedimento.html#collegamenti
+
+#### Procedimento → Revisione prezzi
+
+- A cosa serve: Adeguamento straordinario, revisione dei prezzi e indici TOL secondo le regole del 2026, dal file di contabilità in Excel, CSV, OpenOffice o XPWE. È la stessa scheda di Contabilità.
+- Permesso: `procedimento.revisione`
+- Comandi: Nuovo adeguamento · Nuova revisione · Importa dal file ISTAT · Prospetto
+- Guida: https://aura.statocritico.it/guida/procedimento.html#revisione
 
 ### Affitti
 
@@ -1887,13 +1901,13 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
   Guida di Contratti: nuovi affidamenti dal modulo del RUP, CPV e CCNL, codici, famiglie, scheda del contratto, ordini di lavoro, ruoli, operatori, RUP.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più I codici dei contratti `#codici-contratto` · Vedi anche `#vedi-anche`
 - **Contabilità** — https://aura.statocritico.it/guida/contabilita.html  
-  Guida di Contabilità: file XPWE di PriMus, SAL, certificati di pagamento, revisione prezzi, prezzari, fatture elettroniche, liquidazione, quadro economico e collegamento al gestionale contabile.
+  Guida di Contabilità: file XPWE di PriMus, SAL, certificati di pagamento, revisione prezzi, prezzari, fatture elettroniche, liquidazione, riepilogo con i limiti di spesa e collegamento al gestionale contabile.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
 - **Atti** — https://aura.statocritico.it/guida/atti.html  
   Guida di Atti: i miei atti, nuovo atto, redazione e versioni, assistente con citazioni verificate, fasi 00-99, libreria normativa, controllo atti, modelli e checklist.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Vedi anche `#vedi-anche`
 - **Procedimento** — https://aura.statocritico.it/guida/procedimento.html  
-  Guida di Procedimento: fasi del contratto fatte e saltate, attività in sequenza, corrispondenza e protocollo, riepilogo economico, CRE e collaudo, incarichi collegati ai lavori.
+  Guida di Procedimento: quadro economico prima dell'appalto, fasi del contratto fatte e saltate, attività, corrispondenza e protocollo, riepilogo con i limiti di spesa, CRE e collaudo, incarichi collegati, adeguamento e revisione dei prezzi.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica`
 - **Affitti** — https://aura.statocritico.it/guida/affitti.html  
   Guida di Affitti: locazioni attive e passive, rate, arretrati, aggiornamento ISTAT, spese condominiali, resa degli immobili da reddito, aste, scadenze, indagini e documenti già compilati.
@@ -1939,7 +1953,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 Questo file è **generato** dal generatore del sito (`sito/_build/genera.py` con `sito/_build/genera_agenti.py`,
 nel repository https://github.com/StatoCritico/AURA) a ogni rigenerazione del sito, dalle stesse fonti delle pagine:
 
-- `sito/_build/dati/menu.json`: 14 voci, 94 schede, 148 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
+- `sito/_build/dati/menu.json`: 14 voci, 96 schede, 148 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
 - le 40 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
 - i testi fissi in `sito/_build/pagine/agenti/*.md` (identità, regole di dominio, assistente, installazione, limiti, glossario, regole per rispondere), scritti dalle schede tecniche delle funzioni (`sito/_build/dati/funzioni.md`) e dalle pagine del sito;
 - `CHANGELOG.md` (codice di AURA): data delle ultime novità;

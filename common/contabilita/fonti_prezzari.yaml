@@ -1,0 +1,200 @@
+# Siti ufficiali dei prezzari regionali (verificati il 23/12/2026) e come riconoscere un'edizione nuova. Lo legge common/contabilita/fonti_prezzari.py.
+#
+# controlla: pagina da leggere a ogni controllo (metodo GET o POST; «segui»: collegamenti dell'edizione più recente da aprire, con il gruppo «anno»;
+#            «estrai» + «url»: il collegamento si compone dai gruppi trovati nel testo della pagina)
+# file:      forme da cercare, la preferita per prima. «modello» si confronta con «indirizzo | testo del collegamento»; il gruppo «anno» può venire anche
+#            dalla pagina seguita; «variante» = file diversi per zona, da scegliere; «insieme»: tutti i file trovati formano una sola edizione
+# automatica: false = AURA non scarica («motivo»): se c'è «file» avvisa quando sulla pagina compare un anno nuovo, altrimenti resta solo il collegamento
+# provata: false = il modello viene da descrizioni della pagina, che dall'ambiente di sviluppo non rispondeva
+fonti:
+- sigla: ABR
+  territorio: Abruzzo
+  pagina: https://www.regione.abruzzo.it/argomenti/lavori-pubblici/prezzario-regionale/prezzario-regionale-vigente
+  file:
+  - {formato: XML, modello: '/prezzario-abruzzo-(?P<anno>20\d\d)[^/|]*editabile[^/|]*\.zip'}
+  condizioni: "Licenza non indicata; i file modificati dall'utente non hanno validità"
+  cadenza: "annuale, a luglio o a dicembre"
+- sigla: BAS
+  territorio: Basilicata
+  pagina: https://www.regione.basilicata.it/?temi-im=ufficio-edilizia-pubblica-sociale-e-opere-pubbliche
+  controlla: {segui: 'opere-pubbliche/prezzario-regionale-(?P<anno>20\d\d)'}
+  file:
+  - {formato: XML, modello: '(?i)/INFRA_Prezzario_Regionale_Basilicata_(?P<anno>20\d\d)[^/|]*(?:nuovo|vigente|aggiornat)[^/|]*\.xml'}
+  - {formato: XML, modello: '(?i)/INFRA_Prezzario_Regionale_Basilicata_(?P<anno>20\d\d)[^/|]*\.xml'}
+  condizioni: "Note legali del sito: uso personale e non commerciale"
+  condizioni_url: https://www.regione.basilicata.it/note-legali/
+  cadenza: "annuale, fra aprile e giugno, con possibili aggiornamenti"
+- sigla: BZ
+  territorio: Provincia di Bolzano
+  pagina: https://contratti-pubblici.provincia.bz.it/it/sistema-informativo-contratti-pubblici/prezzario-provinciale
+  automatica: false
+  motivo: "I collegamenti ai file compaiono solo eseguendo gli script della pagina e il servizio che li fornisce esclude i programmi"
+  condizioni: "CC BY 3.0 (scritta nel file XML)"
+  cadenza: "annuale, a giugno"
+- sigla: CAL
+  territorio: Calabria
+  pagina: https://www.regione.calabria.it/infrastrutture-difesa-del-suolo-e-mobilita/prezzario-regionale-oo-pp/
+  automatica: false
+  file:
+  - {formato: PDF, modello: '(?i)/uploads/(?P<anno>20\d\d)/\d\d/[^/|]*Articoli[^/|]*\.pdf'}
+  motivo: "Sul sito ci sono solo PDF; i formati aperti stanno su una piattaforma con controllo anti-robot"
+  condizioni: "Note legali del sito: uso personale e non commerciale"
+  condizioni_url: https://www.regione.calabria.it/note-legali/
+  cadenza: "irregolare; ultima edizione trovata 2025"
+- sigla: CAM
+  territorio: Campania
+  pagina: https://prezzario.regione.campania.it/
+  controlla: {url: https://gestione-prezzario.regione.campania.it/api/apillppv2-years-v2, metodo: POST}
+  file:
+  - {formato: XML, modello: '/data/(?:[^|]*/)?(?P<anno>20\d\d)[^/|]*XML[^/|]*\.zip'}
+  - {formato: CSV, modello: '/data/(?:[^|]*/)?(?P<anno>20\d\d)[^/|]*CSV[^/|]*\.zip'}
+  condizioni: "CC BY 3.0 (scritta nel file XML)"
+  cadenza: "annuale, fra dicembre e gennaio"
+- sigla: PUC
+  territorio: Cratere del sisma 2016
+  pagina: https://sisma2016.gov.it/
+  controlla: {segui: 'sisma2016\.gov\.it/puc-(?P<anno>20\d\d)/?(?= |$)'}
+  file:
+  - {formato: Excel, modello: '/PUC(?P<anno>20\d\d)[^/|]*tabella-trascodifica[^/|]*\.xlsx'}
+  condizioni: "Non indicate"
+  cadenza: "irregolare (2016, 2022, 2026)"
+- sigla: ER
+  territorio: Emilia-Romagna
+  pagina: https://territorio.regione.emilia-romagna.it/osservatorio/elenco_regionale_prezzi
+  file:
+  - {formato: XML, modello: '(?i)Elenco prezzi ann[oi] (?P<anno>20\d\d) in formato xml'}
+  - {formato: Excel, modello: '(?i)Elenco prezzi ann[oi] (?P<anno>20\d\d) in formato xls'}
+  condizioni: "Licenza del prezzario non indicata; note legali del sito: CC BY-NC-SA 2.5, con citazione della fonte"
+  condizioni_url: https://territorio.regione.emilia-romagna.it/note-legali
+  cadenza: "annuale, a fine dicembre, con possibili correzioni in corso d'anno"
+- sigla: FVG
+  territorio: Friuli Venezia Giulia
+  pagina: https://www.regione.fvg.it/rafvg/cms/RAFVG/infrastrutture-lavori-pubblici/lavori-pubblici/FOGLIA7/
+  controlla: {segui: 'lavori-pubblici/prezzario-(?P<anno>20\d\d)'}
+  file:
+  - {formato: XML, modello: '(?i)Edizione (?P<anno>20\d\d)(?:/\d+)?[^|]*formato XML'}
+  - {formato: Excel, modello: '(?i)Edizione (?P<anno>20\d\d)(?:/\d+)?[^|]*formato EXCEL'}
+  provata: false
+  condizioni: "Da verificare sul sito"
+  cadenza: "annuale, fra maggio e luglio"
+- sigla: LAZ
+  territorio: Lazio
+  pagina: https://www.regione.lazio.it/cittadini/lavori-pubblici-infrastrutture/tariffa-prezzi-lavori-pubblici
+  file:
+  - {formato: CSV, modello: '(?i)/Tariffa[^/|]*?(?P<anno>20\d\d)[^/|]*(?:open|csv|xml|xls)[^/|]*\.(?:zip|xlsx?|xml)'}
+  condizioni: "Non indicate"
+  cadenza: "irregolare; in linea l'edizione 2023, aggiornamento in corso"
+- sigla: LIG
+  territorio: Liguria
+  pagina: https://appaltiliguria.regione.liguria.it/
+  automatica: false
+  motivo: "Il sito esclude i programmi dalla cartella dei file e la pagina richiede una sessione"
+  condizioni: "Non indicate"
+  cadenza: "annuale, fra dicembre e febbraio"
+- sigla: LOM
+  territorio: Lombardia
+  pagina: https://www.regione.lombardia.it/infrastrutture-trasporti-e-mobilita/opere-pubbliche/prezzario-regionale-dei-lavori-pubblici/ser-prezzario-infr
+  file:
+  - {formato: XML, modello: '(?i)/Prezzario_(?P<anno>20\d\d)_LOM\d+_XML[^/|]*\.zip'}
+  - {formato: Excel, modello: '(?i)/Prezzario_(?P<anno>20\d\d)_LOM\d+_XLS[^/|]*\.zip'}
+  condizioni: "La pagina dice «liberamente scaricabili», le note legali del sito limitano il riutilizzo"
+  condizioni_url: https://www.regione.lombardia.it/attivita-istituzionali/comunicazione-istituzionale/policy/note-legali
+  cadenza: "annuale, fra marzo e aprile, con possibili aggiornamenti"
+- sigla: MAR
+  territorio: Marche
+  pagina: https://www.regione.marche.it/Regione-Utile/Edilizia-e-Lavori-Pubblici/Prezzario-regionale-lavori-pubblici
+  automatica: false
+  motivo: "Il sito chiede una verifica anti-robot"
+  condizioni: "Non indicate"
+  cadenza: "annuale, a fine giugno"
+- sigla: MOL
+  territorio: Molise
+  pagina: https://www.regione.molise.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/11521
+  automatica: false
+  motivo: "Nessun formato aperto trovato: gli atti stanno in un archivio che esclude i programmi"
+  condizioni: "Da verificare sul sito"
+  cadenza: "annuale, fra gennaio e marzo"
+- sigla: PIE
+  territorio: Piemonte
+  pagina: https://prezzario.regione.piemonte.it/
+  controlla: {url: https://gestione-prezzario.regione.piemonte.it/api/apillppv2-years-v2, metodo: POST}
+  file:
+  - {formato: XML, modello: '/data/(?:[^|]*/)?(?P<anno>20\d\d)[^/|]*XML[^/|]*\.zip'}
+  - {formato: Excel, modello: '/data/(?:[^|]*/)?(?P<anno>20\d\d)[^/|]*XLS[^/|]*\.zip'}
+  condizioni: "CC BY 3.0 (scritta nel file XML)"
+  cadenza: "annuale, fra aprile e giugno, poi errata corrige"
+- sigla: PUG
+  territorio: Puglia
+  pagina: https://www.regione.puglia.it/web/territorio-mobilita-e-infrastrutture/elenco-prezzi-opere-pubbliche
+  controlla: {url: 'https://dati.puglia.it/ckan/api/3/action/package_search?q=prezzario&rows=20'}
+  file:
+  - {formato: Excel, modello: '(?i)/download/[^/|]*prezzario_regione_puglia_(?P<anno>20\d\d)[^/|]*\.xlsx'}
+  - {formato: CSV, modello: '(?i)/download/(?P<anno>20\d\d)_prezzario_regione_puglia[^/|]*\.csv'}
+  condizioni: "CC BY 4.0"
+  condizioni_url: https://dati.puglia.it/
+  cadenza: "irregolare; i dati aperti escono 2-3 mesi dopo la delibera"
+- sigla: SAR
+  territorio: Sardegna
+  pagina: https://prezzario.regione.sardegna.it/
+  controlla: {url: https://prezzariogestione.regione.sardegna.it/api/apillppv2-years-v2, metodo: POST}
+  file:
+  - {formato: XML, modello: '(?i)/(?P<anno>20\d\d)[^/|]*XML[^/|]*\.zip'}
+  - {formato: Excel, modello: '(?i)/(?P<anno>20\d\d)[^/|]*XLS[^/|]*\.zip'}
+  condizioni: "CC BY 3.0 (scritta nel file XML)"
+  cadenza: "irregolare, fra maggio e luglio"
+- sigla: SIC
+  territorio: Sicilia
+  pagina: https://www.regione.sicilia.it/istituzioni/regione/strutture-regionali/assessorato-infrastrutture-mobilita/dipartimento-regionale-tecnico/commissione-regionale-prezziario/prezziario-unico-regionale-per-lavori-pubblici/prezziario-vigente
+  file:
+  - {formato: Excel, modello: '(?i)/system/files/[^|]*?/prezz[^/|]*?(?P<anno>20\d\d)[^/|]*\.xlsx?'}
+  condizioni: "Riproduzione ammessa citando la fonte, con possibili limiti per l'uso commerciale"
+  condizioni_url: https://www.regione.sicilia.it/note-legali
+  cadenza: "irregolare; negli altri anni proroghe con decreto, senza un file nuovo"
+- sigla: TOS
+  territorio: Toscana
+  pagina: https://dati.toscana.it/dataset/prezzario-lavori
+  controlla: {segui: '/dataset/prezzario-lavori-(?P<anno>20\d\d)(?= |$)'}
+  file:
+  - {formato: XML, modello: '/download/(?P<anno>20\d\d)-(?P<variante>[a-z-]+?)-xml\.zip'}
+  - {formato: CSV, modello: '/download/(?P<anno>20\d\d)-(?P<variante>[a-z-]+?)-csv\.zip'}
+  condizioni: "Creative Commons Attribuzione"
+  condizioni_url: https://dati.toscana.it/dataset/prezzario-lavori
+  cadenza: "annuale, a dicembre, in vigore dal 1° gennaio; un file per provincia"
+- sigla: TN
+  territorio: Provincia di Trento
+  pagina: https://contrattipubblici.provincia.tn.it/Servizi/Elenco-Prezzi-P.A.T.
+  controlla: {segui: 'www\.elencoprezzi(?P<anno>20\d\d)(?:-\d)?\.provincia\.tn\.it/?(?= |$)'}
+  file:
+  - {formato: XPWE, modello: '(?i)Downloads/[^|]*XPWE[^|]*\.zip'}
+  - {formato: XML, modello: '(?i)Downloads/[^|]*XML[^|]*\.zip'}
+  condizioni: "Non indicate"
+  cadenza: "annuale, ai primi di gennaio"
+- sigla: UMB
+  territorio: Umbria
+  pagina: https://www.regione.umbria.it/opere-pubbliche/edizione-in-vigore
+  file:
+  - {formato: Excel, insieme: true, modello: '(?i)Elenco regionale dei prezzi (?P<anno>20\d\d) - (?:Capitoli|Costi)[^|]*corretti'}
+  - {formato: Excel, insieme: true, modello: '(?i)Elenco regionale dei prezzi (?P<anno>20\d\d) - (?:Capitoli|Costi)'}
+  provata: false
+  condizioni: "CC BY 4.0 per i dati aperti"
+  cadenza: "annuale, a marzo; il nome porta l'anno prima"
+- sigla: VDA
+  territorio: Valle d'Aosta
+  pagina: https://www.regione.vda.it/operepubbliche/prezziario/default_i.asp
+  file:
+  - {formato: Excel, insieme: true, modello: '(?i)\| *0[246]_(?:OPERE|IMPIANTI)\w*?_(?P<anno>20\d\d)'}
+  condizioni: "Non indicate; note legali del sito restrittive"
+  condizioni_url: https://www.regione.vda.it/informazioni_utili/note_legali_i.asp
+  cadenza: "annuale, a giugno"
+- sigla: VE
+  territorio: Veneto
+  pagina: https://www.regione.veneto.it/web/lavori-pubblici/prezzario-regionale
+  controlla:
+    url: https://prezzario.regione.veneto.it/
+    estrai: 'data-item="(?P<id>\d+)" data-cod="(?P<anno>20\d\d)"'
+    collegamento: 'https://prezzario.regione.veneto.it/?_rq_=0%090%090%09printexp2024&expMode=0&l1Id={id}&l1Cod={anno}'
+  file:
+  - {formato: XML, modello: 'l1Id=\d+&l1Cod=(?P<anno>20\d\d)'}
+  condizioni: "Note legali del sito: uso non commerciale"
+  condizioni_url: https://www.regione.veneto.it/web/guest/note-legali
+  cadenza: "annuale, fra maggio e giugno, in vigore dal 1° luglio"

@@ -8,12 +8,12 @@ import '../../util/download.dart';
 import '../permessi.dart';
 import 'comune.dart';
 import 'fatture_comuni.dart';
-import 'quadro_contratto.dart';
+import 'riepilogo_contratto.dart';
 
-/// Contabilità → Quadro economico: senza un contratto scelto, tutti i contratti con avanzamento e semaforo della
-/// quadratura; con un contratto, la sua scheda (quadro_contratto.dart).
-class QuadroPagina extends StatelessWidget {
-  const QuadroPagina({super.key});
+/// Riepilogo, la stessa scheda in Procedimento e in Contabilità: senza un contratto scelto, tutti i contratti con avanzamento
+/// e semaforo; con un contratto, i limiti di lavori e somme a disposizione e le fatture classificate (riepilogo_contratto.dart).
+class RiepilogoPagina extends StatelessWidget {
+  const RiepilogoPagina({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +26,7 @@ class QuadroPagina extends StatelessWidget {
               key: const ValueKey('tutti-i-contratti'), onPressed: () => scelto.scegli(null), icon: const Icon(Icons.arrow_back), label: const Text('Tutti i contratti')),
       ]),
       const SizedBox(height: 12),
-      if (scelto.id == null) const VistaInsieme() else QuadroContratto(key: ValueKey('quadro-${scelto.id}'), contrattoId: scelto.id!),
+      if (scelto.id == null) const VistaInsieme() else RiepilogoContratto(key: ValueKey('riepilogo-${scelto.id}'), contrattoId: scelto.id!),
     ]);
   }
 }
@@ -174,7 +174,7 @@ class _VistaInsiemeState extends State<VistaInsieme> {
         ),
         Text('Importi IVA esclusa. Nell\'affidato gli accordi quadro non sono sommati: ci sono i loro contratti applicativi.', style: Theme.of(context).textTheme.bodySmall),
         if ((r['contratti'] as List).isEmpty)
-          const Padding(padding: EdgeInsets.all(12), child: Text('Nessun contratto. Scegline uno qui sopra per scrivere il suo quadro economico, o carica le sue fatture.')),
+          const Padding(padding: EdgeInsets.all(12), child: Text('Nessun contratto con quadro, SAL o fatture. Scegline uno qui sopra, o togli il filtro.')),
         for (final c in (r['contratti'] as List).cast<Map<String, dynamic>>()) _RigaContratto(c),
         if ((r['totale'] as int) > (r['per_pagina'] as int))
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [

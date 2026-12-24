@@ -122,6 +122,9 @@ configMapGenerator:
       - sql/0173_contab_collegamento.sql
       - sql/0174_contabilita_revisione.sql
       - sql/0175_liquidazione_fatture.sql
+      - sql/0176_procedimento_prezzi.sql
+      - sql/0177_prezzari_fonti.sql
+      - sql/0178_quadro_e_prezzario.sql
       - sql/0200_affitti.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL

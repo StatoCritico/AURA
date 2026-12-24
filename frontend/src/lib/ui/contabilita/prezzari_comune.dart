@@ -11,7 +11,7 @@ import '../trasparenza/browser.dart' show scaricaBytes;
 import 'comune.dart';
 
 const basePrezzari = '$baseContabilita/prezzari';
-const formatiPrezzario = ['xpwe', 'xlsx', 'xlsm', 'xls', 'csv', 'xml', 'zip'];
+const formatiPrezzario = ['xpwe', 'xlsx', 'xlsm', 'xls', 'ods', 'csv', 'xml', 'zip'];
 
 typedef Dati = Map<String, dynamic>;
 typedef ScegliFile = Future<FileScelto?> Function(List<String> estensioni);
@@ -131,6 +131,24 @@ class SceltaPrezzario extends StatelessWidget {
 
 String nomePrezzario(Dati p) =>
     ['${p['nome']}', if (p['anno'] != null && !'${p['nome']}'.contains('${p['anno']}')) '${p['anno']}', if (p['contratto'] != null) '${p['contratto']}'].join(' · ');
+
+/// Il prezzario applicabile al contratto (contratti.prezzario_id, o quello del suo accordo quadro): {id, nome, anno, territorio, ereditato}.
+/// Null se non è indicato o non si può leggere: chi lo usa lascia scegliere.
+Future<Dati?> prezzarioDelContratto(ApiClient api, int? contratto) async {
+  if (contratto == null) return null;
+  try {
+    return (await api.get('$baseContabilita/contratti/$contratto') as Dati)['prezzario'] as Dati?;
+  } catch (_) {
+    return null;
+  }
+}
+
+/// «superato · 3 contratti»: un'edizione superata resta, perché serve ai contratti che la usano. Null se non c'è niente da dire.
+String? statoEdizione(Dati p) {
+  final n = p['contratti'] as int? ?? 0;
+  final t = [if (p['superato'] == true) 'superato da un\'edizione più recente', if (n > 0) n == 1 ? 'prezzario di un contratto' : 'prezzario di $n contratti'];
+  return t.isEmpty ? null : t.join(' · ');
+}
 
 /// Validità dell'edizione: evidente solo se non è quella in vigore.
 class AvvisoValidita extends StatelessWidget {

@@ -65,6 +65,8 @@ x-comune: &comune
     CONTABILITA_CERTIFICATO_PASSWORD: ${CONTABILITA_CERTIFICATO_PASSWORD:-}
     CONTABILITA_CA: ${CONTABILITA_CA:-}  # autorità di certificazione interna (PEM)
     CONTABILITA_GIRO: ${CONTABILITA_GIRO:-true}  # false = nessun giro periodico
+    PREZZARI_ORA: ${PREZZARI_ORA:-3}  # ora di notte del controllo dei siti dei prezzari; -1 = solo «Controlla ora»
+    PREZZARI_GIORNO: ${PREZZARI_GIORNO:-7}  # 1 = lunedì ... 7 = domenica; 0 = ogni notte
     RISERVATEZZA_CONSERVAZIONE_MESI: ${RISERVATEZZA_CONSERVAZIONE_MESI:-12}
     # modello di embedding per la ricerca (vuoto = solo per parole), es. vLLM sul computer:
     # EMBEDDING_BASE_URL=http://host.docker.internal:8002/v1 EMBEDDING_MODEL=BAAI/bge-m3

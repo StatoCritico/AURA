@@ -68,7 +68,7 @@ class Quadro(unittest.TestCase):
     def test_precompila(self):
         c = {"importo": D(100000), "importo_sicurezza": D(5000), "importo_base": D(110000), "iva_percentuale": D(22), "importo_incentivi": D(2000)}
         v = {x["codice"]: x for x in Q.precompila(c, None, "lavori", "affidamento")}
-        self.assertEqual((v["A1"]["importo"], v["A2"]["importo"], v["ECO"]["importo"], v["B9.1"]["importo"], v["B6"]["importo"]),
+        self.assertEqual((v["A1"]["importo"], v["A2"]["importo"], v["ECO"]["importo"], v["B8.1"]["importo"], v["B5"]["importo"]),
                          (D(95000), D(5000), D(15000), D(2000), None))  # fmt: skip
         self.assertEqual(v["A1"]["fonte"], "Contratto: importo contrattuale meno la sicurezza")
         v = {x["codice"]: x for x in Q.precompila(c, None, "lavori", "iniziale")}
@@ -154,7 +154,7 @@ class Avanzamento(unittest.TestCase):
         a = Q.avanzamento(s)
         self.assertEqual((a["contabilizzato"], a["liquidato"], a["fatturato"], a["revisione_prezzi"]), (D("1634.50"), D(1200), None, D(20)))
         self.assertEqual((Q.avanzamento(s, "a")["contabilizzato"], Q.avanzamento(s, "a")["affidato"], Q.avanzamento(s, "b")["fonti"]["contabilizzato"]),
-                         (D(400), D(1000), "atti contabili di AURA"))  # fmt: skip
+                         (D(400), D(1000), "atti contabili di AURA o importi a mano"))  # fmt: skip
         # anticipazione 20.000 recuperata per 8.000 nel SAL 1: certificato 40.000 - 200 - 8.000
         s = caso(sal=[{"id": "s1", "ordine_id": None, "numero": 1, "data": None, "totale": D(40000)}],
                  certificati=[certificato(1, 31800, 200, 200, recupero_anticipazione=D(8000))],
@@ -170,8 +170,10 @@ class Avanzamento(unittest.TestCase):
         s = Q.Situazione(contratto={"importo": None, "accordo_quadro": False})
         self.assertEqual(Q.semaforo(Q.quadratura(s)), "non_verificabile")
         self.assertIsNone(Q.avanzamento(s)["residui"]["da_fatturare"])
-        i = Q.Situazione(contratto={"importo": None, "accordo_quadro": False}, quadri=[quadro("iniziale", [voce("A1", 1000, True), voce("B6", 200)])])
-        self.assertEqual(esiti(i)["imprevisti"], "attenzione")
+        i = Q.Situazione(contratto={"importo": None, "accordo_quadro": False}, quadri=[quadro("iniziale", [voce("A1", 1000, True), voce("B1", 60), voce("B5", 60), voce("A4", 30)])])
+        self.assertEqual((esiti(i)["imprevisti"], esiti(i)["mitigazione"]), ("attenzione", "attenzione"))  # 12% e 2,6%
+        i.quadri[0]["voci"][1]["importo"] = D(20)
+        self.assertEqual(esiti(i)["imprevisti"], "ok")
 
 
 if __name__ == "__main__":

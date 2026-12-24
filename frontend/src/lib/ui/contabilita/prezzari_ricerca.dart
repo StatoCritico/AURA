@@ -261,10 +261,13 @@ String testoAppunti(Dati v) =>
 
 /// Scheda della voce: testo intero, incidenze, la stessa voce negli altri prezzari. Restituisce true se è stata modificata.
 class FinestraVoce extends StatefulWidget {
-  const FinestraVoce({super.key, required this.stato, required this.id});
+  const FinestraVoce({super.key, required this.stato, required this.id, this.scelte = true});
 
   final StatoPrezzari stato;
   final int id;
+
+  /// Con il pulsante delle voci scelte da esportare (non nell'albero di Procedimento → Prezzari, dove non si esporta).
+  final bool scelte;
 
   @override
   State<FinestraVoce> createState() => _FinestraVoceState();
@@ -317,7 +320,7 @@ class _FinestraVoceState extends State<FinestraVoce> {
     final v = _voce;
     final testi = Theme.of(context).textTheme;
     final altri = ((v?['altri'] as List?) ?? const []).cast<Dati>();
-    final modificabile = v != null && v['prezzario']['modificabile'] == true;
+    final modificabile = widget.scelte && v != null && v['prezzario']['modificabile'] == true;
     return FinestraLarga(
       titolo: v == null ? 'Voce' : '${v['codice']}',
       larghezza: 760,
@@ -334,7 +337,7 @@ class _FinestraVoceState extends State<FinestraVoce> {
                 await Clipboard.setData(ClipboardData(text: testoAppunti(v)));
                 if (context.mounted) mostraMessaggio(context, 'Voce copiata: codice, descrizione, unità di misura e prezzo');
               }),
-          ListenableBuilder(
+          if (widget.scelte) ListenableBuilder(
             listenable: widget.stato,
             builder: (_, _) => FilledButton.tonal(
                 onPressed: () => widget.stato.scambia({...v, 'prezzario': v['prezzario']['nome']}),

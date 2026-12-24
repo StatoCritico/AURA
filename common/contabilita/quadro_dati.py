@@ -11,18 +11,23 @@ from sqlalchemy import String, cast, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from common.contabilita import modelli as M
+from common.contabilita import riepilogo as R
 from common.contabilita.contratti_dati import blocchi, dati_contratti
 from common.contabilita.fatture import certificati_di, impostazioni_ente
 from common.contabilita.numeri import somma
-from common.contabilita.quadro import Situazione
+from common.contabilita.quadro import LAVORI, Situazione, tipo_predefinito
 from common.contratti.contabilita_odl import CAMPO_PAGAMENTO, CAMPO_PROGRESSIVO, valori_atto
 from common.contratti.modelli import OrdineLavoro, PropostaContratto
 from common.models import Bozza
-from common.nocobase.modelli import Contratto
+from common.nocobase import scrittura
+from common.nocobase.db import ha_colonna
+from common.nocobase.modelli import Contratto, Ruolo
+from common.procedimento.economico import AGGIUNTE, senza_doppioni, voci_da_atti
+from common.procedimento.modelli import ProcedimentoVoce
 
 CAMPI_VOCE = ("codice", "sezione", "descrizione", "importo", "aliquota_iva", "contrattuale", "fonte", "ordine")
-CAMPI_QUADRO = ("id", "contratto_id", "versione", "nome", "tipo", "fase", "data", "atto", "importo_atto", "vigente", "note", "creato_da", "updated_at")
-_CAMPI_FATTURA = ("numero", "data", "segno", "tipo_documento", "stato", "da_confermare", "netto_a_pagare", "riepiloghi", "fornitore", "data_scadenza")
+CAMPI_QUADRO = ("id", "contratto_id", "versione", "nome", "tipo", "fase", "data", "atto", "importo_atto", "vigente", "note", "creato_da", "updated_at", "oggetto", "cup")
+_CAMPI_FATTURA = ("numero", "data", "segno", "tipo_documento", "stato", "da_confermare", "netto_a_pagare", "riepiloghi", "fornitore", "data_scadenza", "causale")
 
 
 async def quadri_di(s: AsyncSession, ente_id: str, contratti: Iterable[int]) -> dict[int, list[dict[str, Any]]]:
@@ -40,6 +45,17 @@ async def quadri_di(s: AsyncSession, ente_id: str, contratti: Iterable[int]) -> 
     return out
 
 
+async def quadri_liberi(s: AsyncSession, ente_id: str) -> list[dict[str, Any]]:
+    """I quadri scritti prima dell'appalto, senza contratto, con le voci: dal più recente."""
+    Q = M.QuadroEconomico
+    righe = (await s.scalars(select(Q).where(Q.ente_id == ente_id, Q.contratto_id.is_(None), Q.eliminato_il.is_(None)).order_by(Q.updated_at.desc(), Q.id))).all()
+    out = {x.id: {**{k: getattr(x, k) for k in CAMPI_QUADRO}, "voci": []} for x in righe}
+    for b in blocchi(out):
+        for v in (await s.scalars(select(M.VoceQuadro).where(M.VoceQuadro.quadro_id.in_(b)).order_by(M.VoceQuadro.ordine))).all():
+            out[v.quadro_id]["voci"].append({k: getattr(v, k) for k in CAMPI_VOCE})
+    return list(out.values())
+
+
 async def situazioni(s: AsyncSession, sd: AsyncSession, ente_id: str, contratti: Mapping[int, dict[str, Any]]) -> dict[int, Situazione]:
     """{id: situazione} dei [contratti] (da contratti_dati.dati_contratti)."""
     tolleranza = (await impostazioni_ente(s, ente_id)).tolleranza
@@ -55,10 +71,13 @@ async def situazioni(s: AsyncSession, sd: AsyncSession, ente_id: str, contratti:
             out[x.contratto_id].sal.append({"id": x.id, "ordine_id": x.ordine_id, "numero": x.numero, "data": x.data, "totale": x.totale})
         for c in (await certificati_di(s, ente_id, b)).values():
             out[c["contratto_id"]].certificati.append(c)
-        await _quote(s, ente_id, b, out)
+        for i, quote in (await _quote(s, ente_id, b)).items():
+            out[i].quote = quote
         await _atti(s, ente_id, b, out)
+        await _a_mano(s, ente_id, b, out)
         await _revisioni(s, ente_id, b, out)
     await _accordi(sd, out)
+    await _collegati(s, sd, ente_id, out)
     return out
 
 
@@ -67,7 +86,8 @@ async def situazione(s: AsyncSession, sd: AsyncSession, ente_id: str, contratto_
     return (await situazioni(s, sd, ente_id, contratti)).get(contratto_id)
 
 
-async def _quote(s: AsyncSession, ente_id: str, ids: list[int], out: dict[int, Situazione]) -> None:
+async def _quote(s: AsyncSession, ente_id: str, ids: list[int]) -> dict[int, list[dict[str, Any]]]:
+    out: dict[int, list[dict[str, Any]]] = {}
     F, Q = M.Fattura, M.QuotaFattura
     # la fattura intera, non solo le quote di questi contratti
     tutte = select(Q.fattura_id, func.sum(Q.imponibile).label("quote")).group_by(Q.fattura_id).subquery()
@@ -76,11 +96,70 @@ async def _quote(s: AsyncSession, ente_id: str, ids: list[int], out: dict[int, S
          .outerjoin(pagati, pagati.c.fattura_id == F.id).where(F.ente_id == ente_id, F.eliminato_il.is_(None), Q.contratto_id.in_(ids))
          .order_by(F.data, F.numero))  # fmt: skip
     for quota, f, totale, pagato in (await s.execute(q)).all():
-        out[quota.contratto_id].quote.append({
+        out.setdefault(quota.contratto_id, []).append({
             "id": quota.id, "fattura_id": f.id, "contratto_id": quota.contratto_id, "ordine_id": quota.ordine_id, "certificato_id": quota.certificato_id,
             "voce_quadro": quota.voce_quadro, "imponibile": quota.imponibile, "iva": quota.iva, "proposta": quota.proposta,
             **{k: getattr(f, k) for k in _CAMPI_FATTURA}, "fattura_imponibile": f.imponibile, "quote_fattura": Decimal(str(totale)).quantize(Decimal("0.01")),
             "pagato": Decimal(str(pagato)).quantize(Decimal("0.01")) if pagato is not None else Decimal(0)})  # fmt: skip
+    return out
+
+
+async def _a_mano(s: AsyncSession, ente_id: str, ids: list[int], out: dict[int, Situazione]) -> None:
+    """Varianti, SAL e pagamenti scritti a mano nel Riepilogo. SAL e pagamenti valgono come gli atti contabili (solo dove mancano i
+    documenti di AURA) e quelli già presenti come atto non si contano due volte."""
+    V = ProcedimentoVoce
+    per: dict[int, list[dict[str, Any]]] = {}
+    for v in (await s.scalars(select(V).where(V.ente_id == ente_id, V.contratto_id.in_([str(i) for i in ids])))).all():
+        per.setdefault(int(v.contratto_id), []).append({"tipo": v.tipo, "numero": v.numero, "data": v.data, "importo": v.importo})
+    for i, voci in per.items():
+        x = out[i]
+        atti = voci_da_atti([{"id": None, "oggetto": None, "valori": a} for gruppo in x.atti.values() for a in gruppo])
+        buone = [v for v in senza_doppioni(voci, atti) if not v["doppia"]]
+        aggiunte = [v["importo"] for v in buone if v["tipo"] in AGGIUNTE and v["tipo"] != "revisione_prezzi"]
+        x.varianti_a_mano = somma(aggiunte) if aggiunte else None
+        for v in buone:
+            campo = {"sal": CAMPO_PROGRESSIVO, "pagamento": CAMPO_PAGAMENTO, "anticipazione": CAMPO_PAGAMENTO}.get(v["tipo"])
+            if campo:
+                x.atti.setdefault(None, []).append({campo: f"{v['importo']:.2f}".replace(".", ",")})
+
+
+async def _collegati(s: AsyncSession, sd: AsyncSession, ente_id: str, out: dict[int, Situazione]) -> None:
+    """Applicativi di un accordo quadro e incarichi (dai ruoli o scelti dall'ufficio), con le loro fatture."""
+    ruoli: dict[int, dict[int, list[Any]]] = {}
+    serviti: dict[int, set[int]] = {}
+    if await ha_colonna(sd, Ruolo, "contratto_servito_id"):
+        base = await scrittura.seleziona(sd, Ruolo)
+        for b in blocchi(out):
+            for r in (await sd.scalars(base.where(Ruolo.contratto_servito_id.in_(b), Ruolo.contratto_id.is_not(None)).order_by(Ruolo.id))).all():
+                if r.contratto_id != r.contratto_servito_id:
+                    ruoli.setdefault(r.contratto_servito_id, {}).setdefault(r.contratto_id, []).append(r)
+        for b in blocchi(c for x in ruoli.values() for c in x):
+            for c, servito in (await sd.execute(select(Ruolo.contratto_id, Ruolo.contratto_servito_id).where(
+                    Ruolo.contratto_id.in_(b), Ruolo.contratto_servito_id.is_not(None), Ruolo.valido_al.is_(None)))).all():  # fmt: skip
+                serviti.setdefault(c, set()).add(servito)
+    scelte: dict[int, dict[int, dict[str, Any]]] = {}
+    C = M.ContrattoDelQuadro
+    for b in blocchi(out):
+        for r in (await s.scalars(select(C).where(C.ente_id == ente_id, C.contratto_id.in_(b)))).all():
+            scelte.setdefault(r.contratto_id, {})[r.collegato_id] = {"voce": r.voce, "percentuale": r.percentuale, "escluso": r.escluso}
+    figli = {i: [f["id"] for f in x.applicativi] for i, x in out.items()}
+    tutti = {c for i in out for c in (*figli[i], *ruoli.get(i, {}), *scelte.get(i, {}))}
+    if not tutti:
+        return
+    contratti = await dati_contratti(sd, tutti)
+    quote: dict[int, list[dict[str, Any]]] = {}
+    for b in blocchi(tutti):
+        quote.update(await _quote(s, ente_id, b))
+    for i, x in out.items():
+        lavori = (x.vigente["tipo"] if x.vigente else tipo_predefinito(x.contratto.get("natura"))) == LAVORI
+        for c in dict.fromkeys([*figli[i], *ruoli.get(i, {}), *scelte.get(i, {})]):
+            if c not in contratti or c == i:
+                continue
+            propri = ruoli.get(i, {}).get(c, [])
+            compensi = [r.compenso for r in propri if r.compenso is not None]
+            voce = R.collegato(contratti[c], ruoli=[r.tipo_ruolo or r.titolo for r in propri], serviti=len(serviti.get(c, ())), scelta=scelte.get(i, {}).get(c),
+                               compenso=somma(compensi) if compensi and len(serviti.get(c, ())) <= 1 else None, lavori=lavori, applicativo=c in figli[i])  # fmt: skip
+            x.collegati.append({**voce, "quote": quote.get(c, [])})
 
 
 async def _atti(s: AsyncSession, ente_id: str, ids: list[int], out: dict[int, Situazione]) -> None:

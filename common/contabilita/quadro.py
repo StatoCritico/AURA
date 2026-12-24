@@ -32,31 +32,32 @@ FASI = {"iniziale": "Iniziale (progetto o richiesta)", "affidamento": "Dopo l'af
 FONTE_LAVORI = "Voci dell'Allegato I.7, art. 5, del D.Lgs. 36/2023"
 FONTE_SERVIZI = "Schema proposto da AURA: per servizi e forniture il Codice non fissa un elenco di voci"
 
-# codice, sezione, descrizione, contrattuale, lettera dell'art. 5
+# codice, sezione, descrizione, contrattuale, lettera dell'art. 5. I codici B seguono i numeri della lettera e): B5 = e.5
 _VOCI_LAVORI = (
     ("A1", "A", "Lavori a corpo e a misura, al netto del ribasso", True, "a"),
-    ("A2", "A", "Oneri della sicurezza non soggetti a ribasso", True, "b"),
-    ("A3", "A", "Misure di prevenzione delle infiltrazioni criminali, non soggette a ribasso", True, "c"),
-    ("B1", "B", "Mitigazione e compensazione dell'impatto ambientale e sociale, monitoraggio", False, "d"),
-    ("B2", "B", "Lavori in amministrazione diretta esclusi dall'appalto, anche con rimborso su fattura", False, "e.1"),
-    ("B3", "B", "Rilievi, accertamenti e indagini a cura della stazione appaltante", False, "e.2"),
-    ("B4", "B", "Rilievi, accertamenti e indagini a cura del progettista", False, "e.3"),
-    ("B5", "B", "Allacciamenti ai pubblici servizi e superamento di interferenze", False, "e.4"),
-    ("B6", "B", "Imprevisti", False, "e.5"),
-    ("B7", "B", "Accantonamenti per revisione prezzi e modifiche (artt. 60 e 120, comma 1, lettera a)", False, "e.6"),
-    ("B8", "B", "Acquisizione di aree e immobili, indennizzi", False, "e.7"),
-    ("B9", "B", "Spese tecniche: progettazione, sicurezza, direzione lavori, contabilità, incentivi (art. 45)", False, "e.8"),
-    ("B10", "B", "Supporto al RUP, assicurazione dei dipendenti, verifica del progetto (art. 42)", False, "e.9"),
-    ("B11", "B", "Spese dell'art. 45, commi 6 e 7", False, "e.10"),
-    ("B12", "B", "Commissioni giudicatrici", False, "e.11"),
-    ("B13", "B", "Pubblicità", False, "e.12"),
-    ("B14", "B", "Prove di laboratorio, accertamenti e verifiche tecniche", False, "e.13"),
-    ("B15", "B", "Collaudi", False, "e.14"),
-    ("B16", "B", "Verifica preventiva dell'interesse archeologico", False, "e.15"),
-    ("B17", "B", "Rimedi alternativi alla tutela giurisdizionale", False, "e.16"),
-    ("B18", "B", "Opere d'arte (legge 717/1949)", False, "e.17"),
-    ("B19", "B", "Altre imposte e contributi dovuti per legge (l'IVA è calcolata voce per voce)", False, "e.18"),
-)
+    ("A2", "A", "Costi della sicurezza non soggetti a ribasso", True, "b"),
+    ("A3", "A", "Misure di prevenzione e contrasto delle infiltrazioni criminali, non soggette a ribasso", True, "c"),
+    ("A4", "A", "Opere di mitigazione e compensazione dell'impatto ambientale e sociale (massimo 2% del costo dell'opera) e monitoraggio ambientale", False, "d"),
+    ("B1", "B", "Lavori in amministrazione diretta esclusi dall'appalto, anche con rimborso previa fattura", False, "e.1"),
+    ("B2", "B", "Rilievi, accertamenti e indagini a cura della stazione appaltante", False, "e.2"),
+    ("B3", "B", "Rilievi, accertamenti e indagini a cura del progettista", False, "e.3"),
+    ("B4", "B", "Allacciamenti ai pubblici servizi e superamento di interferenze", False, "e.4"),
+    ("B5", "B", "Imprevisti", False, "e.5"),
+    ("B6", "B", "Accantonamenti per revisione prezzi e modifiche (artt. 60 e 120, comma 1, lettera a)", False, "e.6"),
+    ("B7", "B", "Acquisizione di aree o immobili, indennizzi", False, "e.7"),
+    ("B8", "B", "Spese tecniche: progettazione e attività preliminari, coordinamento della sicurezza, conferenze di servizi, direzione lavori, "
+                "assistenza, contabilità, incentivi (art. 45)", False, "e.8"),
+    ("B9", "B", "Supporto al RUP, assicurazione dei progettisti dipendenti, verifica preventiva della progettazione (art. 42)", False, "e.9"),
+    ("B10", "B", "Spese dell'art. 45, commi 6 e 7", False, "e.10"),
+    ("B11", "B", "Commissioni giudicatrici", False, "e.11"),
+    ("B12", "B", "Pubblicità", False, "e.12"),
+    ("B13", "B", "Prove di laboratorio, accertamenti e verifiche tecniche (art. 116, comma 11), eventuale monitoraggio successivo", False, "e.13"),
+    ("B14", "B", "Collaudo tecnico-amministrativo, collaudo statico e altri collaudi specialistici", False, "e.14"),
+    ("B15", "B", "Verifica preventiva dell'interesse archeologico (art. 41, comma 4)", False, "e.15"),
+    ("B16", "B", "Rimedi alternativi alla tutela giurisdizionale", False, "e.16"),
+    ("B17", "B", "Opere artistiche, se dovute (legge 717/1949)", False, "e.17"),
+    ("B18", "B", "Altre imposte e contributi dovuti per legge (l'IVA è calcolata voce per voce)", False, "e.18"),
+)  # fmt: skip
 _VOCI_SERVIZI = (
     ("A1", "A", "Prestazioni o forniture affidate", True, None),
     ("A2", "A", "Oneri della sicurezza da interferenze, non soggetti a ribasso", True, None),
@@ -68,6 +69,7 @@ _VOCI_SERVIZI = (
     ("B6", "B", "Supporto al direttore dell'esecuzione e verifica di conformità", False, None),
     ("B7", "B", "Altre imposte e contributi dovuti per legge (l'IVA è calcolata voce per voce)", False, None),
 )
+DA_AFFIDARE = {LAVORI: "Lavori a corpo e a misura, soggetti a ribasso", SERVIZI_FORNITURE: "Prestazioni o forniture da affidare"}
 ECONOMIE = "ECO"  # economie da ribasso, dopo l'affidamento
 
 
@@ -112,10 +114,7 @@ def precompila(contratto: Mapping[str, Any], proposta: Mapping[str, Any] | None,
     affidato = None if importo is None else importo - (sicurezza or ZERO)
     if fase == "iniziale":
         metti("A1", base, f"{fonte_base}: importo a base di affidamento", aliquota)
-        if tipo == LAVORI:
-            per_codice["A1"]["descrizione"] = "Lavori a corpo e a misura, soggetti a ribasso"
-        else:
-            per_codice["A1"]["descrizione"] = "Prestazioni o forniture da affidare"
+        per_codice["A1"]["descrizione"] = DA_AFFIDARE[tipo]
     else:
         come = "importo contrattuale" + (" meno la sicurezza" if sicurezza else ", oneri della sicurezza non indicati" if sicurezza is None else "")
         metti("A1", affidato, f"{fonte_importo}: {come}", aliquota)
@@ -123,14 +122,14 @@ def precompila(contratto: Mapping[str, Any], proposta: Mapping[str, Any] | None,
     incentivi, fonte = leggi("importo_incentivi")
     if incentivi is not None:
         if tipo == LAVORI:  # la lettera e.8 li mette con le spese tecniche: qui a parte, perché l'importo è noto
-            per_codice["B9"]["descrizione"] = "Spese tecniche: progettazione, sicurezza, direzione lavori, contabilità (incentivi a parte)"
-            aggiungi("B9.1", "Incentivi alle funzioni tecniche (art. 45)", incentivi, ZERO, fonte)
+            per_codice["B8"]["descrizione"] = "Spese tecniche: progettazione, sicurezza, direzione lavori, contabilità (incentivi a parte)"
+            aggiungi("B8.1", "Incentivi alle funzioni tecniche (art. 45)", incentivi, ZERO, fonte)
         else:
             metti("B4", incentivi, fonte, ZERO)
     opzioni, fonte = leggi("importo_opzioni")
     if opzioni is not None:
         if tipo == LAVORI:
-            aggiungi("B7.1", "Opzioni previste nell'affidamento", opzioni, aliquota, fonte)
+            aggiungi("B6.1", "Opzioni previste nell'affidamento", opzioni, aliquota, fonte)
         else:
             metti("B1", opzioni, fonte, aliquota)
     if fase != "iniziale" and base is not None and affidato is not None and base > affidato:
@@ -197,6 +196,8 @@ class Situazione:
     quote: list[dict[str, Any]] = field(default_factory=list)  # quota + dati della fattura + pagato (somma dei pagamenti)
     atti: dict[str | None, list[dict]] = field(default_factory=dict)  # atti contabili scritti in AURA, per OdL
     revisioni: list[dict[str, Any]] = field(default_factory=list)  # ordine_id, importo
+    varianti_a_mano: Decimal | None = None  # varianti e opzioni scritte nel Riepilogo, per i contratti senza un quadro di variante
+    collegati: list[dict[str, Any]] = field(default_factory=list)  # incarichi e applicativi nel quadro (riepilogo.py)
     applicativi: list[dict[str, Any]] = field(default_factory=list)  # di un accordo quadro: codice, importo
     accordo: dict[str, Any] | None = None  # di un contratto applicativo: codice, importo, totale degli applicativi
     tolleranza: Decimal = Decimal("1.00")
@@ -236,7 +237,7 @@ def _contabilizzato(s: Situazione, ordine: str | None) -> tuple[Decimal, str] | 
         ultimo = max(propri, key=lambda x: x["numero"])
         return ultimo["totale"], f"SAL n. {ultimo['numero']}"
     progressivi = [v for a in s.atti.get(ordine, []) if (v := contabilita_odl.importo(a.get(contabilita_odl.CAMPO_PROGRESSIVO))) is not None]
-    return (max(progressivi), "atti contabili di AURA") if progressivi else None
+    return (max(progressivi), "atti contabili di AURA o importi a mano") if progressivi else None
 
 
 def _liquidato_atti(s: Situazione, ordine: str | None) -> Decimal | None:
@@ -250,7 +251,8 @@ def varianti(s: Situazione) -> tuple[Decimal | None, Decimal | None, Decimal]:
     importo = s.contratto["importo"]
     vigente, base = s.vigente, s.di_affidamento
     if not vigente or not base or vigente is base or vigente["fase"] == "iniziale":
-        return importo, importo, ZERO
+        a_mano = s.varianti_a_mano or ZERO
+        return importo, None if importo is None else importo + a_mano, a_mano
     nuovo, vecchio = totali(vigente["voci"])["contrattuale"], totali(base["voci"])["contrattuale"]
     if nuovo is None or vecchio is None:
         return importo, importo, ZERO
@@ -273,8 +275,10 @@ def avanzamento(s: Situazione, ordine_id: str | None = None) -> dict[str, Any]:
     if ordine_id is None:
         affidato, aggiornato, delta = varianti(s)
         fonti["affidato"] = "importo del contratto"
-        if delta:
+        if delta and s.di_affidamento and s.vigente is not s.di_affidamento and s.vigente["fase"] != "iniziale":
             fonti["varianti"] = f"quadro «{s.vigente['nome']}» rispetto a «{s.di_affidamento['nome']}»"
+        elif delta:
+            fonti["varianti"] = "scritte a mano nel Riepilogo"
         chiavi: list[str | None] = list(dict.fromkeys([None, *(o["id"] for o in s.ordini), *(x["ordine_id"] for x in s.sal)]))
         certificati, quote, revisioni = s.certificati, s.quote, s.revisioni
     else:
@@ -293,7 +297,7 @@ def avanzamento(s: Situazione, ordine_id: str | None = None) -> dict[str, Any]:
     if certificati:
         fonti["certificato"] = f"{len(certificati)} certificat{'o emesso' if len(certificati) == 1 else 'i emessi'}"
     elif atti:
-        certificato, fonti["certificato"] = somma(atti), "atti di liquidazione di AURA"
+        certificato, fonti["certificato"] = somma(atti), "atti di liquidazione di AURA o importi a mano"
     fatturato = liquidato = pagato = None
     if quote:
         fatturato = somma(q["segno"] * q["imponibile"] for q in quote)
@@ -307,7 +311,7 @@ def avanzamento(s: Situazione, ordine_id: str | None = None) -> dict[str, Any]:
         fonti["fatturato"] = f"{n} fattur{'a' if n == 1 else 'e'}"
         fonti["liquidato"], fonti["pagato"] = "stato delle fatture", "pagamenti delle fatture"
     elif atti:
-        liquidato, fonti["liquidato"] = somma(atti), "atti di liquidazione di AURA"
+        liquidato, fonti["liquidato"] = somma(atti), "atti di liquidazione di AURA o importi a mano"
     # le fatture al lordo comprendono la ritenuta dello 0,50% che il certificato toglie; l'anticipazione non ha un certificato di SAL
     ritenute = somma(c["ritenuta"] for c in certificati if c["ritenuta"] and _forma(s, c) == "lordo")
     anticipi = somma(q["segno"] * q["imponibile"] for q in quote if q["tipo_documento"] in ("TD02", "TD03") and not q["certificato_id"])
@@ -457,13 +461,20 @@ def _quadro(s: Situazione, a: Mapping[str, Any], v: _Verifiche) -> None:
 
 
 def _imprevisti(q: Mapping[str, Any], tot: Mapping[str, Any], v: _Verifiche) -> None:
-    """Lavori: dal 5 al 10% dell'importo a base di affidamento, sicurezza compresa (Allegato I.7, art. 5, comma 2)."""
-    imprevisti = next((x["importo"] for x in q["voci"] if x["codice"] == "B6"), None)
-    if q["tipo"] != LAVORI or not tot["contrattuale"] or imprevisti is None:
+    """Lavori: imprevisti e lavori in amministrazione diretta dal 5 al 10% dell'importo a base di gara, sicurezza compresa
+    (Allegato I.7, art. 5, comma 2); mitigazione e compensazione entro il 2% del costo dell'opera (comma 1, lettera d)."""
+    if q["tipo"] != LAVORI:
         return
-    percento = cent(imprevisti * 100 / tot["contrattuale"])
-    v.metti("imprevisti", "Imprevisti fra il 5 e il 10%", OK if 5 <= percento <= 10 else ATTENZIONE,
-            f"Gli imprevisti sono il {euro(percento)}% dell'importo a base di affidamento (Allegato I.7, art. 5, comma 2)")  # fmt: skip
+    per_codice = {x["codice"]: x["importo"] for x in q["voci"]}
+    if tot["contrattuale"] and per_codice.get("B5") is not None:
+        insieme = per_codice["B5"] + (per_codice.get("B1") or ZERO)
+        percento = cent(insieme * 100 / tot["contrattuale"])
+        v.metti("imprevisti", "Imprevisti e amministrazione diretta fra il 5 e il 10%", OK if 5 <= percento <= 10 else ATTENZIONE,
+                f"Sono il {euro(percento)}% dell'importo a base di gara (Allegato I.7, art. 5, comma 2)")  # fmt: skip
+    if per_codice.get("A4") and tot["imponibile"]:
+        percento = cent(per_codice["A4"] * 100 / tot["imponibile"])
+        v.metti("mitigazione", "Mitigazione e compensazione entro il 2%", OK if percento <= 2 else ATTENZIONE,
+                f"Sono il {euro(percento)}% del quadro, IVA esclusa. Il limite non comprende il monitoraggio ambientale (Allegato I.7, art. 5, lettera d)")  # fmt: skip
 
 
 def _certificati(s: Situazione, v: _Verifiche) -> None:

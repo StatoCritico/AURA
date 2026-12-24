@@ -51,8 +51,8 @@ class RevisioneApi(unittest.TestCase):
 
             motore = create_async_engine(cls.url)
             async with AsyncSession(motore) as db:
-                await abilita_tecnici(db, ("contabilita",))
-                await db.execute(text("UPDATE gruppo_voci SET permesso = :p WHERE voce LIKE 'contabilita.%'"), {"p": livello})
+                await abilita_tecnici(db, ("contabilita", "procedimento"))
+                await db.execute(text("UPDATE gruppo_voci SET permesso = :p WHERE voce LIKE 'contabilita.%' OR voce LIKE 'procedimento.%'"), {"p": livello})
                 await db.commit()
             await motore.dispose()
 

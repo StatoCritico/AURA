@@ -124,13 +124,14 @@ def con_voce(
 
 
 def richiede_voce(
-    voce: str,
+    voce: str | tuple[str, ...],
     livello: str = G.USA,
     modulo: str | None = None,
     scheda: Callable[[dict[str, Any]], str | None] | None = None,
 ):
-    if voce not in G.VOCI:
-        raise ValueError(f"Voce del menu sconosciuta: {voce}")
+    for v in (voce,) if isinstance(voce, str) else voce:  # una tupla: basta il permesso su una delle voci
+        if v not in G.VOCI:
+            raise ValueError(f"Voce del menu sconosciuta: {v}")
     if livello not in (G.USA, G.MOSTRA):
         raise ValueError("Il livello richiesto è 'usa' o 'mostra'")
 

@@ -68,6 +68,8 @@ from common.contratti import (
     schede_annidate,
     servizio_professionale,
 )
+from common.contabilita import prezzari
+from common.contabilita.modelli import Prezzario
 from common.contratti import assistenti
 from common.contratti import importazione as imp
 from common.contratti import rup_anagrafica as ra
@@ -309,6 +311,9 @@ async def riferimenti():
         "categorie_accordo_quadro": list(P.CATEGORIE_ACCORDO_QUADRO),
         "incentivi": list(P.INCENTIVI),
         "provvedimenti": list(P.PROVVEDIMENTI),
+        "prezzari": [{"id": p.id, "nome": p.nome, "anno": p.anno, "territorio": p.territorio} for p in await db().scalars(
+            select(Prezzario).where(Prezzario.ente_id == ente_id(), Prezzario.eliminato_il.is_(None), Prezzario.numero_voci > 0)
+            .order_by(Prezzario.territorio, Prezzario.anno.desc(), Prezzario.nome))],
     }
 
 
@@ -797,6 +802,7 @@ class ContrattoIn(BaseModel):
     cui: str | None = Field(None, max_length=21)
     percorso_cartella: str | None = Field(None, max_length=400)
     data_avvio_procedura: date | None = None
+    prezzario_id: str | None = Field(None, max_length=36)  # edizione applicabile (prezzari.id): affidamenti, AQ, gare e applicativi
     note: str | None = None
     # codice degli appalti (contratti.codice_appalti_id) e data di nascita (= data_avvio_procedura,
     # nome della versione precedente: fino al 10/12/2026 stava in contratti_aura)
@@ -833,6 +839,7 @@ class _Nomi:
         self.colonne: set[str] = set()
         self.colonne_rup: set[str] = set()
         self.ha_cig = False
+        self.prezzari: dict[int, dict[str, Any]] = {}
 
     @classmethod
     async def carica(cls, contratti: list[Contratto]) -> _Nomi:
@@ -848,6 +855,7 @@ class _Nomi:
             n.operatori = {o.id: o.denominazione for o in await s.scalars(q)}
         n.rup = {(r.email or "").lower(): r for r in await _rup(solo_attivi=False)}
         n.codici = {c.id: c for c in await _codici()}
+        n.prezzari = await prezzari.applicabili(db(), s, contratti, n.colonne)  # 24/12/2026: proprio o dell'accordo quadro
         n.ha_cig = await colonne_tabella(s, "cig") is not None
         if contratti and n.ha_cig:
             q = (await scrittura.seleziona(s, Cig)).where(Cig.contratto_id.in_([c.id for c in contratti]))
@@ -931,6 +939,8 @@ def _vista_contratto(c: Contratto, nomi: _Nomi) -> dict:
         "cig_tutti": [_vista_cig(x) for x in nomi.cig.get(c.id, [])],
         "cig_valido": cig_lib.cig_valido(c.cig) if c.cig else None,
         "cup_tutti": [_vista_collegamento(x, u) for x, u in nomi.cup.get(c.id, [])],
+        "prezzario": (nomi.prezzari.get(c.id) or {}).get("nome"),
+        "prezzario_ereditato": bool((nomi.prezzari.get(c.id) or {}).get("ereditato")),
         # nomi della versione precedente dell'app
         "oggetto": c.titolo, "parent_id": c.padre_id, "tipo_id": c.tipo_contratto_id,
         "importo_contrattuale": _num(c.importo),
@@ -1117,6 +1127,13 @@ async def _valida_contratto(dati: dict, attuale: Contratto | None = None) -> Non
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "La classificazione dei contratti non c'è ancora in archivio")
         if dati["classificazione_id"] is not None and await scrittura.leggi(s, Classificazione, dati["classificazione_id"]) is None:
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Classificazione inesistente")
+    if "prezzario_id" in dati:
+        if not await ha_colonna(s, Contratto, "prezzario_id"):
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Il prezzario del contratto non c'è ancora nel database: eseguire la migrazione 0178")
+        dati["prezzario_id"] = dati["prezzario_id"] or None
+        p = await db().get(Prezzario, dati["prezzario_id"]) if dati["prezzario_id"] else None
+        if dati["prezzario_id"] and (p is None or p.ente_id != ente_id() or p.eliminato_il is not None):
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Prezzario non trovato: si importa in Contabilità → Prezzari")
     if "cig" in dati:
         dati["cig"] = cig_lib.normalizza(dati["cig"]) or None
         if dati["cig"] and (motivo := cig_lib.messaggio_cig(dati["cig"])):

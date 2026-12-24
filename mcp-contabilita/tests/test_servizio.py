@@ -22,6 +22,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine  # no
 
 import servizio as SV  # noqa: E402
 import common.contratti.modelli  # noqa: E402,F401 - ordini_lavoro in Base.metadata
+import common.procedimento.modelli  # noqa: E402,F401 - procedimento_voci, letta dal riepilogo
 from common import archivio  # noqa: E402
 from common.contabilita import fatture as FT  # noqa: E402
 from common.contabilita import modelli as M  # noqa: E402

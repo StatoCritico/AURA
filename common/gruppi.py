@@ -59,7 +59,7 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("contratti.operatori", "Operatori", "contratti"),
     ("contratti.assistenti", "Assistenti", "contratti"),  # assistenti al RUP (19/12/2026)
     ("contabilita", "Contabilità", None),  # 23/12/2026: documenti dai file XPWE, fatture, quadro economico (common/contabilita)
-    ("contabilita.quadro", "Quadro economico", "contabilita"),
+    ("contabilita.riepilogo", "Riepilogo", "contabilita"),  # la stessa scheda di Procedimento → Riepilogo
     ("contabilita.fatture", "Fatture", "contabilita"),
     ("contabilita.liquidazione", "Liquidazione", "contabilita"),
     ("contabilita.computi", "Computi e SAL", "contabilita"),
@@ -75,13 +75,15 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("atti.controllo", "Controllo atti", "atti"),
     ("atti.modelli", "Modelli e checklist", "atti"),
     ("procedimento", "Procedimento", None),  # 23/12/2026: fasi e attività di un affidamento (common/procedimento)
+    ("procedimento.quadro", "Quadro economico", "procedimento"),  # si scrive prima dell'appalto
     ("procedimento.fasi", "Fasi", "procedimento"),
     ("procedimento.attivita", "Attività", "procedimento"),
     ("procedimento.corrispondenza", "Corrispondenza", "procedimento"),
     ("procedimento.protocollo", "Protocollo", "procedimento"),
-    ("procedimento.economico", "Riepilogo economico", "procedimento"),
+    ("procedimento.riepilogo", "Riepilogo", "procedimento"),  # la stessa scheda di Contabilità → Riepilogo
     ("procedimento.certificato", "CRE e collaudo", "procedimento"),
     ("procedimento.collegamenti", "Collegamenti", "procedimento"),
+    ("procedimento.revisione", "Revisione prezzi", "procedimento"),  # adeguamento e revisione: la stessa scheda di Contabilità
     ("affitti", "Affitti", None),  # 23/12/2026: locazioni, condomini, immobili da reddito, aste (common/affitti)
     ("affitti.quadro", "Quadro", "affitti"),
     ("affitti.attive", "Locazioni attive", "affitti"),
@@ -192,19 +194,22 @@ _PRECEDENTI = {
     # «I miei atti» (dentro si vede solo la corrispondenza dei contratti visibili all'utente)
     "procedimento.fasi": "contratti.contratti",
     "procedimento.attivita": "contratti.contratti",
-    "procedimento.economico": "contratti.contratti",
+    "procedimento.riepilogo": "procedimento.economico",  # fino al 24/12/2026 «Riepilogo economico»
+    "procedimento.quadro": "contratti.contratti",
+    "procedimento.revisione": "contratti.contratti",
     "procedimento.certificato": "contratti.contratti",
     "procedimento.collegamenti": "contratti.contratti",
     "procedimento.corrispondenza": "atti.miei_atti",
     "procedimento.protocollo": "atti.miei_atti",
     # Contabilità (23/12/2026) nasce con il permesso della scheda Contratti (stessi uffici); il collegamento al
     # gestionale contabile no: lo configura l'amministratore (PREDEFINITI_SCHEDE)
-    **{f"contabilita.{k}": "contratti.contratti" for k in ("quadro", "fatture", "liquidazione", "computi", "certificati", "revisione", "prezzari")},
+    "contabilita.riepilogo": "contabilita.quadro",  # fino al 24/12/2026 «Quadro economico»
+    **{f"contabilita.{k}": "contratti.contratti" for k in ("fatture", "liquidazione", "computi", "certificati", "revisione", "prezzari")},
     # RUP (23/12/2026) è passata da Contratti ad Amministrazione → Organizzazione: vedi [_ereditato]
     "amministrazione.rup": "contratti.rup",
 }
 # voci che hanno cambiato chiave: i permessi personali passano alla nuova (quelli dei gruppi: _PRECEDENTI)
-RINOMINATE = {"contratti.rup": "amministrazione.rup"}
+RINOMINATE = {"contratti.rup": "amministrazione.rup", "procedimento.economico": "procedimento.riepilogo", "contabilita.quadro": "contabilita.riepilogo"}
 
 
 def voce_precedente(chiave: str) -> str:
@@ -214,10 +219,11 @@ def voce_precedente(chiave: str) -> str:
 
 # altre voci da cui prendere il permesso se manca la prima (righe salvate per voce principale)
 _PRECEDENTI_ALTERNATIVE = {"contratti.assistenti": ("contratti",),
-                           **{f"procedimento.{k}": ("contratti",) for k in ("fasi", "attivita", "economico", "certificato", "collegamenti")},
+                           **{f"procedimento.{k}": ("contratti",) for k in ("fasi", "attivita", "quadro", "certificato", "collegamenti", "revisione")},
+                           **{k: ("contratti.contratti", "contratti") for k in ("procedimento.riepilogo", "contabilita.riepilogo")},
                            "procedimento.corrispondenza": ("atti",), "procedimento.protocollo": ("atti",),
                            "trasparenza.obblighi": ("contratti",), "trasparenza.contratti": ("contratti",),
-                           **{f"contabilita.{k}": ("contratti",) for k in ("quadro", "fatture", "liquidazione", "computi", "certificati", "revisione", "prezzari")},
+                           **{f"contabilita.{k}": ("contratti",) for k in ("fatture", "liquidazione", "computi", "certificati", "revisione", "prezzari")},
                            # dopo le schede di Manutenzione la vecchia riga «manutenzione» non c'è più
                            **{k: ("manutenzione.sedi",) for k in ("prevenzione_incendi.sedi", "prevenzione_incendi.attivita",
                                                                   "prevenzione_incendi.scadenze", "prevenzione_incendi.squadra",

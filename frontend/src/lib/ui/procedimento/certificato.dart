@@ -235,7 +235,7 @@ class _CertificatoProcedimentoState extends State<CertificatoProcedimento> {
               onTap: switch ('${c['dove']}') {
                 final x when x.startsWith('Fase') => () => widget.vaiA('Fasi'),
                 'Scheda Collegamenti' => () => widget.vaiA('Collegamenti'),
-                'Riepilogo economico' => () => widget.vaiA('Riepilogo economico'),
+                'Riepilogo' => () => widget.vaiA('Riepilogo'),
                 _ => null,
               },
             ),

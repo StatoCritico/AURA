@@ -11,12 +11,13 @@ from decimal import Decimal
 from typing import Any
 
 from common.contabilita import quadro as Q
+from common.contabilita import riepilogo as R
 from common.contabilita.documenti import Documento, Tabella
 from common.contabilita.numeri import cent, d, euro
 
 COLONNE = [("Codice", "testo"), ("Voce", "testo"), ("Importo", "importo"), ("IVA %", "percento"), ("IVA", "importo"), ("Totale", "importo"), ("Affidata", "testo")]
 MASSIMO_VOCI = 200
-SEZIONI = {"A": "Importo affidato o da affidare", "B": "Somme a disposizione"}
+SEZIONI = {"A": "Lavori, prestazioni o forniture", "B": "Somme a disposizione"}
 
 
 def _riga(v: Mapping[str, Any]) -> list[Any]:
@@ -48,8 +49,8 @@ def documento(quadro: Mapping[str, Any], contratto: Mapping[str, Any], intestazi
         note.append(f"Il totale scritto nell'atto è {euro(quadro['importo_atto'])}, le voci fanno {euro(t['totale'])}.")
     return Documento(
         titolo="Quadro economico", intestazione=intestazione, bozza=True, orizzontale=True, foglio="Quadro economico",
-        dati=[("Contratto", " – ".join(x for x in (contratto["codice"], contratto["titolo"]) if x)), ("CIG", ", ".join(contratto["cig"]) or "–"),
-              ("CUP", ", ".join(contratto["cup"]) or "–"), ("Versione", f"{quadro['nome']} ({Q.FASI[quadro['fase']]})"), ("Data", quadro["data"] or "–"),
+        dati=[("Contratto", " – ".join(x for x in (contratto["codice"], contratto["titolo"]) if x)) if contratto.get("codice") else ("Oggetto", quadro.get("oggetto") or "–"),
+              ("CIG", ", ".join(contratto.get("cig") or []) or "–"), ("CUP", ", ".join(contratto.get("cup") or []) or quadro.get("cup") or "–"), ("Versione", f"{quadro['nome']} ({Q.FASI[quadro['fase']]})"), ("Data", quadro["data"] or "–"),
               ("Atto", quadro["atto"] or "–")],
         tabelle=tabelle, note=note, firme=["Il RUP"])  # fmt: skip
 
@@ -61,18 +62,29 @@ RESIDUI = (("da_contabilizzare", "Da contabilizzare"), ("da_fatturare", "Da fatt
 ESITI = {"ok": "A posto", "attenzione": "Da controllare", "errore": "Non torna", "non_verificabile": "Non verificabile"}
 
 
+def tabella_fatture(r: Mapping[str, Any]) -> Tabella:
+    gruppi = {g["codice"]: g["nome"] for g in r["gruppi"]}
+    return Tabella([("Fattura", "testo"), ("Data", "data"), ("Fornitore", "testo"), ("Contratto", "testo"), ("Gruppo", "testo"), ("Voce", "testo"), ("Importo", "importo"),
+                    ("IVA", "importo"), ("Classificata", "testo"), ("Contata", "testo")],
+                   [[x["numero"], x["data"], x["fornitore"], x["contratto"], gruppi.get(x["gruppo"], "Da scegliere"), x["voce"], x["importo"], x["iva"],
+                     R.ORIGINI[x["origine"]], "Sì" if x["conta"] else "No"] for x in r["fatture"]],
+                   "Fatture classificate (IVA esclusa; note di credito sottratte)", larghezze=[46, 14, 28, 15, 20, 16, 16, 14, 22, 10])  # fmt: skip
+
+
 def documento_avanzamento(s: Q.Situazione, intestazione: str, oggi: date) -> Documento:
-    a, c = Q.avanzamento(s), s.contratto
+    a, c, r = Q.avanzamento(s), s.contratto, R.riepilogo(s)
     tabelle = [
+        Tabella([("Limiti", "testo"), ("Importo", "importo"), ("Impegnato", "importo"), ("Fatturato", "importo"), ("Residuo", "importo"), ("Esito", "testo")],
+                [[" ".join(x for x in (v["codice"] if v["codice"] not in ("lavori", "somme", "A") else "", v["nome"]) if x), v["importo"], v["impegnato"], v["fatturato"],
+                  v["residuo"], ESITI[v["esito"]]] for v in (*r["gruppi"], *r["voci"])],
+                "Lavori e somme a disposizione (IVA esclusa)", larghezze=[58, 17, 17, 17, 17, 18]),
         Tabella([("Grandezza", "testo"), ("Importo", "importo"), ("% del contratto", "percento"), ("Fonte", "testo")],
                 [[n, a[k], a["percentuali"].get(k), a["fonti"].get(k)] for k, n in GRANDEZZE if k != "revisione_prezzi" or a[k] is not None],
                 "Avanzamento (IVA esclusa)", larghezze=[34, 18, 16, 50]),
         Tabella([("Residuo", "testo"), ("Importo", "importo")], [[n, a["residui"][k]] for k, n in RESIDUI], "Residui (IVA esclusa)"),
     ]  # fmt: skip
-    if voci := Q.per_voce(s):
-        tabelle.append(Tabella([("Voce", "testo"), ("Importo", "importo"), ("Speso", "importo"), ("Residuo", "importo")],
-                               [[" ".join(x for x in (v["codice"], v["descrizione"]) if x), v["importo"], v["speso"], v["residuo"]] for v in voci],
-                               f"Voci del quadro «{s.vigente['nome']}»"))  # fmt: skip
+    if r["fatture"]:
+        tabelle.append(tabella_fatture(r))
     if len(s.ordini) > 0:
         righe = []
         for o in s.ordini:
@@ -80,10 +92,10 @@ def documento_avanzamento(s: Q.Situazione, intestazione: str, oggi: date) -> Doc
             righe.append([f"OdL {o['numero']:02d}", x["affidato"], x["contabilizzato"], x["fatturato"]])
         tabelle.append(Tabella([("Ordine di lavoro", "testo"), ("Importo", "importo"), ("Contabilizzato", "importo"), ("Fatturato", "importo")], righe, "Ordini di lavoro"))
     tabelle.append(Tabella([("Verifica", "testo"), ("Differenza", "importo"), ("Esito", "testo"), ("Spiegazione", "testo")],
-                           [[v["titolo"], v["differenza"], ESITI[v["esito"]], v["spiegazione"]] for v in Q.quadratura(s)],
+                           [[v["titolo"], v["differenza"], ESITI[v["esito"]], v["spiegazione"]] for v in (*r["verifiche"], *Q.quadratura(s))],
                            f"Quadratura (tolleranza {euro(s.tolleranza)} €)"))  # fmt: skip
     return Documento(
-        titolo="Stato di avanzamento economico", intestazione=intestazione, orizzontale=True, foglio="Avanzamento",
+        titolo="Riepilogo economico", intestazione=intestazione, orizzontale=True, foglio="Avanzamento",
         dati=[("Contratto", " – ".join(x for x in (c["codice"], c["titolo"]) if x)), ("Operatore", c["operatore"] or "–"), ("CIG", ", ".join(c["cig"]) or "–"),
               ("Situazione al", oggi)],
         tabelle=tabelle, note=["Dati presenti in AURA alla data indicata. Vuoto = dato che AURA non ha.", *(n + "." for n in a["note"])])  # fmt: skip

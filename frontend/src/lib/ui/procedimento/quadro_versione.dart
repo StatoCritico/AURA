@@ -6,8 +6,8 @@ import '../../util/download.dart';
 import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import '../permessi.dart';
-import 'comune.dart';
-import 'fatture_comuni.dart';
+import '../contabilita/comune.dart';
+import '../contabilita/fatture_comuni.dart';
 
 class _Voce {
   _Voce(Map<String, dynamic> v)
@@ -149,7 +149,7 @@ class _VersioneQuadroState extends State<VersioneQuadro> {
       case 'vigente':
         await _azione((api) => api.post('$_url/vigente'));
       case 'elimina':
-        if (await conferma(context, 'Eliminare la versione?', 'Si elimina «${_q['nome']}». Se è quella vigente torna valida la precedente.')) {
+        if (await conferma(context, 'Eliminare la versione?', _q['contratto_id'] == null ? 'Si elimina il quadro «${_q['oggetto']}».' : 'Si elimina «${_q['nome']}». Se è quella vigente torna valida la precedente.')) {
           await _azione((api) => api.delete(_url));
         }
       case 'importa':
@@ -171,6 +171,7 @@ class _VersioneQuadroState extends State<VersioneQuadro> {
     final voci = (_q['voci'] as List).cast<Map<String, dynamic>>();
     final vuote = t['senza_importo'] as int, senzaAliquota = t['senza_aliquota'] as int;
     final sezioni = t['sezioni'] as Map<String, dynamic>;
+    final tutte = _q['fase'] == 'iniziale'; // prima dell'appalto servono tutte le voci, anche quelle da compilare
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
         AzioneModifica(
@@ -182,8 +183,8 @@ class _VersioneQuadroState extends State<VersioneQuadro> {
             onSelected: _menu,
             itemBuilder: (_) => [
               const PopupMenuItem(value: 'pdf', child: Text('Documento PDF')),
-              const PopupMenuItem(value: 'pdf+confronto', child: Text('PDF con le differenze dalla versione precedente')),
-              const PopupMenuItem(value: 'xlsx', child: Text('Foglio Excel')),
+              if ((_q['versione'] as int) > 1) const PopupMenuItem(value: 'pdf+confronto', child: Text('PDF con le differenze dalla versione precedente')),
+              const PopupMenuItem(value: 'xlsx', child: Text('Foglio Excel, con le formule')),
               const PopupMenuItem(value: 'ods', child: Text('Foglio LibreOffice')),
               const PopupMenuItem(value: 'importa', child: Text('Leggi le voci da un foglio Excel')),
               const PopupMenuDivider(),
@@ -202,17 +203,51 @@ class _VersioneQuadroState extends State<VersioneQuadro> {
       ]),
       for (final s in sezioni.entries) ...[
         const SizedBox(height: 12),
-        Text(s.key == 'A' ? 'A. Importo affidato' : s.key == 'B' ? 'B. Somme a disposizione' : 'Sezione ${s.key}', style: Theme.of(context).textTheme.titleSmall),
-        for (final v in voci.where((v) => v['sezione'] == s.key && v['importo'] != null)) _voceLetta(context, v),
+        Text(s.key == 'A' ? (_q['tipo'] == 'lavori' ? 'A. Lavori' : 'A. Prestazioni o forniture') : s.key == 'B' ? 'B. Somme a disposizione' : 'Sezione ${s.key}', style: Theme.of(context).textTheme.titleSmall),
+        _tabella(context, [for (final v in voci) if (v['sezione'] == s.key && (tutte || v['importo'] != null)) v]),
         _totale('Totale ${s.key}', s.value['imponibile'], s.value['iva']),
       ],
       const Divider(),
       _totale('Totale del quadro', t['imponibile'], t['iva'], grande: true),
-      if (vuote > 0) Text(vuote == 1 ? 'Una voce è senza importo e non è nel totale: si vede con «Modifica».' : '$vuote voci sono senza importo e non sono nel totale: si vedono con «Modifica».', style: Theme.of(context).textTheme.bodySmall),
+      if (vuote > 0) Text('${vuote == 1 ? 'Una voce è senza importo e non è nel totale' : '$vuote voci sono senza importo e non sono nel totale'}${tutte ? '' : ': ${vuote == 1 ? 'si vede' : 'si vedono'} con «Modifica»'}.', style: Theme.of(context).textTheme.bodySmall),
       if (senzaAliquota > 0) Text('Voci senza aliquota: $senzaAliquota. La loro IVA non è compresa.', style: Theme.of(context).textTheme.bodySmall),
       Text('${(widget.dati['fonti'] as Map)[_q['tipo']] ?? ''}.', style: Theme.of(context).textTheme.bodySmall),
     ]);
   }
+
+  /// Le voci in tabella; su uno schermo stretto, una sotto l'altra.
+  Widget _tabella(BuildContext context, List<Map<String, dynamic>> voci) => LayoutBuilder(builder: (context, spazio) {
+        if (spazio.maxWidth < 820) return Column(children: [for (final v in voci) _voceLetta(context, v)]);
+        final tema = Theme.of(context);
+        final grigio = tema.colorScheme.outlineVariant;
+        Widget cella(String testo, {bool numero = false, String? sotto, bool testa = false}) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              child: Column(crossAxisAlignment: numero ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [
+                Text(testo, textAlign: numero ? TextAlign.end : TextAlign.start, style: testa ? tema.textTheme.labelLarge : null),
+                if (sotto != null) Text(sotto, style: tema.textTheme.bodySmall),
+              ]),
+            );
+        num n(Object? v) => num.tryParse('$v') ?? 0;
+        return Table(
+          border: TableBorder(horizontalInside: BorderSide(color: grigio), top: BorderSide(color: grigio), bottom: BorderSide(color: grigio)),
+          columnWidths: const {0: FixedColumnWidth(72), 1: FlexColumnWidth(), 2: FixedColumnWidth(130), 3: FixedColumnWidth(72), 4: FixedColumnWidth(120), 5: FixedColumnWidth(130)},
+          children: [
+            TableRow(decoration: BoxDecoration(color: tema.colorScheme.surfaceContainerHigh), children: [
+              cella('Codice', testa: true), cella('Voce', testa: true), cella('Importo €', numero: true, testa: true), cella('IVA %', numero: true, testa: true),
+              cella('IVA €', numero: true, testa: true), cella('Totale €', numero: true, testa: true), //
+            ]),
+            for (final v in voci)
+              TableRow(children: [
+                cella('${v['codice']}'),
+                cella('${v['descrizione']}', sotto: v['fonte'] as String?),
+                cella(euro(v['importo']), numero: true),
+                cella(v['aliquota_iva'] == null ? '–' : _Voce._senzaZeri(v['aliquota_iva']), numero: true),
+                cella(euro(v['iva']), numero: true),
+                cella(v['importo'] == null ? '–' : euro(n(v['importo']) + n(v['iva'])), numero: true),
+              ]),
+          ],
+        );
+      });
 
   Widget _voceLetta(BuildContext context, Map<String, dynamic> v) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
@@ -226,7 +261,7 @@ class _VersioneQuadroState extends State<VersioneQuadro> {
           ),
           const SizedBox(width: 12),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('${euro(v['importo'])} €'),
+            Text(v['importo'] == null ? 'da compilare' : '${euro(v['importo'])} €'),
             if (v['iva'] != null) Text('IVA ${_Voce._senzaZeri(v['aliquota_iva'])}%: ${euro(v['iva'])}', style: Theme.of(context).textTheme.bodySmall),
           ]),
         ]),
@@ -348,7 +383,7 @@ class _VersioneQuadroState extends State<VersioneQuadro> {
               selected: v.contrattuale,
               onSelected: (x) => setState(() {
                 v.contrattuale = x;
-                v.sezione = x ? 'A' : 'B';
+                v.sezione = x || v.codice.text.toUpperCase().startsWith('A') ? 'A' : 'B';
               }),
             ),
             IconButton(
@@ -385,7 +420,7 @@ class _FinestraNuovaVersioneState extends State<FinestraNuovaVersione> {
   @override
   void initState() {
     super.initState();
-    _fase = widget.da == null ? 'affidamento' : (widget.da!['fase'] == 'iniziale' ? 'affidamento' : 'variante');
+    _fase = widget.da == null ? 'iniziale' : (widget.da!['fase'] == 'iniziale' ? 'affidamento' : 'variante');
     _tipo = '${widget.da?['tipo'] ?? widget.dati['tipo_predefinito']}';
   }
 
@@ -401,7 +436,7 @@ class _FinestraNuovaVersioneState extends State<FinestraNuovaVersione> {
     // dopo l'affidamento gli importi cambiano (ribasso): si riparte dal contratto, non dalla copia
     final copia = widget.da != null && !(widget.da!['fase'] == 'iniziale' && _fase == 'affidamento');
     return FinestraModulo(
-      titolo: widget.da == null ? 'Prepara il quadro economico' : 'Nuova versione',
+      titolo: widget.da == null ? 'Nuovo quadro economico' : 'Nuova versione',
       etichetta: 'Prepara',
       salva: () async => await widget.api.post(widget.url, {
         'fase': _fase, 'tipo': _tipo, 'data': _data, 'atto': _atto.text.trim(), if (copia) 'da': widget.da!['id'], //

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import io
+import re
 import sys
 import tempfile
 import unittest
@@ -83,8 +84,8 @@ class Base(unittest.TestCase):
 
             motore = create_async_engine(cls.url)
             async with AsyncSession(motore) as db:
-                await abilita_tecnici(db, ("contabilita",))
-                await db.execute(text("UPDATE gruppo_voci SET permesso = :p WHERE voce LIKE 'contabilita.%'"), {"p": livello})
+                await abilita_tecnici(db, ("contabilita", "procedimento"))
+                await db.execute(text("UPDATE gruppo_voci SET permesso = :p WHERE voce LIKE 'contabilita.%' OR voce LIKE 'procedimento.%'"), {"p": livello})
                 await db.commit()
             await motore.dispose()
 
@@ -277,7 +278,7 @@ class QuadroEconomico(Base):
         self.assertEqual((z["quadri"], z["semaforo"], z["tipo_predefinito"]), ([], "non_verificabile", "lavori"))
         q1 = self.invia(c, "post", u + "/quadri", {"fase": "affidamento", "atto": "Atto di prova 1", "data": "2026-01-10"}, 201)
         voci = {v["codice"]: v for v in q1["voci"]}
-        self.assertEqual((voci["A1"]["importo"], voci["A2"]["importo"], voci["ECO"]["importo"], voci["B6"]["importo"]), ("95000.00", "5000.00", "15000.00", None))
+        self.assertEqual((voci["A1"]["importo"], voci["A2"]["importo"], voci["ECO"]["importo"], voci["B5"]["importo"]), ("95000.00", "5000.00", "15000.00", None))
         self.assertEqual((q1["totali"]["contrattuale"], q1["totali"]["totale"]), ("100000.00", "140300.00"))  # 115.000 x 1,22
         q2 = self.invia(c, "post", u + "/quadri", {"fase": "variante", "da": q1["id"]}, 201)
         self.assertEqual((q2["nome"], q2["versione"], q2["vigente"]), ("Variante n. 1", 2, True))
@@ -302,6 +303,13 @@ class QuadroEconomico(Base):
                          {"affidato": 100000, "varianti": 20000, "aggiornato": 120000, "contabilizzato": 100000, "certificato": 99500, "fatturato": 98800,
                           "liquidato": 98800, "pagato": 69800})  # fmt: skip
         self.assertEqual({v["titolo"]: v["esito"] for v in z["quadratura"] if v["esito"] != "ok"}, {})
+        # riepilogo: le fatture del contratto sono lavori, 98.800 su 120.000
+        r = z["riepilogo"]
+        self.assertEqual([(g["codice"], g["importo"], g["fatturato"], g["esito"]) for g in r["gruppi"]], [("lavori", "120000.00", "98800.00", "ok"), ("somme", None, "0", "non_verificabile")])
+        self.assertEqual({(x["voce"], x["origine"]) for x in r["fatture"]}, {("A1", "contratto")})
+        self.assertEqual({v["codice"]: v["esito"] for v in r["verifiche"]}, {"lavori": "ok", "iva": "ok", "voce": "attenzione"})
+        # l'incarico del campione arriva dai ruoli: 8.900 in B8, che nel quadro è senza importo
+        self.assertEqual([(x["voce"], x["importo"], x["da_ruolo"], x["conta"]) for x in z["collegati"]], [("B8", "8900.00", True, True)])
         self.assertEqual((z["semaforo"], z["confronto"][0]["differenza"]), ("ok", "20000.00"))
         # documenti e foglio
         for p in (f"/quadri/{q2['id']}/esporta?formato=pdf&confronto=1", u + "/quadro/documento?formato=ods"):
@@ -335,6 +343,73 @@ class QuadroEconomico(Base):
         for formato in ("csv", "xlsx"):
             self.assertEqual(c.get(f"{B}/quadri/panoramica/esporta?formato={formato}", base_url=ENTE).status_code, 200)
         self.get(c, "/contratti/999999/quadro", 404)
+        self._incarichi(c, u)
+
+    def _incarichi(self, c, u):
+        """Una parcella dell'incarico collegato va nelle somme a disposizione; la voce di una fattura si cambia dal riepilogo."""
+        dai_ruoli = self.get(c, u + "/quadro")["collegati"]
+        self.carica(c, (X.semplice("PARC", "2026-06-05", "3000.00", cig_=X.CIG2, cup=None), "p.xml"))
+        self._ok(c.put(f"{B}{u}/collegati/{self.c2}", base_url=ENTE, json={"voce": "b8", "percentuale": "50"}), 204)
+        z = self.get(c, u + "/quadro")
+        x = next(x for x in z["collegati"] if x["id"] == self.c2)
+        self.assertEqual((x["id"], x["voce"], x["percentuale"], x["conta"], x["fatture"]), (self.c2, "B8", "50.00", True, 1))
+        p = next(f for f in z["riepilogo"]["fatture"] if f["numero"] == "PARC")
+        self.assertEqual((p["gruppo"], p["voce"], p["importo"], p["origine"]), ("somme", "B8", "1500.00", "incarico"))
+        self.assertIn("voce", [v["codice"] for v in z["riepilogo"]["verifiche"]])  # B8 nel quadro è senza importo
+        for corpo, stato in (({"voce": "B8", "percentuale": "0"}, 422), ({"voce": "B8", "percentuale": "101"}, 422)):
+            self._ok(c.put(f"{B}{u}/collegati/{self.c2}", base_url=ENTE, json=corpo), stato)
+        self._ok(c.put(f"{B}{u}/collegati/999999", base_url=ENTE, json={}), 404)
+        self._ok(c.put(f"{B}{u}/collegati/{self.c1}", base_url=ENTE, json={}), 422)
+        f1 = next(f for f in z["riepilogo"]["fatture"] if f["numero"] == "F1")
+        self._ok(c.put(f"{B}/quote/{f1['id']}/voce", base_url=ENTE, json={"voce": "B5"}), 204)
+        r = self.get(c, u + "/quadro")["riepilogo"]
+        self.assertEqual([x["fatturato"] for x in r["gruppi"]], ["59000.00", "41300.00"])
+        self._ok(c.put(f"{B}/quote/{f1['id']}/voce", base_url=ENTE, json={}), 204)
+        self._ok(c.put(f"{B}/quote/boh/voce", base_url=ENTE, json={}), 404)
+        csv = c.get(f"{B}{u}/quadro/documento?formato=csv", base_url=ENTE)
+        self.assertIn("PARC", csv.data.decode("utf-8-sig"))
+        self.assertEqual(c.delete(f"{B}{u}/collegati/{self.c2}", base_url=ENTE).status_code, 204)
+        self.assertEqual(self.get(c, u + "/quadro")["collegati"], dai_ruoli)
+
+
+class QuadroPrimaDellAppalto(Base):
+    def test_modello_foglio_e_collegamento(self):
+        c = self._client()
+        for tipo, codici in (("lavori", 22), ("servizi_forniture", 9)):
+            r = c.get(f"{B}/quadri/modello?tipo={tipo}", base_url=ENTE)
+            ws = load_workbook(io.BytesIO(r.data)).active
+            righe = [x for x in ws.iter_rows(values_only=True) if re.fullmatch(r"[AB]\d+", str(x[0] or ""))]
+            self.assertEqual(len(righe), codici)
+        self.get(c, "/quadri/modello", 422, tipo="boh")
+        # si compila il modello: 200.000 di lavori, 10.000 di sicurezza, 14.700 di imprevisti
+        wb = load_workbook(io.BytesIO(c.get(f"{B}/quadri/modello", base_url=ENTE).data))
+        ws = wb.active
+        for riga in ws.iter_rows(min_row=1, max_row=60):
+            if (x := {"A1": 200000, "A2": 10000, "B5": 14700}.get(riga[0].value)) is not None:
+                riga[2].value, riga[3].value = x, 22
+        b = io.BytesIO()
+        wb.save(b)
+        letto = self._ok(c.post(f"{B}/quadri/leggi-foglio", base_url=ENTE, data={"file": (io.BytesIO(b.getvalue()), "q.xlsx")}))
+        self.assertEqual((len(letto["voci"]), letto["totali"]["imponibile"], letto["totali"]["contrattuale"]), (22, "224700.00", "210000.00"))
+        voci = [{k: v[k] for k in ("codice", "sezione", "descrizione", "importo", "aliquota_iva", "contrattuale", "fonte")} for v in letto["voci"]]
+        self.invia(c, "post", "/quadri", {"voci": voci}, 422)  # manca l'oggetto
+        q = self.invia(c, "post", "/quadri", {"oggetto": "Rifacimento di una copertura", "cup": "", "voci": voci}, 201)
+        self.assertEqual((q["contratto_id"], q["fase"], q["totali"]["totale"]), (None, "iniziale", "274134.00"))
+        vuoto = self.invia(c, "post", "/quadri", {"oggetto": "Altro lavoro", "tipo": "servizi_forniture"}, 201)
+        self.assertEqual(vuoto["voci"][0]["descrizione"], "Prestazioni o forniture da affidare")
+        self.assertEqual({x["oggetto"] for x in self.get(c, "/quadri/liberi")["quadri"]}, {"Rifacimento di una copertura", "Altro lavoro"})
+        self.invia(c, "put", f"/quadri/{q['id']}", {**{k: q[k] for k in ("nome", "tipo", "fase")}, "atto": "Atto di prova", "voci": voci})
+        foglio = load_workbook(io.BytesIO(c.get(f"{B}/quadri/{q['id']}/esporta?formato=xlsx", base_url=ENTE).data)).active
+        self.assertTrue(any(str(x.value).startswith("=SUM(") for r in foglio.iter_rows() for x in r))
+        self.assertEqual(c.get(f"{B}/quadri/{q['id']}/esporta?formato=pdf", base_url=ENTE).status_code, 200)
+        z = self.invia(c, "post", f"/quadri/{q['id']}/collega", {"contratto_id": self.c2})
+        self.assertEqual((z["contratto_id"], z["versione"], z["vigente"]), (self.c2, 1, True))
+        self.invia(c, "post", f"/quadri/{q['id']}/collega", {"contratto_id": self.c1}, 409)
+        self.invia(c, "post", f"/quadri/{vuoto['id']}/collega", {"contratto_id": 999999}, 404)
+        r = self.get(c, f"/contratti/{self.c2}/quadro")["riepilogo"]
+        self.assertEqual({v["codice"]: v["esito"] for v in r["verifiche"]}, {"quadro": "attenzione", "lavori": "ok", "somme": "ok", "imprevisti": "ok"})
+        self.assertEqual(c.delete(f"{B}/quadri/{vuoto['id']}", base_url=ENTE).status_code, 204)
+        self.assertEqual(self.get(c, "/quadri/liberi")["quadri"], [])
 
 
 if __name__ == "__main__":

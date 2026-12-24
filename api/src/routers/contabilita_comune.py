@@ -13,10 +13,12 @@ from auth.gruppi import richiede_voce
 from deps import db, db_nocobase, ente, ente_id, richiede_ente_nocobase, risorse
 from web import ErroreApi, allegato
 from common.contabilita import documenti as D
+from common.contabilita import prezzari as P
 from common.contabilita.numeri import testo
 from common.contratti.modelli import OrdineLavoro
 from common.documenti import DocumentiError
 from common.nocobase import scrittura
+from common.nocobase.db import colonne_presenti
 from common.nocobase.modelli import Cig, Contratto, ContrattoCup, Cup, Operatore
 
 bp = Blueprint("contabilita_comune", __name__, url_prefix="/api/v1/contabilita")
@@ -59,7 +61,7 @@ def _breve(c: Contratto, operatore: str | None) -> dict[str, Any]:
 
 
 @bp.get("/contratti")
-@richiede_voce("contabilita", "mostra")
+@richiede_voce(("contabilita", "procedimento"), "mostra")
 async def cerca_contratti():
     """Contratti per la casella di scelta: `q` = parole cercate in codice, titolo, CIG e operatore; massimo 30."""
     richiede_ente_nocobase()
@@ -75,7 +77,7 @@ async def cerca_contratti():
 
 
 @bp.get("/contratti/<int:contratto_id>")
-@richiede_voce("contabilita", "mostra")
+@richiede_voce(("contabilita", "procedimento"), "mostra")
 async def leggi_contratto(contratto_id: int):
     """Dati del contratto che servono alle schede: importi, CIG, CUP, operatore, ordini di lavoro."""
     c = await contratto(contratto_id)
@@ -86,6 +88,7 @@ async def leggi_contratto(contratto_id: int):
     presenti = c.__dict__  # le colonne facoltative non lette non si caricano
     return {**_breve(c, op.denominazione if op else None), "cig_tutti": cig, "cup_tutti": cup, "rup_email": c.rup_email,
             "operatore_piva": op.partita_iva if op else None,
+            "prezzario": (await P.applicabili(db(), db_nocobase(), [c], await colonne_presenti(db_nocobase(), Contratto))).get(c.id),
             **{k: testo(presenti.get(k)) for k in ("importo_base", "importo_sicurezza", "importo_opzioni", "importo_incentivi",
                                                    "importo_manodopera", "iva_percentuale")},
             "ordini": [{"id": o.id, "numero": o.numero, "oggetto": o.oggetto, "importo": testo(o.importo)} for o in odl]}  # fmt: skip

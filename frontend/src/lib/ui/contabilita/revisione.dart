@@ -6,11 +6,14 @@ import '../../util/download.dart';
 import '../comuni.dart';
 import '../permessi.dart';
 import 'comune.dart';
+import '../procedimento/file_lavori.dart' show FinestraImportoDaFile;
+import '../procedimento/indici_tol.dart' show FinestraScegliTol;
 import 'firmati.dart';
 
 const _base = '$baseContabilita/revisioni';
 
-/// Contabilità → Revisione prezzi: SAL revisionali del contratto. Gli indici li scrive l'utente dalla fonte ufficiale;
+/// Revisione prezzi → Revisione (in Contabilità e in Procedimento): SAL revisionali del contratto. L'importo viene da un file o
+/// si scrive, gli indici dalle TOL o dalla fonte ufficiale;
 /// il conto lo fa l'API (common/contabilita/revisione.py).
 class RevisionePagina extends StatefulWidget {
   const RevisionePagina({super.key});
@@ -84,7 +87,7 @@ class _RevisionePaginaState extends State<RevisionePagina> {
       const SizedBox(height: 12),
       Text(
           'Il SAL revisionale di un periodo: AURA confronta gli indici con quelli di base e applica soglia e quota del contratto. '
-          'Gli indici si copiano dalla fonte ISTAT; la clausola del contratto prevale sui valori proposti.',
+          'L\'importo si può prendere dal file di contabilità, gli indici dalle TOL; la clausola del contratto prevale sui valori proposti.',
           style: testi.bodySmall),
       const SizedBox(height: 12),
       if (id == null) const Text('Scegli un contratto per vedere le sue revisioni.'),
@@ -131,22 +134,24 @@ class _Indice {
   _Indice([Map<String, dynamic> d = const {}])
       : nome = TextEditingController(text: '${d['nome'] ?? ''}'),
         peso = TextEditingController(text: _it(d['peso'])),
+        pesoSal = TextEditingController(text: _it(d['peso_sal'])),
         base = TextEditingController(text: _it(d['base'])),
         periodo = TextEditingController(text: [for (final x in (d['periodo'] as List? ?? const [])) _it(x)].join('; '));
 
-  final TextEditingController nome, peso, base, periodo;
+  final TextEditingController nome, peso, pesoSal, base, periodo;
 
   static String _it(Object? v) => '${v ?? ''}'.replaceAll('.', ',');
 
   Map<String, dynamic> get dati => {
         'nome': nome.text.trim(),
         'peso': numeroApi(peso.text),
+        if (pesoSal.text.trim().isNotEmpty) 'peso_sal': numeroApi(pesoSal.text),
         'base': numeroApi(base.text),
         'periodo': [for (final x in periodo.text.split(RegExp(r'[;\n]'))) if (x.trim().isNotEmpty) numeroApi(x)],
       };
 
   void dispose() {
-    for (final c in [nome, peso, base, periodo]) {
+    for (final c in [nome, peso, pesoSal, base, periodo]) {
       c.dispose();
     }
   }
@@ -174,6 +179,7 @@ class _FinestraRevisioneState extends State<FinestraRevisione> {
   late final List<_Indice> _indici = [
     for (final x in (_prima['indici'] as List? ?? const [{}])) _Indice((x as Map).cast<String, dynamic>()),
   ];
+  late bool _tabellaC = _prima['metodo'] == 'C';
   late bool? _eccedenza = _prima['solo_eccedenza'] as bool?;
   late DateTime? _data = DateTime.tryParse('${widget.revisione?['data'] ?? ''}');
   List<Map<String, dynamic>> _regole = const [];
@@ -207,6 +213,7 @@ class _FinestraRevisioneState extends State<FinestraRevisione> {
         'soglia': numeroApi(_soglia.text),
         'quota': numeroApi(_quota.text),
         'solo_eccedenza': _eccedenza,
+        if (_tabellaC) 'metodo': 'C',
         'indici': [for (final i in _indici) i.dati],
       };
 
@@ -227,6 +234,25 @@ class _FinestraRevisioneState extends State<FinestraRevisione> {
     } finally {
       if (mounted) setState(() => _lavoro = false);
     }
+  }
+
+  Future<void> _importoDaFile() async {
+    final v = await showDialog<String>(context: context, builder: (_) => FinestraImportoDaFile(api: widget.api));
+    if (v != null && mounted) setState(() => _importo.text = euro(v));
+  }
+
+  Future<void> _daTol() async {
+    final v = await showDialog<List<Map<String, dynamic>>>(context: context, builder: (_) => FinestraScegliTol(api: widget.api));
+    if (v == null || !mounted) return;
+    final vecchi = List.of(_indici);
+    setState(() => _indici
+      ..clear()
+      ..addAll([for (final x in v) _Indice(x)]));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final i in vecchi) {
+        i.dispose();
+      }
+    });
   }
 
   Future<void> _calcola() => _esegui(() async {
@@ -278,6 +304,7 @@ class _FinestraRevisioneState extends State<FinestraRevisione> {
                 },
               ),
               _campo(_importo, 'Importo del periodo €', 220, chiave: 'importo', aiuto: 'Non il progressivo; con la sicurezza'),
+              TextButton.icon(key: const ValueKey('importo-da-file'), onPressed: _importoDaFile, icon: const Icon(Icons.upload_file_outlined), label: const Text('Da un file')),
             ]),
             const SizedBox(height: 16),
             Text('Regola del contratto', style: testi.titleSmall),
@@ -313,6 +340,11 @@ class _FinestraRevisioneState extends State<FinestraRevisione> {
             ]),
             const SizedBox(height: 16),
             Text('Indici', style: testi.titleSmall),
+            Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              OutlinedButton.icon(key: const ValueKey('da-tol'), onPressed: _daTol, icon: const Icon(Icons.table_chart_outlined), label: const Text('Dalle TOL del progetto')),
+              FilterChip(
+                  key: const ValueKey('tabella-c'), label: const Text('Tabella C: pesi del singolo SAL'), selected: _tabellaC, onSelected: (v) => setState(() => _tabellaC = v)),
+            ]),
             Text('Per un periodo di più mesi scrivi gli indici separati da punto e virgola: AURA usa la media.', style: testi.bodySmall),
             for (final (n, i) in _indici.indexed)
               Padding(
@@ -320,6 +352,7 @@ class _FinestraRevisioneState extends State<FinestraRevisione> {
                 child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   _campo(i.nome, 'Indice', 220),
                   _campo(i.peso, 'Peso %', 80),
+                  if (_tabellaC) _campo(i.pesoSal, 'Nel SAL %', 90),
                   _campo(i.base, 'Base', 90, chiave: 'base-$n'),
                   _campo(i.periodo, 'Periodo', 180, chiave: 'periodo-$n'),
                   if (_indici.length > 1)
@@ -341,7 +374,8 @@ class _FinestraRevisioneState extends State<FinestraRevisione> {
                   padding: const EdgeInsets.all(12),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('Indice di base ${euro(k['indice_base'], decimali: 3)} · del periodo ${euro(k['indice_periodo'], decimali: 3)} · '
-                        'variazione ${euro(num.parse('${k['variazione']}') * 100)}%'),
+                        'variazione ${euro(num.parse('${k['variazione']}') * 100)}%'
+                        '${k['variazione_sal'] == null ? '' : ' · nel SAL ${euro(num.parse('${k['variazione_sal']}') * 100)}%'}'),
                     Text('${euro(k['importo_periodo'])} € × ${euro(k['quota'])}% × ${euro(num.parse('${k['variazione_applicata']}') * 100)}%'),
                     Text('Revisione: ${euro(k['revisione'])} €', key: const ValueKey('esito'), style: testi.titleMedium),
                     Text('${k['messaggio']}'),

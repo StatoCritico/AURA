@@ -177,8 +177,12 @@ class Migrazione(unittest.TestCase):
             tabella = m.__table__
             corpo = re.search(rf"CREATE TABLE IF NOT EXISTS {tabella.name} \((.*?)\n\) ENGINE", sql, re.S).group(1)
             colonne = {n: (tipo, resto) for n, tipo, resto in re.findall(r"^    ([a-z0-9_]+)\s+([A-Z]+(?:\([\d,]+\))?)([^\n]*)", corpo, re.M)}
-            self.assertEqual(set(colonne), {c.name for c in tabella.columns}, tabella.name)
+            # la 0178 aggiunge oggetto e CUP ai quadri e toglie l'obbligo del contratto
+            dopo = {"oggetto", "cup", "contratto_id"} if m is M.QuadroEconomico else set()
+            self.assertEqual(set(colonne) | dopo, {c.name for c in tabella.columns}, tabella.name)
             for c in tabella.columns:
+                if c.name in dopo:
+                    continue
                 tipo, resto = colonne[c.name]
                 with self.subTest(f"{tabella.name}.{c.name}"):
                     self.assertIn(tipi[type(c.type).__name__], tipo)

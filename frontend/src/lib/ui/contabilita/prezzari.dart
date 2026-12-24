@@ -6,14 +6,16 @@ import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import '../permessi.dart';
 import '../trasparenza/browser.dart' show scaricaBytes;
+import 'prezzari_albero.dart';
 import 'prezzari_analisi.dart';
 import 'prezzari_comune.dart';
 import 'prezzari_confronto.dart';
 import 'prezzari_elenco.dart';
+import 'prezzari_fonti.dart';
 import 'prezzari_ricerca.dart';
 import 'prezzari_xpwe.dart';
 
-/// Contabilità → Prezzari: prezzari regionali ed elenchi prezzi, ricerca delle voci, confronto fra edizioni, verifica e
+/// Contabilità → Prezzari: prezzari regionali ed elenchi prezzi, albero delle categorie, ricerca delle voci, confronto fra edizioni, verifica e
 /// aggiornamento di un XPWE, analisi dei nuovi prezzi.
 class PrezzariPagina extends StatefulWidget {
   const PrezzariPagina({super.key, this.scegli = scegliFile, this.scarica = scaricaBytes});
@@ -28,6 +30,8 @@ class PrezzariPagina extends StatefulWidget {
 class _PrezzariPaginaState extends State<PrezzariPagina> with SingleTickerProviderStateMixin {
   static const _schede = [
     Scheda(Icon(Icons.library_books_outlined), 'Elenco', suggerimento: 'I prezzari importati: importa, aggiorna, esporta per PriMus'),
+    Scheda(Icon(Icons.account_tree_outlined), 'Categorie', suggerimento: 'I prezzari per Regione, edizione e categoria, anche quelli superati'),
+    Scheda(Icon(Icons.cloud_sync_outlined), 'Aggiornamenti', suggerimento: 'I siti ufficiali delle Regioni: controllo settimanale ed edizioni nuove'),
     Scheda(Icon(Icons.search), 'Cerca voci', suggerimento: 'Cerca per codice o parole e scegli le voci da esportare'),
     Scheda(Icon(Icons.compare_arrows), 'Confronta', suggerimento: 'Due edizioni a confronto: prezzi, voci nuove e tolte'),
     Scheda(Icon(Icons.fact_check_outlined), 'Verifica XPWE', suggerimento: 'I prezzi di un computo contro un prezzario, e un XPWE aggiornato'),
@@ -53,7 +57,7 @@ class _PrezzariPaginaState extends State<PrezzariPagina> with SingleTickerProvid
   void _cercaIn(String id) {
     _stato.cercaIn = id;
     _stato.avvisa();
-    _controllo.animateTo(1);
+    _controllo.animateTo(3);
   }
 
   @override
@@ -74,6 +78,8 @@ class _PrezzariPaginaState extends State<PrezzariPagina> with SingleTickerProvid
           Expanded(
             child: TabBarView(controller: _controllo, physics: const NeverScrollableScrollPhysics(), children: [
               ElencoPrezzari(stato: _stato, apri: _cercaIn),
+              AlberoPrezzariPagina(stato: _stato),
+              FontiPrezzari(stato: _stato, apri: _cercaIn),
               RicercaVoci(stato: _stato),
               ConfrontoPrezzari(stato: _stato),
               VerificaXpwe(stato: _stato),

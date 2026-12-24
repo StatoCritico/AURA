@@ -87,6 +87,10 @@ List<ColonnaTabella> colonneContratti(Map<String, dynamic> rif, {bool modificabi
     ColonnaTabella('procedura', 'Procedura', tipo: TipoColonna.scelta, larghezza: 230, modificabile: m,
         scelte: [for (final (v, e) in scelteRiferimento(rif, 'procedure', etichetteProcedure)) (v, e)]),
     ColonnaTabella('operatori_invitati', 'Operatori invitati', tipo: TipoColonna.intero, larghezza: 120, modificabile: m),
+    // edizione applicabile (24/12/2026): anche superata; un contratto applicativo senza il suo usa quello dell'accordo quadro
+    ColonnaTabella('prezzario_id', 'Prezzario', tipo: TipoColonna.scelta, larghezza: 240, modificabile: m,
+        scelte: [(null, 'Nessuno, o quello dell\'accordo quadro'), for (final p in _lista(rif, 'prezzari')) (p['id'] as Object?, '${p['nome']}')],
+        testo: (r) => r['prezzario'] == null ? '' : '${r['prezzario']}${r['prezzario_ereditato'] == true ? ' (accordo quadro)' : ''}'),
     ColonnaTabella('importo_base', 'Importo a base', tipo: TipoColonna.importo, larghezza: 150, modificabile: m),
     ColonnaTabella('importo_opzioni', 'Opzioni', tipo: TipoColonna.importo, larghezza: 140, modificabile: m),
     ColonnaTabella('importo_sicurezza', 'Oneri della sicurezza', tipo: TipoColonna.importo, larghezza: 150, modificabile: m),

@@ -4,24 +4,28 @@ import '../comuni.dart';
 import '../permessi.dart';
 import 'procedimento_api.dart';
 
-/// Procedimento → Riepilogo economico: dal contratto al pagato, con varianti, SAL, pagamenti e incarichi collegati.
-class EconomicoProcedimento extends StatefulWidget {
-  const EconomicoProcedimento({super.key, required this.contrattoId});
+/// La parte del Riepilogo che si scrive a mano: varianti, SAL e pagamenti che non sono in AURA. SAL e pagamenti degli atti compaiono da soli.
+class ImportiAMano extends StatefulWidget {
+  const ImportiAMano({super.key, required this.contrattoId, required this.cambiato});
 
   final String contrattoId;
+  final Future<void> Function() cambiato;
 
   @override
-  State<EconomicoProcedimento> createState() => _EconomicoProcedimentoState();
+  State<ImportiAMano> createState() => _ImportiAManoState();
 }
 
-class _EconomicoProcedimentoState extends State<EconomicoProcedimento> {
+class _ImportiAManoState extends State<ImportiAMano> {
   late Future<Map<String, dynamic>> _dati = _leggi();
 
   Future<Map<String, dynamic>> _leggi() => ProcedimentoApi(apiDi(context)).leggi(widget.contrattoId, 'economico');
 
-  void _ricarica() => setState(() {
-              _dati = _leggi();
-            });
+  void _ricarica() {
+    setState(() {
+      _dati = _leggi();
+    });
+    widget.cambiato();
+  }
 
   Future<void> _aggiungi(List<Map<String, dynamic>> tipi) async {
     final fatto = await showDialog<bool>(context: context, builder: (_) => _NuovaVoce(contrattoId: widget.contrattoId, tipi: tipi));
@@ -39,88 +43,16 @@ class _EconomicoProcedimentoState extends State<EconomicoProcedimento> {
     }
   }
 
-  /// Un incarico con più ruoli sullo stesso lavoro è una riga sola: il suo importo si conta una volta.
-  static List<(String, Object?)> _righeIncarichi(List<Map<String, dynamic>> incarichi) {
-    final gruppi = <String, List<Map<String, dynamic>>>{};
-    for (final i in incarichi) {
-      if (i['interno'] == true) continue;
-      gruppi.putIfAbsent(i['importo_dal_contratto'] == true ? 'c${i['contratto_id']}' : 'r${i['id']}', () => []).add(i);
-    }
-    return [
-      for (final g in gruppi.values)
-        ('${g.first['nome'] ?? '—'}${g.first['contratto'] == null ? '' : ' (${g.first['contratto']})'}: '
-            '${g.map((i) => i['tipo_ruolo'] ?? 'ruolo').join(', ')}', g.first['compenso']),
-    ];
-  }
-
   @override
-  Widget build(BuildContext context) => Caricamento<Map<String, dynamic>>(
+  Widget build(BuildContext context) => FutureBuilder<Map<String, dynamic>>(
         future: _dati,
-        riprova: _ricarica,
-        builder: (context, d) {
-          final r = d['riepilogo'] as Map<String, dynamic>;
+        builder: (context, s) {
+          if (s.hasError) return Text('${s.error}', style: TextStyle(color: Theme.of(context).colorScheme.error));
+          final d = s.data;
+          if (d == null) return const LinearProgressIndicator();
           final voci = (d['voci'] as List).cast<Map<String, dynamic>>();
-          final incarichi = (d['incarichi'] as List).cast<Map<String, dynamic>>();
-          final tema = Theme.of(context);
-          String perc(Object? v) => v is num ? ' (${v.toStringAsFixed(2).replaceAll('.', ',')}%)' : '';
-          Widget riga(String nome, Object? valore, {String coda = '', bool forte = false}) {
-            if (valore == null && !forte) return const SizedBox.shrink();
-            final stile = forte ? tema.textTheme.titleSmall : null;
-            return Container(
-              constraints: const BoxConstraints(maxWidth: 760), // l'importo resta vicino al suo nome
-              padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Row(children: [
-                Expanded(flex: 3, child: Text(nome, style: stile)),
-                const SizedBox(width: 12),
-                Expanded(flex: 2, child: Text(valore == null ? 'manca' : '${euro(valore)}$coda', style: stile, textAlign: TextAlign.right)),
-              ]),
-            );
-          }
-
-          return ListView(padding: const EdgeInsets.all(12), children: [
-            Avvisi(r['avvisi'] as List),
-            const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Text('Importi al netto dell\'IVA. Le quantità che mancano non sono contate.')),
-            Sezione(
-              titolo: 'Contratto',
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                riga('Base di gara o preventivo', r['importo_base']),
-                riga('Importo del contratto', r['importo_contratto'], forte: true, coda: r['ribasso'] is num ? ' · ribasso${perc(r['ribasso'])}' : ''),
-                riga('di cui oneri della sicurezza', r['oneri_sicurezza']),
-                riga('di cui manodopera', r['manodopera']),
-                riga('Varianti e modifiche', r['varianti'], coda: perc(r['varianti_percentuale'])),
-                riga('Opzioni attivate', r['opzioni_attivate']),
-                riga('Opzioni previste, non ancora conteggiate', r['opzioni_attivate'] == null ? r['opzioni_previste'] : null),
-                riga('Revisione prezzi', r['revisione_prezzi']),
-                const Divider(),
-                riga('Importo aggiornato', r['importo_aggiornato'], forte: true),
-                riga('Importo finale (conto finale)', r['importo_finale']),
-                riga('Importo con IVA', r['importo_con_iva'], coda: perc(r['iva_percentuale'])),
-              ]),
-            ),
-            Sezione(
-              titolo: 'Esecuzione',
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                riga('Ordini di lavoro emessi', r['ordinato']),
-                riga('Contabilizzato (ultimo SAL)', r['contabilizzato'], coda: perc(r['contabilizzato_percentuale'])),
-                riga('Pagato', r['pagato']),
-                riga('Ancora da pagare', r['da_pagare'], forte: true),
-                riga('Penali', r['penali']),
-              ]),
-            ),
-            if (incarichi.isNotEmpty || r['altre_spese'] != null || r['incentivi'] != null)
-              Sezione(
-                titolo: 'Costo complessivo del lavoro',
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  riga('Incarichi e servizi collegati (${r['numero_incarichi']})', r['incarichi']),
-                  riga('Altre spese', r['altre_spese']),
-                  riga('Lavori, incarichi e altre spese', r['costo_complessivo'], forte: true),
-                  riga('Incentivi (a parte)', r['incentivi']),
-                  const Divider(),
-                  for (final (nome, importo) in _righeIncarichi(incarichi)) riga(nome, importo, forte: importo == null),
-                ]),
-              ),
-            Sezione(
-              titolo: 'Varianti, SAL e pagamenti',
+          return Sezione(
+              titolo: 'Varianti, SAL e pagamenti scritti a mano',
               azioni: [
                 if (d['modificabile'] == true)
                   AzioneModifica(
@@ -131,7 +63,7 @@ class _EconomicoProcedimentoState extends State<EconomicoProcedimento> {
                   ),
               ],
               child: voci.isEmpty
-                  ? const Text('Nessuna voce. SAL e certificati di pagamento redatti in AURA compaiono da soli; gli altri si aggiungono a mano.')
+                  ? const Text('Nessuno. Servono per i contratti senza SAL e fatture in AURA: dove ci sono, valgono quelli.')
                   : Column(children: [
                       for (final v in voci)
                         ListTile(
@@ -150,8 +82,7 @@ class _EconomicoProcedimentoState extends State<EconomicoProcedimento> {
                               : AzioneModifica(child: IconButton(onPressed: () => _togli(v), icon: const Icon(Icons.delete_outline), tooltip: 'Togli')),
                         ),
                     ]),
-            ),
-          ]);
+            );
         },
       );
 }

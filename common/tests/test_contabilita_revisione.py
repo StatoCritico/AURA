@@ -35,6 +35,17 @@ class Revisione(unittest.TestCase):
         """BibLus: aggiudicazione giugno 2026, SAL di 50.000 euro, indice sintetico 104,88 → 846 euro."""
         self.assertEqual(calcola(dati(importo_periodo="50000", indici=[{"nome": "Is", "base": "100", "periodo": ["104.88"]}]))["revisione"], "846.00")
 
+    def test_tabella_c(self):
+        voci = [{"nome": "a", "peso": "50", "peso_sal": "100", "base": "100", "periodo": ["110"]}, {"nome": "b", "peso": "50", "base": "100", "periodo": ["100"]}]
+        r = calcola(dati(metodo="C", indici=voci))
+        self.assertEqual((r["variazione"], r["variazione_sal"], r["revisione"]), ("0.0500", "0.1000", "6300.00"))  # 100.000 × 0,9 × 0,07
+        voci[0]["peso_sal"], voci[1]["peso_sal"] = "10", "90"  # il SAL cresce solo dell'1%
+        r = calcola(dati(metodo="C", indici=voci))
+        self.assertEqual((r["supera"], d(r["revisione"])), (False, 0))
+        for x in ({"solo_eccedenza": False}, {"indici": UN_INDICE}, {"metodo": "Z"}):
+            with self.subTest(x), self.assertRaises(DatiNonValidi):
+                calcola(dati(**{"metodo": "C", "indici": voci, **x}))
+
     def test_dati_mancanti(self):
         for x in ({"importo_periodo": None}, {"solo_eccedenza": None}, {"indici": []}, {"indici": [{"nome": "a", "peso": "50", "base": "1", "periodo": ["1"]}]},
                   {"indici": [{"nome": "a", "base": "0", "periodo": ["1"]}]}, {"soglia": "abc"}):  # fmt: skip

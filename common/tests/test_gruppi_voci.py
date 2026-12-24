@@ -28,7 +28,7 @@ SCHEDE_DOPO_0080 = {"amministrazione.stato_servizi", "amministrazione.riservatez
                     # 22/12/2026: Trasparenza → Obblighi e Contratti pubblicati
                     "trasparenza.obblighi", "trasparenza.contratti",
                     # 23/12/2026: Energia con le schede
-                    *(k for k, _, p in G.VOCI_MENU if p in ("energia", "affitti", "contabilita", "procedimento"))}
+                    *(k for k, _, p in G.VOCI_MENU if p in ("energia", "affitti", "contabilita", "procedimento"))}  # e Contabilità, Procedimento
 # voci della 0080 che oggi sono principali con schede (le schede prendono il loro permesso)
 DIVENTATE_PRINCIPALI = {"manutenzione", "energia"}
 
@@ -63,9 +63,15 @@ class VociMenu(unittest.TestCase):
                          ["Sedi", "Attività soggette", "Scadenze", "Squadra antincendio", "Elenco DPR 151"])
         # 23/12/2026: Procedimento nasce con i permessi di Contratti e di «I miei atti»
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["procedimento"]],
-                         ["Fasi", "Attività", "Corrispondenza", "Protocollo", "Riepilogo economico", "CRE e collaudo", "Collegamenti"])  # fmt: skip
+                         ["Quadro economico", "Fasi", "Attività", "Corrispondenza", "Protocollo", "Riepilogo", "CRE e collaudo", "Collegamenti",
+                          "Revisione prezzi"])  # fmt: skip
+        self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["contabilita"]][0], "Riepilogo")
+        self.assertIn("contabilita.prezzari", G.FOGLIE)  # 24/12/2026: i prezzari solo qui
         self.assertEqual(G.voci_precedenti("procedimento.fasi"), ("contratti.contratti", "contratti"))
         self.assertEqual(G.voci_precedenti("procedimento.corrispondenza"), ("atti.miei_atti", "atti"))
+        # 24/12/2026: Riepilogo prende il permesso già dato alla scheda che sostituisce
+        self.assertEqual(G.voci_precedenti("procedimento.riepilogo"), ("procedimento.economico", "contratti.contratti", "contratti"))
+        self.assertEqual(G.voci_precedenti("contabilita.riepilogo"), ("contabilita.quadro", "contratti.contratti", "contratti"))
         # 22/12/2026: Obblighi e Contratti pubblicati nascono con il permesso della scheda Contratti
         self.assertEqual(G.voci_precedenti("trasparenza.obblighi"), ("contratti.contratti", "contratti"))
         self.assertEqual(G.voci_precedenti("prevenzione_incendi.squadra"), ("manutenzione", "manutenzione.sedi"))

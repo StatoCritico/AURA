@@ -5,7 +5,8 @@ import 'package:atti_pa/api/api_client.dart';
 import 'package:atti_pa/ui/contabilita/comune.dart';
 import 'package:atti_pa/ui/contabilita/fatture.dart';
 import 'package:atti_pa/ui/contabilita/fatture_scheda.dart';
-import 'package:atti_pa/ui/contabilita/quadro.dart';
+import 'package:atti_pa/ui/contabilita/riepilogo.dart';
+import 'package:atti_pa/ui/procedimento/quadro.dart';
 import 'package:atti_pa/ui/permessi.dart';
 import 'package:atti_pa/util/scelta_file.dart';
 import 'package:flutter/material.dart';
@@ -57,7 +58,7 @@ Map<String, dynamic> _quadro({bool conQuadro = true}) {
   };
   final voci = [
     {'codice': 'A1', 'sezione': 'A', 'descrizione': 'Lavori a corpo e a misura, al netto del ribasso', 'importo': '95000.00', 'aliquota_iva': '22.00', 'iva': '20900.00', 'contrattuale': true, 'fonte': 'Contratto', 'ordine': 0},
-    {'codice': 'B6', 'sezione': 'B', 'descrizione': 'Imprevisti', 'importo': null, 'aliquota_iva': null, 'iva': null, 'contrattuale': false, 'fonte': 'All. I.7', 'ordine': 1},
+    {'codice': 'B5', 'sezione': 'B', 'descrizione': 'Imprevisti', 'importo': null, 'aliquota_iva': null, 'iva': null, 'contrattuale': false, 'fonte': 'All. I.7', 'ordine': 1},
   ];
   return {
     'contratto': _contratto, 'tipo_predefinito': 'lavori', 'tipi': {'lavori': 'Lavori', 'servizi_forniture': 'Servizi e forniture'},
@@ -70,7 +71,30 @@ Map<String, dynamic> _quadro({bool conQuadro = true}) {
             'senza_importo': 1, 'senza_aliquota': 0}},
     ],
     'avanzamento': avanzamento,
-    'voci': conQuadro ? [{'codice': 'A1', 'descrizione': 'Lavori', 'contrattuale': true, 'importo': '95000.00', 'impegnato': '95000.00', 'speso': '98800.00', 'residuo': '-3800.00'}] : [],
+    'riepilogo': {
+      'tipo': 'lavori', 'quadro': conQuadro ? 'Dopo l\'affidamento' : null, 'fase': 'affidamento', 'economie': '15000.00', 'semaforo': 'errore', 'iva': {'quadro': '20900.00', 'fatture': '8756.00'},
+      'origini': {'scelta': 'scelta dall\'ufficio', 'testo': 'dalla causale', 'contratto': 'fattura del contratto', 'incarico': 'incarico collegato'},
+      'gruppi': [
+        {'codice': 'lavori', 'nome': 'Lavori', 'importo': '95000.00', 'impegnato': '120000.00', 'fatturato': '98800.00', 'residuo': '-3800.00', 'percentuale': '104.00', 'esito': 'errore'},
+        {'codice': 'somme', 'nome': 'Somme a disposizione', 'importo': '20000.00', 'impegnato': '9000.00', 'fatturato': '4000.00', 'residuo': '16000.00', 'percentuale': '20.00', 'esito': 'ok'},
+      ],
+      'voci': [
+        {'codice': 'A', 'nome': 'Voci affidate: A1, A2, A3', 'gruppo': 'lavori', 'voci': ['A1'], 'importo': '95000.00', 'impegnato': '120000.00', 'fatturato': '98800.00', 'residuo': '-3800.00', 'percentuale': '104.00', 'esito': 'errore'},
+        {'codice': 'B8', 'nome': 'Spese tecniche', 'gruppo': 'somme', 'voci': ['B8'], 'importo': '20000.00', 'impegnato': '9000.00', 'fatturato': '4000.00', 'residuo': '16000.00', 'percentuale': '20.00', 'esito': 'ok'},
+      ],
+      'verifiche': [{'codice': 'lavori', 'titolo': 'Lavori entro il quadro', 'esito': 'errore', 'spiegazione': 'Fatturato 98.800,00, limite 95.000,00. Serve una variante', 'differenza': '3800.00'}],
+      'fatture': [
+        {'id': 'q1', 'fattura_id': 'f1', 'numero': 'F1', 'data': '2026-03-05', 'fornitore': 'Impresa', 'stato': 'pagata', 'stato_nome': 'Pagata', 'da_confermare': false, 'proposta': false, 'contratto': '26L01', 'contratto_id': 7,
+          'propria': true, 'voce': 'A1', 'descrizione': 'Lavori', 'gruppo': 'lavori', 'origine': 'contratto', 'importo': '98800.00', 'iva': '21736.00', 'conta': true},
+        {'id': 'q2', 'fattura_id': 'f2', 'numero': 'P1', 'data': '2026-04-05', 'fornitore': 'Studio', 'stato': 'verificata', 'stato_nome': 'Verificata', 'da_confermare': false, 'proposta': false, 'contratto': '26I02', 'contratto_id': 9,
+          'propria': false, 'voce': 'B8', 'descrizione': 'Spese tecniche', 'gruppo': 'somme', 'origine': 'incarico', 'importo': '4000.00', 'iva': null, 'conta': true},
+      ],
+    },
+    'voci_possibili': [{'codice': 'A1', 'descrizione': 'Lavori', 'sezione': 'A'}, {'codice': 'B5', 'descrizione': 'Imprevisti', 'sezione': 'B'}, {'codice': 'B8', 'descrizione': 'Spese tecniche', 'sezione': 'B'}],
+    'collegati': [
+      {'id': 9, 'codice': '26I02', 'titolo': 'Direzione dei lavori', 'operatore': 'Studio', 'ruoli': ['DL'], 'importo': '9000.00', 'voce': 'B8', 'percentuale': '100', 'serviti': 1, 'applicativo': false, 'da_ruolo': true, 'confermato': false, 'escluso': false, 'conta': true, 'fatture': 1},
+      {'id': 10, 'codice': '26I03', 'titolo': 'Sicurezza di più cantieri', 'operatore': null, 'ruoli': ['CSE'], 'importo': null, 'voce': 'B8', 'percentuale': '100', 'serviti': 3, 'applicativo': false, 'da_ruolo': true, 'confermato': false, 'escluso': false, 'conta': false, 'fatture': 0},
+    ],
     'quadratura': [
       {'codice': 'sal', 'titolo': 'SAL entro contratto e varianti', 'esito': 'ok', 'differenza': null, 'spiegazione': 'Contabilizzato 100.000,00'},
       {'codice': 'pagato', 'titolo': 'Pagato entro il liquidato', 'esito': 'errore', 'differenza': '100.00', 'spiegazione': 'Pagato 130.000,00'},
@@ -78,7 +102,6 @@ Map<String, dynamic> _quadro({bool conQuadro = true}) {
     'semaforo': 'errore', 'tolleranza': '1.00', 'confronto': null, 'confronto_con': null,
     'ordini': [{'id': 'o1', 'numero': 1, 'oggetto': 'Coperture del corpo A con un oggetto lungo', 'avanzamento': {...avanzamento, 'affidato': '5000.00', 'varianti': '0'}}],
     'certificati': [], 'applicativi': [], 'accordo': null,
-    'fatture': [{'fattura_id': 'f1', 'numero': 'F1', 'data': '2026-03-05', 'segno': 1, 'imponibile': '39800.00', 'stato': 'pagata', 'stato_nome': 'Pagata', 'da_confermare': false, 'proposta': false, 'voce_quadro': 'A1'}],
   };
 }
 
@@ -86,7 +109,7 @@ typedef _Richieste = List<(String, String, Object?)>;
 
 Future<_Richieste> _apri(WidgetTester t, Widget pagina, double larghezza,
     {Map<String, dynamic>? scelto, Map<String, Object> risposte = const {}, bool consultazione = false}) async {
-  t.view.physicalSize = Size(larghezza, 4000); // alta: gli elenchi costruiscono solo ciò che si vede
+  t.view.physicalSize = Size(larghezza, 6000); // alta: gli elenchi costruiscono solo ciò che si vede
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   final richieste = <(String, String, Object?)>[];
@@ -108,6 +131,7 @@ Future<_Richieste> _apri(WidgetTester t, Widget pagina, double larghezza,
       return _json({'fasce': [{'codice': 'scadute', 'nome': 'Scadute', 'fatture': 1, 'importo': '10000.00'}],
         'fatture': [{..._breve(), 'fascia': 'scadute', 'giorni': -5, 'resta': '10000.00', 'scadenza_fonte': '30 giorni dalla data della fattura'}], 'totale': 1});
     }
+    if (r.url.path.endsWith('/economico')) return _json({'riepilogo': {}, 'voci': [], 'incarichi': [], 'tipi': [], 'modificabile': true});
     if (p.endsWith('/scelte')) {
       return _json({'contratto': 'x', 'ordini': [], 'certificati': [{'id': 'c1', 'nome': 'Certificato n. 1 – 9.950,00 €'}], 'voci': [{'codice': 'A1', 'nome': 'A1 – Lavori'}]});
     }
@@ -211,16 +235,42 @@ void main() {
       });
 
       testWidgets('quadro: vista d\'insieme e contratto', (t) async {
-        final richieste = await _apri(t, const QuadroPagina(), larghezza);
+        final richieste = await _apri(t, const RiepilogoPagina(), larghezza);
         expect(find.textContaining('Da guardare: Fatture con il certificato'), findsOneWidget);
         await _tocca(t, find.textContaining('26L01 – Manutenzione').last);
-        expect(richieste.last.$2, '/contratti/7/quadro');
+        expect(richieste.any((r) => r.$2 == '/contratti/7/quadro'), isTrue);
+        // limiti separati
+        expect(find.text('Limiti: non torna'), findsOneWidget);
+        expect(find.text('98.800,00 €, 104,0%'), findsOneWidget);
+        expect(find.text('4.000,00 €, 20,0%'), findsOneWidget);
+        expect(find.textContaining('Serve una variante'), findsOneWidget);
+        // fatture classificate: si cambia la voce solo a quelle del contratto
+        expect(find.byKey(const ValueKey('voce-q2')), findsNothing);
+        await _tocca(t, find.byKey(const ValueKey('voce-q1')));
+        await _tocca(t, find.text('B5 Imprevisti'));
+        expect(richieste.lastWhere((r) => r.$1 == 'PUT'), predicate<(String, String, Object?)>((r) => r.$2 == '/quote/q1/voce' && '${r.$3}' == '{voce: B5}'));
+        await _tocca(t, find.widgetWithText(FilterChip, 'Somme a disposizione: 1'));
+        expect(find.textContaining('n. F1 del'), findsNothing);
+        // un incarico che serve più contratti: si indica la parte
+        expect(find.textContaining('serve 3 contratti'), findsOneWidget);
+        await _tocca(t, find.byKey(const ValueKey('collegato-10')));
+        await t.enterText(find.widgetWithText(TextField, 'Parte che riguarda questo contratto'), '40');
+        await _tocca(t, find.byKey(const ValueKey('salva-modulo')));
+        expect(richieste.lastWhere((r) => r.$1 == 'PUT').$3, {'voce': 'B8', 'percentuale': '40', 'escluso': false});
+        // avanzamento e quadratura
         expect(find.text('Quadratura: non torna'), findsOneWidget);
         expect(find.text('130.000,00 €, 108,3%'), findsOneWidget);
         expect(find.text('non presente in AURA'), findsOneWidget);
         expect(find.text('SAL entro contratto e varianti'), findsNothing);
         await _tocca(t, find.byKey(const ValueKey('tutte-le-verifiche')));
         expect(find.text('SAL entro contratto e varianti'), findsOneWidget);
+        await _tocca(t, find.byKey(const ValueKey('tutti-i-contratti')));
+        expect(find.textContaining('Da guardare:'), findsOneWidget);
+        expect(t.takeException(), isNull);
+      });
+
+      testWidgets('quadro economico del contratto: si modifica nella tabella', (t) async {
+        final richieste = await _apri(t, const QuadroEconomicoPagina(), larghezza, scelto: _contratto);
         await _tocca(t, find.byKey(const ValueKey('modifica-quadro')));
         await _tocca(t, find.byKey(const ValueKey('togli-vuote')));
         await t.enterText(find.byKey(const ValueKey('importo-voce-0')), '96.000');
@@ -231,17 +281,39 @@ void main() {
         final r = richieste.lastWhere((r) => r.$1 == 'PUT').$3 as Map;
         expect([for (final v in r['voci'] as List) (v['codice'], v['importo'], v['aliquota_iva'], v['fonte'])],
             [('A1', '96000', '22', 'Scritto dall\'ufficio'), ('B1', '', '', null)]);
-        await _tocca(t, find.byKey(const ValueKey('tutti-i-contratti')));
-        expect(find.textContaining('Da guardare:'), findsOneWidget);
+        expect(t.takeException(), isNull);
+      });
+
+      testWidgets('quadro prima dell\'appalto: senza contratto, dal foglio, e poi si collega', (t) async {
+        final libero = {...(_quadro()['quadri'] as List).first as Map<String, dynamic>, 'id': 'q5', 'oggetto': 'Nuova copertura', 'cup': null, 'contratto_id': null, 'fase': 'iniziale'};
+        final voci = [{'codice': 'A1', 'sezione': 'A', 'descrizione': 'Lavori', 'importo': '10.00', 'aliquota_iva': null, 'contrattuale': true, 'fonte': null, 'ordine': 0}];
+        final richieste = await _apri(t, QuadroEconomicoPagina(scegli: () async => FileScelto('m.xlsx', Uint8List(3))), larghezza, risposte: {
+          'GET /quadri/liberi': {..._quadro(), 'quadri': [libero]},
+          'POST /quadri/leggi-foglio': {'voci': voci, 'avvisi': [], 'totali': {'totale': '10.00'}},
+          'POST /quadri': libero, 'POST /quadri/q5/collega': {...libero, 'contratto_id': 7}, //
+        });
+        expect(find.text('Nuova copertura'), findsOneWidget);
+        await _tocca(t, find.byKey(const ValueKey('quadro-da-foglio')));
+        await t.enterText(find.byKey(const ValueKey('oggetto-quadro')), 'Nuova copertura');
+        await _tocca(t, find.byKey(const ValueKey('salva-modulo')));
+        final creato = richieste.lastWhere((r) => r.$2 == '/quadri').$3 as Map;
+        expect((creato['oggetto'], creato['tipo'], (creato['voci'] as List).length), ('Nuova copertura', 'lavori', 1));
+        await _tocca(t, find.byKey(const ValueKey('collega-quadro')));
+        await t.enterText(find.widgetWithText(TextField, 'Contratto').last, '26');
+        await t.pump(const Duration(milliseconds: 400));
+        await t.pumpAndSettle();
+        await _tocca(t, find.textContaining('26L01 – ').last);
+        await _tocca(t, find.byKey(const ValueKey('salva-modulo')));
+        expect(richieste.lastWhere((r) => r.$1 == 'POST').$3, {'contratto_id': 7});
+        expect(richieste.last.$2, '/contratti/7/quadro');
         expect(t.takeException(), isNull);
       });
 
       testWidgets('contratto senza quadro: lo prepara', (t) async {
-        final richieste = await _apri(t, const QuadroPagina(), larghezza, scelto: _contratto, risposte: {
+        final richieste = await _apri(t, const QuadroEconomicoPagina(), larghezza, scelto: _contratto, risposte: {
           'GET /contratti/7/quadro': _quadro(conQuadro: false), 'POST /contratti/7/quadri': {'id': 'q9'}, //
         });
         await _tocca(t, find.byKey(const ValueKey('nuovo-quadro')));
-        await _tocca(t, find.text('Iniziale'));
         await _tocca(t, find.byKey(const ValueKey('salva-modulo')));
         expect(richieste.lastWhere((r) => r.$1 == 'POST').$3, {'fase': 'iniziale', 'tipo': 'lavori', 'data': null, 'atto': ''});
         expect(t.takeException(), isNull);

@@ -166,6 +166,39 @@ class Revisione(_Comune, Base):
     importo: Mapped[Decimal | None] = mapped_column(Importo)  # negativo = a favore dell'ente
 
 
+class Adeguamento(_Comune, Base):
+    """Adeguamento straordinario dei prezzi di un periodo (L. 199/2025, c. 490): `dati` = righe del file, date, ribasso e
+    scelte dell'utente, `calcolo` = passaggi (common/contabilita/adeguamento.py). Migrazione 0176."""
+
+    __tablename__ = "contab_adeguamenti"
+
+    ente_id: Mapped[str] = _ente()
+    contratto_id: Mapped[int] = mapped_column(IdLungo, index=True)
+    prezzario_id: Mapped[str | None] = mapped_column(String(36))  # prezzari.id
+    sal_numero: Mapped[int | None] = mapped_column(SmallInteger)
+    titolo: Mapped[str] = mapped_column(String(150))
+    nome_file: Mapped[str | None] = mapped_column(String(255))
+    dati: Mapped[dict] = mapped_column(JSON)
+    calcolo: Mapped[dict] = mapped_column(JSON)
+    importo: Mapped[Decimal | None] = mapped_column(Importo)
+
+
+class IndiceTol(Base):
+    """Indice ISTAT di una TOL in un mese, importato o scritto dall'ente: prevale su quelli di indici_tol.NOTI. Migrazione 0176."""
+
+    __tablename__ = "contab_indici_tol"
+    __table_args__ = (UniqueConstraint("ente_id", "tol", "mese"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
+    ente_id: Mapped[str] = _ente()
+    tol: Mapped[int] = mapped_column(SmallInteger)  # 1-20
+    mese: Mapped[str] = mapped_column(String(7))  # aaaa-mm
+    valore: Mapped[Decimal] = mapped_column(Numeric(9, 3))
+    fonte: Mapped[str | None] = mapped_column(String(255))
+    modificato_da: Mapped[str | None] = mapped_column(String(150))
+    updated_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), onupdate=func.now())
+
+
 # --------------------------------------------------------------------------- prezzari (0171)
 
 
@@ -209,6 +242,46 @@ class VocePrezzario(Base):
     capitolo: Mapped[str | None] = mapped_column(String(500))  # percorso dei capitoli, « > »
     ordine: Mapped[int] = mapped_column(Integer, default=0)
     analisi: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))  # nuovo prezzo: righe, percentuali e risultato (analisi_prezzi.py)
+
+
+class FontePrezzario(Base):
+    """Scelte dell'ente su una fonte del catalogo (fonti_prezzari.yaml) ed esito dell'ultimo controllo. Migrazione 0177."""
+
+    __tablename__ = "prezzari_fonti"
+    __table_args__ = (UniqueConstraint("ente_id", "sigla", name="uq_prezzari_fonti"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
+    ente_id: Mapped[str] = _ente()
+    sigla: Mapped[str] = mapped_column(String(10))
+    attiva: Mapped[bool] = mapped_column(Boolean, default=False)
+    importa: Mapped[bool] = mapped_column(Boolean, default=True)  # aggiunge da sola le edizioni lette senza dubbi
+    variante: Mapped[str | None] = mapped_column(String(60))  # zona, dove il prezzario ha un file per provincia
+    varianti: Mapped[list | None] = mapped_column(JSON)
+    da_controllare: Mapped[bool] = mapped_column(Boolean, default=False)
+    ultimo_controllo: Mapped[datetime | None] = mapped_column(DateTime)
+    esito: Mapped[str | None] = mapped_column(String(20))
+    messaggio: Mapped[str | None] = mapped_column(Text)
+    errori: Mapped[int] = mapped_column(Integer, default=0)  # controlli falliti di seguito
+
+
+class EdizionePrezzario(Base):
+    """Edizione scaricata da una fonte: i file stanno nell'archivio dell'app. `motivo`: prima, nuova, corretta."""
+
+    __tablename__ = "prezzari_edizioni"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
+    ente_id: Mapped[str] = _ente()
+    sigla: Mapped[str] = mapped_column(String(10))
+    variante: Mapped[str | None] = mapped_column(String(60))
+    anno: Mapped[int] = mapped_column(SmallInteger)
+    formato: Mapped[str | None] = mapped_column(String(10))
+    file: Mapped[list] = mapped_column(JSON)  # [{url, nome, percorso, sha256, byte, firma}]
+    motivo: Mapped[str] = mapped_column(String(20))
+    stato: Mapped[str] = mapped_column(String(20))  # scaricata, in_coda, importata, da_vedere, annunciata, ignorata
+    voci: Mapped[int | None] = mapped_column(Integer)
+    messaggio: Mapped[str | None] = mapped_column(Text)
+    prezzario_id: Mapped[str | None] = mapped_column(String(36))
+    trovata_il: Mapped[datetime] = mapped_column(DateTime)
 
 
 # --------------------------------------------------------------------------- fatture e quadro economico (0172)
@@ -330,7 +403,9 @@ class QuadroEconomico(_Comune, Base):
     __tablename__ = "quadri_economici"
 
     ente_id: Mapped[str] = _ente()
-    contratto_id: Mapped[int] = mapped_column(IdLungo, index=True)
+    contratto_id: Mapped[int | None] = mapped_column(IdLungo, index=True)  # vuoto: scritto prima dell'appalto, da collegare
+    oggetto: Mapped[str | None] = mapped_column(String(255))  # del lavoro, finché manca il contratto
+    cup: Mapped[str | None] = mapped_column(String(15))
     versione: Mapped[int] = mapped_column(SmallInteger, default=1)
     nome: Mapped[str] = mapped_column(String(150))
     tipo: Mapped[str] = mapped_column(String(20), default="lavori")  # lavori, servizi_forniture
@@ -339,6 +414,22 @@ class QuadroEconomico(_Comune, Base):
     atto: Mapped[str | None] = mapped_column(String(255))
     importo_atto: Mapped[Decimal | None] = mapped_column(Importo)  # totale scritto nell'atto, IVA compresa: si confronta
     vigente: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class ContrattoDelQuadro(Base):
+    """Incarico o servizio pagato con le somme a disposizione del quadro di un altro contratto: voce e parte che lo riguarda."""
+
+    __tablename__ = "quadri_contratti"
+    __table_args__ = (UniqueConstraint("ente_id", "contratto_id", "collegato_id", name="uq_quadri_contratti"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
+    ente_id: Mapped[str] = _ente()
+    contratto_id: Mapped[int] = mapped_column(IdLungo)
+    collegato_id: Mapped[int] = mapped_column(IdLungo)
+    voce: Mapped[str | None] = mapped_column(String(20))
+    percentuale: Mapped[Decimal] = mapped_column(Numeric(5, 2), default=Decimal(100))
+    escluso: Mapped[bool] = mapped_column(Boolean, default=False)
+    creato_da: Mapped[str | None] = mapped_column(String(150))
 
 
 class VoceQuadro(Base):

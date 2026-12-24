@@ -21,7 +21,7 @@ from common.contabilita.modelli import Revisione
 from common.contabilita.numeri import testo
 
 bp = Blueprint("contabilita_revisione", __name__, url_prefix="/api/v1/contabilita/revisioni")
-SCHEDA = "contabilita.revisione"
+SCHEDA = ("contabilita.revisione", "procedimento.revisione")  # la stessa scheda nelle due voci
 
 
 def _calcola(dati: Any) -> dict[str, Any]:
@@ -127,21 +127,23 @@ async def documento(revisione_id: str):
     c = await contratto(r.contratto_id)
     k = r.calcolo
     n = lambda campo: Decimal(k[campo])  # noqa: E731
+    c_ = k.get("metodo") == "C"  # con la tabella C anche i pesi e la variazione del SAL
     base = "eccedenza oltre la soglia" if k["solo_eccedenza"] else "intera variazione"
     doc = Documento(
         titolo="Prospetto di revisione dei prezzi (SAL revisionale)", intestazione=intestazione(), bozza=True, foglio="Revisione prezzi",
         dati=[("Contratto", " – ".join(x for x in (c.codice, c.titolo) if x)), ("CIG", c.cig or "–"), ("CUP", c.cup or "–"), ("Oggetto", r.titolo),
               ("SAL n.", r.sal_numero if r.sal_numero is not None else "–"), ("Data", r.data or "–")],
-        tabelle=[Tabella([("Indice", "testo"), ("Peso %", "importo"), ("Indice di base", "quantita"), ("Indice del periodo", "quantita"),
+        tabelle=[Tabella([("Indice", "testo"), ("Peso %", "importo"), *([("Peso nel SAL %", "importo")] if c_ else []), ("Indice di base", "quantita"), ("Indice del periodo", "quantita"),
                           ("Variazione %", "importo")],
-                         [[x["nome"], Decimal(x["peso"]), Decimal(x["base"]), Decimal(x["periodo"]), Decimal(x["variazione"]) * 100] for x in k["righe"]],
-                         "Indici", [["Indice sintetico", Decimal(100), n("indice_base"), n("indice_periodo"), n("variazione") * 100]],
-                         [44, 14, 16, 18, 16]),
+                         [[x["nome"], Decimal(x["peso"]), *([Decimal(x["peso_sal"])] if c_ else []), Decimal(x["base"]), Decimal(x["periodo"]), Decimal(x["variazione"]) * 100] for x in k["righe"]],
+                         "Indici", [["Indice sintetico", Decimal(100), *([Decimal(100)] if c_ else []), n("indice_base"), n("indice_periodo"), n("variazione") * 100]],
+                         [44, 14, *([14] if c_ else []), 16, 18, 16]),
                  Tabella([("Passaggio", "testo"), ("Valore", "importo")],
                          [["Importo del periodo, a prezzi contrattuali (€)", n("importo_periodo")], ["Variazione (%)", n("variazione") * 100],
+                          *([["Variazione del SAL (%)", n("variazione_sal") * 100]] if c_ else []),
                           ["Soglia (%)", n("soglia")], [f"Variazione riconosciuta: {base} (%)", n("variazione_applicata") * 100],
                           ["Quota riconosciuta (%)", n("quota")]], "Calcolo", [["Revisione (€)", n("revisione")]])],
-        note=[k["messaggio"] + ".", "Calcolo secondo la tabella B dell'allegato II.2-bis del D.Lgs. 36/2023; soglia, quota e base sono quelle indicate "
+        note=[k["messaggio"] + ".", f"Calcolo secondo la tabella {k.get('metodo', 'B')} dell'allegato II.2-bis del D.Lgs. 36/2023; soglia, quota e base sono quelle indicate "
               "dall'ufficio per questo contratto. Indici scritti dall'ufficio: controllarli sulla fonte ISTAT.", *([r.note] if r.note else [])],
         firme=["Il direttore dei lavori o dell'esecuzione", "Il RUP"])  # fmt: skip
     return await rispondi(doc, f"revisione_prezzi_{c.codice or c.id}_{r.sal_numero or r.id[:8]}")

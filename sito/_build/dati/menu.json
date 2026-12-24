@@ -491,21 +491,21 @@
    "chiave": "contabilita",
    "etichetta": "Contabilità",
    "icona": "calculate",
-   "descrizione": "Documenti dai file XPWE di PriMus, certificati di pagamento, prezzari, fatture e quadro economico dei contratti. AURA non tiene la contabilità dei lavori: la legge.",
+   "descrizione": "Riepilogo economico dei contratti, documenti dai file XPWE di PriMus, certificati di pagamento, fatture, revisione dei prezzi e prezzari. AURA non tiene la contabilità dei lavori: la legge.",
    "fonte": "frontend/src/lib/ui/contabilita/contabilita_page.dart",
    "schede": [
     {
-     "chiave": "quadro",
-     "etichetta": "Quadro economico",
-     "permesso": "contabilita.quadro",
+     "chiave": "riepilogo",
+     "etichetta": "Riepilogo",
+     "permesso": "contabilita.riepilogo",
      "icona_material": "account_balance_wallet_outlined",
-     "descrizione": "Il quadro economico di ogni contratto con le sue versioni, l'avanzamento fino al pagato, i residui e la quadratura; senza un contratto scelto, tutti i contratti con il semaforo.",
+     "descrizione": "Le fatture di un contratto, e degli incarichi collegati, classificate nelle voci del quadro economico; i limiti verificati separatamente per lavori e somme a disposizione; avanzamento, residui e quadratura. Senza un contratto scelto, tutti i contratti con il semaforo.",
      "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
      "comandi": [
-      "Prepara il quadro economico",
-      "Nuova versione",
+      "Cambia la voce",
+      "Aggiungi un contratto",
       "Tutte le verifiche",
-      "Esporta"
+      "Scarica"
      ],
      "stato": "attiva",
      "in_arrivo": false,
@@ -584,11 +584,12 @@
      "etichetta": "Revisione prezzi",
      "permesso": "contabilita.revisione",
      "icona_material": "trending_up",
-     "descrizione": "Il SAL revisionale di un periodo, dagli indici scritti dall'ufficio e dalla clausola del contratto.",
+     "descrizione": "Adeguamento straordinario, revisione dei prezzi e indici TOL secondo le regole del 2026, dal file di contabilità in Excel, CSV, OpenOffice o XPWE. È la stessa scheda di Procedimento.",
      "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
      "comandi": [
+      "Nuovo adeguamento",
       "Nuova revisione",
-      "Calcola",
+      "Importa dal file ISTAT",
       "Prospetto"
      ],
      "stato": "attiva",
@@ -600,10 +601,12 @@
      "etichetta": "Prezzari",
      "permesso": "contabilita.prezzari",
      "icona_material": "menu_book_outlined",
-     "descrizione": "Prezzari regionali ed elenchi prezzi: importazione, ricerca, confronto fra edizioni, XPWE per PriMus, verifica di un computo, analisi dei nuovi prezzi.",
+     "descrizione": "Tutti i prezzari regionali, anche superati, come albero di categorie; controllo settimanale dei siti delle Regioni, importazione, ricerca, confronto fra edizioni, XPWE per PriMus, verifica di un computo, analisi dei nuovi prezzi.",
      "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
      "comandi": [
       "Importa un prezzario",
+      "Filtra le categorie",
+      "Accendi tutte le Regioni",
       "Cerca voci",
       "Confronta",
       "Verifica XPWE",
@@ -861,9 +864,27 @@
    "chiave": "procedimento",
    "etichetta": "Procedimento",
    "icona": "account_tree",
-   "descrizione": "Lo stato di un contratto: fasi fatte, saltate e da fare, attività, corrispondenza e protocollo, conti, CRE e collaudo, incarichi collegati ai lavori.",
+   "descrizione": "Lo stato di un contratto: quadro economico prima dell'appalto, fasi fatte, saltate e da fare, attività, corrispondenza e protocollo, riepilogo, CRE e collaudo, incarichi collegati ai lavori, revisione dei prezzi.",
    "fonte": "frontend/src/lib/ui/procedimento/procedimento_page.dart",
    "schede": [
+    {
+     "chiave": "quadro",
+     "etichetta": "Quadro economico",
+     "permesso": "procedimento.quadro",
+     "icona_material": "request_quote_outlined",
+     "descrizione": "Il quadro economico prima dell'appalto, anche senza contratto, con tutte le voci dell'allegato I.7 del codice dei contratti, nella tabella o nel modello Excel; poi le versioni dopo l'affidamento e a ogni variante.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Nuovo quadro",
+      "Da foglio Excel",
+      "Modello Excel",
+      "Collega al contratto",
+      "Nuova versione"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
     {
      "chiave": "fasi",
      "etichetta": "Fasi",
@@ -930,14 +951,17 @@
      "sottoschede": []
     },
     {
-     "chiave": "economico",
-     "etichetta": "Riepilogo economico",
-     "permesso": "procedimento.economico",
+     "chiave": "riepilogo",
+     "etichetta": "Riepilogo",
+     "permesso": "procedimento.riepilogo",
      "icona_material": "euro_outlined",
-     "descrizione": "Contratto, varianti, contabilizzato, pagato e costo complessivo con gli incarichi collegati.",
+     "descrizione": "Le fatture di un contratto, e degli incarichi collegati, classificate nelle voci del quadro economico; i limiti verificati separatamente per lavori e somme a disposizione; avanzamento, residui e quadratura. Senza un contratto scelto, tutti i contratti con il semaforo. È la stessa scheda di Contabilità.",
      "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
      "comandi": [
-      "Aggiungi una voce"
+      "Cambia la voce",
+      "Aggiungi un contratto",
+      "Tutte le verifiche",
+      "Scarica"
      ],
      "stato": "attiva",
      "in_arrivo": false,
@@ -968,6 +992,23 @@
      "comandi": [
       "Scegli i ruoli",
       "Collega un incarico"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "revisione",
+     "etichetta": "Revisione prezzi",
+     "permesso": "procedimento.revisione",
+     "icona_material": "price_change_outlined",
+     "descrizione": "Adeguamento straordinario, revisione dei prezzi e indici TOL secondo le regole del 2026, dal file di contabilità in Excel, CSV, OpenOffice o XPWE. È la stessa scheda di Contabilità.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Nuovo adeguamento",
+      "Nuova revisione",
+      "Importa dal file ISTAT",
+      "Prospetto"
      ],
      "stato": "attiva",
      "in_arrivo": false,

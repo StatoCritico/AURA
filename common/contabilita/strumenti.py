@@ -212,7 +212,7 @@ async def cerca_contratti(a: Ambito, args: dict[str, Any]) -> dict[str, Any]:
 
 
 async def _situazione(a: Ambito, c: Contratto):
-    """La stessa lettura della scheda «Quadro economico»: i conti stanno in un posto solo (common/contabilita/quadro.py)."""
+    """La stessa lettura della scheda «Riepilogo»: i conti stanno in un posto solo (common/contabilita/quadro.py)."""
     try:
         from common.contabilita import quadro as Q
         from common.contabilita import quadro_dati as QD
