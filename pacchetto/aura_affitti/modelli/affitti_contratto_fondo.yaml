@@ -1,0 +1,308 @@
+# AURA – Affitti: contratto di affitto di fondo rustico (24/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: AFFITTI_CONTRATTO_FONDO
+versione: 1
+titolo: Contratto di affitto di fondo rustico
+descrizione: L'ente dà in affitto un terreno agricolo (L. 203/1982), con la durata di legge o con patti in deroga.
+tipologia_atto: CONTRATTO
+provvedimento: Contratto di affitto
+organo: Parti del contratto
+formula_dispositivo: SI CONVIENE E SI STIPULA
+classificazione:
+  fasi: []
+  tipi_contratto:
+  - locazione
+  codici: []
+domande:
+- id: deroga
+  testo: Ci sono patti in deroga alla legge (per esempio una durata più breve)?
+  tipo: si_no
+  aiuto: 'Sì: servono le firme delle organizzazioni professionali agricole che assistono le parti.'
+campi:
+  immobile:
+    etichetta: Immobile (nome, indirizzo, porzione)
+    tipo: testo
+  ente:
+    etichetta: Azienda
+    tipo: testo
+    fonte: ente
+  firma_nome:
+    etichetta: Chi firma (titolo, nome e cognome)
+    tipo: testo
+  firma_qualifica:
+    etichetta: Qualifica di chi firma
+    tipo: testo
+    aiuto: Es. Responsabile, Direttore.
+  struttura:
+    etichetta: Struttura che scrive
+    tipo: testo
+    aiuto: Si compila dall'intestazione scelta in Affitti → Documenti.
+  atto:
+    etichetta: Atto di riferimento (numero e data)
+    tipo: testo
+  controparte:
+    etichetta: Controparte
+    tipo: testo
+    aiuto: Conduttore nelle locazioni attive, locatore nelle passive.
+  controparte_cf:
+    etichetta: Codice fiscale o partita IVA della controparte
+    tipo: codice_fiscale_piva
+    obbligatorio: false
+  controparte_indirizzo:
+    etichetta: Indirizzo o PEC della controparte
+    tipo: testo
+  dati_catastali:
+    etichetta: Dati catastali
+    tipo: testo
+    obbligatorio: false
+  superficie_mq:
+    etichetta: Superficie (m²)
+    tipo: numero
+    obbligatorio: false
+  procedura:
+    etichetta: Come è stato scelto l'affittuario
+    tipo: testo
+    aiuto: Es. asta pubblica del…, verbale n. …
+  qualifica_agricola:
+    etichetta: Qualifica dell'affittuario
+    tipo: testo
+    aiuto: Es. coltivatore diretto, imprenditore agricolo professionale.
+  uso:
+    etichetta: Destinazione d'uso
+    tipo: testo
+  durata_anni:
+    etichetta: Durata (anni)
+    tipo: numero
+    aiuto: Quindici anni o più, salvo patti in deroga.
+  data_decorrenza:
+    etichetta: Decorrenza della locazione
+    tipo: data
+  data_scadenza:
+    etichetta: Scadenza della locazione
+    tipo: data
+  canone_annuo:
+    etichetta: Canone annuo (euro)
+    tipo: importo
+  periodicita:
+    etichetta: Rate
+    tipo: testo
+    aiuto: Es. mensile, trimestrale.
+    predefinito: annuale
+  rata:
+    etichetta: Importo della rata (euro)
+    tipo: importo
+  modalita_pagamento:
+    etichetta: Come si paga
+    tipo: testo
+    aiuto: Es. avviso pagoPA allegato, bonifico su conto di tesoreria.
+    predefinito: avviso pagoPA allegato
+  istat_percentuale:
+    etichetta: Quota della variazione ISTAT applicata (%)
+    tipo: percentuale
+    predefinito: '75'
+  congruita:
+    etichetta: Parere di congruità (chi, numero e data)
+    tipo: testo
+  deposito:
+    etichetta: Deposito cauzionale (euro)
+    tipo: importo
+  oneri_bonifica:
+    etichetta: Chi paga bonifica e irrigazione
+    tipo: testo
+    predefinito: chi li deve per legge
+  preavviso_rilascio:
+    etichetta: Preavviso per il rilascio (mesi)
+    tipo: numero
+    predefinito: '6'
+  registra:
+    etichetta: Chi registra e paga le imposte
+    tipo: testo
+    predefinito: dell'affittuario
+    aiuto: 'Con la preposizione: dell''affittuario, del concedente.'
+  informativa_privacy:
+    etichetta: Pagina dell'informativa sulla privacy
+    tipo: testo
+    fonte: ente
+    obbligatorio: false
+  luogo:
+    etichetta: Luogo
+    tipo: testo
+    obbligatorio: false
+  data_documento:
+    etichetta: Data del documento
+    tipo: data
+  org_concedente:
+    etichetta: Organizzazione che assiste il concedente
+    tipo: testo
+  org_affittuario:
+    etichetta: Organizzazione che assiste l'affittuario
+    tipo: testo
+fasi:
+- numero: 1
+  titolo: Titolo
+  sezioni:
+  - titolo: Titolo
+    capoversi:
+    - id: titolo
+      testo: CONTRATTO DI AFFITTO DI FONDO RUSTICO – {{immobile}}
+- numero: 2
+  titolo: Parti
+  sezioni:
+  - titolo: Parti
+    capoversi:
+    - id: fra
+      testo: Tra
+    - id: locatore
+      testo: '{{ente}}, rappresentata da {{firma_nome}}, {{firma_qualifica}} di {{struttura}}, in esecuzione di {{atto}},
+        di seguito «concedente»,'
+    - id: e
+      testo: e
+    - id: conduttore
+      testo: '{{controparte}}, codice fiscale o partita IVA {{controparte_cf}}, con sede o residenza in {{controparte_indirizzo}},
+        di seguito «affittuario»,'
+    - id: conviene
+      testo: si conviene e si stipula quanto segue.
+- numero: 3
+  titolo: Articoli
+  numerazione: automatica
+  sezioni:
+  - titolo: Articoli
+    capoversi:
+    - id: oggetto_loc
+      testo: Oggetto. Il concedente dà in affitto all'affittuario, che accetta, il fondo rustico {{immobile}}, dati
+        catastali {{dati_catastali}}, superficie {{superficie_mq}} m², a corpo e nello stato in cui si trova.
+    - id: scelta
+      verifica: 'Per i terreni degli enti pubblici: art. 6 D.Lgs. 228/2001 e regole della procedura pubblica. Norma
+        e termine da confermare con l''ufficio.'
+      testo: Scelta dell'affittuario. L'affittuario è stato individuato con {{procedura}}.
+    - id: qualifica
+      testo: Qualifica. L'affittuario dichiara di essere {{qualifica_agricola}}.
+    - id: uso
+      testo: 'Uso. Il fondo è destinato alla coltivazione: {{uso}}. L''affittuario lo coltiva con la diligenza dovuta,
+        ne conserva la fertilità e rispetta le norme su ambiente, acque e prodotti fitosanitari.'
+    - id: durata_legge
+      se: not deroga
+      verifica: 'Artt. 1 e 22 L. 203/1982: durata minima quindici anni, salvo l''affitto particellare dei territori
+        montani. Norma e termine da confermare con l''ufficio.'
+      testo: Durata. L'affitto dura {{durata_anni}} anni, dal {{data_decorrenza}} al {{data_scadenza}}.
+    - id: durata_deroga
+      se: deroga
+      verifica: La deroga vale solo con l'assistenza delle organizzazioni professionali agricole di entrambe le parti.
+        Norma e termine da confermare con l'ufficio.
+      testo: Durata. In deroga alla durata di legge, ai sensi dell'art. 45 della legge 3 maggio 1982, n. 203, l'affitto
+        dura {{durata_anni}} anni, dal {{data_decorrenza}} al {{data_scadenza}}, e cessa a quella data senza bisogno
+        di disdetta.
+    - id: rinnovo
+      se: not deroga
+      verifica: Art. 4 L. 203/1982. Norma e termine da confermare con l'ufficio.
+      testo: Rinnovo. Senza disdetta, data con raccomandata o PEC almeno un anno prima della scadenza, il contratto
+        si rinnova per il periodo minimo di legge.
+    - id: recesso
+      verifica: Art. 5 L. 203/1982. Norma e termine da confermare con l'ufficio.
+      testo: Recesso. L'affittuario può recedere in ogni momento con raccomandata o PEC, almeno un anno prima della
+        fine dell'annata agraria.
+    - id: canone
+      verifica: Verificare la regola sul canone applicabile e, se diversa, inserirla fra i patti in deroga. Norma
+        e termine da confermare con l'ufficio.
+      testo: Canone. Il canone annuo è di euro {{canone_annuo}}, da pagare con periodicità {{periodicita}} in rate
+        di euro {{rata}}, con {{modalita_pagamento}}.
+    - id: istat
+      facoltativo: true
+      incluso: false
+      verifica: Norma e termine da confermare con l'ufficio.
+      testo: Aggiornamento. Dal secondo anno il canone si aggiorna ogni anno, su richiesta del concedente, nella misura
+        del {{istat_percentuale}}% della variazione dell'indice ISTAT dei prezzi al consumo per le famiglie di operai
+        e impiegati (FOI), senza tabacchi.
+    - id: congruita
+      facoltativo: true
+      incluso: false
+      testo: Congruità. Il canone è stato ritenuto congruo con parere {{congruita}}.
+    - id: deposito
+      facoltativo: true
+      testo: Garanzia. L'affittuario versa a garanzia euro {{deposito}}, che si restituiscono dopo la riconsegna.
+    - id: migliorie
+      verifica: 'Artt. 16 e 17 L. 203/1982: la rinuncia all''indennità va fra i patti in deroga. Norma e termine da
+        confermare con l''ufficio.'
+      testo: Miglioramenti. Miglioramenti, addizioni e trasformazioni richiedono l'accordo scritto del concedente,
+        che ne stabilisce anche l'eventuale indennità.
+    - id: manutenzione
+      testo: Manutenzione. Sono a carico dell'affittuario la pulizia dei fossi, la cura di siepi, alberi e confini
+        e la manutenzione ordinaria. Non può tagliare alberi senza il consenso scritto del concedente.
+    - id: oneri
+      testo: Oneri. I contributi di bonifica e irrigazione sono a carico di {{oneri_bonifica}}.
+    - id: contributi
+      facoltativo: true
+      testo: Contributi agricoli. L'affittuario può chiedere i contributi previsti per la coltivazione e ne risponde.
+        Il contratto non trasferisce al termine alcun diritto contro il concedente.
+    - id: rilascio_parziale
+      se: deroga
+      facoltativo: true
+      verifica: Verificare i limiti di legge; di regola va fra i patti in deroga. Norma e termine da confermare con
+        l'ufficio.
+      testo: Interesse pubblico. Se il fondo o una sua parte serve per opere o fini istituzionali, il concedente può
+        chiederne il rilascio con {{preavviso_rilascio}} mesi di preavviso, con riduzione del canone in proporzione
+        e salvi i frutti pendenti.
+    - id: subaffitto
+      verifica: Art. 21 L. 203/1982. Norma e termine da confermare con l'ufficio.
+      testo: Subaffitto. Sono vietati il subaffitto, la subconcessione e la cessione del contratto.
+    - id: responsabilita
+      testo: Responsabilità. L'affittuario è custode del fondo e risponde dei danni a persone e cose dovuti alla coltivazione.
+    - id: risoluzione
+      verifica: 'Art. 5 L. 203/1982: tre mesi per sanare dopo la contestazione. Norma e termine da confermare con
+        l''ufficio.'
+      testo: Risoluzione. Il contratto si risolve per grave inadempimento, in particolare per il mancato pagamento
+        del canone, la cattiva coltivazione, il subaffitto o il cambio di destinazione. Il concedente contesta prima
+        l'inadempimento per iscritto.
+    - id: prelazione
+      verifica: Art. 4-bis L. 203/1982 per il nuovo affitto; art. 8 L. 590/1965 per la vendita. Norma e termine da
+        confermare con l'ufficio.
+      testo: Nuovo affitto e vendita. In caso di nuovo affitto o di vendita del fondo si applicano le prelazioni previste
+        dalla legge.
+    - id: stato
+      testo: Consegna. Consegna e riconsegna risultano da un verbale sullo stato del fondo, delle colture, dei fossi
+        e dei fabbricati.
+    - id: registrazione
+      verifica: 'D.P.R. 131/1986: termini, misura e registrazione cumulativa degli affitti di fondi rustici. Norma
+        e termine da confermare con l''ufficio.'
+      testo: Registrazione. Il contratto si registra a cura {{registra}}. Imposte e spese sono a carico {{registra}},
+        salvo diversa norma.
+    - id: privacy
+      testo: 'Dati personali. I dati sono trattati per la gestione del contratto e per gli obblighi di legge, secondo
+        il Regolamento UE 2016/679. Informativa: {{informativa_privacy}}.'
+    - id: foro
+      verifica: Art. 11 D.Lgs. 150/2011. Norma e termine da confermare con l'ufficio.
+      testo: Controversie. Prima della causa le parti tentano la conciliazione. Decide la sezione specializzata agraria
+        del tribunale del luogo in cui si trova il fondo.
+    - id: rinvio
+      testo: Rinvio. Per quanto non previsto valgono il codice civile e la legge 3 maggio 1982, n. 203.
+- numero: 4
+  titolo: Firme
+  sezioni:
+  - titolo: Firme
+    capoversi:
+    - id: luogo
+      testo: Letto, approvato e sottoscritto. {{luogo}}, {{data_documento}}
+    - id: firme
+      testo: |-
+        Per il concedente: {{firma_nome}}, {{firma_qualifica}} (firma digitale)
+        L'affittuario: {{controparte}} (firma)
+    - id: assistenza
+      se: deroga
+      verifica: Senza questa assistenza i patti in deroga non sono validi. Norma e termine da confermare con l'ufficio.
+      testo: |-
+        Le organizzazioni professionali agricole dichiarano di avere assistito le parti nella stipula dei patti in deroga, ai sensi dell'art. 45 della legge 3 maggio 1982, n. 203.
+        Per il concedente, {{org_concedente}}: ______________________
+        Per l'affittuario, {{org_affittuario}}: ______________________
+    - id: vessatorie
+      verifica: Elenco delle clausole da approvare a parte, secondo quelle rimaste nel contratto. Norma e termine
+        da confermare con l'ufficio.
+      testo: Ai sensi degli artt. 1341 e 1342 del codice civile l'affittuario approva specificamente gli articoli
+        su miglioramenti, subaffitto e risoluzione.
+scenari:
+- nome: Con patti in deroga
+  risposte:
+    deroga: true
+- nome: Durata di legge
+  risposte:
+    deroga: false

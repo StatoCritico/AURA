@@ -1,0 +1,274 @@
+# AURA – Affitti: contratto di locazione attiva (uso abitativo) (24/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: AFFITTI_CONTRATTO_ABITATIVO
+versione: 1
+titolo: Contratto di locazione attiva (uso abitativo)
+descrizione: L'ente dà in locazione un'abitazione, a canone libero o concordato (L. 431/1998).
+tipologia_atto: CONTRATTO
+provvedimento: Contratto di locazione
+organo: Parti del contratto
+formula_dispositivo: SI CONVIENE E SI STIPULA
+classificazione:
+  fasi: []
+  tipi_contratto:
+  - locazione
+  codici: []
+domande:
+- id: canone_tipo
+  testo: Che tipo di canone è?
+  tipo: scelta
+  opzioni:
+    libero: Libero (4 anni più 4)
+    concordato: Concordato (3 anni più 2)
+  aiuto: Non copre i contratti transitori, per studenti e di edilizia pubblica.
+campi:
+  immobile:
+    etichetta: Immobile (nome, indirizzo, porzione)
+    tipo: testo
+  ente:
+    etichetta: Azienda
+    tipo: testo
+    fonte: ente
+  firma_nome:
+    etichetta: Chi firma (titolo, nome e cognome)
+    tipo: testo
+  firma_qualifica:
+    etichetta: Qualifica di chi firma
+    tipo: testo
+    aiuto: Es. Responsabile, Direttore.
+  struttura:
+    etichetta: Struttura che scrive
+    tipo: testo
+    aiuto: Si compila dall'intestazione scelta in Affitti → Documenti.
+  atto:
+    etichetta: Atto di riferimento (numero e data)
+    tipo: testo
+  controparte:
+    etichetta: Controparte
+    tipo: testo
+    aiuto: Conduttore nelle locazioni attive, locatore nelle passive.
+  controparte_cf:
+    etichetta: Codice fiscale o partita IVA della controparte
+    tipo: codice_fiscale_piva
+    obbligatorio: false
+  controparte_indirizzo:
+    etichetta: Indirizzo o PEC della controparte
+    tipo: testo
+  dati_catastali:
+    etichetta: Dati catastali
+    tipo: testo
+    obbligatorio: false
+  superficie_mq:
+    etichetta: Superficie (m²)
+    tipo: numero
+    obbligatorio: false
+  occupanti:
+    etichetta: Persone che abitano con il conduttore
+    tipo: testo
+    obbligatorio: false
+  data_decorrenza:
+    etichetta: Decorrenza della locazione
+    tipo: data
+  data_scadenza:
+    etichetta: Scadenza della locazione
+    tipo: data
+  durata_anni:
+    etichetta: Durata (anni)
+    tipo: numero
+    predefinito: '3'
+  canone_annuo:
+    etichetta: Canone annuo (euro)
+    tipo: importo
+  periodicita:
+    etichetta: Rate
+    tipo: testo
+    aiuto: Es. mensile, trimestrale.
+    predefinito: mensile
+  rata:
+    etichetta: Importo della rata (euro)
+    tipo: importo
+  giorno_scadenza:
+    etichetta: Giorno del mese in cui scade la rata
+    tipo: numero
+    predefinito: '5'
+  modalita_pagamento:
+    etichetta: Come si paga
+    tipo: testo
+    aiuto: Es. avviso pagoPA allegato, bonifico su conto di tesoreria.
+    predefinito: avviso pagoPA allegato
+  accordo:
+    etichetta: Accordo territoriale (Comune e data)
+    tipo: testo
+  istat_percentuale:
+    etichetta: Quota della variazione ISTAT applicata (%)
+    tipo: percentuale
+    predefinito: '75'
+  congruita:
+    etichetta: Parere di congruità (chi, numero e data)
+    tipo: testo
+  deposito:
+    etichetta: Deposito cauzionale (euro)
+    tipo: importo
+  informativa_privacy:
+    etichetta: Pagina dell'informativa sulla privacy
+    tipo: testo
+    fonte: ente
+    obbligatorio: false
+  luogo:
+    etichetta: Luogo
+    tipo: testo
+    obbligatorio: false
+  data_documento:
+    etichetta: Data del documento
+    tipo: data
+fasi:
+- numero: 1
+  titolo: Titolo
+  sezioni:
+  - titolo: Titolo
+    capoversi:
+    - id: titolo
+      testo: CONTRATTO DI LOCAZIONE DI IMMOBILE AD USO ABITATIVO – {{immobile}}
+- numero: 2
+  titolo: Parti
+  sezioni:
+  - titolo: Parti
+    capoversi:
+    - id: fra
+      testo: Tra
+    - id: locatore
+      testo: '{{ente}}, rappresentata da {{firma_nome}}, {{firma_qualifica}} di {{struttura}}, in esecuzione di {{atto}},
+        di seguito «locatore»,'
+    - id: e
+      testo: e
+    - id: conduttore
+      testo: '{{controparte}}, codice fiscale o partita IVA {{controparte_cf}}, con sede o residenza in {{controparte_indirizzo}},
+        di seguito «conduttore»,'
+    - id: conviene
+      testo: si conviene e si stipula quanto segue.
+- numero: 3
+  titolo: Articoli
+  numerazione: automatica
+  sezioni:
+  - titolo: Articoli
+    capoversi:
+    - id: oggetto_loc
+      testo: Oggetto. Il locatore concede in locazione al conduttore, che accetta, l'abitazione {{immobile}}, dati
+        catastali {{dati_catastali}}, superficie {{superficie_mq}} m².
+    - id: uso
+      testo: 'Uso. L''immobile è destinato esclusivamente ad abitazione del conduttore e delle persone che vivono
+        abitualmente con lui: {{occupanti}}.'
+    - id: durata_libero
+      se: canone_tipo == "libero"
+      verifica: 'Art. 2, comma 1, e art. 3 L. 431/1998: 4 anni più 4. Verificare anche i casi esclusi dall''art. 1.
+        Norma e termine da confermare con l''ufficio.'
+      testo: Durata. La locazione dura quattro anni, dal {{data_decorrenza}} al {{data_scadenza}}, e alla prima scadenza
+        si rinnova per altri quattro anni, salvo il diniego del locatore per i motivi dell'art. 3 della legge 9 dicembre
+        1998, n. 431, comunicato almeno sei mesi prima.
+    - id: durata_concordato
+      se: canone_tipo == "concordato"
+      verifica: 'Art. 2, commi 3 e 5, L. 431/1998: non meno di 3 anni più 2 di proroga. Norma e termine da confermare
+        con l''ufficio.'
+      testo: Durata. La locazione dura {{durata_anni}} anni, dal {{data_decorrenza}} al {{data_scadenza}}. Alla prima
+        scadenza, se le parti non concordano il rinnovo, il contratto è prorogato di diritto per due anni, salva la
+        disdetta del locatore per i motivi dell'art. 3 della legge 9 dicembre 1998, n. 431, comunicata almeno sei
+        mesi prima.
+    - id: rinnovo
+      verifica: Art. 2 L. 431/1998. Verificare la durata del rinnovo tacito per i contratti a canone concordato. Norma
+        e termine da confermare con l'ufficio.
+      testo: Scadenze successive. Dopo il rinnovo o la proroga ciascuna parte può proporre nuove condizioni o rinunciare
+        al rinnovo, con PEC o raccomandata almeno sei mesi prima della scadenza. Senza comunicazione il contratto
+        si rinnova alle stesse condizioni.
+    - id: recesso
+      verifica: Art. 3, comma 6, L. 431/1998. Norma e termine da confermare con l'ufficio.
+      testo: Recesso. Il conduttore può recedere in qualsiasi momento per gravi motivi, con PEC o raccomandata e sei
+        mesi di preavviso.
+    - id: canone_libero
+      se: canone_tipo == "libero"
+      testo: Canone. Il canone annuo è di euro {{canone_annuo}}, da pagare in rate anticipate, con periodicità {{periodicita}},
+        di euro {{rata}} ciascuna entro il giorno {{giorno_scadenza}} del primo mese del periodo, con {{modalita_pagamento}}.
+    - id: canone_concordato
+      se: canone_tipo == "concordato"
+      verifica: 'Il canone concordato segue l''accordo territoriale e il contratto tipo allegato al decreto ministeriale
+        16 gennaio 2017: usare quello se obbligatorio, con l''attestazione di rispondenza se richiesta. Norma e termine
+        da confermare con l''ufficio.'
+      testo: Canone. Il canone annuo è di euro {{canone_annuo}}, determinato secondo l'accordo territoriale {{accordo}},
+        da pagare in rate anticipate, con periodicità {{periodicita}}, di euro {{rata}} ciascuna entro il giorno {{giorno_scadenza}}
+        del primo mese del periodo, con {{modalita_pagamento}}.
+    - id: istat
+      facoltativo: true
+      verifica: Per il canone concordato la misura è quella dell'accordo e non oltre il 75%. Con la cedolare secca,
+        se applicabile, non c'è aggiornamento. Norma e termine da confermare con l'ufficio.
+      testo: Aggiornamento. Dal secondo anno il canone si aggiorna ogni anno, su richiesta del locatore, nella misura
+        del {{istat_percentuale}}% della variazione dell'indice ISTAT dei prezzi al consumo per le famiglie di operai
+        e impiegati (FOI), senza tabacchi.
+    - id: congruita
+      facoltativo: true
+      incluso: false
+      testo: Congruità. Il canone è stato ritenuto congruo con parere {{congruita}}.
+    - id: deposito
+      facoltativo: true
+      verifica: 'Art. 11 L. 392/1978: non oltre tre mensilità del canone. Norma e termine da confermare con l''ufficio.'
+      testo: Deposito cauzionale. Il conduttore versa euro {{deposito}}. Il deposito non vale come pagamento dei canoni
+        e si restituisce dopo la riconsegna, con gli interessi legali.
+    - id: oneri
+      verifica: Art. 9 L. 392/1978; per il canone concordato vale la tabella allegata al decreto ministeriale. Norma
+        e termine da confermare con l'ufficio.
+      testo: Oneri accessori. Sono a carico del conduttore i consumi e le spese dei servizi comuni, da rimborsare
+        entro due mesi dalla richiesta documentata.
+    - id: manutenzione
+      testo: Manutenzione. La piccola manutenzione è a carico del conduttore; le altre riparazioni sono a carico del
+        locatore.
+    - id: lavori
+      testo: Modifiche. Ogni lavoro o modifica richiede il consenso scritto del locatore.
+    - id: stato
+      testo: Consegna. L'immobile è consegnato con verbale che ne descrive lo stato, gli impianti e le letture dei
+        contatori. Al termine si riconsegna nello stesso stato, salvo il normale deterioramento d'uso.
+    - id: impianti
+      verifica: D.Lgs. 192/2005, art. 6. Norma e termine da confermare con l'ufficio.
+      testo: Impianti e prestazione energetica. Il conduttore dichiara di avere ricevuto le informazioni e la documentazione,
+        compreso l'attestato di prestazione energetica (APE), copia del quale è allegata.
+    - id: sublocazione
+      testo: Sublocazione. Il conduttore non può sublocare né dare in comodato l'immobile, neppure in parte, senza
+        il consenso scritto del locatore.
+    - id: risoluzione
+      verifica: Artt. 5 e 55 L. 392/1978. Norma e termine da confermare con l'ufficio.
+      testo: Risoluzione. Il mancato pagamento del canone, trascorsi venti giorni dalla scadenza, o degli oneri per
+        un importo superiore a due mensilità del canone è motivo di risoluzione.
+    - id: registrazione
+      verifica: 'Art. 13 L. 431/1998, art. 8 L. 392/1978 e D.P.R. 131/1986: verificare termini, misura ed esenzioni.
+        Norma e termine da confermare con l''ufficio.'
+      testo: Registrazione. Il locatore registra il contratto entro trenta giorni e ne informa il conduttore entro
+        i sessanta giorni successivi. L'imposta di registro è divisa a metà; l'imposta di bollo è a carico del conduttore.
+    - id: privacy
+      testo: 'Dati personali. I dati sono trattati per la gestione del contratto e per gli obblighi di legge, secondo
+        il Regolamento UE 2016/679. Informativa: {{informativa_privacy}}.'
+    - id: foro
+      testo: Controversie. Per le controversie è competente il giudice del luogo in cui si trova l'immobile.
+    - id: rinvio
+      testo: Rinvio. Per quanto non previsto valgono il codice civile e le leggi 27 luglio 1978, n. 392 e 9 dicembre
+        1998, n. 431.
+- numero: 4
+  titolo: Firme
+  sezioni:
+  - titolo: Firme
+    capoversi:
+    - id: luogo
+      testo: Letto, approvato e sottoscritto. {{luogo}}, {{data_documento}}
+    - id: firme
+      testo: |-
+        Per il locatore: {{firma_nome}}, {{firma_qualifica}} (firma digitale)
+        Il conduttore: {{controparte}} (firma)
+    - id: vessatorie
+      verifica: Elenco delle clausole da approvare a parte, secondo quelle rimaste nel contratto. Norma e termine
+        da confermare con l'ufficio.
+      testo: Ai sensi degli artt. 1341 e 1342 del codice civile il conduttore approva specificamente gli articoli
+        su deposito, modifiche, sublocazione e risoluzione.
+scenari:
+- nome: Canone libero
+  risposte:
+    canone_tipo: libero
+- nome: Canone concordato
+  risposte:
+    canone_tipo: concordato

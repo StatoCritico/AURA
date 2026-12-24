@@ -5,7 +5,7 @@ tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principal
 
 ## 24/12/2026 – Affitti: documenti già compilati, indice FOI dall'ISTAT, gruppo Patrimonio
 
-- **Documenti** (scheda nuova di Affitti e pulsante «Crea documento» su contratti, aste e offerte): 18 modelli nel pacchetto
+- **Documenti** (scheda nuova di Affitti e pulsante «Crea documento» su contratti, aste e offerte): 20 modelli nel pacchetto
   `pacchetto/aura_affitti` (codici `AFFITTI_…`), da importare. Nascono come atti liberi con i dati già compilati
   (`common/affitti/documenti.py`) e si completano in Atti. I capoversi con norme o termini sono «da verificare».
 - **Intestazione** dei soli documenti degli affitti: struttura scelta in Affitti → Documenti, altrimenti l'unica struttura attiva con

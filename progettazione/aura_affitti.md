@@ -15,7 +15,7 @@ dall'analisi delle attività patrimoniali.
 | Pagare i condomini e recuperare le quote | spese e rimborsi | Spese condominiali |
 | Valutare la resa e il canone | stime, costi, resa lorda e netta, scostamento | Immobili da reddito |
 | Vendere o locare con procedura pubblica | preparazione, offerte, controllo | Aste |
-| Scrivere lettere, contratti, verbali e avvisi | 18 modelli già compilati | Documenti, Crea documento |
+| Scrivere lettere, contratti, verbali e avvisi | 20 modelli già compilati | Documenti, Crea documento |
 | Verificare i dati e trovare risparmi | controlli automatici | Indagini |
 | Pubblicare i canoni (D.Lgs. 33/2013, art. 30) | elenco dell'anno senza nomi | Quadro |
 
@@ -49,11 +49,12 @@ dall'analisi delle attività patrimoniali.
 
 ## Documenti (24/12/2026)
 
-- 18 modelli in `pacchetto/aura_affitti`, un solo vocabolario di campi, compilati da `common/affitti/documenti.py`. Nessun dato di un ente: nome, recapiti e firma vengono
+- 20 modelli in `pacchetto/aura_affitti`, un solo vocabolario di campi, compilati da `common/affitti/documenti.py`. Nessun dato di un ente: nome, recapiti e firma vengono
   dalla struttura. Nel dubbio AURA non compila (es. condizioni della prelazione, atto di aggiudicazione).
 - Norme rilette su fonti in linea: L. 392/1978, art. 38; R.D. 827/1924, artt. 64, 69, 73, 75-77; D.Lgs. 36/2023, art. 56, c. 1, lett. e). Le altre sono da confermare e tutte
   restano «da verificare» nel testo.
-- Non c'è un contratto per uso abitativo (serve l'accordo territoriale) né per fondi rustici.
+- Contratti attivi in tre modelli: uso diverso (L. 392/1978), abitativo a canone libero o concordato (L. 431/1998), fondo rustico con o senza patti in deroga (L. 203/1982). Mancano i
+  transitori, per studenti e di edilizia pubblica; per il concordato può servire il contratto tipo ministeriale.
 
 ## Da fare
 

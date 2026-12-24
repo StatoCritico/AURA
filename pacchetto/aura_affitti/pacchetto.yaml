@@ -8,10 +8,10 @@
 # A ogni rilascio che cambia i contenuti si aumenta la versione.
 
 nome: Documenti degli affitti AURA
-versione: "2026.12-1"
+versione: "2026.12-2"
 descrizione: >-
-  18 modelli per le locazioni attive e passive, le spese condominiali e le aste: disdette, solleciti, aggiornamento ISTAT,
-  rimborsi, contratti, verbali di consegna, avviso d'asta con domanda e offerta, verbale ed esito, prelazione, congruità,
+  20 modelli per le locazioni attive e passive, le spese condominiali e le aste: disdette, solleciti, aggiornamento ISTAT,
+  rimborsi, contratti (uso diverso, abitativo, fondo rustico), verbali di consegna, avviso d'asta con domanda e offerta, verbale ed esito, prelazione, congruità,
   autorizzazione regionale, interesse culturale, determinazione. Testi di partenza: i capoversi con norme o termini di
   legge sono segnati «da verificare» finché l'ufficio non li conferma.
 
