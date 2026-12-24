@@ -64,6 +64,12 @@ TIPI_EMAIL: dict[str, TipoEmail] = {
         "Ricevono un avviso quando il modello di IA interno non risponde da più di 60 minuti, una volta al giorno finché "
         "il guasto dura, e quando torna a rispondere.",
         ripiego_gruppo="ADMIN"),
+    # 23/12/2026: Contabilità → Liquidazione, invio delle fatture firmate dal RUP
+    "liquidazioni": TipoEmail(
+        "liquidazioni", "Liquidazioni",
+        "Gli Amministrativi che liquidano: ricevono dal RUP le fatture firmate e solo loro hanno la pagina Contabilità → "
+        "Liquidazione → Da liquidare, dove le scaricano e le segnano liquidate.",
+        ripiego_gruppo="AMMINISTRATIVI", solo_gruppo="AMMINISTRATIVI"),
 }  # fmt: skip
 
 

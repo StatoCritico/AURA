@@ -207,7 +207,7 @@ void main() {
     Future<void> apriShell(WidgetTester tester, Utente u) async {
       // larga: con Nuovi affidamenti e Assistenti le schede di Contratti nel carattere dei test
       // (Ahem, circa il doppio di Roboto) non ci starebbero e resterebbero le sole icone
-      tester.view.physicalSize = const Size(2600, 1200);
+      tester.view.physicalSize = const Size(2600, 1300);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final api = ApiClient('http://api.test', client: MockClient((r) async => _json(const [])));

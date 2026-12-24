@@ -8,7 +8,7 @@
 
 Questo indice segue il formato llms.txt. Per tutto il contesto in un solo file (menu completo con le ancore,
 regole di dominio, assistente e strumenti MCP, installazione, glossario, come rispondere agli utenti) leggi
-https://aura.statocritico.it/AURA_PER_AGENTI.md (generato il 24/12/2026).
+https://aura.statocritico.it/AURA_PER_AGENTI.md (generato il 25/12/2026).
 
 ## File per gli agenti
 
@@ -50,10 +50,11 @@ https://aura.statocritico.it/AURA_PER_AGENTI.md (generato il 24/12/2026).
 - [Guida](https://aura.statocritico.it/guida/index.html): La guida di riferimento di AURA: tutte le voci del menu, le schede e le sotto-schede, i permessi Usa, Mostra e Inattivo, la modalità guida e la ricerca.
 - [AURA-Home](https://aura.statocritico.it/guida/home.html): Guida di AURA-Home: cose da fare, messaggio dell'ente, moduli, menu dell'utente, accesso, permessi Usa e Mostra, guida in linea.
 - [Patrimonio](https://aura.statocritico.it/guida/patrimonio.html): Guida di Patrimonio: mappa, sedi e superfici, Identifica, ambiti, comuni, padiglioni, catasto, visure SISTER con SPID o CIE, rendicontazioni.
-- [Affitti](https://aura.statocritico.it/guida/affitti.html): Guida di Affitti: locazioni attive e passive, rate, arretrati, aggiornamento ISTAT, spese condominiali, resa degli immobili da reddito, aste, scadenze, indagini e documenti già compilati.
 - [Contratti](https://aura.statocritico.it/guida/contratti.html): Guida di Contratti: nuovi affidamenti dal modulo del RUP, CPV e CCNL, codici, famiglie, scheda del contratto, ordini di lavoro, ruoli, operatori, RUP.
+- [Contabilità](https://aura.statocritico.it/guida/contabilita.html): Guida di Contabilità: file XPWE di PriMus, SAL, certificati di pagamento, revisione prezzi, prezzari, fatture elettroniche, liquidazione, quadro economico e collegamento al gestionale contabile.
 - [Atti](https://aura.statocritico.it/guida/atti.html): Guida di Atti: i miei atti, nuovo atto, redazione e versioni, assistente con citazioni verificate, fasi 00-99, libreria normativa, controllo atti, modelli e checklist.
 - [Procedimento](https://aura.statocritico.it/guida/procedimento.html): Guida di Procedimento: fasi del contratto fatte e saltate, attività in sequenza, corrispondenza e protocollo, riepilogo economico, CRE e collaudo, incarichi collegati ai lavori.
+- [Affitti](https://aura.statocritico.it/guida/affitti.html): Guida di Affitti: locazioni attive e passive, rate, arretrati, aggiornamento ISTAT, spese condominiali, resa degli immobili da reddito, aste, scadenze, indagini e documenti già compilati.
 - [Manutenzione](https://aura.statocritico.it/guida/manutenzione.html): Guida di Manutenzione: elenco degli edifici con la mappa 2D, 3D e Modello e le sedi divise in padiglioni.
 - [Prev. incendi](https://aura.statocritico.it/guida/prevenzione_incendi.html): Guida di Prev. incendi: attività soggette delle sedi (D.P.R. 151/2011), SCIA e rinnovi, scadenze, squadra antincendio delle strutture sanitarie, elenco dell'Allegato I.
 - [Energia](https://aura.statocritico.it/guida/energia.html): Guida di Energia: scheda energetica di ogni sede, APE e diagnosi, interventi, impianti disegnati sul 3D, contatori, consumi, curve di carico, convenzioni e moduli di adesione, CER, GSE, ARERA.

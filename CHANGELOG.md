@@ -3,6 +3,33 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 23/12/2026 – Contabilità: SAL e certificati dai file XPWE, prezzari, fatture, liquidazione, quadro economico
+
+- **Voce nuova «Contabilità»** (`common/contabilita`, `routers/contabilita_*.py`, `ui/contabilita/`, `progettazione/aura_contabilita.md`), otto schede con permesso proprio. I
+  gruppi la ricevono con il permesso della scheda Contratti; «Gestionale contabile» solo Admin. AURA non tiene la contabilità dei lavori: legge i file di PriMus.
+- **Computi e SAL** (0170): lettore e scrittore XPWE (`xpwe.py`), controlli, voci e misure, quadro di raffronto, prospetti e fascicolo. L'XPWE non contiene i SAL: si indica
+  l'ultima voce compresa, come nella stampa di PriMus (oppure un file per SAL, differenza fra file, data).
+- **Certificati di pagamento** (0170): ritenuta 0,50%, garanzia, recupero dell'anticipazione, certificati precedenti, subappaltatori, IVA per aliquota, saldo, verifiche, termini
+  dell'art. 125, emissione e annullamento. Riferimenti normativi con date di validità (`norme.py`).
+- **Prezzari** (0171): da XPWE, Excel, CSV e XML SIX; ricerca, confronto fra edizioni, esportazione in XPWE per PriMus, verifica e aggiornamento dei prezzi di un computo in un
+  file nuovo, analisi dei nuovi prezzi (spese generali 16% proposte).
+- **Lettori dei prezzari regionali** (`prezzari_formati.py`): formati di 16 fonti, archivi con più file, manodopera riportata al prezzo finale. Un XML sconosciuto con analisi è
+  rifiutato; una lettura incerta chiede la conferma dell'utente.
+- **Fatture** (0172): XML, .p7m, zip, lotti e PDF; controlli, abbinamento dal CIG, quote, stati, mandati, scadenzario (60 giorni data fattura fine mese, modificabili). I
+  PDF restano da confermare; l'IA solo con il modello interno e solo valori presenti nel testo.
+- **Fatture scansionate** (`ocr.py`, `fattura_stampa.py`): Tesseract sul server (immagini `api` e `worker`), linee delle tabelle tolte prima della lettura; della stampa del gestionale
+  si leggono i valori sotto le etichette e si accettano solo partite IVA, CIG e importi che superano il loro controllo.
+- **Quadro economico** (0172): versioni, avanzamento, residui e quadratura con la spiegazione; tutti i contratti con il semaforo.
+- **Gestionale contabile** (0173): fatture da una cartella o da un web service SOAP (client proprio, WSDL, sessione, abbinamento delle operazioni dalla scheda). Provato solo con
+  un servizio simulato: mancano i riferimenti del fornitore. Servizio nuovo `mcp-contabilita`, disattivato.
+- **Revisione prezzi** (0174): SAL revisionale, allegato II.2-bis tabella B, con indici scritti dall'ufficio.
+- **Liquidazione** (0175): prelievo, documenti da firmare in blocco, ricarico dei firmati riconosciuti dal contenuto (integrità, non catena di fiducia), assegnazione automatica dal CIG, e-mail
+  o sola pagina «Da liquidare» per gli Amministrativi scelti (destinatari «Liquidazioni»), che scaricano i firmati in uno zip e segnano le liquidate. AURA non scrive nel gestionale.
+  **Copie firmate** di SAL, certificati e revisioni (`contabilita_firmati.py`, tabella `contab_firmati` nella 0170). Documenti salvati in una cartella del computer o in uno zip. Percorso nuovo `fatture`; `posta.invia_messaggio` con allegati.
+- **Menu**: Affitti dopo Procedimento; se le voci superano l'altezza dello schermo la fascia si allarga e la barra di scorrimento resta di fianco alle icone. Icone nuove per Collegamenti,
+  CER e Ambiti, che erano uguali a quella di Server MCP (`frontend/icone/genera.py`, `icone_aura.dart`).
+- Istruzioni: `deploy/datitec/aggiornamenti/2026-12-23_contabilita.md`.
+
 ## 24/12/2026 – Voce «Procedimento»: fasi, attività, corrispondenza e protocollo, conti, CRE e collaudo, incarichi collegati
 
 - **Procedimento** (0153), fra Atti e Manutenzione, un contratto alla volta: `progettazione/aura_procedimento.md`.

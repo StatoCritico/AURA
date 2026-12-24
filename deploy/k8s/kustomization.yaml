@@ -116,6 +116,12 @@ configMapGenerator:
       - sql/0151_unita_operative_documenti.sql
       - sql/0152_padiglioni_energia.sql
       - sql/0153_procedimento.sql
+      - sql/0170_contabilita_computi.sql
+      - sql/0171_contabilita_prezzari.sql
+      - sql/0172_fatture_quadro_economico.sql
+      - sql/0173_contab_collegamento.sql
+      - sql/0174_contabilita_revisione.sql
+      - sql/0175_liquidazione_fatture.sql
       - sql/0200_affitti.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL

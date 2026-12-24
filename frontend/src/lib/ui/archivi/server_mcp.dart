@@ -52,6 +52,7 @@ class _ServerMcpPanelState extends State<ServerMcpPanel> {
     'specialistica' => Icons.school_outlined,
     'siseps' => Icons.local_hospital_outlined,
     'energia' => Icons.bolt_outlined,
+    'contabilita' => Icons.calculate_outlined,
     _ when codice.startsWith('normattiva') => Icons.menu_book_outlined,
     _ => Icons.hub_outlined,
   };
@@ -101,6 +102,9 @@ class _ServerMcpPanelState extends State<ServerMcpPanel> {
                   'sulla voce Energia. Si attiva qui a mano dopo aver avviato il contenitore.',
               '«Protocollo» cerca nella corrispondenza dei contratti e controlla i numeri nel protocollo '
                   'informatico, in sola lettura (contenitore mcp-protocollo). Indirizzo e utenza si scrivono nella sua scheda.',
+              '«Contabilità» dà fatture, quadro economico, SAL, certificati, prezzari e computi dei contratti (contenitore '
+                  'mcp-contabilita), senza IBAN né codici fiscali di persone, e il gestionale contabile se è collegato. Li legge '
+                  'chiunque usi l\'assistente, anche senza permessi sulla voce Contabilità.',
               'Interno o esterno: un server esterno riceve dati che escono dall\'ente, perciò ogni richiesta passa '
                   'dal controllo delle uscite (Amministrazione → Riservatezza) e resta nel registro. I server nuovi '
                   'sono esterni; interno solo se gira nella rete dell\'ente.',

@@ -658,3 +658,4 @@ l'attribuzione all'autore e le versioni modificate vanno indicate come tali.
   normativi").
 - Le dipendenze mantengono le proprie licenze. Tra queste PyMuPDF e PyMuPDF4LLM (conversione
   dei PDF nel converter) sono AGPL-3.0: anche per questo attiPA usa la stessa licenza.
+  Tesseract (Apache-2.0) e pypdfium2 (Apache-2.0 o BSD-3-Clause) leggono le fatture scansionate.

@@ -15,7 +15,8 @@ import asyncio
 import logging
 import smtplib
 import ssl
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid, parseaddr
@@ -67,15 +68,34 @@ def indirizzo_valido(testo: str | None) -> bool:
 
 def invia(config: ConfigSmtp, segreto: str, destinatario: str, oggetto: str, testo: str, timeout: float = 20.0) -> None:
     """Invia un'email di solo testo (bloccante: dall'asincrono con asyncio.to_thread)."""
+    invia_messaggio(config, segreto, [destinatario], oggetto, testo, timeout)
+
+
+@dataclass(frozen=True)
+class Allegato:
+    nome: str
+    contenuto: bytes
+    mime: str = "application/octet-stream"
+
+
+def invia_messaggio(config: ConfigSmtp, segreto: str, destinatari: Sequence[str], oggetto: str, testo: str, timeout: float = 20.0, *,
+                    html: str | None = None, allegati: Sequence[Allegato] = (), rispondi_a: str | None = None) -> dict[str, str]:  # fmt: skip
+    """Un messaggio solo a tutti i destinatari, con la versione HTML e gli allegati facoltativi (bloccante). [rispondi_a] prevale su
+    quello dell'ente. Restituisce gli indirizzi rifiutati dal server con il motivo, se almeno uno è stato accettato."""
     messaggio = EmailMessage()
     messaggio["From"] = config.mittente
-    messaggio["To"] = destinatario
-    if config.rispondi_a:
-        messaggio["Reply-To"] = config.rispondi_a
-    messaggio["Subject"] = oggetto
+    messaggio["To"] = ", ".join(destinatari)
+    if rispondi_a or config.rispondi_a:
+        messaggio["Reply-To"] = rispondi_a or config.rispondi_a
+    messaggio["Subject"] = " ".join(oggetto.split())
     messaggio["Date"] = formatdate(localtime=True)
     messaggio["Message-ID"] = make_msgid(domain=parseaddr(config.mittente)[1].rsplit("@", 1)[-1] or None)
     messaggio.set_content(testo)
+    if html:
+        messaggio.add_alternative(html, subtype="html")
+    for a in allegati:
+        principale, _, secondario = a.mime.partition("/")
+        messaggio.add_attachment(a.contenuto, maintype=principale, subtype=secondario, filename=a.nome)
     try:
         password = (
             cifratura.decifra(config.password_cifrata, segreto, "La password SMTP")
@@ -84,6 +104,7 @@ def invia(config: ConfigSmtp, segreto: str, destinatario: str, oggetto: str, tes
     except cifratura.ErroreCifratura as e:
         raise ErrorePosta(str(e), definitivo=True) from e
     contesto = ssl.create_default_context()
+    inviato = False
     try:
         if config.sicurezza == "SSL":
             server = smtplib.SMTP_SSL(config.host, config.porta, timeout=timeout, context=contesto)
@@ -94,13 +115,16 @@ def invia(config: ConfigSmtp, segreto: str, destinatario: str, oggetto: str, tes
                 server.starttls(context=contesto)
             if config.utente:
                 server.login(config.utente, password or "")
-            server.send_message(messaggio)
+            rifiutati = server.send_message(messaggio)
+            inviato = True
     except smtplib.SMTPRecipientsRefused as e:
-        raise ErrorePosta(f"Indirizzo rifiutato dal server: {destinatario}", definitivo=True) from e
+        raise ErrorePosta(f"Indirizzo rifiutato dal server: {', '.join(destinatari)}", definitivo=True) from e
     except smtplib.SMTPAuthenticationError as e:
         raise ErrorePosta("Autenticazione SMTP non riuscita: controlla utente e password") from e
     except (smtplib.SMTPException, OSError) as e:
-        raise ErrorePosta(f"Invio non riuscito: {e}") from e
+        if not inviato:  # un errore sulla chiusura, dopo che il server ha accettato il messaggio, non è un mancato invio
+            raise ErrorePosta(f"Invio non riuscito: {e}") from e
+    return {k: f"{v[0]} {v[1].decode(errors='replace') if isinstance(v[1], bytes) else v[1]}" for k, v in (rifiutati or {}).items()}
 
 
 def accoda(sessione: AsyncSession, ente: Ente, destinatari: Iterable[str | None], oggetto: str, testo: str,

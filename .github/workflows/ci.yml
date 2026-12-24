@@ -34,12 +34,12 @@ jobs:
           cache-dependency-path: "**/requirements.txt"
       - name: Installazione
         run: |
-          for c in api converter normattiva-sync worker mcp-specialistica mcp-siseps mcp-anac mcp-protocollo mcp-energia mcp-rag; do
+          for c in api converter normattiva-sync worker mcp-specialistica mcp-siseps mcp-anac mcp-protocollo mcp-energia mcp-contabilita mcp-rag; do
             pip install -r $c/requirements.txt || exit 1
           done
           pip install aiosqlite==0.22.1  # database dei test
       - name: Sintassi di tutti i componenti
-        run: python -m compileall -q common api/src converter/src normattiva-sync/src worker/src mcp-specialistica/src mcp-siseps/src mcp-anac/src mcp-protocollo/src mcp-energia/src mcp-rag/src deploy
+        run: python -m compileall -q common api/src converter/src normattiva-sync/src worker/src mcp-specialistica/src mcp-siseps/src mcp-anac/src mcp-protocollo/src mcp-energia/src mcp-contabilita/src mcp-rag/src deploy
       - name: Schema del database su MySQL 8
         run: |
           for f in deploy/k8s/sql/0*.sql; do
@@ -77,6 +77,12 @@ jobs:
           python test_energia_forniture_api.py
           python test_energia_portali_api.py
           python test_energia_cer_api.py
+          python test_contabilita_computi_api.py
+          python test_contabilita_prezzari_api.py
+          python test_contabilita_fatture_api.py
+          python test_contabilita_liquidazione_api.py
+          python test_contabilita_revisione_api.py
+          python test_contabilita_collegamento_api.py
           python test_mappa_edifici_api.py
           python test_assistenti_rup_api.py
           python test_rag_archivi_api.py
@@ -92,6 +98,7 @@ jobs:
           python test_siseps_worker.py
           python test_anac_worker.py
           python test_corrispondenza_worker.py
+          python test_contabilita_worker.py
       - name: Test di normattiva-sync
         working-directory: normattiva-sync/tests
         run: python test_avvisi_sync.py
@@ -109,6 +116,9 @@ jobs:
         run: python test_servizio.py
       - name: Test di mcp-energia (server MCP dei dati dell'energia)
         working-directory: mcp-energia/tests
+        run: python test_servizio.py
+      - name: Test di mcp-contabilita (server MCP della contabilità)
+        working-directory: mcp-contabilita/tests
         run: python test_servizio.py
       - name: Test di mcp-rag (server MCP del RAG degli archivi)
         working-directory: mcp-rag/tests
@@ -149,7 +159,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        componente: [api, converter, normattiva-sync, worker, mcp-specialistica, mcp-siseps, mcp-anac, mcp-protocollo, mcp-energia, mcp-rag, frontend]
+        componente: [api, converter, normattiva-sync, worker, mcp-specialistica, mcp-siseps, mcp-anac, mcp-protocollo, mcp-energia, mcp-contabilita, mcp-rag, frontend]
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3

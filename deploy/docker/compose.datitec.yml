@@ -50,6 +50,13 @@ x-db-esterno: &db-esterno
   RISERVATEZZA_MODALITA: ${RISERVATEZZA_MODALITA:-bilanciata}
   RISERVATEZZA_HOST_INTERNI: ${RISERVATEZZA_HOST_INTERNI:-}
   ENERGIA_HOST_INTERNI: ${ENERGIA_HOST_INTERNI:-}  # collegamenti a Elyx ed Ento
+  CONTABILITA_HOST_INTERNI: ${CONTABILITA_HOST_INTERNI:-}  # gestionale contabile nella rete interna
+  CONTABILITA_TIMEOUT: ${CONTABILITA_TIMEOUT:-45}
+  CONTABILITA_CERTIFICATO: ${CONTABILITA_CERTIFICATO:-}  # certificato client (PEM montato nel contenitore), facoltativo
+  CONTABILITA_CERTIFICATO_CHIAVE: ${CONTABILITA_CERTIFICATO_CHIAVE:-}
+  CONTABILITA_CERTIFICATO_PASSWORD: ${CONTABILITA_CERTIFICATO_PASSWORD:-}
+  CONTABILITA_CA: ${CONTABILITA_CA:-}  # autorità di certificazione interna (PEM)
+  CONTABILITA_GIRO: ${CONTABILITA_GIRO:-true}  # false = nessun giro periodico
   RISERVATEZZA_CONSERVAZIONE_MESI: ${RISERVATEZZA_CONSERVAZIONE_MESI:-12}
   EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
   EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
@@ -199,6 +206,19 @@ services:
       NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
     depends_on: !reset []
     mem_limit: 256m
+
+  # Server MCP della contabilità (AURA, mcp-contabilita/; Archivi → Server MCP → «Contabilità»). Nessuna porta sull'host
+  #   docker compose --profile mcp build mcp-contabilita && docker compose --profile mcp up -d mcp-contabilita
+  mcp-contabilita:
+    <<: *host
+    container_name: aura-mcp-contabilita
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL di NocoBase su datitec)}
+      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      CHIAVE_CIFRATURA: ${CHIAVE_CIFRATURA:?manca CHIAVE_CIFRATURA}
+    depends_on: !reset []
+    mem_limit: 512m
 
   # Server MCP del RAG degli archivi (profilo mcp): database `aura` come l'API (Collegamento al RAG
   # dell'ente, chiave decifrata con la stessa CHIAVE_CIFRATURA), nessuna porta

@@ -237,6 +237,7 @@ def contenuto(titolo, punti, img=None, alt="", eyebrow="", chi="", link=None, ic
 RIFERIMENTO = [  # nome, voci di menu.json, titolo (None = etichetta della voce)
     ("patrimonio", ["patrimonio"], None),
     ("contratti", ["contratti"], None),
+    ("contabilita", ["contabilita"], None),
     ("atti", ["atti"], "Atti e Assistente"),
     ("manutenzione-energia", ["manutenzione", "prevenzione_incendi", "energia"], "Manutenzione, prev. incendi ed energia"),
     ("archivi", ["archivi"], None),

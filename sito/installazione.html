@@ -11,9 +11,9 @@
 <link rel="canonical" href="https://aura.statocritico.it/installazione.html">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Roboto-Regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=20261223">
-<script src="assets/avvio.js?v=20261223"></script>
-<script src="assets/main.js?v=20261223" defer></script>
+<link rel="stylesheet" href="assets/style.css?v=20261224">
+<script src="assets/avvio.js?v=20261224"></script>
+<script src="assets/main.js?v=20261224" defer></script>
 </head>
 <body class="interna">
 <a class="salta" href="#contenuto">Vai al contenuto principale</a>
@@ -105,7 +105,7 @@ cd /opt/aura &amp;&amp; git checkout v1</code></pre>
 <tr><td><code>converter</code>, <code>converter-consumatore</code></td><td>Conversione dei documenti con LibreOffice (PDF, PDF/A, DOCX, testo).</td></tr>
 <tr><td><code>mysql</code>, <code>rabbitmq</code></td><td>Database e code dei lavori, raggiungibili solo dall'interno.</td></tr>
 <tr><td><code>normattiva-sync</code></td><td>Aggiornamento dei testi delle norme ogni notte alle 03:30.</td></tr>
-<tr><td><code>visure</code>, <code>mcp-normattiva-adellorto</code>, <code>mcp-specialistica</code>, <code>mcp-siseps</code>, <code>mcp-anac</code>, <code>mcp-energia</code>, <code>mcp-istat</code>, <code>portali-energia</code>, <code>searxng</code></td><td>Facoltativi, con i <a href="#profili">profili</a>: visure catastali, server MCP di Normattiva, dell'assistente specialistico, dei dati ospedalieri SISEPS e dei contratti pubblici ANAC, motore di ricerca SearXNG per le ricerche su internet dell'assistente.</td></tr>
+<tr><td><code>visure</code>, <code>mcp-normattiva-adellorto</code>, <code>mcp-specialistica</code>, <code>mcp-siseps</code>, <code>mcp-anac</code>, <code>mcp-energia</code>, <code>mcp-contabilita</code>, <code>mcp-istat</code>, <code>portali-energia</code>, <code>searxng</code></td><td>Facoltativi, con i <a href="#profili">profili</a>: visure catastali, server MCP di Normattiva, dell'assistente specialistico, dei dati ospedalieri SISEPS e dei contratti pubblici ANAC, motore di ricerca SearXNG per le ricerche su internet dell'assistente.</td></tr>
 </tbody>
 </table></div>
 
@@ -300,6 +300,8 @@ Gli altri comandi (<code>mostra</code>, <code>domini</code>, <code>disattiva</co
 <tr><td><code>PORTALI_ENERGIA_API_KEY</code></td><td>Chiave casuale (<code>openssl rand -hex 32</code>) fra API e servizio <code>portali-energia</code>; vuota = il servizio non parte. Facoltative: <code>PORTALI_ENERGIA_SESSIONI_MASSIME</code> (3), <code>PORTALI_ENERGIA_INATTIVITA_MINUTI</code> (30), <code>PORTALI_ENERGIA_CONSERVA_ORE</code> (24).</td></tr>
 <tr><td><code>ENERGIA_HOST_INTERNI</code></td><td>Nomi della rete interna ammessi per i collegamenti a Elyx ed Ento, separati da virgole. Vuota = solo siti pubblici in https.</td></tr>
 <tr><td><code>ENERGIA_MCP_ENTE</code>, <code>ENERGIA_MCP_CHIAVE</code></td><td>Ente servito e chiave facoltativa del server <code>mcp-energia</code>.</td></tr>
+<tr><td><code>CONTABILITA_HOST_INTERNI</code></td><td>Contabilità → Gestionale contabile: nomi dei server della rete interna ammessi per il web service, separati da virgole. Vuota = solo siti pubblici in https. Facoltative: <code>CONTABILITA_TIMEOUT</code> (45 secondi), <code>CONTABILITA_CERTIFICATO</code>, <code>CONTABILITA_CERTIFICATO_CHIAVE</code>, <code>CONTABILITA_CA</code>, <code>CONTABILITA_GIRO</code> (false = nessun giro periodico).</td></tr>
+<tr><td><code>CONTABILITA_MCP_ENTE</code>, <code>CONTABILITA_MCP_CHIAVE</code></td><td>Ente servito e chiave facoltativa del server <code>mcp-contabilita</code>.</td></tr>
 <tr><td><code>PI_SCADENZE_GIORNI</code></td><td>Prev. incendi: ogni lunedì il worker manda per e-mail i rinnovi antincendio scaduti o in scadenza entro questi giorni (predefinito 180) ai destinatari «Scadenze antincendio»; 0 = nessuna e-mail. Serve la posta in uscita dell'ente.</td></tr>
 <tr><td><code>NORMATTIVA_BASE_URL</code></td><td>Indirizzo delle API di Normattiva (c'è anche quello di prova).</td></tr>
 </tbody>
@@ -337,7 +339,7 @@ Gli altri comandi (<code>mostra</code>, <code>domini</code>, <code>disattiva</co
 <tbody>
 <tr><td><code>visure</code></td><td>Visure catastali con l'accesso SPID o CIE di ogni utente (Patrimonio → Visure). Serve una chiave casuale in <code>VISURA_API_KEY</code>; poi riavvia API e worker perché la leggano. Deve poter uscire verso <code>*.agenziaentrate.gov.it</code> e i siti dei gestori SPID e della CIE; le visure finiscono nella sottocartella <code>VISURE</code> della cartella CONTRATTI.</td><td><code>docker compose --profile visure up -d visure</code><br><code>docker compose up -d api worker</code></td></tr>
 <tr><td><code>portali-energia</code></td><td>e-distribuzione e Portale Consumi con l'accesso di ogni utente (Energia → Curve di carico). Serve una chiave casuale in <code>PORTALI_ENERGIA_API_KEY</code>; poi riavvia API e worker. Deve poter uscire verso <code>*.e-distribuzione.it</code>, <code>*.consumienergia.it</code> e i gestori SPID e CIE.</td><td><code>docker compose --profile portali-energia up -d portali-energia</code><br><code>docker compose up -d api worker</code></td></tr>
-<tr><td><code>mcp</code></td><td>Server MCP dell'assistente specialistico (<code>mcp-specialistica</code>, fonti ufficiali dal database di AURA), dei dati ospedalieri SISEPS (<code>mcp-siseps</code>, posti letto e degenze dalla copia nel database; solo enti dell'Emilia-Romagna), dei contratti pubblici ANAC (<code>mcp-anac</code>, dalla copia nel database), dell'energia (<code>mcp-energia</code>, sola lettura), di Normattiva (<code>mcp-normattiva-adellorto</code>) e dell'ISTAT (<code>mcp-istat</code>, indice FOI dei canoni).</td><td><code>docker compose --profile mcp up -d</code></td></tr>
+<tr><td><code>mcp</code></td><td>Server MCP dell'assistente specialistico (<code>mcp-specialistica</code>, fonti ufficiali dal database di AURA), dei dati ospedalieri SISEPS (<code>mcp-siseps</code>, posti letto e degenze dalla copia nel database; solo enti dell'Emilia-Romagna), dei contratti pubblici ANAC (<code>mcp-anac</code>, dalla copia nel database), dell'energia (<code>mcp-energia</code>, sola lettura), della contabilità dei contratti (<code>mcp-contabilita</code>), di Normattiva (<code>mcp-normattiva-adellorto</code>) e dell'ISTAT (<code>mcp-istat</code>, indice FOI dei canoni).</td><td><code>docker compose --profile mcp up -d</code></td></tr>
 <tr><td><code>ricerca</code></td><td>Motore di ricerca <a rel="noopener" href="https://github.com/searxng/searxng">SearXNG</a> (AGPL-3.0, immagine ufficiale con la versione fissata) per «Integra con ricerche su internet» dell'assistente: gratuito, senza chiave di un servizio esterno. Serve una chiave casuale in <code>SEARXNG_SECRET</code>; la configurazione è <code>deploy/searxng/settings.yml</code> (formato json attivo, nessun limite alle richieste, italiano). Deve poter uscire verso i motori di ricerca pubblici. Poi in <a href="guida/archivi.html#ricerca-web">Archivi → Ricerca web</a> scegli SearXNG con l'indirizzo <code>http://searxng:8080</code>, <span class="tasto">Salva</span> e <span class="tasto">Prova</span>.</td><td><code>docker compose --profile ricerca up -d searxng</code></td></tr>
 <tr><td><code>strumenti</code></td><td>phpMyAdmin per consultare il database (porta 8081, in chiaro, solo quando serve: fermalo subito dopo con <code>docker compose stop phpmyadmin</code>).</td><td><code>docker compose --profile strumenti up -d phpmyadmin</code></td></tr>
 </tbody>

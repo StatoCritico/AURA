@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import '../icone_aura.dart';
 import '../permessi.dart';
 import 'attivita.dart';
 import 'certificato.dart';
@@ -27,7 +28,7 @@ class ProcedimentoPage extends StatefulWidget {
     (Icons.confirmation_number_outlined, 'Protocollo'),
     (Icons.euro_outlined, 'Riepilogo economico'),
     (Icons.verified_outlined, 'CRE e collaudo'),
-    (Icons.hub_outlined, 'Collegamenti'),
+    (IconeAura.collegamenti, 'Collegamenti'),
   ];
 
   @override

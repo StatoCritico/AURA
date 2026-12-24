@@ -14,6 +14,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     LOG_LEVEL=INFO
 
+# Lettura delle fatture scansionate (common/contabilita/ocr.py): Tesseract con l'italiano, sul server
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ita && rm -rf /var/lib/apt/lists/*
+
 # Dipendenze dal requirements.txt del componente (include quelle di common)
 WORKDIR /deps
 COPY common/requirements.txt common/requirements.txt

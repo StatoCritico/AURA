@@ -44,6 +44,8 @@ SOTTOCARTELLE: dict[str, tuple[str, str]] = {
     # visure e mappe scaricate da SISTER o dalla Consultazione personale (common/patrimonio/cartelle_visure.py,
     # progettazione/aura_visure_sister.md, 19/12/2026): <ambito>\<sede>\aggiornata|storica|mappe
     "visure": ("Visure (per ambito e sede: aggiornata, storica, mappe)", "VISURE"),
+    # Contabilità → Liquidazione (common/contabilita/liquidazione.py, 23/12/2026)
+    "fatture": ("Fatture in arrivo (Contabilità → Liquidazione le legge da qui e non le modifica)", "FATTURE"),
 }
 
 # segmenti ammessi: lettere, cifre, spazio, punto, trattino, trattino basso (niente "..")

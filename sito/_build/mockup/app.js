@@ -19,7 +19,7 @@ const VOCI = [
 /** Le schede di primo livello di ogni voce (chiavi come in stato/voci_menu.dart, dopo il punto). */
 const SCHEDE = {
   patrimonio: [['mappa', 'map_outlined', 'Mappa'], ['sedi', 'apartment_outlined', 'Sedi'], ['identifica', 'edit_location_alt_outlined', 'Identifica'],
-    ['ambiti', 'hub_outlined', 'Ambiti'], ['comuni', 'location_city_outlined', 'Comuni'], ['padiglioni', 'domain_outlined', 'Padiglioni'],
+    ['ambiti', 'share_location_outlined', 'Ambiti'], ['comuni', 'location_city_outlined', 'Comuni'], ['padiglioni', 'domain_outlined', 'Padiglioni'],
     ['catasto', 'grid_on_outlined', 'Catasto'], ['visure', 'description_outlined', 'Visure'], ['rendicontazioni', 'request_quote_outlined', 'Rendicontazioni', 'nc']],
   contratti: [['contratti', 'handshake_outlined', 'Contratti'], ['proposte', 'edit_note_outlined', 'Nuovi affidamenti'], ['tipi', 'category_outlined', 'Tipi di contratto'], ['codici', 'gavel_outlined', 'Codici'],
     ['tipi_ruolo', 'badge_outlined', 'Tipi di ruolo'], ['classificazioni', 'label_outline', 'Classificazioni'], ['categorie', 'view_list_outlined', 'Categorie'],

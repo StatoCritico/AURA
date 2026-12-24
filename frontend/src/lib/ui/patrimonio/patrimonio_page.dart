@@ -22,7 +22,7 @@ class PatrimonioPage extends StatefulWidget {
     (Icons.map_outlined, 'Mappa'),
     (Icons.apartment_outlined, 'Sedi'),
     (Icons.edit_location_alt_outlined, 'Identifica'),
-    (Icons.hub_outlined, 'Ambiti'),
+    (Icons.share_location_outlined, 'Ambiti'),
     (Icons.location_city_outlined, 'Comuni'),
     (Icons.domain_outlined, 'Padiglioni'),
     (Icons.grid_on_outlined, 'Catasto'),

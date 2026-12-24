@@ -47,17 +47,6 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("patrimonio.catasto", "Catasto", "patrimonio"),
     ("patrimonio.visure", "Visure", "patrimonio"),
     ("patrimonio.rendicontazioni", "Rendicontazioni", "patrimonio"),
-    ("affitti", "Affitti", None),  # 23/12/2026: locazioni, condomini, immobili da reddito, aste (common/affitti)
-    ("affitti.quadro", "Quadro", "affitti"),
-    ("affitti.attive", "Locazioni attive", "affitti"),
-    ("affitti.passive", "Locazioni passive", "affitti"),
-    ("affitti.condomini", "Spese condominiali", "affitti"),
-    ("affitti.reddito", "Immobili da reddito", "affitti"),
-    ("affitti.aste", "Aste", "affitti"),
-    ("affitti.scadenze", "Scadenze", "affitti"),
-    ("affitti.indagini", "Indagini", "affitti"),
-    ("affitti.documenti", "Documenti", "affitti"),
-    ("affitti.indici", "Indici", "affitti"),
     ("contratti", "Contratti", None),
     ("contratti.contratti", "Contratti", "contratti"),
     ("contratti.proposte", "Nuovi affidamenti", "contratti"),
@@ -69,6 +58,15 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("contratti.categorie", "Categorie", "contratti"),
     ("contratti.operatori", "Operatori", "contratti"),
     ("contratti.assistenti", "Assistenti", "contratti"),  # assistenti al RUP (19/12/2026)
+    ("contabilita", "Contabilità", None),  # 23/12/2026: documenti dai file XPWE, fatture, quadro economico (common/contabilita)
+    ("contabilita.quadro", "Quadro economico", "contabilita"),
+    ("contabilita.fatture", "Fatture", "contabilita"),
+    ("contabilita.liquidazione", "Liquidazione", "contabilita"),
+    ("contabilita.computi", "Computi e SAL", "contabilita"),
+    ("contabilita.certificati", "Certificati di pagamento", "contabilita"),
+    ("contabilita.revisione", "Revisione prezzi", "contabilita"),
+    ("contabilita.prezzari", "Prezzari", "contabilita"),
+    ("contabilita.collegamento", "Gestionale contabile", "contabilita"),
     ("atti", "Atti", None),
     ("atti.miei_atti", "I miei atti", "atti"),
     ("atti.assistente", "Assistente", "atti"),
@@ -84,6 +82,17 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("procedimento.economico", "Riepilogo economico", "procedimento"),
     ("procedimento.certificato", "CRE e collaudo", "procedimento"),
     ("procedimento.collegamenti", "Collegamenti", "procedimento"),
+    ("affitti", "Affitti", None),  # 23/12/2026: locazioni, condomini, immobili da reddito, aste (common/affitti)
+    ("affitti.quadro", "Quadro", "affitti"),
+    ("affitti.attive", "Locazioni attive", "affitti"),
+    ("affitti.passive", "Locazioni passive", "affitti"),
+    ("affitti.condomini", "Spese condominiali", "affitti"),
+    ("affitti.reddito", "Immobili da reddito", "affitti"),
+    ("affitti.aste", "Aste", "affitti"),
+    ("affitti.scadenze", "Scadenze", "affitti"),
+    ("affitti.indagini", "Indagini", "affitti"),
+    ("affitti.documenti", "Documenti", "affitti"),
+    ("affitti.indici", "Indici", "affitti"),
     ("manutenzione", "Manutenzione", None),
     ("manutenzione.sedi", "Sedi", "manutenzione"),  # 21/12/2026: elenco degli edifici con la mappa 2D/3D
     ("manutenzione.padiglioni", "Padiglioni", "manutenzione"),  # sedi con più padiglioni e i loro padiglioni
@@ -188,6 +197,9 @@ _PRECEDENTI = {
     "procedimento.collegamenti": "contratti.contratti",
     "procedimento.corrispondenza": "atti.miei_atti",
     "procedimento.protocollo": "atti.miei_atti",
+    # Contabilità (23/12/2026) nasce con il permesso della scheda Contratti (stessi uffici); il collegamento al
+    # gestionale contabile no: lo configura l'amministratore (PREDEFINITI_SCHEDE)
+    **{f"contabilita.{k}": "contratti.contratti" for k in ("quadro", "fatture", "liquidazione", "computi", "certificati", "revisione", "prezzari")},
     # RUP (23/12/2026) è passata da Contratti ad Amministrazione → Organizzazione: vedi [_ereditato]
     "amministrazione.rup": "contratti.rup",
 }
@@ -205,6 +217,7 @@ _PRECEDENTI_ALTERNATIVE = {"contratti.assistenti": ("contratti",),
                            **{f"procedimento.{k}": ("contratti",) for k in ("fasi", "attivita", "economico", "certificato", "collegamenti")},
                            "procedimento.corrispondenza": ("atti",), "procedimento.protocollo": ("atti",),
                            "trasparenza.obblighi": ("contratti",), "trasparenza.contratti": ("contratti",),
+                           **{f"contabilita.{k}": ("contratti",) for k in ("quadro", "fatture", "liquidazione", "computi", "certificati", "revisione", "prezzari")},
                            # dopo le schede di Manutenzione la vecchia riga «manutenzione» non c'è più
                            **{k: ("manutenzione.sedi",) for k in ("prevenzione_incendi.sedi", "prevenzione_incendi.attivita",
                                                                   "prevenzione_incendi.scadenze", "prevenzione_incendi.squadra",
@@ -289,6 +302,7 @@ PREDEFINITI_VOCI_GRUPPO: dict[str, dict[str, str]] = {"PATRIMONIO": {"affitti": 
 PREDEFINITI_SCHEDE: dict[str, dict[str | None, str]] = {
     "contratti.proposte": {"RUP": USA, "AMMINISTRATIVI": USA, None: INATTIVO},  # scheda «Nuovi affidamenti»
     "contratti.presa_in_carico": {"AMMINISTRATIVI": USA, None: INATTIVO},  # solo permesso, senza scheda
+    "contabilita.collegamento": {None: INATTIVO},  # indirizzo e credenziali del gestionale: solo Admin
 }
 
 

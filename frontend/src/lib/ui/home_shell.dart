@@ -18,6 +18,7 @@ import 'lavori_in_corso.dart' show motivoInAttesaDiVerifica;
 import 'manutenzione/manutenzione_page.dart';
 import 'patrimonio/patrimonio_page.dart';
 import 'affitti/affitti_page.dart';
+import 'contabilita/contabilita_page.dart';
 import 'energia/energia_page.dart';
 import 'prevenzione_incendi/prevenzione_incendi_page.dart';
 import 'procedimento/procedimento_page.dart';
@@ -201,8 +202,8 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
-  /// Le macrovoci del menu, nell'ordine di AURA: Home (AURA-Home), Patrimonio, Contratti, Atti
-  /// (con l'Assistente come ultima scheda), Procedimento, Manutenzione, Prev. incendi, Energia, Archivi, Trasparenza (Verifiche
+  /// Le macrovoci del menu, nell'ordine di AURA: Home (AURA-Home), Patrimonio, Contratti, Contabilità, Atti
+  /// (con l'Assistente come ultima scheda), Procedimento, Affitti, Manutenzione, Prev. incendi, Energia, Archivi, Trasparenza (Verifiche
   /// ANAC, Anticorruzione, Performance), Strumenti (con Ricerche e feedback), Amministrazione.
   ///
   /// Permessi del gruppo (Amministrazione → Organizzazione → Gruppi, chiavi di [vociMenu]): una voce compare se
@@ -224,10 +225,11 @@ class _HomeShellState extends State<HomeShell> {
       // AURA: le voci dell'Ufficio tecnico, per tutti gli utenti (secondo i Gruppi)
       if (u.vedeVoce('patrimonio'))
         const _Voce('patrimonio', 'Patrimonio', Icons.location_city_outlined, PatrimonioPage()),
-      // Affitti (23/12/2026): locazioni attive e passive, condomini, immobili da reddito, aste
-      if (u.vedeVoce('affitti')) const _Voce('affitti', 'Affitti', Icons.real_estate_agent_outlined, AffittiPage()),
       if (u.vedeVoce('contratti'))
         _Voce('contratti', 'Contratti', Icons.handshake_outlined, ContrattiPage(scheda: _scheda)),
+      // Contabilità (23/12/2026): documenti dai file XPWE, fatture, quadro economico
+      if (u.vedeVoce('contabilita'))
+        const _Voce('contabilita', 'Contabilità', Icons.calculate_outlined, ContabilitaPage()),
       // bozze, libreria normativa, controllo e modelli e l'assistente: schede della stessa voce
       if ((redazione && AttiPage.schede(u).isNotEmpty) || assistente)
         _Voce('atti', 'Atti', Icons.description_outlined, AttiPage(
@@ -239,6 +241,8 @@ class _HomeShellState extends State<HomeShell> {
       // Procedimento (23/12/2026): fasi, attività, corrispondenza, conti, certificati e incarichi di un contratto
       if (u.vedeVoce('procedimento'))
         _Voce('procedimento', 'Procedimento', Icons.account_tree_outlined, ProcedimentoPage(scheda: _scheda, contrattoId: _contrattoAtto)),
+      // Affitti (23/12/2026): locazioni attive e passive, condomini, immobili da reddito, aste
+      if (u.vedeVoce('affitti')) const _Voce('affitti', 'Affitti', Icons.real_estate_agent_outlined, AffittiPage()),
       // Manutenzione (21/12/2026: Sedi con la mappa 2D/3D e Padiglioni), Prev. incendi, Energia
       if (u.vedeVoce('manutenzione'))
         const _Voce('manutenzione', 'Manutenzione', Icons.engineering_outlined, ManutenzionePage()),
@@ -695,7 +699,7 @@ class VoceMenu {
 /// rotella o il trascinamento se non ci stanno in altezza) e il menu utente in basso, sempre
 /// visibili. Niente logo in alto (richiesta dell'utente del 30/11/2026).
 /// Nello stile della NavigationRail di Material 3 (indicatore a pillola sull'icona).
-class MenuLaterale extends StatelessWidget {
+class MenuLaterale extends StatefulWidget {
   const MenuLaterale({
     super.key,
     required this.voci,
@@ -711,29 +715,63 @@ class MenuLaterale extends StatelessWidget {
   final Widget utente;
   final bool conEtichette;
 
+  /// Spazio in più per la barra di scorrimento, quando le voci non ci stanno in altezza.
+  static const larghezzaBarra = 14.0;
+
+  @override
+  State<MenuLaterale> createState() => _MenuLateraleState();
+}
+
+class _MenuLateraleState extends State<MenuLaterale> {
+  final _scorrimento = ScrollController();
+  bool _scorre = false;
+
+  @override
+  void dispose() {
+    _scorrimento.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final colori = Theme.of(context).colorScheme;
+    final larghezza = widget.conEtichette ? 96.0 : 72.0;
     return Material(
       color: colori.surface,
       child: SizedBox(
-        width: conEtichette ? 96 : 72,
-        child: Column(children: [
+        width: larghezza + (_scorre ? MenuLaterale.larghezzaBarra : 0),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.only(top: 12, bottom: 4),
-              children: [
-                for (final (i, v) in voci.indexed)
-                  _VoceLaterale(
-                    voce: v,
-                    selezionata: i == selezionata,
-                    conEtichetta: conEtichette,
-                    onTap: v.attiva ? () => onSeleziona(i) : null,
+            // la barra di scorrimento sta di fianco alle icone, non sopra: se serve, la fascia si allarga
+            child: NotificationListener<ScrollMetricsNotification>(
+              onNotification: (n) {
+                final scorre = n.metrics.maxScrollExtent > 0;
+                if (scorre != _scorre) setState(() => _scorre = scorre);
+                return false;
+              },
+              child: Scrollbar(
+                controller: _scorrimento,
+                thumbVisibility: _scorre,
+                child: ScrollConfiguration(
+                  behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+                  child: ListView(
+                    controller: _scorrimento,
+                    padding: EdgeInsets.only(top: 12, bottom: 4, right: _scorre ? MenuLaterale.larghezzaBarra : 0),
+                    children: [
+                      for (final (i, v) in widget.voci.indexed)
+                        _VoceLaterale(
+                          voce: v,
+                          selezionata: i == widget.selezionata,
+                          conEtichetta: widget.conEtichette,
+                          onTap: v.attiva ? () => widget.onSeleziona(i) : null,
+                        ),
+                    ],
                   ),
-              ],
+                ),
+              ),
             ),
           ),
-          Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: utente),
+          SizedBox(width: larghezza, child: Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Center(heightFactor: 1, child: widget.utente))),
         ]),
       ),
     );

@@ -25,6 +25,7 @@
 #   --profile mcp        server MCP: mcp-specialistica (http://mcp-specialistica:8000/mcp),
 #                        mcp-siseps (http://mcp-siseps:8000/mcp, dati ospedalieri dell'Emilia-Romagna),
 #                        mcp-energia (http://mcp-energia:8000/mcp, dati dell'energia),
+#                        mcp-contabilita (http://mcp-contabilita:8000/mcp, contabilità dei contratti),
 #                        mcp-rag (http://mcp-rag:8000/mcp, RAG degli archivi),
 #                        mcp-normattiva-adellorto (http://mcp-normattiva-adellorto:8000/mcp),
 #                        mcp-istat (http://mcp-istat:8000/mcp/, statistiche ISTAT e indice FOI)
@@ -97,6 +98,13 @@ x-ambiente: &ambiente
   RISERVATEZZA_MODALITA: ${RISERVATEZZA_MODALITA:-bilanciata}
   RISERVATEZZA_HOST_INTERNI: ${RISERVATEZZA_HOST_INTERNI:-}
   ENERGIA_HOST_INTERNI: ${ENERGIA_HOST_INTERNI:-}  # collegamenti a Elyx ed Ento
+  CONTABILITA_HOST_INTERNI: ${CONTABILITA_HOST_INTERNI:-}  # gestionale contabile nella rete interna
+  CONTABILITA_TIMEOUT: ${CONTABILITA_TIMEOUT:-45}
+  CONTABILITA_CERTIFICATO: ${CONTABILITA_CERTIFICATO:-}  # certificato client (PEM montato nel contenitore), facoltativo
+  CONTABILITA_CERTIFICATO_CHIAVE: ${CONTABILITA_CERTIFICATO_CHIAVE:-}
+  CONTABILITA_CERTIFICATO_PASSWORD: ${CONTABILITA_CERTIFICATO_PASSWORD:-}
+  CONTABILITA_CA: ${CONTABILITA_CA:-}  # autorità di certificazione interna (PEM)
+  CONTABILITA_GIRO: ${CONTABILITA_GIRO:-true}  # false = nessun giro periodico
   RISERVATEZZA_CONSERVAZIONE_MESI: ${RISERVATEZZA_CONSERVAZIONE_MESI:-12}
   # Caratteri al massimo, secondo il contesto del modello: contenuto di un'analisi della
   # trasparenza e conversazione dell'assistente
@@ -501,6 +509,39 @@ services:
       ENERGIA_MCP_CHIAVE: ${ENERGIA_MCP_CHIAVE:-}
       ENERGIA_MCP_INTESTAZIONE: ${ENERGIA_MCP_INTESTAZIONE:-Authorization}
     mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]
+      interval: 60s
+      retries: 3
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  # Server MCP della contabilità (AURA, mcp-contabilita/; Archivi → Server MCP → «Contabilità»). Nessuna porta sull'host
+  #   docker compose --profile mcp build mcp-contabilita && docker compose --profile mcp up -d mcp-contabilita
+  mcp-contabilita:
+    image: ${AURA_REGISTRY:-ghcr.io/statocritico}/aura-mcp-contabilita:${AURA_VERSIONE:-latest}
+    build: { context: ../.., dockerfile: mcp-contabilita/Dockerfile }
+    <<: [*log, *sicuro]
+    profiles: [mcp]
+    environment:
+      DATABASE_URL: mysql+aiomysql://atti_pa:${MYSQL_PASSWORD:?manca MYSQL_PASSWORD}@mysql:3306/atti_pa
+      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # contratti; vuoto = lo stesso database
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ARCHIVIO_DIR: /var/lib/atti-pa/archivio
+      CHIAVE_CIFRATURA: ${CHIAVE_CIFRATURA:?manca CHIAVE_CIFRATURA}
+      CONTABILITA_HOST_INTERNI: ${CONTABILITA_HOST_INTERNI:-}
+      CONTABILITA_TIMEOUT: ${CONTABILITA_TIMEOUT:-45}
+      CONTABILITA_CERTIFICATO: ${CONTABILITA_CERTIFICATO:-}
+      CONTABILITA_CERTIFICATO_CHIAVE: ${CONTABILITA_CERTIFICATO_CHIAVE:-}
+      CONTABILITA_CERTIFICATO_PASSWORD: ${CONTABILITA_CERTIFICATO_PASSWORD:-}
+      CONTABILITA_CA: ${CONTABILITA_CA:-}
+      CONTABILITA_MCP_ENTE: ${CONTABILITA_MCP_ENTE:-}
+      CONTABILITA_MCP_CHIAVE: ${CONTABILITA_MCP_CHIAVE:-}
+      CONTABILITA_MCP_INTESTAZIONE: ${CONTABILITA_MCP_INTESTAZIONE:-Authorization}
+    volumes:
+      - ${AURA_ARCHIVIO_APP:-archivio}:/var/lib/atti-pa/archivio:ro
+    mem_limit: 512m
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]
       interval: 60s

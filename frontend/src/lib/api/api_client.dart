@@ -137,6 +137,22 @@ class ApiClient {
     return _decodifica(risposta);
   }
 
+  /// Multipart che restituisce un file (es. un XPWE aggiornato). Senza [bytes] partono solo i [campi].
+  Future<Uint8List> postMultipartBytes(
+    String percorso, {
+    required Map<String, String> campi,
+    String campoFile = 'file',
+    Uint8List? bytes,
+    String nomeFile = 'file',
+    Map<String, String>? query,
+  }) async {
+    final richiesta = http.MultipartRequest('POST', uri(percorso, query))
+      ..headers.addAll(_intestazioni(json: false))
+      ..fields.addAll(campi);
+    if (bytes != null) richiesta.files.add(http.MultipartFile.fromBytes(campoFile, bytes, filename: nomeFile));
+    return _byte(await http.Response.fromStream(await _http.send(richiesta)));
+  }
+
   /// Multipart con più file nello stesso campo (es. i documenti di un'analisi).
   Future<dynamic> postMultipartFiles(
     String percorso, {

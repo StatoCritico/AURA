@@ -58,6 +58,13 @@ x-comune: &comune
     RISERVATEZZA_MODALITA: ${RISERVATEZZA_MODALITA:-bilanciata}
     RISERVATEZZA_HOST_INTERNI: ${RISERVATEZZA_HOST_INTERNI:-}
     ENERGIA_HOST_INTERNI: ${ENERGIA_HOST_INTERNI:-}  # collegamenti a Elyx ed Ento
+    CONTABILITA_HOST_INTERNI: ${CONTABILITA_HOST_INTERNI:-}  # gestionale contabile nella rete interna
+    CONTABILITA_TIMEOUT: ${CONTABILITA_TIMEOUT:-45}
+    CONTABILITA_CERTIFICATO: ${CONTABILITA_CERTIFICATO:-}  # certificato client (PEM montato nel contenitore), facoltativo
+    CONTABILITA_CERTIFICATO_CHIAVE: ${CONTABILITA_CERTIFICATO_CHIAVE:-}
+    CONTABILITA_CERTIFICATO_PASSWORD: ${CONTABILITA_CERTIFICATO_PASSWORD:-}
+    CONTABILITA_CA: ${CONTABILITA_CA:-}  # autorità di certificazione interna (PEM)
+    CONTABILITA_GIRO: ${CONTABILITA_GIRO:-true}  # false = nessun giro periodico
     RISERVATEZZA_CONSERVAZIONE_MESI: ${RISERVATEZZA_CONSERVAZIONE_MESI:-12}
     # modello di embedding per la ricerca (vuoto = solo per parole), es. vLLM sul computer:
     # EMBEDDING_BASE_URL=http://host.docker.internal:8002/v1 EMBEDDING_MODEL=BAAI/bge-m3
@@ -395,6 +402,35 @@ services:
       ENERGIA_MCP_ENTE: ${ENERGIA_MCP_ENTE:-}
       ENERGIA_MCP_CHIAVE: ${ENERGIA_MCP_CHIAVE:-}
       ENERGIA_MCP_INTESTAZIONE: ${ENERGIA_MCP_INTESTAZIONE:-Authorization}
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  # Server MCP della contabilità (AURA, mcp-contabilita/; Archivi → Server MCP → «Contabilità»): fatture, quadro economico, SAL,
+  # prezzari, computi e, se configurato, gestionale contabile. Nessuna porta sull'host: http://mcp-contabilita:8000/mcp
+  #   docker compose --profile mcp build mcp-contabilita && docker compose --profile mcp up -d mcp-contabilita
+  mcp-contabilita:
+    container_name: aura-mcp-contabilita
+    build: { context: ., dockerfile: mcp-contabilita/Dockerfile }
+    profiles: [mcp]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: mysql+aiomysql://atti_pa:password@mysql:3306/atti_pa
+      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # contratti; vuoto = lo stesso database
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ARCHIVIO_DIR: /var/lib/atti-pa/archivio
+      CHIAVE_CIFRATURA: ${CHIAVE_CIFRATURA:-sviluppo-locale-non-usare-in-produzione}  # la stessa dell'API
+      CONTABILITA_HOST_INTERNI: ${CONTABILITA_HOST_INTERNI:-}
+      CONTABILITA_TIMEOUT: ${CONTABILITA_TIMEOUT:-45}
+      CONTABILITA_CERTIFICATO: ${CONTABILITA_CERTIFICATO:-}
+      CONTABILITA_CERTIFICATO_CHIAVE: ${CONTABILITA_CERTIFICATO_CHIAVE:-}
+      CONTABILITA_CERTIFICATO_PASSWORD: ${CONTABILITA_CERTIFICATO_PASSWORD:-}
+      CONTABILITA_CA: ${CONTABILITA_CA:-}
+      CONTABILITA_MCP_ENTE: ${CONTABILITA_MCP_ENTE:-}
+      CONTABILITA_MCP_CHIAVE: ${CONTABILITA_MCP_CHIAVE:-}
+      CONTABILITA_MCP_INTESTAZIONE: ${CONTABILITA_MCP_INTESTAZIONE:-Authorization}
+    volumes:
+      - archivio:/var/lib/atti-pa/archivio:ro
     depends_on:
       mysql: { condition: service_healthy }
 

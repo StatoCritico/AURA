@@ -42,6 +42,9 @@ flutter:
     - assets/trasparenza/  # normativa di riferimento
   # Font inclusi: la rete dell'ente può non raggiungere i CDN di Google
   fonts:
+    - family: IconeAura
+      fonts:
+        - asset: assets/fonts/IconeAura.ttf
     - family: Roboto
       fonts:
         - asset: assets/fonts/Roboto-Regular.ttf

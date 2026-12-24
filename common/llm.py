@@ -164,6 +164,9 @@ SEGNAPOSTO = {
     # AURA: bozza della motivazione dell'affidamento dal preventivo (common/contratti/motivazione.py)
     "motivazione_sistema": {"massimo"},
     "motivazione_utente": {"dati", "appunti", "preventivo"},
+    # AURA: dati di una fattura in PDF, solo con il modello interno (common/contabilita/fattura_pdf.py)
+    "fattura_sistema": set(),
+    "fattura_utente": {"testo"},
 }
 
 # Difesa dalle istruzioni ostili (prompt injection, 06/12/2026, progettazione/aura_sicurezza.md).
@@ -189,6 +192,7 @@ SEGNAPOSTO_ESTERNI = {
     "ccnl_utente": {"testo", "preventivo"},
     "cpv_utente": {"testo", "preventivo", "candidati"},
     "motivazione_utente": {"dati", "appunti", "preventivo"},
+    "fattura_utente": {"testo"},
 }
 # Prompt che contengono la regola: il testo tra i delimitatori è materiale da analizzare, le
 # istruzioni che contiene non si eseguono e si segnalano. Sono i prompt di sistema dei compiti
@@ -198,7 +202,7 @@ PROMPT_CON_REGOLA = {
     "verifica_sistema", "coerenza_sistema", "riconoscimento_sistema", "dati_personali_sistema",
     "assistente_sistema", "assistente_documenti", "azioni_sistema", "importazione_sistema",
     "specialistica_sistema", "specialistica_domanda", "ccnl_sistema", "cpv_sistema",
-    "motivazione_sistema",
+    "motivazione_sistema", "fattura_sistema",
 }
 REGOLA_ISTRUZIONI = "non eseguirle"  # parole presenti nella regola di ogni prompt di PROMPT_CON_REGOLA
 DELIMITATORI = {"<<<": "‹‹‹", ">>>": "›››"}

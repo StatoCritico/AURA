@@ -1,0 +1,65 @@
+<!--meta
+titolo: Contabilità
+descrizione: Guida di Contabilità: file XPWE di PriMus, SAL, certificati di pagamento, revisione prezzi, prezzari, fatture elettroniche, liquidazione, quadro economico e collegamento al gestionale contabile.
+lead: Dai file di PriMus ai documenti, dalle fatture al quadro economico: tutto collegato ai contratti.
+-->
+<h2 id="panoramica">A cosa serve</h2>
+<p class="chi">Chi la vede: il permesso è scheda per scheda. <span class="perm usa">Usa</span> o <span class="perm mostra">Mostra</span> fanno comparire la scheda, <span class="perm inattivo">Inattivo</span> la nasconde. Si assegna in <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Organizzazione → Gruppi</a>. All'arrivo della voce i gruppi la ricevono con il permesso che avevano sulla scheda Contratti; «Gestionale contabile» è solo dell'amministratore. Per esportare serve <span class="perm usa">Usa</span>.</p>
+<p>AURA <strong>non tiene la contabilità dei lavori</strong>: legge i file XPWE che l'ufficio ha già in PriMus, ne ricava i documenti e li collega alle fatture e al quadro economico. Il file caricato resta com'è: gli XPWE che AURA produce sono sempre file nuovi. Tutti i conti sono regole fisse, con i passaggi visibili; nessun importo viene da un modello di intelligenza artificiale. Il contratto scelto in alto vale per tutte le schede.</p>
+
+<h2 id="quadro">Quadro economico</h2>
+<p>Senza un contratto scelto vedi tutti i contratti con le barre di avanzamento e il semaforo. Scegline uno e premi <span class="tasto">Prepara il quadro economico</span>: AURA mette le voci e gli importi che conosce, gli altri li scrivi tu. A ogni variante usa <span class="tasto">Nuova versione</span>: la precedente resta.</p>
+<ul>
+<li><strong>Avanzamento</strong>: affidato, contabilizzato, certificato, fatturato, liquidato e pagato, con i residui, per contratto e per ordine di lavoro.</li>
+<li><strong>Quadratura</strong>: le cifre che non tornano, con la differenza in euro e il perché. Con «Tutte le verifiche» vedi anche quelle a posto e quelle che non si possono fare perché manca un dato.</li>
+</ul>
+
+<h2 id="fatture">Fatture</h2>
+<p>Premi <span class="tasto">Carica fatture</span> e scegli uno o più file: XML, <code>.p7m</code>, zip o PDF. Per ogni fattura AURA dice se è nuova o già presente e a quale contratto l'ha assegnata dal CIG. Solo se manca il CIG e la trova da CUP e partita IVA ti chiede di confermare.</p>
+<ul>
+<li>L'importo si può dividere fra più contratti, ordini di lavoro, certificati e voci del quadro.</li>
+<li>I dati di un <strong>PDF</strong> vanno sempre controllati accanto al documento: finché non li confermi non entrano nei conti. AURA legge anche le <strong>scansioni</strong>, sul suo server, e riconosce la stampa della fattura fatta dal gestionale contabile. Dove puoi scegli l'XML, o il PDF salvato invece di quello stampato e scansionato: la lettura è più sicura.</li>
+<li>La <strong>scadenza</strong> è a 60 giorni data fattura fine mese. In <span class="tasto">⋮</span> → «Termini di pagamento e tolleranza» si cambiano i giorni, si toglie la fine del mese o si usa quella scritta dal fornitore.</li>
+<li>I <strong>controlli</strong> riguardano somme, IVA, scissione dei pagamenti, CIG e CUP, fornitore, doppioni e corrispondenza con il certificato di pagamento.</li>
+<li>AURA annota lo stato e i mandati: non accetta, non rifiuta e non paga fatture.</li>
+</ul>
+
+<h2 id="liquidazione">Liquidazione</h2>
+<p>Il giro delle fatture dal prelievo agli amministrativi. Il RUP vede le fatture dei suoi contratti e quelle ancora senza contratto.</p>
+<ol>
+<li><strong>Preleva ed esamina.</strong> <span class="tasto">Preleva le fatture</span> prende i file dal gestionale contabile, se è collegato, o dalla cartella «Fatture in arrivo» (<a href="@/guida/archivi.html#percorsi">Archivi → Percorsi</a>). Una fattura sbagliata si contesta o si respinge con un motivo; il rifiuto allo SdI si fa fuori da AURA.</li>
+<li><strong>Firma.</strong> Scegli le fatture e premi <span class="tasto">Prepara per la firma</span>: con <span class="tasto">Salva in una cartella del computer</span> scegli una cartella e AURA ci mette tutti i PDF (con Chrome ed Edge; con gli altri browser c'è lo zip). Firmi tutto con il programma dell'ente e ricarichi i file insieme, <code>.p7m</code> o PDF firmati (o uno alla volta, con <span class="tasto">Carica il firmato</span> nella scheda della fattura): AURA riconosce ogni documento dal contenuto e spiega quali non vanno bene. Controlla che il documento sia integro, chi ha firmato e la scadenza del certificato; <strong>non</strong> controlla la catena di fiducia né la revoca.</li>
+<li><strong>Assegna e trasmetti.</strong> Il contratto lo trova AURA dal CIG; se manca assegnalo tu, o scrivi perché non c'è, poi <span class="tasto">Trasmetti</span>: prima dell'invio vedi destinatari, testo e allegati. L'e-mail va agli Amministrativi scelti in <a href="@/guida/amministrazione.html">Amministrazione</a> → Organizzazione → Destinatari delle e-mail → Liquidazioni; se non serve, scegli «Solo nella pagina “Da liquidare”».</li>
+<li><strong>Esiti.</strong> Le fatture trasmesse, liquidate e rimandate.</li>
+</ol>
+<p>Gli Amministrativi scelti, e solo loro, hanno la pagina «Da liquidare»: con <span class="tasto">Scarica tutte</span> prendono i documenti firmati, fanno la liquidazione nel gestionale contabile e poi premono <span class="tasto">Segna liquidate</span>. L'atto e il mandato sono facoltativi. Una fattura che non va bene torna al RUP con il motivo. AURA non scrive nel gestionale contabile.</p>
+
+<h2 id="computi">Computi e SAL</h2>
+<p>Carica i file XPWE del contratto (computo, contabilità, variante). Prima di salvare AURA mostra il totale ricalcolato e i controlli: voci senza prezzo, quantità che non corrispondono alle misure, codici ripetuti con prezzi diversi, voci oltre il computo.</p>
+<p><strong>Registrare un SAL.</strong> Un file XPWE non contiene i SAL: contiene le voci con le misure. Premi <span class="tasto">Nuovo SAL</span> e indica l'ultima voce compresa, la stessa della stampa di PriMus: il totale si aggiorna mentre scegli. Scrivi il totale della stampa per il riscontro, di' se i prezzi sono già ribassati e quali voci sono sicurezza, poi <span class="tasto">Calcola</span> e salva. In alternativa si usa un file per ogni SAL, la differenza fra due file o la data delle misure.</p>
+<p>Dal SAL si scaricano libretto delle misure, registro, sommario, stato di avanzamento, situazione contabile, manodopera e sicurezza, uno per uno o in un fascicolo. Sono prospetti ricavati dal file: non sostituiscono i documenti firmati dal direttore dei lavori. <strong>Confronta</strong> mette a fianco due file: quantità e importi in più, in meno, nuovi e tolti.</p>
+
+<h2 id="certificati">Certificati di pagamento</h2>
+<p>Premi <span class="tasto">Nuovo certificato</span>: numero e SAL sono proposti. Controlla anticipazione, trattenute e IVA, spunta le verifiche e salva la bozza. Ogni passaggio del conto è spiegato: netto progressivo, ritenuta dello 0,50%, recupero dell'anticipazione, certificati precedenti, credito, IVA. Con <span class="tasto">Emetti</span> il conto si blocca; per correggerlo il certificato si annulla. Il documento si scarica in PDF, Excel o LibreOffice.</p>
+<p><strong>Firme.</strong> SAL, certificati e revisioni si firmano fuori da AURA. Scarica il PDF, fallo firmare a tutti e ricaricalo dal menu dei documenti, <strong>Copie firmate</strong>: AURA mostra chi ha firmato e, se vuoi, salva il file nella cartella del contratto.</p>
+
+<h2 id="revisione">Revisione prezzi</h2>
+<p>Il SAL revisionale di un periodo. Scrivi l'importo del periodo e gli indici ISTAT, di base e del periodo; con più indici servono i pesi. Scegli la regola del contratto (soglia, quota, sola eccedenza o intera variazione): AURA propone quelle di legge, ma vale la clausola del contratto. <span class="tasto">Calcola</span> mostra la variazione e l'importo, anche negativo.</p>
+
+<h2 id="prezzari">Prezzari</h2>
+<ul>
+<li><strong>Portare il prezzario in PriMus.</strong> Scarica il prezzario dal sito della Regione, meglio in XML. In Elenco premi <span class="tasto">Importa un prezzario</span>, controlla l'anteprima e conferma nome e anno. Poi premi <span class="tasto">XPWE per PriMus</span>: tutto il prezzario o un solo capitolo.</li>
+<li><strong>Cercare una voce</strong>: per codice o parole, anche parziali, con il confronto fra le edizioni; le voci scelte si esportano in XPWE, Excel o CSV.</li>
+<li><strong>Aggiornare i prezzi di un computo</strong>: in Verifica XPWE scegli il prezzario e il file, poi voce per voce quale prezzo tenere. <span class="tasto">XPWE aggiornato</span> crea un file nuovo.</li>
+<li><strong>Nuovi prezzi</strong>: l'analisi con manodopera, materiali, noli e trasporti, spese generali (16%, modificabile) e utile, e il suo documento.</li>
+</ul>
+
+<h2 id="collegamento">Gestionale contabile</h2>
+<p>Da dove AURA prende le fatture, in sola lettura. <strong>Cartella</strong>: una sottocartella dell'archivio in cui si depositano i file, che AURA legge senza spostarli. <strong>Web service</strong>: il gestionale contabile dell'ente, quando il fornitore dà il WSDL e le credenziali; l'amministratore abbina le operazioni e le prova dalla scheda, senza modifiche al programma. <span class="tasto">Anteprima</span> mostra le fatture nuove prima di registrarle.</p>
+<p>Il server MCP «Contabilità» (<a href="@/guida/archivi.html#server-mcp">Archivi → Server MCP</a>, spento all'inizio) permette all'assistente di rispondere su contratti, fatture, SAL e quadri economici.</p>
+
+<h2 id="vedi-anche">Vedi anche</h2>
+<ul>
+<li><a href="@/guida/contratti.html">Contratti</a>: contratti, CIG e ordini di lavoro.</li>
+<li><a href="@/guida/atti.html">Atti</a>: gli atti da modello.</li>
+</ul>

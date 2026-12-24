@@ -316,6 +316,20 @@ class Settings(BaseSettings):
     energia_mcp_ente: str = ""
     energia_mcp_chiave: str = ""
     energia_mcp_intestazione: str = "Authorization"
+    # Contabilità (progettazione/aura_contabilita.md): collegamento in sola lettura al gestionale contabile. Host della rete
+    # interna ammessi (nomi esatti separati da virgole; gli altri devono essere siti pubblici in https), certificato client
+    # facoltativo e autorità interna (percorsi di file PEM montati nel contenitore), giro periodico nel worker
+    contabilita_host_interni: str = ""
+    contabilita_timeout: float = 45.0
+    contabilita_certificato: str = ""
+    contabilita_certificato_chiave: str = ""
+    contabilita_certificato_password: str = ""
+    contabilita_ca: str = ""
+    contabilita_giro: bool = True  # False = nessun giro periodico, qualunque sia la configurazione degli enti
+    # servizio mcp-contabilita
+    contabilita_mcp_ente: str = ""
+    contabilita_mcp_chiave: str = ""
+    contabilita_mcp_intestazione: str = "Authorization"
     # RAG degli archivi come server MCP (progettazione/aura_rag_mcp.md; Archivi → Server MCP, codice «rag» o
     # «rag-…»). Nell'API: attesa massima di una chiamata e passaggi chiesti per domanda.
     rag_mcp_timeout: float = 20.0

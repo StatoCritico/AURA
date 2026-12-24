@@ -182,6 +182,14 @@ const _guide = <String, Guida>{
     'Contabilità: nei contratti applicativi SAL e certificati di pagamento sono del contratto; negli altri contratti ogni OdL ha la sua contabilità (cartella «OdL 02» in 49_Contab, atti contabili collegati con la loro numerazione, contabilizzato, liquidato e residuo). In Atti → Nuovo atto si sceglie l\'ordine di lavoro.',
     'Storico: ogni modifica, campo per campo, con chi l\'ha fatta.',
   ]),
+  'Quadro economico': Guida('Contabilità', [
+    'AURA non tiene la contabilità dei lavori: legge i file XPWE di PriMus che l\'ufficio ha già e ne ricava i documenti. Il contratto scelto in alto vale per tutte le schede.',
+    'Quadro economico: versioni del quadro, avanzamento (contabilizzato, certificato, fatturato, liquidato, pagato), residui e quadratura delle cifre. Senza un contratto scelto, tutti i contratti con il semaforo.',
+    'Fatture: file XML, .p7m, zip e PDF letti, controllati e abbinati ai contratti dal CIG. Liquidazione: firma in blocco e invio agli amministrativi.',
+    'Computi e SAL: file XPWE, controlli, SAL («fino alla voce n.»), confronti e prospetti. Certificati di pagamento: il conto passo per passo, l\'emissione e il documento.',
+    'Revisione prezzi: il SAL revisionale dagli indici ISTAT scritti da te. Prezzari: importazione, ricerca, confronto, XPWE per PriMus, analisi dei nuovi prezzi.',
+    'Gestionale contabile: da dove AURA prende le fatture, una cartella o il web service del gestionale (lo configura l\'amministratore).',
+  ]),
   'I miei atti': Guida('Atti', [
     'I miei atti: gli atti che stai scrivendo, filtrabili per contratto; un atto nuovo si salva nella cartella del contratto e della fase.',
     'Fasi: le sottocartelle 00-99 dei contratti (v06), in gruppi: Affidamento 00-29, Progettazione 30-39, Esecuzione 40-60, Chiusura 91-98, Archivio 99. Chi elimina gli atti dipende dalla gestione della fase: gli Amministrativi quelle di Affidamento, 44 Ordini e 45 Fatture; i RUP le altre dei loro contratti; 41 Modifiche, 42 Opzioni e 43 Varianti entrambi. AURA riconosce solo le cartelle con il nome esatto della fase v06 e crea solo quelle; le cartelle con altri nomi (anche v04 o v05) non sono fasi e la cronologia del contratto le elenca come non lette. Libreria normativa: riferimenti e norme. Modelli e checklist: per chi gestisce i modelli.',

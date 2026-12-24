@@ -4,4 +4,5 @@
 -r ../common/requirements.txt
 playwright==1.64.1
 pypdf==6.17.0  # AURA, assistente specialistico: testo dei documenti PDF delle fonti (common/specialistica/testo.py)
+pypdfium2==5.16.0  # AURA, Contabilità: fatture scansionate (common/contabilita/ocr.py)
 openpyxl==3.1.5  # AURA, CCNL: file Excel dell'Archivio del CNEL scaricati dal worker (common/ccnl/aggiornamento.py)

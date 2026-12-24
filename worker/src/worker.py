@@ -32,6 +32,7 @@ verifica. Ogni minuto il worker:
 - prova ogni 5 minuti il modello di IA interno e avvisa gli amministratori se è fermo (modello_ia.py);
 - controlla le pagine degli obblighi di pubblicazione (ogni notte e con «Controlla ora») e il lunedì manda le
   scadenze (trasparenza_sito.py, Trasparenza → Obblighi);
+- legge il gestionale contabile (contabilita.py, Contabilità → Gestionale contabile) se il collegamento è attivo e ha un intervallo;
 - scarica i CCNL dall'Archivio del CNEL (ccnl.py): ogni CCNL_AGGIORNA_GIORNI giorni e con «Aggiorna ora»;
 - vocabolario CPV: carica il seme se la tabella è vuota, esegue «Controlla ora» e il controllo mensile
   della versione pubblicata nel repository di AURA (cpv.py, common/cpv/aggiornamento.py);
@@ -84,6 +85,7 @@ from webhook import LavoriWebhook
 from belfiore import LavoriBelfiore
 from anac import LavoriAnac
 from corrispondenza import LavoriCorrispondenza
+from contabilita import LavoriContabilita  # gestionale contabile (23/12/2026)
 from siseps import LavoriSiseps
 from ccnl import LavoriCcnl
 from trasparenza_sito import LavoriTrasparenzaSito  # Trasparenza → Obblighi (22/12/2026)
@@ -172,6 +174,8 @@ class Worker:
         self.anac = LavoriAnac(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
         # Corrispondenza dei contratti e protocollo (23/12/2026)
         self.corrispondenza = LavoriCorrispondenza(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
+        # Contabilità (23/12/2026): giro periodico del gestionale contabile, solo se attivo
+        self.contabilita = LavoriContabilita(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
         # Prev. incendi (21/12/2026): e-mail settimanale dei rinnovi antincendio in scadenza
         self.prevenzione = LavoriPrevenzioneIncendi(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
         # Affitti (23/12/2026): e-mail del lunedì con le scadenze di locazioni, condomini e aste
@@ -664,6 +668,10 @@ class Worker:
         except Exception:
             log.exception("Errore nell'avvio del giro della corrispondenza")
         try:
+            self.contabilita.controlla()
+        except Exception:
+            log.exception("Errore nell'avvio del giro del gestionale contabile")
+        try:
             if await self.ccnl.manutenzione():
                 log.info("CCNL: avviato l'aggiornamento dall'Archivio del CNEL")
         except Exception:
@@ -811,6 +819,7 @@ class Worker:
         await self.modello_ia.ferma()
         await self.siseps.ferma()
         await self.anac.ferma()
+        await self.contabilita.ferma()
         await self.affitti.ferma()
         await self.corrispondenza.ferma()
         await self.ccnl.ferma()

@@ -8,6 +8,7 @@ const _descrizioni = {
   'Patrimonio': 'Immobili dell\'azienda: edifici, dati catastali e documenti.',
   'Affitti': 'Locazioni attive e passive, spese condominiali, immobili da reddito e aste, con scadenze e controlli.',
   'Contratti': 'Affidamenti diretti, accordi quadro e gare.',
+  'Contabilità': 'SAL e certificati dai file di PriMus, prezzari, fatture e quadro economico.',
   'Manutenzione': 'Manutenzione degli immobili e degli impianti (disponibile successivamente).',
   'Energia': 'APE e diagnosi, autoproduzione, contatori e curve, convenzioni, CER, GSE e ARERA.',
   'Archivi': 'Archivi dei documenti e aggiornamenti delle norme da Normattiva.',

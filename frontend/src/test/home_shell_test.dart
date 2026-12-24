@@ -272,7 +272,7 @@ void main() {
     // amministratore di un ente con tutti i moduli: 10 voci (Assistente in Atti; Verifiche ANAC,
     // Anticorruzione e Performance in Trasparenza; Ricerche e feedback in Strumenti)
     const ordine = [
-      'AURA-Home', 'Patrimonio', 'Affitti', 'Contratti', 'Atti', 'Procedimento', 'Manutenzione', 'Prev. incendi', 'Energia', 'Archivi',
+      'AURA-Home', 'Patrimonio', 'Contratti', 'Contabilità', 'Atti', 'Procedimento', 'Affitti', 'Manutenzione', 'Prev. incendi', 'Energia', 'Archivi',
       'Trasparenza', 'Strumenti', 'Amministrazione',
     ];
     const tuttiIModuli = ['redazione', 'trasparenza', 'anticorruzione', 'performance', 'assistente'];
@@ -345,6 +345,11 @@ void main() {
       expect(find.byIcon(Icons.menu), findsNothing);
       expect(find.byIcon(Icons.gavel), findsNothing);
       expect(tester.getRect(find.byType(CircleAvatar)).bottom, lessThanOrEqualTo(650));
+      // le voci superano l'altezza: la fascia si allarga e la barra di scorrimento resta di fianco alle icone
+      final fascia = find.byType(MenuLaterale);
+      expect(tester.getSize(fascia).width, 96 + MenuLaterale.larghezzaBarra);
+      expect(tester.getRect(_nelMenu('Patrimonio')).right, lessThanOrEqualTo(tester.getRect(fascia).left + 96));
+      expect(tester.widget<Scrollbar>(find.descendant(of: fascia, matching: find.byType(Scrollbar))).thumbVisibility, isTrue);
       expect([for (final v in tester.widget<MenuLaterale>(find.byType(MenuLaterale)).voci) v.etichetta], ordine);
       // le voci che non ci stanno si raggiungono scorrendo il menu (rotella o trascinamento)
       final elenco = find.descendant(of: find.byType(MenuLaterale), matching: find.byType(Scrollable));
@@ -518,6 +523,8 @@ void main() {
       for (final voce in ordine) {
         await tester.scrollUntilVisible(find.descendant(of: pannello, matching: find.text(voce)), 40, scrollable: elenco);
       }
+      await tester.ensureVisible(find.descendant(of: pannello, matching: find.text('Amministrazione')));
+      await tester.pumpAndSettle();
       await tester.tap(find.descendant(of: pannello, matching: find.text('Amministrazione')));
       await tester.pumpAndSettle();
       expect(pannello, findsNothing); // si chiude da solo

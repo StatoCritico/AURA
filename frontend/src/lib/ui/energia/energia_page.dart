@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../comuni.dart';
+import '../icone_aura.dart';
 import '../patrimonio/edifici_mappa_page.dart';
 import '../patrimonio/navigazione.dart';
 import '../permessi.dart';
@@ -33,7 +34,7 @@ class EnergiaPage extends StatefulWidget {
     (Icons.speed_outlined, 'Contatori'),
     (Icons.show_chart, 'Curve di carico'),
     (Icons.receipt_long_outlined, 'Utenze'),
-    (Icons.hub_outlined, 'CER'),
+    (IconeAura.cer, 'CER'),
     (Icons.savings_outlined, 'GSE'),
     (Icons.account_balance_outlined, 'ARERA'),
     (Icons.outbox_outlined, 'Rendicontazioni'),

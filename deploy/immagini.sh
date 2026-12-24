@@ -19,12 +19,12 @@ REGISTRY="${REGISTRY:-registry.intranet.provincia.lucca/atti.pa}"
 PREFISSO="${PREFISSO:-}"  # davanti al nome del componente, es. aura-
 # componente -> contesto di build (i facoltativi, profili visure e mcp, hanno un contesto proprio)
 declare -A CONTESTO=(
-    [api]=. [converter]=. [worker]=. [normattiva-sync]=. [frontend]=. [mcp-specialistica]=. [mcp-siseps]=. [mcp-anac]=. [mcp-energia]=. [mcp-rag]=.
+    [api]=. [converter]=. [worker]=. [normattiva-sync]=. [frontend]=. [mcp-specialistica]=. [mcp-siseps]=. [mcp-anac]=. [mcp-energia]=. [mcp-contabilita]=. [mcp-rag]=.
     [portali-energia]=portali-energia
     [visure-sister]=visure-sister [mcp-normattiva-adellorto]=deploy/mcp/normattiva-mcp [mcp-istat]=deploy/mcp/istat-mcp
 )
 # predefiniti: i 5 componenti del cluster (deploy/k8s) e i servizi facoltativi del compose
-read -r -a COMPONENTI <<< "${COMPONENTI:-api converter worker normattiva-sync frontend mcp-specialistica mcp-siseps mcp-anac mcp-energia mcp-rag visure-sister portali-energia mcp-normattiva-adellorto mcp-istat}"
+read -r -a COMPONENTI <<< "${COMPONENTI:-api converter worker normattiva-sync frontend mcp-specialistica mcp-siseps mcp-anac mcp-energia mcp-contabilita mcp-rag visure-sister portali-energia mcp-normattiva-adellorto mcp-istat}"
 
 versione="${1:-}"
 if [[ -z "$versione" || "$versione" == -* ]]; then

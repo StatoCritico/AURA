@@ -23,7 +23,8 @@ RUN pip install -r worker/requirements.txt && rm -rf /deps
 # Chromium per Playwright (pagine della trasparenza caricate via JavaScript), in una cartella
 # leggibile dall'utente non privilegiato; HOME in /tmp, l'unica scrivibile nel pod
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright HOME=/tmp
-RUN playwright install --with-deps chromium && rm -rf /var/lib/apt/lists/*
+# e Tesseract per le fatture scansionate che arrivano nella cartella (common/contabilita/ocr.py)
+RUN playwright install --with-deps chromium && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-ita && rm -rf /var/lib/apt/lists/*
 
 # Codice: la libreria comune come pacchetto "common", il componente direttamente in /app
 WORKDIR /app

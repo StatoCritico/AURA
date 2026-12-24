@@ -91,6 +91,7 @@ FUNZIONI: dict[str, str] = {
     "sicurezza": "Sicurezza (istruzioni ostili)",
     "cpv": "Assistenza nella scelta del CPV",
     "affidamenti": "Nuovi affidamenti (importi del preventivo e motivazione)",
+    "fatture": "Fatture (dati letti dai PDF)",
     "pulizia": "Pulizia del registro",
     "altro": "Altro",
 }
@@ -111,6 +112,7 @@ FUNZIONE_DEL_PROMPT: dict[str, str] = {
     "ccnl_sistema": "ccnl",
     "cpv_sistema": "cpv",
     "motivazione_sistema": "affidamenti",
+    "fattura_sistema": "fatture",
 }
 # Prompt che non portano il compito: la correzione dopo una risposta non valida è un nuovo
 # tentativo del compito precedente, la nota della pseudonimizzazione si aggiunge al sistema.

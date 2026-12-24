@@ -49,6 +49,8 @@ senza toccare il codice: le modifiche valgono al riavvio di API e worker.
 | `cpv_utente.md` | messaggio con natura, numero di codici, oggetto, testo del preventivo e codici candidati con il percorso, tra `<<<` e `>>>` | `natura`, `limite`, `testo`, `preventivo`, `candidati` |
 | `motivazione_sistema.md` | AURA: prompt di sistema della bozza di motivazione dell'affidamento (common/contratti/motivazione.py): solo fatti dei dati, degli appunti o del preventivo; ciò che manca resta «[DA COMPLETARE: …]»; niente norme né giudizi sul prezzo | `massimo` |
 | `motivazione_utente.md` | messaggio con dati del modulo, appunti del RUP e testo dei preventivi, tra `<<<` e `>>>` | `dati`, `appunti`, `preventivo` |
+| `fattura_sistema.md` | AURA: prompt di sistema della lettura di una fattura in PDF (common/contabilita/fattura_pdf.py): solo valori scritti nel testo, che AURA ricontrolla; solo con il modello interno | — |
+| `fattura_utente.md` | messaggio con il testo del PDF, IBAN mascherati, tra `<<<` e `>>>` | `testo` |
 
 ## Testo esterno e istruzioni ostili
 

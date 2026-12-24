@@ -60,6 +60,7 @@ class Strumento:
     ruoli: tuple[str, ...] = ()  # ruoli interni richiesti (uno basta; ADMIN passa sempre)
     modulo: str | None = None  # modulo di atti-pa che l'ente deve avere
     extra: dict[str, Any] = field(default_factory=dict)
+    scrive: bool = False  # modifica dati: readOnlyHint falso, il client chiede l'approvazione
 
     def descrittore(self) -> dict[str, Any]:
         return {
@@ -67,8 +68,8 @@ class Strumento:
             "title": self.titolo,
             "description": self.descrizione,
             "inputSchema": self.schema,
-            "annotations": {"title": self.titolo, "readOnlyHint": True, "destructiveHint": False,
-                            "idempotentHint": True, "openWorldHint": self.esterno},
+            "annotations": {"title": self.titolo, "readOnlyHint": not self.scrive, "destructiveHint": self.scrive,
+                            "idempotentHint": not self.scrive, "openWorldHint": self.esterno},
         }
 
 
