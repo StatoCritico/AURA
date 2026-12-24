@@ -16,6 +16,7 @@ Un'installazione può servire più enti, ciascuno sul proprio sottodominio. Dett
 | `normattiva-sync` | aggiornamento dei testi delle norme da Normattiva ogni notte alle 03:30 | – (profilo `job` solo nella prova su un PC) |
 | `visure` | visure catastali da SISTER o Consultazione personale con SPID/CIE dell'utente | `visure` |
 | `mcp-normattiva-adellorto` | server MCP di Normattiva | `mcp` |
+| `mcp-istat` | server MCP dell'ISTAT di onData (MIT): indice FOI dei canoni di locazione | `mcp` |
 | `mcp-specialistica` | server MCP dell'assistente specialistico (fonti per argomento) | `mcp` |
 | `phpmyadmin` | consultazione del database, solo su richiesta | `strumenti` |
 

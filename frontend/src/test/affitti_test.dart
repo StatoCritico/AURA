@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:atti_pa/api/api_client.dart';
 import 'package:atti_pa/ui/affitti/affitti_page.dart';
+import 'package:atti_pa/ui/affitti/documenti.dart';
 import 'package:atti_pa/ui/affitti/rapporto.dart';
 import 'package:atti_pa/ui/comuni.dart';
 import 'package:atti_pa/ui/patrimonio/pagina_tabella.dart';
@@ -35,6 +36,21 @@ Future<http.Response> _server(http.Request r) async {
   if (p.endsWith('/affitti/scadenze')) {
     return _json({'messaggio': '1 passata, 0 entro 180 giorni.', 'colonne': [_col('data', 'Data', 'data'), _col('giorni', 'Giorni', 'numero'), _col('soggetto', 'Riguarda')],
       'righe': [{'data': '2026-12-01', 'giorni': -22, 'soggetto': 'Bar Prova', 'scheda': 'passive', 'tabella': 'affitti_pagamenti', 'id': 5}]});
+  }
+  if (p.endsWith('/affitti/documenti')) {
+    if (r.method == 'POST') return _json({'id': 'b1', 'precompilati': 12});
+    return _json({
+      'modelli': [
+        {'codice': 'AFFITTI_SOLLECITO', 'titolo': 'Sollecito e messa in mora', 'descrizione': 'Rate non pagate.', 'tabelle': ['affitti_attive'], 'installato': true},
+        {'codice': 'AFFITTI_AVVISO_ASTA', 'titolo': 'Avviso d\'asta', 'descrizione': null, 'tabelle': ['affitti_aste'], 'installato': false},
+      ],
+      'intestazione': {'scelta': null, 'usata': 'S.S.D. Esempio', 'predefinita': 'S.S.D. Esempio', 'mancano': ['PEC']},
+      'strutture': [{'id': 's1', 'nome': 'S.S.D. Esempio'}, {'id': 's2', 'nome': 'U.O. Altra'}],
+    });
+  }
+  if (p.endsWith('/documenti/intestazione')) return _json({'scelta': 's2'});
+  if (p.endsWith('/indici/istat')) {
+    return _json({'in_corso': r.method == 'POST', 'ultimo': '2027-01-17T08:00:00', 'esito': 'OK', 'messaggio': 'Aggiunti: 12/2026.', 'manca': null});
   }
   if (r.method == 'POST' && p.endsWith('/istat')) return _json({'aggiornati': 1, 'rate': 3});
   if (p.endsWith('/istat')) {
@@ -82,7 +98,7 @@ void main() {
     for (final (voce, sotto) in [
       ('Locazioni attive', ['Incassi', 'Crea rate', 'Arretrati', 'ISTAT']), ('Locazioni passive', ['Pagamenti', 'Crea rate', 'Arretrati', 'ISTAT']),
       ('Spese condominiali', ['Spese', 'Da recuperare']), ('Immobili da reddito', ['Stime', 'Costi']), ('Aste', ['Offerte', 'Controllo']),
-      ('Scadenze', <String>[]), ('Indagini', <String>[]), ('Indici', ['Interesse legale']),
+      ('Scadenze', <String>[]), ('Indagini', <String>[]), ('Indici', ['Interesse legale', 'Indice FOI']),
     ]) {
       await _scheda(tester, voce);
       for (final s in sotto) {
@@ -128,5 +144,57 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<PaginaTabella>(find.byType(PaginaTabella)).tabella, 'affitti_pagamenti');
     expect(richieste, contains('GET /api/v1/patrimonio/affitti_pagamenti/5'));
+  });
+
+  testWidgets('Documenti: intestazione, modelli caricati e creazione', (tester) async {
+    final richieste = await _apri(tester);
+    await _scheda(tester, 'Documenti');
+    expect(find.textContaining('Da completare in Amministrazione'), findsOneWidget);
+    expect(find.textContaining('Modelli non ancora caricati: 1'), findsOneWidget);
+    expect(tester.widget<IconButton>(find.byKey(const ValueKey('nuovo-AFFITTI_AVVISO_ASTA'))).onPressed, isNull);
+    await tester.tap(find.text('Predefinita: S.S.D. Esempio'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('U.O. Altra').last);
+    await tester.pumpAndSettle();
+    expect(richieste, contains('PUT /api/v1/affitti/documenti/intestazione {"struttura_id":"s2"}'));
+    await tester.tap(find.byKey(const ValueKey('nuovo-AFFITTI_SOLLECITO')));
+    await tester.pump();
+    await tester.pump();
+    expect(richieste, contains('POST /api/v1/affitti/documenti {"modello":"AFFITTI_SOLLECITO"}'));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Crea documento dalla scheda di una riga', (tester) async {
+    final richieste = <String>[];
+    await tester.pumpWidget(Provider<ApiClient>.value(
+      value: ApiClient('http://prova', client: MockClient((r) {
+        richieste.add('${r.method} ${r.url.path} ${r.body}'.trim());
+        return _server(r);
+      })),
+      child: const MaterialApp(home: Scaffold(body: PulsanteDocumento(tabella: 'affitti_attive', riga: {'id': 4}))),
+    ));
+    await tester.tap(find.text('Crea documento'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Avviso d\'asta'), findsNothing);
+    await tester.tap(find.text('Sollecito e messa in mora'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(richieste, contains('POST /api/v1/affitti/documenti {"modello":"AFFITTI_SOLLECITO","tabella":"affitti_attive","id":4}'));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Indici: stato e aggiornamento dall\'ISTAT', (tester) async {
+    final richieste = await _apri(tester);
+    await _scheda(tester, 'Indici');
+    expect(find.textContaining('Aggiunti: 12/2026.'), findsOneWidget);
+    expect(find.textContaining('istat_mcp_server'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('aggiorna-foi')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.textContaining('in corso'), findsOneWidget);
+    expect(richieste, contains('POST /api/v1/affitti/indici/istat {}'));
+    await tester.pump(const Duration(seconds: 10)); // il controllo successivo lo trova finito
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Aggiunti: 12/2026.'), findsOneWidget);
   });
 }

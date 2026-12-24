@@ -1,7 +1,7 @@
 # AURA per gli assistenti e gli agenti AI
 
-> **File generato il 23/12/2026** dal sito di documentazione https://aura.statocritico.it/ · Versione di AURA documentata:
-> ramo `v1`, novità fino al 23/12/2026 (https://aura.statocritico.it/novita.html) · Indirizzo stabile di questo file: https://aura.statocritico.it/AURA_PER_AGENTI.md · Indice breve:
+> **File generato il 24/12/2026** dal sito di documentazione https://aura.statocritico.it/ · Versione di AURA documentata:
+> ramo `v1`, novità fino al 24/12/2026 (https://aura.statocritico.it/novita.html) · Indirizzo stabile di questo file: https://aura.statocritico.it/AURA_PER_AGENTI.md · Indice breve:
 > https://aura.statocritico.it/llms.txt
 >
 > Il file si rigenera a ogni aggiornamento del sito, dalle stesse fonti delle pagine (elenco del menu, pagine
@@ -130,7 +130,8 @@ Regole per un assistente o un agente AI che risponde a domande su AURA usando qu
   parti di **EuGEnio** (https://eugenio.statocritico.it). Il riconoscimento compare anche nell'app (menu utente → Informazioni e
   licenza; in fondo ad Amministrazione), insieme a quelli a BetterCallClaude Italia, a MikeOSS
   (open-legal-products, https://github.com/open-legal-products/mike), a Visura API (zornade,
-  https://github.com/zornade/visura-api) e a SearXNG (https://github.com/searxng/searxng).
+  https://github.com/zornade/visura-api), a SearXNG (https://github.com/searxng/searxng) e a istat_mcp_server
+  (Vincenzo Patruno e Andrea Borruso, onData, https://github.com/ondata/istat_mcp_server, MIT).
 - **Cosa si può fare**: installare, usare, studiare, adattare e ridistribuire AURA senza pagare licenze.
   **Obbligo principale**: chi offre in rete una versione modificata (anche solo ai colleghi dell'ente) deve
   rendere disponibile agli utenti il codice delle modifiche (art. 13 AGPL), con la stessa licenza.
@@ -164,6 +165,7 @@ Un'installazione può servire più enti, ciascuno sul proprio sottodominio. Dett
 | `normattiva-sync` | aggiornamento dei testi delle norme da Normattiva ogni notte alle 03:30 | – (profilo `job` solo nella prova su un PC) |
 | `visure` | visure catastali da SISTER o Consultazione personale con SPID/CIE dell'utente | `visure` |
 | `mcp-normattiva-adellorto` | server MCP di Normattiva | `mcp` |
+| `mcp-istat` | server MCP dell'ISTAT di onData (MIT): indice FOI dei canoni di locazione | `mcp` |
 | `mcp-specialistica` | server MCP dell'assistente specialistico (fonti per argomento) | `mcp` |
 | `phpmyadmin` | consultazione del database, solo su richiesta | `strumenti` |
 
@@ -188,7 +190,7 @@ Rete, porte e domini in uscita da consentire: https://aura.statocritico.it/insta
   dentro alcune schede una seconda riga con sotto-voci, filtri ed «Elenco / Scheda singola». In basso a
   sinistra il **menu utente** (avatar).
 - **Gruppi**: ogni utente appartiene a **un** gruppo. Gruppi predefiniti: **Admin**, **Amministrativi**,
-  **RUP**, **Tecnici**, **Energia**, **Provveditore**, **Visitatori**. L'ente può crearne altri. Admin ha
+  **RUP**, **Tecnici**, **Energia**, **Provveditore**, **Patrimonio**, **Visitatori**. L'ente può crearne altri. Admin ha
   sempre tutto e non si elimina. Chi entra la prima volta con Active Directory o Keycloak finisce in
   **Visitatori**; l'amministratore lo sposta nel gruppo giusto (Amministrazione → Organizzazione → Utenti). I gruppi di AURA
   oggi non vengono dai gruppi di Active Directory o Keycloak.
@@ -201,10 +203,10 @@ Rete, porte e domini in uscita da consentire: https://aura.statocritico.it/insta
   diversi. Un pulsante **arancio** («non configurata») indica una funzione a cui manca configurazione:
   l'amministratore vede che cosa manca e dove si configura.
 - **Permessi iniziali** dei gruppi diversi da Admin: Strumenti «Usa» per tutti (Visitatori compresi),
-  Archivi e Amministrazione «Inattivo», tutto il resto «Mostra».
+  Archivi e Amministrazione «Inattivo», Affitti «Usa» per Patrimonio e «Inattivo» per gli altri, tutto il resto «Mostra».
 - **Ruoli interni** derivati dal gruppo (decidono alcune schede di Atti e Trasparenza):
   Amministrativi = redattore, trasparenza, referente anticorruzione, responsabile performance;
-  RUP = redattore, controllore, referente anticorruzione; Tecnici ed Energia = redattore;
+  RUP = redattore, controllore, referente anticorruzione; Tecnici, Energia e Patrimonio = redattore;
   Provveditore = redattore, controllore, gestore dei modelli.
 - **Amministratori**: secondo fattore obbligatorio (codice TOTP e 10 codici di recupero), qualunque sia
   l'accesso. Password di almeno 16 caratteri (8 per gli altri utenti locali).
@@ -320,16 +322,16 @@ Le sedi dell'ente su mappa e in tabella, la correzione delle particelle, ambiti,
 
 ### Affitti
 
-Locazioni attive e passive con rate e aggiornamento ISTAT, spese condominiali, immobili da reddito, aste, scadenze e controlli.
+Locazioni attive e passive con rate e aggiornamento ISTAT, spese condominiali, immobili da reddito, aste, scadenze, controlli e documenti già compilati.
 
 - Guida: https://aura.statocritico.it/guida/affitti.html
-- Schede (9): Quadro, Locazioni attive, Locazioni passive, Spese condominiali, Immobili da reddito, Aste, Scadenze, Indagini, Indici
+- Schede (10): Quadro, Locazioni attive, Locazioni passive, Spese condominiali, Immobili da reddito, Aste, Scadenze, Indagini, Documenti, Indici
 
 #### Affitti → Quadro
 
 - A cosa serve: Le cifre principali di canoni, arretrati, immobili e aste, e i canoni dell'anno per la trasparenza.
 - Permesso: `affitti.quadro`
-- Chi la vede: All'inizio «Inattivo» per tutti gli altri gruppi.
+- Chi la vede: All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.
 - Comandi: Clic su una cifra: apre la sua scheda · Anno · Excel
 - Guida: https://aura.statocritico.it/guida/affitti.html#quadro
 
@@ -337,8 +339,8 @@ Locazioni attive e passive con rate e aggiornamento ISTAT, spese condominiali, i
 
 - A cosa serve: Immobili che l'ente dà in locazione: contratti, incassi, arretrati e aggiornamento ISTAT.
 - Permesso: `affitti.attive`
-- Chi la vede: All'inizio «Inattivo» per tutti gli altri gruppi.
-- Comandi: Filtro Sede · Elenco / Scheda singola · Crea le rate · Applica ai contratti scelti · Excel
+- Chi la vede: All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.
+- Comandi: Filtro Sede · Elenco / Scheda singola · Crea le rate · Applica ai contratti scelti · Crea documento · Excel
 - Guida: https://aura.statocritico.it/guida/affitti.html#attive
 - Sotto-schede:
   - **Contratti**: Conduttore, durata, rinnovo, canone, garanzia, registrazione. → https://aura.statocritico.it/guida/affitti.html#attive-contratti
@@ -351,8 +353,8 @@ Locazioni attive e passive con rate e aggiornamento ISTAT, spese condominiali, i
 
 - A cosa serve: Immobili che l'ente prende in locazione: contratti, pagamenti e parere di congruità.
 - Permesso: `affitti.passive`
-- Chi la vede: All'inizio «Inattivo» per tutti gli altri gruppi.
-- Comandi: Filtro Sede · Elenco / Scheda singola · Crea le rate · Applica ai contratti scelti · Excel
+- Chi la vede: All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.
+- Comandi: Filtro Sede · Elenco / Scheda singola · Crea le rate · Applica ai contratti scelti · Crea documento · Excel
 - Guida: https://aura.statocritico.it/guida/affitti.html#passive
 - Sotto-schede:
   - **Contratti**: Locatore, durata, canone, parere di congruità. → https://aura.statocritico.it/guida/affitti.html#passive-contratti
@@ -365,7 +367,7 @@ Locazioni attive e passive con rate e aggiornamento ISTAT, spese condominiali, i
 
 - A cosa serve: Condomini in cui l'ente ha unità, spese e quote da recuperare dai conduttori.
 - Permesso: `affitti.condomini`
-- Chi la vede: All'inizio «Inattivo» per tutti gli altri gruppi.
+- Chi la vede: All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.
 - Comandi: Filtro Condominio · Elenco / Scheda singola · Excel
 - Guida: https://aura.statocritico.it/guida/affitti.html#condomini
 - Sotto-schede:
@@ -377,7 +379,7 @@ Locazioni attive e passive con rate e aggiornamento ISTAT, spese condominiali, i
 
 - A cosa serve: Resa degli immobili da reddito, con stime e costi.
 - Permesso: `affitti.reddito`
-- Chi la vede: All'inizio «Inattivo» per tutti gli altri gruppi.
+- Chi la vede: All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.
 - Comandi: Anno · Excel · Elenco / Scheda singola
 - Guida: https://aura.statocritico.it/guida/affitti.html#reddito
 - Sotto-schede:
@@ -389,8 +391,8 @@ Locazioni attive e passive con rate e aggiornamento ISTAT, spese condominiali, i
 
 - A cosa serve: Vendite e locazioni con procedura pubblica: preparazione, offerte, esito.
 - Permesso: `affitti.aste`
-- Chi la vede: All'inizio «Inattivo» per tutti gli altri gruppi.
-- Comandi: Filtro Sede · Elenco / Scheda singola · Excel
+- Chi la vede: All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.
+- Comandi: Filtro Sede · Elenco / Scheda singola · Crea documento · Excel
 - Guida: https://aura.statocritico.it/guida/affitti.html#aste
 - Sotto-schede:
   - **Procedure**: Base, autorizzazioni, prelazione, date, aggiudicazione. → https://aura.statocritico.it/guida/affitti.html#aste-procedure
@@ -401,7 +403,7 @@ Locazioni attive e passive con rate e aggiornamento ISTAT, spese condominiali, i
 
 - A cosa serve: Contratti, disdette, garanzie, imposta di registro, rate da pagare, condomini e aste.
 - Permesso: `affitti.scadenze`
-- Chi la vede: All'inizio «Inattivo» per tutti gli altri gruppi.
+- Chi la vede: All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.
 - Comandi: Entro · Clic su una riga: apre la sua scheda · Excel
 - Guida: https://aura.statocritico.it/guida/affitti.html#scadenze
 
@@ -409,16 +411,24 @@ Locazioni attive e passive con rate e aggiornamento ISTAT, spese condominiali, i
 
 - A cosa serve: Controlli automatici sui dati, dai più gravi: canoni sotto mercato, contratti scaduti, sfitti, morosità.
 - Permesso: `affitti.indagini`
-- Chi la vede: All'inizio «Inattivo» per tutti gli altri gruppi.
+- Chi la vede: All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.
 - Comandi: Clic su una riga: apre la sua scheda · Excel
 - Guida: https://aura.statocritico.it/guida/affitti.html#indagini
 
+#### Affitti → Documenti
+
+- A cosa serve: Lettere, contratti, verbali, avvisi d'asta e determinazioni già compilati, con l'intestazione della struttura.
+- Permesso: `affitti.documenti`
+- Chi la vede: All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.
+- Comandi: Intestazione dei documenti · Crea vuoto · Crea documento (dalle schede di contratti, aste e offerte)
+- Guida: https://aura.statocritico.it/guida/affitti.html#documenti
+
 #### Affitti → Indici
 
-- A cosa serve: Variazione FOI mensile e tasso degli interessi legali.
+- A cosa serve: Variazione FOI mensile, aggiornata dall'ISTAT, e tasso degli interessi legali.
 - Permesso: `affitti.indici`
-- Chi la vede: All'inizio «Inattivo» per tutti gli altri gruppi.
-- Comandi: Elenco / Scheda singola
+- Chi la vede: All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.
+- Comandi: Elenco / Scheda singola · Aggiorna da ISTAT
 - Guida: https://aura.statocritico.it/guida/affitti.html#indici
 - Sotto-schede:
   - **Indice FOI**: Variazione annua di ogni mese: si aggiunge quando l'ISTAT la pubblica. → https://aura.statocritico.it/guida/affitti.html#indici-indice-foi
@@ -526,7 +536,7 @@ Redazione guidata degli atti dai modelli, l'assistente con l'intelligenza artifi
 
 - A cosa serve: Gli atti che stai scrivendo, filtrabili per RUP e per contratto; un atto nuovo si salva nella cartella del contratto e della fase.
 - Permesso: `atti.miei_atti`
-- Chi la vede: Utenti con ruolo di redattore (gruppi Amministrativi, RUP, Tecnici, Energia, Provveditore) e permesso sulla scheda. Admin e Amministrativi vedono gli atti di tutti; un RUP i suoi e quelli dei contratti di cui è RUP o assistente; gli altri i propri.
+- Chi la vede: Utenti con ruolo di redattore (gruppi Amministrativi, RUP, Tecnici, Energia, Provveditore, Patrimonio) e permesso sulla scheda. Admin e Amministrativi vedono gli atti di tutti; un RUP i suoi e quelli dei contratti di cui è RUP o assistente; gli altri i propri.
 - Comandi: Nuovo atto · filtri RUP e Contratto · Aggiorna · Elimina (secondo la gestione della fase)
 - Guida: https://aura.statocritico.it/guida/atti.html#miei-atti
 - Sotto-schede:
@@ -1754,7 +1764,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
   Guida di Patrimonio: mappa, sedi e superfici, Identifica, ambiti, comuni, padiglioni, catasto, visure SISTER con SPID o CIE, rendicontazioni.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Vedi anche `#vedi-anche`
 - **Affitti** — https://aura.statocritico.it/guida/affitti.html  
-  Guida di Affitti: locazioni attive e passive, rate, arretrati, aggiornamento ISTAT, spese condominiali, resa degli immobili da reddito, aste, scadenze e indagini.
+  Guida di Affitti: locazioni attive e passive, rate, arretrati, aggiornamento ISTAT, spese condominiali, resa degli immobili da reddito, aste, scadenze, indagini e documenti già compilati.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica`
 - **Contratti** — https://aura.statocritico.it/guida/contratti.html  
   Guida di Contratti: nuovi affidamenti dal modulo del RUP, CPV e CCNL, codici, famiglie, scheda del contratto, ordini di lavoro, ruoli, operatori, RUP.
@@ -1803,7 +1813,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 Questo file è **generato** dal generatore del sito (`sito/_build/genera.py` con `sito/_build/genera_agenti.py`,
 nel repository https://github.com/StatoCritico/AURA) a ogni rigenerazione del sito, dalle stesse fonti delle pagine:
 
-- `sito/_build/dati/menu.json`: 12 voci, 78 schede, 148 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
+- `sito/_build/dati/menu.json`: 12 voci, 79 schede, 148 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
 - le 38 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
 - i testi fissi in `sito/_build/pagine/agenti/*.md` (identità, regole di dominio, assistente, installazione, limiti, glossario, regole per rispondere), scritti dalle schede tecniche delle funzioni (`sito/_build/dati/funzioni.md`) e dalle pagine del sito;
 - `CHANGELOG.md` (codice di AURA): data delle ultime novità;

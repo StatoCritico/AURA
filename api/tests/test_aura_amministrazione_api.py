@@ -227,7 +227,7 @@ class AuraAmministrazione(unittest.TestCase):
         self.assertTrue(all(p == "usa" for p in dati["utente"]["voci"].values()))
         risposta = self._ok(c.get("/api/v1/amministrazione/gruppi", base_url=A))
         self.assertEqual([g["nome"] for g in risposta["gruppi"]],
-                         ["Admin", "Amministrativi", "RUP", "Tecnici", "Energia", "Provveditore", "Visitatori"])
+                         ["Admin", "Amministrativi", "RUP", "Tecnici", "Energia", "Provveditore", "Patrimonio", "Visitatori"])
         voci = {v["chiave"]: v for v in risposta["voci"]}
         self.assertEqual(len(risposta["voci"]), len(G.VOCI_MENU))
         self.assertEqual(risposta["voci"][0]["chiave"], "home")

@@ -1,0 +1,147 @@
+# AURA – Affitti: aggiornamento ISTAT del canone (24/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: AFFITTI_ISTAT
+versione: 1
+titolo: Aggiornamento ISTAT del canone
+descrizione: Comunicazione al conduttore del canone aggiornato con la variazione dell'indice FOI.
+tipologia_atto: COMUNICAZIONE
+provvedimento: Comunicazione di aggiornamento del canone
+organo: Responsabile della struttura
+formula_dispositivo: COMUNICA
+classificazione:
+  fasi: []
+  tipi_contratto:
+  - locazione
+  codici: []
+campi:
+  luogo:
+    etichetta: Luogo
+    tipo: testo
+    obbligatorio: false
+  data_documento:
+    etichetta: Data del documento
+    tipo: data
+  controparte:
+    etichetta: Controparte
+    tipo: testo
+    aiuto: Conduttore nelle locazioni attive, locatore nelle passive.
+  controparte_indirizzo:
+    etichetta: Indirizzo o PEC della controparte
+    tipo: testo
+  immobile:
+    etichetta: Immobile (nome, indirizzo, porzione)
+    tipo: testo
+  indice_mese:
+    etichetta: Mese dell'indice
+    tipo: testo
+    aiuto: Es. novembre 2026.
+  indice_variazione:
+    etichetta: Variazione annua FOI (%)
+    tipo: percentuale
+  istat_percentuale:
+    etichetta: Quota della variazione ISTAT applicata (%)
+    tipo: percentuale
+    predefinito: '75'
+  canone_prima:
+    etichetta: Canone annuo precedente (euro)
+    tipo: importo
+  canone_dopo:
+    etichetta: Canone annuo aggiornato (euro)
+    tipo: importo
+  data_effetto:
+    etichetta: Canone nuovo dal
+    tipo: data
+  periodicita:
+    etichetta: Rate
+    tipo: testo
+    aiuto: Es. mensile, trimestrale.
+    predefinito: mensile
+  rata:
+    etichetta: Importo della rata (euro)
+    tipo: importo
+  conguaglio:
+    etichetta: Conguaglio (euro)
+    tipo: importo
+  struttura:
+    etichetta: Struttura che scrive
+    tipo: testo
+    aiuto: Si compila dall'intestazione scelta in Affitti → Documenti.
+  struttura_email:
+    etichetta: E-mail e telefono per informazioni
+    tipo: testo
+    obbligatorio: false
+  firma_nome:
+    etichetta: Chi firma (titolo, nome e cognome)
+    tipo: testo
+  firma_qualifica:
+    etichetta: Qualifica di chi firma
+    tipo: testo
+    aiuto: Es. Responsabile, Direttore.
+fasi:
+- numero: 1
+  titolo: Destinatario e oggetto
+  sezioni:
+  - titolo: Data e destinatario
+    capoversi:
+    - id: data
+      testo: '{{luogo}}, {{data_documento}}'
+    - id: destinatario
+      testo: |-
+        Spett.le {{controparte}}
+        {{controparte_indirizzo}}
+  - titolo: Oggetto
+    oggetto: true
+    capoversi:
+    - id: oggetto
+      testo: aggiornamento ISTAT del canone – contratto di locazione dell'immobile {{immobile}}
+- numero: 2
+  titolo: Calcolo
+  sezioni:
+  - titolo: Calcolo
+    capoversi:
+    - id: premessa
+      verifica: 'Art. 32 L. 392/1978: l''aggiornamento va previsto nel contratto e richiesto dal locatore. Norma e
+        termine da confermare con l''ufficio.'
+      testo: Il contratto prevede l'aggiornamento annuale del canone in base alla variazione dell'indice ISTAT dei
+        prezzi al consumo per le famiglie di operai e impiegati (FOI), senza tabacchi.
+    - id: conto
+      testo: |-
+        - mese di riferimento dell'indice: {{indice_mese}};
+        - variazione annua: {{indice_variazione}}%;
+        - quota applicata: {{istat_percentuale}}%;
+        - canone annuo precedente: euro {{canone_prima}};
+        - canone annuo aggiornato: euro {{canone_dopo}}.
+- numero: 3
+  titolo: Richiesta
+  sezioni:
+  - titolo: Richiesta
+    capoversi:
+    - id: richiesta
+      testo: 'Vi chiediamo quindi di versare il canone aggiornato dal {{data_effetto}}: la nuova rata {{periodicita}}
+        è di euro {{rata}}, oltre agli oneri accessori e all''IVA se dovuta.'
+    - id: conguaglio
+      facoltativo: true
+      incluso: false
+      testo: Per le rate già pagate dopo quella data il conguaglio è di euro {{conguaglio}}, da versare con la prossima
+        rata.
+    - id: fonte
+      testo: 'Fonte dell''indice: ISTAT, indici nazionali dei prezzi al consumo.'
+- numero: 4
+  titolo: Chiusura e firma
+  sezioni:
+  - titolo: Chiusura
+    capoversi:
+    - id: informazioni
+      facoltativo: true
+      testo: 'Per informazioni: {{struttura}}, {{struttura_email}}'
+    - id: saluti
+      testo: Distinti saluti.
+  - titolo: Firma
+    capoversi:
+    - id: firma
+      modificabile: false
+      testo: Firmato digitalmente da {{firma_nome}}, {{firma_qualifica}}
+scenari:
+- nome: Prova
+  risposte: {}

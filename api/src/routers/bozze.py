@@ -410,8 +410,14 @@ async def _precompila_dai_dati(sessione, bozza: Bozza, modello: ModelloAtto, cod
 @bp.post("")
 @redattore_atti
 async def crea():
-    dati = corpo(BozzaNuova)
     sessione = db()
+    bozza, precompilati = await crea_bozza(sessione, corpo(BozzaNuova))
+    return {**await _dettaglio(sessione, bozza), "precompilati": precompilati}, HTTPStatus.CREATED
+
+
+async def crea_bozza(sessione, dati: BozzaNuova, risposte: dict[str, Any] | None = None, valori: dict[str, Any] | None = None) -> tuple[Bozza, int]:
+    """La bozza nuova, già salvata, e quanti dati sono già compilati. [risposte] e [valori]: dati di partenza di chi la crea da un'altra
+    voce del menu (Affitti → Documenti)."""
     modello = await sessione.get(ModelloAtto, dati.modello_id)
     if modello is None or not modello.attivo or modello.ente_id != ente_id():
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Modello di atto inesistente o non attivo")
@@ -421,8 +427,8 @@ async def crea():
         modello_id=modello.id,
         modello=modello,
         tipologia_atto=modello.tipologia_atto,
-        risposte_json={},
-        valori_json={},
+        risposte_json=dict(risposte or {}),
+        valori_json=dict(valori or {}),
         personalizzazioni_json={},
         riferimenti_json=[],
     )
@@ -443,7 +449,7 @@ async def crea():
           {"modello": modello.codice, "contratto": bozza.contratto_id, "fase": bozza.fase_id})  # fmt: skip
     await sessione.commit()
     await sessione.refresh(bozza)  # date scritte dal database
-    return {**await _dettaglio(sessione, bozza), "precompilati": precompilati}, HTTPStatus.CREATED
+    return bozza, precompilati
 
 
 @bp.get("/<bozza_id>")

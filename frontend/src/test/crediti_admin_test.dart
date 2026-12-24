@@ -63,6 +63,7 @@ void main() {
     expect(find.textContaining('Visura API – zornade'), findsOneWidget);
     expect(find.byTooltip(urlVisuraApi), findsOneWidget);
     expect(find.textContaining('SearXNG'), findsOneWidget);
+    expect(find.textContaining('istat_mcp_server – Vincenzo Patruno'), findsOneWidget);
     expect(find.byTooltip(urlSearxng), findsOneWidget);
   });
 

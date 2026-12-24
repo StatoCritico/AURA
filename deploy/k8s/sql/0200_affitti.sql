@@ -3,6 +3,10 @@
 --
 -- Modelli: common/affitti/modelli.py. Rieseguibile: crea solo ciò che manca, nessun dato esistente cambia. Indici e tassi
 -- iniziali solo nelle tabelle vuote (fonti in progettazione/aura_affitti.md). Le migrazioni 0201-0209 sono riservate ad Affitti.
+--
+-- 24/12/2026: impostazioni di Affitti (intestazione dei documenti, stato dell'indice FOI automatico), voce «ISTAT» di Archivi → Server
+-- MCP (servizio mcp-istat; un indirizzo scritto a mano resta) e gruppo «Patrimonio», creato una volta sola: se lo si elimina non torna.
+-- I permessi del gruppo li scrive l'API al primo accesso (common/gruppi.py): «Usa» su Affitti, Patrimonio e Atti.
 
 DROP PROCEDURE IF EXISTS aura_non_su_nocobase;
 DELIMITER $$
@@ -433,6 +437,39 @@ SELECT s.*, 'aura' FROM (
   UNION ALL SELECT 2027 AS anno, 3.4 AS tasso, 'D.M. 14/12/2026' AS norma
 ) AS s WHERE NOT EXISTS (SELECT 1 FROM affitti_tassi);
 
--- Verifica: 13 tabelle, 23 indici, 6 tassi
+-- Voce del server MCP dell'ISTAT
+INSERT IGNORE INTO server_mcp (id, codice, nome, attivo, predefinito, esterno) VALUES (UUID(), 'istat', 'ISTAT', TRUE, TRUE, FALSE);
+UPDATE server_mcp SET
+    descrizione = 'Statistiche ufficiali dell''ISTAT (API SDMX di esploradati.istat.it): ricerca dei flussi di dati, dimensioni, dati. AURA lo usa per aggiornare da sola l''indice FOI dei canoni (Affitti → Indici).',
+    url = 'http://mcp-istat:8000/mcp/', intestazione = 'Authorization',
+    sorgente = 'https://github.com/ondata/istat_mcp_server', licenza = 'MIT',
+    note = 'Server di Vincenzo Patruno e Andrea Borruso (onData). Contenitore aura-mcp-istat (docker compose --profile mcp up -d mcp-istat), nessuna porta sull''host; esce verso esploradati.istat.it. Dati ISTAT, CC BY 4.0. L''indirizzo finisce con la barra.'
+WHERE codice = 'istat' AND (url IS NULL OR url = '');
+
+-- Impostazioni e gruppo Patrimonio. Set di caratteri e collazione del database, per le chiavi esterne su enti e strutture
+CREATE TABLE IF NOT EXISTS affitti_impostazioni (
+  ente_id CHAR(36) NOT NULL,
+  struttura_id CHAR(36) NULL COMMENT 'Struttura che intesta i documenti. Vuoto: quella amministrativa del patrimonio',
+  foi_richiesto DATETIME NULL,
+  foi_ultimo DATETIME NULL,
+  foi_esito VARCHAR(12) NULL,
+  foi_messaggio TEXT NULL,
+  PRIMARY KEY (ente_id),
+  CONSTRAINT fk_affitti_impostazioni_ente FOREIGN KEY (ente_id) REFERENCES enti (id) ON DELETE CASCADE,
+  CONSTRAINT fk_affitti_impostazioni_struttura FOREIGN KEY (struttura_id) REFERENCES strutture (id) ON DELETE SET NULL
+) ENGINE=InnoDB COMMENT='Impostazioni di Affitti. [AURA 0200]';
+
+UPDATE gruppi v JOIN enti e ON e.id = v.ente_id SET v.ordine = v.ordine + 1
+WHERE v.codice = 'VISITATORI' AND NOT EXISTS (SELECT 1 FROM affitti_impostazioni i WHERE i.ente_id = e.id);
+INSERT INTO gruppi (id, ente_id, codice, nome, ordine, ruoli, predefinito)
+SELECT UUID(), v.ente_id, 'PATRIMONIO', 'Patrimonio', v.ordine - 1, JSON_ARRAY('REDATTORE'), TRUE
+FROM gruppi v
+WHERE v.codice = 'VISITATORI' AND NOT EXISTS (SELECT 1 FROM affitti_impostazioni i WHERE i.ente_id = v.ente_id)
+  AND NOT EXISTS (SELECT 1 FROM (SELECT ente_id FROM gruppi WHERE codice = 'PATRIMONIO' OR nome = 'Patrimonio') g WHERE g.ente_id = v.ente_id);
+INSERT IGNORE INTO affitti_impostazioni (ente_id) SELECT id FROM enti;
+
+-- Verifica: 14 tabelle, 23 indici, 6 tassi, server MCP 1, gruppo Patrimonio 1 per ente
 SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_COMMENT LIKE '%[AURA 0200]') AS tabelle,
-       (SELECT COUNT(*) FROM affitti_indici) AS indici, (SELECT COUNT(*) FROM affitti_tassi) AS tassi;
+       (SELECT COUNT(*) FROM affitti_indici) AS indici, (SELECT COUNT(*) FROM affitti_tassi) AS tassi,
+       (SELECT COUNT(*) FROM server_mcp WHERE codice = 'istat') AS server_istat,
+       (SELECT COUNT(*) FROM gruppi WHERE nome = 'Patrimonio') AS gruppo_patrimonio;

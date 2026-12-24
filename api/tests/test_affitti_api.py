@@ -19,10 +19,12 @@ from sqlalchemy import select  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine  # noqa: E402
 from test_patrimonio_api import ENTE, PASSWORD, prepara_db  # noqa: E402
 
+from common import odt  # noqa: E402
 from common.affitti import calcoli as C  # noqa: E402
 from common.affitti.modelli import Aggiornamento  # noqa: E402
 from common.config import Settings  # noqa: E402
-from common.models import GruppoVoce  # noqa: E402
+from common.modelli import leggi_modello  # noqa: E402
+from common.models import Ente, GruppoVoce, ModelloAtto, Modulo, Struttura, TipologiaAtto  # noqa: E402
 
 P, AF = "/api/v1/patrimonio", "/api/v1/affitti"
 SEDE = 9
@@ -68,6 +70,71 @@ class AffittiApi(unittest.TestCase):
 
     def post(self, percorso, corpo=None, stato=200):
         return self.ok(self.c.post(percorso, base_url=ENTE, json=corpo or {}), stato)
+
+    def scrivi(self, *oggetti) -> None:
+        async def fai():
+            motore = create_async_engine(self.url)
+            async with AsyncSession(motore) as db:
+                db.add_all(oggetti)
+                await db.commit()
+            await motore.dispose()
+
+        asyncio.run(fai())
+
+    def ente(self) -> str:
+        """L'id dell'ente, con la redazione degli atti abilitata."""
+        async def leggi():
+            motore = create_async_engine(self.url)
+            async with AsyncSession(motore) as db:
+                e = await db.scalar(select(Ente).where(Ente.codice == "ausl"))
+                e.moduli_json, e = [Modulo.REDAZIONE], e.id
+                await db.commit()
+            await motore.dispose()
+            return e
+
+        return asyncio.run(leggi())
+
+    def test_documenti(self):
+        id_, _ = self.contratto()
+        r = self.get(f"{AF}/documenti")
+        self.assertEqual({m["installato"] for m in r["modelli"]}, {False})
+        dati = {"modello": "AFFITTI_DISDETTA_LOCATORE", "tabella": "affitti_attive", "id": id_}
+        self.permessi({"affitti": "usa", "atti": "usa"})
+        ente = self.ente()
+        self.post(f"{AF}/documenti", dati, 409)  # pacchetto non importato
+        definizione = leggi_modello((RADICE / "pacchetto/aura_affitti/modelli/affitti_disdetta_locatore.yaml").read_text(encoding="utf-8")).d
+        self.scrivi(TipologiaAtto(codice="COMUNICAZIONE", descrizione="Lettera", ordine=1))
+        self.scrivi(ModelloAtto(ente_id=ente, codice=definizione.codice, versione=1, titolo=definizione.titolo, tipologia_atto="COMUNICAZIONE", provvedimento="Lettera", sorgente="prova",
+                                definizione_json=definizione.model_dump(mode="json"), attivo=True),
+                    Struttura(id="ssd", ente_id=ente, codice="A1", descrizione="S.S.D. Gestione Amministrativa Patrimonio", responsabile="Dott. Ugo Esempio",
+                              qualifica="Responsabile", pec="pec@ente.example.it"),
+                    Struttura(id="altra", ente_id=ente, codice="A2", descrizione="U.O. Lavori", responsabile="Ing. Ada Prova", qualifica="Direttore"))  # fmt: skip
+        r = self.get(f"{AF}/documenti")
+        self.assertEqual([m["codice"] for m in r["modelli"] if m["installato"]], [definizione.codice])
+        self.assertEqual(r["intestazione"]["usata"], "S.S.D. Gestione Amministrativa Patrimonio")
+        self.assertEqual(r["intestazione"]["mancano"], ["e-mail", "telefono"])
+        self.post(f"{AF}/documenti", {**dati, "tabella": "affitti_aste"}, 422)
+        self.post(f"{AF}/documenti", {**dati, "id": 9999}, 404)
+        b = self.post(f"{AF}/documenti", dati, 201)
+        self.assertGreater(b["precompilati"], 5)
+        bozza = self.get(f"/api/v1/bozze/{b['id']}")
+        testo = str(bozza)
+        for atteso in ("Bar Prova srl", "Dott. Ugo Esempio", "uso_diverso"):
+            self.assertIn(atteso, testo)
+        documento = self.c.get(f"/api/v1/bozze/{b['id']}/documento?formato=odt", base_url=ENTE)
+        self.assertEqual(documento.status_code, 200)
+        self.assertIn("disdetta del contratto di locazione dell'immobile", odt.estrai_testo(documento.data))
+        self.ok(self.c.put(f"{AF}/documenti/intestazione", base_url=ENTE, json={"struttura_id": "boh"}), 422)
+        self.ok(self.c.put(f"{AF}/documenti/intestazione", base_url=ENTE, json={"struttura_id": "altra"}))
+        self.assertIn("Ing. Ada Prova", str(self.get(f"/api/v1/bozze/{self.post(f'{AF}/documenti', dati, 201)['id']}")))
+        self.permessi({"affitti.documenti": "mostra", "affitti.attive": "usa"})
+        self.post(f"{AF}/documenti", dati, 403)
+
+    def test_foi(self):
+        self.assertIsNotNone(self.get(f"{AF}/indici/istat")["manca"])
+        self.assertTrue(self.post(f"{AF}/indici/istat", stato=202)["in_corso"])
+        self.permessi({"affitti": "mostra"})
+        self.post(f"{AF}/indici/istat", stato=403)
 
     def contratto(self, tabella="affitti_attive", **k):
         oggi = date.today()

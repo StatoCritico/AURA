@@ -174,7 +174,7 @@ def _scrivi_riga(p: etree._Element, riga: str, gialle: list[str]) -> bool:
 # segnaposto. Le parole non cambiano: titolo, formule centrate («DICHIARA»), elenchi con il rientro, firma a destra
 # e note più piccole dopo la riga di asterischi.
 
-_FIRMA = re.compile(r"\(?\s*(sottoscritto|firmato|firma)\s+(digitalmente|elettronicamente)[^.]*$", re.I)
+_FIRMA = re.compile(r"\(?\s*(sottoscritto|firmato|firma)\s+(digitalmente|elettronicamente)([^.]*| da .{3,150})$", re.I)
 _ASTERISCHI = re.compile(r"\*(\s*\*){2,}$")
 _FORMULA = re.compile(r"[A-ZÀ-Ü0-9][A-ZÀ-Ü0-9 '’.,()/-]{3,59}:?$")
 _CORPO = {"fo:text-align": "justify", "fo:margin-bottom": "0.1cm"}
@@ -282,6 +282,10 @@ def _nodi(p: etree._Element) -> list[tuple[etree._Element, str]]:
     return out
 
 
+# etichetta di un recapito, con il separatore davanti, attaccata al segnaposto in fondo al testo
+_ETICHETTA_VUOTA = re.compile(r"(?:\s*[-–|·,;]\s*)?\b(?:tel(?:efono)?|fax|cell|e-?mail|pe[co]|peo)\b\.?\s*:?\s*\{\{\s*\w+\s*\}\}$", re.I)
+
+
 def _compila_fissi(radice: etree._Element, fissi: dict[str, str]) -> None:
     """Sostituisce i segnaposto di [fissi] (dati dell'unità operativa) senza toccare il formato del resto del
     capoverso, anche in intestazione e piè di pagina. Un capoverso i cui segnaposto sono tutti senza valore resta vuoto."""
@@ -299,9 +303,13 @@ def _compila_fissi(radice: etree._Element, fissi: dict[str, str]) -> None:
             for e, k in nodi:
                 setattr(e, k, None)
             continue
-        # un segnaposto spezzato su più pezzi di testo va tutto nel primo, con il suo formato
+        # un segnaposto spezzato su più pezzi di testo va tutto nel primo, con il suo formato; senza valore se ne va
+        # con la sua etichetta («- Fax {{uo_fax}}»)
         for m in reversed([m for m in SEGNAPOSTO.finditer(unito) if m.group(1) in fissi]):
-            posizione, nuovo = 0, valore(m)
+            nuovo = valore(m)
+            if not nuovo:
+                m = _ETICHETTA_VUOTA.search(unito, 0, m.end()) or m
+            posizione = 0
             for e, k in nodi:
                 t = getattr(e, k) or ""
                 inizio, fine = max(m.start() - posizione, 0), min(m.end() - posizione, len(t))

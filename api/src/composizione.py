@@ -115,8 +115,13 @@ async def formato_documenti(db, ente_id: str) -> str:
 
 async def struttura_atto(db, bozza: Bozza) -> Struttura | None:
     """L'unità operativa dell'atto, per la carta intestata: quella dell'affidamento da cui è nato il contratto,
-    altrimenti la struttura di chi scrive l'atto."""
+    altrimenti la struttura di chi scrive l'atto. I documenti degli affitti hanno l'intestazione scelta in Affitti → Documenti."""
+    from common.affitti import documenti, impostazioni
     from common.contratti.modelli import PropostaContratto
+
+    codice = await db.scalar(select(ModelloAtto.codice).where(ModelloAtto.id == bozza.modello_id)) if bozza.modello_id else None
+    if (codice or "").startswith(documenti.PREFISSO) and (s := await impostazioni.intestazione(db, bozza.ente_id)) is not None:
+        return s
 
     scelta = None
     if (bozza.contratto_id or "").isdigit():

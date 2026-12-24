@@ -295,6 +295,10 @@ Dal 23/12/2026 anche `mcp-energia` (archivi dell'energia in sola lettura; voce �
 stessa impostazione: la legge chi usa l'assistente, anche senza permessi sulla voce Energia (deciso dall'ufficio). Dettagli:
 progettazione/aura_energia_collegamenti.md.
 
+Dal 24/12/2026 anche `mcp-istat`: server di terzi [istat_mcp_server](https://github.com/ondata/istat_mcp_server) (onData, MIT), scaricato alla
+costruzione (`deploy/mcp/istat-mcp`), voce «ISTAT», migrazione 0200. Indirizzo con la barra finale (`/mcp/`). Lo chiama il worker con
+`common/affitti/foi.py`; i suoi strumenti non dichiarano la sola lettura, quindi nell'elenco risultano «scrittura».
+
 ## Prove su datitec, passo per passo
 
 1. Aggiornare le immagini e applicare le migrazioni **0087** e **0088** sul database di AURA (non su quello di

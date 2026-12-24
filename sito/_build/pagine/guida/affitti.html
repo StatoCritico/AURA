@@ -1,10 +1,10 @@
 <!--meta
 titolo: Affitti
-descrizione: Guida di Affitti: locazioni attive e passive, rate, arretrati, aggiornamento ISTAT, spese condominiali, resa degli immobili da reddito, aste, scadenze e indagini.
+descrizione: Guida di Affitti: locazioni attive e passive, rate, arretrati, aggiornamento ISTAT, spese condominiali, resa degli immobili da reddito, aste, scadenze, indagini e documenti già compilati.
 lead: Le locazioni dell'ente, attive e passive, con le rate, le spese condominiali, la resa degli immobili da reddito e le aste.
 -->
 <h2 id="panoramica">A cosa serve</h2>
-<p class="chi">Chi la vede: il permesso è scheda per scheda e all'inizio è <span class="perm inattivo">Inattivo</span> per tutti i gruppi tranne Admin, perché la voce contiene dati dei conduttori. Si assegna in <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Organizzazione → Gruppi</a>, anche per un singolo utente.</p>
+<p class="chi">Chi la vede: il permesso è scheda per scheda e all'inizio è <span class="perm inattivo">Inattivo</span> per tutti i gruppi tranne Admin e <strong>Patrimonio</strong>, perché la voce contiene dati dei conduttori. Si assegna in <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Organizzazione → Gruppi</a>, anche per un singolo utente.</p>
 <p>Ogni contratto è collegato a una sede di <a href="@/guida/patrimonio.html#sedi">Patrimonio → Sedi</a>. Le tabelle si compilano a mano o da un foglio Excel, come le altre di AURA. I calcoli sono regole fisse, senza intelligenza artificiale, e ogni rapporto si scarica in Excel.</p>
 
 <h2 id="quadro">Quadro</h2>
@@ -20,7 +20,7 @@ lead: Le locazioni dell'ente, attive e passive, con le rate, le spese condominia
 <h3 id="attive-arretrati">Arretrati</h3>
 <p>Rate scadute per contratto, anche cessato, con gli interessi al tasso legale e la data di prescrizione (cinque anni). Il sollecito la sposta: vale solo se è una messa in mora.</p>
 <h3 id="attive-istat">ISTAT</h3>
-<p>I contratti con una ricorrenza annuale non ancora aggiornata: variazione FOI, quota del contratto, canone nuovo. <strong>Applica ai contratti scelti</strong> cambia il canone e le rate non pagate dalla ricorrenza in poi. La comunicazione al conduttore resta da fare.</p>
+<p>I contratti con una ricorrenza annuale non ancora aggiornata: variazione FOI, quota del contratto, canone nuovo. <strong>Applica ai contratti scelti</strong> cambia il canone e le rate non pagate dalla ricorrenza in poi. La comunicazione al conduttore si prepara con <a href="#documenti">Crea documento</a>.</p>
 
 <h2 id="passive">Locazioni passive</h2>
 <p>Le stesse sottoschede, con i <span id="passive-contratti">contratti</span>, i <span id="passive-pagamenti">pagamenti</span>, le <span id="passive-crea-rate">rate da creare</span> e gli <span id="passive-arretrati">arretrati</span> verso i locatori. In <span id="passive-istat">ISTAT</span> c'è l'aumento che il locatore può chiedere: si applica dopo la sua richiesta.</p>
@@ -35,10 +35,16 @@ lead: Le locazioni dell'ente, attive e passive, con le rate, le spese condominia
 <p><strong id="aste-procedure">Procedure</strong> segue vendite e locazioni dalla preparazione alla stipula, <strong id="aste-offerte">Offerte</strong> le offerte ricevute. <strong id="aste-controllo">Controllo</strong> dice che cosa manca prima dell'avviso (stima, delibera, autorizzazione regionale, interesse culturale, prelazione, conformità, APE) e qual è la migliore offerta ammessa.</p>
 
 <h2 id="scadenze">Scadenze</h2>
-<p>Fine dei contratti, termini di disdetta, ISTAT, imposta di registro, garanzie, rate da pagare, spese condominiali e aste, comprese quelle passate. Un clic apre la riga. Ogni lunedì l'elenco dei successivi 90 giorni parte per e-mail, ma solo se si scelgono i destinatari in <a href="@/guida/amministrazione.html#gruppi-destinatari-email">Destinatari delle e-mail</a>.</p>
+<p>Fine dei contratti, termini di disdetta, ISTAT, imposta di registro, garanzie, rate da pagare, spese condominiali e aste, comprese quelle passate. Un clic apre la riga. Ogni lunedì l'elenco dei successivi 90 giorni parte per e-mail al gruppo Patrimonio, o alle persone scelte in <a href="@/guida/amministrazione.html#gruppi-destinatari-email">Destinatari delle e-mail</a>.</p>
 
 <h2 id="indagini">Indagini</h2>
 <p>Controlli automatici, dai più gravi. Per esempio: canone sotto il 90% di quello di mercato, canone passivo oltre il congruo, contratti scaduti, registrazione mancante, garanzie scadute, morosità, prescrizione vicina, immobili sfitti, locazioni passive in comuni dove l'ente ha immobili senza uso. Sono segnalazioni da verificare: AURA non cambia i dati.</p>
 
+<h2 id="documenti">Documenti</h2>
+<p>Diciotto modelli con testi standard: disdetta e recesso, sollecito e messa in mora, aggiornamento ISTAT, rimborso delle spese condominiali, contratti di locazione attiva e passiva, verbale di consegna, richiesta di congruità, prelazione, autorizzazione regionale, interesse culturale, determinazione, avviso d'asta con domanda e offerta, verbale ed esito.</p>
+<p>Nella scheda di un contratto, di un'asta o di un'offerta <span class="tasto">Crea documento</span> prepara l'atto con i dati già compilati: controparte, immobile, canone, rate non pagate con gli interessi, offerte ricevute. Da Documenti il pulsante <strong>+</strong> lo crea vuoto. Il documento si completa e si scarica in <a href="@/guida/atti.html">Atti</a>. Le frasi con norme o termini di legge escono in giallo finché non si confermano o si riscrivono.</p>
+<p><strong id="documenti-intestazione">Intestazione dei documenti</strong>: nome, recapiti e responsabile della struttura che scrive. Se non se ne sceglie una vale la struttura amministrativa del patrimonio. I dati si correggono in <a href="@/guida/amministrazione.html#dati-strutture">Dati strutture</a>.</p>
+<p>I modelli arrivano con il pacchetto «Documenti degli affitti», che un amministratore importa in <a href="@/guida/amministrazione.html#pacchetti">Amministrazione → Pacchetti</a>. Sono testi di partenza, da verificare con l'ufficio prima dell'uso.</p>
+
 <h2 id="indici">Indici</h2>
-<p><strong id="indici-indice-foi">Indice FOI</strong>: la variazione annua di ogni mese, da aggiungere quando l'ISTAT la pubblica. <strong id="indici-interesse-legale">Interesse legale</strong>: il tasso di ogni anno.</p>
+<p><strong id="indici-indice-foi">Indice FOI</strong>: la variazione annua di ogni mese, senza tabacchi. AURA la legge da sola dall'ISTAT quando esce, verso metà del mese dopo; <span class="tasto">Aggiorna da ISTAT</span> la chiede subito e la risposta può richiedere qualche minuto. Aggiunge solo i mesi che mancano: un valore diverso da quello inserito si segnala e non si cambia. La lettura passa dal <a href="@/guida/archivi.html#server-mcp-istat">server MCP dell'ISTAT</a>. <strong id="indici-interesse-legale">Interesse legale</strong>: il tasso di ogni anno.</p>

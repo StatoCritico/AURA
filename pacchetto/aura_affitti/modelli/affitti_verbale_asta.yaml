@@ -1,0 +1,181 @@
+# AURA – Affitti: verbale dell'asta (24/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: AFFITTI_VERBALE_ASTA
+versione: 1
+titolo: Verbale dell'asta
+descrizione: 'Verbale della seduta pubblica: plichi arrivati, ammissioni, offerte, aggiudicazione provvisoria o asta
+  deserta.'
+tipologia_atto: VERBALE
+provvedimento: Verbale d'asta
+organo: Commissione
+formula_dispositivo: SI DÀ ATTO
+classificazione:
+  fasi: []
+  tipi_contratto:
+  - locazione
+  codici: []
+domande:
+- id: vendita
+  testo: L'asta è per una vendita?
+  tipo: si_no
+  aiuto: 'No: è per una locazione.'
+- id: deserta
+  testo: L'asta è andata deserta?
+  tipo: si_no
+derivati:
+  SCOPO:
+  - se: vendita
+    valore: LA VENDITA
+  - valore: LA LOCAZIONE
+  prezzo:
+  - se: vendita
+    valore: prezzo
+  - valore: canone annuo
+campi:
+  asta_oggetto:
+    etichetta: Oggetto della procedura
+    tipo: testo
+  esperimento:
+    etichetta: Esperimento n.
+    tipo: numero
+    predefinito: '1'
+  seduta:
+    etichetta: Seduta pubblica
+    tipo: data
+  ora_seduta:
+    etichetta: Ora della seduta
+    tipo: testo
+    predefinito: '10:00'
+  luogo_seduta:
+    etichetta: Luogo della seduta
+    tipo: testo
+  presidente:
+    etichetta: Presidente
+    tipo: testo
+  componenti:
+    etichetta: Componenti
+    tipo: testo
+  segretario:
+    etichetta: Segretario verbalizzante
+    tipo: testo
+  data_avviso:
+    etichetta: Avviso pubblicato il
+    tipo: data
+  base:
+    etichetta: Base d'asta (euro)
+    tipo: importo
+    aiuto: Prezzo per la vendita, canone annuo per la locazione.
+  ora_termine:
+    etichetta: Ora del termine
+    tipo: testo
+    predefinito: '12:00'
+  termine_offerte:
+    etichetta: Termine per le offerte
+    tipo: data
+  offerte:
+    etichetta: Offerte
+    tipo: elenco
+    minimo: 1
+    sottocampi:
+      offerente:
+        etichetta: Offerente e protocollo
+        tipo: testo
+      esito:
+        etichetta: Esito e offerta
+        tipo: testo
+        aiuto: Es. ammessa, offerta di euro 10.000,00; oppure esclusa.
+  motivi_esclusione:
+    etichetta: Motivi delle esclusioni
+    tipo: testo_lungo
+  aggiudicatario:
+    etichetta: Aggiudicatario
+    tipo: testo
+  aggiudicazione:
+    etichetta: Importo di aggiudicazione (euro)
+    tipo: importo
+  ente:
+    etichetta: Azienda
+    tipo: testo
+    fonte: ente
+  ora_chiusura:
+    etichetta: Ora di chiusura
+    tipo: testo
+fasi:
+- numero: 1
+  titolo: Titolo
+  sezioni:
+  - titolo: Titolo
+    capoversi:
+    - id: titolo
+      testo: VERBALE DELL'ASTA PUBBLICA PER {{SCOPO}} DI {{asta_oggetto}} – ESPERIMENTO N. {{esperimento}}
+- numero: 2
+  titolo: Seduta
+  sezioni:
+  - titolo: Seduta
+    capoversi:
+    - id: apertura
+      testo: Il {{seduta}} alle ore {{ora_seduta}}, presso {{luogo_seduta}}, si è riunita in seduta pubblica la commissione
+        composta da {{presidente}}, presidente, e da {{componenti}}, con {{segretario}} segretario verbalizzante.
+    - id: richiamo
+      testo: Il presidente richiama l'avviso pubblicato il {{data_avviso}}, che fissa come base d'asta un {{prezzo}}
+        di euro {{base}} e il termine per le offerte alle ore {{ora_termine}} del {{termine_offerte}}.
+    - id: conflitti
+      se: not deserta
+      testo: I componenti, visti i nomi dei partecipanti, dichiarano di non avere conflitti di interessi.
+- numero: 3
+  titolo: Svolgimento
+  sezioni:
+  - titolo: Plichi
+    capoversi:
+    - id: deserta
+      se: deserta
+      testo: Entro il termine non è arrivata alcuna offerta valida. Il presidente dichiara deserta l'asta.
+    - id: arrivati
+      se: not deserta
+      testo: 'Sono arrivati nei termini i plichi seguenti:'
+  - titolo: Offerte
+    se: not deserta
+    capoversi:
+    - id: offerte
+      ripeti_per: offerte
+      testo: '- {{offerte.offerente}}: {{offerte.esito}};'
+  - titolo: Esito
+    se: not deserta
+    capoversi:
+    - id: controllo
+      testo: I plichi erano integri. Il presidente ha aperto prima le buste A e controllato i documenti, poi le buste
+        B degli ammessi e letto ad alta voce le offerte.
+    - id: esclusi
+      facoltativo: true
+      incluso: false
+      testo: 'Motivi delle esclusioni: {{motivi_esclusione}}.'
+    - id: aggiudica
+      testo: La migliore offerta valida è di {{aggiudicatario}}, con un {{prezzo}} di euro {{aggiudicazione}}. Il
+        presidente aggiudica provvisoriamente l'asta a {{aggiudicatario}}.
+    - id: effetti
+      testo: L'aggiudicazione diventa definitiva con un atto di {{ente}}, dopo il controllo delle dichiarazioni e,
+        se prevista, il termine per la prelazione.
+  - titolo: Chiusura
+    capoversi:
+    - id: chiusura
+      testo: La seduta si chiude alle ore {{ora_chiusura}}. Letto, approvato e sottoscritto.
+- numero: 4
+  titolo: Firme
+  sezioni:
+  - titolo: Firme
+    capoversi:
+    - id: firme
+      testo: |-
+        Il presidente: {{presidente}}
+        I componenti: {{componenti}}
+        Il segretario: {{segretario}}
+scenari:
+- nome: Con offerte
+  risposte:
+    vendita: true
+    deserta: false
+- nome: Deserta
+  risposte:
+    vendita: true
+    deserta: true

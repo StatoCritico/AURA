@@ -1,0 +1,156 @@
+# AURA – Affitti: comunicazione al conduttore per la prelazione (24/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: AFFITTI_PRELAZIONE
+versione: 1
+titolo: Comunicazione al conduttore per la prelazione
+descrizione: Comunicazione delle condizioni di vendita o di nuova locazione al conduttore che ha la prelazione.
+tipologia_atto: COMUNICAZIONE
+provvedimento: Comunicazione per la prelazione
+organo: Responsabile della struttura
+formula_dispositivo: COMUNICA
+classificazione:
+  fasi: []
+  tipi_contratto:
+  - locazione
+  codici: []
+domande:
+- id: vendita
+  testo: L'ente vende l'immobile?
+  tipo: si_no
+  aiuto: 'Sì: prelazione nella vendita. No: prelazione in una nuova locazione.'
+derivati:
+  tipo_operazione:
+  - se: vendita
+    valore: vendita
+  - valore: nuova locazione
+  prezzo:
+  - se: vendita
+    valore: prezzo
+  - valore: canone annuo
+campi:
+  luogo:
+    etichetta: Luogo
+    tipo: testo
+    obbligatorio: false
+  data_documento:
+    etichetta: Data del documento
+    tipo: data
+  controparte:
+    etichetta: Controparte
+    tipo: testo
+    aiuto: Conduttore nelle locazioni attive, locatore nelle passive.
+  controparte_indirizzo:
+    etichetta: Indirizzo o PEC della controparte
+    tipo: testo
+  immobile:
+    etichetta: Immobile (nome, indirizzo, porzione)
+    tipo: testo
+  data_decorrenza:
+    etichetta: Decorrenza della locazione
+    tipo: data
+  data_scadenza:
+    etichetta: Scadenza della locazione
+    tipo: data
+  ente:
+    etichetta: Azienda
+    tipo: testo
+    fonte: ente
+  importo:
+    etichetta: Prezzo o canone annuo (euro)
+    tipo: importo
+  pagamento:
+    etichetta: Modalità di pagamento
+    tipo: testo
+  altre_condizioni:
+    etichetta: Altre condizioni
+    tipo: testo_lungo
+    predefinito: nessuna
+  struttura:
+    etichetta: Struttura che scrive
+    tipo: testo
+    aiuto: Si compila dall'intestazione scelta in Affitti → Documenti.
+  struttura_email:
+    etichetta: E-mail e telefono per informazioni
+    tipo: testo
+    obbligatorio: false
+  firma_nome:
+    etichetta: Chi firma (titolo, nome e cognome)
+    tipo: testo
+  firma_qualifica:
+    etichetta: Qualifica di chi firma
+    tipo: testo
+    aiuto: Es. Responsabile, Direttore.
+fasi:
+- numero: 1
+  titolo: Destinatario e oggetto
+  sezioni:
+  - titolo: Data e destinatario
+    capoversi:
+    - id: data
+      testo: '{{luogo}}, {{data_documento}}'
+    - id: destinatario
+      testo: |-
+        Spett.le {{controparte}}
+        {{controparte_indirizzo}}
+  - titolo: Oggetto
+    oggetto: true
+    capoversi:
+    - id: oggetto
+      testo: diritto di prelazione – {{tipo_operazione}} dell'immobile {{immobile}}
+- numero: 2
+  titolo: Premessa
+  sezioni:
+  - titolo: Premessa
+    capoversi:
+    - id: premessa
+      testo: Conducete in locazione l'immobile {{immobile}}, con contratto decorrente dal {{data_decorrenza}} e in
+        scadenza il {{data_scadenza}}. {{ente}} intende procedere alla {{tipo_operazione}} dell'immobile.
+- numero: 3
+  titolo: Condizioni
+  sezioni:
+  - titolo: Condizioni
+    capoversi:
+    - id: condizioni
+      testo: |-
+        Le condizioni sono le seguenti:
+        - {{prezzo}}: euro {{importo}};
+        - pagamento: {{pagamento}};
+        - altre condizioni: {{altre_condizioni}}.
+    - id: vendita
+      se: vendita
+      verifica: Anche questa comunicazione va notificata tramite ufficiale giudiziario. Verificare i casi esclusi
+        dagli artt. 35 e 41 e come si coordina con l'asta. Norma e termine da confermare con l'ufficio.
+      testo: Potete esercitare la prelazione entro sessanta giorni dal ricevimento, con atto notificato a {{ente}}
+        tramite ufficiale giudiziario, offrendo condizioni uguali, ai sensi dell'art. 38 della legge 27 luglio 1978,
+        n. 392.
+    - id: locazione
+      se: not vendita
+      verifica: La comunicazione va inviata almeno sessanta giorni prima della scadenza. Norma e termine da confermare
+        con l'ufficio.
+      testo: Potete esercitare la prelazione entro trenta giorni dal ricevimento, con raccomandata con avviso di ricevimento
+        o PEC, offrendo condizioni uguali, ai sensi dell'art. 40 della legge 27 luglio 1978, n. 392.
+    - id: silenzio
+      testo: Trascorso il termine senza risposta, {{ente}} procederà con altri interessati.
+- numero: 4
+  titolo: Chiusura e firma
+  sezioni:
+  - titolo: Chiusura
+    capoversi:
+    - id: informazioni
+      facoltativo: true
+      testo: 'Per informazioni: {{struttura}}, {{struttura_email}}'
+    - id: saluti
+      testo: Distinti saluti.
+  - titolo: Firma
+    capoversi:
+    - id: firma
+      modificabile: false
+      testo: Firmato digitalmente da {{firma_nome}}, {{firma_qualifica}}
+scenari:
+- nome: Vendita
+  risposte:
+    vendita: true
+- nome: Nuova locazione
+  risposte:
+    vendita: false

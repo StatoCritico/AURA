@@ -1,0 +1,122 @@
+# AURA – Affitti: offerta economica per l'asta (24/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: AFFITTI_OFFERTA_ASTA
+versione: 1
+titolo: Offerta economica per l'asta
+descrizione: 'Modulo da allegare all''avviso: offerta da chiudere in una busta a parte (busta B).'
+tipologia_atto: ISTANZA
+provvedimento: Offerta economica
+organo: Offerente
+formula_dispositivo: OFFRE
+classificazione:
+  fasi: []
+  tipi_contratto:
+  - locazione
+  codici: []
+domande:
+- id: vendita
+  testo: L'asta è per una vendita?
+  tipo: si_no
+  aiuto: 'No: è per una locazione.'
+derivati:
+  SCOPO:
+  - se: vendita
+    valore: LA VENDITA
+  - valore: LA LOCAZIONE
+  prezzo:
+  - se: vendita
+    valore: prezzo
+  - valore: canone annuo
+campi:
+  asta_oggetto:
+    etichetta: Oggetto della procedura
+    tipo: testo
+  lotto:
+    etichetta: Lotto
+    tipo: testo
+    obbligatorio: false
+  partecipante:
+    etichetta: Nome e cognome del partecipante
+    tipo: testo
+    obbligatorio: false
+    aiuto: 'Vuoto nel modulo da pubblicare: lo scrive chi partecipa.'
+  nascita:
+    etichetta: Luogo e data di nascita
+    tipo: testo
+    obbligatorio: false
+  residenza:
+    etichetta: Residenza
+    tipo: testo
+    obbligatorio: false
+  partecipante_cf:
+    etichetta: Codice fiscale
+    tipo: testo
+    obbligatorio: false
+  in_nome:
+    etichetta: Per conto di chi partecipa
+    tipo: testo
+    obbligatorio: false
+    aiuto: Se stesso, oppure impresa o ente con sede e partita IVA.
+  data_avviso:
+    etichetta: Avviso pubblicato il
+    tipo: data
+  base:
+    etichetta: Base d'asta (euro)
+    tipo: importo
+    aiuto: Prezzo per la vendita, canone annuo per la locazione.
+  giorni_validita:
+    etichetta: Giorni di validità dell'offerta
+    tipo: numero
+    predefinito: '180'
+fasi:
+- numero: 1
+  titolo: Titolo
+  sezioni:
+  - titolo: Titolo
+    capoversi:
+    - id: titolo
+      testo: OFFERTA ECONOMICA – ASTA PUBBLICA PER {{SCOPO}} DI {{asta_oggetto}}, LOTTO {{lotto}}
+- numero: 2
+  titolo: Offerente
+  sezioni:
+  - titolo: Offerente
+    capoversi:
+    - id: bollo
+      verifica: Importo ed esenzioni. Norma e termine da confermare con l'ufficio.
+      testo: Marca da bollo, se dovuta
+    - id: chi
+      testo: Il sottoscritto/La sottoscritta {{partecipante}}, nato/a a {{nascita}}, residente in {{residenza}}, codice
+        fiscale {{partecipante_cf}}, per conto di {{in_nome}},
+    - id: asta
+      testo: per l'asta pubblica indetta con avviso del {{data_avviso}}, con base d'asta di euro {{base}} ({{prezzo}}),
+- numero: 3
+  titolo: Offerta
+  sezioni:
+  - titolo: Offerta
+    capoversi:
+    - id: offre
+      testo: OFFRE
+    - id: importo
+      testo: il {{prezzo}} di euro ______________________ (in lettere ______________________), oltre alle imposte
+        dovute.
+    - id: vincolo
+      testo: L'offerta è irrevocabile per {{giorni_validita}} giorni dal termine di presentazione.
+    - id: congruo
+      testo: Dichiara di avere valutato l'immobile e le condizioni dell'avviso e di ritenere congruo l'importo offerto.
+- numero: 4
+  titolo: Firma
+  sezioni:
+  - titolo: Firma
+    capoversi:
+    - id: firma
+      testo: |-
+        Luogo e data ______________________
+        Firma ______________________
+scenari:
+- nome: Vendita
+  risposte:
+    vendita: true
+- nome: Locazione
+  risposte:
+    vendita: false

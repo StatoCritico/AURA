@@ -42,6 +42,7 @@ class Dati:
     costi: list = field(default_factory=list)
     aste: list = field(default_factory=list)
     offerte: list = field(default_factory=list)
+    aggiornamenti: list = field(default_factory=list)
     indici: dict[tuple[int, int], Decimal] = field(default_factory=dict)
     tassi: dict[int, Decimal] = field(default_factory=dict)
 
@@ -79,6 +80,7 @@ async def leggi(s, oggi: date | None = None) -> Dati:
     d.condomini = {x.id: x for x in await tutte(M.Condominio)}
     d.spese, d.stime, d.costi = await tutte(M.SpesaCondominiale), await tutte(M.Stima), await tutte(M.Costo)
     d.aste, d.offerte = await tutte(M.Asta), await tutte(M.Offerta)
+    d.aggiornamenti = await tutte(M.Aggiornamento)
     d.indici = {(x.anno, x.mese): x.variazione for x in await tutte(M.IndiceFoi)}
     d.tassi = {x.anno: x.tasso for x in await tutte(M.TassoLegale)}
     return d

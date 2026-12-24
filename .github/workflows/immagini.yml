@@ -39,6 +39,7 @@ jobs:
           - { nome: visure-sister, context: visure-sister, file: visure-sister/Dockerfile, licenza: AGPL-3.0-only }
           - { nome: portali-energia, context: portali-energia, file: portali-energia/Dockerfile, licenza: AGPL-3.0-only }
           - { nome: mcp-normattiva-adellorto, context: deploy/mcp/normattiva-mcp, file: deploy/mcp/normattiva-mcp/Dockerfile, licenza: MIT }
+          - { nome: mcp-istat, context: deploy/mcp/istat-mcp, file: deploy/mcp/istat-mcp/Dockerfile, licenza: MIT }
     steps:
       - uses: actions/checkout@v4
       - name: Nome del registro (minuscolo)

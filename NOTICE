@@ -54,3 +54,8 @@ SearXNG usato come servizio separato, non incluso: «SearXNG (https://github.com
 AGPL-3.0. In AURA: l'immagine ufficiale searxng/searxng nel servizio facoltativo `searxng` di
 docker compose (profilo «ricerca», configurazione deploy/searxng/settings.yml), motore della
 ricerca web gratuita dell'assistente (Archivi -> Ricerca web).
+
+istat_mcp_server usato come servizio separato, non incluso: «istat_mcp_server (https://github.com/ondata/istat_mcp_server)»,
+Copyright (c) 2026 Vincenzo Patruno, autori Vincenzo Patruno e Andrea Borruso (onData), licenza MIT. In AURA: scaricato alla
+costruzione dell'immagine del servizio facoltativo `mcp-istat` di docker compose (profilo «mcp», deploy/mcp/istat-mcp), da cui
+Affitti legge l'indice FOI. Dati: ISTAT, CC BY 4.0.

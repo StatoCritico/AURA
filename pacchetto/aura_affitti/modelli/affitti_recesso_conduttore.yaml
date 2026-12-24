@@ -1,0 +1,174 @@
+# AURA – Affitti: disdetta o recesso dell'ente conduttore (locazione passiva) (24/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: AFFITTI_RECESSO_CONDUTTORE
+versione: 1
+titolo: Disdetta o recesso dell'ente conduttore (locazione passiva)
+descrizione: 'Lettera al locatore: l''ente lascia l''immobile alla scadenza o prima.'
+tipologia_atto: COMUNICAZIONE
+provvedimento: Lettera di disdetta o recesso
+organo: Responsabile della struttura
+formula_dispositivo: COMUNICA
+classificazione:
+  fasi: []
+  tipi_contratto:
+  - locazione
+  codici: []
+domande:
+- id: causa
+  testo: Perché l'ente lascia l'immobile?
+  tipo: scelta
+  opzioni:
+    scadenza: Disdetta alla scadenza
+    contrattuale: Recesso previsto dal contratto
+    gravi_motivi: Recesso per gravi motivi
+derivati:
+  tipo_oggetto:
+  - se: causa == "scadenza"
+    valore: disdetta
+  - valore: recesso
+campi:
+  luogo:
+    etichetta: Luogo
+    tipo: testo
+    obbligatorio: false
+  data_documento:
+    etichetta: Data del documento
+    tipo: data
+  controparte:
+    etichetta: Controparte
+    tipo: testo
+    aiuto: Conduttore nelle locazioni attive, locatore nelle passive.
+  controparte_indirizzo:
+    etichetta: Indirizzo o PEC della controparte
+    tipo: testo
+  immobile:
+    etichetta: Immobile (nome, indirizzo, porzione)
+    tipo: testo
+  data_stipula:
+    etichetta: Data di stipula del contratto
+    tipo: data
+    obbligatorio: false
+  registrazione:
+    etichetta: Estremi di registrazione
+    tipo: testo
+    obbligatorio: false
+  ente:
+    etichetta: Azienda
+    tipo: testo
+    fonte: ente
+  data_decorrenza:
+    etichetta: Decorrenza della locazione
+    tipo: data
+  data_scadenza:
+    etichetta: Scadenza della locazione
+    tipo: data
+  clausola:
+    etichetta: Articolo del contratto che prevede il recesso
+    tipo: testo
+  data_effetto:
+    etichetta: Il recesso ha effetto dal
+    tipo: data
+  motivi:
+    etichetta: Gravi motivi
+    tipo: testo_lungo
+    aiuto: Fatti estranei alla volontà dell'ente, imprevedibili e sopravvenuti al contratto.
+  deposito:
+    etichetta: Deposito cauzionale (euro)
+    tipo: importo
+  struttura:
+    etichetta: Struttura che scrive
+    tipo: testo
+    aiuto: Si compila dall'intestazione scelta in Affitti → Documenti.
+  struttura_email:
+    etichetta: E-mail e telefono per informazioni
+    tipo: testo
+    obbligatorio: false
+  firma_nome:
+    etichetta: Chi firma (titolo, nome e cognome)
+    tipo: testo
+  firma_qualifica:
+    etichetta: Qualifica di chi firma
+    tipo: testo
+    aiuto: Es. Responsabile, Direttore.
+fasi:
+- numero: 1
+  titolo: Destinatario e oggetto
+  sezioni:
+  - titolo: Data e destinatario
+    capoversi:
+    - id: data
+      testo: '{{luogo}}, {{data_documento}}'
+    - id: destinatario
+      testo: |-
+        Spett.le {{controparte}}
+        {{controparte_indirizzo}}
+  - titolo: Oggetto
+    oggetto: true
+    capoversi:
+    - id: oggetto
+      testo: '{{tipo_oggetto}} dal contratto di locazione dell''immobile {{immobile}}'
+- numero: 2
+  titolo: Premessa
+  sezioni:
+  - titolo: Contratto
+    capoversi:
+    - id: contratto
+      testo: Con contratto del {{data_stipula}}, registrato con estremi {{registrazione}}, {{ente}} conduce in locazione
+        l'immobile {{immobile}}, dal {{data_decorrenza}}. Il periodo in corso scade il {{data_scadenza}}.
+- numero: 3
+  titolo: Comunicazione
+  sezioni:
+  - titolo: Comunicazione
+    capoversi:
+    - id: scadenza
+      se: causa == "scadenza"
+      testo: '{{ente}} comunica la disdetta del contratto: la locazione cessa alla scadenza del {{data_scadenza}}
+        e non si rinnova.'
+    - id: contrattuale
+      se: causa == "contrattuale"
+      verifica: L'art. 27, comma 7, L. 392/1978 ammette il recesso previsto dal contratto con almeno sei mesi di preavviso.
+        Norma e termine da confermare con l'ufficio.
+      testo: '{{ente}} recede dal contratto come previsto dalla clausola {{clausola}}, con effetto dal {{data_effetto}}.'
+    - id: gravi_motivi
+      se: causa == "gravi_motivi"
+      verifica: Almeno sei mesi di preavviso; i motivi vanno indicati nella lettera. Norma e termine da confermare
+        con l'ufficio.
+      testo: '{{ente}} recede dal contratto per gravi motivi ai sensi dell''art. 27, ultimo comma, della legge 27
+        luglio 1978, n. 392, con effetto dal {{data_effetto}}. I motivi sono i seguenti: {{motivi}}.'
+    - id: riconsegna
+      testo: L'immobile sarà riconsegnato libero da persone e cose. Vi chiediamo di indicare una data per il sopralluogo
+        e per il verbale di riconsegna.
+    - id: deposito
+      facoltativo: true
+      testo: Vi chiediamo di restituire il deposito cauzionale di euro {{deposito}}, con gli interessi maturati se
+        dovuti.
+    - id: spese
+      facoltativo: true
+      testo: 'Restano da definire le spese accessorie fino alla data di rilascio: vi chiediamo di inviarci il conteggio
+        con i documenti di spesa.'
+- numero: 4
+  titolo: Chiusura e firma
+  sezioni:
+  - titolo: Chiusura
+    capoversi:
+    - id: informazioni
+      facoltativo: true
+      testo: 'Per informazioni: {{struttura}}, {{struttura_email}}'
+    - id: saluti
+      testo: Distinti saluti.
+  - titolo: Firma
+    capoversi:
+    - id: firma
+      modificabile: false
+      testo: Firmato digitalmente da {{firma_nome}}, {{firma_qualifica}}
+scenari:
+- nome: Scadenza
+  risposte:
+    causa: scadenza
+- nome: Gravi motivi
+  risposte:
+    causa: gravi_motivi
+- nome: Previsto dal contratto
+  risposte:
+    causa: contrattuale

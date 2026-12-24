@@ -1,0 +1,157 @@
+# AURA – Affitti: comunicazione dell'esito dell'asta (24/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: AFFITTI_ESITO_ASTA
+versione: 1
+titolo: Comunicazione dell'esito dell'asta
+descrizione: Lettera all'aggiudicatario, a chi non ha vinto o a chi è stato escluso.
+tipologia_atto: COMUNICAZIONE
+provvedimento: Comunicazione di esito
+organo: Responsabile della struttura
+formula_dispositivo: COMUNICA
+classificazione:
+  fasi: []
+  tipi_contratto:
+  - locazione
+  codici: []
+domande:
+- id: esito
+  testo: A chi scrivi?
+  tipo: scelta
+  opzioni:
+    aggiudicatario: All'aggiudicatario
+    non_aggiudicatario: A chi non ha vinto
+    escluso: A chi è stato escluso
+campi:
+  luogo:
+    etichetta: Luogo
+    tipo: testo
+    obbligatorio: false
+  data_documento:
+    etichetta: Data del documento
+    tipo: data
+  offerente:
+    etichetta: Offerente
+    tipo: testo
+  offerente_indirizzo:
+    etichetta: Indirizzo o PEC dell'offerente
+    tipo: testo
+  seduta:
+    etichetta: Seduta pubblica
+    tipo: data
+  asta_oggetto:
+    etichetta: Oggetto della procedura
+    tipo: testo
+  data_avviso:
+    etichetta: Avviso pubblicato il
+    tipo: data
+  atto:
+    etichetta: Atto di riferimento (numero e data)
+    tipo: testo
+  aggiudicazione:
+    etichetta: Importo di aggiudicazione (euro)
+    tipo: importo
+  termine_giorni:
+    etichetta: Giorni per rispondere o pagare
+    tipo: numero
+    predefinito: '15'
+  documenti:
+    etichetta: Documenti richiesti
+    tipo: testo
+    predefinito: i documenti che provano le dichiarazioni rese e i dati per il contratto
+  stipula_entro:
+    etichetta: Stipula entro il
+    tipo: data
+  motivo:
+    etichetta: Motivo dell'esclusione
+    tipo: testo_lungo
+  struttura:
+    etichetta: Struttura che scrive
+    tipo: testo
+    aiuto: Si compila dall'intestazione scelta in Affitti → Documenti.
+  struttura_email:
+    etichetta: E-mail e telefono per informazioni
+    tipo: testo
+    obbligatorio: false
+  firma_nome:
+    etichetta: Chi firma (titolo, nome e cognome)
+    tipo: testo
+  firma_qualifica:
+    etichetta: Qualifica di chi firma
+    tipo: testo
+    aiuto: Es. Responsabile, Direttore.
+fasi:
+- numero: 1
+  titolo: Destinatario e oggetto
+  sezioni:
+  - titolo: Data e destinatario
+    capoversi:
+    - id: data
+      testo: '{{luogo}}, {{data_documento}}'
+    - id: destinatario
+      testo: |-
+        Spett.le {{offerente}}
+        {{offerente_indirizzo}}
+  - titolo: Oggetto
+    oggetto: true
+    capoversi:
+    - id: oggetto
+      testo: esito dell'asta pubblica del {{seduta}} – {{asta_oggetto}}
+- numero: 2
+  titolo: Premessa
+  sezioni:
+  - titolo: Premessa
+    capoversi:
+    - id: premessa
+      testo: Avete partecipato all'asta pubblica indetta con avviso del {{data_avviso}} per {{asta_oggetto}}.
+- numero: 3
+  titolo: Esito
+  sezioni:
+  - titolo: Esito
+    capoversi:
+    - id: vinto
+      se: esito == "aggiudicatario"
+      testo: L'asta vi è stata aggiudicata con {{atto}}, per l'importo di euro {{aggiudicazione}}.
+    - id: adempimenti
+      se: esito == "aggiudicatario"
+      testo: 'Per il contratto vi chiediamo di inviare entro {{termine_giorni}} giorni: {{documenti}}. La stipula
+        è prevista entro il {{stipula_entro}}.'
+    - id: decadenza
+      se: esito == "aggiudicatario"
+      testo: Se non stipulate per causa vostra decadete dall'aggiudicazione e la cauzione è incamerata.
+    - id: non_vinto
+      se: esito == "non_aggiudicatario"
+      testo: 'L''asta è stata aggiudicata con {{atto}} a un''altra offerta, per euro {{aggiudicazione}}. La vostra
+        cauzione sarà restituita: vi chiediamo di confermare i dati per il rimborso.'
+    - id: escluso
+      se: esito == "escluso"
+      testo: 'La vostra offerta è stata esclusa per il motivo seguente: {{motivo}}. La cauzione sarà restituita.'
+    - id: ricorso
+      se: esito != "aggiudicatario"
+      verifica: Indicare giudice e termini. Norma e termine da confermare con l'ufficio.
+      testo: Contro il provvedimento si può ricorrere al giudice competente nei termini di legge.
+- numero: 4
+  titolo: Chiusura e firma
+  sezioni:
+  - titolo: Chiusura
+    capoversi:
+    - id: informazioni
+      facoltativo: true
+      testo: 'Per informazioni: {{struttura}}, {{struttura_email}}'
+    - id: saluti
+      testo: Distinti saluti.
+  - titolo: Firma
+    capoversi:
+    - id: firma
+      modificabile: false
+      testo: Firmato digitalmente da {{firma_nome}}, {{firma_qualifica}}
+scenari:
+- nome: Aggiudicatario
+  risposte:
+    esito: aggiudicatario
+- nome: Non aggiudicatario
+  risposte:
+    esito: non_aggiudicatario
+- nome: Escluso
+  risposte:
+    esito: escluso

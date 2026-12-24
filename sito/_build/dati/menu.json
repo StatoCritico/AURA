@@ -249,7 +249,7 @@
    "chiave": "affitti",
    "etichetta": "Affitti",
    "icona": "real_estate_agent",
-   "descrizione": "Locazioni attive e passive con rate e aggiornamento ISTAT, spese condominiali, immobili da reddito, aste, scadenze e controlli.",
+   "descrizione": "Locazioni attive e passive con rate e aggiornamento ISTAT, spese condominiali, immobili da reddito, aste, scadenze, controlli e documenti già compilati.",
    "fonte": "frontend/src/lib/ui/affitti/affitti_page.dart",
    "schede": [
     {
@@ -258,7 +258,7 @@
      "permesso": "affitti.quadro",
      "icona_material": "dashboard_outlined",
      "descrizione": "Le cifre principali di canoni, arretrati, immobili e aste, e i canoni dell'anno per la trasparenza.",
-     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Inattivo» per tutti gli altri gruppi.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.",
      "comandi": [
       "Clic su una cifra: apre la sua scheda",
       "Anno",
@@ -274,12 +274,13 @@
      "permesso": "affitti.attive",
      "icona_material": "key_outlined",
      "descrizione": "Immobili che l'ente dà in locazione: contratti, incassi, arretrati e aggiornamento ISTAT.",
-     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Inattivo» per tutti gli altri gruppi.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.",
      "comandi": [
       "Filtro Sede",
       "Elenco / Scheda singola",
       "Crea le rate",
       "Applica ai contratti scelti",
+      "Crea documento",
       "Excel"
      ],
      "stato": "attiva",
@@ -318,12 +319,13 @@
      "permesso": "affitti.passive",
      "icona_material": "meeting_room_outlined",
      "descrizione": "Immobili che l'ente prende in locazione: contratti, pagamenti e parere di congruità.",
-     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Inattivo» per tutti gli altri gruppi.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.",
      "comandi": [
       "Filtro Sede",
       "Elenco / Scheda singola",
       "Crea le rate",
       "Applica ai contratti scelti",
+      "Crea documento",
       "Excel"
      ],
      "stato": "attiva",
@@ -362,7 +364,7 @@
      "permesso": "affitti.condomini",
      "icona_material": "apartment_outlined",
      "descrizione": "Condomini in cui l'ente ha unità, spese e quote da recuperare dai conduttori.",
-     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Inattivo» per tutti gli altri gruppi.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.",
      "comandi": [
       "Filtro Condominio",
       "Elenco / Scheda singola",
@@ -394,7 +396,7 @@
      "permesso": "affitti.reddito",
      "icona_material": "real_estate_agent_outlined",
      "descrizione": "Resa degli immobili da reddito, con stime e costi.",
-     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Inattivo» per tutti gli altri gruppi.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.",
      "comandi": [
       "Anno",
       "Excel",
@@ -426,10 +428,11 @@
      "permesso": "affitti.aste",
      "icona_material": "gavel_outlined",
      "descrizione": "Vendite e locazioni con procedura pubblica: preparazione, offerte, esito.",
-     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Inattivo» per tutti gli altri gruppi.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.",
      "comandi": [
       "Filtro Sede",
       "Elenco / Scheda singola",
+      "Crea documento",
       "Excel"
      ],
      "stato": "attiva",
@@ -458,7 +461,7 @@
      "permesso": "affitti.scadenze",
      "icona_material": "event_outlined",
      "descrizione": "Contratti, disdette, garanzie, imposta di registro, rate da pagare, condomini e aste.",
-     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Inattivo» per tutti gli altri gruppi.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.",
      "comandi": [
       "Entro",
       "Clic su una riga: apre la sua scheda",
@@ -474,10 +477,26 @@
      "permesso": "affitti.indagini",
      "icona_material": "manage_search_outlined",
      "descrizione": "Controlli automatici sui dati, dai più gravi: canoni sotto mercato, contratti scaduti, sfitti, morosità.",
-     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Inattivo» per tutti gli altri gruppi.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.",
      "comandi": [
       "Clic su una riga: apre la sua scheda",
       "Excel"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "documenti",
+     "etichetta": "Documenti",
+     "permesso": "affitti.documenti",
+     "icona_material": "description_outlined",
+     "descrizione": "Lettere, contratti, verbali, avvisi d'asta e determinazioni già compilati, con l'intestazione della struttura.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.",
+     "comandi": [
+      "Intestazione dei documenti",
+      "Crea vuoto",
+      "Crea documento (dalle schede di contratti, aste e offerte)"
      ],
      "stato": "attiva",
      "in_arrivo": false,
@@ -488,10 +507,11 @@
      "etichetta": "Indici",
      "permesso": "affitti.indici",
      "icona_material": "percent_outlined",
-     "descrizione": "Variazione FOI mensile e tasso degli interessi legali.",
-     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Inattivo» per tutti gli altri gruppi.",
+     "descrizione": "Variazione FOI mensile, aggiornata dall'ISTAT, e tasso degli interessi legali.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.",
      "comandi": [
-      "Elenco / Scheda singola"
+      "Elenco / Scheda singola",
+      "Aggiorna da ISTAT"
      ],
      "stato": "attiva",
      "in_arrivo": false,
@@ -765,7 +785,7 @@
      "permesso": "atti.miei_atti",
      "icona_material": "edit_document",
      "descrizione": "Gli atti che stai scrivendo, filtrabili per RUP e per contratto; un atto nuovo si salva nella cartella del contratto e della fase.",
-     "chi": "Utenti con ruolo di redattore (gruppi Amministrativi, RUP, Tecnici, Energia, Provveditore) e permesso sulla scheda. Admin e Amministrativi vedono gli atti di tutti; un RUP i suoi e quelli dei contratti di cui è RUP o assistente; gli altri i propri.",
+     "chi": "Utenti con ruolo di redattore (gruppi Amministrativi, RUP, Tecnici, Energia, Provveditore, Patrimonio) e permesso sulla scheda. Admin e Amministrativi vedono gli atti di tutti; un RUP i suoi e quelli dei contratti di cui è RUP o assistente; gli altri i propri.",
      "comandi": [
       "Nuovo atto",
       "filtri RUP e Contratto",

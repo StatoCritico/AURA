@@ -7,10 +7,11 @@ import '../energia/sottoschede.dart' show Sottoscheda, numeroItaliano;
 import '../patrimonio/navigazione.dart';
 import '../patrimonio/pagina_tabella.dart';
 import '../permessi.dart';
+import 'documenti.dart';
 import 'rapporto.dart';
 
 /// Voce «Affitti» (23/12/2026): locazioni attive e passive con rate e aggiornamento ISTAT, spese condominiali, immobili da
-/// reddito, aste, scadenze e indagini. Le tabelle sono griglie di Patrimonio, i rapporti li calcola l'API (common/affitti).
+/// reddito, aste, scadenze, indagini e documenti. Le tabelle sono griglie di Patrimonio, i rapporti li calcola l'API (common/affitti).
 class AffittiPage extends StatefulWidget {
   const AffittiPage({super.key});
 
@@ -23,6 +24,7 @@ class AffittiPage extends StatefulWidget {
     (Icons.gavel_outlined, 'Aste'),
     (Icons.event_outlined, 'Scadenze'),
     (Icons.manage_search_outlined, 'Indagini'),
+    (Icons.description_outlined, 'Documenti'),
     (Icons.percent_outlined, 'Indici'),
   ];
 
@@ -96,8 +98,9 @@ class _AffittiPageState extends State<AffittiPage> with SingleTickerProviderStat
             FiltroRapporto('entro', 'Entro', {'30': '1 mese', '90': '3 mesi', '180': '6 mesi', '365': '1 anno', '730': '2 anni'}, '180'),
           ]),
         'Indagini' => Rapporto('indagini', suRiga: _apriRiga, vuoto: 'Nessuna anomalia.'),
+        'Documenti' => const DocumentiAffitti(),
         _ => _Sottoschede(tabelle: const ['affitti_indici', 'affitti_tassi'], voci: [
-            _tabella('Indice FOI', 'affitti_indici', const []),
+            Sottoscheda(const Scheda.testo('Indice FOI'), (schede, controller) => _IndiceFoi(schede: schede, controller: controller)),
             _tabella('Interesse legale', 'affitti_tassi', const []),
           ]),
       };
@@ -120,9 +123,18 @@ class _AffittiPageState extends State<AffittiPage> with SingleTickerProviderStat
 
 const _sede = FiltroSuperiore('sede_id', 'sedi', 'Sede');
 
+/// Tabelle dalle cui righe si creano documenti già compilati (common/affitti/documenti.py).
+const _conDocumenti = {'affitti_attive', 'affitti_passive', 'affitti_aste', 'affitti_offerte'};
+
 Sottoscheda _tabella(String titolo, String tabella, List<FiltroSuperiore> filtri) => Sottoscheda(
       Scheda.testo(titolo),
-      (schede, controller) => PaginaTabella(tabella: tabella, schede: schede, controllerSchede: controller, filtriSuperiori: filtri),
+      (schede, controller) => PaginaTabella(
+        tabella: tabella,
+        schede: schede,
+        controllerSchede: controller,
+        filtriSuperiori: filtri,
+        azioniScheda: _conDocumenti.contains(tabella) ? (_, riga) => [PulsanteDocumento(tabella: tabella, riga: riga)] : null,
+      ),
     );
 
 Sottoscheda _rapporto(String titolo, Widget rapporto, [String? suggerimento]) => Sottoscheda(
@@ -132,6 +144,29 @@ Sottoscheda _rapporto(String titolo, Widget rapporto, [String? suggerimento]) =>
         Expanded(child: rapporto),
       ]),
     );
+
+/// Tabella dell'indice FOI con lo stato dell'aggiornamento automatico; si ricarica quando arrivano mesi nuovi.
+class _IndiceFoi extends StatefulWidget {
+  const _IndiceFoi({required this.schede, required this.controller});
+
+  final List<Scheda> schede;
+  final TabController controller;
+
+  @override
+  State<_IndiceFoi> createState() => _IndiceFoiState();
+}
+
+class _IndiceFoiState extends State<_IndiceFoi> {
+  int _versione = 0;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Expanded(
+          child: PaginaTabella(key: ValueKey(_versione), tabella: 'affitti_indici', schede: widget.schede, controllerSchede: widget.controller),
+        ),
+        StatoIndiceFoi(suNuovi: () => setState(() => _versione++)),
+      ]);
+}
 
 /// Sottoschede che si aprono da sole quando un'altra pagina chiede una riga di una delle loro [tabelle].
 class _Sottoschede extends StatefulWidget {

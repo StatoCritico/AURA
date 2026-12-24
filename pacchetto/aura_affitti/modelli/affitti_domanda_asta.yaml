@@ -1,0 +1,137 @@
+# AURA – Affitti: domanda di partecipazione all'asta (24/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: AFFITTI_DOMANDA_ASTA
+versione: 1
+titolo: Domanda di partecipazione all'asta
+descrizione: 'Modulo da allegare all''avviso: domanda con le dichiarazioni sostitutive (busta A).'
+tipologia_atto: ISTANZA
+provvedimento: Domanda di partecipazione
+organo: Partecipante
+formula_dispositivo: DICHIARA
+classificazione:
+  fasi: []
+  tipi_contratto:
+  - locazione
+  codici: []
+domande:
+- id: vendita
+  testo: L'asta è per una vendita?
+  tipo: si_no
+  aiuto: 'No: è per una locazione.'
+derivati:
+  SCOPO:
+  - se: vendita
+    valore: LA VENDITA
+  - valore: LA LOCAZIONE
+campi:
+  asta_oggetto:
+    etichetta: Oggetto della procedura
+    tipo: testo
+  ente:
+    etichetta: Azienda
+    tipo: testo
+    fonte: ente
+  struttura:
+    etichetta: Struttura che scrive
+    tipo: testo
+    aiuto: Si compila dall'intestazione scelta in Affitti → Documenti.
+  partecipante:
+    etichetta: Nome e cognome del partecipante
+    tipo: testo
+    obbligatorio: false
+    aiuto: 'Vuoto nel modulo da pubblicare: lo scrive chi partecipa.'
+  nascita:
+    etichetta: Luogo e data di nascita
+    tipo: testo
+    obbligatorio: false
+  residenza:
+    etichetta: Residenza
+    tipo: testo
+    obbligatorio: false
+  partecipante_cf:
+    etichetta: Codice fiscale
+    tipo: testo
+    obbligatorio: false
+  in_nome:
+    etichetta: Per conto di chi partecipa
+    tipo: testo
+    obbligatorio: false
+    aiuto: Se stesso, oppure impresa o ente con sede e partita IVA.
+  data_avviso:
+    etichetta: Avviso pubblicato il
+    tipo: data
+  esperimento:
+    etichetta: Esperimento n.
+    tipo: numero
+    predefinito: '1'
+  cauzione:
+    etichetta: Deposito cauzionale (euro)
+    tipo: importo
+fasi:
+- numero: 1
+  titolo: Titolo
+  sezioni:
+  - titolo: Titolo
+    capoversi:
+    - id: titolo
+      testo: DOMANDA DI PARTECIPAZIONE ALL'ASTA PUBBLICA PER {{SCOPO}} DI {{asta_oggetto}}
+- numero: 2
+  titolo: Partecipante
+  sezioni:
+  - titolo: Partecipante
+    capoversi:
+    - id: ente
+      testo: A {{ente}} – {{struttura}}
+    - id: chi
+      testo: Il sottoscritto/La sottoscritta {{partecipante}}, nato/a a {{nascita}}, residente in {{residenza}}, codice
+        fiscale {{partecipante_cf}}, per conto di {{in_nome}},
+    - id: chiede
+      testo: chiede di partecipare all'asta pubblica indetta con avviso del {{data_avviso}}, esperimento n. {{esperimento}},
+        e, consapevole delle sanzioni penali previste dall'art. 76 del D.P.R. 28 dicembre 2000, n. 445 per le dichiarazioni
+        false, ai sensi degli artt. 46 e 47 dello stesso decreto
+- numero: 3
+  titolo: Dichiarazioni
+  sezioni:
+  - titolo: Dichiarazioni
+    formula: DICHIARA
+    capoversi:
+    - id: capacita
+      testo: di poter contrarre con la pubblica amministrazione e di non essere interdetto, inabilitato o fallito,
+        né sottoposto a liquidazione giudiziale o ad altra procedura concorsuale;
+    - id: condanne
+      testo: di non avere condanne o misure che impediscono di contrarre con la pubblica amministrazione;
+    - id: antimafia
+      verifica: Norma e termine da confermare con l'ufficio.
+      testo: che non esistono cause di divieto, decadenza o sospensione previste dall'art. 67 del decreto legislativo
+        6 settembre 2011, n. 159;
+    - id: debiti
+      testo: di non avere debiti scaduti verso {{ente}};
+    - id: poteri
+      testo: se partecipa per conto di altri, di averne i poteri, come da documento allegato;
+    - id: avviso
+      testo: di avere letto l'avviso d'asta e di accettarne tutte le condizioni;
+    - id: stato
+      testo: di conoscere l'immobile e di accettarlo nello stato di fatto e di diritto in cui si trova;
+    - id: cauzione
+      testo: di avere versato la cauzione di euro {{cauzione}}, come da prova allegata;
+    - id: recapiti
+      testo: 'di ricevere le comunicazioni a questo indirizzo PEC o e-mail: ______________________;'
+    - id: privacy
+      testo: di essere informato che i dati sono trattati per la procedura secondo il Regolamento UE 2016/679.
+- numero: 4
+  titolo: Firma
+  sezioni:
+  - titolo: Firma
+    capoversi:
+    - id: firma
+      testo: |-
+        Luogo e data ______________________
+        Firma ______________________
+scenari:
+- nome: Vendita
+  risposte:
+    vendita: true
+- nome: Locazione
+  risposte:
+    vendita: false

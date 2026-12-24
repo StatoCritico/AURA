@@ -1,0 +1,138 @@
+# AURA – Affitti: richiesta di rimborso delle spese condominiali (24/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: AFFITTI_RIMBORSO_SPESE
+versione: 1
+titolo: Richiesta di rimborso delle spese condominiali
+descrizione: Lettera al conduttore con le quote delle spese a suo carico.
+tipologia_atto: COMUNICAZIONE
+provvedimento: Richiesta di rimborso degli oneri accessori
+organo: Responsabile della struttura
+formula_dispositivo: COMUNICA
+classificazione:
+  fasi: []
+  tipi_contratto:
+  - locazione
+  codici: []
+campi:
+  luogo:
+    etichetta: Luogo
+    tipo: testo
+    obbligatorio: false
+  data_documento:
+    etichetta: Data del documento
+    tipo: data
+  controparte:
+    etichetta: Controparte
+    tipo: testo
+    aiuto: Conduttore nelle locazioni attive, locatore nelle passive.
+  controparte_indirizzo:
+    etichetta: Indirizzo o PEC della controparte
+    tipo: testo
+  immobile:
+    etichetta: Immobile (nome, indirizzo, porzione)
+    tipo: testo
+  spese:
+    etichetta: Spese da rimborsare
+    tipo: elenco
+    minimo: 1
+    sottocampi:
+      descrizione:
+        etichetta: Spesa ed esercizio
+        tipo: testo
+      importo:
+        etichetta: Spesa dell'ente (euro)
+        tipo: importo
+      quota:
+        etichetta: Quota del conduttore (%)
+        tipo: percentuale
+      dovuto:
+        etichetta: Da rimborsare (euro)
+        tipo: importo
+  totale:
+    etichetta: Totale da rimborsare (euro)
+    tipo: importo
+  modalita_pagamento:
+    etichetta: Come si paga
+    tipo: testo
+    aiuto: Es. avviso pagoPA allegato, bonifico su conto di tesoreria.
+    predefinito: avviso pagoPA allegato
+  struttura:
+    etichetta: Struttura che scrive
+    tipo: testo
+    aiuto: Si compila dall'intestazione scelta in Affitti → Documenti.
+  struttura_email:
+    etichetta: E-mail e telefono per informazioni
+    tipo: testo
+    obbligatorio: false
+  firma_nome:
+    etichetta: Chi firma (titolo, nome e cognome)
+    tipo: testo
+  firma_qualifica:
+    etichetta: Qualifica di chi firma
+    tipo: testo
+    aiuto: Es. Responsabile, Direttore.
+fasi:
+- numero: 1
+  titolo: Destinatario e oggetto
+  sezioni:
+  - titolo: Data e destinatario
+    capoversi:
+    - id: data
+      testo: '{{luogo}}, {{data_documento}}'
+    - id: destinatario
+      testo: |-
+        Spett.le {{controparte}}
+        {{controparte_indirizzo}}
+  - titolo: Oggetto
+    oggetto: true
+    capoversi:
+    - id: oggetto
+      testo: rimborso delle spese condominiali – contratto di locazione dell'immobile {{immobile}}
+- numero: 2
+  titolo: Spese
+  sezioni:
+  - titolo: Premessa
+    capoversi:
+    - id: premessa
+      testo: 'Per l''immobile {{immobile}} sono a vostro carico, secondo il contratto, le spese condominiali seguenti:'
+  - titolo: Voci
+    capoversi:
+    - id: voci
+      ripeti_per: spese
+      testo: '- {{spese.descrizione}}: spesa euro {{spese.importo}}, quota a vostro carico {{spese.quota}}%, pari
+        a euro {{spese.dovuto}};'
+  - titolo: Totale
+    capoversi:
+    - id: totale
+      testo: 'Totale da rimborsare: euro {{totale}}.'
+- numero: 3
+  titolo: Richiesta
+  sezioni:
+  - titolo: Richiesta
+    capoversi:
+    - id: richiesta
+      verifica: Norma e termine da confermare con l'ufficio.
+      testo: Vi chiediamo di pagare entro due mesi dal ricevimento di questa richiesta, con {{modalita_pagamento}},
+        come previsto dall'art. 9 della legge 27 luglio 1978, n. 392.
+    - id: documenti
+      testo: Prima di pagare potete chiedere l'elenco delle spese con i criteri di ripartizione e vedere i documenti
+        giustificativi presso {{struttura}}.
+- numero: 4
+  titolo: Chiusura e firma
+  sezioni:
+  - titolo: Chiusura
+    capoversi:
+    - id: informazioni
+      facoltativo: true
+      testo: 'Per informazioni: {{struttura}}, {{struttura_email}}'
+    - id: saluti
+      testo: Distinti saluti.
+  - titolo: Firma
+    capoversi:
+    - id: firma
+      modificabile: false
+      testo: Firmato digitalmente da {{firma_nome}}, {{firma_qualifica}}
+scenari:
+- nome: Prova
+  risposte: {}

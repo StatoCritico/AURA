@@ -49,7 +49,7 @@ class Carta(unittest.TestCase):
         self.assertTrue(testo.startswith("U.O. Impianti Esempio – sede\n\nDICHIARAZIONE DEL RUP\nPremesso che\nDICHIARA:\n- primo;"))
         self.assertNotIn("{{", testo)
         self.assertNotIn("[[", testo)  # la parte vuota sparisce
-        self.assertEqual(_piede(doc), "Tel. 000 1 - Fax ")
+        self.assertEqual(_piede(doc), "Tel. 000 1")  # senza fax sparisce anche l'etichetta
         _, r = odt._leggi_content(doc)
         stili = {odt._testo_paragrafo(p): p.get(odt._TEXT + "style-name") for p in odt._paragrafi(r)}
         attesi = {"DICHIARAZIONE DEL RUP": "Titolo", "Premesso che": "Corpo", "DICHIARA:": "Formula", "- primo;": "Elenco",

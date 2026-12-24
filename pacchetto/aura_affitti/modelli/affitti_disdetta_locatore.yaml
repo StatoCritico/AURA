@@ -1,0 +1,187 @@
+# AURA – Affitti: disdetta della locazione da parte dell'ente (locazione attiva) (24/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: AFFITTI_DISDETTA_LOCATORE
+versione: 1
+titolo: Disdetta della locazione da parte dell'ente (locazione attiva)
+descrizione: 'Lettera al conduttore: l''ente non rinnova la locazione alla scadenza.'
+tipologia_atto: COMUNICAZIONE
+provvedimento: Lettera di disdetta
+organo: Responsabile della struttura
+formula_dispositivo: COMUNICA
+classificazione:
+  fasi: []
+  tipi_contratto:
+  - locazione
+  codici: []
+domande:
+- id: tipo_locazione
+  testo: Che tipo di locazione è?
+  tipo: scelta
+  opzioni:
+    uso_diverso: Uso diverso dall'abitazione
+    abitativa: Abitativa
+    fondo: Fondo rustico
+    altro: Altro (concessione, area, antenna)
+- id: prima_scadenza
+  testo: È la prima scadenza del contratto?
+  tipo: si_no
+  se: tipo_locazione == "uso_diverso" or tipo_locazione == "abitativa"
+  aiuto: Alla prima scadenza la legge ammette il diniego del rinnovo solo per motivi precisi.
+campi:
+  luogo:
+    etichetta: Luogo
+    tipo: testo
+    obbligatorio: false
+  data_documento:
+    etichetta: Data del documento
+    tipo: data
+  controparte:
+    etichetta: Controparte
+    tipo: testo
+    aiuto: Conduttore nelle locazioni attive, locatore nelle passive.
+  controparte_indirizzo:
+    etichetta: Indirizzo o PEC della controparte
+    tipo: testo
+  immobile:
+    etichetta: Immobile (nome, indirizzo, porzione)
+    tipo: testo
+  data_stipula:
+    etichetta: Data di stipula del contratto
+    tipo: data
+    obbligatorio: false
+  registrazione:
+    etichetta: Estremi di registrazione
+    tipo: testo
+    obbligatorio: false
+  ente:
+    etichetta: Azienda
+    tipo: testo
+    fonte: ente
+  data_decorrenza:
+    etichetta: Decorrenza della locazione
+    tipo: data
+  data_scadenza:
+    etichetta: Scadenza della locazione
+    tipo: data
+  motivo:
+    etichetta: Motivo del diniego alla prima scadenza
+    tipo: testo_lungo
+    aiuto: 'Solo per la prima scadenza: uno dei motivi ammessi dalla legge.'
+  struttura:
+    etichetta: Struttura che scrive
+    tipo: testo
+    aiuto: Si compila dall'intestazione scelta in Affitti → Documenti.
+  struttura_email:
+    etichetta: E-mail e telefono per informazioni
+    tipo: testo
+    obbligatorio: false
+  firma_nome:
+    etichetta: Chi firma (titolo, nome e cognome)
+    tipo: testo
+  firma_qualifica:
+    etichetta: Qualifica di chi firma
+    tipo: testo
+    aiuto: Es. Responsabile, Direttore.
+fasi:
+- numero: 1
+  titolo: Destinatario e oggetto
+  sezioni:
+  - titolo: Data e destinatario
+    capoversi:
+    - id: data
+      testo: '{{luogo}}, {{data_documento}}'
+    - id: destinatario
+      testo: |-
+        Spett.le {{controparte}}
+        {{controparte_indirizzo}}
+  - titolo: Oggetto
+    oggetto: true
+    capoversi:
+    - id: oggetto
+      testo: disdetta del contratto di locazione dell'immobile {{immobile}}
+- numero: 2
+  titolo: Premessa
+  sezioni:
+  - titolo: Contratto
+    capoversi:
+    - id: contratto
+      testo: Con contratto del {{data_stipula}}, registrato con estremi {{registrazione}}, {{ente}} vi ha dato in
+        locazione l'immobile {{immobile}}, dal {{data_decorrenza}}. Il periodo in corso scade il {{data_scadenza}}.
+- numero: 3
+  titolo: Disdetta
+  sezioni:
+  - titolo: Disdetta
+    capoversi:
+    - id: disdetta
+      testo: Con la presente {{ente}} comunica la disdetta del contratto. La locazione cessa il {{data_scadenza}}
+        e non si rinnova.
+    - id: diverso_successiva
+      se: tipo_locazione == "uso_diverso" and not prima_scadenza
+      verifica: Dodici mesi prima della scadenza, diciotto per le attività alberghiere. Norma e termine da confermare
+        con l'ufficio.
+      testo: La disdetta è data ai sensi dell'art. 28 della legge 27 luglio 1978, n. 392, con almeno dodici mesi di
+        preavviso sulla scadenza.
+    - id: diverso_prima
+      se: tipo_locazione == "uso_diverso" and prima_scadenza
+      verifica: Alla prima scadenza il diniego è ammesso solo per i motivi dell'art. 29, da indicare nella disdetta.
+        Norma e termine da confermare con l'ufficio.
+      testo: 'Trattandosi della prima scadenza, il rinnovo è negato ai sensi dell''art. 29 della legge 27 luglio 1978,
+        n. 392, per il seguente motivo: {{motivo}}.'
+    - id: abitativa_successiva
+      se: tipo_locazione == "abitativa" and not prima_scadenza
+      verifica: Norma e termine da confermare con l'ufficio.
+      testo: La disdetta è data ai sensi dell'art. 2 della legge 9 dicembre 1998, n. 431, con almeno sei mesi di preavviso
+        sulla scadenza.
+    - id: abitativa_prima
+      se: tipo_locazione == "abitativa" and prima_scadenza
+      verifica: Norma e termine da confermare con l'ufficio.
+      testo: 'Trattandosi della prima scadenza, il rinnovo è negato ai sensi dell''art. 3 della legge 9 dicembre 1998,
+        n. 431, per il seguente motivo: {{motivo}}.'
+    - id: fondo
+      se: tipo_locazione == "fondo"
+      verifica: Norma e termine da confermare con l'ufficio.
+      testo: La disdetta è data ai sensi dell'art. 4 della legge 3 maggio 1982, n. 203, almeno un anno prima della
+        scadenza.
+    - id: altro
+      se: tipo_locazione == "altro"
+      testo: La disdetta è data nei termini previsti dal contratto.
+    - id: rilascio
+      testo: Vi chiediamo di riconsegnare l'immobile entro il {{data_scadenza}}, libero da persone e cose e nello
+        stato in cui è stato ricevuto, salvo il normale deterioramento d'uso. Della riconsegna si redige un verbale,
+        dopo un sopralluogo da concordare con la nostra struttura.
+    - id: avviamento
+      se: tipo_locazione == "uso_diverso"
+      facoltativo: true
+      incluso: false
+      verifica: Riguarda le attività con contatti diretti con il pubblico. Norma e termine da confermare con l'ufficio.
+      testo: L'indennità per la perdita dell'avviamento, se dovuta, è regolata dall'art. 34 della legge 27 luglio
+        1978, n. 392.
+    - id: canoni
+      testo: Fino alla riconsegna restano dovuti il canone e gli oneri accessori.
+- numero: 4
+  titolo: Chiusura e firma
+  sezioni:
+  - titolo: Chiusura
+    capoversi:
+    - id: deposito
+      facoltativo: true
+      testo: Il deposito cauzionale sarà restituito dopo la riconsegna, verificati lo stato dell'immobile e i pagamenti.
+    - id: informazioni
+      facoltativo: true
+      testo: 'Per informazioni: {{struttura}}, {{struttura_email}}'
+    - id: saluti
+      testo: Distinti saluti.
+  - titolo: Firma
+    capoversi:
+    - id: firma
+      modificabile: false
+      testo: Firmato digitalmente da {{firma_nome}}, {{firma_qualifica}}
+scenari:
+- nome: Uso diverso, prima scadenza
+  risposte:
+    tipo_locazione: uso_diverso
+    prima_scadenza: true
+- nome: Fondo rustico
+  risposte:
+    tipo_locazione: fondo

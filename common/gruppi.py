@@ -56,6 +56,7 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("affitti.aste", "Aste", "affitti"),
     ("affitti.scadenze", "Scadenze", "affitti"),
     ("affitti.indagini", "Indagini", "affitti"),
+    ("affitti.documenti", "Documenti", "affitti"),
     ("affitti.indici", "Indici", "affitti"),
     ("contratti", "Contratti", None),
     ("contratti.contratti", "Contratti", "contratti"),
@@ -235,6 +236,7 @@ PREDEFINITI: dict[str, tuple[str, tuple[str, ...]]] = {
     "TECNICI": ("Tecnici", (Ruolo.REDATTORE,)),
     "ENERGIA": ("Energia", (Ruolo.REDATTORE,)),
     "PROVVEDITORE": ("Provveditore", (Ruolo.REDATTORE, Ruolo.CONTROLLORE, Ruolo.GESTORE_MODELLI)),
+    "PATRIMONIO": ("Patrimonio", (Ruolo.REDATTORE,)),  # 24/12/2026: chi segue gli affitti (enti esistenti: migrazione 0200)
     VISITATORI: ("Visitatori", ()),
 }  # fmt: skip
 # gruppi che non si eliminano e non si rinominano, con i ruoli interni fissi
@@ -260,7 +262,9 @@ def ruoli_bloccati(codice: str) -> list[str] | None:
 # gruppi predefiniti di un ente nuovo e per quelli creati con «Nuovo gruppo» (poi si
 # personalizzano); per le installazioni esistenti la migrazione 0081, una volta sola.
 PREDEFINITI_VOCI: dict[str, str] = {"strumenti": USA, "archivi": INATTIVO, "amministrazione": INATTIVO,
-                                  "affitti": INATTIVO}  # dati dei conduttori: lo si dà ai soli colleghi abilitati
+                                  "affitti": INATTIVO}  # dati dei conduttori: solo gruppo Patrimonio e colleghi abilitati
+# Voci principali con un permesso iniziale proprio di un gruppo: prevalgono su PREDEFINITI_VOCI.
+PREDEFINITI_VOCI_GRUPPO: dict[str, dict[str, str]] = {"PATRIMONIO": {"affitti": USA, "patrimonio": USA, "atti": USA}}
 # Permessi predefiniti di singole schede per gruppo (modulo RUP, migrazione 0121): scheda -> {gruppo:
 # permesso}, None = tutti gli altri gruppi (Admin resta sempre «Usa»). Prevalgono su PREDEFINITI_VOCI.
 PREDEFINITI_SCHEDE: dict[str, dict[str | None, str]] = {
@@ -277,7 +281,8 @@ def permesso_iniziale(codice: str, voce: str | None = None) -> str:
         return fisso
     if (scheda := PREDEFINITI_SCHEDE.get(voce or "")) is not None:
         return scheda.get(codice, scheda.get(None, MOSTRA))
-    return PREDEFINITI_VOCI.get((voce or "").split(".", 1)[0], MOSTRA)
+    principale = (voce or "").split(".", 1)[0]
+    return PREDEFINITI_VOCI_GRUPPO.get(codice, {}).get(principale) or PREDEFINITI_VOCI.get(principale, MOSTRA)
 
 
 def basta(permesso: str | None, livello: str) -> bool:

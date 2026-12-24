@@ -7,19 +7,25 @@ Le tabelle si leggono e si scrivono con la griglia di Patrimonio (/api/v1/patrim
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime, timedelta
 from http import HTTPStatus
 from typing import Any
 
 from flask import Blueprint, request
+from sqlalchemy import select
 
 from auth.gruppi import permesso, richiede_voce
-from deps import db_nocobase, richiede_ente_nocobase, utente
+from deps import db, db_nocobase, ente_id, richiede_ente_nocobase, utente
+from routers.bozze import BozzaNuova, crea_bozza, redattore_atti
 from web import ErroreApi, allegato
 from common import gruppi as G
 from common.affitti import analisi as A
 from common.affitti import calcoli as C
+from common.affitti import documenti as D
+from common.affitti import foi as FOI
 from common.affitti import modelli as M
+from common.affitti.impostazioni import impostazioni, intestazione, predefinita
+from common.models import ModelloAtto, Struttura
 from common.nocobase import scrittura
 from common.patrimonio import fogli as F
 from common.patrimonio.tabelle import serializza
@@ -251,3 +257,105 @@ async def trasparenza():
         ("tipo", "Canone", "testo"), ("immobile", "Immobile", "testo"), ("indirizzo", "Indirizzo", "testo"), ("comune", "Comune", "testo"),
         ("contratto", "Tipo di contratto", "testo"), ("canone", "Canone annuo", "euro"), ("importo", f"Importo {anno}", "euro")], righe,
         f"{_n(len(righe), 'contratto', 'contratti')} nel {anno}. L'importo somma le rate del canone pagate nell'anno.")  # fmt: skip
+
+
+# --------------------------------------------------------------------------- indice FOI dall'ISTAT (24/12/2026)
+
+async def _stato_foi() -> dict[str, Any]:
+    i = await impostazioni(db(), ente_id())
+    anno, mese = FOI.mese_atteso(date.today())
+    da_poco = i is not None and i.foi_ultimo is not None and datetime.now() - i.foi_ultimo < timedelta(minutes=10)
+    in_corso = i is not None and (i.foi_richiesto is not None or i.foi_esito == FOI.IN_CORSO and da_poco)
+    return {"in_corso": in_corso, "ultimo": serializza(i.foi_ultimo) if i else None,
+            "esito": i.foi_esito if i else None, "messaggio": i.foi_messaggio if i else None,
+            "manca": None if (anno, mese) in await FOI.presenti(db_nocobase()) else f"{mese:02d}/{anno}"}  # fmt: skip
+
+
+@bp.get("/indici/istat")
+@richiede_voce("affitti", "mostra", scheda=lambda k: "indici")
+async def stato_foi():
+    """Ultimo controllo dell'indice FOI e mese che manca."""
+    richiede_ente_nocobase()
+    return await _stato_foi()
+
+
+@bp.post("/indici/istat")
+@richiede_voce("affitti", "usa", scheda=lambda k: "indici")
+async def aggiorna_foi():
+    """Chiede l'aggiornamento: lo esegue il worker entro un minuto, perché l'ISTAT può rispondere dopo più di un minuto."""
+    richiede_ente_nocobase()
+    i = await impostazioni(db(), ente_id(), crea=True)
+    i.foi_richiesto = datetime.now()
+    await db().commit()
+    return await _stato_foi(), HTTPStatus.ACCEPTED
+
+
+# --------------------------------------------------------------------------- documenti (24/12/2026)
+
+async def _strutture() -> list[Struttura]:
+    return list((await db().scalars(select(Struttura).where(Struttura.ente_id == ente_id(), Struttura.attiva.is_(True)).order_by(Struttura.descrizione))).all())
+
+
+async def _modelli() -> dict[str, ModelloAtto]:
+    """I modelli degli affitti importati e attivi, per codice; di ogni codice la versione più recente."""
+    righe = (await db().scalars(select(ModelloAtto).where(
+        ModelloAtto.ente_id == ente_id(), ModelloAtto.attivo.is_(True), ModelloAtto.codice.in_(list(D.DOCUMENTI))).order_by(ModelloAtto.versione))).all()  # fmt: skip
+    return {m.codice: m for m in righe}
+
+
+@bp.get("/documenti")
+@richiede_voce("affitti", "mostra", scheda=lambda k: "documenti")
+async def documenti():
+    """Modelli di documento degli affitti, da quali tabelle si creano e intestazione in uso."""
+    richiede_ente_nocobase()
+    ci_sono, strutture = await _modelli(), await _strutture()
+    i, usata, pred = await impostazioni(db(), ente_id()), await intestazione(db(), ente_id()), predefinita(strutture)
+    return {
+        "modelli": [{"codice": c, "titolo": t, "tabelle": list(tab), "installato": c in ci_sono,
+                     "descrizione": (ci_sono[c].definizione_json or {}).get("descrizione") if c in ci_sono else None} for c, (t, tab) in D.DOCUMENTI.items()],
+        "intestazione": {"scelta": i.struttura_id if i else None, "usata": usata.descrizione if usata else None,
+                         "predefinita": pred.descrizione if pred else None,
+                         "mancano": [e for e, v in (("responsabile", usata.responsabile), ("qualifica", usata.qualifica), ("PEC", usata.pec),
+                                                    ("e-mail", usata.peo), ("telefono", usata.telefono)) if not v] if usata else []},
+        "strutture": [{"id": s.id, "nome": s.descrizione} for s in strutture],
+    }  # fmt: skip
+
+
+@bp.put("/documenti/intestazione")
+@richiede_voce("affitti", "usa", scheda=lambda k: "documenti")
+async def scegli_intestazione():
+    """La struttura che intesta i documenti degli affitti; `struttura_id` vuoto = la predefinita."""
+    scelta = (request.get_json(silent=True) or {}).get("struttura_id") or None
+    if scelta is not None and scelta not in {s.id for s in await _strutture()}:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Struttura inesistente o non attiva")
+    i = await impostazioni(db(), ente_id(), crea=True)
+    i.struttura_id = scelta
+    await db().commit()
+    return {"scelta": scelta}
+
+
+@bp.post("/documenti")
+@redattore_atti
+@richiede_voce("affitti", "usa", scheda=lambda k: "documenti")
+async def crea_documento():
+    """Un atto libero dal `modello`; con `tabella` e `id` i dati della riga sono già compilati. Si completa in Atti."""
+    corpo = request.get_json(silent=True) or {}
+    codice, tabella, riga = str(corpo.get("modello") or ""), corpo.get("tabella"), None
+    if codice not in D.DOCUMENTI:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Documento sconosciuto")
+    modello = (await _modelli()).get(codice)
+    if modello is None:
+        raise ErroreApi(HTTPStatus.CONFLICT, "Modello non ancora importato: carica il pacchetto «Documenti degli affitti» da Amministrazione → Pacchetti")
+    d = await _dati()
+    if tabella is not None:
+        if tabella not in D.DOCUMENTI[codice][1]:
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Questo documento non si crea da qui")
+        if not G.basta(await permesso(f"affitti.{M.TABELLE[tabella].scheda}"), G.MOSTRA):
+            raise ErroreApi(HTTPStatus.FORBIDDEN, "Non puoi vedere questa scheda di Affitti")
+        righe = {"affitti_attive": d.contratti["attive"], "affitti_passive": d.contratti["passive"], "affitti_aste": d.aste, "affitti_offerte": d.offerte}[tabella]
+        riga = next((x for x in righe if x.id == corpo.get("id")), None)
+        if riga is None:
+            raise ErroreApi(HTTPStatus.NOT_FOUND, "Riga non trovata: forse è stata chiusa")
+    risposte, valori = D.compila(modello.definizione_json or {}, d, tabella, riga, await intestazione(db(), ente_id()))
+    bozza, precompilati = await crea_bozza(db(), BozzaNuova(modello_id=modello.id), risposte, valori)
+    return {"id": bozza.id, "precompilati": precompilati}, HTTPStatus.CREATED

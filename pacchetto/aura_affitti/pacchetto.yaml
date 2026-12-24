@@ -1,0 +1,24 @@
+# Pacchetto AURA: documenti delle locazioni, delle spese condominiali e delle aste (voce Affitti).
+#
+# Lo zip si crea con
+#     python deploy/pacchetto.py crea --cartella pacchetto/aura_affitti
+# e si carica da Amministrazione -> Pacchetti. I codici iniziano con AFFITTI_: AURA li propone in Affitti -> Documenti e
+# nella scheda del contratto, della rata, della spesa o dell'asta (common/affitti/documenti.py), con i dati già compilati e
+# l'intestazione della struttura scelta in Affitti -> Documenti. Solo segnaposto: nessun nome e nessun dato di un ente.
+# A ogni rilascio che cambia i contenuti si aumenta la versione.
+
+nome: Documenti degli affitti AURA
+versione: "2026.12-1"
+descrizione: >-
+  18 modelli per le locazioni attive e passive, le spese condominiali e le aste: disdette, solleciti, aggiornamento ISTAT,
+  rimborsi, contratti, verbali di consegna, avviso d'asta con domanda e offerta, verbale ed esito, prelazione, congruità,
+  autorizzazione regionale, interesse culturale, determinazione. Testi di partenza: i capoversi con norme o termini di
+  legge sono segnati «da verificare» finché l'ufficio non li conferma.
+
+tipologie:
+  - {codice: DETERMINA, descrizione: Determinazione dirigenziale, ordine: 10}
+  - {codice: COMUNICAZIONE, descrizione: Lettera o comunicazione, ordine: 50}
+  - {codice: CONTRATTO, descrizione: Contratto, ordine: 55}
+  - {codice: VERBALE, descrizione: Verbale, ordine: 60}
+  - {codice: AVVISO, descrizione: Avviso pubblico, ordine: 65}
+  - {codice: ISTANZA, descrizione: Istanza o modulo, ordine: 70}

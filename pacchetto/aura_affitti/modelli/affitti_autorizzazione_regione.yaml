@@ -1,0 +1,141 @@
+# AURA – Affitti: richiesta di autorizzazione regionale alla vendita (24/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: AFFITTI_AUTORIZZAZIONE_REGIONE
+versione: 1
+titolo: Richiesta di autorizzazione regionale alla vendita
+descrizione: Istanza alla Regione per vendere un immobile del patrimonio dell'azienda sanitaria.
+tipologia_atto: COMUNICAZIONE
+provvedimento: Richiesta di autorizzazione
+organo: Responsabile della struttura
+formula_dispositivo: CHIEDE
+classificazione:
+  fasi: []
+  tipi_contratto:
+  - locazione
+  codici: []
+campi:
+  luogo:
+    etichetta: Luogo
+    tipo: testo
+    obbligatorio: false
+  data_documento:
+    etichetta: Data del documento
+    tipo: data
+  destinatario:
+    etichetta: Ente o ufficio destinatario
+    tipo: testo
+  destinatario_indirizzo:
+    etichetta: PEC o indirizzo del destinatario
+    tipo: testo
+  asta_oggetto:
+    etichetta: Oggetto della procedura
+    tipo: testo
+  ente:
+    etichetta: Azienda
+    tipo: testo
+    fonte: ente
+  immobile:
+    etichetta: Immobile (nome, indirizzo, porzione)
+    tipo: testo
+  dati_catastali:
+    etichetta: Dati catastali
+    tipo: testo
+    obbligatorio: false
+  motivi:
+    etichetta: Perché l'immobile non serve più
+    tipo: testo_lungo
+  delibera:
+    etichetta: Delibera (numero e data)
+    tipo: testo
+  valore:
+    etichetta: Valore stimato (euro)
+    tipo: importo
+  stima:
+    etichetta: Perizia (autore e data)
+    tipo: testo
+  impiego:
+    etichetta: Uso del ricavato
+    tipo: testo
+  struttura:
+    etichetta: Struttura che scrive
+    tipo: testo
+    aiuto: Si compila dall'intestazione scelta in Affitti → Documenti.
+  struttura_email:
+    etichetta: E-mail e telefono per informazioni
+    tipo: testo
+    obbligatorio: false
+  firma_nome:
+    etichetta: Chi firma (titolo, nome e cognome)
+    tipo: testo
+  firma_qualifica:
+    etichetta: Qualifica di chi firma
+    tipo: testo
+    aiuto: Es. Responsabile, Direttore.
+fasi:
+- numero: 1
+  titolo: Destinatario e oggetto
+  sezioni:
+  - titolo: Data e destinatario
+    capoversi:
+    - id: data
+      testo: '{{luogo}}, {{data_documento}}'
+    - id: destinatario
+      testo: |-
+        A {{destinatario}}
+        {{destinatario_indirizzo}}
+  - titolo: Oggetto
+    oggetto: true
+    capoversi:
+    - id: oggetto
+      testo: richiesta di autorizzazione alla vendita – {{asta_oggetto}}
+- numero: 2
+  titolo: Premessa
+  sezioni:
+  - titolo: Premessa
+    formula: Premesso che
+    capoversi:
+    - id: proprieta
+      testo: '{{ente}} è proprietaria dell''immobile {{immobile}}, dati catastali {{dati_catastali}};'
+    - id: non_strumentale
+      testo: 'l''immobile non serve più alle attività istituzionali, per i motivi seguenti: {{motivi}};'
+    - id: programma
+      testo: la vendita è prevista da {{delibera}};
+    - id: valore
+      testo: il valore stimato è di euro {{valore}}, secondo {{stima}};
+    - id: impiego
+      testo: il ricavato sarà destinato a {{impiego}};
+- numero: 3
+  titolo: Richiesta
+  sezioni:
+  - titolo: Richiesta
+    capoversi:
+    - id: richiesta
+      verifica: Verificare comma, norme regionali e procedura della Regione. Norma e termine da confermare con l'ufficio.
+      testo: si chiede l'autorizzazione alla vendita ai sensi dell'art. 5, comma 2, del decreto legislativo 30 dicembre
+        1992, n. 502, e della normativa regionale.
+    - id: allegati
+      testo: |-
+        Si allegano:
+        - deliberazione che dispone la vendita;
+        - perizia di stima;
+        - visure e planimetrie catastali;
+        - esito della verifica dell'interesse culturale, se dovuta.
+- numero: 4
+  titolo: Chiusura e firma
+  sezioni:
+  - titolo: Chiusura
+    capoversi:
+    - id: informazioni
+      facoltativo: true
+      testo: 'Per informazioni: {{struttura}}, {{struttura_email}}'
+    - id: saluti
+      testo: Distinti saluti.
+  - titolo: Firma
+    capoversi:
+    - id: firma
+      modificabile: false
+      testo: Firmato digitalmente da {{firma_nome}}, {{firma_qualifica}}
+scenari:
+- nome: Prova
+  risposte: {}

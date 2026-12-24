@@ -92,6 +92,8 @@ class _ServerMcpPanelState extends State<ServerMcpPanel> {
                   'alle sedi di AURA.',
               '«Contratti pubblici (ANAC)» dà i contratti dell\'ente pubblicati da ANAC e il confronto con quelli di '
                   'AURA (contenitore mcp-anac), dalla copia che si scarica con «Aggiorna ora» nella sua scheda.',
+              '«ISTAT» dà le statistiche ufficiali (contenitore mcp-istat, server di onData): AURA lo usa per l\'indice FOI dei '
+                  'canoni di Affitti. Deve poter uscire verso esploradati.istat.it; la prima risposta può richiedere più di un minuto.',
               '«Energia» dà in sola lettura sedi, APE e diagnosi, impianti, consumi, CER e pratiche GSE degli archivi di '
                   'AURA (contenitore mcp-energia), senza nominativi. Li legge chiunque usi l\'assistente, anche senza permessi '
                   'sulla voce Energia. Si attiva qui a mano dopo aver avviato il contenitore.',
@@ -328,6 +330,7 @@ class _SchedaServerState extends State<_SchedaServer> {
           'normattiva' => const ['normattiva-mcp', 'supergateway', 'normattiva'],
           'zornade' => const ['zornade-mcp'],
           'anac' => const ['anac-opendata'],
+          'istat' => const ['istat-mcp', 'istat-foi'],
           _ => const <String>[],
         }),
       ],

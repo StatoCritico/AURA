@@ -1,0 +1,248 @@
+# AURA – Affitti: contratto di locazione attiva (uso diverso) (24/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: AFFITTI_CONTRATTO_ATTIVA
+versione: 1
+titolo: Contratto di locazione attiva (uso diverso)
+descrizione: L'ente dà in locazione un immobile per uso diverso dall'abitazione (L. 392/1978).
+tipologia_atto: CONTRATTO
+provvedimento: Contratto di locazione
+organo: Parti del contratto
+formula_dispositivo: SI CONVIENE E SI STIPULA
+classificazione:
+  fasi: []
+  tipi_contratto:
+  - locazione
+  codici: []
+campi:
+  immobile:
+    etichetta: Immobile (nome, indirizzo, porzione)
+    tipo: testo
+  ente:
+    etichetta: Azienda
+    tipo: testo
+    fonte: ente
+  firma_nome:
+    etichetta: Chi firma (titolo, nome e cognome)
+    tipo: testo
+  firma_qualifica:
+    etichetta: Qualifica di chi firma
+    tipo: testo
+    aiuto: Es. Responsabile, Direttore.
+  struttura:
+    etichetta: Struttura che scrive
+    tipo: testo
+    aiuto: Si compila dall'intestazione scelta in Affitti → Documenti.
+  atto:
+    etichetta: Atto di riferimento (numero e data)
+    tipo: testo
+  controparte:
+    etichetta: Controparte
+    tipo: testo
+    aiuto: Conduttore nelle locazioni attive, locatore nelle passive.
+  controparte_cf:
+    etichetta: Codice fiscale o partita IVA della controparte
+    tipo: codice_fiscale_piva
+    obbligatorio: false
+  controparte_indirizzo:
+    etichetta: Indirizzo o PEC della controparte
+    tipo: testo
+  controparte_rappresentante:
+    etichetta: Chi firma per la controparte e in quale veste
+    tipo: testo
+    aiuto: Es. la persona stessa, il legale rappresentante.
+  dati_catastali:
+    etichetta: Dati catastali
+    tipo: testo
+    obbligatorio: false
+  superficie_mq:
+    etichetta: Superficie (m²)
+    tipo: numero
+    obbligatorio: false
+  uso:
+    etichetta: Destinazione d'uso
+    tipo: testo
+  durata_anni:
+    etichetta: Durata (anni)
+    tipo: numero
+    predefinito: '6'
+  data_decorrenza:
+    etichetta: Decorrenza della locazione
+    tipo: data
+  data_scadenza:
+    etichetta: Scadenza della locazione
+    tipo: data
+  canone_annuo:
+    etichetta: Canone annuo (euro)
+    tipo: importo
+  periodicita:
+    etichetta: Rate
+    tipo: testo
+    aiuto: Es. mensile, trimestrale.
+    predefinito: mensile
+  rata:
+    etichetta: Importo della rata (euro)
+    tipo: importo
+  giorno_scadenza:
+    etichetta: Giorno del mese in cui scade la rata
+    tipo: numero
+    predefinito: '5'
+  modalita_pagamento:
+    etichetta: Come si paga
+    tipo: testo
+    aiuto: Es. avviso pagoPA allegato, bonifico su conto di tesoreria.
+    predefinito: avviso pagoPA allegato
+  istat_percentuale:
+    etichetta: Quota della variazione ISTAT applicata (%)
+    tipo: percentuale
+    predefinito: '75'
+  congruita:
+    etichetta: Parere di congruità (chi, numero e data)
+    tipo: testo
+  deposito:
+    etichetta: Deposito cauzionale (euro)
+    tipo: importo
+  registra:
+    etichetta: Chi registra il contratto
+    tipo: testo
+    predefinito: locatore
+  informativa_privacy:
+    etichetta: Pagina dell'informativa sulla privacy
+    tipo: testo
+    fonte: ente
+    obbligatorio: false
+  luogo:
+    etichetta: Luogo
+    tipo: testo
+    obbligatorio: false
+  data_documento:
+    etichetta: Data del documento
+    tipo: data
+fasi:
+- numero: 1
+  titolo: Titolo
+  sezioni:
+  - titolo: Titolo
+    capoversi:
+    - id: titolo
+      testo: CONTRATTO DI LOCAZIONE DI IMMOBILE PER USO DIVERSO DALL'ABITAZIONE – {{immobile}}
+- numero: 2
+  titolo: Parti
+  sezioni:
+  - titolo: Parti
+    capoversi:
+    - id: fra
+      testo: Tra
+    - id: locatore
+      testo: '{{ente}}, rappresentata da {{firma_nome}}, {{firma_qualifica}} di {{struttura}}, in esecuzione di {{atto}},
+        di seguito «locatore»,'
+    - id: e
+      testo: e
+    - id: conduttore
+      testo: '{{controparte}}, codice fiscale o partita IVA {{controparte_cf}}, con sede o residenza in {{controparte_indirizzo}},
+        rappresentata da {{controparte_rappresentante}}, di seguito «conduttore»,'
+    - id: conviene
+      testo: si conviene e si stipula quanto segue.
+- numero: 3
+  titolo: Articoli
+  numerazione: automatica
+  sezioni:
+  - titolo: Articoli
+    capoversi:
+    - id: oggetto_loc
+      testo: Oggetto. Il locatore concede in locazione al conduttore, che accetta, l'immobile {{immobile}}, dati catastali
+        {{dati_catastali}}, superficie {{superficie_mq}} m².
+    - id: uso
+      testo: Uso. L'immobile è destinato a {{uso}}. Il conduttore non può cambiarne l'uso, neppure in parte, senza
+        il consenso scritto del locatore.
+    - id: durata
+      verifica: 'Artt. 27-29 L. 392/1978: durata minima sei anni (nove per gli alberghi) e disdetta con dodici mesi
+        di preavviso. Norma e termine da confermare con l''ufficio.'
+      testo: Durata. La locazione dura {{durata_anni}} anni, dal {{data_decorrenza}} al {{data_scadenza}}, e si rinnova
+        per un uguale periodo se nessuna delle parti invia disdetta con PEC o raccomandata almeno dodici mesi prima
+        della scadenza.
+    - id: recesso
+      facoltativo: true
+      incluso: false
+      verifica: 'Art. 27, comma 7, L. 392/1978: recesso convenzionale. Norma e termine da confermare con l''ufficio.'
+      testo: Recesso. Il conduttore può recedere in qualsiasi momento con PEC o raccomandata, con almeno sei mesi
+        di preavviso.
+    - id: canone
+      testo: Canone. Il canone annuo è di euro {{canone_annuo}}, oltre all'IVA se dovuta, da pagare in rate anticipate,
+        con periodicità {{periodicita}}, di euro {{rata}} ciascuna entro il giorno {{giorno_scadenza}} del primo mese
+        del periodo, con {{modalita_pagamento}}.
+    - id: istat
+      verifica: 'Art. 32 L. 392/1978: per le durate minime di legge non oltre il 75%. Norma e termine da confermare
+        con l''ufficio.'
+      testo: Aggiornamento. Dal secondo anno il canone si aggiorna ogni anno, su richiesta del locatore, nella misura
+        del {{istat_percentuale}}% della variazione dell'indice ISTAT dei prezzi al consumo per le famiglie di operai
+        e impiegati (FOI), senza tabacchi.
+    - id: congruita
+      facoltativo: true
+      incluso: false
+      testo: Congruità. Il canone è stato ritenuto congruo con parere {{congruita}}.
+    - id: deposito
+      facoltativo: true
+      incluso: true
+      verifica: 'Art. 11 L. 392/1978: non oltre tre mensilità del canone. Norma e termine da confermare con l''ufficio.'
+      testo: Deposito cauzionale. A garanzia degli obblighi il conduttore versa euro {{deposito}}. Il deposito non
+        vale come pagamento dei canoni e si restituisce dopo la riconsegna, con gli interessi legali.
+    - id: oneri
+      verifica: Art. 9 L. 392/1978. Norma e termine da confermare con l'ufficio.
+      testo: Oneri accessori. Sono a carico del conduttore i consumi, la pulizia, la fornitura dei servizi comuni
+        e le spese condominiali ordinarie, da rimborsare entro due mesi dalla richiesta documentata.
+    - id: manutenzione
+      testo: Manutenzione. La piccola manutenzione è a carico del conduttore; la manutenzione straordinaria e quella
+        ordinaria non dovuta all'uso sono a carico del locatore.
+    - id: lavori
+      testo: Modifiche. Ogni lavoro o modifica richiede il consenso scritto del locatore. Al termine le opere restano
+        all'immobile senza compenso, salvo la richiesta di ripristino.
+    - id: stato
+      testo: Consegna. L'immobile è consegnato con verbale che ne descrive lo stato, gli impianti e le letture dei
+        contatori. Al termine si riconsegna nello stesso stato, salvo il normale deterioramento d'uso.
+    - id: impianti
+      verifica: 'D.Lgs. 192/2005, art. 6: obbligo di APE e casi esclusi. Norma e termine da confermare con l''ufficio.'
+      testo: Impianti e prestazione energetica. Il conduttore dichiara di avere ricevuto le informazioni e la documentazione,
+        compreso l'attestato di prestazione energetica (APE), copia del quale è allegata.
+    - id: sublocazione
+      testo: Cessione e sublocazione. Il conduttore non può sublocare né cedere il contratto senza il consenso scritto
+        del locatore, salvo quanto previsto dalla legge.
+    - id: assicurazione
+      facoltativo: true
+      incluso: true
+      testo: Responsabilità e assicurazione. Il conduttore è custode dell'immobile e risponde dei danni dovuti all'uso.
+        Prima della consegna presenta una polizza per i rischi locativi e la responsabilità civile.
+    - id: risoluzione
+      testo: Risoluzione. Il mancato pagamento del canone o degli oneri, il cambio d'uso non autorizzato e la sublocazione
+        vietata sono causa di risoluzione ai sensi dell'art. 1456 del codice civile.
+    - id: registrazione
+      verifica: 'Art. 8 L. 392/1978 e D.P.R. 131/1986: misura, esenzioni e termine. Norma e termine da confermare
+        con l''ufficio.'
+      testo: Registrazione. Il contratto si registra entro trenta giorni a cura del {{registra}}. L'imposta di registro
+        è divisa a metà fra le parti; l'imposta di bollo è a carico del conduttore.
+    - id: privacy
+      testo: 'Dati personali. I dati sono trattati per la gestione del contratto e per gli obblighi di legge, secondo
+        il Regolamento UE 2016/679. Informativa: {{informativa_privacy}}.'
+    - id: foro
+      testo: Controversie. Per le controversie è competente il foro del luogo in cui si trova l'immobile.
+    - id: rinvio
+      testo: Rinvio. Per quanto non previsto valgono il codice civile e le leggi sulle locazioni.
+- numero: 4
+  titolo: Firme
+  sezioni:
+  - titolo: Firme
+    capoversi:
+    - id: luogo
+      testo: Letto, approvato e sottoscritto. {{luogo}}, {{data_documento}}
+    - id: firme
+      testo: |-
+        Per il locatore: {{firma_nome}}, {{firma_qualifica}} (firma digitale)
+        Per il conduttore: {{controparte_rappresentante}} (firma)
+    - id: vessatorie
+      verifica: Elenco delle clausole da approvare a parte, secondo quelle rimaste nel contratto. Norma e termine
+        da confermare con l'ufficio.
+      testo: Ai sensi degli artt. 1341 e 1342 del codice civile il conduttore approva specificamente gli articoli
+        su recesso, deposito, modifiche, cessione e sublocazione, risoluzione e controversie.
+scenari:
+- nome: Prova
+  risposte: {}

@@ -1,0 +1,159 @@
+# AURA – Affitti: verbale di consegna o riconsegna dell'immobile (24/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: AFFITTI_VERBALE_CONSEGNA
+versione: 1
+titolo: Verbale di consegna o riconsegna dell'immobile
+descrizione: Verbale in contraddittorio all'inizio o alla fine della locazione.
+tipologia_atto: VERBALE
+provvedimento: Verbale
+organo: Parti presenti
+formula_dispositivo: SI DÀ ATTO
+classificazione:
+  fasi: []
+  tipi_contratto:
+  - locazione
+  codici: []
+domande:
+- id: riconsegna
+  testo: È una riconsegna (fine della locazione)?
+  tipo: si_no
+- id: danni_presenti
+  testo: Ci sono danni o mancanze?
+  tipo: si_no
+  se: riconsegna
+derivati:
+  TIPO:
+  - se: riconsegna
+    valore: RICONSEGNA
+  - valore: CONSEGNA
+campi:
+  immobile:
+    etichetta: Immobile (nome, indirizzo, porzione)
+    tipo: testo
+  data_documento:
+    etichetta: Data del documento
+    tipo: data
+  dati_catastali:
+    etichetta: Dati catastali
+    tipo: testo
+    obbligatorio: false
+  ente:
+    etichetta: Azienda
+    tipo: testo
+    fonte: ente
+  presenti_ente:
+    etichetta: Presenti per l'ente
+    tipo: testo
+  controparte:
+    etichetta: Controparte
+    tipo: testo
+    aiuto: Conduttore nelle locazioni attive, locatore nelle passive.
+  presenti_controparte:
+    etichetta: Presenti per la controparte
+    tipo: testo
+  data_decorrenza:
+    etichetta: Decorrenza della locazione
+    tipo: data
+  registrazione:
+    etichetta: Estremi di registrazione
+    tipo: testo
+    obbligatorio: false
+  stato_locali:
+    etichetta: Stato dei locali
+    tipo: testo_lungo
+  impianti:
+    etichetta: Impianti e arredi
+    tipo: testo_lungo
+  lettura_luce:
+    etichetta: Lettura energia elettrica
+    tipo: testo
+    obbligatorio: false
+  lettura_gas:
+    etichetta: Lettura gas
+    tipo: testo
+    obbligatorio: false
+  lettura_acqua:
+    etichetta: Lettura acqua
+    tipo: testo
+    obbligatorio: false
+  chiavi:
+    etichetta: Mazzi di chiavi
+    tipo: numero
+    predefinito: '1'
+  danni:
+    etichetta: Danni o mancanze
+    tipo: testo_lungo
+  termine_giorni:
+    etichetta: Giorni per rispondere o pagare
+    tipo: numero
+    predefinito: '15'
+fasi:
+- numero: 1
+  titolo: Titolo
+  sezioni:
+  - titolo: Titolo
+    capoversi:
+    - id: titolo
+      testo: VERBALE DI {{TIPO}} DELL'IMMOBILE {{immobile}}
+- numero: 2
+  titolo: Presenti
+  sezioni:
+  - titolo: Presenti
+    capoversi:
+    - id: presenti
+      testo: |-
+        Il {{data_documento}}, presso l'immobile {{immobile}}, dati catastali {{dati_catastali}}, si sono riuniti:
+        - per {{ente}}: {{presenti_ente}};
+        - per {{controparte}}: {{presenti_controparte}}.
+    - id: contratto
+      testo: Il verbale riguarda la locazione decorrente dal {{data_decorrenza}}, contratto registrato con estremi
+        {{registrazione}}.
+- numero: 3
+  titolo: Stato dell'immobile
+  sezioni:
+  - titolo: Stato
+    capoversi:
+    - id: stato
+      testo: 'Le parti hanno visitato i locali e ne constatano lo stato seguente: {{stato_locali}}.'
+    - id: impianti
+      testo: 'Impianti e arredi: {{impianti}}.'
+    - id: contatori
+      testo: 'Letture dei contatori: energia elettrica {{lettura_luce}}, gas {{lettura_gas}}, acqua {{lettura_acqua}}.'
+    - id: chiavi
+      testo: Si consegnano n. {{chiavi}} mazzi di chiavi.
+    - id: danni
+      se: riconsegna and danni_presenti
+      testo: 'Sono stati rilevati i danni o le mancanze seguenti: {{danni}}. Le parti concordano di regolarne i costi
+        entro {{termine_giorni}} giorni.'
+    - id: senza_danni
+      se: riconsegna and not danni_presenti
+      testo: Non risultano danni oltre il normale deterioramento d'uso.
+    - id: libero
+      se: riconsegna
+      testo: L'immobile è riconsegnato libero da persone e cose e da questa data il conduttore ne è liberato dalla
+        custodia.
+    - id: custodia
+      se: not riconsegna
+      testo: Da questa data il conduttore è custode dell'immobile.
+    - id: foto
+      facoltativo: true
+      testo: Al verbale sono allegate le fotografie dei locali.
+- numero: 4
+  titolo: Firme
+  sezioni:
+  - titolo: Firme
+    capoversi:
+    - id: firme
+      testo: |-
+        Letto, approvato e sottoscritto.
+        Per {{ente}}: ______________________
+        Per {{controparte}}: ______________________
+scenari:
+- nome: Consegna
+  risposte:
+    riconsegna: false
+- nome: Riconsegna con danni
+  risposte:
+    riconsegna: true
+    danni_presenti: true

@@ -1,0 +1,198 @@
+# AURA – Affitti: determinazione per locazioni e aste (24/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: AFFITTI_DETERMINA
+versione: 1
+titolo: Determinazione per locazioni e aste
+descrizione: Atto con cui si approva un contratto di locazione, si indice un'asta o la si aggiudica.
+tipologia_atto: DETERMINA
+provvedimento: Determinazione dirigenziale
+organo: Responsabile della struttura
+formula_dispositivo: DETERMINA
+classificazione:
+  fasi: []
+  tipi_contratto:
+  - locazione
+  codici: []
+domande:
+- id: tipo
+  testo: Che cosa decide l'atto?
+  tipo: scelta
+  opzioni:
+    attiva: Dare in locazione
+    passiva: Prendere in locazione
+    indizione: Indire un'asta
+    aggiudicazione: Aggiudicare un'asta
+derivati:
+  cosa:
+  - se: tipo == "attiva"
+    valore: locazione attiva
+  - se: tipo == "passiva"
+    valore: locazione passiva
+  - se: tipo == "indizione"
+    valore: indizione di asta pubblica
+  - valore: aggiudicazione di asta pubblica
+campi:
+  immobile:
+    etichetta: Immobile (nome, indirizzo, porzione)
+    tipo: testo
+  delibera_atti:
+    etichetta: Deliberazione sulle tipologie di atti e sulle competenze dei dirigenti (numero e data)
+    tipo: testo
+    fonte: ente
+  motivazione:
+    etichetta: Motivazione
+    tipo: testo_lungo
+  canone_annuo:
+    etichetta: Canone annuo (euro)
+    tipo: importo
+  congruita:
+    etichetta: Parere di congruità (chi, numero e data)
+    tipo: testo
+  copertura:
+    etichetta: Conto o budget della spesa
+    tipo: testo
+  base:
+    etichetta: Base d'asta (euro)
+    tipo: importo
+    aiuto: Prezzo per la vendita, canone annuo per la locazione.
+  stima:
+    etichetta: Perizia (autore e data)
+    tipo: testo
+  seduta:
+    etichetta: Seduta pubblica
+    tipo: data
+  aggiudicatario:
+    etichetta: Aggiudicatario
+    tipo: testo
+  aggiudicazione:
+    etichetta: Importo di aggiudicazione (euro)
+    tipo: importo
+  controparte:
+    etichetta: Controparte
+    tipo: testo
+    aiuto: Conduttore nelle locazioni attive, locatore nelle passive.
+  data_decorrenza:
+    etichetta: Decorrenza della locazione
+    tipo: data
+  data_scadenza:
+    etichetta: Scadenza della locazione
+    tipo: data
+  asta_oggetto:
+    etichetta: Oggetto della procedura
+    tipo: testo
+  responsabile_procedimento:
+    etichetta: Responsabile del procedimento
+    tipo: testo
+  firma_nome:
+    etichetta: Chi firma (titolo, nome e cognome)
+    tipo: testo
+  firma_qualifica:
+    etichetta: Qualifica di chi firma
+    tipo: testo
+    aiuto: Es. Responsabile, Direttore.
+fasi:
+- numero: 1
+  titolo: Oggetto
+  sezioni:
+  - titolo: Oggetto
+    oggetto: true
+    capoversi:
+    - id: oggetto
+      testo: '{{cosa}} – {{immobile}}'
+- numero: 2
+  titolo: Motivazione
+  sezioni:
+  - titolo: Richiami
+    formula: Visti
+    capoversi:
+    - id: competenza
+      testo: '{{delibera_atti}}, sulle competenze dei dirigenti;'
+    - id: locazioni
+      se: tipo == "attiva" or tipo == "passiva"
+      verifica: Norma e termine da confermare con l'ufficio.
+      testo: la legge 27 luglio 1978, n. 392, sulle locazioni di immobili urbani;
+    - id: esclusione
+      se: tipo == "passiva"
+      verifica: Norma e termine da confermare con l'ufficio.
+      testo: l'art. 56, comma 1, lettera e), del decreto legislativo 31 marzo 2023, n. 36, che esclude dal codice
+        dei contratti pubblici la locazione e l'acquisto di immobili;
+    - id: contabilita
+      se: tipo == "indizione" or tipo == "aggiudicazione"
+      verifica: Norma e termine da confermare con l'ufficio.
+      testo: il regio decreto 23 maggio 1924, n. 827, sull'amministrazione del patrimonio e sulla contabilità generale
+        dello Stato;
+  - titolo: Premesse
+    formula: Premesso che
+    capoversi:
+    - id: motivo
+      testo: '{{motivazione}};'
+    - id: congruo
+      se: tipo == "attiva" or tipo == "passiva"
+      testo: il canone annuo di euro {{canone_annuo}} è congruo, secondo {{congruita}};
+    - id: spesa
+      se: tipo == "passiva"
+      testo: la spesa trova copertura su {{copertura}};
+    - id: base
+      se: tipo == "indizione"
+      testo: la base d'asta è di euro {{base}}, secondo {{stima}};
+    - id: verbale
+      se: tipo == "aggiudicazione"
+      testo: dal verbale del {{seduta}} risulta migliore offerente {{aggiudicatario}}, per euro {{aggiudicazione}},
+        e i controlli sulle dichiarazioni hanno dato esito regolare;
+    - id: conflitti
+      testo: il responsabile del procedimento e chi firma non hanno conflitti di interessi, neppure potenziali;
+- numero: 3
+  titolo: Dispositivo
+  formula: DETERMINA
+  numerazione: automatica
+  sezioni:
+  - titolo: Dispositivo
+    capoversi:
+    - id: attiva
+      se: tipo == "attiva"
+      testo: di dare in locazione a {{controparte}} l'immobile {{immobile}}, dal {{data_decorrenza}} al {{data_scadenza}},
+        al canone annuo di euro {{canone_annuo}}, e di approvare lo schema di contratto allegato;
+    - id: passiva
+      se: tipo == "passiva"
+      testo: di prendere in locazione da {{controparte}} l'immobile {{immobile}}, dal {{data_decorrenza}} al {{data_scadenza}},
+        al canone annuo di euro {{canone_annuo}}, e di approvare lo schema di contratto allegato;
+    - id: indice
+      se: tipo == "indizione"
+      testo: di indire un'asta pubblica per {{asta_oggetto}}, con base di euro {{base}}, e di approvare l'avviso e
+        i moduli allegati;
+    - id: aggiudica
+      se: tipo == "aggiudicazione"
+      testo: di approvare il verbale e di aggiudicare in via definitiva l'asta per {{asta_oggetto}} a {{aggiudicatario}},
+        per euro {{aggiudicazione}};
+    - id: imputa
+      se: tipo == "passiva"
+      testo: di imputare la spesa a {{copertura}};
+    - id: rp
+      testo: di nominare responsabile del procedimento {{responsabile_procedimento}};
+    - id: trasparenza
+      verifica: Norma e termine da confermare con l'ufficio.
+      testo: di pubblicare i dati previsti dall'art. 30 del decreto legislativo 14 marzo 2013, n. 33;
+    - id: trasmette
+      testo: di trasmettere l'atto alle strutture interessate.
+- numero: 4
+  titolo: Chiusura e firma
+  sezioni:
+  - titolo: Firma
+    capoversi:
+    - id: firma
+      modificabile: false
+      testo: Firmato digitalmente da {{firma_nome}}, {{firma_qualifica}}
+scenari:
+- nome: Attiva
+  risposte:
+    tipo: attiva
+- nome: Passiva
+  risposte:
+    tipo: passiva
+- nome: Indizione
+  risposte:
+    tipo: indizione
+- nome: Aggiudicazione
+  risposte:
+    tipo: aggiudicazione

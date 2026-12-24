@@ -632,6 +632,7 @@ class Worker:
             await self.affitti.controlla()
         except Exception:
             log.exception("Errore nel controllo delle scadenze degli affitti")
+        self.affitti.avvia_foi()  # indice FOI dal server MCP dell'ISTAT (24/12/2026)
         try:
             await self.trasparenza_sito.manutenzione()
         except Exception:
@@ -802,6 +803,7 @@ class Worker:
         await self.modello_ia.ferma()
         await self.siseps.ferma()
         await self.anac.ferma()
+        await self.affitti.ferma()
         await self.ccnl.ferma()
         await self.cpv.ferma()
         await self.specialistica.attendi()

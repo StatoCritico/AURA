@@ -1,10 +1,12 @@
-"""Affitti (23/12/2026): ogni lunedì (dalle 7) un'e-mail con le scadenze passate o entro 90 giorni di locazioni, spese
-condominiali e aste, ai destinatari del tipo «Scadenze degli affitti». Senza destinatari scelti non parte: contiene i nomi dei
+"""Affitti: indice FOI dall'ISTAT (24/12/2026, common/affitti/foi.py), in un task a parte perché può durare più di un minuto, e
+(23/12/2026) ogni lunedì (dalle 7) un'e-mail con le scadenze passate o entro 90 giorni di locazioni, spese
+condominiali e aste, ai destinatari del tipo «Scadenze degli affitti» o, senza scelte, al gruppo Patrimonio: contiene i nomi dei
 conduttori. Una sola e-mail a settimana per ente; nessuna se non c'è niente in scadenza.
 """
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import date, datetime
 
@@ -13,6 +15,7 @@ from sqlalchemy import select
 from common import destinatari_email as DE
 from common import posta
 from common.affitti import analisi as A
+from common.affitti import foi as FOI
 from common.models import Ente
 
 log = logging.getLogger("atti_worker.affitti")
@@ -39,6 +42,47 @@ class LavoriAffitti:
         self.sessionmaker_nocobase = sessionmaker_nocobase or sessionmaker
         self.settings = settings
         self._ultima: date | None = None
+        self._foi: asyncio.Task | None = None
+
+    async def _enti(self, db) -> list[Ente]:
+        """L'ente dei dati delle sedi: uno solo."""
+        codice = (getattr(self.settings, "nocobase_ente", "") or "").strip()
+        return [e for e in (await db.scalars(select(Ente).where(Ente.attivo.is_(True)))).all() if not codice or e.codice == codice][:1]
+
+    def avvia_foi(self) -> bool:
+        """Avvia il controllo dell'indice FOI, uno alla volta."""
+        if self._foi is not None and not self._foi.done():
+            return False
+        self._foi = asyncio.create_task(self._esegui_foi())
+        return True
+
+    async def _esegui_foi(self) -> None:
+        try:
+            await self.aggiorna_foi()
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            log.exception("Errore nell'aggiornamento dell'indice FOI")
+
+    async def aggiorna_foi(self, adesso: datetime | None = None, http=None) -> str | None:
+        """L'esito, o None se non è il momento."""
+        adesso = adesso or datetime.now()
+        async with self.sessionmaker() as db, self.sessionmaker_nocobase() as dbn:
+            for ente in await self._enti(db):
+                if not await FOI.da_fare(db, dbn, ente.id, adesso):
+                    return None
+                esito = await FOI.aggiorna(db, dbn, ente.id, self.settings, adesso, http)
+                log.log(logging.INFO if esito == FOI.OK else logging.WARNING, "Indice FOI: %s", esito)
+                return esito
+        return None
+
+    async def ferma(self) -> None:
+        if self._foi is not None and not self._foi.done():
+            self._foi.cancel()
+            try:
+                await self._foi
+            except (asyncio.CancelledError, Exception):
+                pass
 
     async def controlla(self, adesso: datetime | None = None) -> int:
         """Se è il momento, accoda le e-mail; restituisce quante."""
@@ -46,11 +90,9 @@ class LavoriAffitti:
         if adesso.weekday() != 0 or adesso.hour < 7 or self._ultima == adesso.date():
             return 0
         self._ultima = adesso.date()
-        codice = (getattr(self.settings, "nocobase_ente", "") or "").strip()
         inviate = 0
         async with self.sessionmaker() as db:
-            enti = [e for e in (await db.scalars(select(Ente).where(Ente.attivo.is_(True)))).all() if not codice or e.codice == codice]
-            for ente in enti[:1]:  # i dati delle sedi sono di un solo ente
+            for ente in await self._enti(db):
                 if not (utenti := await DE.destinatari(db, ente.id, TIPO)):
                     continue
                 async with self.sessionmaker_nocobase() as dbn:

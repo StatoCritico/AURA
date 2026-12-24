@@ -3,17 +3,30 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 24/12/2026 – Affitti: documenti già compilati, indice FOI dall'ISTAT, gruppo Patrimonio
+
+- **Documenti** (scheda nuova di Affitti e pulsante «Crea documento» su contratti, aste e offerte): 18 modelli nel pacchetto
+  `pacchetto/aura_affitti` (codici `AFFITTI_…`), da importare. Nascono come atti liberi con i dati già compilati
+  (`common/affitti/documenti.py`) e si completano in Atti. I capoversi con norme o termini sono «da verificare».
+- **Intestazione** dei soli documenti degli affitti: struttura scelta in Affitti → Documenti, altrimenti l'unica struttura attiva con
+  «amministrativ…» e «patrimoni…» nel nome (`common/affitti/impostazioni.py`). Sulla carta un recapito vuoto porta via la sua etichetta.
+- **Indice FOI automatico** con il server MCP [istat_mcp_server](https://github.com/ondata/istat_mcp_server) di onData (MIT): servizio
+  `mcp-istat`, voce «ISTAT» in Archivi → Server MCP, controllo del worker ogni giorno finché manca il mese atteso, «Aggiorna da ISTAT» in
+  Indici (`common/affitti/foi.py`). Aggiunge i mesi mancanti, segnala i valori diversi. Citato in Amministrazione, Informazioni, NOTICE e sito.
+- **Gruppo Patrimonio** predefinito, con «Usa» su Affitti, Patrimonio e Atti; riceve l'e-mail del lunedì se non si scelgono altri destinatari.
+- Migrazione **0200** ampliata (stessa della voce Affitti qui sotto, mai pubblicata prima): `affitti_impostazioni`, server MCP, gruppo.
+
 ## 23/12/2026 – Affitti: locazioni attive e passive, spese condominiali, immobili da reddito, aste
 
-- **Voce nuova «Affitti»** dopo Patrimonio, nove schede: Quadro, Locazioni attive, Locazioni passive, Spese condominiali, Immobili da
-  reddito, Aste, Scadenze, Indagini, Indici. Permesso iniziale «Inattivo» per tutti i gruppi tranne Admin: ci sono dati dei conduttori.
+- **Voce nuova «Affitti»** dopo Patrimonio, dieci schede: Quadro, Locazioni attive, Locazioni passive, Spese condominiali, Immobili da
+  reddito, Aste, Scadenze, Indagini, Documenti, Indici. Permesso iniziale «Inattivo» per tutti i gruppi tranne Admin: ci sono dati dei conduttori.
 - **Tabelle** (migrazione **0200**, `common/affitti/modelli.py`): 12 griglie `affitti_*` con le regole di Patrimonio (Excel, importazione, storico)
   più lo storico degli aggiornamenti ISTAT. Registro delle regole in `common/affitti/registro.py`; `REGISTRI` in `common/patrimonio/modelli.py`.
 - **Calcoli** (`common/affitti/calcoli.py`, `analisi.py`, `/api/v1/affitti`): rate del canone, arretrati con interessi legali e prescrizione,
   aggiornamento ISTAT, rimborsi dei conduttori, resa degli immobili, controllo delle aste, scadenze, indagini, canoni dell'anno per l'art. 30
   del D.Lgs. 33/2013. Nessuna IA. Ogni rapporto si scarica in Excel.
-- **E-mail del lunedì** «Scadenze degli affitti»: parte solo se si scelgono i destinatari.
-- Istruzioni: `deploy/datitec/aggiornamenti/2026-12-23_affitti.md`.
+- **E-mail del lunedì** «Scadenze degli affitti».
+- Istruzioni: `deploy/datitec/aggiornamenti/2026-12-24_affitti.md`.
 
 ## 23/12/2026 – Nuovo atto: modello per parole, dati già compilati; RUP e Dati strutture in Amministrazione; nota delle mappe riducibile
 

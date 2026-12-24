@@ -25,8 +25,9 @@
 #   --profile mcp        server MCP: mcp-specialistica (http://mcp-specialistica:8000/mcp),
 #                        mcp-siseps (http://mcp-siseps:8000/mcp, dati ospedalieri dell'Emilia-Romagna),
 #                        mcp-energia (http://mcp-energia:8000/mcp, dati dell'energia),
-#                        mcp-rag (http://mcp-rag:8000/mcp, RAG degli archivi) e
-#                        mcp-normattiva-adellorto (http://mcp-normattiva-adellorto:8000/mcp)
+#                        mcp-rag (http://mcp-rag:8000/mcp, RAG degli archivi),
+#                        mcp-normattiva-adellorto (http://mcp-normattiva-adellorto:8000/mcp),
+#                        mcp-istat (http://mcp-istat:8000/mcp/, statistiche ISTAT e indice FOI)
 #   --profile ricerca    motore di ricerca SearXNG per la ricerca web dell'assistente, gratuito
 #                        (Archivi → Ricerca web → SearXNG), http://searxng:8080; serve SEARXNG_SECRET
 #   --profile strumenti  phpMyAdmin solo quando serve, sulla porta 8081 del server (senza Caddy):
@@ -525,6 +526,20 @@ services:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 60s
       retries: 3
+
+  # Server MCP dell'ISTAT (ondata/istat_mcp_server, MIT, scaricato da GitHub alla costruzione; Archivi → Server MCP → «ISTAT»):
+  # indice FOI dei canoni (Affitti → Indici) e statistiche ufficiali. Nessuna porta sull'host:
+  # http://mcp-istat:8000/mcp/ con la barra finale. Deve uscire verso esploradati.istat.it.
+  #   docker compose --profile mcp build mcp-istat && docker compose --profile mcp up -d mcp-istat
+  mcp-istat:
+    image: ${AURA_REGISTRY:-ghcr.io/statocritico}/aura-mcp-istat:${AURA_VERSIONE:-latest}
+    build: { context: ../mcp/istat-mcp }
+    <<: *log
+    profiles: [mcp]
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
 
   # Motore di ricerca su internet gratuito per l'assistente (Archivi → Ricerca web → SearXNG, indirizzo
   # http://searxng:8080): SearXNG (https://github.com/searxng/searxng, AGPL-3.0), immagine ufficiale

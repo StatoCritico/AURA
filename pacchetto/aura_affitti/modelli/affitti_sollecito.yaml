@@ -1,0 +1,176 @@
+# AURA – Affitti: sollecito di pagamento e messa in mora (24/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: AFFITTI_SOLLECITO
+versione: 1
+titolo: Sollecito di pagamento e messa in mora
+descrizione: 'Lettera al conduttore con le rate scadute e non pagate: sollecito semplice o costituzione in mora.'
+tipologia_atto: COMUNICAZIONE
+provvedimento: Sollecito o messa in mora
+organo: Responsabile della struttura
+formula_dispositivo: COMUNICA
+classificazione:
+  fasi: []
+  tipi_contratto:
+  - locazione
+  codici: []
+domande:
+- id: mora
+  testo: È una messa in mora?
+  tipo: si_no
+  aiuto: 'Sì: interrompe la prescrizione e prepara il recupero. No: sollecito bonario.'
+derivati:
+  tipo_oggetto:
+  - se: mora
+    valore: costituzione in mora
+  - valore: sollecito di pagamento
+campi:
+  luogo:
+    etichetta: Luogo
+    tipo: testo
+    obbligatorio: false
+  data_documento:
+    etichetta: Data del documento
+    tipo: data
+  controparte:
+    etichetta: Controparte
+    tipo: testo
+    aiuto: Conduttore nelle locazioni attive, locatore nelle passive.
+  controparte_indirizzo:
+    etichetta: Indirizzo o PEC della controparte
+    tipo: testo
+  immobile:
+    etichetta: Immobile (nome, indirizzo, porzione)
+    tipo: testo
+  rate:
+    etichetta: Rate scadute
+    tipo: elenco
+    minimo: 1
+    sottocampi:
+      descrizione:
+        etichetta: Descrizione
+        tipo: testo
+      scadenza:
+        etichetta: Scadenza
+        tipo: data
+      importo:
+        etichetta: Importo (euro)
+        tipo: importo
+  totale:
+    etichetta: Totale dovuto (euro)
+    tipo: importo
+  interessi:
+    etichetta: Interessi legali (euro)
+    tipo: importo
+  termine_giorni:
+    etichetta: Giorni per rispondere o pagare
+    tipo: numero
+    predefinito: '15'
+  modalita_pagamento:
+    etichetta: Come si paga
+    tipo: testo
+    aiuto: Es. avviso pagoPA allegato, bonifico su conto di tesoreria.
+    predefinito: avviso pagoPA allegato
+  ente:
+    etichetta: Azienda
+    tipo: testo
+    fonte: ente
+  struttura:
+    etichetta: Struttura che scrive
+    tipo: testo
+    aiuto: Si compila dall'intestazione scelta in Affitti → Documenti.
+  struttura_email:
+    etichetta: E-mail e telefono per informazioni
+    tipo: testo
+    obbligatorio: false
+  firma_nome:
+    etichetta: Chi firma (titolo, nome e cognome)
+    tipo: testo
+  firma_qualifica:
+    etichetta: Qualifica di chi firma
+    tipo: testo
+    aiuto: Es. Responsabile, Direttore.
+fasi:
+- numero: 1
+  titolo: Destinatario e oggetto
+  sezioni:
+  - titolo: Data e destinatario
+    capoversi:
+    - id: data
+      testo: '{{luogo}}, {{data_documento}}'
+    - id: destinatario
+      testo: |-
+        Spett.le {{controparte}}
+        {{controparte_indirizzo}}
+  - titolo: Oggetto
+    oggetto: true
+    capoversi:
+    - id: oggetto
+      testo: '{{tipo_oggetto}} – contratto di locazione dell''immobile {{immobile}}'
+- numero: 2
+  titolo: Somme dovute
+  sezioni:
+  - titolo: Premessa
+    capoversi:
+    - id: premessa
+      testo: 'Dalle nostre registrazioni, per la locazione dell''immobile {{immobile}}, risultano scadute e non pagate
+        le somme seguenti:'
+  - titolo: Rate
+    capoversi:
+    - id: rate
+      ripeti_per: rate
+      testo: '- {{rate.descrizione}}, scaduta il {{rate.scadenza}}: euro {{rate.importo}};'
+  - titolo: Totale
+    capoversi:
+    - id: totale
+      testo: 'Totale dovuto: euro {{totale}}.'
+    - id: interessi
+      facoltativo: true
+      testo: A questa somma si aggiungono gli interessi legali maturati al {{data_documento}}, pari a euro {{interessi}}.
+- numero: 3
+  titolo: Richiesta
+  sezioni:
+  - titolo: Richiesta
+    capoversi:
+    - id: bonario
+      se: not mora
+      testo: Vi invitiamo a pagare entro {{termine_giorni}} giorni dal ricevimento di questa lettera, con {{modalita_pagamento}}.
+    - id: mora
+      se: mora
+      verifica: Per interrompere la prescrizione la lettera va inviata con PEC o raccomandata con avviso di ricevimento.
+        Norma e termine da confermare con l'ufficio.
+      testo: Con la presente, che vale come costituzione in mora ai sensi dell'art. 1219 del codice civile e interrompe
+        la prescrizione ai sensi dell'art. 2943 del codice civile, vi intimiamo di pagare entro {{termine_giorni}}
+        giorni dal ricevimento, con {{modalita_pagamento}}.
+    - id: azioni
+      se: mora
+      testo: Trascorso inutilmente il termine, {{ente}} agirà per il recupero del credito e potrà chiedere la risoluzione
+        del contratto e il rilascio dell'immobile, con addebito di interessi e spese.
+    - id: gia_pagato
+      testo: Se avete già pagato, vi chiediamo di inviarci la ricevuta e di non tenere conto di questa lettera.
+    - id: rate_piano
+      facoltativo: true
+      incluso: false
+      testo: Se siete in difficoltà potete chiedere, entro lo stesso termine, un piano di rientro.
+- numero: 4
+  titolo: Chiusura e firma
+  sezioni:
+  - titolo: Chiusura
+    capoversi:
+    - id: informazioni
+      facoltativo: true
+      testo: 'Per informazioni: {{struttura}}, {{struttura_email}}'
+    - id: saluti
+      testo: Distinti saluti.
+  - titolo: Firma
+    capoversi:
+    - id: firma
+      modificabile: false
+      testo: Firmato digitalmente da {{firma_nome}}, {{firma_qualifica}}
+scenari:
+- nome: Messa in mora
+  risposte:
+    mora: true
+- nome: Sollecito
+  risposte:
+    mora: false

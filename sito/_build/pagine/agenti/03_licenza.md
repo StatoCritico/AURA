@@ -9,7 +9,8 @@
   parti di **EuGEnio** ({{EUGENIO}}). Il riconoscimento compare anche nell'app (menu utente → Informazioni e
   licenza; in fondo ad Amministrazione), insieme a quelli a BetterCallClaude Italia, a MikeOSS
   (open-legal-products, https://github.com/open-legal-products/mike), a Visura API (zornade,
-  https://github.com/zornade/visura-api) e a SearXNG (https://github.com/searxng/searxng).
+  https://github.com/zornade/visura-api), a SearXNG (https://github.com/searxng/searxng) e a istat_mcp_server
+  (Vincenzo Patruno e Andrea Borruso, onData, https://github.com/ondata/istat_mcp_server, MIT).
 - **Cosa si può fare**: installare, usare, studiare, adattare e ridistribuire AURA senza pagare licenze.
   **Obbligo principale**: chi offre in rete una versione modificata (anche solo ai colleghi dell'ente) deve
   rendere disponibile agli utenti il codice delle modifiche (art. 13 AGPL), con la stessa licenza.

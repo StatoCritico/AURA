@@ -45,6 +45,7 @@ const vociMenu = <VocePermessi>[
   VocePermessi('affitti.aste', 'Aste', 'affitti'),
   VocePermessi('affitti.scadenze', 'Scadenze', 'affitti'),
   VocePermessi('affitti.indagini', 'Indagini', 'affitti'),
+  VocePermessi('affitti.documenti', 'Documenti', 'affitti'),
   VocePermessi('affitti.indici', 'Indici', 'affitti'),
   VocePermessi('contratti', 'Contratti', null),
   VocePermessi('contratti.contratti', 'Contratti', 'contratti'),

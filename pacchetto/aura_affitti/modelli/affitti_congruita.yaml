@@ -1,0 +1,172 @@
+# AURA – Affitti: richiesta di congruità del canone o del valore (24/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: AFFITTI_CONGRUITA
+versione: 1
+titolo: Richiesta di congruità del canone o del valore
+descrizione: Richiesta all'ufficio che dà il parere di congruità su un canone o su un prezzo.
+tipologia_atto: COMUNICAZIONE
+provvedimento: Richiesta di parere di congruità
+organo: Responsabile della struttura
+formula_dispositivo: COMUNICA
+classificazione:
+  fasi: []
+  tipi_contratto:
+  - locazione
+  codici: []
+domande:
+- id: operazione_tipo
+  testo: Per quale operazione?
+  tipo: scelta
+  opzioni:
+    prendere: Prendere in locazione
+    dare: Dare in locazione
+    vendere: Vendere
+    comprare: Comprare
+derivati:
+  COSA:
+  - se: operazione_tipo == "prendere" or operazione_tipo == "dare"
+    valore: canone
+  - valore: valore
+  operazione:
+  - se: operazione_tipo == "prendere"
+    valore: prendere in locazione
+  - se: operazione_tipo == "dare"
+    valore: dare in locazione
+  - se: operazione_tipo == "vendere"
+    valore: vendere
+  - valore: acquistare
+  importo_tipo:
+  - se: operazione_tipo == "prendere" or operazione_tipo == "dare"
+    valore: canone annuo
+  - valore: prezzo
+campi:
+  luogo:
+    etichetta: Luogo
+    tipo: testo
+    obbligatorio: false
+  data_documento:
+    etichetta: Data del documento
+    tipo: data
+  destinatario:
+    etichetta: Ente o ufficio destinatario
+    tipo: testo
+  destinatario_indirizzo:
+    etichetta: PEC o indirizzo del destinatario
+    tipo: testo
+  immobile:
+    etichetta: Immobile (nome, indirizzo, porzione)
+    tipo: testo
+  ente:
+    etichetta: Azienda
+    tipo: testo
+    fonte: ente
+  dati_catastali:
+    etichetta: Dati catastali
+    tipo: testo
+    obbligatorio: false
+  superficie_mq:
+    etichetta: Superficie (m²)
+    tipo: numero
+    obbligatorio: false
+  uso:
+    etichetta: Destinazione d'uso
+    tipo: testo
+  importo:
+    etichetta: Canone annuo o prezzo (euro)
+    tipo: importo
+  norma:
+    etichetta: Norma o accordo
+    tipo: testo
+  termine_giorni:
+    etichetta: Giorni per rispondere o pagare
+    tipo: numero
+    predefinito: '15'
+  struttura:
+    etichetta: Struttura che scrive
+    tipo: testo
+    aiuto: Si compila dall'intestazione scelta in Affitti → Documenti.
+  struttura_email:
+    etichetta: E-mail e telefono per informazioni
+    tipo: testo
+    obbligatorio: false
+  firma_nome:
+    etichetta: Chi firma (titolo, nome e cognome)
+    tipo: testo
+  firma_qualifica:
+    etichetta: Qualifica di chi firma
+    tipo: testo
+    aiuto: Es. Responsabile, Direttore.
+fasi:
+- numero: 1
+  titolo: Destinatario e oggetto
+  sezioni:
+  - titolo: Data e destinatario
+    capoversi:
+    - id: data
+      testo: '{{luogo}}, {{data_documento}}'
+    - id: destinatario
+      testo: |-
+        A {{destinatario}}
+        {{destinatario_indirizzo}}
+  - titolo: Oggetto
+    oggetto: true
+    capoversi:
+    - id: oggetto
+      testo: richiesta di parere di congruità del {{COSA}} – immobile {{immobile}}
+- numero: 2
+  titolo: Premessa
+  sezioni:
+  - titolo: Premessa
+    capoversi:
+    - id: passiva
+      testo: '{{ente}} intende {{operazione}} l''immobile {{immobile}}, dati catastali {{dati_catastali}}, superficie
+        {{superficie_mq}} m², destinato a {{uso}}.'
+    - id: importo
+      testo: L'importo in esame è il {{importo_tipo}} di euro {{importo}}.
+- numero: 3
+  titolo: Richiesta
+  sezioni:
+  - titolo: Richiesta
+    capoversi:
+    - id: richiesta
+      testo: Si chiede il parere di congruità sull'importo indicato, tenendo conto dello stato dell'immobile, della
+        zona e dei valori di mercato.
+    - id: norma
+      facoltativo: true
+      incluso: false
+      verifica: Indicare la norma o l'accordo che prevede il parere per l'ente. Norma e termine da confermare con
+        l'ufficio.
+      testo: Il parere è richiesto ai sensi di {{norma}}.
+    - id: allegati
+      testo: |-
+        Si allegano:
+        - visura e planimetria catastale;
+        - relazione sullo stato dell'immobile;
+        - attestato di prestazione energetica, se disponibile;
+        - proposta economica della controparte, se disponibile.
+    - id: urgenza
+      facoltativo: true
+      testo: Si chiede di rispondere entro {{termine_giorni}} giorni, per rispettare le scadenze del procedimento.
+- numero: 4
+  titolo: Chiusura e firma
+  sezioni:
+  - titolo: Chiusura
+    capoversi:
+    - id: informazioni
+      facoltativo: true
+      testo: 'Per informazioni: {{struttura}}, {{struttura_email}}'
+    - id: saluti
+      testo: Distinti saluti.
+  - titolo: Firma
+    capoversi:
+    - id: firma
+      modificabile: false
+      testo: Firmato digitalmente da {{firma_nome}}, {{firma_qualifica}}
+scenari:
+- nome: Locazione passiva
+  risposte:
+    operazione_tipo: prendere
+- nome: Vendita
+  risposte:
+    operazione_tipo: vendere

@@ -1,0 +1,266 @@
+# AURA – Affitti: avviso d'asta pubblica (24/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: AFFITTI_AVVISO_ASTA
+versione: 1
+titolo: Avviso d'asta pubblica
+descrizione: Avviso per la vendita o la locazione di un immobile con offerte segrete in aumento sulla base d'asta.
+tipologia_atto: AVVISO
+provvedimento: Avviso d'asta pubblica
+organo: Responsabile della struttura
+formula_dispositivo: RENDE NOTO
+classificazione:
+  fasi: []
+  tipi_contratto:
+  - locazione
+  codici: []
+domande:
+- id: vendita
+  testo: L'asta è per una vendita?
+  tipo: si_no
+  aiuto: 'No: è per una locazione.'
+derivati:
+  SCOPO:
+  - se: vendita
+    valore: LA VENDITA
+  - valore: LA LOCAZIONE
+  scopo:
+  - se: vendita
+    valore: la vendita
+  - valore: la locazione
+  prezzo:
+  - se: vendita
+    valore: prezzo
+  - valore: canone annuo
+campi:
+  asta_oggetto:
+    etichetta: Oggetto della procedura
+    tipo: testo
+  esperimento:
+    etichetta: Esperimento n.
+    tipo: numero
+    predefinito: '1'
+  ente:
+    etichetta: Azienda
+    tipo: testo
+    fonte: ente
+  delibera:
+    etichetta: Delibera (numero e data)
+    tipo: testo
+  seduta:
+    etichetta: Seduta pubblica
+    tipo: data
+  ora_seduta:
+    etichetta: Ora della seduta
+    tipo: testo
+    predefinito: '10:00'
+  luogo_seduta:
+    etichetta: Luogo della seduta
+    tipo: testo
+  immobile:
+    etichetta: Immobile (nome, indirizzo, porzione)
+    tipo: testo
+  lotto:
+    etichetta: Lotto
+    tipo: testo
+    obbligatorio: false
+  dati_catastali:
+    etichetta: Dati catastali
+    tipo: testo
+    obbligatorio: false
+  superficie_mq:
+    etichetta: Superficie (m²)
+    tipo: numero
+    obbligatorio: false
+  uso:
+    etichetta: Destinazione d'uso
+    tipo: testo
+  occupazione:
+    etichetta: L'immobile è libero o occupato
+    tipo: testo
+    predefinito: libero da persone e cose
+  base:
+    etichetta: Base d'asta (euro)
+    tipo: importo
+    aiuto: Prezzo per la vendita, canone annuo per la locazione.
+  durata_anni:
+    etichetta: Durata della locazione (anni)
+    tipo: numero
+    predefinito: '6'
+  cauzione:
+    etichetta: Deposito cauzionale (euro)
+    tipo: importo
+  modalita_cauzione:
+    etichetta: Come si versa la cauzione
+    tipo: testo
+    aiuto: Es. bonifico, assegno circolare, fideiussione a prima richiesta.
+  luogo_consegna:
+    etichetta: Dove si consegnano le offerte
+    tipo: testo
+  ora_termine:
+    etichetta: Ora del termine
+    tipo: testo
+    predefinito: '12:00'
+  termine_offerte:
+    etichetta: Termine per le offerte
+    tipo: data
+  prelazione:
+    etichetta: Chi ha la prelazione
+    tipo: testo
+  giorni_stipula:
+    etichetta: Giorni per la stipula
+    tipo: numero
+    predefinito: '90'
+  pagamento:
+    etichetta: Quando si paga il prezzo
+    tipo: testo
+    predefinito: alla stipula
+  struttura:
+    etichetta: Struttura che scrive
+    tipo: testo
+    aiuto: Si compila dall'intestazione scelta in Affitti → Documenti.
+  struttura_email:
+    etichetta: E-mail e telefono per informazioni
+    tipo: testo
+    obbligatorio: false
+  informativa_privacy:
+    etichetta: Pagina dell'informativa sulla privacy
+    tipo: testo
+    fonte: ente
+    obbligatorio: false
+  responsabile_procedimento:
+    etichetta: Responsabile del procedimento
+    tipo: testo
+  luogo:
+    etichetta: Luogo
+    tipo: testo
+    obbligatorio: false
+  data_documento:
+    etichetta: Data del documento
+    tipo: data
+  firma_nome:
+    etichetta: Chi firma (titolo, nome e cognome)
+    tipo: testo
+  firma_qualifica:
+    etichetta: Qualifica di chi firma
+    tipo: testo
+    aiuto: Es. Responsabile, Direttore.
+fasi:
+- numero: 1
+  titolo: Titolo
+  sezioni:
+  - titolo: Titolo
+    capoversi:
+    - id: titolo
+      testo: AVVISO D'ASTA PUBBLICA PER {{SCOPO}} DI {{asta_oggetto}} – ESPERIMENTO N. {{esperimento}}
+- numero: 2
+  titolo: Premessa
+  sezioni:
+  - titolo: Premessa
+    capoversi:
+    - id: premessa
+      testo: '{{ente}}, in esecuzione di {{delibera}}, rende noto che il {{seduta}} alle ore {{ora_seduta}}, presso
+        {{luogo_seduta}}, si terrà un''asta pubblica per {{scopo}} dell''immobile descritto di seguito.'
+- numero: 3
+  titolo: Condizioni
+  numerazione: automatica
+  sezioni:
+  - titolo: Articoli
+    capoversi:
+    - id: oggetto_asta
+      testo: Immobile. {{immobile}}, lotto {{lotto}}, dati catastali {{dati_catastali}}, superficie {{superficie_mq}}
+        m², destinazione {{uso}}. L'immobile è {{occupazione}}.
+    - id: base
+      testo: Base d'asta. La base d'asta è un {{prezzo}} di euro {{base}}, oltre alle imposte dovute. Sono ammesse
+        solo offerte pari o superiori alla base.
+    - id: metodo
+      verifica: L'aggiudicazione con una sola offerta va scritta nell'avviso (art. 69). Norma e termine da confermare
+        con l'ufficio.
+      testo: Metodo. L'asta si tiene con offerte segrete da confrontare con la base d'asta, ai sensi degli artt. 73,
+        lettera c), e 76 del regio decreto 23 maggio 1924, n. 827. Si aggiudica al migliore offerente anche con una
+        sola offerta valida.
+    - id: vendita_corpo
+      se: vendita
+      testo: Stato di fatto. L'immobile si vende a corpo, nello stato di fatto e di diritto in cui si trova, con i
+        diritti e i vincoli esistenti.
+    - id: locazione_condizioni
+      se: not vendita
+      testo: Condizioni della locazione. La locazione dura {{durata_anni}} anni ed è regolata dallo schema di contratto
+        allegato.
+    - id: requisiti
+      testo: Chi può partecipare. Persone fisiche e giuridiche che possono contrarre con la pubblica amministrazione,
+        senza procedure concorsuali in corso, senza condanne che lo impediscono e senza debiti scaduti verso {{ente}}.
+    - id: cauzione
+      testo: Cauzione. Euro {{cauzione}}, con {{modalita_cauzione}}. Si restituisce a chi non si aggiudica l'immobile;
+        si perde se l'aggiudicatario non stipula per causa propria.
+    - id: presentazione
+      testo: |-
+        Presentazione. Il plico chiuso arriva a {{luogo_consegna}} entro le ore {{ora_termine}} del {{termine_offerte}}. Vale la data di arrivo, non quella di invio. Sul plico si scrivono il mittente e «Asta pubblica – {{asta_oggetto}}».
+        Il plico contiene:
+        - busta A: domanda di partecipazione con le dichiarazioni, copia del documento di identità e prova della cauzione;
+        - busta B, chiusa a parte: offerta economica con bollo, in cifre e in lettere, firmata.
+    - id: discordanza
+      verifica: Regola dell'art. 72 R.D. 827/1924. Norma e termine da confermare con l'ufficio.
+      testo: Offerte non valide. Se cifre e lettere non coincidono vale l'importo più vantaggioso per {{ente}}. Non
+        sono ammesse offerte condizionate, per persona da nominare senza dichiararlo, o inferiori alla base.
+    - id: parita
+      verifica: Norma e termine da confermare con l'ufficio.
+      testo: Offerte uguali. Se due o più offerte sono uguali si procede fra gli offerenti presenti secondo l'art.
+        77 del regio decreto 827/1924; altrimenti decide la sorte.
+    - id: prelazione
+      facoltativo: true
+      incluso: false
+      verifica: Verificare chi ha la prelazione e il termine. Norma e termine da confermare con l'ufficio.
+      testo: Prelazione. L'aggiudicazione è condizionata al mancato esercizio della prelazione da parte di {{prelazione}}.
+    - id: aggiudicazione
+      testo: 'Aggiudicazione. Il verbale è provvisorio: l''aggiudicazione diventa definitiva con un atto di {{ente}},
+        dopo il controllo delle dichiarazioni. L''offerta vincola l''aggiudicatario da subito.'
+    - id: stipula
+      se: vendita
+      testo: Contratto. Il contratto si stipula entro {{giorni_stipula}} giorni dall'aggiudicazione definitiva. Il
+        prezzo si paga per intero {{pagamento}}. Imposte e spese del contratto sono a carico dell'aggiudicatario.
+    - id: stipula_loc
+      se: not vendita
+      testo: Contratto. Il contratto si stipula entro {{giorni_stipula}} giorni dall'aggiudicazione definitiva, dopo
+        la consegna delle garanzie richieste.
+    - id: visite
+      testo: Visite e documenti. L'immobile si può visitare su appuntamento. Documenti e moduli sono disponibili sul
+        sito di {{ente}} e presso {{struttura}}, {{struttura_email}}.
+    - id: pubblicita
+      verifica: Art. 64 R.D. 827/1924 per il termine; forme di pubblicità in base al valore. Norma e termine da confermare
+        con l'ufficio.
+      testo: Pubblicità. Il presente avviso è pubblicato almeno quindici giorni prima della seduta sul sito di {{ente}}
+        e negli altri modi previsti dalla legge.
+    - id: ritiro
+      testo: Riserve. {{ente}} può sospendere, modificare o revocare l'asta fino all'aggiudicazione definitiva, senza
+        compensi per i partecipanti.
+    - id: privacy
+      testo: 'Dati personali. I dati sono trattati solo per la procedura, secondo il Regolamento UE 2016/679. Informativa:
+        {{informativa_privacy}}.'
+    - id: rp
+      testo: 'Responsabile del procedimento: {{responsabile_procedimento}}.'
+- numero: 4
+  titolo: Chiusura e firma
+  sezioni:
+  - titolo: Chiusura
+    capoversi:
+    - id: allegati
+      testo: |-
+        Allegati:
+        - domanda di partecipazione;
+        - offerta economica;
+        - schema di contratto.
+    - id: data
+      testo: '{{luogo}}, {{data_documento}}'
+  - titolo: Firma
+    capoversi:
+    - id: firma
+      modificabile: false
+      testo: Firmato digitalmente da {{firma_nome}}, {{firma_qualifica}}
+scenari:
+- nome: Vendita
+  risposte:
+    vendita: true
+- nome: Locazione
+  risposte:
+    vendita: false

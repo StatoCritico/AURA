@@ -29,7 +29,8 @@ const suggerimenti = <String, String>{
   'Spese condominiali': 'Condomini in cui l\'ente ha unità, spese e quote da recuperare dai conduttori',
   'Aste': 'Vendite e locazioni con procedura pubblica: preparazione, offerte, esito',
   'Indagini': 'Controlli automatici sui dati, dai più gravi: canoni sotto mercato, contratti scaduti, sfitti, morosità',
-  'Indici': 'Variazione FOI mensile e tasso degli interessi legali',
+  'Documenti': 'Lettere, contratti, verbali, avvisi d\'asta e determinazioni già compilati, con l\'intestazione della struttura',
+  'Indici': 'Variazione FOI mensile, aggiornata dall\'ISTAT, e tasso degli interessi legali',
   // Patrimonio
   'Mappa': 'Mappa delle sedi con ortofoto, confini, particelle ed edifici',
   'Ambiti': 'Gli ambiti territoriali dell\'ente e i loro dati',

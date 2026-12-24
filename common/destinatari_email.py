@@ -50,7 +50,8 @@ TIPI_EMAIL: dict[str, TipoEmail] = {
     "scadenze_affitti": TipoEmail(
         "scadenze_affitti", "Scadenze degli affitti",
         "Ricevono ogni lunedì le scadenze di locazioni, spese condominiali e aste passate o entro 90 giorni (Affitti → "
-        "Scadenze). L'e-mail contiene i nomi dei conduttori: finché non si sceglie nessuno non parte."),
+        "Scadenze). L'e-mail contiene i nomi dei conduttori: finché non si sceglie nessuno va al gruppo Patrimonio.",
+        ripiego_gruppo="PATRIMONIO"),
     # 22/12/2026: Trasparenza → Obblighi e Contratti pubblicati (worker, ogni lunedì)
     "scadenze_trasparenza": TipoEmail(
         "scadenze_trasparenza", "Scadenze della trasparenza",

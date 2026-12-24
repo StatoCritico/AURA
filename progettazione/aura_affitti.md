@@ -15,6 +15,7 @@ dall'analisi delle attività patrimoniali.
 | Pagare i condomini e recuperare le quote | spese e rimborsi | Spese condominiali |
 | Valutare la resa e il canone | stime, costi, resa lorda e netta, scostamento | Immobili da reddito |
 | Vendere o locare con procedura pubblica | preparazione, offerte, controllo | Aste |
+| Scrivere lettere, contratti, verbali e avvisi | 18 modelli già compilati | Documenti, Crea documento |
 | Verificare i dati e trovare risparmi | controlli automatici | Indagini |
 | Pubblicare i canoni (D.Lgs. 33/2013, art. 30) | elenco dell'anno senza nomi | Quadro |
 
@@ -39,8 +40,23 @@ dall'analisi delle attività patrimoniali.
 - Rate anticipate, scadenza il giorno 5 del primo mese del periodo se non indicato. Rata = canone / 12 × mesi: con canoni non divisibili restano pochi centesimi l'anno.
 - Il pagamento non è collegato a fatture o mandati: solo estremi scritti a mano.
 
+## Indice FOI automatico (24/12/2026)
+
+- Server MCP `ondata/istat_mcp_server` 0.2.2 (MIT). Serie: flusso `169_748_DF_DCSP_FOI1B2025_1`, filtri `M.IT.101.7.00ST` (mensile, Italia, FOI, variazione
+  sull'anno prima, senza tabacchi). Provata il 24/12/2026: novembre 2026 = 5,2%, uguale ai dati iniziali di tutto il 2026.
+- La serie in base 2025 comincia a gennaio 2026. Se l'ISTAT cambia base o flusso si aggiornano `FLUSSO` e `PRIMO_MESE` in `common/affitti/foi.py`.
+- Il server rispetta il limite dell'ISTAT: la prima lettura è durata 94 e 119 secondi. Perciò la fa il worker, mai l'API.
+
+## Documenti (24/12/2026)
+
+- 18 modelli in `pacchetto/aura_affitti`, un solo vocabolario di campi, compilati da `common/affitti/documenti.py`. Nessun dato di un ente: nome, recapiti e firma vengono
+  dalla struttura. Nel dubbio AURA non compila (es. condizioni della prelazione, atto di aggiudicazione).
+- Norme rilette su fonti in linea: L. 392/1978, art. 38; R.D. 827/1924, artt. 64, 69, 73, 75-77; D.Lgs. 36/2023, art. 56, c. 1, lett. e). Le altre sono da confermare e tutte
+  restano «da verificare» nel testo.
+- Non c'è un contratto per uso abitativo (serve l'accordo territoriale) né per fondi rustici.
+
 ## Da fare
 
 - Importatore dal foglio dell'ufficio, quando sarà noto (oggi: esporta Excel, compila, reimporta).
-- Immagini e presentazioni del sito per la voce; collegamento con Atti (disdetta, sollecito, avviso d'asta) e con la Contabilità.
-- Aggiornamento automatico dell'indice FOI.
+- Immagini e presentazioni del sito per la voce; collegamento con la Contabilità.
+- Il server MCP dell'ISTAT può servire anche agli indici TOL della revisione prezzi.

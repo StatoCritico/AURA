@@ -247,6 +247,16 @@ services:
     profiles: [mcp]
     restart: unless-stopped
 
+  # Server MCP dell'ISTAT (ondata/istat_mcp_server, MIT, scaricato da GitHub alla costruzione; Archivi → Server MCP → «ISTAT»):
+  # indice FOI dei canoni (Affitti → Indici) e statistiche ufficiali. Nessuna porta sull'host:
+  # http://mcp-istat:8000/mcp/ con la barra finale. Deve uscire verso esploradati.istat.it.
+  #   docker compose --profile mcp build mcp-istat && docker compose --profile mcp up -d mcp-istat
+  mcp-istat:
+    container_name: aura-mcp-istat
+    build: { context: deploy/mcp/istat-mcp }
+    profiles: [mcp]
+    restart: unless-stopped
+
   # Server MCP dell'assistente specialistico (AURA, mcp-specialistica/; Archivi → Server MCP →
   # «Assistente specialistico»): fonti ufficiali per argomento, regioni, bandi dal database di AURA.
   # Nessuna porta sull'host: lo raggiungono API e worker sulla rete interna (http://mcp-specialistica:8000/mcp).

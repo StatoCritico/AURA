@@ -1162,6 +1162,8 @@ void mostraInformazioni(BuildContext context) {
       const CreditiVisuraApi(),
       const SizedBox(height: 4),
       const CreditiSearxng(),
+      const SizedBox(height: 4),
+      const CreditiIstatMcp(),
       const SizedBox(height: 12),
       const ElencoComponentiEsterni(),
     ],
@@ -1318,9 +1320,31 @@ class CreditiSearxng extends StatelessWidget {
   }
 }
 
+/// Repository di istat_mcp_server (onData, MIT), il server MCP da cui AURA legge gli indici dell'ISTAT.
+const urlIstatMcp = 'https://github.com/ondata/istat_mcp_server';
+
+/// Riconoscimento a istat_mcp_server (24/12/2026): una riga sotto quella di SearXNG, in fondo alla pagina Amministrazione e
+/// nelle informazioni.
+class CreditiIstatMcp extends StatelessWidget {
+  const CreditiIstatMcp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final stile = Theme.of(context).textTheme.bodySmall;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text('Indici ISTAT con il server MCP «istat_mcp_server – Vincenzo Patruno e Andrea Borruso, onData» (MIT); dati ISTAT, CC BY 4.0. ', style: stile),
+        const _LinkCrediti('Repository su GitHub', urlIstatMcp),
+      ],
+    );
+  }
+}
+
 /// Su schermi stretti (telefono) i riconoscimenti dopo quello di atti-pa stanno in una riga sola,
-/// con gli stessi nomi e link di CreditiBetterCallClaude, CreditiMikeOss, CreditiVisuraApi e
-/// CreditiSearxng.
+/// con gli stessi nomi e link di CreditiBetterCallClaude, CreditiMikeOss, CreditiVisuraApi,
+/// CreditiSearxng e CreditiIstatMcp.
 class CreditiTerziCompatti extends StatelessWidget {
   const CreditiTerziCompatti({super.key});
 
@@ -1339,7 +1363,9 @@ class CreditiTerziCompatti extends StatelessWidget {
         const _LinkCrediti('Visura API – zornade', urlVisuraApi),
         Text(' · ', style: stile),
         const _LinkCrediti('SearXNG', urlSearxng),
-        Text(' (AGPL-3.0)', style: stile),
+        Text(' (AGPL-3.0) · ', style: stile),
+        const _LinkCrediti('ISTAT MCP', urlIstatMcp),
+        Text(' (MIT)', style: stile),
       ],
     );
   }

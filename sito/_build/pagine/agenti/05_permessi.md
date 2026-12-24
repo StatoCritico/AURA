@@ -5,7 +5,7 @@
   dentro alcune schede una seconda riga con sotto-voci, filtri ed «Elenco / Scheda singola». In basso a
   sinistra il **menu utente** (avatar).
 - **Gruppi**: ogni utente appartiene a **un** gruppo. Gruppi predefiniti: **Admin**, **Amministrativi**,
-  **RUP**, **Tecnici**, **Energia**, **Provveditore**, **Visitatori**. L'ente può crearne altri. Admin ha
+  **RUP**, **Tecnici**, **Energia**, **Provveditore**, **Patrimonio**, **Visitatori**. L'ente può crearne altri. Admin ha
   sempre tutto e non si elimina. Chi entra la prima volta con Active Directory o Keycloak finisce in
   **Visitatori**; l'amministratore lo sposta nel gruppo giusto (Amministrazione → Organizzazione → Utenti). I gruppi di AURA
   oggi non vengono dai gruppi di Active Directory o Keycloak.
@@ -18,10 +18,10 @@
   diversi. Un pulsante **arancio** («non configurata») indica una funzione a cui manca configurazione:
   l'amministratore vede che cosa manca e dove si configura.
 - **Permessi iniziali** dei gruppi diversi da Admin: Strumenti «Usa» per tutti (Visitatori compresi),
-  Archivi e Amministrazione «Inattivo», tutto il resto «Mostra».
+  Archivi e Amministrazione «Inattivo», Affitti «Usa» per Patrimonio e «Inattivo» per gli altri, tutto il resto «Mostra».
 - **Ruoli interni** derivati dal gruppo (decidono alcune schede di Atti e Trasparenza):
   Amministrativi = redattore, trasparenza, referente anticorruzione, responsabile performance;
-  RUP = redattore, controllore, referente anticorruzione; Tecnici ed Energia = redattore;
+  RUP = redattore, controllore, referente anticorruzione; Tecnici, Energia e Patrimonio = redattore;
   Provveditore = redattore, controllore, gestore dei modelli.
 - **Amministratori**: secondo fattore obbligatorio (codice TOTP e 10 codici di recupero), qualunque sia
   l'accesso. Password di almeno 16 caratteri (8 per gli altri utenti locali).

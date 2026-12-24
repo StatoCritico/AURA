@@ -1,0 +1,127 @@
+# AURA – Affitti: richiesta di verifica dell'interesse culturale (24/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: AFFITTI_INTERESSE_CULTURALE
+versione: 1
+titolo: Richiesta di verifica dell'interesse culturale
+descrizione: Lettera di accompagnamento della verifica prevista per gli immobili pubblici con più di settanta anni.
+tipologia_atto: COMUNICAZIONE
+provvedimento: Richiesta di verifica
+organo: Responsabile della struttura
+formula_dispositivo: CHIEDE
+classificazione:
+  fasi: []
+  tipi_contratto:
+  - locazione
+  codici: []
+campi:
+  luogo:
+    etichetta: Luogo
+    tipo: testo
+    obbligatorio: false
+  data_documento:
+    etichetta: Data del documento
+    tipo: data
+  destinatario:
+    etichetta: Ente o ufficio destinatario
+    tipo: testo
+  destinatario_indirizzo:
+    etichetta: PEC o indirizzo del destinatario
+    tipo: testo
+  immobile:
+    etichetta: Immobile (nome, indirizzo, porzione)
+    tipo: testo
+  ente:
+    etichetta: Azienda
+    tipo: testo
+    fonte: ente
+  dati_catastali:
+    etichetta: Dati catastali
+    tipo: testo
+    obbligatorio: false
+  anno_costruzione:
+    etichetta: Anno o epoca di costruzione
+    tipo: testo
+  uso:
+    etichetta: Destinazione d'uso
+    tipo: testo
+  scopo:
+    etichetta: Perché serve la verifica
+    tipo: testo
+    predefinito: la vendita dell'immobile
+  struttura:
+    etichetta: Struttura che scrive
+    tipo: testo
+    aiuto: Si compila dall'intestazione scelta in Affitti → Documenti.
+  struttura_email:
+    etichetta: E-mail e telefono per informazioni
+    tipo: testo
+    obbligatorio: false
+  firma_nome:
+    etichetta: Chi firma (titolo, nome e cognome)
+    tipo: testo
+  firma_qualifica:
+    etichetta: Qualifica di chi firma
+    tipo: testo
+    aiuto: Es. Responsabile, Direttore.
+fasi:
+- numero: 1
+  titolo: Destinatario e oggetto
+  sezioni:
+  - titolo: Data e destinatario
+    capoversi:
+    - id: data
+      testo: '{{luogo}}, {{data_documento}}'
+    - id: destinatario
+      testo: |-
+        A {{destinatario}}
+        {{destinatario_indirizzo}}
+  - titolo: Oggetto
+    oggetto: true
+    capoversi:
+    - id: oggetto
+      testo: verifica dell'interesse culturale – immobile {{immobile}}
+- numero: 2
+  titolo: Immobile
+  sezioni:
+  - titolo: Immobile
+    capoversi:
+    - id: immobile
+      testo: '{{ente}} è proprietaria dell''immobile {{immobile}}, dati catastali {{dati_catastali}}, costruito nel
+        {{anno_costruzione}}, oggi destinato a {{uso}}.'
+    - id: scopo
+      testo: La verifica serve per {{scopo}}.
+- numero: 3
+  titolo: Richiesta
+  sezioni:
+  - titolo: Richiesta
+    capoversi:
+    - id: richiesta
+      verifica: Verificare la procedura telematica e gli allegati richiesti dal Ministero. Norma e termine da confermare
+        con l'ufficio.
+      testo: Si chiede la verifica dell'interesse culturale ai sensi degli artt. 10 e 12 del decreto legislativo 22
+        gennaio 2004, n. 42.
+    - id: allegati
+      testo: |-
+        Si allegano:
+        - scheda descrittiva e storica;
+        - documentazione fotografica interna ed esterna;
+        - estratto di mappa, visure e planimetrie catastali.
+- numero: 4
+  titolo: Chiusura e firma
+  sezioni:
+  - titolo: Chiusura
+    capoversi:
+    - id: informazioni
+      facoltativo: true
+      testo: 'Per informazioni: {{struttura}}, {{struttura_email}}'
+    - id: saluti
+      testo: Distinti saluti.
+  - titolo: Firma
+    capoversi:
+    - id: firma
+      modificabile: false
+      testo: Firmato digitalmente da {{firma_nome}}, {{firma_qualifica}}
+scenari:
+- nome: Prova
+  risposte: {}
