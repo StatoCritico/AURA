@@ -188,6 +188,12 @@ class ApiPatrimonio {
     }
   }
 
+  /// Nomi che AURA conosce per una colonna di testo (utenti, operatori, comuni...) e quelli già scritti nella colonna.
+  Future<List<String>> suggerimenti(String tabella, String campo, String q) async {
+    final r = await api.get('$percorsoPatrimonio/$tabella/suggerimenti/$campo', query: {'q': q}) as Map<String, dynamic>;
+    return [for (final v in r['voci'] as List? ?? const []) '$v'];
+  }
+
   Future<Map<String, dynamic>> scheda(String tabella, int id) async =>
       await api.get('$percorsoPatrimonio/$tabella/$id') as Map<String, dynamic>;
 

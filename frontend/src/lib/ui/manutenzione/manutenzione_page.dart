@@ -196,7 +196,7 @@ class _PadiglioniSediState extends State<PadiglioniSedi> {
             onSelezione: (id) {
               if (id != null && id != _sede) setState(() => _sede = id);
             },
-            onApri: apri == null ? null : (id) => apri(id),
+            onApri: apri == null ? null : (id, _) => apri(id),
           ),
         ),
       ],
@@ -213,7 +213,7 @@ class _PadiglioniSediState extends State<PadiglioniSedi> {
                   tabella: 'padiglioni',
                   filtri: {'sede_id': '$_sede'},
                   valoriNuove: {'sede_id': '$_sede'},
-                  onApri: apri == null ? null : (id) => apri(_sede!, padiglione: id),
+                  onApri: apri == null ? null : (id, _) => apri(_sede!, padiglione: id),
                 ),
         ),
       ],

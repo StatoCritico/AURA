@@ -146,9 +146,9 @@ void main() {
     expect(richieste, contains('GET /api/v1/patrimonio/affitti_pagamenti/5'));
   });
 
-  testWidgets('Documenti: intestazione, modelli caricati e creazione', (tester) async {
+  testWidgets('Modelli: intestazione, modelli caricati e creazione', (tester) async {
     final richieste = await _apri(tester);
-    await _scheda(tester, 'Documenti');
+    await _scheda(tester, 'Modelli');
     expect(find.textContaining('Da completare in Amministrazione'), findsOneWidget);
     expect(find.textContaining('Modelli non ancora caricati: 1'), findsOneWidget);
     expect(tester.widget<IconButton>(find.byKey(const ValueKey('nuovo-AFFITTI_AVVISO_ASTA'))).onPressed, isNull);

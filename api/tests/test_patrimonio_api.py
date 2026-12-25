@@ -297,6 +297,20 @@ class PatrimonioApi(_Base):
             self.assertIn("rete assente", d["errori"]["9"])
         self.assertEqual(c.patch(P + "/sedi/9", base_url=ENTE, json={"latitudine": 44.4067, "longitudine": 12.1862}).status_code, 200)
 
+    def test_015_suggerimenti(self):
+        c = self._client()
+        voci = lambda tabella, campo, q, **x: self._get(c, f"/{tabella}/suggerimenti/{campo}", q=q, **x)  # noqa: E731
+        # i valori già usati nella colonna
+        nome = self._sql("SELECT denominazione FROM sedi WHERE denominazione IS NOT NULL ORDER BY id LIMIT 1")[0][0]
+        self.assertIn(nome, voci("sedi", "denominazione", nome[:6].lower())["voci"])
+        self.assertEqual(voci("sedi", "denominazione", "")["voci"], [])
+        self.assertEqual(voci("sedi", "denominazione", "%")["voci"], [])  # % non è un carattere jolly
+        # gli elenchi di AURA: provincia dai comuni, nome utente anche dall'e-mail (solo dell'ente, chi scrive ne vede i nomi)
+        self.assertTrue(voci("comuni", "provincia", self._sql("SELECT provincia FROM comuni WHERE provincia IS NOT NULL LIMIT 1")[0][0])["voci"])
+        voci("sedi", "id", "1", stato=404)
+        voci("sedi", "inesistente", "1", stato=404)
+        self._get(self.app.test_client(), "/sedi/suggerimenti/denominazione", q="a", stato=401)
+
     def test_02_esporta_importa(self):
         c = self._client()
         for formato, valore in (("ods", 13000), ("xlsx", 14000)):

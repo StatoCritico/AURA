@@ -20,11 +20,12 @@ RADICE = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(RADICE), str(RADICE / "api" / "src"), str(RADICE / "api" / "tests")]
 
 from openpyxl import Workbook, load_workbook  # noqa: E402
-from sqlalchemy import text, update  # noqa: E402
+from sqlalchemy import delete, select, text, update  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine  # noqa: E402
 
 from common.config import Settings  # noqa: E402
 from common.contabilita.modelli import Certificato, Sal  # noqa: E402
+from common.models import Gruppo, GruppoVoce, User  # noqa: E402
 from common.nocobase.modelli import Cig, Contratto, Operatore  # noqa: E402
 from common.tests import fatture_finte as X  # noqa: E402
 from test_patrimonio_api import ENTE, PASSWORD, prepara_db  # noqa: E402
@@ -51,7 +52,8 @@ class Base(unittest.TestCase):
         asyncio.run(cls._dati())
         cls.permesso("usa")
         cls.app = create_app(Settings(_env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
-                                      llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=5))  # fmt: skip
+                                      llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=5,
+                                      secondo_fattore_amministratori=False))  # fmt: skip
         cls.app.state.llm = None
         cls.app.state.documenti = DocumentiFinti()
 
@@ -90,6 +92,18 @@ class Base(unittest.TestCase):
             await motore.dispose()
 
         asyncio.run(scrivi())
+
+    async def _utente(self, gruppo):
+        """Gruppo e ruolo dell'utente di prova."""
+        motore = create_async_engine(self.url)
+        async with AsyncSession(motore) as s:
+            for u in (await s.scalars(select(User).where(User.username == "tecnico"))).all():
+                g = await s.scalar(select(Gruppo).where(Gruppo.ente_id == u.ente_id, Gruppo.codice == gruppo))
+                await s.execute(delete(GruppoVoce).where(GruppoVoce.gruppo_id == g.id, GruppoVoce.voce == "contabilita.fatture"))
+                s.add(GruppoVoce(gruppo_id=g.id, voce="contabilita.fatture", permesso="usa"))
+                u.gruppo_id, u.ruoli = g.id, ["ADMIN", "REDATTORE"] if gruppo == "ADMIN" else ["REDATTORE"]
+            await s.commit()
+        await motore.dispose()
 
     def _client(self, dominio=ENTE):
         c = self.app.test_client()
@@ -212,12 +226,25 @@ class Fatture(Base):
         self.assertEqual(self.get(c, "/fatture/impostazioni")["giorni_pagamento"], 60)
         i = self.carica(c, (X.semplice("I1", "2026-06-01", cig_=X.CIG3, cup=None, scadenza=None), "i.xml"))["esiti"][0]["fattura_id"]
         self.assertEqual(self.get(c, f"/fatture/{i}")["data_scadenza"], "2026-07-31")
+        # i termini li cambiano solo Amministrativi e Admin
+        self.invia(c, "put", "/fatture/impostazioni", {"giorni_pagamento": 30, "tolleranza": "1"}, 403)
+        asyncio.run(self._utente("AMMINISTRATIVI"))
         self.invia(c, "put", "/fatture/impostazioni", {"giorni_pagamento": 60, "tolleranza": "-1"}, 422)
-        self.invia(c, "put", "/fatture/impostazioni", {"giorni_pagamento": 30, "fine_mese": True, "tolleranza": "2,00", "partita_iva": X.PIVA_ESTRANEA})
+        # la partita IVA dell'ente sta in Dati per gli atti, e resta salvando gli altri dati
+        asyncio.run(self._utente("ADMIN"))
+        c = self._client()  # le sessioni aperte prima di diventare Admin non valgono più
+        ente = lambda corpo, stato=200: self._ok(c.put("/api/v1/ente", base_url=self.dominio, json=corpo), stato)  # noqa: E731
+        self.assertIn("non è valida", str(ente({"partita_iva": "12345678901"}, 422)))
+        ente({"partita_iva": f"IT {X.PIVA_ESTRANEA}"})
+        r = ente({"valori": {"tar_sezione": "Bologna", "partita_iva": "1"}})
+        self.assertEqual((r["partita_iva"], r["valori"]["partita_iva"], r["valori"]["tar_sezione"]), (X.PIVA_ESTRANEA, X.PIVA_ESTRANEA, "Bologna"))
+        self.assertEqual(self.get(c, "/fatture/impostazioni")["partita_iva"], X.PIVA_ESTRANEA)
+        self.invia(c, "put", "/fatture/impostazioni", {"giorni_pagamento": 30, "fine_mese": True, "tolleranza": "2,00"})
         f = self.get(c, f"/fatture/{i}")
         self.assertEqual((f["data_scadenza"], f["dati"]["scadenza_fonte"]), ("2026-07-31", "30 giorni dalla data della fattura, fine mese"))
         self.assertIn("cessionario", [v["codice"] for v in f["controlli"]])  # la partita IVA dell'ente è un'altra
-        self.invia(c, "put", "/fatture/impostazioni", {"giorni_pagamento": 30, "fine_mese": False, "scadenza_dal_file": True, "tolleranza": "1", "partita_iva": X.PIVA_ENTE})
+        ente({"partita_iva": X.PIVA_ENTE})
+        self.invia(c, "put", "/fatture/impostazioni", {"giorni_pagamento": 30, "fine_mese": False, "scadenza_dal_file": True, "tolleranza": "1"})
         self.assertEqual(self.invia(c, "post", "/fatture/abbina")["abbinate"], 0)
 
         async def nuovo_cig():

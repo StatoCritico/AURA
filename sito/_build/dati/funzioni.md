@@ -41,8 +41,8 @@ persone o codici reali. Dove il codice ha un nome locale (es. pulsante del terri
 - **Modalità guida**: il pulsante «Guida» a destra dell'ultima scheda; poi un clic su una voce o un controllo
   ne apre la guida in una finestra mobile; Esc annulla, Invio apre la guida della sezione
   (ui/guida.dart). I suggerimenti compaiono dopo 0,2 s di sosta del puntatore (ui/guida.dart).
-- **Elenco / Scheda singola**: elenco con tutte le colonne, ordinamento, un clic sulla riga selezionata
-  modifica la cella; doppio clic (due clic entro mezzo secondo) apre la scheda singola con «Precedente» e
+- **Elenco / Scheda singola**: elenco con tutte le colonne, ordinamento, un clic attiva la cella e
+  cambiando cella si salva, «Nuovo» in basso a destra; doppio clic (due clic entro mezzo secondo) apre la scheda singola con «Precedente» e
   «Successiva»; nella scheda Invio o il cambio di campo salvano, Esc annulla, caselle grigie in sola lettura
   (ui/guida.dart guida «Elenco»; ui/comune/tabella_scheda.dart).
 - **Menu utente** (avatar in basso a sinistra): Il mio profilo, Avvisi normativi, Chiavi per strumenti MCP,
@@ -107,8 +107,8 @@ Flusso (ui/patrimonio/identifica_page.dart docstring e testi):
   scheda; senza, chiede l'oggetto anche di un'altra pagina), categoria superiore come filtro (Comuni: Ambito;
   Padiglioni: «Sede (solo divise in padiglioni)»; Catasto: Sede) (ui/patrimonio/patrimonio_page.dart;
   pagina_tabella.dart).
-- Griglia: «Ricarica», «Filtri per colonna», «Riga» (nuova), «Chiudi» (chiusura logica), «Annulla
-  modifiche», menu «Scarica» in Excel, LibreOffice o CSV, «Reimporta il
+- Griglia come Excel: un clic attiva la cella, cambiando cella si salva; «Ricarica», «Filtri per colonna», «Annulla» (ultima modifica),
+  «Elimina» (chiusura logica delle righe spuntate), «Nuovo» in basso a destra, completamento mentre si scrive, menu «Scarica» in Excel, LibreOffice o CSV, «Reimporta il
   foglio modificato…» con «Anteprima dell'importazione» e «Applica» (ui/patrimonio/griglia.dart).
 - Nessuna riga si cancella: si chiude (validità) (COORDINAMENTO_AGENTI.md; common/nocobase).
 

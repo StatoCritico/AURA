@@ -135,6 +135,20 @@ class _CigContrattoState extends State<CigContratto> {
           child: FutureBuilder<List<Map<String, dynamic>>>(
             future: _cig,
             builder: (context, snap) => TabellaScheda(
+              nuovo: TestoGuida(
+                  titolo: 'Aggiungi CIG',
+                  testo:
+                      'Aggiunge un CIG al contratto. Il codice si controlla mentre lo scrivi (carattere di '
+                      'controllo di SmartCIG, SIMOG e PCP). Un CIG appartiene a un solo contratto.',
+                  child: AzioneModifica(
+                    consultazione: !m,
+                    child: FilledButton.tonalIcon(
+                      onPressed: () => _modifica(),
+                      icon: const Icon(Icons.add),
+                      label: const Text('Aggiungi CIG'),
+                    ),
+                  ),
+                ),
               titolo: 'CIG del contratto',
               solaConsultazione: widget.solaLettura ? true : null,
               caricamento: snap.connectionState != ConnectionState.done,
@@ -176,20 +190,6 @@ class _CigContrattoState extends State<CigContratto> {
               titoloScheda: (r) => 'CIG ${r['cig']}',
               onSelezione: (r) => setState(() => _selezionato = r),
               azioni: [
-                TestoGuida(
-                  titolo: 'Aggiungi CIG',
-                  testo:
-                      'Aggiunge un CIG al contratto. Il codice si controlla mentre lo scrivi (carattere di '
-                      'controllo di SmartCIG, SIMOG e PCP). Un CIG appartiene a un solo contratto.',
-                  child: AzioneModifica(
-                    consultazione: !m,
-                    child: FilledButton.tonalIcon(
-                      onPressed: () => _modifica(),
-                      icon: const Icon(Icons.add),
-                      label: const Text('Aggiungi CIG'),
-                    ),
-                  ),
-                ),
                 AzioneModifica(
                   consultazione: !m,
                   child: IconButton(
@@ -470,6 +470,21 @@ class _CupContrattoState extends State<_CupContratto> {
       builder: (context, snap) {
         final righe = snap.data ?? const <Map<String, dynamic>>[];
         return TabellaScheda(
+          nuovo: TestoGuida(
+              titolo: 'Aggiungi CUP',
+              testo:
+                  'Collega al contratto un CUP già in AURA (cercalo per codice o descrizione) o uno nuovo. Lo '
+                  'stesso CUP può servire più contratti dello stesso progetto; un contratto può averne più di uno, '
+                  'uno solo principale.',
+              child: AzioneModifica(
+                consultazione: !m,
+                child: FilledButton.tonalIcon(
+                  onPressed: () => _aggiungi(righe.isEmpty),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Aggiungi CUP'),
+                ),
+              ),
+            ),
           titolo: 'CUP del contratto',
           solaConsultazione: widget.solaLettura ? true : null,
           chiave: righe.isNotEmpty && righe.first['cup_id'] != null ? 'cup_id' : 'id',
@@ -504,21 +519,6 @@ class _CupContrattoState extends State<_CupContratto> {
           titoloScheda: (r) => 'CUP ${r['codice']}',
           onSelezione: (r) => setState(() => _selezionato = r),
           azioni: [
-            TestoGuida(
-              titolo: 'Aggiungi CUP',
-              testo:
-                  'Collega al contratto un CUP già in AURA (cercalo per codice o descrizione) o uno nuovo. Lo '
-                  'stesso CUP può servire più contratti dello stesso progetto; un contratto può averne più di uno, '
-                  'uno solo principale.',
-              child: AzioneModifica(
-                consultazione: !m,
-                child: FilledButton.tonalIcon(
-                  onPressed: () => _aggiungi(righe.isEmpty),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Aggiungi CUP'),
-                ),
-              ),
-            ),
             AzioneModifica(
               consultazione: !m,
               child: IconButton(

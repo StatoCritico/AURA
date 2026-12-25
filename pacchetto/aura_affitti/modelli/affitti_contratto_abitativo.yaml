@@ -40,7 +40,7 @@ campi:
   struttura:
     etichetta: Struttura che scrive
     tipo: testo
-    aiuto: Si compila dall'intestazione scelta in Affitti → Documenti.
+    aiuto: Si compila dall'intestazione scelta in Affitti → Modelli.
   atto:
     etichetta: Atto di riferimento (numero e data)
     tipo: testo

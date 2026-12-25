@@ -264,6 +264,12 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
   Widget build(BuildContext context) => FutureBuilder<List<Map<String, dynamic>>>(
         future: _voci,
         builder: (context, snap) => TabellaScheda(
+          nuovo: _fissa
+              ? null
+              : AzioneModifica(
+                  consultazione: _solaLettura,
+                  child: FilledButton.tonalIcon(onPressed: _nuova, icon: const Icon(Icons.add), label: const Text('Nuova voce')),
+                ),
           titolo: widget.titolo,
           solaConsultazione: widget.solaLettura ? true : null,
           caricamento: snap.connectionState != ConnectionState.done,
@@ -314,10 +320,6 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
               ),
             // con «Mostra» (sola consultazione) i pulsanti restano visibili ma disattivati
             if (!_fissa) ...[
-              AzioneModifica(
-                consultazione: _solaLettura,
-                child: FilledButton.tonalIcon(onPressed: _nuova, icon: const Icon(Icons.add), label: const Text('Nuova voce')),
-              ),
               AzioneModifica(
                 consultazione: _solaLettura,
                 child: IconButton(

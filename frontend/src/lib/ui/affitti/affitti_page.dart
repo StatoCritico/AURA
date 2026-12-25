@@ -17,15 +17,15 @@ class AffittiPage extends StatefulWidget {
 
   static const voci = <(IconData, String)>[
     (Icons.dashboard_outlined, 'Quadro'),
+    (Icons.event_outlined, 'Scadenze'),
+    (Icons.real_estate_agent_outlined, 'Immobili da reddito'),
     (Icons.key_outlined, 'Locazioni attive'),
     (Icons.meeting_room_outlined, 'Locazioni passive'),
     (Icons.apartment_outlined, 'Spese condominiali'),
-    (Icons.real_estate_agent_outlined, 'Immobili da reddito'),
-    (Icons.gavel_outlined, 'Aste'),
-    (Icons.event_outlined, 'Scadenze'),
     (Icons.manage_search_outlined, 'Indagini'),
-    (Icons.description_outlined, 'Documenti'),
+    (Icons.gavel_outlined, 'Aste'),
     (Icons.percent_outlined, 'Indici'),
+    (Icons.description_outlined, 'Modelli'),
   ];
 
   /// Scheda dell'API (affitti.chiave) → etichetta.
@@ -102,7 +102,7 @@ class _AffittiPageState extends State<AffittiPage> with SingleTickerProviderStat
             FiltroRapporto('entro', 'Entro', {'30': '1 mese', '90': '3 mesi', '180': '6 mesi', '365': '1 anno', '730': '2 anni'}, '180'),
           ]),
         'Indagini' => Rapporto('indagini', suRiga: _apriRiga, vuoto: 'Nessuna anomalia.'),
-        'Documenti' => const DocumentiAffitti(),
+        'Modelli' => const DocumentiAffitti(),
         _ => _Sottoschede(tabelle: const ['affitti_indici', 'affitti_tassi'], voci: [
             Sottoscheda(const Scheda.testo('Indice FOI'), (schede, controller) => _IndiceFoi(schede: schede, controller: controller)),
             _tabella('Interesse legale', 'affitti_tassi', const []),

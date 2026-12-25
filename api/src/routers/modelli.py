@@ -26,8 +26,11 @@ from common import formati
 from common.documenti import DocumentiError
 from common.models import Ente, ModelloAtto, TipologiaAtto
 from common.modelli import campi_ente
+from common.contabilita.fatture import impostazioni_ente as impostazioni_fatture
+from common.contabilita.modelli import ImpostazioniFatture
 from common.contratti.unita import CAMPI_CARTA
 from common.odt import OdtNonValido, con_parti, estrai_segnaposto
+from common.riservatezza.rilevatore import piva_valida
 
 bp = Blueprint("modelli", __name__, url_prefix="/api/v1")
 
@@ -115,6 +118,7 @@ async def sorgente(modello_id: str):
 class DatiEnteIn(BaseModel):
     valori: dict[str, Any] | None = None  # None: non cambiano
     formato_documenti: Literal["docx", "odt", "pdf"] | None = None
+    partita_iva: str | None = None  # None: non cambia; vuota: si toglie
 
 
 async def _stato_ente(sessione) -> dict:
@@ -123,6 +127,7 @@ async def _stato_ente(sessione) -> dict:
     return {
         "campi": list(campi.values()),
         "valori": ente.dati_json or {},
+        "partita_iva": (await impostazioni_fatture(sessione, ente.id)).partita_iva,
         "carta_intestata": ente.carta_intestata_nome,
         "segnaposto_carta": list(SEGNAPOSTO_CARTA),
         "segnaposto_unita": list(CAMPI_CARTA),
@@ -143,12 +148,23 @@ async def aggiorna_dati_ente():
     dati = corpo(DatiEnteIn)
     sessione = db()
     ente = await impostazioni_ente(sessione, ente_id())
-    if dati.valori is not None:
-        ente.dati_json = {
+    piva = None if dati.partita_iva is None else dati.partita_iva.upper().replace(" ", "").removeprefix("IT")
+    if piva and not piva_valida(piva):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY,
+                        f"La partita IVA {piva} non è valida: deve avere 11 cifre e la cifra di controllo non torna. Ricontrolla le cifre")  # fmt: skip
+    if dati.valori is not None or piva is not None:
+        prima = ente.dati_json or {}
+        nuovi = dict(prima) if dati.valori is None else {
             k: (v.strip() if isinstance(v, str) else v)
             for k, v in dati.valori.items()
             if v not in (None, "")
-        }
+        }  # fmt: skip
+        nuovi.pop("partita_iva", None)
+        if tieni := (prima.get("partita_iva") if piva is None else piva):
+            nuovi["partita_iva"] = tieni
+        ente.dati_json = nuovi
+        if piva == "" and (vecchie := await sessione.get(ImpostazioniFatture, ente.id)):
+            vecchie.partita_iva = None  # scritta nei termini di pagamento prima del 25/12/2026: tolta anche lì
         audit(sessione, utente(), "ente", ente.id, "DATI_AGGIORNATI", {"campi": sorted(ente.dati_json)})
     if dati.formato_documenti:
         ente.formato_documenti = dati.formato_documenti

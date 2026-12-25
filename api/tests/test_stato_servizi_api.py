@@ -194,12 +194,13 @@ class StatoServiziApi(unittest.TestCase):
         dati = self._stato(self._client())
         s = {x["codice"]: x for x in dati["servizi"]}
         atteso = {
-            "database": "ok", "nocobase": "non_configurato", "coda": "errore", "llm": "ok",
+            "database": "ok", "coda": "errore", "llm": "ok",
             "embedding": "non_configurato", "llm_esterno": "non_configurato", "converter": "ok", "rag": "ok",
             "normattiva_sync": "ok", "normattiva_api": "errore", "visure": "errore", "wfs": "ok",
             "cartella_contratti": "ok", "posta": "non_configurato", "mcp_finto": "ok", "mcp_spento": "non_configurato",
         }  # fmt: skip
         self.assertEqual({k: s[k]["stato"] for k in atteso}, atteso, json.dumps(dati, indent=1, ensure_ascii=False))
+        self.assertNotIn("nocobase", s)  # sedi e contratti nel database di AURA: niente avviso su un database che non serve
         self.assertIn(s["archivio"]["stato"], ("ok", "avviso", "errore"))
         # dettagli in chiaro
         self.assertIn("2 topic", s["rag"]["dettaglio"])

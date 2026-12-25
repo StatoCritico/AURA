@@ -69,7 +69,7 @@ campi:
   struttura:
     etichetta: Struttura che scrive
     tipo: testo
-    aiuto: Si compila dall'intestazione scelta in Affitti → Documenti.
+    aiuto: Si compila dall'intestazione scelta in Affitti → Modelli.
   struttura_email:
     etichetta: E-mail e telefono per informazioni
     tipo: testo

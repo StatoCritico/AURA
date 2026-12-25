@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../api/api_client.dart';
 import '../../util/download.dart';
 import '../../util/scelta_file.dart';
+import '../../stato/auth_state.dart';
 import '../comuni.dart';
 import '../permessi.dart';
 import '../scarica_tabella.dart';
@@ -130,6 +131,12 @@ class _FatturePaginaState extends State<FatturePagina> {
     if (r is Map && mounted) await _apri('${r['id']}');
   }
 
+  /// Solo Amministrativi e Admin (richiesta dell'utente, 25/12/2026); lo controlla anche l'API.
+  bool _cambiaTermini(BuildContext context) {
+    final u = context.watch<AuthState?>()?.utente;
+    return u != null && (u.isAdmin || u.gruppo?['codice'] == 'AMMINISTRATIVI');
+  }
+
   Future<void> _impostazioni() async {
     final r = await showDialog<Object>(context: context, builder: (_) => FinestraImpostazioni(api: context.read<ApiClient>()));
     if (r != null && mounted) await _carica();
@@ -173,17 +180,27 @@ class _FatturePaginaState extends State<FatturePagina> {
           onSelectionChanged: (v) => setState(() => _scadenzario = v.first),
         ),
         AzioneModifica(
+          child: Tooltip(
+            message: _cambiaTermini(context) ? 'Giorni per il pagamento e tolleranza delle quadrature' : 'Li cambiano solo Amministrativi e Admin',
+            child: OutlinedButton.icon(
+              key: const ValueKey('termini'),
+              onPressed: _cambiaTermini(context) ? _impostazioni : null,
+              icon: const Icon(Icons.event_available_outlined),
+              label: const Text('Termini'),
+            ),
+          ),
+        ),
+        AzioneModifica(
           child: PopupMenuButton<String>(
             tooltip: 'Altre azioni',
             icon: const Icon(Icons.more_vert),
-            onSelected: (v) => switch (v) { 'abbina' => _abbina(), 'impostazioni' => _impostazioni(), _ => _esporta(v) },
+            onSelected: (v) => switch (v) { 'abbina' => _abbina(), _ => _esporta(v) },
             itemBuilder: (_) => const [
               PopupMenuItem(value: 'xlsx', child: Text('Esporta l\'elenco in Excel')),
               PopupMenuItem(value: 'csv', child: Text('Esporta l\'elenco in CSV')),
               PopupMenuItem(value: 'pdf', child: Text('Esporta l\'elenco in PDF')),
               PopupMenuDivider(),
               PopupMenuItem(value: 'abbina', child: Text('Cerca di nuovo i contratti')),
-              PopupMenuItem(value: 'impostazioni', child: Text('Termini di pagamento e tolleranza')),
             ],
           ),
         ),

@@ -55,6 +55,7 @@ const eccezioni = {
   'ui/bim/giornale_pagina.dart': 'modulo: una pagina del giornale (l\'elenco si scarica in Giornale dei lavori)',
   'ui/bim/modulo_verifiche.dart': 'modulo: i dati di una verifica nuova',
   'ui/bim/visualizzatore.dart': 'scelta dei modelli da aprire (l\'elenco si scarica in Modelli)',
+  'ui/comune/suggerimenti.dart': 'voci proposte mentre si scrive',
   'ui/home_shell.dart': 'menu',
   'ui/prevenzione_incendi/documento_blocchi.dart': 'anteprima del documento di strategia (si scarica in Word)',
   'ui/prevenzione_incendi/documento_testi.dart': 'scelta del capitolo da scrivere',

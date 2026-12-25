@@ -8,6 +8,7 @@ import '../comuni.dart';
 import '../scarica_tabella.dart';
 import 'doppio_clic.dart';
 import 'campi_scheda.dart';
+import 'suggerimenti.dart';
 
 export 'campi_scheda.dart' show SchedaCampi;
 
@@ -33,10 +34,10 @@ export 'campi_scheda.dart' show SchedaCampi;
 /// [errore]) la riga resta e la tabella mostra l'attesa o l'errore. Le barre di scorrimento,
 /// verticale e orizzontale, sono sempre visibili; la tabella occupa tutto lo spazio che ha.
 ///
-/// Clic e doppio clic ([DoppioClic]): il primo clic seleziona subito la riga; un secondo clic
-/// sulla stessa riga entro mezzo secondo apre la scheda, in qualunque cella (anche vuota o
-/// modificabile). Un clic su una cella modificabile della riga già selezionata apre la modifica
-/// dopo mezzo secondo, se nel frattempo non arriva il secondo clic del doppio clic.
+/// Come Excel (richiesta dell'utente, 25/12/2026): un clic seleziona la riga e attiva la cella per scrivere; Invio, un'altra
+/// cella o un clic fuori salvano da soli, Esc annulla. Scelte e sì/no si scrivono con il completamento ([ConSuggerimenti]).
+/// Il doppio clic ([DoppioClic]) salva quello che si sta scrivendo e apre la scheda con attiva la casella della colonna.
+/// [nuovo]: il pulsante per aggiungere una riga, in basso a destra, anche con la tabella vuota.
 
 /// Tipo dei valori di una colonna: decide formato, allineamento e campo di modifica.
 enum TipoColonna { testo, testoLungo, intero, importo, data, booleano, scelta }
@@ -138,10 +139,14 @@ class TabellaScheda extends StatefulWidget {
     this.titolo = 'tabella',
     this.scarica,
     this.solaConsultazione,
+    this.nuovo,
   });
 
   /// Nome del foglio e del file di «Scarica».
   final String titolo;
+
+  /// Pulsante «Nuovo», in basso a destra sotto l'elenco.
+  final Widget? nuovo;
 
   /// Lo scaricamento quando le righe non sono tutte qui (elenco impaginato) o c'è un'esportazione del server;
   /// null: si scaricano le [righe], nell'ordine a video, con tutte le colonne.
@@ -203,7 +208,8 @@ class _TabellaSchedaState extends State<TabellaScheda> {
   final _orizzontale = ScrollController();
   final _verticale = ScrollController();
   final _doppioClic = DoppioClic();
-  Timer? _modificaRinviata; // modifica della cella dopo un clic singolo sulla riga selezionata
+  String? _colonna; // titolo della colonna del doppio clic
+  _CampoInLineaState? _inScrittura; // la cella che si sta modificando
 
   @override
   void initState() {
@@ -225,7 +231,6 @@ class _TabellaSchedaState extends State<TabellaScheda> {
 
   @override
   void dispose() {
-    _modificaRinviata?.cancel();
     _orizzontale.dispose();
     _verticale.dispose();
     super.dispose();
@@ -255,21 +260,26 @@ class _TabellaSchedaState extends State<TabellaScheda> {
     widget.onSelezione?.call(r);
   }
 
-  /// Rilascio del clic su una cella di [riga]: doppio clic → scheda; clic su una riga non
-  /// selezionata → selezione; clic sulla riga selezionata → [modifica] della cella (se c'è),
-  /// rinviata finché non è escluso il doppio clic.
-  void _rilascio(Map<String, dynamic> riga, PointerUpEvent e, VoidCallback? modifica) {
+  /// Rilascio del clic su una cella di [riga]: il primo clic seleziona e apre la [modifica] della cella (se c'è), il
+  /// doppio clic salva e apre la scheda.
+  Future<void> _rilascio(Map<String, dynamic> riga, ColonnaTabella colonna, PointerUpEvent e, VoidCallback? modifica) async {
     final doppio = _doppioClic.rilascio(e, () => riga[widget.chiave]);
     if (doppio == null) return;
-    _modificaRinviata?.cancel();
-    _modificaRinviata = null;
-    if (doppio) {
-      _seleziona(riga, apri: true);
-    } else if (riga[widget.chiave] != _selezionata) {
-      _seleziona(riga);
-    } else if (modifica != null) {
-      _modificaRinviata = Timer(DoppioClic.intervallo, modifica);
+    if (!doppio) {
+      if (riga[widget.chiave] != _selezionata) _seleziona(riga);
+      modifica?.call();
+      return;
     }
+    final aperta = _inScrittura;
+    if (aperta != null && !await aperta.conferma()) return; // non salvato: si resta qui, con il motivo
+    if (!mounted) return;
+    _colonna = colonna.titolo;
+    _seleziona(_riga(riga[widget.chiave]) ?? riga, apri: true);
+  }
+
+  void _vicina(Map<String, dynamic> r) {
+    _colonna = null;
+    _seleziona(r, apri: true);
   }
 
   void _aggiorna(Map<String, dynamic> nuova) {
@@ -333,9 +343,17 @@ class _TabellaSchedaState extends State<TabellaScheda> {
         viste: BarraSecondaria.visteElencoScheda,
         vista: _scheda && selezionata != null ? 1 : 0,
         visteAttive: [true, selezionata != null],
-        onVista: (i) => setState(() => _scheda = i == 1),
+        onVista: (i) => setState(() {
+          _scheda = i == 1;
+          _colonna = null;
+        }),
       ),
       Expanded(child: corpo),
+      if (widget.nuovo != null && !(_scheda && selezionata != null))
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+          child: Align(alignment: Alignment.centerRight, child: widget.nuovo),
+        ),
     ]);
   }
 
@@ -360,20 +378,21 @@ class _TabellaSchedaState extends State<TabellaScheda> {
           IconButton(
             tooltip: 'Precedente',
             icon: const Icon(Icons.chevron_left),
-            onPressed: i > 0 ? () => _seleziona(ordinate[i - 1], apri: true) : null,
+            onPressed: i > 0 ? () => _vicina(ordinate[i - 1]) : null,
           ),
           Text('${i + 1} / ${ordinate.length}'),
           IconButton(
             tooltip: 'Successiva',
             icon: const Icon(Icons.chevron_right),
-            onPressed: i >= 0 && i < ordinate.length - 1 ? () => _seleziona(ordinate[i + 1], apri: true) : null,
+            onPressed: i >= 0 && i < ordinate.length - 1 ? () => _vicina(ordinate[i + 1]) : null,
           ),
         ]),
       ),
       Expanded(
         // la chiave ricrea la scheda cambiando riga: niente campi della riga precedente
-        child: KeyedSubtree(
+        child: CasellaAttiva(
           key: ValueKey(riga[widget.chiave]),
+          etichetta: _colonna,
           child: widget.schedaBuilder?.call(context, riga, _aggiorna) ??
               SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
@@ -503,10 +522,13 @@ class _TabellaSchedaState extends State<TabellaScheda> {
                 key: ValueKey('${riga[widget.chiave]}|${c.campo}|${riga[c.campo]}'),
                 colonna: c,
                 riga: riga,
-                selezionata: selezionata,
                 modificabile: c.modificabile && widget.onSalvaCampo != null,
                 onPressione: _doppioClic.pressione,
-                onRilascio: (e, modifica) => _rilascio(riga, e, modifica),
+                onRilascio: (e, modifica) => _rilascio(riga, c, e, modifica),
+                onScrittura: (campo, aperto) {
+                  if (aperto) _inScrittura = campo;
+                  if (!aperto && identical(_inScrittura, campo)) _inScrittura = null;
+                },
                 // da tastiera (Invio sulla cella): selezione della riga
                 onTap: () {
                   if (riga[widget.chiave] != _selezionata) _seleziona(riga);
@@ -519,31 +541,32 @@ class _TabellaSchedaState extends State<TabellaScheda> {
   }
 }
 
-/// Cella della griglia: testo; nella riga selezionata, se modificabile, un clic la apre in
-/// modifica (Invio o uscita dal campo salvano, Esc annulla). Clic e doppio clic li decide la
-/// tabella ([_TabellaSchedaState._rilascio]): la cella le passa pressione e rilascio del
-/// puntatore, su tutta la sua area.
+/// Cella della griglia: testo; se modificabile, un clic la apre in modifica (Invio o uscita dal campo salvano, Esc
+/// annulla). Clic e doppio clic li decide la tabella ([_TabellaSchedaState._rilascio]): la cella le passa pressione e
+/// rilascio del puntatore, su tutta la sua area, anche mentre si scrive.
 class _CellaGriglia extends StatefulWidget {
   const _CellaGriglia({
     super.key,
     required this.colonna,
     required this.riga,
-    required this.selezionata,
     required this.modificabile,
     required this.onPressione,
     required this.onRilascio,
+    required this.onScrittura,
     required this.onTap,
     required this.onSalva,
   });
 
   final ColonnaTabella colonna;
   final Map<String, dynamic> riga;
-  final bool selezionata;
   final bool modificabile;
   final ValueChanged<PointerDownEvent> onPressione;
 
-  /// Rilascio del clic, con la modifica della cella se la riga è selezionata e la cella è modificabile.
+  /// Rilascio del clic, con la modifica della cella se è modificabile e non è già aperta.
   final void Function(PointerUpEvent e, VoidCallback? modifica) onRilascio;
+
+  /// La casella che si apre o si chiude.
+  final void Function(_CampoInLineaState campo, bool aperto) onScrittura;
 
   /// Attivazione da tastiera.
   final VoidCallback onTap;
@@ -556,50 +579,32 @@ class _CellaGriglia extends StatefulWidget {
 class _CellaGrigliaState extends State<_CellaGriglia> {
   bool _modifica = false;
 
-  Future<void> _apri() async {
-    if (!mounted || _modifica) return;
-    final c = widget.colonna;
-    final valore = widget.riga[c.campo];
-    switch (c.tipo) {
-      case TipoColonna.booleano:
-        await widget.onSalva(!(valore == true));
-      case TipoColonna.data:
-        final scelta = await scegliData(context, daIso(valore as String?));
-        if (scelta != null) await widget.onSalva(isoData(scelta));
-      case TipoColonna.scelta:
-      case TipoColonna.testoLungo:
-        final nuovo = await modificaValore(context, c, valore);
-        if (nuovo case (final Object? v,)) await widget.onSalva(v);
-      default:
-        setState(() => _modifica = true);
-    }
+  void _apri() {
+    if (mounted && !_modifica) setState(() => _modifica = true);
   }
 
   @override
   Widget build(BuildContext context) {
     final c = widget.colonna;
+    final Widget contenuto;
     if (_modifica) {
-      return _CampoInLinea(
+      contenuto = _CampoInLinea(
         colonna: c,
         valore: widget.riga[c.campo],
+        mostrato: testoCella(c, widget.riga),
+        onStato: widget.onScrittura,
         onFine: (cambiato, valore) async {
-          if (cambiato) await widget.onSalva(valore);
+          final riuscito = !cambiato || await widget.onSalva(valore);
           if (mounted) setState(() => _modifica = false);
+          return riuscito;
         },
       );
-    }
-    final destra = c.tipo == TipoColonna.importo || c.tipo == TipoColonna.intero;
-    final testo = testoCella(c, widget.riga);
-    // Listener e non onTap/onDoubleTap dell'InkWell: il riconoscitore del doppio clic di Flutter
-    // (300 ms) perdeva i doppi clic lenti del mouse e faceva aprire la modifica al primo clic
-    // ([DoppioClic]). L'InkWell resta per l'evidenziazione e per la tastiera.
-    return Listener(
-      behavior: HitTestBehavior.opaque,
-      onPointerDown: widget.onPressione,
-      onPointerUp: (e) => widget.onRilascio(e, widget.selezionata && widget.modificabile ? _apri : null),
-      child: InkWell(
+    } else {
+      final destra = c.tipo == TipoColonna.importo || c.tipo == TipoColonna.intero;
+      final testo = testoCella(c, widget.riga);
+      contenuto = InkWell(
         onTap: widget.onTap,
-        mouseCursor: widget.selezionata && widget.modificabile ? SystemMouseCursors.text : SystemMouseCursors.basic,
+        mouseCursor: widget.modificabile ? SystemMouseCursors.text : SystemMouseCursors.basic,
         child: Tooltip(
           message: testo.length > 30 ? testo : '',
           waitDuration: const Duration(milliseconds: 600),
@@ -609,7 +614,16 @@ class _CellaGrigliaState extends State<_CellaGriglia> {
             child: Text(testo, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ),
-      ),
+      );
+    }
+    // Listener e non onTap/onDoubleTap dell'InkWell: il riconoscitore del doppio clic di Flutter
+    // (300 ms) perdeva i doppi clic lenti del mouse ([DoppioClic]). L'InkWell resta per
+    // l'evidenziazione e per la tastiera.
+    return Listener(
+      behavior: HitTestBehavior.opaque,
+      onPointerDown: widget.onPressione,
+      onPointerUp: (e) => widget.onRilascio(e, widget.modificabile && !_modifica ? _apri : null),
+      child: contenuto,
     );
   }
 }
@@ -638,137 +652,164 @@ String _testoPerModifica(TipoColonna tipo, Object? valore) {
   return '$valore';
 }
 
+/// Le scelte di una colonna come (valore, etichetta); null se si scrive un testo.
+List<(Object?, String)>? _scelteDi(ColonnaTabella c) => switch (c.tipo) {
+      TipoColonna.booleano => const [(true, 'Sì'), (false, 'No')],
+      TipoColonna.scelta => [for (final s in c.scelte ?? const <(Object?, String)>[]) if (s.$1 != null) s],
+      _ => null,
+    };
+
 class _CampoInLinea extends StatefulWidget {
-  const _CampoInLinea({required this.colonna, required this.valore, required this.onFine});
+  const _CampoInLinea({required this.colonna, required this.valore, required this.mostrato, required this.onFine, required this.onStato});
 
   final ColonnaTabella colonna;
   final Object? valore;
-  final Future<void> Function(bool cambiato, Object? valore) onFine;
+
+  /// Il testo a video: con un valore vuoto può venire da un altro campo (es. l'oggetto dal titolo) e si parte da quello.
+  final String mostrato;
+
+  /// Falso se il salvataggio non è riuscito.
+  final Future<bool> Function(bool cambiato, Object? valore) onFine;
+  final void Function(_CampoInLineaState campo, bool aperto) onStato;
 
   @override
   State<_CampoInLinea> createState() => _CampoInLineaState();
 }
 
 class _CampoInLineaState extends State<_CampoInLinea> {
-  late final TextEditingController _testo =
-      TextEditingController(text: _testoPerModifica(widget.colonna.tipo, widget.valore));
+  late final _scelte = _scelteDi(widget.colonna);
+  late final String _iniziale = _scelte != null
+      ? (_scelte.where((s) => s.$1 == widget.valore).firstOrNull?.$2 ?? '')
+      : widget.colonna.tipo == TipoColonna.data
+          ? formatData(widget.valore)
+          : switch (_testoPerModifica(widget.colonna.tipo, widget.valore)) {
+              '' when widget.colonna.tipo == TipoColonna.testo || widget.colonna.tipo == TipoColonna.testoLungo => widget.mostrato,
+              final t => t,
+            };
+  late final _testo = TextEditingController(text: _iniziale);
   final _fuoco = FocusNode();
-  bool _finito = false;
+  Future<bool>? _esito;
+  bool _calendario = false; // finestra del calendario aperta: l'uscita dal campo non conta
 
   @override
   void initState() {
     super.initState();
     _fuoco.addListener(() {
-      if (!_fuoco.hasFocus) _conferma();
+      if (!_fuoco.hasFocus && !_calendario) conferma();
     });
-    WidgetsBinding.instance.addPostFrameCallback((_) => _fuoco.requestFocus());
+    widget.onStato(this, true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _fuoco.requestFocus();
+    });
   }
 
   @override
   void dispose() {
+    if (_esito == null) {
+      // pagina cambiata mentre si scriveva: si salva lo stesso, a smontaggio finito
+      final testo = _testo.text, salva = _salva;
+      Timer.run(() => salva(testo));
+    }
+    widget.onStato(this, false);
     _testo.dispose();
     _fuoco.dispose();
     super.dispose();
   }
 
-  Future<void> _conferma() async {
-    if (_finito) return;
-    _finito = true;
-    final iniziale = _testoPerModifica(widget.colonna.tipo, widget.valore);
-    if (_testo.text.trim() == iniziale.trim()) return widget.onFine(false, null);
+  /// Salva, una volta sola. Falso se il valore non va bene o il server lo rifiuta.
+  Future<bool> conferma() => _esito ??= _salva(_testo.text);
+
+  Future<bool> _salva(String testo) async {
+    if (testo.trim() == _iniziale.trim()) return widget.onFine(false, null);
+    final Object? valore;
     try {
-      await widget.onFine(true, valoreDaTesto(widget.colonna.tipo, _testo.text));
+      valore = _valore(testo.trim());
     } on FormatException catch (e) {
       if (mounted) mostraErrore(context, e.message);
       await widget.onFine(false, null);
+      return false;
     }
+    return widget.onFine(true, valore);
+  }
+
+  Object? _valore(String testo) {
+    final scelte = _scelte;
+    if (testo.isEmpty) return null;
+    if (scelte != null) {
+      final voce = voceIndicata([for (final s in scelte) s.$2], testo);
+      if (voce == null) throw FormatException('«$testo» non è fra le voci di «${widget.colonna.titolo}»');
+      return scelte.firstWhere((s) => s.$2 == voce).$1;
+    }
+    if (widget.colonna.tipo == TipoColonna.data) return isoDaTesto(testo);
+    return valoreDaTesto(widget.colonna.tipo, testo);
+  }
+
+  Future<void> _scegliData() async {
+    _calendario = true;
+    DateTime? attuale;
+    try {
+      attuale = daIso(isoDaTesto(_testo.text));
+    } on FormatException {
+      attuale = null;
+    }
+    final d = await scegliData(context, attuale);
+    _calendario = false;
+    if (!mounted) return;
+    if (d != null) _testo.text = formatData(isoData(d));
+    await conferma();
   }
 
   @override
-  Widget build(BuildContext context) => CallbackShortcuts(
-        bindings: {
-          const SingleActivator(LogicalKeyboardKey.escape): () {
-            _finito = true;
-            widget.onFine(false, null);
-          },
-        },
-        child: TextField(
-          controller: _testo,
-          focusNode: _fuoco,
-          textAlign: widget.colonna.tipo == TipoColonna.importo || widget.colonna.tipo == TipoColonna.intero
-              ? TextAlign.right
-              : TextAlign.left,
-          decoration: const InputDecoration(isDense: true, border: OutlineInputBorder(), contentPadding: EdgeInsets.all(8)),
-          onSubmitted: (_) => _conferma(),
-        ),
-      );
-}
-
-/// Finestra per modificare un valore (scelte, testo lungo, o qualunque tipo dalla scheda).
-/// Restituisce (valore,) se confermato, null se annullato.
-Future<(Object?,)?> modificaValore(BuildContext context, ColonnaTabella c, Object? valore) async {
-  if (c.tipo == TipoColonna.scelta) {
-    Object? scelto = valore;
-    return showDialog<(Object?,)>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, aggiorna) => AlertDialog(
-          title: Text(c.titolo),
-          content: SizedBox(
-            width: 420,
-            child: DropdownButtonFormField<Object?>(
-              initialValue: (c.scelte ?? const []).any((s) => s.$1 == valore) ? valore : null,
-              isExpanded: true,
-              items: [
-                const DropdownMenuItem<Object?>(value: null, child: Text('—')),
-                for (final (v, etichetta) in c.scelte ?? const <(Object?, String)>[])
-                  DropdownMenuItem<Object?>(value: v, child: Text(etichetta, overflow: TextOverflow.ellipsis)),
-              ],
-              onChanged: (v) => aggiorna(() => scelto = v),
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annulla')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, (scelto,)), child: const Text('Salva')),
-          ],
-        ),
+  Widget build(BuildContext context) {
+    final c = widget.colonna;
+    final lungo = c.tipo == TipoColonna.testoLungo;
+    Widget campo = TextField(
+      controller: _testo,
+      focusNode: _fuoco,
+      // testo lungo: gli a capo già scritti restano, Alt+Invio ne aggiunge uno
+      maxLines: lungo ? null : 1,
+      expands: lungo,
+      textAlign: c.tipo == TipoColonna.importo || c.tipo == TipoColonna.intero ? TextAlign.right : TextAlign.left,
+      decoration: InputDecoration(
+        isDense: true,
+        border: const OutlineInputBorder(),
+        contentPadding: const EdgeInsets.all(8),
+        hintText: c.tipo == TipoColonna.data ? 'gg/mm/aaaa' : null,
+        suffixIconConstraints: const BoxConstraints(maxWidth: 30, maxHeight: 30),
+        suffixIcon: c.tipo == TipoColonna.data
+            ? InkWell(
+                onTapDown: (_) => _calendario = true, // prima che il campo perda il fuoco
+                onTap: _scegliData,
+                child: const Tooltip(message: 'Calendario', child: Icon(Icons.calendar_today_outlined, size: 16)),
+              )
+            : null,
       ),
+      onSubmitted: (_) => conferma(),
+    );
+    final scelte = _scelte;
+    if (scelte != null) {
+      final voci = [for (final s in scelte) s.$2];
+      campo = ConSuggerimenti(
+        controller: _testo,
+        fuoco: _fuoco,
+        chiuso: true,
+        cerca: (q) => filtraVoci(voci, q),
+        onScelta: (_) => conferma(),
+        child: campo,
+      );
+    }
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): () => _esito ??= widget.onFine(false, null),
+        if (lungo) const SingleActivator(LogicalKeyboardKey.enter): conferma,
+        if (lungo)
+          const SingleActivator(LogicalKeyboardKey.enter, alt: true): () {
+            final s = _testo.selection, t = _testo.text;
+            final i = s.isValid ? s.start : t.length, f = s.isValid ? s.end : t.length;
+            _testo.value = TextEditingValue(text: t.replaceRange(i, f, '\n'), selection: TextSelection.collapsed(offset: i + 1));
+          },
+      },
+      child: campo,
     );
   }
-  final testo = TextEditingController(text: _testoPerModifica(c.tipo, valore));
-  String? errore;
-  return showDialog<(Object?,)>(
-    context: context,
-    builder: (ctx) => LiberaAllaFine(
-      [testo],
-      child: StatefulBuilder(
-        builder: (ctx, aggiorna) => AlertDialog(
-          title: Text(c.titolo),
-          content: SizedBox(
-            width: 520,
-            child: TextField(
-              controller: testo,
-              autofocus: true,
-              minLines: c.tipo == TipoColonna.testoLungo ? 3 : 1,
-              maxLines: c.tipo == TipoColonna.testoLungo ? 10 : 1,
-              decoration: InputDecoration(errorText: errore),
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annulla')),
-            FilledButton(
-              onPressed: () {
-                try {
-                  Navigator.pop(ctx, (valoreDaTesto(c.tipo, testo.text),));
-                } on FormatException catch (e) {
-                  aggiorna(() => errore = e.message);
-                }
-              },
-              child: const Text('Salva'),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }

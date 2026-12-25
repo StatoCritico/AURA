@@ -131,10 +131,10 @@ void main() {
       await apri(tester);
       await tester.tap(find.text('Ambiti'));
       await tester.pumpAndSettle();
-      for (final t in ['Riga', 'Chiudi', 'Salva', 'Scarica']) {
+      for (final t in ['Nuovo', 'Scarica']) {
         expect(find.text(t), findsOneWidget, reason: '$t resta visibile');
       }
-      expect(find.byTooltip(suggerimentoSoloConsultazione), findsNWidgets(4));
+      expect(find.byTooltip(suggerimentoSoloConsultazione), findsNWidgets(2));
       // il menu delle esportazioni non si apre
       await tester.tap(find.text('Scarica'), warnIfMissed: false);
       await tester.pumpAndSettle();
@@ -146,7 +146,7 @@ void main() {
       expect(chiamate.any((c) => c.startsWith('GET /api/v1/patrimonio/ambiti?') && c.contains('q=Rav')), isTrue);
       await tester.tap(find.text('Scheda singola'));
       await tester.pumpAndSettle();
-      expect(find.text('Riga'), findsNothing); // la vista è cambiata
+      expect(find.text('Nuovo'), findsNothing); // la vista è cambiata
       // la Guida resta attiva
       await tester.tap(find.text(PulsanteGuida.testo));
       await tester.pump();
@@ -160,7 +160,7 @@ void main() {
       await apri(tester);
       await tester.tap(find.text('Comuni'));
       await tester.pumpAndSettle();
-      expect(find.text('Salva'), findsOneWidget);
+      expect(find.text('Nuovo'), findsOneWidget);
       expect(find.byTooltip(suggerimentoSoloConsultazione), findsNothing);
       await tester.tap(find.text('Scarica'));
       await tester.pumpAndSettle();

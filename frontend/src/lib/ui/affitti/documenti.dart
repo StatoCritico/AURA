@@ -73,7 +73,7 @@ class PulsanteDocumento extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!vedeScheda(context, 'affitti', 'Documenti') || solaLetturaScheda(context, 'affitti', 'Documenti')) return const SizedBox.shrink();
+    if (!vedeScheda(context, 'affitti', 'Modelli') || solaLetturaScheda(context, 'affitti', 'Modelli')) return const SizedBox.shrink();
     return OutlinedButton.icon(
       key: const ValueKey('crea-documento'),
       icon: const Icon(Icons.description_outlined),

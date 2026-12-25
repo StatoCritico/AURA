@@ -330,6 +330,27 @@ class _ElencoContrattiState extends State<ElencoContratti> {
         builder: (context, anni) => FutureBuilder<List<Map<String, dynamic>>>(
           future: _contratti,
           builder: (context, snap) => TabellaScheda(
+            nuovo: TestoGuida(
+                titolo: 'Aggiungi contratto',
+                testo: 'Crea accordi quadro, contratti applicativi, gare, global service e utenze, con la cartella del '
+                    'contratto (fase 01_Istruttoria). Il codice lo assegna l\'archivio. Gli affidamenti diretti nascono '
+                    'dal modulo RUP (Contratti → Nuovi affidamenti): il RUP lo compila e lo invia, l\'ufficio '
+                    'amministrativo lo attiva e crea il contratto con le dichiarazioni.',
+                child: AzioneModifica(
+                  consultazione: widget.solaLettura,
+                  child: OutlinedButton.icon(
+                    key: const Key('aggiungi-contratto'),
+                    onPressed: () async {
+                      final c = await apriAggiungiContratto(context, _api, widget.riferimenti, macro: widget.macro);
+                      if (c == null || !context.mounted) return;
+                      mostraContrattoCreato(context, c);
+                      setState(_carica);
+                    },
+                    icon: const Icon(Icons.add),
+                    label: const Text('Aggiungi contratto'),
+                  ),
+                ),
+              ),
             titolo: 'Contratti',
             solaConsultazione: widget.solaLettura ? true : null,
             schede: widget.schede,
@@ -357,27 +378,6 @@ class _ElencoContrattiState extends State<ElencoContratti> {
                 titolo: 'Crea atto',
                 testo: 'Apre Atti → Crea atto con il contratto selezionato già scelto (seleziona prima una riga).',
                 child: PulsanteCreaAtto(contratto: _selezionato, solaLettura: widget.solaLettura),
-              ),
-              TestoGuida(
-                titolo: 'Aggiungi contratto',
-                testo: 'Crea accordi quadro, contratti applicativi, gare, global service e utenze, con la cartella del '
-                    'contratto (fase 01_Istruttoria). Il codice lo assegna l\'archivio. Gli affidamenti diretti nascono '
-                    'dal modulo RUP (Contratti → Nuovi affidamenti): il RUP lo compila e lo invia, l\'ufficio '
-                    'amministrativo lo attiva e crea il contratto con le dichiarazioni.',
-                child: AzioneModifica(
-                  consultazione: widget.solaLettura,
-                  child: OutlinedButton.icon(
-                    key: const Key('aggiungi-contratto'),
-                    onPressed: () async {
-                      final c = await apriAggiungiContratto(context, _api, widget.riferimenti, macro: widget.macro);
-                      if (c == null || !context.mounted) return;
-                      mostraContrattoCreato(context, c);
-                      setState(_carica);
-                    },
-                    icon: const Icon(Icons.add),
-                    label: const Text('Aggiungi contratto'),
-                  ),
-                ),
               ),
             ],
           ),

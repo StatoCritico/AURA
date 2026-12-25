@@ -49,6 +49,7 @@ from common.contabilita.modelli import (
     Sal,
 )
 from common.contabilita.numeri import CENT, cent, d, euro, somma, testo
+from common.models import Ente
 from common.nocobase.modelli import Operatore
 
 log = logging.getLogger("common.contabilita.fatture")
@@ -85,7 +86,11 @@ class Impostazioni:
 
 async def impostazioni_ente(sessione: AsyncSession, ente_id: str) -> Impostazioni:
     r = await sessione.get(ImpostazioniFatture, ente_id)
-    return Impostazioni(r.giorni_pagamento, r.tolleranza, r.partita_iva, r.fine_mese, r.scadenza_dal_file) if r else Impostazioni()
+    x = Impostazioni(r.giorni_pagamento, r.tolleranza, r.partita_iva, r.fine_mese, r.scadenza_dal_file) if r else Impostazioni()
+    # dal 25/12/2026 la partita IVA sta nei dati dell'ente (Amministrazione → Organizzazione → Dati per gli atti)
+    dati = await sessione.scalar(select(Ente.dati_json).where(Ente.id == ente_id)) or {}
+    x.partita_iva = dati.get("partita_iva") or x.partita_iva
+    return x
 
 
 def chiave(piva: str | None, cf: str | None, fornitore: str | None, numero: str, data: date | None, segno: int, ident: str) -> str:

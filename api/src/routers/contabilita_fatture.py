@@ -42,6 +42,7 @@ from common.contabilita.numeri import cent, d, euro, somma, testo
 from common.contabilita.quadro_dati import quadri_di
 from common.contratti.cig import cig_valido, cup_valido, messaggio_cig, normalizza
 from common.contratti.modelli import OrdineLavoro
+from common.models import Gruppo, Ruolo
 from common.riservatezza.rilevatore import piva_valida
 
 bp = Blueprint("contabilita_fatture", __name__, url_prefix="/api/v1/contabilita")
@@ -285,7 +286,6 @@ async def esporta_scadenzario():
 class ImpostazioniIn(_In):
     giorni_pagamento: int = Field(ge=1, le=365)
     tolleranza: Importo
-    partita_iva: str | None = None
     fine_mese: bool = True
     scadenza_dal_file: bool = False
 
@@ -304,19 +304,21 @@ async def leggi_impostazioni():
 @bp.put("/fatture/impostazioni")
 @richiede_voce(SCHEDA, "usa")
 async def scrivi_impostazioni():
-    """Termine di pagamento, tolleranza delle quadrature, partita IVA dell'ente. Le scadenze delle fatture non pagate si
+    """Termine di pagamento e tolleranza delle quadrature: solo Amministrativi e Admin. La partita IVA dell'ente si scrive in
+    Amministrazione → Organizzazione → Dati per gli atti (PUT /ente). Le scadenze delle fatture non pagate si
     ricalcolano, tranne quelle scritte a mano."""
+    if Ruolo.ADMIN not in (utente().ruoli or []):
+        gruppo = await db().get(Gruppo, utente().gruppo_id) if utente().gruppo_id else None
+        if gruppo is None or gruppo.codice != "AMMINISTRATIVI":
+            raise ErroreApi(HTTPStatus.FORBIDDEN, "I termini di pagamento li cambiano solo Amministrativi e Admin")
     dati = corpo(ImpostazioniIn)
     if dati.tolleranza is None or not 0 <= dati.tolleranza <= 1000:
         raise non_valido("La tolleranza va da 0 a 1.000 euro")
-    piva = (dati.partita_iva or "").upper().removeprefix("IT").strip() or None
-    if piva and not piva_valida(piva):
-        raise non_valido("La partita IVA dell'ente non è valida")
     r = await db().get(ImpostazioniFatture, ente_id())
     if r is None:
         r = ImpostazioniFatture(ente_id=ente_id())
         db().add(r)
-    r.giorni_pagamento, r.tolleranza, r.partita_iva, r.aggiornato_da = dati.giorni_pagamento, dati.tolleranza, piva, utente().username
+    r.giorni_pagamento, r.tolleranza, r.aggiornato_da = dati.giorni_pagamento, dati.tolleranza, utente().username
     r.fine_mese, r.scadenza_dal_file = dati.fine_mese, dati.scadenza_dal_file
     await db().flush()
     nuove = await F.impostazioni_ente(db(), ente_id())

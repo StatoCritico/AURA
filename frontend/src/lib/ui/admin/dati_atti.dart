@@ -21,6 +21,7 @@ class DatiAttiPage extends StatefulWidget {
 class _DatiAttiPageState extends State<DatiAttiPage> {
   late Future<Map<String, dynamic>> _ente;
   final Map<String, TextEditingController> _valori = {};
+  final _piva = TextEditingController();
   bool _salvataggio = false;
 
   @override
@@ -31,6 +32,7 @@ class _DatiAttiPageState extends State<DatiAttiPage> {
 
   @override
   void dispose() {
+    _piva.dispose();
     for (final c in _valori.values) {
       c.dispose();
     }
@@ -43,6 +45,7 @@ class _DatiAttiPageState extends State<DatiAttiPage> {
       _ente = api.get('/api/v1/ente').then((v) {
         final dati = v as Map<String, dynamic>;
         final valori = Map<String, dynamic>.from(dati['valori'] as Map);
+        _piva.text = '${dati['partita_iva'] ?? ''}';
         for (final c in List<Map<String, dynamic>>.from(dati['campi'] as List)) {
           _valori.putIfAbsent(c['nome'] as String, TextEditingController.new).text =
               valori[c['nome']]?.toString() ?? '';
@@ -57,6 +60,7 @@ class _DatiAttiPageState extends State<DatiAttiPage> {
     try {
       await apiDi(context).put('/api/v1/ente', {
         'valori': {for (final e in _valori.entries) e.key: e.value.text.trim()},
+        'partita_iva': _piva.text.trim(),
       });
       if (!mounted) return;
       mostraMessaggio(context, 'Dati dell\'ente salvati');
@@ -152,7 +156,20 @@ class _DatiAttiPageState extends State<DatiAttiPage> {
                 const SizedBox(height: 12),
                 if (campi.isEmpty) const Text('Nessun modello attivo richiede dati dell\'ente.'),
                 Wrap(spacing: 16, runSpacing: 12, children: [
+                  SizedBox(
+                    width: 360,
+                    child: TextField(
+                      key: const Key('partita-iva-ente'),
+                      controller: _piva,
+                      decoration: const InputDecoration(
+                        labelText: 'Partita IVA dell\'ente',
+                        helperText: 'Riconosce le fatture intestate ad altri (Contabilità → Fatture) e compila i moduli di Energia',
+                        helperMaxLines: 3,
+                      ),
+                    ),
+                  ),
                   for (final c in campi)
+                    if (c['nome'] != 'partita_iva')
                     SizedBox(
                       width: 360,
                       child: TextField(

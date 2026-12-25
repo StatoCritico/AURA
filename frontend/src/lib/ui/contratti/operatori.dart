@@ -274,10 +274,6 @@ class _OperatoriPageState extends State<OperatoriPage> {
       ),
       AzioneModifica(
         consultazione: widget.solaLettura,
-        child: FilledButton.tonalIcon(onPressed: _nuovo, icon: const Icon(Icons.add), label: const Text('Nuovo operatore')),
-      ),
-      AzioneModifica(
-        consultazione: widget.solaLettura,
         child: IconButton(
           tooltip: 'Chiudi l\'operatore selezionato',
           onPressed: _selezionato == null ? null : () => _elimina(_selezionato!),
@@ -288,6 +284,10 @@ class _OperatoriPageState extends State<OperatoriPage> {
     return FutureBuilder<Map<String, dynamic>>(
       future: _operatori,
       builder: (context, snap) => TabellaScheda(
+        nuovo: AzioneModifica(
+        consultazione: widget.solaLettura,
+        child: FilledButton.tonalIcon(onPressed: _nuovo, icon: const Icon(Icons.add), label: const Text('Nuovo operatore')),
+      ),
         // dal server: le colonne sono quelle dell'importazione, il file si corregge e si reimporta
         scarica: TestoGuida(
           titolo: 'Scarica',

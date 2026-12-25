@@ -79,6 +79,7 @@ class _PaginaTabellaState extends State<PaginaTabella> with SingleTickerProvider
   final Map<String, List<Voce>> _voci = {};
   int? _id;
   int? _selezionata; // riga selezionata nell'elenco
+  String? _colonna; // colonna del doppio clic: la sua casella si attiva nella scheda
   String _ricerca = ''; // casella «Cerca» dell'elenco: resta tornando dalla scheda singola
   bool _costruita = false;
 
@@ -113,6 +114,7 @@ class _PaginaTabellaState extends State<PaginaTabella> with SingleTickerProvider
             if (r.filtri[f.campo] != null) f.campo: r.filtri[f.campo]!,
         });
       _id = r.id;
+      _colonna = null;
     }
 
     if (_costruita) {
@@ -160,7 +162,10 @@ class _PaginaTabellaState extends State<PaginaTabella> with SingleTickerProvider
 
   Future<void> _vaiAScheda() async {
     if (_direttaAllaScheda) {
-      setState(() => _id = _selezionata);
+      setState(() {
+        _id = _selezionata;
+        _colonna = null;
+      });
       _schede.animateTo(1);
       return;
     }
@@ -274,8 +279,11 @@ class _PaginaTabellaState extends State<PaginaTabella> with SingleTickerProvider
               onSelezione: (id) => setState(() => _selezionata = id),
               ricerca: _ricerca,
               onRicerca: (testo) => _ricerca = testo,
-              onApri: (id) {
-                setState(() => _id = id);
+              onApri: (id, colonna) {
+                setState(() {
+                  _id = id;
+                  _colonna = colonna;
+                });
                 _schede.animateTo(1);
               },
             ),
@@ -284,7 +292,11 @@ class _PaginaTabellaState extends State<PaginaTabella> with SingleTickerProvider
             tabella: widget.tabella,
             id: _id,
             filtri: _filtri,
-            onScegli: (id) => setState(() => _id = id),
+            colonna: _colonna,
+            onScegli: (id) => setState(() {
+              _id = id;
+              _colonna = null;
+            }),
             azioni: widget.azioniScheda,
           ),
         ]),

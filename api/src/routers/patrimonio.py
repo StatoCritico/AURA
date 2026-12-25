@@ -37,11 +37,12 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-from common.models import Ruolo, Struttura
+from common.models import Ruolo, Struttura, User
 from common.nocobase import scrittura
 from common.nocobase.db import colonne_presenti, messaggio_errore
-from common.nocobase.modelli import Catasto, Comune, Sede
+from common.nocobase.modelli import Catasto, Comune, Operatore, Rup, Sede
 from common.patrimonio import allinea, archivio_catasto, belfiore, contorni, fogli, identifica, mappa, tabelle
+from common.patrimonio import suggerimenti as SUG
 from common.patrimonio import tetti as falde_tetti
 from common.patrimonio import province as _province
 from common.patrimonio.modelli import (
@@ -78,7 +79,7 @@ from common.prevenzione_incendi import regole as PIR
 from common.prevenzione_incendi import strategia as PIS
 from common.prevenzione_incendi import attivita as PIA
 from flask import Blueprint, current_app, request
-from sqlalchemy import String, delete, func, insert, select, type_coerce, update
+from sqlalchemy import String, delete, func, insert, or_, select, type_coerce, update
 from sqlalchemy.exc import DBAPIError
 
 from deps import (
@@ -1661,6 +1662,43 @@ async def voci(tabella: str):
         return {"voci": tabelle.in_evidenza_prima(list(oggetti))}
     nomi = await _nomi(tabella, oggetti)
     return {"voci": [{"id": o.id, "etichetta": n} for o, n in zip(oggetti, nomi, strict=True)]}
+
+
+async def _noti(elenco: str | None, q: str) -> list[str]:
+    """I nomi dell'elenco che contengono [q]."""
+    def scelta(sessione, colonna, *condizioni):
+        return sessione.scalars(select(colonna).where(colonna.contains(q, autoescape=True), *condizioni).order_by(colonna).limit(SUG.MASSIMO))
+
+    if elenco == SUG.UTENTI:  # si scrive il nome utente; si trova anche per nome e per e-mail
+        cerca = or_(*(c.contains(q, autoescape=True) for c in (User.username, User.nome_completo, User.email)))
+        return list(await db().scalars(select(User.username).where(User.ente_id == ente_id(), User.attivo.is_(True), cerca).limit(SUG.MASSIMO)))
+    if elenco == SUG.PERSONE:
+        return [*await scelta(db_nocobase(), Rup.nome), *await scelta(db(), User.nome_completo, User.ente_id == ente_id(), User.attivo.is_(True))]
+    if elenco == SUG.OPERATORI:
+        return list(await scelta(db_nocobase(), Operatore.denominazione))
+    if elenco == SUG.COMUNI:
+        return list(await scelta(db_nocobase(), Comune.denominazione))
+    if elenco == SUG.PROVINCE:
+        return list(set(await scelta(db_nocobase(), Comune.provincia)))
+    if elenco == SUG.STRUTTURE:
+        return list(await scelta(db(), Struttura.descrizione, Struttura.ente_id == ente_id(), Struttura.attiva.is_(True)))
+    return []
+
+
+@bp.get(f"/<{TABELLE}:tabella>/suggerimenti/<campo>")
+@scrittura_
+async def suggerimenti(tabella: str, campo: str):
+    """Completamento di una colonna di testo mentre si scrive ([q]): i nomi che AURA conosce e i valori già usati nella colonna."""
+    q = (request.args.get("q") or "").strip()[:100]
+    presenti = await _presenti(tabella)
+    if campo not in {c["campo"] for c in tabelle.descrivi(tabella, presenti) if c["tipo"] == "testo" and not c["sola_lettura"]}:
+        raise ErroreApi(HTTPStatus.NOT_FOUND, "Colonna senza completamento")
+    if not q:
+        return {"voci": []}
+    colonna = MODELLI[tabella].__table__.columns[campo]
+    usati = (await _query(tabella, con_filtri=False, presenti=presenti)).with_only_columns(colonna, maintain_column_froms=True)
+    usati = usati.where(colonna.contains(q, autoescape=True)).order_by(None).distinct().limit(SUG.MASSIMO)
+    return {"voci": SUG.unisci(q, await _noti(SUG.elenco_di(tabella, campo), q), await _sessione(tabella).scalars(usati))}
 
 
 MAX_CONTRATTI = 3000  # voci del selettore: i più recenti; la griglia cerca solo fra quelle ricevute

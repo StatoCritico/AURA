@@ -1342,6 +1342,54 @@
      "sottoschede": []
     },
     {
+     "chiave": "scadenze",
+     "etichetta": "Scadenze",
+     "permesso": "affitti.scadenze",
+     "icona_material": "event_outlined",
+     "descrizione": "Contratti, disdette, garanzie, imposta di registro, rate da pagare, condomini e aste.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.",
+     "comandi": [
+      "Entro",
+      "Clic su una riga: apre la sua scheda",
+      "Excel"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "reddito",
+     "etichetta": "Immobili da reddito",
+     "permesso": "affitti.reddito",
+     "icona_material": "real_estate_agent_outlined",
+     "descrizione": "Resa degli immobili da reddito, con stime e costi.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.",
+     "comandi": [
+      "Anno",
+      "Excel",
+      "Elenco / Scheda singola"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "rendimento",
+       "etichetta": "Rendimento",
+       "descrizione": "Canone, scostamento dal mercato, costi, resa lorda e netta; gli immobili sfitti."
+      },
+      {
+       "chiave": "stime",
+       "etichetta": "Stime",
+       "descrizione": "Valore e canone di mercato, con metodo e autore."
+      },
+      {
+       "chiave": "costi",
+       "etichetta": "Costi",
+       "descrizione": "IMU, manutenzione, assicurazione per anno."
+      }
+     ]
+    },
+    {
      "chiave": "attive",
      "etichetta": "Locazioni attive",
      "permesso": "affitti.attive",
@@ -1464,36 +1512,19 @@
      ]
     },
     {
-     "chiave": "reddito",
-     "etichetta": "Immobili da reddito",
-     "permesso": "affitti.reddito",
-     "icona_material": "real_estate_agent_outlined",
-     "descrizione": "Resa degli immobili da reddito, con stime e costi.",
+     "chiave": "indagini",
+     "etichetta": "Indagini",
+     "permesso": "affitti.indagini",
+     "icona_material": "manage_search_outlined",
+     "descrizione": "Controlli automatici sui dati, dai più gravi: canoni sotto mercato, contratti scaduti, sfitti, morosità.",
      "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.",
      "comandi": [
-      "Anno",
-      "Excel",
-      "Elenco / Scheda singola"
+      "Clic su una riga: apre la sua scheda",
+      "Excel"
      ],
      "stato": "attiva",
      "in_arrivo": false,
-     "sottoschede": [
-      {
-       "chiave": "rendimento",
-       "etichetta": "Rendimento",
-       "descrizione": "Canone, scostamento dal mercato, costi, resa lorda e netta; gli immobili sfitti."
-      },
-      {
-       "chiave": "stime",
-       "etichetta": "Stime",
-       "descrizione": "Valore e canone di mercato, con metodo e autore."
-      },
-      {
-       "chiave": "costi",
-       "etichetta": "Costi",
-       "descrizione": "IMU, manutenzione, assicurazione per anno."
-      }
-     ]
+     "sottoschede": []
     },
     {
      "chiave": "aste",
@@ -1529,53 +1560,6 @@
      ]
     },
     {
-     "chiave": "scadenze",
-     "etichetta": "Scadenze",
-     "permesso": "affitti.scadenze",
-     "icona_material": "event_outlined",
-     "descrizione": "Contratti, disdette, garanzie, imposta di registro, rate da pagare, condomini e aste.",
-     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.",
-     "comandi": [
-      "Entro",
-      "Clic su una riga: apre la sua scheda",
-      "Excel"
-     ],
-     "stato": "attiva",
-     "in_arrivo": false,
-     "sottoschede": []
-    },
-    {
-     "chiave": "indagini",
-     "etichetta": "Indagini",
-     "permesso": "affitti.indagini",
-     "icona_material": "manage_search_outlined",
-     "descrizione": "Controlli automatici sui dati, dai più gravi: canoni sotto mercato, contratti scaduti, sfitti, morosità.",
-     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.",
-     "comandi": [
-      "Clic su una riga: apre la sua scheda",
-      "Excel"
-     ],
-     "stato": "attiva",
-     "in_arrivo": false,
-     "sottoschede": []
-    },
-    {
-     "chiave": "documenti",
-     "etichetta": "Documenti",
-     "permesso": "affitti.documenti",
-     "icona_material": "description_outlined",
-     "descrizione": "Lettere, contratti, verbali, avvisi d'asta e determinazioni già compilati, con l'intestazione della struttura.",
-     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.",
-     "comandi": [
-      "Intestazione dei documenti",
-      "Crea vuoto",
-      "Crea documento (dalle schede di contratti, aste e offerte)"
-     ],
-     "stato": "attiva",
-     "in_arrivo": false,
-     "sottoschede": []
-    },
-    {
      "chiave": "indici",
      "etichetta": "Indici",
      "permesso": "affitti.indici",
@@ -1600,6 +1584,22 @@
        "descrizione": "Il tasso di ogni anno."
       }
      ]
+    },
+    {
+     "chiave": "documenti",
+     "etichetta": "Modelli",
+     "permesso": "affitti.documenti",
+     "icona_material": "description_outlined",
+     "descrizione": "Lettere, contratti, verbali, avvisi d'asta e determinazioni già compilati, con l'intestazione della struttura.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa». All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.",
+     "comandi": [
+      "Intestazione dei documenti",
+      "Crea vuoto",
+      "Crea documento (dalle schede di contratti, aste e offerte)"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
     }
    ]
   },

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../comune/campi_scheda.dart';
+import '../comune/suggerimenti.dart';
 import '../comuni.dart';
 import '../manutenzione/documenti_riga.dart';
 import '../permessi.dart';
@@ -21,11 +22,15 @@ class SchedaSingola extends StatefulWidget {
     required this.onScegli,
     this.filtri = const {},
     this.azioni,
+    this.colonna,
   });
 
   final String tabella;
   final int? id;
   final ValueChanged<int?> onScegli;
+
+  /// Titolo della colonna su cui si è fatto doppio clic nell'elenco: la sua casella si apre attiva.
+  final String? colonna;
 
   /// Filtri dell'elenco delle righe tra cui scegliere (categoria superiore, sottopagina).
   final Map<String, String> filtri;
@@ -142,7 +147,10 @@ class _SchedaSingolaState extends State<SchedaSingola> {
           casella = Semantics(
             container: true,
             label: etichetta,
-            child: DropdownMenu<int?>(
+            child: ConFuoco(
+              etichetta: etichetta,
+              builder: (context, fuoco) => DropdownMenu<int?>(
+              focusNode: fuoco,
               // ricreato quando il valore cambia (salvato o tornato com'era)
               key: ValueKey('${c.campo}-${riga[c.campo]}-${_erroriRif[c.campo]}'),
               initialSelection: riga[c.campo] as int?,
@@ -173,7 +181,7 @@ class _SchedaSingolaState extends State<SchedaSingola> {
                   if (mounted) setState(() => _erroriRif[c.campo] = testoErroreCampo(e));
                 }
               },
-            ),
+            )),
           );
         default:
           casella = CasellaScheda(
@@ -184,6 +192,7 @@ class _SchedaSingolaState extends State<SchedaSingola> {
             suggerimento: c.tipo == 'data' ? 'gg/mm/aaaa' : null,
             // il testo va al server come prima: è lui a controllarlo e convertirlo
             onSalva: (t) => _salvaCampo(c.campo, t),
+            suggerimenti: c.tipo == 'testo' ? (q) => _ap.suggerimenti(widget.tabella, c.campo, q) : null,
             scegli: c.tipo == 'data'
                 ? (context) async {
                     final d = await scegliData(context, daIso(riga[c.campo] as String?));
@@ -234,7 +243,8 @@ class _SchedaSingolaState extends State<SchedaSingola> {
       final riga = _dati!['riga'] as Map<String, dynamic>;
       final etichette = _dati!['etichette'] as Map<String, dynamic>;
       final collegati = _dati!['collegati'] as Map<String, dynamic>;
-      corpo = ListView(padding: const EdgeInsets.all(16), children: [
+      // tutte le caselle esistono subito: quella del doppio clic può essere in fondo
+      corpo = CasellaAttiva(etichetta: widget.colonna, child: SingleChildScrollView(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(_dati!['etichetta'].toString(), style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 12),
         // un campo per riga, a due colonne se c'è spazio; la chiave ricrea le caselle cambiando riga
@@ -269,7 +279,7 @@ class _SchedaSingolaState extends State<SchedaSingola> {
           const SizedBox(height: 20),
           DocumentiRiga(tabella: widget.tabella, rigaId: widget.id!),
         ],
-      ]);
+      ])));
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [scelta, Expanded(child: corpo)]);
   }

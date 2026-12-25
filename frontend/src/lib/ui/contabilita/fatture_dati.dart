@@ -205,7 +205,7 @@ class FinestraDatiFattura extends StatelessWidget {
       );
 }
 
-/// Termini di pagamento, tolleranza delle quadrature e partita IVA dell'ente.
+/// Termini di pagamento e tolleranza delle quadrature. La partita IVA dell'ente sta in Dati per gli atti.
 class FinestraImpostazioni extends StatefulWidget {
   const FinestraImpostazioni({super.key, required this.api});
 
@@ -216,7 +216,7 @@ class FinestraImpostazioni extends StatefulWidget {
 }
 
 class _FinestraImpostazioniState extends State<FinestraImpostazioni> {
-  final _giorni = TextEditingController(), _tolleranza = TextEditingController(), _piva = TextEditingController();
+  final _giorni = TextEditingController(), _tolleranza = TextEditingController();
   bool _fineMese = true, _dalFile = false;
   String? _errore;
 
@@ -228,7 +228,6 @@ class _FinestraImpostazioniState extends State<FinestraImpostazioni> {
       setState(() {
         _giorni.text = '${r['giorni_pagamento']}';
         _tolleranza.text = inCasella(r['tolleranza']);
-        _piva.text = '${r['partita_iva'] ?? ''}';
         _fineMese = r['fine_mese'] == true;
         _dalFile = r['scadenza_dal_file'] == true;
       });
@@ -239,7 +238,7 @@ class _FinestraImpostazioniState extends State<FinestraImpostazioni> {
 
   @override
   void dispose() {
-    for (final c in [_giorni, _tolleranza, _piva]) {
+    for (final c in [_giorni, _tolleranza]) {
       c.dispose();
     }
     super.dispose();
@@ -249,7 +248,7 @@ class _FinestraImpostazioniState extends State<FinestraImpostazioni> {
   Widget build(BuildContext context) => FinestraModulo(
         titolo: 'Termini di pagamento e tolleranza',
         salva: () => widget.api.put('$percorsoFatture/impostazioni', {
-          'giorni_pagamento': _giorni.text.trim(), 'tolleranza': numeroApi(_tolleranza.text), 'partita_iva': _piva.text.trim(), //
+          'giorni_pagamento': _giorni.text.trim(), 'tolleranza': numeroApi(_tolleranza.text), //
           'fine_mese': _fineMese, 'scadenza_dal_file': _dalFile, //
         }),
         contenuto: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -287,12 +286,8 @@ class _FinestraImpostazioniState extends State<FinestraImpostazioni> {
             decoration: const InputDecoration(
                 labelText: 'Tolleranza delle quadrature', suffixText: '€', helperText: 'Scarto ammesso fra fatture, certificati, SAL e quadro economico', helperMaxLines: 3),
           ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _piva,
-            decoration: const InputDecoration(
-                labelText: 'Partita IVA dell\'ente', helperText: 'Serve a riconoscere le fatture intestate ad altri e a leggere meglio i PDF', helperMaxLines: 3),
-          ),
+          const SizedBox(height: 12),
+          const Text('La partita IVA dell\'ente si scrive in Amministrazione → Organizzazione → Dati per gli atti.'),
         ]),
       );
 }

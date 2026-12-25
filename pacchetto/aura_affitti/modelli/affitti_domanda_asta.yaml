@@ -35,7 +35,7 @@ campi:
   struttura:
     etichetta: Struttura che scrive
     tipo: testo
-    aiuto: Si compila dall'intestazione scelta in Affitti → Documenti.
+    aiuto: Si compila dall'intestazione scelta in Affitti → Modelli.
   partecipante:
     etichetta: Nome e cognome del partecipante
     tipo: testo

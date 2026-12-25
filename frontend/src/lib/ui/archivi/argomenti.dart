@@ -521,6 +521,13 @@ class _FontiArgomentiPanelState extends State<FontiArgomentiPanel> {
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: _fonti,
       builder: (context, snap) => TabellaScheda(
+        nuovo: AzioneModifica(
+            child: FilledButton.tonalIcon(
+              onPressed: _scelto == null ? null : _aggiungi,
+              icon: const Icon(Icons.add),
+              label: const Text('Aggiungi'),
+            ),
+          ),
         titolo: 'Fonti per argomento',
         // una tabella per argomento: selezione e ordinamento ripartono
         key: ValueKey(_scelto),
@@ -577,13 +584,6 @@ class _FontiArgomentiPanelState extends State<FontiArgomentiPanel> {
         ],
         azioni: [
           IconButton(tooltip: 'Ricarica', onPressed: _ricarica, icon: const Icon(Icons.refresh)),
-          AzioneModifica(
-            child: FilledButton.tonalIcon(
-              onPressed: _scelto == null ? null : _aggiungi,
-              icon: const Icon(Icons.add),
-              label: const Text('Aggiungi'),
-            ),
-          ),
           AzioneModifica(
             child: IconButton(
               tooltip: 'Modifica la fonte selezionata',

@@ -6,6 +6,7 @@ import 'package:atti_pa/ui/patrimonio/patrimonio_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -226,7 +227,7 @@ void main() {
       expect(aperta('25L04'), isTrue, reason: 'riga mai toccata');
       await torna();
 
-      // riga già selezionata, cella modificabile (il titolo si modifica in una finestra)
+      // riga già selezionata, cella modificabile
       await tester.tap(find.text('Oggetto 7'), kind: PointerDeviceKind.mouse);
       await tester.pump(const Duration(milliseconds: 100));
       await doppioClic(tester, find.text('Oggetto 7'), pausa: 200);
@@ -248,18 +249,15 @@ void main() {
       expect(aperta('25L19'), isTrue, reason: 'cella vuota');
       await torna();
 
-      // un clic sulla riga selezionata apre la modifica della cella, dopo mezzo secondo
+      // un clic solo attiva la cella, che si scrive sul posto (25/12/2026)
       await tester.tap(find.text('Oggetto 22'), kind: PointerDeviceKind.mouse);
-      await tester.pump(const Duration(milliseconds: 700));
-      await tester.tap(find.text('Oggetto 22'), kind: PointerDeviceKind.mouse);
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpAndSettle(const Duration(milliseconds: 700));
+      expect(find.widgetWithText(TextField, 'Oggetto 22'), findsOneWidget);
       expect(find.byType(Dialog), findsNothing);
-      await tester.pump(const Duration(milliseconds: 500));
-      await tester.pumpAndSettle();
-      expect(find.byType(Dialog), findsOneWidget);
       expect(aperta('25L22'), isFalse);
-      await tester.tap(find.text('Annulla').last);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
+      expect(find.widgetWithText(TextField, 'Oggetto 22'), findsNothing);
 
       // dopo lo scorrimento
       await tester.drag(find.text('Oggetto 22'), const Offset(0, -400));

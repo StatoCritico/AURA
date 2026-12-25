@@ -14,6 +14,15 @@ tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principal
 - **Elenco delle sedi con la mappa** (Manutenzione, Prev. incendi, Energia): filtro per comune e pulsanti Ospedali, Distretto, Territorio.
 - **AURA-Home** la vedono tutti gli utenti, con il messaggio di benvenuto: tolta dai permessi di gruppi e singoli utenti.
 - **Ctrl+rotella** ingrandisce e rimpicciolisce AURA come le altre pagine del browser (`web/zoom.js`).
+- **Tabelle come in Excel**: un clic attiva la cella, cambiando cella (o con Invio, o cliccando fuori) si salva; niente «Salva» e «Chiudi». Un valore
+  rifiutato torna quello di prima. Il doppio clic salva e apre la scheda con attiva la casella cliccata (`ui/patrimonio/griglia.dart`, `ui/comune/tabella_scheda.dart`).
+- **«Nuovo» in basso a destra** in tutte le tabelle modificabili, anche vuote.
+- **Completamento automatico** mentre si scrive: `GET /patrimonio/<tabella>/suggerimenti/<campo>` (`common/patrimonio/suggerimenti.py`), elenchi chiusi con
+  ricerca (`ui/comune/suggerimenti.dart`).
+- **Partita IVA dell'ente** in Amministrazione → Organizzazione → Dati per gli atti; quella già scritta nei termini di pagamento resta valida.
+- **Contabilità → Fatture**: pulsante «Termini» al posto della voce nei tre puntini, solo per Amministrativi e Admin (anche nell'API).
+- **Affitti**: schede in ordine nuovo, «Documenti» si chiama «Modelli» (il permesso resta `affitti.documenti`).
+- **Stato dei servizi**: «Database NocoBase» compare solo con `NOCOBASE_DATABASE_URL` compilata.
 - Nessuna migrazione; rebuild frontend, api, worker. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-25_correzioni_controlli.md`.
 
 ## 25/12/2026 – Chat AI: domande sui dati di AURA da ogni pagina

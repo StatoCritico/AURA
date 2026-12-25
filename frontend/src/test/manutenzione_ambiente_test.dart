@@ -6,10 +6,12 @@ import 'package:atti_pa/ui/manutenzione/aua_page.dart';
 import 'package:atti_pa/ui/manutenzione/locali_medici_page.dart';
 import 'package:atti_pa/ui/manutenzione/scarichi_page.dart';
 import 'package:atti_pa/ui/patrimonio/navigazione.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:trina_grid/trina_grid.dart';
 import 'package:provider/provider.dart';
 
 /// AUA ed emissioni, scarichi, locali medici, acqua: sotto-schede e riepiloghi.
@@ -39,8 +41,8 @@ void main() {
           ? tabelle
           : p.endsWith('/voci')
               ? {'voci': [{'id': 7, 'etichetta': '1ABC – Ospedale'}]}
-              : p.endsWith('/blocco')
-                  ? {'modificate': 0, 'create': [1], 'eliminate': 0}
+              : r.method == 'POST'
+                  ? {'id': 1}
                   : p.endsWith('/emissioni/riepilogo')
                           ? {'sedi': [{'sede_id': 7, 'sede': '1ABC – Ospedale', 'impianti': 3, 'medi': 1, 'senza_potenza': 0, 'potenza_mw': 5.4,
                                        'aggregazione_da_valutare': true, 'prossima_scadenza': '2028-01-01'}]}
@@ -69,12 +71,15 @@ void main() {
   testWidgets('AUA: titoli della materia con i valori delle righe nuove, aggregazione segnalata', (tester) async {
     final chiamate = await apri(tester, const AuaEmissioniPage());
     expect(righe(chiamate, 'mt_autorizzazioni').single, contains('f.materia=aua'));
-    await tester.tap(find.text('Riga'));
+    await tester.tap(find.text('Nuovo'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Salva (1)'));
+    expect(chiamate.where((x) => x.startsWith('POST')), isEmpty); // non si salva finché non si scrive
+    await tester.enterText(find.descendant(of: find.byType(TrinaGrid), matching: find.byType(EditableText)), 'ospedale');
+    await tester.pumpAndSettle(const Duration(milliseconds: 300));
+    await tester.tapAt(tester.getCenter(find.byType(TrinaGrid)), kind: PointerDeviceKind.mouse);
     await tester.pumpAndSettle();
-    final blocco = chiamate.singleWhere((x) => x.contains('/blocco'));
-    expect(blocco, allOf(contains('"materia":"aua"'), contains('"durata_mesi":"180"')));
+    final nuova = chiamate.singleWhere((x) => x.startsWith('POST'));
+    expect(nuova, allOf(contains('"materia":"aua"'), contains('"durata_mesi":"180"')));
     await tester.tap(find.text('Potenza per sede'));
     await tester.pumpAndSettle();
     expect(find.textContaining('3 impianti, 5,4 MW'), findsOneWidget);

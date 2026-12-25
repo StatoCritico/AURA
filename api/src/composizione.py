@@ -115,7 +115,7 @@ async def formato_documenti(db, ente_id: str) -> str:
 
 async def struttura_atto(db, bozza: Bozza) -> Struttura | None:
     """L'unità operativa dell'atto, per la carta intestata: quella dell'affidamento da cui è nato il contratto,
-    altrimenti la struttura di chi scrive l'atto. I documenti degli affitti hanno l'intestazione scelta in Affitti → Documenti."""
+    altrimenti la struttura di chi scrive l'atto. I documenti degli affitti hanno l'intestazione scelta in Affitti → Modelli."""
     from common.affitti import documenti, impostazioni
     from common.contratti.modelli import PropostaContratto
 

@@ -206,6 +206,14 @@ class _OrdiniLavoroState extends State<_OrdiniLavoro> {
           _RiepilogoOrdini(dati: dati),
           Expanded(
               child: TabellaScheda(
+                nuovo: AzioneModifica(
+                consultazione: !m,
+                child: FilledButton.tonalIcon(
+                  onPressed: () => _esegui(() => _api.nuovoOrdine(widget.contrattoId, {})),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Nuovo ordine di lavoro'),
+                ),
+              ),
             titolo: 'Ordini di lavoro',
             solaConsultazione: widget.solaLettura ? true : null,
             colonne: [
@@ -244,14 +252,6 @@ class _OrdiniLavoroState extends State<_OrdiniLavoro> {
             onSalvaCampo: widget.solaLettura ? null : (riga, campo, valore) => _api.modificaOrdine(riga['id'] as String, {campo: valore}),
             azioni: [
               // AURA: con «Mostra» (sola consultazione) visibili ma disattivati
-              AzioneModifica(
-                consultazione: !m,
-                child: FilledButton.tonalIcon(
-                  onPressed: () => _esegui(() => _api.nuovoOrdine(widget.contrattoId, {})),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Nuovo ordine di lavoro'),
-                ),
-              ),
               AzioneModifica(
                 consultazione: !m,
                 child: IconButton(

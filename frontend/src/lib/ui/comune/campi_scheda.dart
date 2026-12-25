@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../comuni.dart';
 import '../permessi.dart';
+import 'suggerimenti.dart';
 import 'tabella_scheda.dart';
 
 /// Campi delle **schede singole** di AURA (patrimonio, contratti e ogni [TabellaScheda]):
@@ -98,6 +99,8 @@ class CasellaScheda extends StatefulWidget {
     this.suggerimento,
     this.scegli,
     this.iconaScegli = Icons.calendar_today_outlined,
+    this.suggerimenti,
+    this.elenco,
   });
 
   /// Nome del campo per le tecnologie assistive.
@@ -121,6 +124,12 @@ class CasellaScheda extends StatefulWidget {
   final Future<String?> Function(BuildContext context)? scegli;
   final IconData iconaScegli;
 
+  /// Voci proposte mentre si scrive; il testo libero resta valido.
+  final CercaVoci? suggerimenti;
+
+  /// Elenco chiuso: si scrive per cercare e vale solo una delle voci (o il vuoto).
+  final List<String>? elenco;
+
   @override
   State<CasellaScheda> createState() => _CasellaSchedaState();
 }
@@ -128,16 +137,18 @@ class CasellaScheda extends StatefulWidget {
 class _CasellaSchedaState extends State<CasellaScheda> {
   late final TextEditingController _testo = TextEditingController(text: widget.testo);
   final _fuoco = FocusNode();
-  late String _iniziale = widget.testo;
+  late String _iniziale;
   String? _errore;
   bool _salvo = false;
 
   @override
   void initState() {
     super.initState();
+    _iniziale = widget.testo;
     _fuoco.addListener(() {
       if (!_fuoco.hasFocus) _salva();
     });
+    CasellaAttiva.attiva(this, widget.etichetta, _fuoco);
   }
 
   @override
@@ -161,7 +172,18 @@ class _CasellaSchedaState extends State<CasellaScheda> {
   Future<void> _salva() async {
     final salva = widget.onSalva;
     if (salva == null || _salvo || _testo.text == _iniziale) return;
-    final nuovo = _testo.text;
+    var nuovo = _testo.text;
+    final elenco = widget.elenco;
+    if (elenco != null && nuovo.trim().isNotEmpty) {
+      final voce = voceIndicata(elenco, nuovo.trim());
+      if (voce == null) {
+        setState(() => _errore = '«$nuovo» non è fra le voci dell\'elenco');
+        _testo.text = _iniziale;
+        return;
+      }
+      _testo.text = nuovo = voce;
+      if (nuovo == _iniziale) return;
+    }
     setState(() {
       _salvo = true;
       _errore = null;
@@ -209,7 +231,7 @@ class _CasellaSchedaState extends State<CasellaScheda> {
         onPressed: _scegli,
       );
     }
-    final campo = TextField(
+    Widget campo = TextField(
       controller: _testo,
       focusNode: _fuoco,
       readOnly: !modificabile,
@@ -223,6 +245,17 @@ class _CasellaSchedaState extends State<CasellaScheda> {
           .copyWith(hintText: modificabile ? widget.suggerimento : (widget.testo.isEmpty ? '—' : null)),
       onSubmitted: widget.multiriga ? null : (_) => _salva(),
     );
+    final elenco = widget.elenco, cerca = widget.suggerimenti;
+    if (modificabile && (elenco != null || cerca != null)) {
+      campo = ConSuggerimenti(
+        controller: _testo,
+        fuoco: _fuoco,
+        chiuso: elenco != null,
+        cerca: elenco != null ? (q) => filtraVoci(elenco, q) : cerca!,
+        onScelta: (_) => _salva(),
+        child: campo,
+      );
+    }
     return Semantics(
       // un nodo per casella: le etichette non si mescolano tra caselle vicine
       container: true,
@@ -305,12 +338,29 @@ class _SceltaSchedaState extends State<SceltaScheda> {
       final testo = presente ? widget.scelte.firstWhere((s) => s.$1 == _valore).$2 : (_valore?.toString() ?? '');
       return CasellaScheda(etichetta: widget.etichetta, testo: testo);
     }
+    // elenchi lunghi (RUP, sedi, operatori...): si scrive e AURA completa
+    if (widget.scelte.length > 8) {
+      return CasellaScheda(
+        etichetta: widget.etichetta,
+        testo: presente ? widget.scelte.firstWhere((s) => s.$1 == _valore).$2 : '',
+        elenco: [for (final (v, e) in widget.scelte) if (v != null) e],
+        suggerimento: 'Scrivi per cercare',
+        onSalva: (t) async {
+          final nuovo = t.trim().isEmpty ? null : widget.scelte.firstWhere((s) => s.$2 == t).$1;
+          await widget.onSalva!(nuovo);
+          if (mounted) setState(() => _valore = nuovo);
+        },
+      );
+    }
     return Semantics(
       // un nodo per casella: le etichette non si mescolano tra caselle vicine
       container: true,
       label: widget.etichetta,
-      child: DropdownButtonFormField<Object?>(
+      child: ConFuoco(
+        etichetta: widget.etichetta,
+        builder: (context, fuoco) => DropdownButtonFormField<Object?>(
         key: ValueKey(_versione),
+        focusNode: fuoco,
         initialValue: presente ? _valore : null,
         isExpanded: true,
         isDense: true,
@@ -321,7 +371,7 @@ class _SceltaSchedaState extends State<SceltaScheda> {
             if (v != null) DropdownMenuItem<Object?>(value: v, child: Text(etichetta, overflow: TextOverflow.ellipsis)),
         ],
         onChanged: _salvo ? null : _cambia,
-      ),
+      )),
     );
   }
 }

@@ -178,7 +178,7 @@ const _guide = <String, Guida>{
     'Si filtra per ambito e comune; dalla sede si passa ai suoi padiglioni e al suo catasto.',
   ]),
   'Elenco': Guida('Elenco e scheda', [
-    'Elenco: tutte le colonne, barre di scorrimento sempre visibili, ordinamento per colonna; un clic sulla riga scelta modifica una cella.',
+    'Elenco: tutte le colonne, barre di scorrimento sempre visibili, ordinamento per colonna; si scrive come in Excel: un clic attiva la cella, passando a un\'altra la modifica si salva da sola. «Nuovo», in basso a destra, aggiunge una riga.',
     'Scheda singola: tutti i campi di una riga, con precedente e successiva. Si apre anche con un doppio clic sulla riga.',
     'Nella scheda si modifica con un clic nella casella: Invio o il passaggio a un altro campo salvano, Esc annulla. Le caselle grigie sono in sola lettura.',
   ]),
@@ -196,7 +196,7 @@ const _guide = <String, Guida>{
   'Diretti': Guida('Contratti', [
     'Sottovoci: Diretti (affidamenti diretti e servizi professionali, imprese e professionisti, e i contratti senza tipo), Accordi quadro, Contratti applicativi, Gare (tipo BG, codice AAGNN: 27G01 è la prima gara del 2027) e Global (global service, tipo GS, codice GSNN: GS01, GS02… come gli accordi quadro).',
     'Le lettere della categoria sono interruttori: un clic accende il filtro, un secondo clic lo spegne; con più lettere accese si vedono i contratti di tutte (F e S: forniture e servizi). «Tutte» le spegne.',
-    'Si filtra ancora per anno, classificazione, fase e operatore. Doppio clic su un contratto per la sua scheda (due clic entro mezzo secondo); un clic seleziona la riga, un clic sulla riga selezionata modifica la cella.',
+    'Si filtra ancora per anno, classificazione, fase e operatore. Doppio clic su un contratto per la sua scheda (due clic entro mezzo secondo); un clic su una casella la attiva per scrivere, passando a un\'altra si salva da sola.',
     'Tutti i contratti tranne accordi quadro e servizi professionali hanno gli ordini di lavoro (dal 19/12/2026 al posto degli interventi); gli accordi quadro i loro applicativi; i servizi professionali (anche le gare di categoria I ed E) solo i ruoli coperti.',
   ]),
   'Dati': Guida('Scheda del contratto', [

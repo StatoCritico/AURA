@@ -731,7 +731,7 @@ Modelli IFC delle sedi nel browser: visualizzatore 3D con le classi da accendere
 Locazioni attive e passive con rate e aggiornamento ISTAT, spese condominiali, immobili da reddito, aste, scadenze, controlli e documenti già compilati.
 
 - Guida: https://aura.statocritico.it/guida/affitti.html
-- Schede (10): Quadro, Locazioni attive, Locazioni passive, Spese condominiali, Immobili da reddito, Aste, Scadenze, Indagini, Documenti, Indici
+- Schede (10): Quadro, Scadenze, Immobili da reddito, Locazioni attive, Locazioni passive, Spese condominiali, Indagini, Aste, Indici, Modelli
 
 #### Affitti → Quadro
 
@@ -740,6 +740,26 @@ Locazioni attive e passive con rate e aggiornamento ISTAT, spese condominiali, i
 - Chi la vede: All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.
 - Comandi: Clic su una cifra: apre la sua scheda · Anno · Excel
 - Guida: https://aura.statocritico.it/guida/affitti.html#quadro
+
+#### Affitti → Scadenze
+
+- A cosa serve: Contratti, disdette, garanzie, imposta di registro, rate da pagare, condomini e aste.
+- Permesso: `affitti.scadenze`
+- Chi la vede: All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.
+- Comandi: Entro · Clic su una riga: apre la sua scheda · Excel
+- Guida: https://aura.statocritico.it/guida/affitti.html#scadenze
+
+#### Affitti → Immobili da reddito
+
+- A cosa serve: Resa degli immobili da reddito, con stime e costi.
+- Permesso: `affitti.reddito`
+- Chi la vede: All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.
+- Comandi: Anno · Excel · Elenco / Scheda singola
+- Guida: https://aura.statocritico.it/guida/affitti.html#reddito
+- Sotto-schede:
+  - **Rendimento**: Canone, scostamento dal mercato, costi, resa lorda e netta; gli immobili sfitti. → https://aura.statocritico.it/guida/affitti.html#reddito-rendimento
+  - **Stime**: Valore e canone di mercato, con metodo e autore. → https://aura.statocritico.it/guida/affitti.html#reddito-stime
+  - **Costi**: IMU, manutenzione, assicurazione per anno. → https://aura.statocritico.it/guida/affitti.html#reddito-costi
 
 #### Affitti → Locazioni attive
 
@@ -781,17 +801,13 @@ Locazioni attive e passive con rate e aggiornamento ISTAT, spese condominiali, i
   - **Spese**: Preventivi, conguagli e straordinarie, con la quota del conduttore. → https://aura.statocritico.it/guida/affitti.html#condomini-spese
   - **Da recuperare**: Rimborsi da chiedere, in attesa o scaduti. → https://aura.statocritico.it/guida/affitti.html#condomini-da-recuperare
 
-#### Affitti → Immobili da reddito
+#### Affitti → Indagini
 
-- A cosa serve: Resa degli immobili da reddito, con stime e costi.
-- Permesso: `affitti.reddito`
+- A cosa serve: Controlli automatici sui dati, dai più gravi: canoni sotto mercato, contratti scaduti, sfitti, morosità.
+- Permesso: `affitti.indagini`
 - Chi la vede: All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.
-- Comandi: Anno · Excel · Elenco / Scheda singola
-- Guida: https://aura.statocritico.it/guida/affitti.html#reddito
-- Sotto-schede:
-  - **Rendimento**: Canone, scostamento dal mercato, costi, resa lorda e netta; gli immobili sfitti. → https://aura.statocritico.it/guida/affitti.html#reddito-rendimento
-  - **Stime**: Valore e canone di mercato, con metodo e autore. → https://aura.statocritico.it/guida/affitti.html#reddito-stime
-  - **Costi**: IMU, manutenzione, assicurazione per anno. → https://aura.statocritico.it/guida/affitti.html#reddito-costi
+- Comandi: Clic su una riga: apre la sua scheda · Excel
+- Guida: https://aura.statocritico.it/guida/affitti.html#indagini
 
 #### Affitti → Aste
 
@@ -805,30 +821,6 @@ Locazioni attive e passive con rate e aggiornamento ISTAT, spese condominiali, i
   - **Offerte**: Le offerte ricevute, ammesse o escluse. → https://aura.statocritico.it/guida/affitti.html#aste-offerte
   - **Controllo**: Che cosa manca prima dell'avviso e la migliore offerta ammessa. → https://aura.statocritico.it/guida/affitti.html#aste-controllo
 
-#### Affitti → Scadenze
-
-- A cosa serve: Contratti, disdette, garanzie, imposta di registro, rate da pagare, condomini e aste.
-- Permesso: `affitti.scadenze`
-- Chi la vede: All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.
-- Comandi: Entro · Clic su una riga: apre la sua scheda · Excel
-- Guida: https://aura.statocritico.it/guida/affitti.html#scadenze
-
-#### Affitti → Indagini
-
-- A cosa serve: Controlli automatici sui dati, dai più gravi: canoni sotto mercato, contratti scaduti, sfitti, morosità.
-- Permesso: `affitti.indagini`
-- Chi la vede: All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.
-- Comandi: Clic su una riga: apre la sua scheda · Excel
-- Guida: https://aura.statocritico.it/guida/affitti.html#indagini
-
-#### Affitti → Documenti
-
-- A cosa serve: Lettere, contratti, verbali, avvisi d'asta e determinazioni già compilati, con l'intestazione della struttura.
-- Permesso: `affitti.documenti`
-- Chi la vede: All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.
-- Comandi: Intestazione dei documenti · Crea vuoto · Crea documento (dalle schede di contratti, aste e offerte)
-- Guida: https://aura.statocritico.it/guida/affitti.html#documenti
-
 #### Affitti → Indici
 
 - A cosa serve: Variazione FOI mensile, aggiornata dall'ISTAT, e tasso degli interessi legali.
@@ -839,6 +831,14 @@ Locazioni attive e passive con rate e aggiornamento ISTAT, spese condominiali, i
 - Sotto-schede:
   - **Indice FOI**: Variazione annua di ogni mese: si aggiunge quando l'ISTAT la pubblica. → https://aura.statocritico.it/guida/affitti.html#indici-indice-foi
   - **Interesse legale**: Il tasso di ogni anno. → https://aura.statocritico.it/guida/affitti.html#indici-interesse-legale
+
+#### Affitti → Modelli
+
+- A cosa serve: Lettere, contratti, verbali, avvisi d'asta e determinazioni già compilati, con l'intestazione della struttura.
+- Permesso: `affitti.documenti`
+- Chi la vede: All'inizio «Usa» per il gruppo Patrimonio e «Inattivo» per tutti gli altri.
+- Comandi: Intestazione dei documenti · Crea vuoto · Crea documento (dalle schede di contratti, aste e offerte)
+- Guida: https://aura.statocritico.it/guida/affitti.html#documenti
 
 ### Manutenzione
 
