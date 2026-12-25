@@ -23,9 +23,9 @@ from common.energia import fonti as FO  # noqa: E402
 from common.energia import registro  # noqa: E402
 from common.energia import strumenti as ST  # noqa: E402
 from common.models import Base, Ente  # noqa: E402
-from common.nocobase import prova  # noqa: E402
-from common.nocobase.db import azzera_cache  # noqa: E402
-from common.nocobase.modelli import Sede  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
+from common.dati_ente.db import azzera_cache  # noqa: E402
+from common.dati_ente.modelli import Sede  # noqa: E402
 from common.tests import energia_collegamenti_finti as F  # noqa: E402
 
 NOMI = ["cerca_sedi", "scheda_energetica", "impianti", "consumi", "copertura_certificazioni", "comunita_energetiche", "pratiche_gse"]

@@ -20,13 +20,13 @@ from http import HTTPStatus
 
 from common import atti_aura as aa
 from common.contratti import assistenti as A
-from common.nocobase import scrittura
-from common.nocobase.modelli import Contratto
+from common.dati_ente import scrittura
+from common.dati_ente.modelli import Contratto
 from flask import Blueprint
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import DBAPIError
 
-from deps import audit, autenticato, db, db_nocobase, richiede_ente_nocobase, utente
+from deps import audit, autenticato, db, db_dati, richiede_ente_dati, utente
 from web import ErroreApi, corpo
 
 try:  # matrice dei permessi per voce del menu
@@ -49,8 +49,8 @@ def protetto(livello: str):
 
 
 def _nb():
-    richiede_ente_nocobase()
-    return db_nocobase()
+    richiede_ente_dati()
+    return db_dati()
 
 
 def _admin() -> bool:

@@ -19,7 +19,7 @@ from common.manutenzione import archivio
 from common.manutenzione import documenti as D
 from common.manutenzione import stato as S
 from common.manutenzione.base import MATERIE, PREAVVISO_GIORNI, Tabella, esito_scadenza
-from common.nocobase.modelli import Padiglione, Sede
+from common.dati_ente.modelli import Padiglione, Sede
 
 # Ente che controlla -> materie proposte (l'utente le può cambiare). INAIL e azienda sanitaria come indicato dall'utente (23/12/2026), le altre sono ipotesi.
 ENTI: dict[str, tuple[str, tuple[str, ...]]] = {
@@ -338,6 +338,6 @@ def scrivi_zip(uscita: IO[bytes], titolo: str, r: dict[str, Any], extra: dict[st
 
 
 async def sede(sessione, sede_id: int) -> Sede | None:
-    from common.nocobase import scrittura
+    from common.dati_ente import scrittura
 
     return await scrittura.leggi(sessione, Sede, sede_id)

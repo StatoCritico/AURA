@@ -12,7 +12,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from common.nocobase import modelli as N  # noqa: E402
+from common.dati_ente import modelli as N  # noqa: E402
 from common.patrimonio import allinea, mappa, province  # noqa: E402
 
 

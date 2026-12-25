@@ -21,9 +21,9 @@ log = logging.getLogger("atti_worker.sottoscrizioni")
 
 
 class LavoriSottoscrizioni:
-    def __init__(self, sessionmaker, settings, documenti=None, sessionmaker_nocobase=None, invio=posta.invia_messaggio):
+    def __init__(self, sessionmaker, settings, documenti=None, sessionmaker_dati=None, invio=posta.invia_messaggio):
         self.sessionmaker = sessionmaker
-        self.sessionmaker_nocobase = sessionmaker_nocobase or sessionmaker
+        self.sessionmaker_dati = sessionmaker_dati or sessionmaker
         self.settings = settings
         self.documenti = documenti
         self.invio = invio
@@ -35,7 +35,7 @@ class LavoriSottoscrizioni:
         adesso = (adesso or datetime.now()).replace(microsecond=0)
         if adesso.hour < 7 or self._ultima == adesso.date() or self.documenti is None or (self._dopo and adesso < self._dopo):
             return 0
-        codice = (getattr(self.settings, "nocobase_ente", "") or "").strip()
+        codice = (getattr(self.settings, "ente_dati", "") or "").strip()
         async with self.sessionmaker() as db:
             enti = [e for e in (await db.scalars(select(Ente).where(Ente.attivo.is_(True)))).all() if not codice or e.codice == codice][:1]
             config = posta.config_ente(enti[0].smtp_json) if enti else None
@@ -43,7 +43,7 @@ class LavoriSottoscrizioni:
                 self._ultima = adesso.date()
                 return 0
             nome_ente = enti[0].nome
-        async with self.sessionmaker_nocobase() as s:
+        async with self.sessionmaker_dati() as s:
             try:
                 await R.programma(s, adesso.date())
                 await s.commit()
@@ -67,7 +67,7 @@ class LavoriSottoscrizioni:
 
     async def _una(self, id_: int, config, nome_ente: str, adesso: datetime) -> bool | None:
         """True inviata; False non si può (il motivo è scritto nella richiesta); None errore temporaneo."""
-        async with self.sessionmaker_nocobase() as s:
+        async with self.sessionmaker_dati() as s:
             # con più worker la richiesta la prende uno solo, e si ricontrolla che sia ancora da mandare
             o = await s.get(R.Sottoscrizione, id_, with_for_update=None if s.bind.dialect.name == "sqlite" else {"skip_locked": True})
             if o is None or not any(x.id == id_ for x in await R.da_spedire(s, adesso.date())):

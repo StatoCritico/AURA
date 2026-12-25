@@ -12,13 +12,13 @@ from sqlalchemy import Date, SmallInteger, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from common.energia.registro import Tabella
-from common.nocobase.modelli import BaseNocobase, _i, _id, _Sistema
+from common.dati_ente.modelli import BaseDati, _i, _id, _Sistema
 
 DESTINATARI = ("Regione", "Altro")
 STATI = ("da preparare", "in preparazione", "inviata", "da integrare", "chiusa", "non dovuta")
 
 
-class RendicontazioneEnergia(_Sistema, BaseNocobase):
+class RendicontazioneEnergia(_Sistema, BaseDati):
     """Comunicazione annuale a un altro ente."""
 
     __tablename__ = "energia_rendicontazioni"

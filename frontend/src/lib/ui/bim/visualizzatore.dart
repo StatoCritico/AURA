@@ -303,6 +303,8 @@ class _QuadroBimState extends State<QuadroBim> {
       'permesso': soloConsultazione(context) ? 'mostra' : 'usa',
       'tema': Theme.of(context).brightness == Brightness.dark ? 'scuro' : 'chiaro',
       'sede_id': _stato.sede?['id'],
+      // il nome della finestra a pieno schermo
+      'sede_nome': _stato.sede == null ? '' : nomeSede(_stato.sede!),
     });
   }
 

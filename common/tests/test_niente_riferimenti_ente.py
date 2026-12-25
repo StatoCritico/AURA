@@ -52,7 +52,7 @@ AMMESSI_ENTE = (
     "common/tests/test_niente_riferimenti_ente.py", "common/tests/test_tabelle_dati_base.py",  # elenchi di parole vietate
     "sito/_build/genera_agenti.py",  # elenco delle parole vietate nel file per gli LLM
 )
-CARTELLE_TEST = ("/tests/", "frontend/src/test/", "common/nocobase/prova.py")
+CARTELLE_TEST = ("/tests/", "frontend/src/test/", "common/dati_ente/prova.py")
 ECCEZIONI_DATI_INTERNI = (
     "common/tests/test_niente_riferimenti_ente.py", "common/tests/test_tabelle_dati_base.py",
     "deploy/datitec/aggiornamenti/",  # istruzioni passo per passo dell'installazione del primo ente

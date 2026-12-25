@@ -8,7 +8,7 @@ Ogni area è un modulo di `common/energia/` che può esporre:
 - `async scheda_sede(sessione, sede) -> list[Sezione]`         sezioni della scheda energetica della sede;
 - `IMPORTATORI: list[Importatore]`   fogli di calcolo riconosciuti (common/energia/importa.py).
 
-Le tabelle stanno nel database dei dati dell'ufficio (`BaseNocobase`, colonne di sistema, `valido_al`: nessuna riga
+Le tabelle stanno nel database dei dati dell'ufficio (`BaseDati`, colonne di sistema, `valido_al`: nessuna riga
 si cancella). common/patrimonio/modelli.py e tabelle.py leggono questo registro: un'area nuova non li tocca.
 """
 

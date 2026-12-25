@@ -140,8 +140,8 @@ AVVISO_PERSONE = "I nomi di persona non sono compresi; in un testo libero un nom
 async def _sedi(amb: Ambito) -> dict[int, str]:
     if amb.dbn is None:
         return {}
-    from common.nocobase.modelli import Sede
-    from common.nocobase.scrittura import seleziona
+    from common.dati_ente.modelli import Sede
+    from common.dati_ente.scrittura import seleziona
 
     return {s.id: f"{s.codice} – {s.denominazione}" for s in (await amb.dbn.scalars(await seleziona(amb.dbn, Sede, anche_chiusi=True))).all()}
 

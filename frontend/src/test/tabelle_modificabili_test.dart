@@ -9,8 +9,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 
-/// Contratti → tabelle di riferimento modificabili in AURA (18/12/2026: «nocobase va lasciato fuori,
-/// quindi le tabelle devono essere tutte modificabili in AURA»): «Nuova voce» ed «Elimina» nei tipi,
+/// Contratti → tabelle di riferimento modificabili in AURA (18/12/2026: «le
+/// tabelle devono essere tutte modificabili in AURA»): «Nuova voce» ed «Elimina» nei tipi,
 /// codici, classificazioni e tipi di ruolo; le categorie restano fisse.
 void main() {
   final voci = <String, Object>{

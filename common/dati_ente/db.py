@@ -1,11 +1,9 @@
-"""Seconda sorgente dati: il database NocoBase in produzione (NOCOBASE_DATABASE_URL).
+"""Schema reale delle tabelle dei dati (patrimonio e contratti), nel database di AURA.
 
-- `crea_engine_nocobase(settings)`: motore dedicato, oppure None se la variabile manca (sviluppo e
-  test: le tabelle di NocoBase si cercano nel database di AURA e si usa la stessa sessione);
 - `colonne_presenti(sessione, modello)`: colonne che esistono davvero (information_schema in
   MySQL, PRAGMA in SQLite), per usare le colonne facoltative solo dove ci sono (v7/v8...);
 - `colonne_mancanti_obbligatorie`: colonne del modello non facoltative assenti nello schema
-  reale (verifica di compatibilità, deploy/manutenzione/verifica_schema_nocobase.py);
+  reale (verifica di compatibilità, deploy/manutenzione/verifica_schema_dati.py);
 - `messaggio_errore(e)`: testo leggibile dei rifiuti del database (trigger SIGNAL 45000, CHECK,
   chiavi uniche).
 """
@@ -18,20 +16,13 @@ from typing import Any
 
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.exc import DBAPIError
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from common.db import crea_engine
-from common.nocobase.modelli import MODELLI, facoltativa
+from common.dati_ente.modelli import MODELLI, facoltativa
 
 # (url del motore, tabella) -> (istante, colonne): lo schema reale cambia di rado (migrazioni dell'IT)
 _CACHE: dict[tuple[str, str], tuple[float, frozenset[str]]] = {}
 DURATA_CACHE = 600.0
-
-
-def crea_engine_nocobase(url: str | None) -> AsyncEngine | None:
-    """Motore verso NocoBase; None se l'indirizzo non è configurato."""
-    url = (url or "").strip()
-    return crea_engine(url) if url else None
 
 
 def azzera_cache() -> None:

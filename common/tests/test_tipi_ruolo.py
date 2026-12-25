@@ -82,7 +82,7 @@ class SuDatabase(unittest.TestCase):
 
         self._prova(None, corpo)
 
-    def test_importa_con_colonne_di_nocobase(self):
+    def test_importa_con_colonne_tabella_dei_dati(self):
         ddl = ("CREATE TABLE tipi_ruolo (id INTEGER PRIMARY KEY AUTOINCREMENT, codice VARCHAR(20), "
                "denominazione VARCHAR(255), nomi_bitrix TEXT, fonte VARCHAR(30), created_at DATETIME NOT NULL, "
                "updated_at DATETIME NOT NULL, sort INTEGER);"

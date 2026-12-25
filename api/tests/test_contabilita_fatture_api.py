@@ -26,7 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine  # noqa: E4
 from common.config import Settings  # noqa: E402
 from common.contabilita.modelli import Certificato, Sal  # noqa: E402
 from common.models import Gruppo, GruppoVoce, User  # noqa: E402
-from common.nocobase.modelli import Cig, Contratto, Operatore  # noqa: E402
+from common.dati_ente.modelli import Cig, Contratto, Operatore  # noqa: E402
 from common.tests import fatture_finte as X  # noqa: E402
 from test_patrimonio_api import ENTE, PASSWORD, prepara_db  # noqa: E402
 
@@ -51,7 +51,7 @@ class Base(unittest.TestCase):
         prepara_db(cls.url)
         asyncio.run(cls._dati())
         cls.permesso("usa")
-        cls.app = create_app(Settings(_env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+        cls.app = create_app(Settings(_env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
                                       llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=5,
                                       secondo_fattore_amministratori=False))  # fmt: skip
         cls.app.state.llm = None

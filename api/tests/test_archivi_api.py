@@ -1,7 +1,7 @@
 """Archivi via HTTP (api/src/routers/archivi.py): fonti da aggiornare con Normattiva predefinita e
 stato dell'ultima esecuzione, "Aggiorna ora" accodato una volta sola, fonti aggiunte e non
 eliminabili se predefinite; censimento MEF caricato da ZIP (righe dell'ente per codice fiscale,
-senza il soggetto cedente) e confrontato con le sedi e il catasto REALI di NocoBase (campione su
+senza il soggetto cedente) e confrontato con le sedi e il catasto REALI (campione su
 SQLite): abbinamento per particella o indirizzo, solo dati mancanti proposti, nessuna sede creata,
 unità nuove del catasto con anteprima e conferma, senza doppioni.
     cd api/tests && python test_archivi_api.py
@@ -29,8 +29,8 @@ from common.archivi import monitor  # noqa: E402
 from common.archivi.modelli import FonteAggiornamento, LavoroArchivi, MefImmobile, ServerMcp  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.models import Base, Ente, EnteDominio, NormattivaSync, Ruolo, User  # noqa: E402
-from common.nocobase import prova, scrittura  # noqa: E402
-from common.nocobase.modelli import Catasto, Sede  # noqa: E402
+from common.dati_ente import prova, scrittura  # noqa: E402
+from common.dati_ente.modelli import Catasto, Sede  # noqa: E402
 
 PASSWORD = "Password-di-prova-1"
 ENTE = "http://archivi.example.it"
@@ -109,7 +109,7 @@ class ArchiviApi(unittest.TestCase):
         asyncio.run(dati())
         settings = Settings(
             secondo_fattore_amministratori=False,  # AURA S1: accesso degli admin con la sola password
-            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=2,
             rabbitmq_url="amqp://nessuno:nessuno@127.0.0.1:1/", chiave_cifratura="chiave-di-prova-dei-segreti",
         )  # fmt: skip
@@ -189,7 +189,7 @@ class ArchiviApi(unittest.TestCase):
         stato = c.get(f"{P}/mef", base_url=ENTE).get_json()
         self.assertEqual(stato["anni"][0]["righe"], 3)
         stato = c.get(f"{P}/mef", base_url=ENTE).get_json()["tabelle"]
-        # tabelle reali di NocoBase: colonne che il confronto può completare
+        # tabelle reali dei dati: colonne che il confronto può completare
         self.assertTrue(stato["sedi"]["esiste"] and stato["catasto"]["esiste"])
         self.assertEqual(stato["sedi"]["colonne_usate"]["lat"], "latitudine")
 

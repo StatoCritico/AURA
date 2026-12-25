@@ -88,7 +88,7 @@ backup*.sql
 *.sqlite
 *.sqlite3
 *.db
-# cartelle di dati locali (esportazioni di NocoBase o Bitrix24, copie, prove con dati veri)
+# cartelle di dati locali (esportazioni o Bitrix24, copie, prove con dati veri)
 /dati/
 /dati_locali/
 /esportazioni/

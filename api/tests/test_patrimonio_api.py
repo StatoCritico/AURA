@@ -1,7 +1,7 @@
-"""Patrimonio via HTTP sulle tabelle REALI di NocoBase (campione su SQLite, common/nocobase/prova.py):
+"""Patrimonio via HTTP sulle tabelle REALI dei dati (campione su SQLite, common/dati_ente/prova.py):
 descrizione delle colonne (sistema in sola lettura, facoltative v7/v8), CRUD con filtri e ricerca,
 regole di scrittura (origine "aura", modificato_da, nessuna cancellazione: valido_al), rifiuti
-dei trigger, modifica a blocchi (tutto o niente), ente di NocoBase, esportazione e reimportazione
+dei trigger, modifica a blocchi (tutto o niente), ente dei dati, esportazione e reimportazione
 (.ods/.xlsx) con anteprima, mappa, visure con visura-api finto e allineamento della tabella
 catasto (con catasto_visure).
     cd api/tests && python test_patrimonio_api.py
@@ -30,7 +30,7 @@ import common.patrimonio.modelli  # noqa: E402,F401 - visure e catasto_visure in
 from auth import password as pw  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.models import Base, Ente, EnteDominio, Ruolo, User  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 from common.patrimonio import fogli  # noqa: E402
 
 PASSWORD = "Password-di-prova-1"
@@ -79,7 +79,7 @@ class _Base(unittest.TestCase):
         cls.env = mock.patch.dict(os.environ, {"AURA_CATASTO_DIR": str(cls.catasto), "VISURA_API_URL": "http://visure"})
         cls.env.start()
         settings = Settings(
-            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=5,
         )  # fmt: skip
         cls.app = create_app(settings)
@@ -122,7 +122,7 @@ class PatrimonioApi(_Base):
         self.assertEqual(self.app.test_client().get(P + "/sedi", base_url=ENTE).status_code, 401)
         d = self._get(c, "/tabelle")
         colonne = {x["campo"]: x for x in d["sedi"]["colonne"]}
-        self.assertTrue(d["sedi"]["nocobase"])
+        self.assertTrue(d["sedi"]["dei_dati"])
         self.assertTrue(colonne["uuid"]["sola_lettura"] and colonne["uuid"]["sistema"])
         self.assertIn("superficie_scoperta_mq", colonne)  # v8 e script del 28/10
         self.assertIn("superficie_lorda_mq", colonne)  # dal 23/12/2026: soglie di APE e diagnosi se manca l'interna
@@ -197,7 +197,7 @@ class PatrimonioApi(_Base):
         self.assertIsNotNone(chiusa["valido_al"])
         self.assertEqual(self._sql("SELECT COUNT(*) FROM sedi WHERE codice = '4ZZZ'")[0][0], 1)
 
-        # un altro ente non vede i dati di NocoBase
+        # un altro ente non vede i dati dell'ente
         c2 = self._client(ALTRO)
         self._get(c2, "/sedi", base=ALTRO, stato=404)
         self._get(c2, "/sedi/9", base=ALTRO, stato=404)

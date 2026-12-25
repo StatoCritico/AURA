@@ -31,7 +31,7 @@ import common.patrimonio.modelli  # noqa: F401 - tabelle delle visure in Base.me
 from common import gruppi as G
 from common.config import Settings
 from common.models import Base, Ente, EnteDominio, GruppoVoce, Ruolo, User
-from common.nocobase import prova
+from common.dati_ente import prova
 
 PASSWORD = "Password-di-prova-1"
 ENTE = "http://aura.example.it"
@@ -193,7 +193,7 @@ class VisureSisterApi(unittest.TestCase):
                                                "VISURA_API_KEY": "chiave-servizio"})  # fmt: skip
         cls.env.start()
         settings = Settings(
-            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=5,
         )  # fmt: skip
         cls.app = create_app(settings)

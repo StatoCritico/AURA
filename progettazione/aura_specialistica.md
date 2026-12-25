@@ -360,10 +360,10 @@ come quello di Normattiva**, usato e configurato nello stesso modo (Archivi → 
   (database ed ente: 200 o 503).
 - Docker Compose: servizio `mcp-specialistica` (contenitore `aura-mcp-specialistica`, profilo `mcp`, nessuna porta
   sull'host), raggiunto da API e worker sulla rete interna come `http://mcp-specialistica:8000/mcp`. Riceve solo le
-  variabili del database e della ricerca (`DATABASE_URL`, `NOCOBASE_ENTE`, `EMBEDDING_*`, `RISERVATEZZA_*`,
+  variabili del database e della ricerca (`DATABASE_URL`, `ENTE_DATI`, `EMBEDDING_*`, `RISERVATEZZA_*`,
   `LOG_LEVEL`): niente `JWT_SECRET` né `CHIAVE_CIFRATURA`. Su datitec `deploy/docker/compose.datitec.yml` gli dà il
   `DATABASE_URL` del database `aura` (MySQL di NocoBase), come all'API.
-- **Un server per ente**: `SPECIALISTICA_MCP_ENTE` (codice; vuoto = `NOCOBASE_ENTE` o l'unico ente attivo; con più
+- **Un server per ente**: `SPECIALISTICA_MCP_ENTE` (codice; vuoto = `ENTE_DATI` o l'unico ente attivo; con più
   enti e nessun codice gli strumenti rispondono con l'errore). Ogni risultato porta `ente`: l'assistente lo
   confronta con l'ente della domanda.
 - **Chiave facoltativa**: con `SPECIALISTICA_MCP_CHIAVE` ogni richiesta a `/mcp` deve portarla nell'intestazione

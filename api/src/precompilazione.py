@@ -18,13 +18,13 @@ from common.contratti import rup_anagrafica as RA
 from common.contratti import unita as UO
 from common.contratti.modelli import PropostaContratto
 from common.models import Bozza, Struttura, User
-from common.nocobase import scrittura
-from common.nocobase.db import colonne_presenti
-from common.nocobase.modelli import Contratto, Operatore, TipoContratto
+from common.dati_ente import scrittura
+from common.dati_ente.db import colonne_presenti
+from common.dati_ente.modelli import Contratto, Operatore, TipoContratto
 from sqlalchemy import func, select
 
 import ambito_bozze as ab
-from deps import db_nocobase_ente, ente_id, risorse, utente
+from deps import db_dati_ente, ente_id, risorse, utente
 
 DOMANDE_RUOLI = ("ruoli", "dichiarante_ruolo")
 MASSIMO_ALTRI_ATTI = 30
@@ -32,7 +32,7 @@ MASSIMO_ALTRI_ATTI = 30
 
 async def _riga(modello, id_: int | None) -> dict[str, Any]:
     """La riga come dizionario delle sole colonne presenti nel database ({} se non c'è)."""
-    dbn = db_nocobase_ente()
+    dbn = db_dati_ente()
     if dbn is None or id_ is None:
         return {}
     r = await scrittura.leggi(dbn, modello, id_)
@@ -55,7 +55,7 @@ async def _modulo_rup(sessione, contratto: dict[str, Any]) -> dict[str, Any]:
 
 async def _scheda_rup(sessione, email: str | None, *, riservati: bool = False) -> dict[str, Any] | None:
     chiave = (risorse().settings.chiave_cifratura or None) if riservati else None
-    return await D.scheda_dipendente(sessione, db_nocobase_ente(), ente_id(), None, email, chiave) if email else None
+    return await D.scheda_dipendente(sessione, db_dati_ente(), ente_id(), None, email, chiave) if email else None
 
 
 async def _strutture(sessione) -> list[Struttura]:
@@ -63,7 +63,7 @@ async def _strutture(sessione) -> list[Struttura]:
 
 
 async def _pec_professionista(nome: str | None) -> str | None:
-    o = await D.operatore_esterno(db_nocobase_ente(), nome)
+    o = await D.operatore_esterno(db_dati_ente(), nome)
     return o.pec if o is not None else None
 
 
@@ -155,9 +155,9 @@ async def dichiaranti(sessione, contratto_id: str) -> list[tuple[D.Dichiarante, 
         if modulo and (modulo.get(f"{p}_nome"), modulo.get(f"{p}_email")) == (nome, email):
             esterno = modulo.get(f"{p}_esterno")
         if esterno is None and (nome or email):
-            if await D.scheda_dipendente(sessione, db_nocobase_ente(), ente_id(), nome, email, None):
+            if await D.scheda_dipendente(sessione, db_dati_ente(), ente_id(), nome, email, None):
                 esterno = False
-            elif await D.operatore_esterno(db_nocobase_ente(), nome):
+            elif await D.operatore_esterno(db_dati_ente(), nome):
                 esterno = True
         noto[p] = esterno is not None
         dati.update({f"{p}_nome": nome, f"{p}_email": email, f"{p}_esterno": esterno})
@@ -189,11 +189,11 @@ async def compila_dichiarante(sessione, definizione: dict[str, Any], contratto_i
         mia = next((x for x in persone if io and (x[0].email or "").lower() == io), None)
         persona, noto = scelta or mia or persone[0]
     if persona.esterno:
-        o = await D.operatore_esterno(db_nocobase_ente(), persona.nome)
+        o = await D.operatore_esterno(db_dati_ente(), persona.nome)
         dati = D.dati_da_operatore(o) if o is not None else {}
     else:
         chiave = risorse().settings.chiave_cifratura or None
-        scheda = await D.scheda_dipendente(sessione, db_nocobase_ente(), ente_id(), persona.nome, persona.email, chiave)
+        scheda = await D.scheda_dipendente(sessione, db_dati_ente(), ente_id(), persona.nome, persona.email, chiave)
         dati = {}
         if scheda:
             modulo = await _modulo_rup(sessione, await _contratto(contratto_id)) if D.RUP in persona.ruoli else {}

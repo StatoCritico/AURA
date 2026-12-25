@@ -19,7 +19,7 @@ class TipoLavoroArchivi:
     MEF_SEDI = "MEF_SEDI"  # sedi popolate dal censimento (API, subito)
     MEF_CATASTO = "MEF_CATASTO"  # unità catastali popolate dal censimento (API, subito)
     POPOLA_SCARICA = "POPOLA_SCARICA"  # «Popola da banche dati»: scaricamento dalla fonte (worker)
-    POPOLA_IMPORTA = "POPOLA_IMPORTA"  # «Popola da banche dati»: righe importate in NocoBase (API, subito)
+    POPOLA_IMPORTA = "POPOLA_IMPORTA"  # «Popola da banche dati»: righe importate nelle tabelle dei dati (API, subito)
 
 
 class TipoFonte:
@@ -152,7 +152,7 @@ class ServerMcp(Base):
 class DatoPopola(Base):
     """Righe scaricate da una banca dati esterna per «Popola da banche dati» (common/archivi/popola.py):
     tabella di appoggio, come mef_immobili per il censimento MEF. Ogni scaricamento della stessa
-    tipologia sostituisce le righe dell'ente; da qui l'anteprima confronta con NocoBase."""
+    tipologia sostituisce le righe dell'ente; da qui l'anteprima confronta con le tabelle dei dati."""
 
     __tablename__ = "popola_dati"
     __table_args__ = (UniqueConstraint("ente_id", "tipologia", "chiave", name="uq_popola_dati_chiave"),)

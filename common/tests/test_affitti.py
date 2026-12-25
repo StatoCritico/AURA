@@ -15,7 +15,7 @@ from common.affitti import analisi as A
 from common.affitti import calcoli as C
 from common.affitti import modelli as M
 from common.affitti import registro as R
-from common.nocobase import prova
+from common.dati_ente import prova
 
 SQL = Path(__file__).resolve().parents[2] / "deploy" / "k8s" / "sql" / "0200_affitti.sql"
 OGGI = date(2026, 12, 23)

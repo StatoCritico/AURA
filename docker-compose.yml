@@ -320,14 +320,14 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: mysql+aiomysql://atti_pa:password@mysql:3306/atti_pa
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      ENTE_DATI: ${ENTE_DATI:-}
       EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
       EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
       RISERVATEZZA_MODALITA: ${RISERVATEZZA_MODALITA:-bilanciata}
       RISERVATEZZA_HOST_INTERNI: ${RISERVATEZZA_HOST_INTERNI:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
-      # codice dell'ente servito (vuoto = NOCOBASE_ENTE o l'unico ente attivo); chiave facoltativa,
+      # codice dell'ente servito (vuoto = ENTE_DATI o l'unico ente attivo); chiave facoltativa,
       # da scrivere anche in Archivi → Server MCP (intestazione Authorization)
       SPECIALISTICA_MCP_ENTE: ${SPECIALISTICA_MCP_ENTE:-}
       SPECIALISTICA_MCP_CHIAVE: ${SPECIALISTICA_MCP_CHIAVE:-}
@@ -378,9 +378,9 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: mysql+aiomysql://atti_pa:password@mysql:3306/atti_pa
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      ENTE_DATI: ${ENTE_DATI:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
-      # codice dell'ente servito (vuoto = NOCOBASE_ENTE o l'unico ente attivo); chiave facoltativa,
+      # codice dell'ente servito (vuoto = ENTE_DATI o l'unico ente attivo); chiave facoltativa,
       # da scrivere anche in Archivi → Server MCP (intestazione Authorization)
       SISEPS_MCP_ENTE: ${SISEPS_MCP_ENTE:-}
       SISEPS_MCP_CHIAVE: ${SISEPS_MCP_CHIAVE:-}
@@ -399,8 +399,7 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: mysql+aiomysql://atti_pa:password@mysql:3306/atti_pa
-      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # contratti di AURA; vuoto = lo stesso database
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      ENTE_DATI: ${ENTE_DATI:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       ANAC_MCP_ENTE: ${ANAC_MCP_ENTE:-}
       ANAC_MCP_CHIAVE: ${ANAC_MCP_CHIAVE:-}
@@ -419,8 +418,7 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: mysql+aiomysql://atti_pa:password@mysql:3306/atti_pa
-      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # contratti di AURA; vuoto = lo stesso database
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      ENTE_DATI: ${ENTE_DATI:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       CHIAVE_CIFRATURA: ${CHIAVE_CIFRATURA:-sviluppo-locale-non-usare-in-produzione}
       PROTOCOLLO_MCP_ENTE: ${PROTOCOLLO_MCP_ENTE:-}
@@ -439,8 +437,7 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: mysql+aiomysql://atti_pa:password@mysql:3306/atti_pa
-      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # dati dell'energia; vuoto = lo stesso database
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      ENTE_DATI: ${ENTE_DATI:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       ENERGIA_MCP_ENTE: ${ENERGIA_MCP_ENTE:-}
       ENERGIA_MCP_CHIAVE: ${ENERGIA_MCP_CHIAVE:-}
@@ -458,8 +455,7 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: mysql+aiomysql://atti_pa:password@mysql:3306/atti_pa
-      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # contratti; vuoto = lo stesso database
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      ENTE_DATI: ${ENTE_DATI:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       ARCHIVIO_DIR: /var/lib/atti-pa/archivio
       CHIAVE_CIFRATURA: ${CHIAVE_CIFRATURA:-sviluppo-locale-non-usare-in-produzione}  # la stessa dell'API
@@ -487,8 +483,7 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: mysql+aiomysql://atti_pa:password@mysql:3306/atti_pa
-      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # sedi e contratti; vuoto = lo stesso database
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      ENTE_DATI: ${ENTE_DATI:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       BIM_MCP_ENTE: ${BIM_MCP_ENTE:-}
       BIM_MCP_CHIAVE: ${BIM_MCP_CHIAVE:-}
@@ -506,8 +501,7 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: mysql+aiomysql://atti_pa:password@mysql:3306/atti_pa
-      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # nomi delle sedi; vuoto = lo stesso database
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      ENTE_DATI: ${ENTE_DATI:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       ACDAT_MCP_ENTE: ${ACDAT_MCP_ENTE:-}
       ACDAT_MCP_CHIAVE: ${ACDAT_MCP_CHIAVE:-}
@@ -527,7 +521,7 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: mysql+aiomysql://atti_pa:password@mysql:3306/atti_pa
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      ENTE_DATI: ${ENTE_DATI:-}
       CHIAVE_CIFRATURA: ${CHIAVE_CIFRATURA:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       # adattatore (francesco74 = github.com/francesco74/rag, memoria = prova); indirizzo e chiave del RAG

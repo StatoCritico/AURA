@@ -15,7 +15,7 @@ from flask import Blueprint, request
 from sqlalchemy import select
 
 from auth.gruppi import permesso, richiede_voce
-from deps import db, db_nocobase, ente_id, richiede_ente_nocobase, utente
+from deps import db, db_dati, ente_id, richiede_ente_dati, utente
 from routers.bozze import BozzaNuova, crea_bozza, redattore_atti
 from web import ErroreApi, allegato
 from common import gruppi as G
@@ -26,7 +26,7 @@ from common.affitti import foi as FOI
 from common.affitti import modelli as M
 from common.affitti.impostazioni import impostazioni, intestazione, predefinita
 from common.models import ModelloAtto, Struttura
-from common.nocobase import scrittura
+from common.dati_ente import scrittura
 from common.patrimonio import fogli as F
 from common.patrimonio.tabelle import serializza
 
@@ -47,8 +47,8 @@ def _intero(nome: str, predefinito: int, minimo: int, massimo: int) -> int:
 
 
 async def _dati() -> A.Dati:
-    richiede_ente_nocobase()
-    return await A.leggi(db_nocobase())
+    richiede_ente_dati()
+    return await A.leggi(db_dati())
 
 
 async def _visibili(righe: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -141,7 +141,7 @@ def _scelti(corpo: dict) -> set[int]:
 async def applica_istat(verso: str):
     """Applica l'aggiornamento ai `contratti` scelti: canone nuovo, storico, e rate non pagate dalla ricorrenza in poi."""
     scelti = _scelti(request.get_json(silent=True) or {})
-    d, s, chi = await _dati(), db_nocobase(), utente().username
+    d, s, chi = await _dati(), db_dati(), utente().username
     proposte = {p["id"]: p for p in A.aggiornamenti(d, verso) if p["stato"] in ("da_applicare", "invariato")}
     if mancano := scelti - set(proposte):
         raise ErroreApi(HTTPStatus.CONFLICT, f"Aggiornamento non più applicabile a {_n(len(mancano), 'contratto', 'contratti')}: ricarica l'elenco")
@@ -197,7 +197,7 @@ def _rate_mancanti(d: A.Dati, verso: str, anno: int) -> list[dict[str, Any]]:
 @richiede_voce("affitti", "usa", scheda=lambda k: k["verso"])
 async def crea_rate(verso: str):
     """Crea le rate mancanti dell'`anno`. Rilanciata non crea doppioni."""
-    d, s = await _dati(), db_nocobase()
+    d, s = await _dati(), db_dati()
     anno = _intero("anno", d.oggi.year, 2000, 2100)
     righe = _rate_mancanti(d, verso, anno)
     for x in righe:
@@ -268,14 +268,14 @@ async def _stato_foi() -> dict[str, Any]:
     in_corso = i is not None and (i.foi_richiesto is not None or i.foi_esito == FOI.IN_CORSO and da_poco)
     return {"in_corso": in_corso, "ultimo": serializza(i.foi_ultimo) if i else None,
             "esito": i.foi_esito if i else None, "messaggio": i.foi_messaggio if i else None,
-            "manca": None if (anno, mese) in await FOI.presenti(db_nocobase()) else f"{mese:02d}/{anno}"}  # fmt: skip
+            "manca": None if (anno, mese) in await FOI.presenti(db_dati()) else f"{mese:02d}/{anno}"}  # fmt: skip
 
 
 @bp.get("/indici/istat")
 @richiede_voce("affitti", "mostra", scheda=lambda k: "indici")
 async def stato_foi():
     """Ultimo controllo dell'indice FOI e mese che manca."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     return await _stato_foi()
 
 
@@ -283,7 +283,7 @@ async def stato_foi():
 @richiede_voce("affitti", "usa", scheda=lambda k: "indici")
 async def aggiorna_foi():
     """Chiede l'aggiornamento: lo esegue il worker entro un minuto, perché l'ISTAT può rispondere dopo più di un minuto."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     i = await impostazioni(db(), ente_id(), crea=True)
     i.foi_richiesto = datetime.now()
     await db().commit()
@@ -307,7 +307,7 @@ async def _modelli() -> dict[str, ModelloAtto]:
 @richiede_voce("affitti", "mostra", scheda=lambda k: "documenti")
 async def documenti():
     """Modelli di documento degli affitti, da quali tabelle si creano e intestazione in uso."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     ci_sono, strutture = await _modelli(), await _strutture()
     i, usata, pred = await impostazioni(db(), ente_id()), await intestazione(db(), ente_id()), predefinita(strutture)
     return {

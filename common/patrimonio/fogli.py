@@ -1,5 +1,5 @@
 """Fogli di calcolo del Patrimonio: esportazione di una tabella in .ods, .xlsx o .csv (pulsante
-"Apri in LibreOffice") e lettura del file modificato per reimportarlo, e degli export NocoBase.
+"Apri in LibreOffice") e lettura del file modificato per reimportarlo, e dei vecchi elenchi esportati.
 
 Prima riga: i titoli delle colonne (etichette o nomi dei campi, si riconoscono tutti e due).
 Le date sono date vere, i numeri numeri, i sì/no booleani: LibreOffice e Excel li mostrano e

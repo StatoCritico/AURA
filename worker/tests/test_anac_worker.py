@@ -21,7 +21,7 @@ import anac as W  # noqa: E402
 from common.anac import aggiorna as A  # noqa: E402
 from common.anac import modelli as M  # noqa: E402
 from common.models import Base, Ente  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 
 
 class AnacWorker(unittest.IsolatedAsyncioTestCase):
@@ -63,7 +63,7 @@ class AnacWorker(unittest.IsolatedAsyncioTestCase):
             await db.commit()
 
     async def test_giro(self):
-        L = W.LavoriAnac(self.S, types.SimpleNamespace(anac_ora=4, nocobase_ente="ausl"))
+        L = W.LavoriAnac(self.S, types.SimpleNamespace(anac_ora=4, ente_dati="ausl"))
         t = datetime.now()
         self.assertTrue(L.controlla(t))
         self.assertFalse(L.controlla(t))  # uno alla volta
@@ -78,7 +78,7 @@ class AnacWorker(unittest.IsolatedAsyncioTestCase):
 
     async def test_ripresa_e_spento(self):
         await self._imposta(in_corso_dal=M.adesso(), avanzamento="File 3 di 9")
-        L = W.LavoriAnac(self.S, types.SimpleNamespace(anac_ora=4, nocobase_ente="altro"))
+        L = W.LavoriAnac(self.S, types.SimpleNamespace(anac_ora=4, ente_dati="altro"))
         L.controlla()
         await L._task
         self.assertEqual(self.giri, [set()])  # ripreso; i contratti in archivio sono di un altro ente

@@ -11,7 +11,7 @@ cartografia catastale dell'Agenzia delle Entrate (CC BY 4.0, senza CORS: sempre 
 
 Il servizio accetta solo il riquadro (i filtri FES rispondono 500) e risponde in 5-12 secondi: per
 ogni sede il risultato si conserva in un file (cartella dell'archivio, `mappa_contorni/<id>.json`:
-i dati di NocoBase sono di un solo ente) e si ricalcola solo se cambiano il punto o le particelle
+i dati dell'ente sono di un solo ente) e si ricalcola solo se cambiano il punto o le particelle
 della tabella `catasto`. Dal 17/12/2026 i file li prepara di notte il worker per tutte le sedi
 (contorni_notte.py), con una richiesta alla volta e una pausa tra l'una e l'altra; la pagina li legge
 già pronti e il server chiede al WFS solo quelli che mancano ancora.

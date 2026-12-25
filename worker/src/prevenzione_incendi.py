@@ -71,9 +71,9 @@ def testo_email(righe: list[dict], giorni: int, indirizzo: str | None, strutture
 
 
 class LavoriPrevenzioneIncendi:
-    def __init__(self, sessionmaker, settings, sessionmaker_nocobase=None):
+    def __init__(self, sessionmaker, settings, sessionmaker_dati=None):
         self.sessionmaker = sessionmaker
-        self.sessionmaker_nocobase = sessionmaker_nocobase or sessionmaker
+        self.sessionmaker_dati = sessionmaker_dati or sessionmaker
         self.settings = settings
         self._ultima: date | None = None
         self.giorni = int(os.environ.get("PI_SCADENZE_GIORNI", "180") or 180)
@@ -84,7 +84,7 @@ class LavoriPrevenzioneIncendi:
     async def _strategia(self, oggi: date) -> tuple[list[dict], list[dict], bool]:
         """Rinnovi delle strutture, scadenze di legge e se bastano da sole a far partire l'e-mail. Senza le tabelle
         della strategia (migrazione 0190 non eseguita): niente."""
-        async with self.sessionmaker_nocobase() as dbn:
+        async with self.sessionmaker_dati() as dbn:
             try:
                 strutture = await sgsa.scadenze_strutture(dbn, self.giorni, oggi)
                 legge = sgsa.prossime_scadenze_legge(await sgsa.valide(dbn, S.ScadenzaLegge), oggi, oggi + timedelta(days=365))
@@ -100,12 +100,12 @@ class LavoriPrevenzioneIncendi:
         if not self.dovuto(adesso):
             return 0
         self._ultima = adesso.date()
-        async with self.sessionmaker_nocobase() as dbn:
+        async with self.sessionmaker_dati() as dbn:
             righe = await A.scadenze(dbn, self.giorni, oggi=adesso.date())
         strutture, legge, legge_da_sola = await self._strategia(adesso.date())
         if not (righe or strutture or legge_da_sola):
             return 0
-        codice = (getattr(self.settings, "nocobase_ente", "") or "").strip()
+        codice = (getattr(self.settings, "ente_dati", "") or "").strip()
         inviate = 0
         async with self.sessionmaker() as db:
             q = select(Ente).where(Ente.attivo.is_(True))

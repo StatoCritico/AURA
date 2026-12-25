@@ -1,4 +1,4 @@
-"""Contabilità via HTTP: file XPWE, SAL, prospetti, confronti, certificati (23/12/2026), sul campione di NocoBase in SQLite.
+"""Contabilità via HTTP: file XPWE, SAL, prospetti, confronti, certificati (23/12/2026), sul campione dei dati in SQLite.
 
     cd api/tests && python test_contabilita_computi_api.py
 """
@@ -53,7 +53,7 @@ class ContabilitaLavori(unittest.TestCase):
         cls.env = mock.patch.dict(os.environ, {"AURA_ARCHIVIO_CONTRATTI": str(cls.archivio)})
         cls.env.start()
         cls.app = create_app(Settings(
-            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=str(base / "app"), upload_max_mb=2,
         ))  # fmt: skip
         cls.sql("UPDATE contratti SET importo = 95000 WHERE id = 1")

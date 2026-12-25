@@ -136,7 +136,7 @@ class IdentificaApi(_Base):
 
     def test_03_tetti_falde(self):
         """Migrazione 0149: lato di discesa, quota di gronda, falde disegnate; e tutto come prima finché manca."""
-        from common.nocobase.db import azzera_cache
+        from common.dati_ente.db import azzera_cache
 
         c = self._client()
         k, q = "cc-by/er/prova|b2", [[12.0, 42.0], [12.0001, 42.0], [12.0001, 42.00005], [12.0, 42.00005]]

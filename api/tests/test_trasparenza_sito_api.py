@@ -1,4 +1,4 @@
-"""Trasparenza → Obblighi e Contratti pubblicati via HTTP (22/12/2026), sul campione di NocoBase in SQLite.
+"""Trasparenza → Obblighi e Contratti pubblicati via HTTP (22/12/2026), sul campione dei dati in SQLite.
     cd api/tests && python test_trasparenza_sito_api.py
 """
 
@@ -23,7 +23,7 @@ from common import gruppi as G  # noqa: E402
 from common import rete  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.models import Ente, GruppoVoce, User  # noqa: E402
-from common.nocobase.modelli import Contratto  # noqa: E402
+from common.dati_ente.modelli import Contratto  # noqa: E402
 from common.trasparenza_sito.modelli import Obbligo, Pubblicato  # noqa: E402
 from test_patrimonio_api import ENTE, PASSWORD, prepara_db  # noqa: E402
 
@@ -60,7 +60,7 @@ class TrasparenzaSitoApi(unittest.TestCase):
 
         asyncio.run(dati())
         cls.app = create_app(Settings(
-            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=5))  # fmt: skip
 
     @classmethod

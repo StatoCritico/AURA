@@ -63,7 +63,7 @@ stesso che servirebbe a Collabora: l'opzione (a) si può aggiungere sopra senza 
 ## Schema: tabelle reali di NocoBase (29/11/2026)
 
 Ambiti, comuni, sedi, padiglioni e catasto sono le tabelle del database NocoBase su datitec,
-lette e scritte direttamente (progettazione/aura_nocobase.md, `common/nocobase/modelli.py`): la
+lette e scritte direttamente (progettazione/aura_dati_ente.md, `common/dati_ente/modelli.py`): la
 griglia e la scheda mostrano tutte le colonne reali (sedi: codice NXXX, tipo
 edificio/terreno/raggruppamento, categoria, possesso e dicitura, dismessa, superfici interna,
 pavimentata, verde, scoperta, lat/long, centro di costo, Infocad, planimetrie…), le colonne di
@@ -265,12 +265,12 @@ per «Allinea dati» e per le rotte `/visure/scarica` e `/visure/aggiorna`.
 ## Import NocoBase
 
 Tolto (29/11/2026): AURA usa direttamente le tabelle di NocoBase. Al suo posto
-`deploy/manutenzione/verifica_schema_nocobase.py` controlla che lo schema reale abbia le colonne
+`deploy/manutenzione/verifica_schema_dati.py` controlla che lo schema reale abbia le colonne
 attese dai modelli.
 
 ## File
 
-- DB: tabelle di NocoBase (`common/nocobase/`); nel database di AURA `deploy/k8s/sql/0030_aura_patrimonio_extra.sql`
+- DB: tabelle di NocoBase (`common/dati_ente/`); nel database di AURA `deploy/k8s/sql/0030_aura_patrimonio_extra.sql`
 - Python: `common/patrimonio/` (`modelli.py`, `tabelle.py`, `fogli.py`, `mappa.py`, `archivio_catasto.py`,
   `visura_client.py`, `allinea.py`, `import_mef.py`, `lettore_visure/`), `api/src/routers/patrimonio.py`
   (una riga in `api/src/main.py`), `api/requirements.txt` (+ pypdf)

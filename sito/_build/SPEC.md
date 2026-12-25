@@ -101,7 +101,7 @@ nel piè di pagina, generata da `CHANGELOG.md`; + `Licenza` nel piè di pagina).
 7. **`link.html`** — piattaforme usate, **raggruppate per tema**, ogni voce = nome con link + breve
    descrizione. Almeno: VisuraAPI, MikeOSS, Atti-PA, Zornade, ISTAT (codici comuni/Belfiore), ANNCSU,
    Agenzia delle Entrate (SISTER, catasto, WMS/WFS cartografia catastale), Normattiva, ANAC (schemi,
-   BDNCP), ReportER / SISEPS Emilia-Romagna, Developers Italia / publiccode, Keycloak, Bitrix24, NocoBase
+   BDNCP), ReportER / SISEPS Emilia-Romagna, Developers Italia / publiccode, Keycloak, Bitrix24
    (storico), EuGEnio (https://eugenio.statocritico.it) e Pseudomania (https://pseudomania.statocritico.it),
    più tutte le altre trovate nel codice (`grep` di URL in api/common/worker/visure-sister/mcp-*,
    `.env.example`, README, progettazione). **Ogni URL verificato** (WebFetch/WebSearch); dati in

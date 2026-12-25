@@ -59,7 +59,7 @@ JSON del risultato strutturato (`structuredContent`).
 | Strumento | Voci (una basta) | Altro | Regole di visibilità dei dati |
 |---|---|---|---|
 | `articolo_vigente`, `verifica_riferimento` | `atti.libreria`, `atti.controllo`, `atti.assistente` | modulo redazione | norme manuali solo dell'ente (come `routers/norme.py`) |
-| `cerca_sedi`, `sede` | `patrimonio.sedi` | | dati di NocoBase solo per l'ente `NOCOBASE_ENTE` |
+| `cerca_sedi`, `sede` | `patrimonio.sedi` | | dati di NocoBase solo per l'ente `ENTE_DATI` |
 | `contratto` | `contratti.contratti` | | come la scheda di Contratti (stessa vista `_vista_contratto`) |
 | `atti_del_contratto` | `atti.miei_atti` | ruolo REDATTORE, modulo redazione | **ambito di «I miei atti»** (`ambito_bozze`): Admin e Amministrativi tutti, il RUP i contratti di cui è RUP, gli altri i propri |
 | `calcola_termine`, `revisione_prezzi` | `strumenti` | | |

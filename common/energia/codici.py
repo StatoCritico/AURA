@@ -12,14 +12,14 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from common.energia.importa import Importatore, RigaImportata, codice_testo, intestazioni
 from common.energia.registro import Tabella
-from common.nocobase import scrittura
-from common.nocobase.modelli import BaseNocobase, Sede, _fk, _i, _id, _Sistema
+from common.dati_ente import scrittura
+from common.dati_ente.modelli import BaseDati, Sede, _fk, _i, _id, _Sistema
 from common.patrimonio.catasto_agenzia import e_sede_ambito
 
 FONTI = ("file", "elyx", "ento", "altro")
 
 
-class CodiceSede(_Sistema, BaseNocobase):
+class CodiceSede(_Sistema, BaseDati):
     """Riferimento di una sede in un'altra fonte."""
 
     __tablename__ = "energia_codici_sede"

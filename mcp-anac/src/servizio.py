@@ -4,7 +4,7 @@ Espone gli strumenti di common/anac/strumenti.py con il protocollo MCP di common
 /ready). Legge la copia locale degli open data di ANAC (tabelle anac_*, aggiornate dal worker) e i contratti di
 AURA; solo `verifica_cig` chiede ad ANAC in linea, un CIG alla volta.
 
-Un server per ente: `ANAC_MCP_ENTE` (codice; vuoto = `NOCOBASE_ENTE` o l'unico ente attivo). Chiave facoltativa
+Un server per ente: `ANAC_MCP_ENTE` (codice; vuoto = `ENTE_DATI` o l'unico ente attivo). Chiave facoltativa
 `ANAC_MCP_CHIAVE`, nell'intestazione `ANAC_MCP_INTESTAZIONE` (predefinita Authorization), da scrivere anche in
 Archivi → Server MCP.
 
@@ -41,7 +41,7 @@ class Servizio(ServizioMcp):
                  ente: str = "", ente_archivio: str = "", chiave: str = "", intestazione: str = "Authorization",
                  cerca_in_linea=None):  # fmt: skip
         """[sessioni_archivio]: database dei contratti (lo stesso di AURA se non indicato); [ente_archivio]: l'ente a cui
-        appartengono (NOCOBASE_ENTE; vuoto = l'ente servito)."""
+        appartengono (ENTE_DATI; vuoto = l'ente servito)."""
         self.sessioni = sessioni
         self.sessioni_archivio = sessioni_archivio or sessioni
         self.ente_codice, self.ente_archivio = ente.strip(), ente_archivio.strip()
@@ -86,21 +86,17 @@ def crea_app() -> App:
     from common.config import get_settings
     from common.db import crea_engine, crea_sessionmaker
     from common.log import configura_da_ambiente
-    from common.nocobase.db import crea_engine_nocobase
 
     configura_da_ambiente()
     s = get_settings()
     engine = crea_engine(s.database_url)
-    engine_archivio = crea_engine_nocobase(s.nocobase_database_url)
-    servizio = Servizio(crea_sessionmaker(engine), sessioni_archivio=crea_sessionmaker(engine_archivio) if engine_archivio else None,
-                        ente=s.anac_mcp_ente or s.nocobase_ente, ente_archivio=s.nocobase_ente, chiave=s.anac_mcp_chiave,
+    servizio = Servizio(crea_sessionmaker(engine),
+                        ente=s.anac_mcp_ente or s.ente_dati, ente_archivio=s.ente_dati, chiave=s.anac_mcp_chiave,
                         intestazione=s.anac_mcp_intestazione)  # fmt: skip
     if not servizio.chiave:
         log.info("Server MCP senza chiave d'accesso: raggiungibile solo dalla rete interna")
 
     async def chiudi() -> None:
         await engine.dispose()
-        if engine_archivio is not None:
-            await engine_archivio.dispose()
 
     return App(servizio, chiudi)

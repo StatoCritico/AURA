@@ -1,7 +1,7 @@
 """Censimento MEF dell'ente: salvataggio delle righe (tabella mef_immobili di AURA) e confronto
-con le sedi e il catasto REALI di NocoBase (progettazione/aura_nocobase.md).
+con le sedi e il catasto REALI (progettazione/aura_dati_ente.md).
 
-Il censimento non crea sedi: le sedi di NocoBase hanno un codice NXXX deciso dall'ufficio (e
+Il censimento non crea sedi: le sedi hanno un codice NXXX deciso dall'ufficio (e
 specchiato in Bitrix24). Si producono solo proposte, con anteprima e conferma:
 - sedi: ogni sede del censimento (compendio o indirizzo) si abbina a una sede reale per
   particella catastale (una sua unità ha comune, foglio e particella di un'unità della tabella
@@ -22,15 +22,15 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from common.archivi.modelli import MefImmobile
-from common.nocobase import scrittura
-from common.nocobase.db import colonne_tabella
-from common.nocobase.modelli import Catasto, Comune, Sede
+from common.dati_ente import scrittura
+from common.dati_ente.db import colonne_tabella
+from common.dati_ente.modelli import Catasto, Comune, Sede
 from common.patrimonio import import_mef
 from common.patrimonio.tabelle import norma, norma_comune
 
 TABELLA_SEDI = "sedi"
 TABELLA_UNITA = "catasto"
-# dato del censimento -> colonna reale di NocoBase che si può proporre di completare
+# dato del censimento -> colonna reale che si può proporre di completare
 CAMPI_SEDI = {"lat": "latitudine", "lon": "longitudine", "superficie_mq": "superficie_interna_mq", "comune": "comune_id"}
 CAMPI_UNITA = {"comune_catastale": "comune_catastale_id", "foglio": "foglio", "particella": "particella",
                "subalterno": "subalterno"}  # fmt: skip
@@ -230,7 +230,7 @@ async def applica_catasto(db: AsyncSession, dbn: AsyncSession, ente_id: str, ann
 
 
 async def stato_tabelle(dbn: AsyncSession | None) -> dict[str, Any]:
-    """Per la pagina: tabelle reali di NocoBase e colonne che il confronto può completare."""
+    """Per la pagina: tabelle reali dei dati e colonne che il confronto può completare."""
     stato = {}
     for tabella, campi, modello in ((TABELLA_SEDI, CAMPI_SEDI, Sede), (TABELLA_UNITA, CAMPI_UNITA, Catasto)):
         colonne = await colonne_tabella(dbn, modello.__tablename__) if dbn is not None else None

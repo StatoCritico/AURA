@@ -67,8 +67,8 @@ def _numeri(tabella: str, valori: dict[str, Any]) -> None:
 async def _padiglione(sessione, tabella: str, unito: dict[str, Any]) -> None:
     if unito.get("padiglione_id") in (None, ""):
         return
-    from common.nocobase import scrittura
-    from common.nocobase.modelli import Padiglione
+    from common.dati_ente import scrittura
+    from common.dati_ente.modelli import Padiglione
 
     sede_id = unito.get("sede_id")
     if tabella == "pi_lotti":

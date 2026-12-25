@@ -12,13 +12,13 @@ from sqlalchemy import Date, SmallInteger, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from common.manutenzione.base import MATERIE, InSede, RegolaViolata, Tabella, aggiungi_mesi, data, unito
-from common.nocobase.modelli import BaseNocobase, _i, _id, _Sistema
+from common.dati_ente.modelli import BaseDati, _i, _id, _Sistema
 
 MATERIE_TITOLI = ("aua", "scarichi")
 STATI = ("da presentare", "presentata", "in integrazione", "rilasciata", "in rinnovo", "diniego", "cessata", "non dovuta")
 
 
-class Autorizzazione(_Sistema, InSede, BaseNocobase):
+class Autorizzazione(_Sistema, InSede, BaseDati):
     __tablename__ = "mt_autorizzazioni"
 
     id: Mapped[int] = _id()

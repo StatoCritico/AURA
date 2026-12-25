@@ -19,7 +19,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from common.manutenzione.acqua import ImpiantoIdrico
 from common.manutenzione.base import InSede, RegolaViolata, Tabella, data, unito
 from common.manutenzione.eventi import controlla_padre, da_ricalcolare, figlie, non_futura
-from common.nocobase.modelli import BaseNocobase, _fk, _i, _id, _Sistema
+from common.dati_ente.modelli import BaseDati, _fk, _i, _id, _Sistema
 
 SCHEDA = "manutenzione.registro_eventi"
 POSITIVO = "campione positivo"
@@ -29,7 +29,7 @@ AZIONI = (INTERVENTO, CAMPIONAMENTO, NEGATIVO, POSITIVO_ANCORA, ESITO, "convocaz
 COLONNE = ("N", "Data/Periodo", "Tipologia", "Descrizione Evento, interventi correttivi ed Esiti", "Ubicazione / Impresa", "Documentazione di Riferimento")
 
 
-class EventoLegionella(_Sistema, InSede, BaseNocobase):
+class EventoLegionella(_Sistema, InSede, BaseDati):
     __tablename__ = "mt_legionella_eventi"
 
     id: Mapped[int] = _id()
@@ -46,7 +46,7 @@ class EventoLegionella(_Sistema, InSede, BaseNocobase):
     ultima_azione: Mapped[str | None] = mapped_column(String(150), info=_i("Ultima riga", sola_lettura=True))
 
 
-class AzioneLegionella(_Sistema, BaseNocobase):
+class AzioneLegionella(_Sistema, BaseDati):
     __tablename__ = "mt_legionella_azioni"
 
     id: Mapped[int] = _id()

@@ -116,7 +116,7 @@ class Stato:
 
 async def per_sede(sessione, schede: Iterable[str] | None = None, oggi: date | None = None) -> dict[int, Stato]:
     """Stato di tutte le sedi non dismesse che hanno almeno una riga aperta nei registri (le altre sono grigie)."""
-    from common.nocobase.modelli import Sede
+    from common.dati_ente.modelli import Sede
 
     oggi = oggi or date.today()
     limite = oggi + timedelta(days=PREAVVISO_GIORNI)
@@ -170,7 +170,7 @@ async def elenco(sessione, schede: Iterable[str] | None = None, entro: int | Non
                  padiglione_id: int | None = None, oggi: date | None = None) -> list[dict[str, Any]]:  # fmt: skip
     """Tutte le scadenze dei registri, dalla più vecchia: quelle passate e quelle entro [entro] giorni (None: tutte). Con
     [padiglione_id] anche le righe della sede senza padiglione."""
-    from common.nocobase.modelli import Padiglione, Sede
+    from common.dati_ente.modelli import Padiglione, Sede
 
     oggi = oggi or date.today()
     uscita: list[dict[str, Any]] = []

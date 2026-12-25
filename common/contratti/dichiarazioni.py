@@ -183,7 +183,7 @@ async def scheda_dipendente(db: AsyncSession, dbn: AsyncSession | None, ente_id:
 
 async def operatore_esterno(dbn: AsyncSession | None, nome: str | None) -> Any | None:
     """L'operatore con lo stesso nome (denominazione), preferendo i professionisti."""
-    from common.nocobase.modelli import Operatore
+    from common.dati_ente.modelli import Operatore
 
     cercato = _chiave_nome(nome)
     if dbn is None or not cercato:

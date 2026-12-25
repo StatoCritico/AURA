@@ -31,7 +31,7 @@ from typing import Any
 
 from sqlalchemy import func, select
 
-from common.nocobase.modelli import Contratto, Rup
+from common.dati_ente.modelli import Contratto, Rup
 from common.webhook import modelli as M
 from common.webhook.bitrix24 import ClientBitrix24, ErroreBitrix
 

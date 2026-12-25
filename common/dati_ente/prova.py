@@ -1,6 +1,6 @@
-"""Tabelle di NocoBase su SQLite per i test, con un piccolo campione realistico.
+"""Tabelle dei dati su SQLite per i test, con un piccolo campione realistico.
 
-Le tabelle si creano dai modelli (common/nocobase/modelli.py) senza i vincoli CHECK; alcuni
+Le tabelle si creano dai modelli (common/dati_ente/modelli.py) senza i vincoli CHECK; alcuni
 trigger del database reale sono riprodotti in forma semplice, perché AURA deve comportarsi come
 in produzione (non scrive i codici, legge quello che il database assegna):
   - codice AAXNN e progressivo dei contratti (trg_contratti_codice_ins), GSNN dei global service e AAGNN
@@ -17,7 +17,7 @@ produzione prima della v8.
 Dal 10/12/2026 (migrazione 0120, colonne "v11") ci sono anche le tabelle `cig` e `cup` e le colonne
 nuove di `contratti` (escluse con `versione="v7"`, come le altre facoltative).
 
-Il campione viene da 02_dati_iniziali.sql, 04_dati_patrimonio.sql, sedi/padiglioni_nocobase_2026-10-24.csv
+Il campione viene da 02_dati_iniziali.sql, 04_dati_patrimonio.sql, elenchi di sedi e padiglioni del 24/10/2026
 e dai contratti importati il 25/10/2026 (RUP Paolo Bianco), ridotto a poche righe.
 """
 
@@ -29,10 +29,10 @@ from decimal import Decimal
 from sqlalchemy import MetaData, Table, UniqueConstraint, text
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
-from common.nocobase import scrittura
-from common.nocobase.modelli import (
+from common.dati_ente import scrittura
+from common.dati_ente.modelli import (
     Ambito,
-    BaseNocobase,
+    BaseDati,
     Catasto,
     Cig,
     Classificazione,
@@ -119,11 +119,11 @@ _TRIGGER_SQLITE = [
 
 
 def _metadata(versione: str) -> MetaData:
-    """Copia del metadata di NocoBase: con "v7" senza le colonne facoltative."""
+    """Copia del metadata dei dati: con "v7" senza le colonne facoltative."""
     if versione == "v8":
-        return BaseNocobase.metadata
+        return BaseDati.metadata
     md = MetaData()
-    for t in BaseNocobase.metadata.sorted_tables:
+    for t in BaseDati.metadata.sorted_tables:
         colonne = [c._copy() for c in t.columns if not facoltativa(c)]
         vincoli = [UniqueConstraint(*[c.name for c in v.columns], name=v.name)
                    for v in list(t.constraints) if isinstance(v, UniqueConstraint)]
@@ -132,7 +132,7 @@ def _metadata(versione: str) -> MetaData:
 
 
 async def crea_tabelle(conn: AsyncConnection, versione: str = "v8") -> None:
-    """Crea le tabelle di NocoBase (e i trigger semplificati) nella connessione SQLite."""
+    """Crea le tabelle dei dati (e i trigger semplificati) nella connessione SQLite."""
     md = _metadata(versione)
     await conn.run_sync(md.create_all)
     if conn.dialect.name == "sqlite":

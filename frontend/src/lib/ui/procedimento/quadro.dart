@@ -282,7 +282,7 @@ class _CollegaQuadro extends StatefulWidget {
 }
 
 class _CollegaQuadroState extends State<_CollegaQuadro> {
-  final _scelto = ContrattoScelto();
+  final _scelto = ContrattoScelto(soloLavori: true);
 
   @override
   void dispose() {

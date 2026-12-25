@@ -101,6 +101,9 @@ class CasellaScheda extends StatefulWidget {
     this.iconaScegli = Icons.calendar_today_outlined,
     this.suggerimenti,
     this.elenco,
+    this.tendina = false,
+    this.soloVoci = false,
+    this.mostra,
   });
 
   /// Nome del campo per le tecnologie assistive.
@@ -126,6 +129,15 @@ class CasellaScheda extends StatefulWidget {
 
   /// Voci proposte mentre si scrive; il testo libero resta valido.
   final CercaVoci? suggerimenti;
+
+  /// [suggerimenti] come casella a discesa: si apre subito, con tutte le voci.
+  final bool tendina;
+
+  /// Con [tendina]: scrivendo, Invio prende la prima voce (il server rifiuta gli altri testi).
+  final bool soloVoci;
+
+  /// Il testo di una voce nell'elenco, se non è la voce stessa.
+  final String Function(String voce)? mostra;
 
   /// Elenco chiuso: si scrive per cercare e vale solo una delle voci (o il vuoto).
   final List<String>? elenco;
@@ -230,6 +242,14 @@ class _CasellaSchedaState extends State<CasellaScheda> {
         icon: Icon(widget.iconaScegli),
         onPressed: _scegli,
       );
+    } else if (modificabile && widget.tendina) {
+      suffisso = IconButton(
+        tooltip: 'Apri l\'elenco',
+        visualDensity: VisualDensity.compact,
+        iconSize: 20,
+        icon: const Icon(Icons.arrow_drop_down),
+        onPressed: _fuoco.requestFocus, // l'elenco si apre con la casella attiva
+      );
     }
     Widget campo = TextField(
       controller: _testo,
@@ -251,6 +271,9 @@ class _CasellaSchedaState extends State<CasellaScheda> {
         controller: _testo,
         fuoco: _fuoco,
         chiuso: elenco != null,
+        subito: widget.tendina,
+        evidenzia: widget.soloVoci,
+        mostra: widget.mostra,
         cerca: elenco != null ? (q) => filtraVoci(elenco, q) : cerca!,
         onScelta: (_) => _salva(),
         child: campo,

@@ -25,7 +25,7 @@ from flask import Blueprint, request
 from auth.gruppi import richiede_voce
 from common import gruppi as G
 from common import ricerca_documenti as rd
-from deps import audit, db, db_nocobase_ente, ente_id, utente
+from deps import audit, db, db_dati_ente, ente_id, utente
 from web import ErroreApi
 
 bp = Blueprint("ricerca_documenti", __name__, url_prefix="/api/v1/documenti")
@@ -34,7 +34,7 @@ VOCE = "atti"
 
 
 async def _permessi() -> rd.Permessi:
-    return await rd.permessi(db(), db_nocobase_ente(), utente(), ente_id())
+    return await rd.permessi(db(), db_dati_ente(), utente(), ente_id())
 
 
 def _intero(nome: str, predefinito: int | None = None) -> int | None:
@@ -86,7 +86,7 @@ async def contratti():
     from common import atti_aura as aa
 
     conteggi = await rd.contratti_cercabili(db(), await _permessi())
-    dbn = db_nocobase_ente()
+    dbn = db_dati_ente()
     etichette = {}
     if conteggi and dbn is not None:
         etichette = {c["id"]: c["etichetta"] for c in await aa.contratti(db(), ente_id(), dbn=dbn) or []}

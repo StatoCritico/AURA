@@ -19,9 +19,9 @@ from common.contabilita.quadro import LAVORI, Situazione, tipo_predefinito
 from common.contratti.contabilita_odl import CAMPO_PAGAMENTO, CAMPO_PROGRESSIVO, valori_atto
 from common.contratti.modelli import OrdineLavoro, PropostaContratto
 from common.models import Bozza
-from common.nocobase import scrittura
-from common.nocobase.db import ha_colonna
-from common.nocobase.modelli import Contratto, Ruolo
+from common.dati_ente import scrittura
+from common.dati_ente.db import ha_colonna
+from common.dati_ente.modelli import Contratto, Ruolo
 from common.procedimento.economico import AGGIUNTE, senza_doppioni, voci_da_atti
 from common.procedimento.modelli import ProcedimentoVoce
 

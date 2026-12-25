@@ -26,9 +26,9 @@ from common.energia.importa import (
 )
 from common.energia.importa import pod as _pod
 from common.energia.registro import RegolaViolata, Sezione, Tabella
-from common.nocobase.modelli import (
+from common.dati_ente.modelli import (
     IMPORTO,
-    BaseNocobase,
+    BaseDati,
     Padiglione,
     Sede,
     _fk,
@@ -53,7 +53,7 @@ PERCORSO = {"formato": r'^(?!.*(^|[\\/])\.\.([\\/]|$))[^<>"|?*]+$',
             "aiuto": "Percorso relativo alla cartella «energia» di AURA, oppure percorso di rete completo"}  # fmt: skip
 
 
-class Ape(_Sistema, BaseNocobase):
+class Ape(_Sistema, BaseDati):
     """Attestato di prestazione energetica di una sede o di una sua parte."""
 
     __tablename__ = "energia_ape"
@@ -75,7 +75,7 @@ class Ape(_Sistema, BaseNocobase):
     documento: Mapped[str | None] = mapped_column(String(400), info=_i("Documento", **PERCORSO | {"aiuto": f"Percorso nella cartella «energia». Nome del file: {NOME_FILE}"}))
 
 
-class Diagnosi(_Sistema, BaseNocobase):
+class Diagnosi(_Sistema, BaseDati):
     """Diagnosi energetica di una sede o di una sua parte."""
 
     __tablename__ = "energia_diagnosi"
@@ -101,7 +101,7 @@ class Diagnosi(_Sistema, BaseNocobase):
     documento: Mapped[str | None] = mapped_column(String(400), info=_i("Documento", **PERCORSO | {"aiuto": f"Percorso nella cartella «energia». Nome del file: {NOME_FILE}"}))
 
 
-class ClienteNascosto(_Sistema, BaseNocobase):
+class ClienteNascosto(_Sistema, BaseDati):
     """Utenza di terzi alimentata dentro una sede (cliente finale nascosto)."""
 
     __tablename__ = "energia_clienti_nascosti"
@@ -285,7 +285,7 @@ def riguarda(sede) -> bool:
 
 async def copertura(sessione, tipo: str, oggi: date | None = None) -> list[dict[str, Any]]:
     """Una riga per ogni edificio non dismesso, con l'obbligo e la situazione dell'APE o della diagnosi."""
-    from common.nocobase.db import colonne_presenti
+    from common.dati_ente.db import colonne_presenti
 
     modello = Ape if tipo == "ape" else Diagnosi
     padiglioni: dict[int, list] = {}
@@ -349,7 +349,7 @@ def _messaggio(tipo: str, e: dict[str, Any]) -> str:
 
 
 async def padiglioni_di(sessione, sede_id: int) -> list[Padiglione]:
-    from common.nocobase import scrittura
+    from common.dati_ente import scrittura
 
     q = (await scrittura.seleziona(sessione, Padiglione)).where(Padiglione.sede_id == sede_id, Padiglione.valido_al.is_(None))
     return list((await sessione.scalars(q.order_by(Padiglione.codice))).all())

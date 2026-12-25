@@ -85,10 +85,10 @@ from common.contratti.modelli import (
 )
 from common.documenti import DocumentiError
 from common.models import Gruppo, ModelloAtto, Ruolo, Struttura, User
-from common.nocobase import scrittura
-from common.nocobase.db import colonne_presenti, messaggio_errore
+from common.dati_ente import scrittura
+from common.dati_ente.db import colonne_presenti, messaggio_errore
 from common.contratti import tipi_ruolo as TR
-from common.nocobase.modelli import (
+from common.dati_ente.modelli import (
     CATEGORIE_CONTRATTO,
     CATEGORIE_SERVIZI_PROFESSIONALI,
     Contratto,
@@ -96,8 +96,8 @@ from common.nocobase.modelli import (
     Rup,
     TipoContratto,
 )
-from common.nocobase.modelli import Ruolo as RuoloContratto
-from deps import audit, db, db_nocobase, ente, ente_id, impostazioni, richiede_ente_nocobase, risorse, utente
+from common.dati_ente.modelli import Ruolo as RuoloContratto
+from deps import audit, db, db_dati, ente, ente_id, impostazioni, richiede_ente_dati, risorse, utente
 from web import ErroreApi, allegato, corpo, nessun_contenuto
 
 log = logging.getLogger("atti_api.proposte")
@@ -117,8 +117,8 @@ TEMPO_MODELLO = 90  # secondi per la lettura degli importi con il modello lingui
 
 
 def _nb():
-    richiede_ente_nocobase()
-    return db_nocobase()
+    richiede_ente_dati()
+    return db_dati()
 
 
 def _chi() -> str:

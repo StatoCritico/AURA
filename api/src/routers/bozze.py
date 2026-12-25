@@ -43,11 +43,11 @@ from composizione import (
     documento_odt_con_omissis,
     valuta,
 )
-from deps import audit, db, db_nocobase_ente, ente_id, impostazioni, redattore, risorse, utente
+from deps import audit, db, db_dati_ente, ente_id, impostazioni, redattore, risorse, utente
 from routers.atti import (
     CartellaLibera,
-    contratti_nocobase,
-    contratto_nocobase,
+    contratti_dati,
+    contratto_dati,
     destinazione,
     ordine_dell_atto,
 )
@@ -178,8 +178,8 @@ async def _contesto(sessione, bozze: list[Bozza]) -> dict:
     fasi = {f.id: f for f in await aa.fasi_ente(sessione, ente_id(), anche_inattive=True)}
     contratti = {}
     if any(b.contratto_id for b in bozze):
-        contratti = {c["id"]: c for c in await contratti_nocobase(sessione) or []}
-    codici = {c["id"]: c for c in (await aa.codici(sessione, ente_id(), dbn=db_nocobase_ente()))[0]}
+        contratti = {c["id"]: c for c in await contratti_dati(sessione) or []}
+    codici = {c["id"]: c for c in (await aa.codici(sessione, ente_id(), dbn=db_dati_ente()))[0]}
     ordini = {}
     if any(b.ordine_id for b in bozze):
         from common.contratti.modelli import OrdineLavoro
@@ -245,7 +245,7 @@ async def elenco():
     filtro = parametri(FiltroBozze)
     q = filtro.q
     sessione = db()
-    dbn = db_nocobase_ente()
+    dbn = db_dati_ente()
     ambito = await aa.ambito_atti(sessione, dbn, utente())
     query = select(Bozza).where(Bozza.ente_id == ente_id()).order_by(Bozza.updated_at.desc())
     # AURA: ambito di chi guarda (ambito_bozze); il filtro per RUP lo restringe, mai lo allarga
@@ -285,14 +285,14 @@ async def _colloca(sessione, bozza: Bozza, dati: BozzaNuova | Collocazione, gior
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Fase inesistente")
         if not fase.attiva and fase.id != bozza.fase_id:
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Fase non attiva")
-    elenco, _ = await aa.codici(sessione, ente_id(), dbn=db_nocobase_ente())
+    elenco, _ = await aa.codici(sessione, ente_id(), dbn=db_dati_ente())
     if dati.codice_id:
         if not any(c["id"] == dati.codice_id for c in elenco):
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Codice dei contratti inesistente")
         codice_id = dati.codice_id
     else:
         # contratto: il CCNN assegnato alla nascita (dati di AURA); altrimenti il vigente nel giorno
-        c = await contratto_nocobase(sessione, dati.contratto_id) if dati.contratto_id else None
+        c = await contratto_dati(sessione, dati.contratto_id) if dati.contratto_id else None
         if c and c.get("codice_id") and any(x["id"] == c["codice_id"] for x in elenco):
             codice_id = c["codice_id"]
         else:
@@ -301,7 +301,7 @@ async def _colloca(sessione, bozza: Bozza, dati: BozzaNuova | Collocazione, gior
     cartella = None if dati.contratto_id else dati.cartella
     ordine_id = dati.ordine_id if dati.contratto_id else None
     if ordine_id:  # dell'ente e del contratto, non in un contratto applicativo (atti.ordine_dell_atto)
-        await ordine_dell_atto(sessione, await contratto_nocobase(sessione, dati.contratto_id) or {"id": None}, ordine_id)
+        await ordine_dell_atto(sessione, await contratto_dati(sessione, dati.contratto_id) or {"id": None}, ordine_id)
     percorso, _motivo = await destinazione(sessione, dati.contratto_id, dati.fase_id, cartella, ordine_id)
     if percorso is None and dati.contratto_id and dati.cartella is not None:
         # contratto senza cartella nell'archivio: vale quella scelta come per l'atto libero
@@ -387,9 +387,9 @@ async def _rup_del_contratto(sessione, modello: ModelloAtto, contratto: dict | N
         return None
     chiave = risorse().settings.chiave_cifratura or None
     try:
-        return await ra.segnaposto_per_email(sessione, db_nocobase_ente(), ente_id(), contratto["rup_email"], chiave)
+        return await ra.segnaposto_per_email(sessione, db_dati_ente(), ente_id(), contratto["rup_email"], chiave)
     except ErroreCifratura:
-        return await ra.segnaposto_per_email(sessione, db_nocobase_ente(), ente_id(), contratto["rup_email"], None)
+        return await ra.segnaposto_per_email(sessione, db_dati_ente(), ente_id(), contratto["rup_email"], None)
 
 
 async def _precompila_dai_dati(sessione, bozza: Bozza, modello: ModelloAtto, codice: str | None, dichiarante: str | None) -> None:
@@ -433,7 +433,7 @@ async def crea_bozza(sessione, dati: BozzaNuova, risposte: dict[str, Any] | None
         riferimenti_json=[],
     )
     await _colloca(sessione, bozza, dati, dati.data_atto or datetime.now(impostazioni().tz).date())
-    contratto = await contratto_nocobase(sessione, dati.contratto_id) if dati.contratto_id else None
+    contratto = await contratto_dati(sessione, dati.contratto_id) if dati.contratto_id else None
     rup = await _rup_del_contratto(sessione, modello, contratto)
     ctx = await _contesto(sessione, [bozza])
     await _precompila_odl(sessione, bozza, modello, contratto)  # il CUP dell'OdL prima di quello del contratto

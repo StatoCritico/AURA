@@ -82,8 +82,11 @@ class Mappa(unittest.TestCase):
             blocco = testo.split("location ^~ /mappa3d/", 1)[1].split("}", 1)[0]
             riga = next(r for r in blocco.splitlines() if "Content-Security-Policy" in r)
             valore = riga.split("connect-src", 1)[1].split(";", 1)[0]
+            # il «Contesto» del visualizzatore BIM chiede le stesse fonti
+            bim = next(r for r in testo.splitlines() if 'default "default-src' in r).split("connect-src", 1)[1].split(";", 1)[0]
             for dominio in mappa.DOMINI_BROWSER:
                 self.assertIn(dominio, valore, nome)
+                self.assertIn(dominio, bim, nome)
             self.assertIn("worker-src blob:", riga, nome)  # worker di MapLibre
             self.assertIn("frame-ancestors 'self'", riga, nome)
             app = next(r for r in testo.splitlines() if "Content-Security-Policy" in r and "frame-ancestors 'none'" in r)
@@ -328,7 +331,7 @@ class Allineamento(unittest.TestCase):
         self.assertTrue(scelte[k][1].percorso.endswith(".json"))
         self.assertEqual(scelte[k][0]["rendita"], 98450.0)
 
-        # unità della tabella catasto di NocoBase (con i dati di visura di catasto_visure)
+        # unità della tabella catasto (con i dati di visura di catasto_visure)
         esistenti = [
             {"id": 1, "sede_id": 7, "comune": "Ravenna", "sezione": "", "foglio": "120", "particella": "1450",
              "subalterno": "2", "categoria": "B/2", "rendita": 90000.0, "fonte": "visura_pdf", "soppressa": False},
@@ -349,15 +352,15 @@ class Allineamento(unittest.TestCase):
         self.assertEqual(nuova["sede_id"], 8)
 
 
-class CampioneNocoBase(unittest.TestCase):
-    """Le tabelle di NocoBase su SQLite (common/nocobase/prova.py) con i trigger semplificati."""
+class CampioneDati(unittest.TestCase):
+    """Le tabelle dei dati su SQLite (common/dati_ente/prova.py) con i trigger semplificati."""
 
     def test_trigger_e_colonne(self):
         from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
-        from common.nocobase import prova, scrittura
-        from common.nocobase.db import colonne_presenti, confronta_schema, messaggio_errore
-        from common.nocobase.modelli import MODELLI, Contratto, Ruolo
+        from common.dati_ente import prova, scrittura
+        from common.dati_ente.db import colonne_presenti, confronta_schema, messaggio_errore
+        from common.dati_ente.modelli import MODELLI, Contratto, Ruolo
 
         async def esegui(versione):
             motore = create_async_engine("sqlite+aiosqlite://")
@@ -378,7 +381,7 @@ class CampioneNocoBase(unittest.TestCase):
                 colonne = await colonne_presenti(s, Ruolo)
                 reali = {}
                 for t in MODELLI:
-                    from common.nocobase.db import colonne_tabella
+                    from common.dati_ente.db import colonne_tabella
 
                     reali[t] = await colonne_tabella(s, t)
             await motore.dispose()

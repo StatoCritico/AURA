@@ -48,7 +48,7 @@ class CollegamentiApi(unittest.TestCase):
         self.archivio = str(Path(self.cartella.name) / "CONTRATTI")
         Path(self.archivio).mkdir()
         self.app = create_app(Settings(
-            _env_file=None, database_url=self.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=self.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=self.cartella.name, upload_max_mb=5,
             chiave_cifratura="chiave-di-prova", energia_host_interni=INTERNO))  # fmt: skip
         self.c = self.app.test_client()

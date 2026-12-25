@@ -10,7 +10,7 @@ from typing import Any
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, declared_attr, mapped_column
 
-from common.nocobase.modelli import _fk, _i
+from common.dati_ente.modelli import _fk, _i
 
 # materie delle autorizzazioni e cartelle dei documenti (archivio.py): chiave -> etichetta
 MATERIE: dict[str, str] = {
@@ -36,7 +36,7 @@ class Tabella:
     """Una tabella di un registro.
 
     nome      nome della tabella (prefisso mt_), usato anche nell'indirizzo della griglia;
-    modello   classe ORM (_Sistema + BaseNocobase);
+    modello   classe ORM (_Sistema + BaseDati);
     scheda    chiave della voce del menu che dà il permesso (es. "manutenzione.inail");
     materia   chiave di MATERIE;
     titolo    nome per l'utente (plurale);

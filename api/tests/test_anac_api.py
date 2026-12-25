@@ -20,7 +20,7 @@ from auth import password as pw  # noqa: E402
 from common.anac import modelli as M  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.models import Base, Ente, EnteDominio, Ruolo, User  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 
 PASSWORD = "Password-di-prova-1"
 ENTE = "http://anac.example.it"
@@ -55,7 +55,7 @@ class PopolaApi(unittest.TestCase):
         asyncio.run(dati())
         settings = Settings(
             secondo_fattore_amministratori=False,  # AURA S1: accesso degli admin con la sola password
-            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=2,
             rabbitmq_url="amqp://nessuno:nessuno@127.0.0.1:1/", chiave_cifratura="chiave-di-prova-dei-segreti",
         )  # fmt: skip

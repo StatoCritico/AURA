@@ -538,7 +538,7 @@ async def _persone(g: L.Giro, attesi: _Attesi, contratto_id: int | None, chiave_
     if contratto_id in attesi.persone:
         return attesi.persone[contratto_id]
     from common.contratti.rup_anagrafica import impronta_cf
-    from common.nocobase.modelli import Contratto
+    from common.dati_ente.modelli import Contratto
 
     rup = await assistenti.rup_attivi(g.sd)
     if contratto_id is None:

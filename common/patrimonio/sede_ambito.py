@@ -14,8 +14,8 @@ from typing import Any
 
 from sqlalchemy import select
 
-from common.nocobase import scrittura
-from common.nocobase.modelli import Ambito, Comune, Sede
+from common.dati_ente import scrittura
+from common.dati_ente.modelli import Ambito, Comune, Sede
 from common.patrimonio.catasto_agenzia import codice_ambito
 
 

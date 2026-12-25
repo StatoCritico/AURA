@@ -19,7 +19,7 @@ from common import posta
 from common.manutenzione.base import InSede, RegolaViolata, Tabella, aggiungi_mesi, data, unito
 from common.manutenzione.eventi import controlla_padre, mesi_positivi, non_futura, valida
 from common.manutenzione.locali_medici import PLANIMETRIA, DocumentoLocali
-from common.nocobase.modelli import BaseNocobase, Padiglione, Sede, _fk, _i, _id, _Sistema
+from common.dati_ente.modelli import BaseDati, Padiglione, Sede, _fk, _i, _id, _Sistema
 
 SCHEDA = "manutenzione.referenti"
 LOCALI = "classificazione dei locali medici"
@@ -29,7 +29,7 @@ STATI = (DA_INVIARE, INVIATA, SOTTOSCRITTA, ERRORE, ANNULLATA)
 MAX_SOLLECITI, SOLLECITO_GIORNI = 2, 15
 
 
-class Referente(_Sistema, InSede, BaseNocobase):
+class Referente(_Sistema, InSede, BaseDati):
     __tablename__ = "mt_referenti"
 
     id: Mapped[int] = _id()
@@ -46,7 +46,7 @@ class Referente(_Sistema, InSede, BaseNocobase):
     ultima_richiesta: Mapped[date | None] = mapped_column(Date, info=_i("Ultima richiesta", sola_lettura=True))
 
 
-class Sottoscrizione(_Sistema, InSede, BaseNocobase):
+class Sottoscrizione(_Sistema, InSede, BaseDati):
     __tablename__ = "mt_sottoscrizioni"
 
     id: Mapped[int] = _id()

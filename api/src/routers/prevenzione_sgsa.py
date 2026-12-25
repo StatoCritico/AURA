@@ -12,15 +12,15 @@ from flask import Blueprint, request
 from auth.gruppi import richiede_voce
 from common.prevenzione_incendi import sgsa
 from common.prevenzione_incendi import strategia as S
-from deps import db_nocobase, richiede_ente_nocobase
+from deps import db_dati, richiede_ente_dati
 from web import ErroreApi
 
 bp = Blueprint("prevenzione_sgsa", __name__, url_prefix="/api/v1/prevenzione-incendi")
 
 
 async def _righe(*modelli) -> list[list]:
-    richiede_ente_nocobase()
-    return [await sgsa.valide(db_nocobase(), m) for m in modelli]
+    richiede_ente_dati()
+    return [await sgsa.valide(db_dati(), m) for m in modelli]
 
 
 @bp.get("/sgsa/squadre")
@@ -36,7 +36,7 @@ async def squadre():
 async def piani():
     """Sedi soggette a SGSA senza piano di emergenza e piani con la revisione passata."""
     righe, elenco = await _righe(S.SquadraSede, S.PianoEmergenza)
-    nomi = await sgsa.nomi_sedi(db_nocobase(), [r.sede_id for r in (*righe, *elenco)])
+    nomi = await sgsa.nomi_sedi(db_dati(), [r.sede_id for r in (*righe, *elenco)])
     return sgsa.controllo_piani(righe, elenco, nomi, date.today())
 
 

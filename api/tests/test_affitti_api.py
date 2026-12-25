@@ -40,7 +40,7 @@ class AffittiApi(unittest.TestCase):
         prepara_db(self.url)
         self.permessi({"affitti": "usa"})
         self.c = create_app(Settings(
-            _env_file=None, database_url=self.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=self.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=self.cartella.name, upload_max_mb=5)).test_client()  # fmt: skip
         self.ok(self.c.post("/api/v1/auth/login", base_url=ENTE, json={"username": "tecnico", "password": PASSWORD}))
 

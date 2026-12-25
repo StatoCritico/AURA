@@ -23,7 +23,7 @@ from common.energia import curve_dati as CD
 from common.energia import edifici as E
 from common.energia import importa_forniture as F
 from common.energia import interventi as IN
-from common.nocobase import prova
+from common.dati_ente import prova
 
 SQL = Path(__file__).resolve().parents[2] / "deploy" / "k8s" / "sql"
 POD, POD2 = "IT001E00000001", "IT001E00000002"

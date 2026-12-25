@@ -177,6 +177,9 @@ table { border-collapse: collapse; width: 100%; }
 .primo-piano-voci { display: flex; flex-wrap: wrap; gap: 0 14px; min-width: 0; margin-right: 10px; }
 .primo-piano-voci > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
 .primo-piano { padding: 4px 4px 4px 16px; }
+.fonti-contesto { position: absolute; right: 0; bottom: 0; max-width: 100%; padding: 2px 8px; background: color-mix(in srgb, var(--superficie) 82%, transparent); color: var(--testo-2); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-top-left-radius: 6px; z-index: 2; }
+.fonti-contesto[hidden] { display: none; }
+.griglia-due { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .selezione { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); padding: 3px 6px 3px 16px; z-index: 3; }
 .selezione[hidden] { display: none; }
 .selezione-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 300px; margin-right: 6px; font-weight: 500; }

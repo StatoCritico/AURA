@@ -140,14 +140,14 @@ def _confronto(stime: list[Any], voci: list[tuple[str, int | None, Decimal]]) ->
 async def ambiti_delle_sedi(sessione) -> dict[int, dict[str, Any]]:
     from sqlalchemy import select
 
-    from common.nocobase.modelli import Ambito, Sede
+    from common.dati_ente.modelli import Ambito, Sede
 
     righe = (await sessione.execute(select(Sede.id, Ambito.numero, Ambito.nome).join(Ambito, Ambito.id == Sede.ambito_id))).all()
     return {i: {"numero": n, "nome": nome} for i, n, nome in righe}
 
 
 async def leggi(sessione, oggi: date | None = None) -> dict[str, Any]:
-    """[calcola] sui dati del database (`db_nocobase()`)."""
+    """[calcola] sui dati del database (`db_dati()`)."""
     from sqlalchemy import select
 
     from common.prevenzione_incendi import strategia as S

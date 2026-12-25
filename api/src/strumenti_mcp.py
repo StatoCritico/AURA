@@ -3,7 +3,7 @@
 Tutti di sola lettura. Ogni strumento dichiara le voci del menu che servono (basta «Mostra» su una);
 li esegue routers/mcp.py dentro una richiesta in cui `g.utente` e `g.ente` sono l'utente della chiave
 e il suo ente, così valgono le stesse regole dell'interfaccia (ambito di «I miei atti» per gli atti,
-ente dei dati di NocoBase, norme manuali dell'ente). Ogni risultato riporta `fonte` e `data_ora`.
+ente dei dati, norme manuali dell'ente). Ogni risultato riporta `fonte` e `data_ora`.
 
 - libreria normativa: articolo_vigente, verifica_riferimento;
 - patrimonio: cerca_sedi, sede; contratti e atti: contratto, atti_del_contratto;
@@ -20,7 +20,7 @@ import httpx
 from sqlalchemy import func, or_, select
 
 import ambito_bozze as ab
-from deps import db, db_nocobase, ente, ente_id, ente_nocobase, impostazioni, risorse, utente
+from deps import db, db_dati, ente, ente_id, ente_dei_dati, impostazioni, risorse, utente
 from common import atti_aura as aa
 from common.calcoli import ErroreCalcolo
 from common.calcoli import conversioni, energia, revisione_prezzi, termini
@@ -30,9 +30,9 @@ from common.fonti_esterne.rete import FonteNonRaggiunta
 from common.libreria import articolo_alla_data, trova_partizione
 from common.mcp_server.protocollo import ErroreStrumento, FonteNonDisponibile, Strumento
 from common.models import Bozza, Fase, Modulo, NormaAtto, Ruolo, User
-from common.nocobase import scrittura
-from common.nocobase.db import colonne_presenti
-from common.nocobase.modelli import Comune, Contratto, Padiglione, Sede
+from common.dati_ente import scrittura
+from common.dati_ente.db import colonne_presenti
+from common.dati_ente.modelli import Comune, Contratto, Padiglione, Sede
 from common.normattiva import ATTRIBUZIONE, AttoNonTrovato, NormattivaError, RisultatoAmbiguo, Urn
 from common.normattiva.citazioni import citazione_riferimento
 from common.normattiva.urn import AUTORITA_LOCALE, e_manuale
@@ -49,8 +49,8 @@ HTTP_FONTI: httpx.AsyncClient | None = None  # i test lo sostituiscono con rispo
 
 FONTE_NORMATTIVA = {"nome": "Normattiva (libreria normativa di AURA)", "licenza": "CC BY 4.0",
                     "attribuzione": ATTRIBUZIONE, "url": "https://www.normattiva.it"}
-FONTE_NOCOBASE_PATRIMONIO = {"nome": "AURA – Patrimonio (tabelle di NocoBase dell'Ufficio tecnico)"}
-FONTE_NOCOBASE_CONTRATTI = {"nome": "AURA – Contratti (tabelle di NocoBase dell'Ufficio tecnico)"}
+FONTE_PATRIMONIO = {"nome": "AURA – Patrimonio (sedi, catasto e padiglioni dell'ente)"}
+FONTE_CONTRATTI = {"nome": "AURA – Contratti (contratti dell'ente)"}
 FONTE_ATTI = {"nome": "AURA – I miei atti (bozze degli atti)"}
 FONTE_CALCOLI = {"nome": "AURA – calcoli deterministici (common/calcoli, senza IA)"}
 FONTE_EURLEX = {"nome": eurlex.NOME, "licenza": eurlex.LICENZA, "url": "https://eur-lex.europa.eu"}
@@ -200,8 +200,8 @@ async def verifica_riferimento(a: dict[str, Any]) -> dict[str, Any]:
 # --- patrimonio -------------------------------------------------------------------------------------------
 
 
-def _richiede_nocobase() -> None:
-    if not ente_nocobase():
+def _richiede_dati() -> None:
+    if not ente_dei_dati():
         raise ErroreStrumento("Dati del patrimonio e dei contratti non disponibili per questo ente")
 
 
@@ -210,12 +210,12 @@ _CAMPI_SEDE = ("codice", "denominazione", "tipo", "categoria", "destinazione", "
 
 
 async def cerca_sedi(a: dict[str, Any]) -> dict[str, Any]:
-    _richiede_nocobase()
+    _richiede_dati()
     testo = " ".join((a.get("testo") or "").split())
     comune = " ".join((a.get("comune") or "").split())
     if len(testo) < 2 and len(comune) < 2:
         raise ErroreStrumento("Indicare almeno due caratteri del testo o del comune")
-    s = db_nocobase()
+    s = db_dati()
     presenti = set(await colonne_presenti(s, Sede))
     q = await scrittura.seleziona(s, Sede)
     if testo:
@@ -238,13 +238,13 @@ async def cerca_sedi(a: dict[str, Any]) -> dict[str, Any]:
         righe.append(voce)
     return _con_fonte({"totale": totale, "sedi": righe,
                        "nota": f"Al massimo {MAX_SEDI} sedi: restringere la ricerca se il totale è maggiore."
-                       if totale > MAX_SEDI else None}, FONTE_NOCOBASE_PATRIMONIO)  # fmt: skip
+                       if totale > MAX_SEDI else None}, FONTE_PATRIMONIO)  # fmt: skip
 
 
 async def sede(a: dict[str, Any]) -> dict[str, Any]:
-    _richiede_nocobase()
+    _richiede_dati()
     codice = (a.get("codice") or "").strip().upper()
-    s = db_nocobase()
+    s = db_dati()
     presenti = set(await colonne_presenti(s, Sede))
     o = (await s.scalars((await scrittura.seleziona(s, Sede, anche_chiusi=True)).where(Sede.codice == codice))).first()
     if o is None:
@@ -261,16 +261,16 @@ async def sede(a: dict[str, Any]) -> dict[str, Any]:
                                                                                    "indirizzo", "localita")}
                   for p in (await s.scalars(q.limit(200))).all()]  # fmt: skip
     chiusa = getattr(o, "valido_al", None) is not None and o.valido_al <= date.today()
-    return _con_fonte({"sede": riga, "padiglioni": padiglioni, "chiusa": chiusa}, FONTE_NOCOBASE_PATRIMONIO)
+    return _con_fonte({"sede": riga, "padiglioni": padiglioni, "chiusa": chiusa}, FONTE_PATRIMONIO)
 
 
 # --- contratti e atti -------------------------------------------------------------------------------------
 
 
 async def _contratto_per_codice(codice: str) -> Contratto:
-    _richiede_nocobase()
+    _richiede_dati()
     c = (codice or "").strip().upper()
-    s = db_nocobase()
+    s = db_dati()
     o = (await s.scalars((await scrittura.seleziona(s, Contratto, anche_chiusi=True)).where(Contratto.codice == c))).first()
     if o is None:
         raise ErroreStrumento(f"Contratto {c} non trovato")
@@ -281,14 +281,14 @@ async def contratto(a: dict[str, Any]) -> dict[str, Any]:
     from routers.contratti import _Nomi, _vista_contratto  # stessa vista della scheda di Contratti
 
     c = await _contratto_per_codice(a.get("codice"))
-    padre = await scrittura.leggi(db_nocobase(), Contratto, c.padre_id) if c.padre_id else None
+    padre = await scrittura.leggi(db_dati(), Contratto, c.padre_id) if c.padre_id else None
     nomi = await _Nomi.carica([c] + ([padre] if padre else []))
     vista = _vista_contratto(c, nomi)
     for campo in ("uuid", "bitrix_id", "creato_da", "modificato_da", "parent_id", "tipo_id", "oggetto",
                   "importo_contrattuale", "codice_appalti_aura_id", "schede"):
         vista.pop(campo, None)  # nomi tenuti per la vecchia app e campi tecnici
     vista["padre"] = {"codice": padre.codice, "titolo": padre.titolo} if padre else None
-    return _con_fonte({"contratto": vista}, FONTE_NOCOBASE_CONTRATTI)
+    return _con_fonte({"contratto": vista}, FONTE_CONTRATTI)
 
 
 async def atti_del_contratto(a: dict[str, Any]) -> dict[str, Any]:

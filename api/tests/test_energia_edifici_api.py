@@ -30,7 +30,7 @@ from common.models import GruppoVoce  # noqa: E402
 
 P = "/api/v1/patrimonio"
 EN = "/api/v1/energia"
-SEDE, SENZA_SUPERFICIE, DISMESSA, TERRENO = 9, 8, 300, 320  # id delle sedi del campione (common/nocobase/prova.py)
+SEDE, SENZA_SUPERFICIE, DISMESSA, TERRENO = 9, 8, 300, 320  # id delle sedi del campione (common/dati_ente/prova.py)
 
 
 def foglio(**fogli) -> bytes:
@@ -65,7 +65,7 @@ class EnergiaEdificiApi(unittest.TestCase):
         prepara_db(self.url)
         self.permessi({"energia": "usa"})
         self.app = create_app(Settings(
-            _env_file=None, database_url=self.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=self.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=self.cartella.name, upload_max_mb=5))  # fmt: skip
         self.c = self.app.test_client()
         r = self.c.post("/api/v1/auth/login", base_url=ENTE, json={"username": "tecnico", "password": PASSWORD})

@@ -1,20 +1,20 @@
-"""Verifica di compatibilità fra i modelli di AURA (common/nocobase/modelli.py) e lo schema reale
-del database NocoBase in produzione: confronta le colonne attese con information_schema.
+"""Verifica di compatibilità fra i modelli di AURA (common/dati_ente/modelli.py) e lo schema reale
+del database di AURA: confronta le colonne attese con information_schema.
 
 Sola lettura (basta SELECT su information_schema, che ogni utente ha per le tabelle su cui ha
 permessi): non crea né altera nulla. Da lanciare dopo ogni migrazione dell'IT (v8, script del
 servizio di documenti, nuove colonne) e prima di aggiornare AURA.
 
-    python deploy/manutenzione/verifica_schema_nocobase.py            # NOCOBASE_DATABASE_URL dall'ambiente
-    python deploy/manutenzione/verifica_schema_nocobase.py --url mysql+aiomysql://aura:...@server:3307/nocobase
-    python deploy/manutenzione/verifica_schema_nocobase.py --json     # esito in JSON
+    python deploy/manutenzione/verifica_schema_dati.py            # DATABASE_URL dall'ambiente
+    python deploy/manutenzione/verifica_schema_dati.py --url mysql+aiomysql://aura:...@server:3307/aura
+    python deploy/manutenzione/verifica_schema_dati.py --json     # esito in JSON
 
 Dalla fusione del 29/11/2026 le tabelle stanno nel database di AURA: --url con quello (anche
 un'installazione nuova, dove le crea la migrazione 0029_tabelle_dati_base.sql: esito atteso 0).
 
 Esito: 0 se compatibile (tutte le tabelle e le colonne obbligatorie ci sono; le facoltative, come
 quelle della v8, possono mancare), 1 se mancano tabelle o colonne, 2 se il database non risponde.
-Elenca anche le colonne reali che AURA non conosce (nuovi campi creati in NocoBase): non sono un
+Elenca anche le colonne reali che AURA non conosce (nuovi campi aggiunti fuori da AURA): non sono un
 errore, ma vanno aggiunte ai modelli per vederle nella griglia.
 """
 
@@ -32,8 +32,8 @@ from sqlalchemy import text  # noqa: E402
 from sqlalchemy.ext.asyncio import create_async_engine  # noqa: E402
 
 from common.config import get_settings  # noqa: E402
-from common.nocobase.db import confronta_schema  # noqa: E402
-from common.nocobase.modelli import MODELLI  # noqa: E402
+from common.dati_ente.db import confronta_schema  # noqa: E402
+from common.dati_ente.modelli import MODELLI  # noqa: E402
 
 # trigger attesi nello schema v7/v8 (07_migrazione_v7.sql e 08_migrazione_v8.sql: 29 in tutto)
 TRIGGER_ATTESI = 29
@@ -78,7 +78,7 @@ def rapporto(esito: dict, trigger: int | None, versione: str | None) -> str:
     if trigger is not None:
         if trigger == 0:
             # MySQL mostra in information_schema solo i trigger delle tabelle su cui l'utente ha il
-            # privilegio TRIGGER, che l'utente `aura` (permessi_nocobase.sql) volutamente non ha
+            # privilegio TRIGGER, che l'utente `aura` può non avere
             righe.append("Trigger: non visibili all'utente di AURA (manca il privilegio TRIGGER, è voluto): "
                          "contarli con root")
         else:
@@ -88,12 +88,12 @@ def rapporto(esito: dict, trigger: int | None, versione: str | None) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--url", help="indirizzo del database (predefinito: NOCOBASE_DATABASE_URL)")
+    parser.add_argument("--url", help="indirizzo del database (predefinito: DATABASE_URL)")
     parser.add_argument("--json", action="store_true", help="esito in JSON")
     args = parser.parse_args()
-    url = args.url or get_settings().nocobase_database_url
+    url = args.url or get_settings().database_url
     if not url:
-        print("Manca l'indirizzo: --url o NOCOBASE_DATABASE_URL", file=sys.stderr)
+        print("Manca l'indirizzo: --url o DATABASE_URL", file=sys.stderr)
         return 2
     try:
         reali, trigger, versione = asyncio.run(leggi_schema(url))

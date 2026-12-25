@@ -25,9 +25,9 @@ from common.energia import fonti as FO
 from common.energia import letture as L
 from common.energia import registro
 from common.energia.codici import CodiceSede, Sedi
-from common.nocobase import prova
-from common.nocobase.db import azzera_cache
-from common.nocobase.modelli import Sede
+from common.dati_ente import prova
+from common.dati_ente.db import azzera_cache
+from common.dati_ente.modelli import Sede
 from common.tests import energia_collegamenti_finti as F
 
 CIFRA = "chiave-di-prova"

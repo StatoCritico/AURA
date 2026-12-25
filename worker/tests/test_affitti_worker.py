@@ -29,7 +29,7 @@ from common.affitti.impostazioni import impostazioni  # noqa: E402
 from common.affitti.modelli import IndiceFoi as IndiceFoi_  # noqa: E402
 from common.affitti.modelli import LocazioneAttiva  # noqa: E402
 from common.models import Base, Ente, NotificaEmail, User  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 
 LUNEDI = datetime(2031, 12, 1, 8, 0)
 
@@ -51,12 +51,12 @@ class EmailScadenze(unittest.TestCase):
                 u = User(ente_id=ente.id, username="p1", email="p1@example.it", origine="LOCALE", ruoli=[])
                 db.add_all([u, LocazioneAttiva(sede_id=9, controparte="Bar Prova", data_decorrenza=date(2026, 1, 1), data_scadenza=date(2031, 12, 31))])
                 await db.commit()
-            lavori = LavoriAffitti(fabbrica, SimpleNamespace(nocobase_ente="ausl"))
+            lavori = LavoriAffitti(fabbrica, SimpleNamespace(ente_dati="ausl"))
             self.assertEqual(await lavori.controlla(LUNEDI), 0)  # nessun destinatario
             async with fabbrica() as db:
                 await DE.imposta(db, ente.id, "scadenze_affitti", [u.id])
                 await db.commit()
-            lavori = LavoriAffitti(fabbrica, SimpleNamespace(nocobase_ente="ausl"))
+            lavori = LavoriAffitti(fabbrica, SimpleNamespace(ente_dati="ausl"))
             self.assertEqual(await lavori.controlla(LUNEDI.replace(day=2)), 0)
             self.assertEqual(await lavori.controlla(LUNEDI), 1)
             self.assertEqual(await lavori.controlla(LUNEDI.replace(hour=9)), 0)
@@ -82,7 +82,7 @@ class IndiceFoi(unittest.TestCase):
                 ente = Ente(codice="ausl", nome="AUSL", dati_json={}, moduli_json=[])
                 db.add_all([ente, IndiceFoi_(anno=2031, mese=9, variazione=2)])
                 await db.commit()
-            lavori = LavoriAffitti(fabbrica, SimpleNamespace(nocobase_ente="ausl", chiave_cifratura=""))
+            lavori = LavoriAffitti(fabbrica, SimpleNamespace(ente_dati="ausl", chiave_cifratura=""))
 
             async def stato():
                 async with fabbrica() as db:

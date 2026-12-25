@@ -18,7 +18,7 @@ from pydantic import Field
 from sqlalchemy import delete, func, or_, select, update
 
 from auth.gruppi import richiede_voce
-from deps import audit, db, db_nocobase, ente_id, impostazioni, richiede_ente_nocobase, utente
+from deps import audit, db, db_dati, ente_id, impostazioni, richiede_ente_dati, utente
 from routers.contabilita_comune import intestazione, rispondi
 from routers.contabilita_fatture import STATI, Importo, _In, bp, non_valido
 from web import ErroreApi, allegato, corpo, file_caricato, nessun_contenuto
@@ -32,7 +32,7 @@ from common.contabilita import documenti as D
 from common.contabilita.documenti import Documento, Tabella
 from common.contabilita.modelli import ContrattoDelQuadro, Fattura, QuadroEconomico, QuotaFattura, VoceQuadro
 from common.contabilita.numeri import somma, testo
-from common.nocobase.modelli import FASI_CONTRATTO, Contratto, Operatore
+from common.dati_ente.modelli import FASI_CONTRATTO, Contratto, Operatore
 
 # Riepilogo è la stessa scheda in Contabilità e in Procedimento; il quadro si scrive in Procedimento → Quadro economico
 SCHEDA = ("contabilita.riepilogo", "procedimento.riepilogo")
@@ -55,7 +55,7 @@ def json(v: Any) -> Any:
 async def _situazioni() -> dict[int, Q.Situazione]:
     """I contratti con i filtri della richiesta: anno, rup (e-mail), operatore (id), stato (fase), q (parole), con_dati (solo
     quelli che hanno quadro, SAL o fatture)."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     a = request.args
     filtro: list[Any] = []
     if a.get("anno"):
@@ -76,8 +76,8 @@ async def _situazioni() -> dict[int, Q.Situazione]:
         p = f"%{parola}%"
         filtro.append(or_(Contratto.codice.like(p), Contratto.titolo.like(p), Contratto.cig.like(p),
                           Contratto.operatore_id.in_(select(Operatore.id).where(Operatore.denominazione.like(p)))))  # fmt: skip
-    contratti = await dati_contratti(db_nocobase(), filtro=filtro)
-    out = await QD.situazioni(db(), db_nocobase(), ente_id(), contratti)
+    contratti = await dati_contratti(db_dati(), filtro=filtro)
+    out = await QD.situazioni(db(), db_dati(), ente_id(), contratti)
     if a.get("con_dati") in ("1", "true"):
         out = {i: s for i, s in out.items() if s.quadri or s.sal or s.quote or s.certificati or s.atti or any(c["quote"] for c in s.collegati)}
     return dict(sorted(out.items(), key=lambda x: (-(x[1].contratto["anno"] or 0), x[1].contratto["codice"] or "")))
@@ -112,7 +112,7 @@ async def panoramica():
         pagina, per_pagina = max(int(request.args.get("pagina", 1)), 1), min(max(int(request.args.get("per_pagina", 50)), 1), 200)
     except ValueError as e:
         raise non_valido("Pagina non valida") from e
-    s = db_nocobase()
+    s = db_dati()
     anni = [x for x in (await s.scalars(select(Contratto.anno).where(Contratto.valido_al.is_(None)).distinct().order_by(Contratto.anno.desc()))).all() if x]
     rup = [x for x in (await s.scalars(select(Contratto.rup_email).where(Contratto.valido_al.is_(None)).distinct().order_by(Contratto.rup_email))).all() if x]
     return json({"contratti": voci[(pagina - 1) * per_pagina : pagina * per_pagina], "totale": len(voci), "pagina": pagina, "per_pagina": per_pagina, "somme": totali,
@@ -143,8 +143,8 @@ async def esporta_panoramica():
 
 
 async def _situazione(contratto_id: int) -> Q.Situazione:
-    richiede_ente_nocobase()
-    s = await QD.situazione(db(), db_nocobase(), ente_id(), contratto_id)
+    richiede_ente_dati()
+    s = await QD.situazione(db(), db_dati(), ente_id(), contratto_id)
     if s is None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Contratto non trovato")
     return s
@@ -209,10 +209,10 @@ class CollegatoIn(_In):
 async def scrivi_collegato(contratto_id: int, collegato_id: int):
     """Voce del quadro e parte (percentuale) di un incarico o servizio; `escluso` lo toglie dal riepilogo."""
     dati = corpo(CollegatoIn)
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     if contratto_id == collegato_id:
         raise non_valido("Un contratto non si collega a se stesso")
-    if len(await dati_contratti(db_nocobase(), [contratto_id, collegato_id])) < 2:
+    if len(await dati_contratti(db_dati(), [contratto_id, collegato_id])) < 2:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Contratto non trovato")
     percentuale = Decimal(100) if dati.percentuale is None else dati.percentuale
     if not 0 < percentuale <= 100:
@@ -327,7 +327,7 @@ async def _rendi_vigente(q: QuadroEconomico) -> None:
 
 
 async def _quadro(quadro_id: str) -> QuadroEconomico:
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     q = await db().get(QuadroEconomico, quadro_id)
     if q is None or q.ente_id != ente_id() or q.eliminato_il is not None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Quadro economico non trovato")
@@ -391,8 +391,8 @@ async def nuovo_quadro(contratto_id: int):
     """Nuova versione, che diventa quella vigente: copia di `da`, oppure con le `voci` date, oppure con le voci predefinite e gli
     importi che AURA conosce già."""
     dati = corpo(NuovoIn)
-    richiede_ente_nocobase()
-    contratto = (await dati_contratti(db_nocobase(), [contratto_id])).get(contratto_id)
+    richiede_ente_dati()
+    contratto = (await dati_contratti(db_dati(), [contratto_id])).get(contratto_id)
     if contratto is None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Contratto non trovato")
     esistenti = (await QD.quadri_di(db(), ente_id(), [contratto_id])).get(contratto_id, [])
@@ -422,7 +422,7 @@ async def nuovo_quadro(contratto_id: int):
 async def nuovo_libero():
     """Un quadro prima dell'appalto, senza contratto: con le `voci` date o con quelle predefinite."""
     dati = corpo(LiberoIn)
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     voci = _controlla(dati.tipo, dati.fase, dati.voci)
     if voci is None:
         voci = Q.voci_predefinite(dati.tipo)
@@ -446,7 +446,7 @@ async def collega_quadro(quadro_id: str):
     contratto_id = corpo(CollegaIn).contratto_id
     if q.contratto_id is not None:
         raise ErroreApi(HTTPStatus.CONFLICT, "Il quadro è già di un contratto")
-    if contratto_id not in await dati_contratti(db_nocobase(), [contratto_id]):
+    if contratto_id not in await dati_contratti(db_dati(), [contratto_id]):
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Contratto non trovato")
     esistenti = (await QD.quadri_di(db(), ente_id(), [contratto_id])).get(contratto_id, [])
     ultima = await db().scalar(select(func.max(QuadroEconomico.versione)).where(QuadroEconomico.ente_id == ente_id(), QuadroEconomico.contratto_id == contratto_id)) or 0

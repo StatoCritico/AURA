@@ -7,7 +7,7 @@ allineamenti li fanno il worker e BIM → ACDat; gli invii solo le persone, con 
 **Vede tutti i collegamenti dell'ente**: il server non sa quale utente sta chiedendo e non applica i permessi dei gruppi. Va
 tenuto sulla rete interna e abilitato (Archivi → Server MCP) solo per chi può vederli tutti.
 
-Un server per ente: `ACDAT_MCP_ENTE` (codice; vuoto = `NOCOBASE_ENTE` o l'unico ente attivo). Chiave facoltativa
+Un server per ente: `ACDAT_MCP_ENTE` (codice; vuoto = `ENTE_DATI` o l'unico ente attivo). Chiave facoltativa
 `ACDAT_MCP_CHIAVE`, nell'intestazione `ACDAT_MCP_INTESTAZIONE` (predefinita Authorization), da scrivere anche in
 Archivi → Server MCP.
 
@@ -45,7 +45,7 @@ class Servizio(ServizioMcp):
     def __init__(self, sessioni: async_sessionmaker[AsyncSession], *, sessioni_archivio: async_sessionmaker[AsyncSession] | None = None,
                  ente: str = "", ente_archivio: str = "", chiave: str = "", intestazione: str = "Authorization"):  # fmt: skip
         """[sessioni_archivio]: database di sedi e contratti (lo stesso di AURA se non indicato); [ente_archivio]: l'ente a
-        cui appartengono (NOCOBASE_ENTE; vuoto = l'ente servito)."""
+        cui appartengono (ENTE_DATI; vuoto = l'ente servito)."""
         self.sessioni = sessioni
         self.sessioni_archivio = sessioni_archivio or sessioni
         self.ente_codice, self.ente_archivio = ente.strip(), ente_archivio.strip()
@@ -88,21 +88,17 @@ def crea_app() -> App:
     from common.config import get_settings
     from common.db import crea_engine, crea_sessionmaker
     from common.log import configura_da_ambiente
-    from common.nocobase.db import crea_engine_nocobase
 
     configura_da_ambiente()
     s = get_settings()
     engine = crea_engine(s.database_url)
-    engine_archivio = crea_engine_nocobase(s.nocobase_database_url)
-    servizio = Servizio(crea_sessionmaker(engine), sessioni_archivio=crea_sessionmaker(engine_archivio) if engine_archivio else None,
-                        ente=s.acdat_mcp_ente or s.nocobase_ente, ente_archivio=s.nocobase_ente, chiave=s.acdat_mcp_chiave,
+    servizio = Servizio(crea_sessionmaker(engine),
+                        ente=s.acdat_mcp_ente or s.ente_dati, ente_archivio=s.ente_dati, chiave=s.acdat_mcp_chiave,
                         intestazione=s.acdat_mcp_intestazione)  # fmt: skip
     if not servizio.chiave:
         log.info("Server MCP senza chiave d'accesso: raggiungibile solo dalla rete interna")
 
     async def chiudi() -> None:
         await engine.dispose()
-        if engine_archivio is not None:
-            await engine_archivio.dispose()
 
     return App(servizio, chiudi)

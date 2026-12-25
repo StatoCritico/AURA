@@ -50,7 +50,7 @@ from common.contabilita.modelli import (
 )
 from common.contabilita.numeri import CENT, cent, d, euro, somma, testo
 from common.models import Ente
-from common.nocobase.modelli import Operatore
+from common.dati_ente.modelli import Operatore
 
 log = logging.getLogger("common.contabilita.fatture")
 

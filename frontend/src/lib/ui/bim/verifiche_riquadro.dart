@@ -51,6 +51,10 @@ class RiquadroVerificheState extends State<RiquadroVerifiche> {
   Object? _errore;
   String? _tipo;
   String? _aperta;
+
+  /// La verifica appena avviata: quando è finita i suoi esiti si aprono da soli.
+  String? _seguita;
+  Set<String>? _note; // le verifiche che c'erano prima di avviarne una
   Timer? _timer;
   Timer? _attesaNuova;
 
@@ -83,6 +87,26 @@ class RiquadroVerificheState extends State<RiquadroVerifiche> {
     });
   }
 
+  void segui(String id) {
+    _seguita = id;
+    ricarica();
+  }
+
+  void _apriSeFinita(List<Riga> verifiche) {
+    final note = _note;
+    if (note != null) {
+      final nuova = verifiche.where((v) => !note.contains('${v['id']}') && const {'clash', 'confronto'}.contains(v['tipo'])).firstOrNull;
+      if (nuova != null) {
+        _seguita = '${nuova['id']}';
+        _note = null;
+      }
+    }
+    final v = verifiche.where((v) => '${v['id']}' == _seguita).firstOrNull;
+    if (v == null || inLavorazioneVerifica(v)) return;
+    if (v['stato'] == 'pronto' && _aperta == null) _aperta = _seguita;
+    _seguita = null;
+  }
+
   Future<void> ricarica() async {
     _timer?.cancel();
     final sede = _sede;
@@ -93,6 +117,7 @@ class RiquadroVerificheState extends State<RiquadroVerifiche> {
       setState(() {
         _verifiche = r;
         _errore = null;
+        _apriSeFinita(r);
       });
       // solo se il worker sta lavorando
       if (r.any(inLavorazioneVerifica)) _timer = Timer(const Duration(seconds: 4), ricarica);
@@ -107,8 +132,10 @@ class RiquadroVerificheState extends State<RiquadroVerifiche> {
       'confronto' => apriNuovoConfronto,
       _ => apriControlloDati,
     };
+    final prima = {for (final v in _verifiche ?? const <Riga>[]) '${v['id']}'};
     final fatto = await apri(context);
     if (fatto && mounted) {
+      if (tipo != 'dati') _note = prima;
       mostraMessaggio(context, tipo == 'dati' ? 'Controllo salvato fra le verifiche' : 'Verifica avviata');
       ricarica();
     }
@@ -199,10 +226,22 @@ class RiquadroVerificheState extends State<RiquadroVerifiche> {
                 ? const Center(child: CircularProgressIndicator(semanticsLabel: 'Caricamento in corso'))
                 : ListView(children: [
                     if (visibili.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Text('Nessuna verifica eseguita su questa sede. Gli IDS si caricano e si eseguono dal '
-                            'riquadro «IDS» del modello.', textAlign: TextAlign.center),
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(children: [
+                          const Text('Nessuna verifica eseguita su questa sede.', textAlign: TextAlign.center),
+                          const SizedBox(height: 12),
+                          AzioneModifica(
+                            child: FilledButton.icon(
+                              key: const ValueKey('verifica-cerca-interferenze'),
+                              onPressed: () => _nuova('clash'),
+                              icon: const Icon(Icons.join_inner),
+                              label: const Text('Cerca le interferenze'),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          const Text('Gli IDS si caricano e si eseguono nel modello: «Verifica», poi «IDS».', textAlign: TextAlign.center),
+                        ]),
                       ),
                     for (final x in visibili) _riga(tema, x),
                   ]),
@@ -272,6 +311,7 @@ String riepilogoVerifica(Riga v) {
 }
 
 /// Un menu compatto sopra il modello: le voci stanno in un PointerInterceptor, altrimenti l'iframe prenderebbe i clic.
+/// Il contenuto prende il clic su tutta la riga: dove non c'è testo lo riceverebbe l'intercettore e la voce non risponderebbe.
 class _Menu extends StatelessWidget {
   const _Menu({super.key, required this.testo, required this.icona, required this.voci, required this.onScelta});
 
@@ -289,7 +329,7 @@ class _Menu extends StatelessWidget {
             PopupMenuItem(
               value: v.key,
               padding: EdgeInsets.zero,
-              child: VoceSopraIframe(child: ListTile(dense: true, title: Text(v.value))),
+              child: VoceSopraIframe(child: ListTile(dense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 16), title: Text(v.value))),
             ),
         ],
         child: IgnorePointer(
@@ -621,7 +661,7 @@ class _EsitiVerificaState extends State<EsitiVerifica> {
                 PopupMenuItem(
                   value: valore,
                   padding: EdgeInsets.zero,
-                  child: VoceSopraIframe(child: ListTile(dense: true, title: Text(testo))),
+                  child: VoceSopraIframe(child: ListTile(dense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 16), title: Text(testo))),
                 ),
           ],
         ),

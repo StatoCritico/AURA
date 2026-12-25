@@ -20,8 +20,8 @@ Due passi:
 1. `leggi_file` + `filtra_ente` → righe MEF dell'ente con i nomi brevi (tabella di appoggio
    `mef_immobili` di AURA, migrazione 0041);
 2. `sedi_da_mef` / `unita_da_mef` → dizionari con i **nomi canonici** (vedi COLONNE_SEDI e
-   COLONNE_UNITA), che common/archivi/mef.py confronta con le sedi e il catasto REALI di
-   NocoBase (proposte con anteprima e conferma: il censimento non crea sedi).
+   COLONNE_UNITA), che common/archivi/mef.py confronta con le sedi e il catasto REALI
+   dell'ente (proposte con anteprima e conferma: il censimento non crea sedi).
 """
 
 from __future__ import annotations

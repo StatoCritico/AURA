@@ -1,11 +1,11 @@
 """AURA - "I miei atti" con il filtro per RUP e gruppi di primo livello delle fasi, via HTTP.
 
 - Admin e Amministrativi: vedono gli atti di tutti, filtro per RUP libero (predefinito "Tutti").
-- RUP (gruppo RUP e/o e-mail nella tabella `rup` di NocoBase): filtro bloccato su di lui, il
+- RUP (gruppo RUP e/o e-mail nella tabella `rup`): filtro bloccato su di lui, il
   server ignora il parametro `rup`; vede i propri atti e quelli dei suoi contratti.
 - Altri gruppi: solo i propri atti, come prima; il filtro restringe soltanto i propri.
 
-Database SQLite temporaneo con il pacchetto AURA e il campione di NocoBase (common/nocobase/prova.py:
+Database SQLite temporaneo con il pacchetto AURA e il campione dei dati (common/dati_ente/prova.py:
 contratti 1, 2, 4 di Paolo Bianco, 5 di Luca Verdi).
     cd api/tests && python test_atti_rup_api.py
 """
@@ -31,7 +31,7 @@ from common import atti_aura as aa  # noqa: E402
 from common import gruppi as G  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.models import Base, Ente, EnteDominio, Modulo, Ruolo, User  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 from common.pacchetti import da_cartella, importa, leggi_pacchetto  # noqa: E402
 
 PASSWORD = "Password-di-prova-1"
@@ -84,7 +84,7 @@ class FiltroRupApi(unittest.TestCase):
         asyncio.run(usa_ovunque(url))  # «Mostra» = sola consultazione: qui «Usa» ovunque
         settings = Settings(
             secondo_fattore_amministratori=False,  # AURA S1: accesso degli admin con la sola password
-            _env_file=None, database_url=url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name,
         )  # fmt: skip
         cls.app = create_app(settings)

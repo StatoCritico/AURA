@@ -43,14 +43,9 @@ class Settings(BaseSettings):
 
     # Database (valore per lo sviluppo locale, come in .env.example)
     database_url: str = "mysql+aiomysql://atti_pa:password@localhost:3306/atti_pa"
-    # AURA: database NocoBase già in produzione in produzione (MySQL 8.4, porta 3307), fonte
-    # autorevole di sedi, catasto, padiglioni, contratti, operatori... (progettazione/aura_nocobase.md).
-    # Es. mysql+aiomysql://aura:<password>@server:3307/nocobase. Vuota (sviluppo, test): le tabelle
-    # di NocoBase si cercano nello stesso database di AURA, con la stessa sessione.
-    nocobase_database_url: str = ""
-    # Codice dell'ente AURA a cui appartengono i dati di NocoBase (le tabelle di NocoBase non hanno
-    # ente_id). Vuoto: tutti gli enti dell'installazione li vedono (installazione con un solo ente).
-    nocobase_ente: str = ""
+    # Codice dell'ente a cui appartengono sedi, catasto, contratti, operatori... (tabelle di common/dati_ente,
+    # che non hanno ente_id). Vuoto: tutti gli enti dell'installazione li vedono (installazione con un solo ente).
+    ente_dati: str = ""
 
     # LLM: provider scelto in configurazione (vedi common/llm.py).
     #   ollama (predefinito) | openai_compatibile (vLLM, llama.cpp...): on-premise
@@ -274,7 +269,7 @@ class Settings(BaseSettings):
     specialistica_cassazione_url: str = ""
     # Server MCP dell'assistente specialistico (servizio mcp-specialistica, Archivi → Server MCP →
     # «Assistente specialistico»). Nell'API e nel worker: attesa massima di una chiamata (oltre: recupero
-    # interno con un avviso). Nel servizio: codice dell'ente servito (vuoto = NOCOBASE_ENTE o l'unico ente
+    # interno con un avviso). Nel servizio: codice dell'ente servito (vuoto = ENTE_DATI o l'unico ente
     # attivo), chiave d'accesso facoltativa e intestazione che la porta (come la chiave in Archivi)
     specialistica_mcp_timeout: float = 20.0
     specialistica_mcp_ente: str = ""
@@ -354,7 +349,7 @@ class Settings(BaseSettings):
     # «rag-…»). Nell'API: attesa massima di una chiamata e passaggi chiesti per domanda.
     rag_mcp_timeout: float = 20.0
     rag_mcp_passaggi: int = 8
-    # Nel servizio mcp-rag: ente servito (vuoto = NOCOBASE_ENTE o l'unico ente attivo), chiave d'accesso
+    # Nel servizio mcp-rag: ente servito (vuoto = ENTE_DATI o l'unico ente attivo), chiave d'accesso
     # facoltativa al server e intestazione che la porta (come la chiave in Archivi → Server MCP),
     # adattatore del RAG collegato (francesco74, memoria), indirizzo e chiave del RAG (vuoti = quelli di
     # Amministrazione → Configurazione → Collegamento al RAG dell'ente, decifrati con CHIAVE_CIFRATURA), archivi ammessi

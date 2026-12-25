@@ -118,7 +118,7 @@ Future<http.Response> _server(http.Request r) async {
     return _json({
       for (final n in [...schedaDellaTabella.keys, 'sedi'])
         n: {
-          'nocobase': true,
+          'dei_dati': true,
           'colonne': [
             {'campo': 'id', 'etichetta': 'ID', 'tipo': 'intero', 'sola_lettura': true},
             {'campo': 'nome', 'etichetta': 'Nome', 'tipo': 'testo'},

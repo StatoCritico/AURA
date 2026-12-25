@@ -1,8 +1,8 @@
 """Fonti strutturate della cronologia del contratto (common/contratti/cronologia.py): i campi
-datati delle tabelle di NocoBase e di AURA, ciascuno con tabella, campo e riga come fonte
+datati delle tabelle dei dati e di AURA, ciascuno con tabella, campo e riga come fonte
 (affidabilità «alta», precisione al giorno; le date e ore si riducono al giorno).
 
-  NocoBase  contratti (avvio della procedura, determina, inizio, fine), contratti_storico (cambi di
+  dati      contratti (avvio della procedura, determina, inizio, fine), contratti_storico (cambi di
             fase, importo, chiusura), contratti applicativi di un accordo quadro, ruoli (prima
             specchio di Bitrix24, dal 18/12/2026 scritti in AURA);
   AURA      ordini_lavoro (emissione, avvio, fine; dal 19/12/2026 anche gli interventi convertiti dalla
@@ -11,7 +11,7 @@ datati delle tabelle di NocoBase e di AURA, ciascuno con tabella, campo e riga c
             con l'OdL se collegate). La data di nascita che AURA teneva in contratti_aura è dalla migrazione
             0120 contratti.data_avvio_procedura.
 
-Le colonne facoltative di NocoBase si leggono solo se ci sono (colonne_presenti).
+Le colonne facoltative si leggono solo se ci sono (colonne_presenti).
 """
 
 from __future__ import annotations
@@ -50,10 +50,10 @@ def _campo(tipo: str, valore, descrizione: str, tabella: str, campo: str, riga_i
 
 
 async def candidati_contratto(dbn: AsyncSession, db: AsyncSession | None, ente_id: str | None, c) -> list[Candidato]:
-    """Candidati dai dati strutturati del contratto [c] (modello Contratto di NocoBase)."""
-    from common.nocobase import scrittura
-    from common.nocobase.db import colonne_presenti, ha_colonna
-    from common.nocobase.modelli import Contratto, ContrattoStorico, Ruolo
+    """Candidati dai dati strutturati del contratto [c] (modello Contratto)."""
+    from common.dati_ente import scrittura
+    from common.dati_ente.db import colonne_presenti, ha_colonna
+    from common.dati_ente.modelli import Contratto, ContrattoStorico, Ruolo
 
     colonne = set(await colonne_presenti(dbn, Contratto))
     out: list[Candidato | None] = []
@@ -67,7 +67,7 @@ async def candidati_contratto(dbn: AsyncSession, db: AsyncSession | None, ente_i
     out.append(_campo("inizio", c.data_inizio, "Inizio del contratto", t, "data_inizio", c.id))
     out.append(_campo("fine", c.data_fine, "Fine prevista del contratto", t, "data_fine", c.id))
 
-    # storico (trigger di NocoBase): cambi di fase, d'importo, chiusura
+    # storico (trigger): cambi di fase, d'importo, chiusura
     q = (await scrittura.seleziona(dbn, ContrattoStorico, anche_chiusi=True)).where(
         ContrattoStorico.contratto_id == c.id, ContrattoStorico.campo.in_(("stato", "importo", "valido_al")))
     for s in await dbn.scalars(q.order_by(ContrattoStorico.id)):

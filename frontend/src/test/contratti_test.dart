@@ -10,7 +10,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 
-/// Contratti sulle tabelle reali di NocoBase: sottovoci (Servizi professionali al posto degli
+/// Contratti sulle tabelle reali dei dati: sottovoci (Servizi professionali al posto degli
 /// incarichi, D87), filtri per famiglia e categoria, colonne fisse in sola lettura, fase e
 /// classificazione modificabili in AURA (18/12/2026).
 void main() {

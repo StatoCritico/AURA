@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 
 from auth.gruppi import permesso, richiede_voce
-from deps import audit, db, db_nocobase, ente_id, impostazioni, nocobase_separato, richiede_ente_nocobase, utente
+from deps import audit, db, db_dati, ente_id, impostazioni, richiede_ente_dati, utente
 from web import ErroreApi, corpo
 from common import gruppi as G
 from common import percorsi, riservatezza
@@ -30,7 +30,7 @@ from common.energia import fonti as FO
 from common.energia import letture as L
 from common.energia.registro import RegolaViolata
 from common.models import Ruolo
-from common.nocobase import scrittura
+from common.dati_ente import scrittura
 
 log = logging.getLogger("atti_api.energia")
 bp = Blueprint("energia_collegamenti", __name__, url_prefix="/api/v1/energia/collegamenti")
@@ -84,7 +84,7 @@ class LeggiIn(BaseModel):
 async def _collegamento(fonte: str, crea: bool = False) -> E.Collegamento:
     if fonte not in E.NOMI:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Fonte non prevista")
-    s = db_nocobase()
+    s = db_dati()
     c = await s.scalar(select(E.Collegamento).where(E.Collegamento.fonte == fonte))
     if c is None:
         c = E.Collegamento(fonte=fonte, autenticazione="nessuna", attivo=False, origine="aura")
@@ -96,59 +96,55 @@ async def _collegamento(fonte: str, crea: bool = False) -> E.Collegamento:
 
 
 async def _salva(c: E.Collegamento, azione: str, dettaglio: dict) -> None:
-    """Salva i dati e la traccia (mai valori né segreti), anche se sono in due database."""
+    """Salva i dati e la traccia (mai valori né segreti) nella stessa transazione."""
     scrittura.segna_modifica(c, utente().username)
     audit(db(), utente(), "energia_collegamento", c.fonte, azione, dettaglio)
-    await db_nocobase().commit()
-    if nocobase_separato():
-        await db().commit()
+    await db_dati().commit()
 
 
 @bp.get("")
 @richiede_voce("energia.collegamenti", "mostra")
 async def elenco():
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     return {"collegamenti": [E.vista(await _collegamento(f)) for f in E.NOMI],
             "cifratura": bool(impostazioni().chiave_cifratura)}  # fmt: skip
 
 
 async def _impostazioni() -> dict:
-    return {"ordini": await FO.vista(db_nocobase()), "modificabile": utente().ha_ruolo(Ruolo.ADMIN)}
+    return {"ordini": await FO.vista(db_dati()), "modificabile": utente().ha_ruolo(Ruolo.ADMIN)}
 
 
 @bp.get("/impostazioni")
 @richiede_voce("energia.collegamenti", "mostra")
 async def impostazioni_leggi():
     """Fonte che prevale per ogni ambito."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     return await _impostazioni()
 
 
 @bp.put("/impostazioni")
 @richiede_voce("energia.collegamenti", "usa")
 async def impostazioni_scrivi():
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     if not utente().ha_ruolo(Ruolo.ADMIN):
         raise ErroreApi(HTTPStatus.FORBIDDEN, "La fonte che prevale la sceglie l'amministratore")
     cambiati = {}
     try:
         for ambito, scelte in corpo(ImpostazioniIn).ordine.items():
-            if await FO.imposta(db_nocobase(), ambito, scelte, utente().username):
+            if await FO.imposta(db_dati(), ambito, scelte, utente().username):
                 cambiati[ambito] = scelte
     except RegolaViolata as e:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, str(e)) from e
     if cambiati:
         audit(db(), utente(), "energia_fonti_ordine", "ente", "MODIFICATO", cambiati)
-        await db_nocobase().commit()
-        if nocobase_separato():
-            await db().commit()
+        await db_dati().commit()
     return await _impostazioni()
 
 
 @bp.put("/<fonte>")
 @richiede_voce("energia.collegamenti", "usa")
 async def configura(fonte: str):
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     dati = corpo(CollegamentoIn).model_dump(exclude_unset=True)
     for campo in ("autenticazione", "attivo"):
         if dati.get(campo, "") is None:
@@ -173,7 +169,7 @@ async def configura(fonte: str):
 @bp.post("/<fonte>/prova")
 @richiede_voce("energia.collegamenti", "usa")
 async def prova(fonte: str):
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     cosa = corpo(ProvaIn).cosa
     c = await _collegamento(fonte, crea=True)
     imp = impostazioni()
@@ -209,7 +205,7 @@ async def _attivo(fonte: str) -> E.Collegamento:
 @richiede_voce("energia.collegamenti", "usa")
 async def sincronizza(fonte: str):
     """Anteprima delle differenze; con `conferma` rilegge la fonte e salva le sole righe scelte rimaste uguali."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     dati = corpo(SincronizzaIn)
     if any(k.startswith("punto:") for k in dati.righe) and not G.basta(await permesso("energia.contatori"), G.USA):
         raise ErroreApi(HTTPStatus.FORBIDDEN, "Per aggiornare i contatori serve «Usa» su Energia → Contatori")
@@ -219,7 +215,7 @@ async def sincronizza(fonte: str):
         siti, punti = await cliente.siti(), await cliente.punti()
     except C.ErroreCollegamento as e:
         raise ErroreApi(HTTPStatus.CONFLICT, str(e)) from e
-    s = db_nocobase()
+    s = db_dati()
     righe = await E.prepara_piano(s, fonte, siti, punti, dati.siti)
     uscita = {"righe": [r.come_dict() for r in righe], "applicata": dati.conferma}
     if dati.conferma:
@@ -234,7 +230,7 @@ async def sincronizza(fonte: str):
 @richiede_voce("energia.collegamenti", "usa")
 async def leggi(fonte: str):
     """Consumi mensili, curve o produzione degli impianti dalla fonte: anteprima, con `conferma` salva."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     dati = corpo(LeggiIn)
     if dati.cosa not in L.COSE:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Dato non previsto (ammessi: {', '.join(L.COSE)})")
@@ -244,7 +240,7 @@ async def leggi(fonte: str):
     if (not dati.anni) if dati.cosa == "consumi" else (dati.dal is None or dati.al is None):
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Indica gli anni" if dati.cosa == "consumi" else "Indica il periodo: dal e al")
     c = await _attivo(fonte)
-    cliente, s, nome_utente = C.CLIENTI[fonte](c), db_nocobase(), utente().username
+    cliente, s, nome_utente = C.CLIENTI[fonte](c), db_dati(), utente().username
     try:
         if dati.cosa == "consumi":
             esito = await L.consumi(s, fonte, cliente, dati.anni, nome_utente, dati.conferma)

@@ -9,7 +9,7 @@ from http import HTTPStatus
 from flask import Blueprint, request
 
 from auth.gruppi import permesso, richiede_voce
-from deps import db_nocobase, richiede_ente_nocobase
+from deps import db_dati, richiede_ente_dati
 from web import ErroreApi
 from common import gruppi as G
 from common.energia import edifici as E
@@ -28,8 +28,8 @@ async def copertura():
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "tipo: ape o diagnosi")
     if not G.basta(await permesso(f"energia.{tipo}"), G.MOSTRA):
         raise ErroreApi(HTTPStatus.FORBIDDEN, "Serve «Mostra» sulla scheda corrispondente di Energia")
-    richiede_ente_nocobase()
-    righe = await E.copertura(db_nocobase(), tipo)
+    richiede_ente_dati()
+    righe = await E.copertura(db_dati(), tipo)
     return {
         "tipo": tipo, "soglia_mq": E.SOGLIA_APE_MQ if tipo == "ape" else E.SOGLIA_DIAGNOSI_MQ,
         "stati": E.ETICHETTE_STATO, "conteggi": Counter(r["stato"] for r in righe),
@@ -42,5 +42,5 @@ async def copertura():
 @richiede_voce("energia", "mostra", scheda=lambda _kw: "interventi")
 async def interventi():
     """Risparmi degli interventi realizzati per anno e per sede; `dal` e `al` = anni di esercizio."""
-    richiede_ente_nocobase()
-    return await IN.riepilogo(db_nocobase(), request.args.get("dal", type=int), request.args.get("al", type=int))
+    richiede_ente_dati()
+    return await IN.riepilogo(db_dati(), request.args.get("dal", type=int), request.args.get("al", type=int))

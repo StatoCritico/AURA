@@ -1,7 +1,7 @@
 """Amministrazione → Configurazione → Stato dei servizi via HTTP (api/src/routers/stato_servizi.py), con servizi
 finti: converter, RAG, server MCP e WFS che rispondono (ok), Normattiva che risponde 500 e
 RabbitMQ irraggiungibile (errore), servizio visure che non risponde in tempo (tempo scaduto),
-NocoBase, posta, modello esterno ed embedding non configurati; nessun segreto nella risposta;
+Posta, modello esterno ed embedding non configurati; nessun segreto nella risposta;
 risultato in memoria 30 secondi e «forza»; accesso solo ADMIN o permesso sulla scheda.
     cd api/tests && python test_stato_servizi_api.py
 """

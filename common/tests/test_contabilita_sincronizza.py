@@ -23,9 +23,9 @@ from common.contabilita.gestionale import wsdl as W
 from common.contabilita.gestionale.modelli import CollegamentoContabile, Sincronizzazione
 from common.contabilita.modelli import Fattura, PagamentoFattura, QuotaFattura
 from common.models import Base, Ente
-from common.nocobase import prova
-from common.nocobase.db import azzera_cache
-from common.nocobase.modelli import Contratto
+from common.dati_ente import prova
+from common.dati_ente.db import azzera_cache
+from common.dati_ente.modelli import Contratto
 from common.tests import contabilita_gestionale_finto as F
 
 A1, B1 = "A00000000A", "B00000000B"

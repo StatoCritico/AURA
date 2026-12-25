@@ -1,6 +1,7 @@
 import type { Motore } from "../adattatore/motore";
 import type { Sezioni } from "../adattatore/sezioni";
 import type { Misure } from "../adattatore/misure";
+import type { Dintorni } from "../adattatore/dintorni";
 import type { Ids } from "../adattatore/ids";
 import type { Piante } from "../adattatore/piante";
 import type { Scena } from "../dati/scena";
@@ -15,9 +16,12 @@ export interface Contesto {
   readonly misure: Misure;
   readonly ids: Ids;
   readonly piante: Piante;
+  readonly dintorni: Dintorni;
   readonly versioni: VersioneAperta[];
   permesso: Permesso;
   sede: string | number | null;
+  /** false se intanto l'app ha chiuso il pannello o cambiato modelli */
+  aperto(id: string): boolean;
   puoScrivere(): boolean;
   /** ridisegna i segni sopra il modello (pianta, elementi isolati…) */
   aggiornaStato(): void;

@@ -57,7 +57,7 @@ class PrezzariApi(unittest.TestCase):
         cls.url = f"sqlite+aiosqlite:///{cls.cartella.name}/prova.db"
         prepara_db(cls.url)
         cls.permesso("usa")
-        cls.app = create_app(Settings(_env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+        cls.app = create_app(Settings(_env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
                                       llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=20))  # fmt: skip
 
     @classmethod

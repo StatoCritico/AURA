@@ -32,6 +32,11 @@ String giorno(Object? v) {
 
 /// Il contratto scelto, uguale in tutte le schede di Contabilità ([ContabilitaPage] lo fornisce con un provider).
 class ContrattoScelto extends ChangeNotifier {
+  ContrattoScelto({this.soloLavori = false});
+
+  /// La ricerca propone solo i contratti di lavori (Procedimento).
+  final bool soloLavori;
+
   /// Da GET /contabilita/contratti (elenco) o dal singolo contratto.
   Map<String, dynamic>? contratto;
 
@@ -59,12 +64,12 @@ class _SceltaContrattoState extends State<SceltaContratto> {
 
   static String etichetta(Map<String, dynamic> c) => [c['codice'], c['titolo']].where((x) => x != null).join(' – ');
 
-  Future<Iterable<Map<String, dynamic>>> _cerca(ApiClient api, String q) async {
+  Future<Iterable<Map<String, dynamic>>> _cerca(ApiClient api, String q, {required bool soloLavori}) async {
     final giro = ++_giro;
     await Future<void>.delayed(const Duration(milliseconds: 250));
     if (giro != _giro) return const [];
     try {
-      final r = await api.get('$baseContabilita/contratti', query: {'q': q}) as Map<String, dynamic>;
+      final r = await api.get('$baseContabilita/contratti', query: {'q': q, if (soloLavori) 'lavori': '1'}) as Map<String, dynamic>;
       return giro == _giro ? (r['contratti'] as List).cast<Map<String, dynamic>>() : const [];
     } on ApiException {
       return const [];
@@ -81,7 +86,7 @@ class _SceltaContrattoState extends State<SceltaContratto> {
         key: ValueKey('scelta-contratto-${scelto.id}'),
         initialValue: TextEditingValue(text: scelto.contratto == null ? '' : etichetta(scelto.contratto!)),
         displayStringForOption: etichetta,
-        optionsBuilder: (v) => _cerca(api, scelto.contratto != null && v.text == etichetta(scelto.contratto!) ? '' : v.text),
+        optionsBuilder: (v) => _cerca(api, scelto.contratto != null && v.text == etichetta(scelto.contratto!) ? '' : v.text, soloLavori: scelto.soloLavori),
         onSelected: scelto.scegli,
         fieldViewBuilder: (_, testo, fuoco, _) => TextField(
           controller: testo,

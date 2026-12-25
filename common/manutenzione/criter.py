@@ -18,7 +18,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from common.manutenzione import figlie as F
 from common.manutenzione.base import STATI_IMPIANTO, Impianto, RegolaViolata, Tabella, data, unito
-from common.nocobase.modelli import BaseNocobase, _fk, _i, _id, _Sistema
+from common.dati_ente.modelli import BaseDati, _fk, _i, _id, _Sistema
 
 GAS = "generatore a gas (metano o GPL)"
 LIQUIDO_SOLIDO = "generatore a combustibile liquido o solido"
@@ -95,7 +95,7 @@ ESITI = ("positivo", "con raccomandazioni", "con prescrizioni", "negativo")
 CHIEDONO_LAVORI = ("con prescrizioni", "negativo")
 
 
-class ImpiantoTermico(_Sistema, Impianto, BaseNocobase):
+class ImpiantoTermico(_Sistema, Impianto, BaseDati):
     __tablename__ = "mt_criter_impianti"
 
     id: Mapped[int] = _id()
@@ -123,7 +123,7 @@ class ImpiantoTermico(_Sistema, Impianto, BaseNocobase):
     da_fare: Mapped[str | None] = mapped_column(String(500), info=_i("Da sistemare", sola_lettura=True, aiuto="Dati e adempimenti mancanti"))
 
 
-class Generatore(_Sistema, BaseNocobase):
+class Generatore(_Sistema, BaseDati):
     __tablename__ = "mt_criter_generatori"
 
     id: Mapped[int] = _id()
@@ -154,7 +154,7 @@ class Generatore(_Sistema, BaseNocobase):
     prossima_manutenzione: Mapped[date | None] = mapped_column(Date, info=_i("Prossima manutenzione", sola_lettura=True))
 
 
-class ControlloTermico(_Sistema, BaseNocobase):
+class ControlloTermico(_Sistema, BaseDati):
     __tablename__ = "mt_criter_controlli"
 
     id: Mapped[int] = _id()
@@ -235,7 +235,7 @@ def invio_entro(tipo: str, esito: str, giorno: date, raccomandazioni: Any = None
 
 
 async def ricalcola(sessione, impianto_id: int) -> None:
-    from common.nocobase import scrittura
+    from common.dati_ente import scrittura
 
     imp = await scrittura.leggi(sessione, ImpiantoTermico, impianto_id, anche_chiusi=False)
     if imp is None:
@@ -337,7 +337,7 @@ async def collega_pressione(sessione, impianto_id: int) -> None:
     (indicazione dell'utente, 25/12/2026). Una riga sola per generatore o impianto: se c'è già, o è stata tolta a mano, non si rifà."""
     from common.manutenzione.inail import DA_PRESENTARE, RISCALDAMENTO, PraticaInail
     from common.manutenzione.tecnici import DICO, LIBRETTO, Pressione
-    from common.nocobase import scrittura
+    from common.dati_ente import scrittura
 
     imp = await scrittura.leggi(sessione, ImpiantoTermico, impianto_id, anche_chiusi=False)
     if imp is None or imp.stato == "dismesso":
@@ -372,7 +372,7 @@ async def dopo_generatore(sessione, o) -> None:
 
 
 async def dopo_controllo(sessione, o) -> None:
-    from common.nocobase import scrittura
+    from common.dati_ente import scrittura
 
     g = await scrittura.leggi(sessione, Generatore, o.generatore_id)
     await ricalcola(sessione, g.impianto_id)

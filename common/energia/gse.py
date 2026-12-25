@@ -17,7 +17,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from common.energia.importa import pod as leggi_pod
 from common.energia.registro import RegolaViolata, Sezione, Tabella
 from common.energia.riferimenti import attivi, finale, impianti, in_ordine, nome_impianto, rif
-from common.nocobase.modelli import IMPORTO, BaseNocobase, _fk, _i, _id, _Sistema
+from common.dati_ente.modelli import IMPORTO, BaseDati, _fk, _i, _id, _Sistema
 
 TIPI = ("SSP", "RID", "Conto energia II", "Conto energia III", "Conto energia IV", "Conto energia V", "Conto termico",
         "TIP/CER", "Altro")  # fmt: skip
@@ -37,7 +37,7 @@ def _attivita() -> Any:
                                              aiuto="Istituzionale o commerciale"))  # fmt: skip
 
 
-class ConvenzioneGse(_Sistema, BaseNocobase):
+class ConvenzioneGse(_Sistema, BaseDati):
     """Convenzione con il GSE."""
 
     __tablename__ = "energia_gse_convenzioni"
@@ -59,7 +59,7 @@ class ConvenzioneGse(_Sistema, BaseNocobase):
     cartella_documenti: Mapped[str | None] = mapped_column(String(400), info=_i("Cartella documenti", aiuto=_CARTELLA))
 
 
-class ContoTermico(_Sistema, BaseNocobase):
+class ContoTermico(_Sistema, BaseDati):
     """Domanda di incentivo del Conto termico."""
 
     __tablename__ = "energia_gse_conto_termico"
@@ -89,7 +89,7 @@ class ContoTermico(_Sistema, BaseNocobase):
     cartella_documenti: Mapped[str | None] = mapped_column(String(400), info=_i("Cartella documenti", aiuto=_CARTELLA))
 
 
-class PraticaCar(_Sistema, BaseNocobase):
+class PraticaCar(_Sistema, BaseDati):
     """Pratica annuale di Cogenerazione ad Alto Rendimento di un impianto."""
 
     __tablename__ = "energia_gse_car"

@@ -1,5 +1,5 @@
 """Dati ospedalieri SISEPS via HTTP (/api/v1/siseps): stato della copia locale, impostazioni (azienda, anni,
-attivo), «Aggiorna ora», strutture con le sedi abbinate, sedi di AURA (campione NocoBase), abbinamento a
+attivo), «Aggiorna ora», strutture con le sedi abbinate, sedi di AURA (campione dei dati), abbinamento a
 mano, conferma e tolta di una proposta (lo stabilimento diventa «rivisto»), proposte di AURA. Copia locale
 scritta dal giro sul ReportER finto (common/tests/siseps_finti.py), nessuna rete.
     cd api/tests && python test_siseps_api.py
@@ -23,7 +23,7 @@ from auth import password as pw  # noqa: E402
 from aiuti_gruppi import usa_ovunque  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.models import EnteDominio, Ruolo, User  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 from common.siseps import modelli as M  # noqa: E402
 from common.tests.siseps_finti import prepara_database  # noqa: E402
 

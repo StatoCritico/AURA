@@ -1,10 +1,10 @@
-"""Importazione ed esportazione degli operatori economici (tabella `operatori` di NocoBase):
+"""Importazione ed esportazione degli operatori economici (tabella `operatori`):
 CSV, xlsx o ods dal pulsante "Importa operatori" dell'app; l'esportazione (routers/contratti.py)
 ha le stesse colonne.
 
 Le reimportazioni non duplicano: gli operatori si riconoscono da partita IVA, codice fiscale o
 denominazione. Le righe nuove hanno origine "aura"; i campi vuoti non cancellano quelli presenti;
-nessuna riga si cancella (regole di common/nocobase/scrittura.py).
+nessuna riga si cancella (regole di common/dati_ente/scrittura.py).
 """
 
 from __future__ import annotations
@@ -22,9 +22,9 @@ from sqlalchemy import Boolean, Date, Integer, Numeric, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from common.contratti import codice_vigente
-from common.nocobase.modelli import CodiceAppalti
-from common.nocobase import scrittura
-from common.nocobase.modelli import TIPI_OPERATORE, Operatore
+from common.dati_ente.modelli import CodiceAppalti
+from common.dati_ente import scrittura
+from common.dati_ente.modelli import TIPI_OPERATORE, Operatore
 from common.patrimonio import fogli
 
 # --- Lettura dei file ------------------------------------------------------------------------
@@ -168,7 +168,7 @@ def converti(modello, campo: str, valore: Any) -> Any:
 
 # --- Operatori economici ---------------------------------------------------------------------
 
-# colonne della tabella operatori di NocoBase scritte dall'importazione e dall'esportazione
+# colonne della tabella operatori scritte dall'importazione e dall'esportazione
 COLONNE_OPERATORI = (
     "denominazione", "tipo", "partita_iva", "codice_fiscale", "pec", "indirizzo", "localita",
     "ordine_professionale", "numero_iscrizione", "note",
@@ -270,7 +270,7 @@ async def trova_operatore(db: AsyncSession, dati: dict, escluso: int | None = No
 
 
 async def importa_operatori(db: AsyncSession, utente: str | None, righe: Iterable[dict[str, str]]) -> dict:
-    """Crea o aggiorna gli operatori delle righe nella tabella di NocoBase (i campi vuoti non
+    """Crea o aggiorna gli operatori delle righe nella tabella (i campi vuoti non
     cancellano quelli presenti). Non fa il commit. Esito: {creati, aggiornati, scartati}."""
     validi, scarti = operatori_da_righe(righe)
     creati = aggiornati = 0
@@ -296,7 +296,7 @@ async def importa_operatori(db: AsyncSession, utente: str | None, righe: Iterabl
 
 async def codice_alla_nascita(dbn: AsyncSession, giorno: date | None) -> CodiceAppalti | None:
     """Il codice degli appalti vigente nel giorno di nascita del contratto, dalla tabella unica
-    `codici_appalti` di NocoBase (`dbn`: sessione di NocoBase)."""
-    from common.nocobase import scrittura
+    `codici_appalti` (`dbn`: sessione dei dati)."""
+    from common.dati_ente import scrittura
 
     return codice_vigente((await dbn.scalars(await scrittura.seleziona(dbn, CodiceAppalti))).all(), giorno)

@@ -10,9 +10,9 @@ from flask import Blueprint, request
 from sqlalchemy import select
 
 from auth.gruppi import richiede_voce
-from deps import db_nocobase, richiede_ente_nocobase
-from common.nocobase.modelli import Ambito, Padiglione, Sede
-from common.nocobase.scrittura import seleziona
+from deps import db_dati, richiede_ente_dati
+from common.dati_ente.modelli import Ambito, Padiglione, Sede
+from common.dati_ente.scrittura import seleziona
 from common.prevenzione_incendi import adeguamento_calcoli, albero
 from common.prevenzione_incendi.modelli import AttivitaPI, SedeAttivitaPI
 from common.prevenzione_incendi.strategia import Lotto, ScadenzaLegge, Struttura
@@ -32,8 +32,8 @@ def _giorni() -> int:
 @richiede_voce("prevenzione_incendi.adeguamento", "mostra")
 async def albero_adeguamento():
     """Ambiti → sedi → strutture e attività soggette. tutte=1: anche gli edifici in uso senza attività."""
-    richiede_ente_nocobase()
-    s = db_nocobase()
+    richiede_ente_dati()
+    s = db_dati()
 
     async def valide(modello):
         return (await s.scalars(select(modello).where(modello.valido_al.is_(None)))).all()

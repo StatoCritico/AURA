@@ -296,9 +296,9 @@ def _norm_num(v) -> str:
 async def unita_da_cercare(s_nb, tab) -> dict[str, dict[tuple[int, str], list[int]]]:
     """Codice del comune → (foglio, numero) → id delle righe valide della tabella catasto (anche quelle di prima della
     0133, col comune catastale o quello della sede)."""
-    from common.nocobase import scrittura
-    from common.nocobase.db import colonne_presenti
-    from common.nocobase.modelli import Catasto, Comune, Sede
+    from common.dati_ente import scrittura
+    from common.dati_ente.db import colonne_presenti
+    from common.dati_ente.modelli import Catasto, Comune, Sede
 
     righe = list((await s_nb.scalars(await scrittura.seleziona(s_nb, Catasto))).all())
     comuni = {c.id: c for c in (await s_nb.scalars(await scrittura.seleziona(s_nb, Comune, anche_chiusi=True))).all()}
@@ -423,9 +423,9 @@ async def aggiorna_unita(s_nb, s_aura, ente_id: str, tab, utente: str = "aura") 
     (punto della sede nella particella o vicino) per le unità non associate che non hanno già una proposta."""
     from sqlalchemy import select
 
-    from common.nocobase import scrittura
-    from common.nocobase.db import colonne_presenti
-    from common.nocobase.modelli import Catasto, Sede
+    from common.dati_ente import scrittura
+    from common.dati_ente.db import colonne_presenti
+    from common.dati_ente.modelli import Catasto, Sede
     from common.patrimonio import catasto_agenzia as CA
     from common.patrimonio.modelli import CatastoParticella
 
@@ -474,7 +474,7 @@ async def installata(s_aura) -> bool:
 
 
 async def ente_unico(s_aura, codice: str | None = None) -> str | None:
-    """L'ente delle tabelle dei dati (NOCOBASE_ENTE, o il primo ente attivo: i dati delle sedi sono di un solo ente)."""
+    """L'ente delle tabelle dei dati (ENTE_DATI, o il primo ente attivo: i dati delle sedi sono di un solo ente)."""
     from sqlalchemy import select
 
     from common.models import Ente

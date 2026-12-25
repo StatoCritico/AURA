@@ -55,6 +55,9 @@ class ConSuggerimenti extends StatefulWidget {
     required this.cerca,
     required this.child,
     this.chiuso = false,
+    this.subito = false,
+    this.evidenzia = false,
+    this.mostra,
     this.onScelta,
   });
 
@@ -62,6 +65,15 @@ class ConSuggerimenti extends StatefulWidget {
   final FocusNode fuoco;
   final CercaVoci cerca;
   final bool chiuso;
+
+  /// L'elenco si apre appena la casella è attiva, con tutte le voci, anche se il testo libero resta valido.
+  final bool subito;
+
+  /// Scrivendo si evidenzia la prima voce: Invio la prende (sempre, con [chiuso]).
+  final bool evidenzia;
+
+  /// Il testo di una voce nell'elenco, se non è la voce stessa.
+  final String Function(String voce)? mostra;
 
   /// Dopo la scelta di una voce (già scritta nella casella).
   final ValueChanged<String>? onScelta;
@@ -108,7 +120,7 @@ class _ConSuggerimentiState extends State<ConSuggerimenti> {
 
   void _suFuoco() {
     if (!widget.fuoco.hasFocus) return _chiudi();
-    if (widget.chiuso) _cerca();
+    if (widget.chiuso || widget.subito) _cerca();
   }
 
   void _suTesto() {
@@ -123,7 +135,7 @@ class _ConSuggerimentiState extends State<ConSuggerimenti> {
   Future<void> _cerca() async {
     final giro = ++_giro;
     final testo = _scritto ? _testo.trim() : '';
-    if (!widget.chiuso && testo.isEmpty) return _chiudi();
+    if (!widget.chiuso && !widget.subito && testo.isEmpty) return _chiudi();
     List<String> voci;
     try {
       voci = await widget.cerca(testo);
@@ -134,7 +146,7 @@ class _ConSuggerimentiState extends State<ConSuggerimenti> {
     if (voci.isEmpty || (voci.length == 1 && voci.first == _testo)) return _chiudi();
     setState(() {
       _voci = voci;
-      _scelta = widget.chiuso && testo.isNotEmpty ? 0 : -1;
+      _scelta = (widget.chiuso || widget.evidenzia) && testo.isNotEmpty ? 0 : -1;
     });
     // fuori dalla costruzione della pagina: la casella può attivarsi mentre la griglia si disegna
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -230,7 +242,7 @@ class _ConSuggerimentiState extends State<ConSuggerimenti> {
                       color: i == _scelta ? tema.colorScheme.primaryContainer : null,
                       alignment: Alignment.centerLeft,
                       padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Text(_voci[i], maxLines: 1, overflow: TextOverflow.ellipsis, style: tema.textTheme.bodyMedium),
+                      child: Text(widget.mostra?.call(_voci[i]) ?? _voci[i], maxLines: 1, overflow: TextOverflow.ellipsis, style: tema.textTheme.bodyMedium),
                     ),
                   ),
                 ),

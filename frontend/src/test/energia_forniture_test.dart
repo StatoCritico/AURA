@@ -30,7 +30,7 @@ Future<List<http.Request>> _apri(WidgetTester tester, Widget pagina, Object? Fun
     if (r.url.path.endsWith('/voci')) return _json({'voci': []});
     if (r.url.path.endsWith('/tabelle')) {
       Map<String, dynamic> t(String etichetta) => {
-            'nocobase': true,
+            'dei_dati': true,
             'colonne': [
               {'campo': 'id', 'etichetta': 'ID', 'tipo': 'intero', 'sola_lettura': true},
               {'campo': 'codice', 'etichetta': etichetta, 'tipo': 'testo'},

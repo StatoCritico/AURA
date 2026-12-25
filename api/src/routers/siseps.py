@@ -24,7 +24,7 @@ from flask import Blueprint
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 
-from deps import amministratore_ente, audit, db, db_nocobase_ente, ente_id, utente
+from deps import amministratore_ente, audit, db, db_dati_ente, ente_id, utente
 from web import ErroreApi, corpo, nessun_contenuto
 from common.siseps import abbinamento as AB
 from common.siseps import modelli as M
@@ -140,7 +140,7 @@ async def strutture():
 
 
 async def _sedi() -> list[AB.Sede]:
-    dbn = db_nocobase_ente()
+    dbn = db_dati_ente()
     if dbn is None:
         return []
     return await AB.sedi_di_aura(dbn)

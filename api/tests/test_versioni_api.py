@@ -6,7 +6,7 @@ da AURA, versioni «cancellate» (singola o con l'atto), permessi uguali a quell
 versione nasce solo se il contenuto cambia (11/12/2026): gli scaricamenti uguali restano nel
 registro attività; l'atto caricato in Controllo atti non è una versione.
 
-Database SQLite temporaneo con i pacchetti standard e AURA e il campione di NocoBase.
+Database SQLite temporaneo con i pacchetti standard e AURA e il campione dei dati.
     cd api/tests && python test_versioni_api.py
 """
 
@@ -31,7 +31,7 @@ from auth import password as pw  # noqa: E402
 from aiuti_gruppi import usa_ovunque  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.models import AuditLog, Base, Ente, EnteDominio, Modulo, Ruolo, User, VersioneDocumento  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 from common.pacchetti import da_cartella, importa, leggi_pacchetto  # noqa: E402
 
 PASSWORD = "Password-di-prova-1"
@@ -78,7 +78,7 @@ class VersioniApi(unittest.TestCase):
         asyncio.run(usa_ovunque(cls.url))
         settings = Settings(
             secondo_fattore_amministratori=False,  # AURA S1: accesso degli admin con la sola password
-            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name,
         )  # fmt: skip
         cls.app = create_app(settings)

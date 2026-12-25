@@ -4,7 +4,7 @@
    (lettore_visure) e i JSON salvati da "Scarica aggiornate/storiche" (risposte di visura-api);
 2. `unifica`: un'unità per chiave catastale (catasto, comune, sezione, foglio, particella,
    subalterno), dalla visura attuale più recente (le storiche valgono solo dove manca un'attuale);
-3. `confronta`: anteprima delle differenze con la tabella `catasto` di NocoBase e i dettagli di
+3. `confronta`: anteprima delle differenze con la tabella `catasto` e i dettagli di
    catasto_visure (nuove, modificate, invariate, da chiudere), che l'utente controlla prima di
    confermare; l'API scrive poi le sole voci confermate (categoria e superficie nella tabella
    reale, il resto in catasto_visure; le unità non più in visura si chiudono con valido_al).
@@ -33,7 +33,7 @@ from common.patrimonio.tabelle import chiave_catasto, norma, norma_comune
 
 log = logging.getLogger("aura.patrimonio")
 
-# campi della tabella `catasto` di NocoBase: nome nell'unità letta -> colonna reale
+# campi della tabella `catasto`: nome nell'unità letta -> colonna reale
 CAMPI_REALI = {"categoria": "categoria", "superficie_catastale": "superficie_catastale_mq"}
 # campi che la tabella reale non ha: vanno in catasto_visure (AURA)
 CAMPI_DETTAGLIO = (
@@ -252,7 +252,7 @@ def confronta(
     sedi: dict[tuple[str, str, str], int],
     sede_per_file: dict[str, int] | None = None,
 ) -> dict[str, Any]:
-    """Anteprima rispetto alle unità della tabella `catasto` di NocoBase (con i dati dell'ultima
+    """Anteprima rispetto alle unità della tabella `catasto` (con i dati dell'ultima
     visura di catasto_visure): nuove, modificate (campo → [prima, dopo]), invariate, da_sopprimere
     (unità di particelle visurate che non compaiono più: la riga si chiude con valido_al)."""
     sede_per_file = sede_per_file or {}

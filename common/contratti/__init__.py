@@ -1,7 +1,7 @@
-"""Area contratti di AURA (progettazione/aura_contratti.md e aura_nocobase.md).
+"""Area contratti di AURA (progettazione/aura_contratti.md e aura_dati_ente.md).
 
 I contratti, gli operatori, i tipi di contratto, le classificazioni e i ruoli sono le tabelle
-REALI di NocoBase (common/nocobase/modelli.py). Nel database di AURA restano solo i codici degli
+REALI (common/dati_ente/modelli.py). Nel database di AURA restano solo i codici degli
 appalti (CCNN), i dati di AURA per contratto (codice degli appalti assegnato alla nascita) e gli
 ordini di lavoro (common/contratti/modelli.py, migrazione 0050_aura_contratti_extra.sql).
 
@@ -90,7 +90,7 @@ MACRO_CON_ORDINI = (MACRO_AFFIDAMENTO, MACRO_APPLICATIVO, MACRO_GARA, MACRO_GLOB
 def servizio_professionale(macro: str, categoria: str | None) -> bool:
     """Contratto di servizi professionali (ruoli mappati): la famiglia, o una gara o un global
     service di categoria I o E."""
-    from common.nocobase.modelli import CATEGORIE_SERVIZI_PROFESSIONALI
+    from common.dati_ente.modelli import CATEGORIE_SERVIZI_PROFESSIONALI
 
     return macro == MACRO_SERVIZIO or (macro in (MACRO_GARA, MACRO_GLOBAL) and categoria in CATEGORIE_SERVIZI_PROFESSIONALI)
 
@@ -109,7 +109,7 @@ def schede_annidate(macro: str, categoria: str | None) -> tuple[str, ...]:
 
 def macro_codice(codice: str | None) -> str | None:
     """Famiglia decisa dal solo codice: gara (AAGNN) o global (GSNN), altrimenti None."""
-    from common.nocobase.modelli import SIGLA_BG, SIGLA_GS, tipo_da_codice
+    from common.dati_ente.modelli import SIGLA_BG, SIGLA_GS, tipo_da_codice
 
     return {SIGLA_BG: MACRO_GARA, SIGLA_GS: MACRO_GLOBAL}.get(tipo_da_codice(codice) or "")
 
@@ -126,7 +126,7 @@ def famiglia(categoria: str | None, sigla_tipo: str | None, padre_id: int | None
         return dal_tipo
     if (dal_codice := macro_codice(codice)) is not None:
         return dal_codice
-    from common.nocobase.modelli import CATEGORIE_SERVIZI_PROFESSIONALI
+    from common.dati_ente.modelli import CATEGORIE_SERVIZI_PROFESSIONALI
 
     if categoria in CATEGORIE_SERVIZI_PROFESSIONALI:
         return MACRO_SERVIZIO
@@ -150,9 +150,9 @@ def ids_tipi_per_famiglia(tipi) -> dict[str, list[int]]:
 
 
 def condizione_famiglia(macro: str, ids: dict[str, list[int]]):
-    """Condizione SQL sui contratti di NocoBase per la famiglia [macro] (anche «diretto»), con
+    """Condizione SQL sui contratti per la famiglia [macro] (anche «diretto»), con
     gli identificativi dei tipi di `ids_tipi_per_famiglia`: stesse regole di `famiglia`."""
-    from common.nocobase.modelli import CATEGORIE_SERVIZI_PROFESSIONALI, Contratto
+    from common.dati_ente.modelli import CATEGORIE_SERVIZI_PROFESSIONALI, Contratto
 
     # tipo vuoto: in SQL "NULL IN (...)" è sconosciuto, quindi si confronta con un valore che non c'è
     tipo_noto = func.coalesce(Contratto.tipo_contratto_id, 0)

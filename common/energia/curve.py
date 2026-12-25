@@ -19,8 +19,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 from common.energia import curve_dati as CD
 from common.energia import fonti as FO
 from common.energia.registro import Sezione, Tabella
-from common.nocobase import scrittura
-from common.nocobase.modelli import ID, BaseNocobase, _fk, _i, _id, _Sistema
+from common.dati_ente import scrittura
+from common.dati_ente.modelli import ID, BaseDati, _fk, _i, _id, _Sistema
 
 FONTI = FO.PREDEFINITI[FO.CURVE]
 MESI_ATTESI = 12  # mesi chiusi controllati nella scheda della sede
@@ -29,7 +29,7 @@ SCRITTURA = asyncio.Lock()  # i file dei mesi si leggono e riscrivono: uno alla 
 STATI_REALIZZATI = ("allacciamento", "esercizio", "dismesso")  # anche i dismessi: il portale va indietro di 18 mesi
 
 
-class Curva(_Sistema, BaseNocobase):
+class Curva(_Sistema, BaseDati):
     """Un mese di una grandezza di un punto (POD o impianto di produzione)."""
 
     __tablename__ = "energia_curve"
@@ -56,7 +56,7 @@ class Curva(_Sistema, BaseNocobase):
     aggiornato_il: Mapped[datetime] = mapped_column(DateTime, info=_i("Aggiornato il"))
 
 
-class PortaleLavoro(_Sistema, BaseNocobase):
+class PortaleLavoro(_Sistema, BaseDati):
     """Un lavoro di scarico da un portale (servizio portali-energia). Nessuna credenziale, mai."""
 
     __tablename__ = "energia_portali_lavori"

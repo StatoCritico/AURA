@@ -38,7 +38,7 @@ from common.manutenzione.eventi import (
     non_negativo,
     prima_scadenza,
 )
-from common.nocobase.modelli import BaseNocobase, _fk, _i, _id, _Sistema
+from common.dati_ente.modelli import BaseDati, _fk, _i, _id, _Sistema
 
 SCHEDA = "manutenzione.autorizzazioni"
 ACQUE = ("domestiche", "assimilate alle domestiche", "industriali", "meteoriche o di prima pioggia")
@@ -50,7 +50,7 @@ TIPI_INTERVENTO = (AUTOCONTROLLO, "controllo dell'ente", "altro")
 USI_POZZO = ("igienico e assimilati", "irrigazione aree verdi", "antincendio", "industriale", "scambio termico", "consumo umano", "altro")
 
 
-class Scarico(_Sistema, Impianto, BaseNocobase):
+class Scarico(_Sistema, Impianto, BaseDati):
     __tablename__ = "mt_scarichi"
 
     id: Mapped[int] = _id()
@@ -69,7 +69,7 @@ class Scarico(_Sistema, Impianto, BaseNocobase):
     da_completare: Mapped[str | None] = mapped_column(String(255), info=_i("Da completare", sola_lettura=True))
 
 
-class InterventoScarico(_Sistema, BaseNocobase):
+class InterventoScarico(_Sistema, BaseDati):
     __tablename__ = "mt_scarichi_interventi"
 
     id: Mapped[int] = _id()
@@ -84,7 +84,7 @@ class InterventoScarico(_Sistema, BaseNocobase):
 PRELIEVI_ENTRO = "31/01"  # comunicazione dei volumi dei pozzi (utente, 25/12/2026)
 
 
-class Pozzo(_Sistema, Impianto, BaseNocobase):
+class Pozzo(_Sistema, Impianto, BaseDati):
     __tablename__ = "mt_pozzi"
 
     id: Mapped[int] = _id()
@@ -104,7 +104,7 @@ class Pozzo(_Sistema, Impianto, BaseNocobase):
     da_completare: Mapped[str | None] = mapped_column(String(255), info=_i("Da completare", sola_lettura=True))
 
 
-class Prelievo(_Sistema, BaseNocobase):
+class Prelievo(_Sistema, BaseDati):
     __tablename__ = "mt_pozzi_prelievi"
 
     id: Mapped[int] = _id()

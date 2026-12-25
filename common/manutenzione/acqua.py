@@ -40,7 +40,7 @@ from common.manutenzione.eventi import (
     non_futura,
     prima_scadenza,
 )
-from common.nocobase.modelli import BaseNocobase, _fk, _i, _id, _Sistema
+from common.dati_ente.modelli import BaseDati, _fk, _i, _id, _Sistema
 
 SCHEDA = "manutenzione.acqua"
 RETE = "rete idrico-sanitaria"
@@ -58,7 +58,7 @@ PUNTI = ("utenza (senza scorrimento)", "impianto (dopo scorrimento)")
 RIFERIMENTO = "Riferimento: D.G.R. Emilia-Romagna 828/2017. Decidono il responsabile della struttura e il team locale legionella (TLL), non AURA."
 
 
-class ImpiantoIdrico(_Sistema, Impianto, BaseNocobase):
+class ImpiantoIdrico(_Sistema, Impianto, BaseDati):
     __tablename__ = "mt_acqua_impianti"
 
     id: Mapped[int] = _id()
@@ -91,7 +91,7 @@ class ImpiantoIdrico(_Sistema, Impianto, BaseNocobase):
     da_completare: Mapped[str | None] = mapped_column(String(255), info=_i("Da completare", sola_lettura=True))
 
 
-class Valutazione(_Sistema, BaseNocobase):
+class Valutazione(_Sistema, BaseDati):
     __tablename__ = "mt_acqua_valutazioni"
 
     id: Mapped[int] = _id()
@@ -103,7 +103,7 @@ class Valutazione(_Sistema, BaseNocobase):
     documento: Mapped[str | None] = mapped_column(String(100), info=_i("Documento o protocollo"))
 
 
-class Campagna(_Sistema, BaseNocobase):
+class Campagna(_Sistema, BaseDati):
     __tablename__ = "mt_acqua_campagne"
 
     id: Mapped[int] = _id()
@@ -122,7 +122,7 @@ class Campagna(_Sistema, BaseNocobase):
     deciso_il: Mapped[date | None] = mapped_column(Date, info=_i("Deciso il"))
 
 
-class Campione(_Sistema, BaseNocobase):
+class Campione(_Sistema, BaseDati):
     __tablename__ = "mt_acqua_campioni"
 
     id: Mapped[int] = _id()
@@ -143,7 +143,7 @@ class Campione(_Sistema, BaseNocobase):
     file: Mapped[str | None] = mapped_column(String(700), info=_i("File letto", sola_lettura=True, aiuto="Il PDF da cui AURA ha importato il campione"))
 
 
-class Misura(_Sistema, BaseNocobase):
+class Misura(_Sistema, BaseDati):
     __tablename__ = "mt_acqua_misure"
 
     id: Mapped[int] = _id()

@@ -19,7 +19,7 @@ from common import ricerca_documenti as rd
 from common.corrispondenza import elenco as corrispondenza
 from common.mcp_server.protocollo import ErroreStrumento, Strumento
 from common.models import Ruolo
-from deps import audit, db, db_nocobase_ente, ente_id, utente
+from deps import audit, db, db_dati_ente, ente_id, utente
 
 MAX_CORRISPONDENZA = 30
 CARATTERI_DOCUMENTI = 8_000
@@ -31,7 +31,7 @@ async def contesto() -> D.Contesto:
     u = utente()
     admin = Ruolo.ADMIN in (u.ruoli or [])
     _, voci = await G.voci_utente(db(), u)
-    return D.Contesto(db(), db_nocobase_ente(), ente_id(), lambda v: admin or G.basta(voci.get(v), G.MOSTRA))
+    return D.Contesto(db(), db_dati_ente(), ente_id(), lambda v: admin or G.basta(voci.get(v), G.MOSTRA))
 
 
 async def struttura_dati(a: dict[str, Any]) -> dict[str, Any]:
@@ -56,7 +56,7 @@ async def _dati(funzione, argomento) -> dict[str, Any]:
 
 
 async def _permessi() -> rd.Permessi:
-    return await rd.permessi(db(), db_nocobase_ente(), utente(), ente_id())
+    return await rd.permessi(db(), db_dati_ente(), utente(), ente_id())
 
 
 async def corrispondenza_del_contratto(a: dict[str, Any]) -> dict[str, Any]:

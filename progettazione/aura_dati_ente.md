@@ -1,4 +1,8 @@
-# AURA e il database NocoBase di datitec
+# AURA – tabelle dei dati dell'ente (patrimonio e contratti)
+
+> **Aggiornamento del 25/12/2026 (decisione dell'utente: «fai sparire nocobase del tutto da aura»).** Il secondo database non è più supportato: una sola
+> sessione (`db_dati()` è `db()`), modelli in `common/dati_ente/`, ente dei dati in `ENTE_DATI`. Tutto ciò che segue è storia: spiega da dove vengono le
+> tabelle. Le migrazioni già pubblicate non si toccano, perciò conservano il controllo «non sul vecchio database».
 
 > **Aggiornamento del 18/12/2026 (decisioni dell'utente, vincolanti).** «nocobase va lasciato fuori, quindi le
 > tabelle devono essere tutte modificabili in AURA»; «aura deve essere autonoma anche da bitrix24»; le copie notturne

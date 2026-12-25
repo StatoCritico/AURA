@@ -8,8 +8,17 @@ class ApiBim {
 
   final ApiClient api;
 
-  Future<List<Riga>> sedi({String q = '', String ambito = '', bool conModelli = false}) async => elencoDi(
-      await api.get('$percorsoBim/sedi', query: {'q': q, 'ambito': ambito, if (conModelli) 'con_modelli': '1'}), 'sedi');
+  Future<List<Riga>> sedi({String q = '', String ambito = '', String comune = '', Set<String>? livelli, bool conModelli = false}) async =>
+      elencoDi(
+          await api.get('$percorsoBim/sedi', query: {
+            'q': q,
+            'ambito': ambito,
+            if (comune.isNotEmpty) 'comune': comune,
+            // tutti spenti = nessuna sede, come negli altri elenchi
+            if (livelli != null) 'livelli': livelli.isEmpty ? 'nessuno' : livelli.join(','),
+            if (conModelli) 'con_modelli': '1',
+          }),
+          'sedi');
 
   Future<List<Riga>> modelli(String sedeId) async =>
       elencoDi(await api.get('$percorsoBim/modelli', query: {'sede_id': sedeId}), 'modelli');

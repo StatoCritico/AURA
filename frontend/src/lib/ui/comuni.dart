@@ -286,6 +286,27 @@ class BarraSchede extends StatelessWidget {
   /// Pulsante «Guida»: null = solo se la barra non è dentro un [TabBarView] (primo livello).
   final bool? aiuto;
 
+  /// Le barre annidate (sottomenu) che non stanno in una riga vanno a capo, al massimo su tre righe (richiesta dell'utente del
+  /// 25/12/2026: «su due righe, non in una casella a discesa»). Sul telefono resta l'elenco: le righe sarebbero troppe.
+  static const righeMassime = 3;
+
+  /// Le [testi] su più righe in [larghezza]: quante ne servono; null se non è il caso (spazio stretto o troppe righe).
+  static int? righe(double larghezza, List<double> testi, {required bool conIcone}) {
+    if (larghezza < 600) return null;
+    var righe = 1;
+    var usata = 0.0;
+    for (final t in testi) {
+      final voce = t + _SchedeSuRighe.margini + (conIcone ? _SchedeSuRighe.icona : 0);
+      if (voce > larghezza) return null;
+      if (usata > 0 && usata + voce > larghezza) {
+        righe++;
+        usata = 0;
+      }
+      usata += voce;
+    }
+    return righe <= righeMassime ? righe : null;
+  }
+
   static const _margineScheda = 32.0; // labelPadding della TabBar: 16 per lato
   static const _icona = 24.0;
 
@@ -370,6 +391,16 @@ class BarraSchede extends StatelessWidget {
           final larghezzaChat = !conChat ? 0.0 : (chatSoloIcona ? PulsanteChatAi.larghezzaIcona : PulsanteChatAi.larghezza(context));
           final larghezzaAiuto = larghezzaGuida + larghezzaChat;
           final modo = modoCon(larghezzaAiuto);
+          if (!conAiuto && modo != ModoSchede.intera && BarraSchede.righe(vincoli.maxWidth, testi, conIcone: conIcone) != null) {
+            return _SchedeSuRighe(
+              schede: schede,
+              controller: controller ?? DefaultTabController.of(context),
+              onTap: onTap,
+              sezione: _guida,
+              colori: colori,
+              guidaScheda: guidaScheda,
+            );
+          }
           if (modo == ModoSchede.selettore) {
             final selettore = _SelettoreSchede(
               schede: schede,
@@ -638,9 +669,23 @@ class BarraSecondaria extends StatelessWidget {
         final larghezzaVista = visteSoloIcona ? 56.0 : larghezzaConTesto;
         final larghezzaViste = viste.isEmpty ? 0.0 : larghezzaVista * viste.length + 8;
           Widget? sinistra;
+          Widget? suRighe;
           if (schede.isNotEmpty) {
             final spazio = stretta ? vincoli.maxWidth - larghezzaViste : vincoli.maxWidth - larghezzaViste - 280;
             final modo = BarraSchede.modo(spazio, testi, conIcone: conIcone, scorrevole: true);
+            // senza filtri né viste le voci hanno tutta la riga
+            final libero = centro.isEmpty && viste.isEmpty ? vincoli.maxWidth : spazio;
+            if (modo != ModoSchede.intera && BarraSchede.righe(libero, testi, conIcone: conIcone) != null) {
+              suRighe = SizedBox(
+                width: libero,
+                child: _SchedeSuRighe(
+                  schede: schede,
+                  controller: controller ?? DefaultTabController.of(context),
+                  onTap: onTap,
+                  sezione: _guida,
+                ),
+              );
+            }
             final Widget voci;
             final double larghezza;
             if (modo == ModoSchede.selettore) {
@@ -675,7 +720,7 @@ class BarraSecondaria extends StatelessWidget {
                 ],
               );
             }
-            sinistra = CustomPaint(
+            sinistra = suRighe ?? CustomPaint(
               foregroundPainter: _LineeBarra(colore: linea, chiusa: true, rientro: _rientro),
               // tutta l'altezza della riga (voce più indicatore), le voci in basso sulla linea
               child: SizedBox(
@@ -866,6 +911,80 @@ class _VoceVista extends StatelessWidget {
                   const SizedBox(height: 8), // spazio per la freccia
                 ],
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Le voci di un sottomenu su più righe, tutte con il nome: icona accanto al testo, sottolineata quella aperta.
+class _SchedeSuRighe extends StatelessWidget {
+  const _SchedeSuRighe({
+    required this.schede,
+    required this.controller,
+    this.onTap,
+    this.sezione,
+    this.colori = const [],
+    this.guidaScheda,
+  });
+
+  final List<Scheda> schede;
+  final TabController controller;
+  final ValueChanged<int>? onTap;
+  final Guida? sezione;
+  final List<Color?> colori;
+  final Guida Function(int)? guidaScheda;
+
+  static const margini = 26.0; // 12 per lato, più un poco: le misure del testo non coincidono al pixel
+  static const icona = 26.0; // 20 e lo spazio prima del nome
+  static const altezza = 40.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final stile = tema.tabBarTheme.labelStyle ?? tema.textTheme.titleSmall ?? const TextStyle(fontSize: 14);
+    final spento = tema.tabBarTheme.unselectedLabelColor ?? tema.colorScheme.onSurfaceVariant;
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) => DecoratedBox(
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tema.colorScheme.outlineVariant))),
+        child: Wrap(children: [
+          for (final (i, s) in schede.indexed) _voce(context, i, s, stile, spento, tema.colorScheme.primary),
+        ]),
+      ),
+    );
+  }
+
+  Widget _voce(BuildContext context, int i, Scheda s, TextStyle stile, Color spento, Color primario) {
+    final aperta = i == controller.index;
+    final suo = i < colori.length ? colori[i] : null;
+    final colore = suo ?? (aperta ? primario : spento);
+    return Tooltip(
+      message: s.testoSuggerimento,
+      waitDuration: ritardoSuggerimento,
+      child: MarcaGuida(
+        guida: () => guidaScheda?.call(i) ?? guidaVoce(s.testo, sezione: sezione),
+        child: Semantics(
+          button: true,
+          selected: aperta,
+          child: InkWell(
+            onTap: () {
+              controller.animateTo(i);
+              onTap?.call(i);
+            },
+            child: Container(
+              height: altezza,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(border: Border(bottom: BorderSide(width: 2, color: aperta ? colore : Colors.transparent))),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (s.icona != null) ...[
+                  IconTheme.merge(data: IconThemeData(color: colore, size: 20), child: s.icona!),
+                  const SizedBox(width: 6),
+                ],
+                Text(s.testo, style: stile.copyWith(color: colore), maxLines: 1),
+              ]),
             ),
           ),
         ),

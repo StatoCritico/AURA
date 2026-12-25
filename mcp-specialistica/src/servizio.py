@@ -10,7 +10,7 @@ ufficiali, elenco e testo delle fonti, bandi aperti) con il protocollo MCP di co
     GET /healthz   {"status": "ok"} (controllo di Docker)
     GET /ready     controlla database ed ente: 200 o 503
 
-Un server per ente: `SPECIALISTICA_MCP_ENTE` (codice; vuoto = `NOCOBASE_ENTE` o l'unico ente attivo).
+Un server per ente: `SPECIALISTICA_MCP_ENTE` (codice; vuoto = `ENTE_DATI` o l'unico ente attivo).
 Chiave facoltativa: con `SPECIALISTICA_MCP_CHIAVE` ogni richiesta a /mcp deve portarla nell'intestazione
 `SPECIALISTICA_MCP_INTESTAZIONE` (predefinita Authorization, «Bearer» facoltativo), come la chiave che
 l'amministratore scrive in Archivi → Server MCP. Un'intestazione Origin (richiesta da un browser) è
@@ -240,7 +240,7 @@ def crea_app() -> App:
     except ValueError as e:
         log.warning("Ricerca semantica non disponibile: %s", e)
         embedding = None
-    servizio = Servizio(crea_sessionmaker(engine), ente=settings.specialistica_mcp_ente or settings.nocobase_ente,
+    servizio = Servizio(crea_sessionmaker(engine), ente=settings.specialistica_mcp_ente or settings.ente_dati,
                         chiave=settings.specialistica_mcp_chiave,
                         intestazione=settings.specialistica_mcp_intestazione, embedding=embedding)  # fmt: skip
     if not servizio.chiave:

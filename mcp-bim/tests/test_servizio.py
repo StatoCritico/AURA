@@ -25,8 +25,8 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine  # no
 from common import mcp_client  # noqa: E402
 from common.bim import ontologia as O  # noqa: E402
 from common.models import Base, Ente, User  # noqa: E402
-from common.nocobase import prova  # noqa: E402
-from common.nocobase.modelli import Sede  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
+from common.dati_ente.modelli import Sede  # noqa: E402
 from common.tests.bim_finti import INDICE, ONTOLOGIA, elemento  # noqa: E402
 
 if CON_MODELLI := bool(importlib.util.find_spec("common.bim.modelli")):

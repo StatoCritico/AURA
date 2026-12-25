@@ -16,7 +16,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from common.manutenzione.base import InSede, RegolaViolata, Tabella, data, unito
 from common.manutenzione.figlie import gma, non_futura
-from common.nocobase.modelli import ID, BaseNocobase, _i, _id, _Sistema
+from common.dati_ente.modelli import ID, BaseDati, _i, _id, _Sistema
 
 RISCALDAMENTO, PRESSIONE, SOLLEVAMENTO = "riscaldamento ad acqua calda", "attrezzatura a pressione", "apparecchio di sollevamento"
 TERRA, FULMINI = "impianto di messa a terra", "protezione dalle scariche atmosferiche"
@@ -32,7 +32,7 @@ STATI = (DA_PRESENTARE, "in corso", "integrazione richiesta", *sorted(CHIUSE))
 GIORNI_INAIL = 45
 
 
-class PraticaInail(_Sistema, InSede, BaseNocobase):
+class PraticaInail(_Sistema, InSede, BaseDati):
     __tablename__ = "mt_inail_pratiche"
 
     id: Mapped[int] = _id()

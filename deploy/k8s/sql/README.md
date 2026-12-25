@@ -21,11 +21,11 @@ File SQL da eseguire **in ordine**, una sola volta ciascuno, sul database MySQL 
 | `0015_strumenti_lavori.sql` | lavori degli strumenti (conversione di un PDF in documento modificabile) eseguiti dal worker; rieseguibile |
 | `0020_gruppi_aura.sql` | AURA: gruppi di utenti (uno per utente), permessi sulle voci del menu, `users.gruppo_id`, `enti.oidc_json` (Keycloak); utenti esistenti in Admin o Visitatori; rieseguibile |
 | `0021_percorsi_aura.sql` | AURA: sottocartelle dell'archivio CONTRATTI per funzione; rieseguibile |
-| `0029_tabelle_dati_base.sql` | AURA: tabelle dei dati dell'ufficio tecnico per le **installazioni nuove** (ambiti, comuni, sedi, catasto, padiglioni, asset e vocabolari, tipi_contratto, operatori, rup, codici_appalti, classificazioni, contratti, contratti_storico, interventi, ruoli, tipi_ruolo, tabelle del vecchio servizio di documenti), come l'archivio in produzione prima della 0107 (schema del piano v8 + superficie scoperta, `sedi.da_reddito`, `contratti.classificazione_id`, `codice_appalti_id`, `data_avvio_procedura`; `rup`, `codici_appalti`, `tipi_ruolo` nate da NocoBase), con i 29 trigger della v8 (lo storico senza la tabella `users` di NocoBase); dati iniziali generici solo nelle tabelle create qui e vuote: tipi AQ, CA, AD, BG, 8 classificazioni, codici degli appalti D163-D36C, 11 tipi di ruolo; su un database che ha già le tabelle (installazione di produzione) non cambia nulla; MySQL 8.0.29 o successivo; rieseguibile |
-| `0030_aura_patrimonio_extra.sql` | AURA Patrimonio: visure e dati di visura delle unità catastali (catasto_visure); sedi, padiglioni, catasto, ambiti e comuni sono le tabelle di NocoBase; rieseguibile |
+| `0029_tabelle_dati_base.sql` | AURA: tabelle dei dati dell'ufficio tecnico per le **installazioni nuove** (ambiti, comuni, sedi, catasto, padiglioni, asset e vocabolari, tipi_contratto, operatori, rup, codici_appalti, classificazioni, contratti, contratti_storico, interventi, ruoli, tipi_ruolo, tabelle del vecchio servizio di documenti), come l'archivio in produzione prima della 0107 (schema del piano v8 + superficie scoperta, `sedi.da_reddito`, `contratti.classificazione_id`, `codice_appalti_id`, `data_avvio_procedura`; `rup`, `codici_appalti`, `tipi_ruolo` nate da NocoBase), con i 29 trigger della v8 (lo storico senza la tabella `users`); dati iniziali generici solo nelle tabelle create qui e vuote: tipi AQ, CA, AD, BG, 8 classificazioni, codici degli appalti D163-D36C, 11 tipi di ruolo; su un database che ha già le tabelle (installazione di produzione) non cambia nulla; MySQL 8.0.29 o successivo; rieseguibile |
+| `0030_aura_patrimonio_extra.sql` | AURA Patrimonio: visure e dati di visura delle unità catastali (catasto_visure); sedi, padiglioni, catasto, ambiti e comuni sono le tabelle; rieseguibile |
 | `0040_archivi_aggiornamenti.sql` | AURA, Archivi: fonti da aggiornare (predefinita Normattiva) e lavori di Archivi eseguiti dal worker; rieseguibile |
-| `0041_censimento_mef.sql` | AURA, Archivi: righe del censimento MEF dell'ente, da confrontare con sedi e catasto di NocoBase; rieseguibile |
-| `0050_aura_contratti_extra.sql` | AURA contratti: codici degli appalti (CCNN) con le voci iniziali, CCNN di ogni contratto di NocoBase (contratti_aura), ordini di lavoro; contratti, operatori, tipi, classificazioni e ruoli sono le tabelle di NocoBase; rieseguibile |
+| `0041_censimento_mef.sql` | AURA, Archivi: righe del censimento MEF dell'ente, da confrontare con sedi e catasto; rieseguibile |
+| `0050_aura_contratti_extra.sql` | AURA contratti: codici degli appalti (CCNN) con le voci iniziali, CCNN di ogni contratto (contratti_aura), ordini di lavoro; contratti, operatori, tipi, classificazioni e ruoli sono le tabelle; rieseguibile |
 | `0060_fasi.sql` | AURA: fasi del contratto 01-99 = cartelle di fase delle regole v03 (01_Istruttoria … 99_Archivio); rieseguibile |
 | `0061_atti_contratto_fase.sql` | AURA: atti (bozze) legati a contratto, fase e codice dei contratti, cartella di salvataggio; rieseguibile |
 | `0062_fasi_v03.sql` | AURA: sostituisce l'elenco provvisorio delle fasi con le cartelle v03 (installazioni che avevano la prima 0060); rieseguibile |
@@ -101,6 +101,7 @@ File SQL da eseguire **in ordine**, una sola volta ciascuno, sul database MySQL 
 | `0212_bim_versioni_libreria.sql` | AURA, BIM → Configurazione → Aggiornamenti: `bim_versioni_libreria` (versioni installate e disponibili della libreria di That Open) e `bim_controllo_versioni` (ultimo controllo, settimana dell'ultimo avviso). Rieseguibile |
 | `0213_acdat.sql` | AURA, BIM → ACDat: collegamenti con ACDat (CDE) esterni secondo OpenCDE (`acdat_collegamenti`, `acdat_accessi` con i token cifrati), progetti, documenti, segnalazioni con i campi dell'ultimo allineamento, operazioni da confermare, registro; voce «ACDat» di Archivi → Server MCP (disattivata, servizio `mcp-acdat`). Dopo la 0210. Rieseguibile |
 | `0220_accordi_quadro_servizi.sql` | AURA, Contratti (25/12/2026): ricrea `trg_contratti_codice_ins` della 0109 con gli accordi quadro di lavori o di servizi (categoria L o S) e i contratti applicativi con la categoria del loro accordo quadro; nessun dato modificato. Dopo la 0109. Rieseguibile |
+| `0223_bim_posizioni.sql` | AURA, BIM (26/12/2026): `bim_posizioni`, posizione dei modelli nel «Contesto» del visualizzatore quando si corregge a mano. Dopo la 0210. Rieseguibile |
 | `0096_specialistica.sql` | AURA: assistente specialistico per argomenti (`spec_argomenti`, `spec_fonti` con origine pacchetto/manuale/notturno e cancellazione logica `valido_al`, `spec_passaggi` = indice locale per articolo e comma con radici per BM25 e vettore facoltativo, `spec_aggiornamenti` = giri notturni e «Aggiorna ora», `spec_impostazioni` = server di distribuzione degli elenchi e ricerca web con la chiave **cifrata**); permessi delle schede Archivi → Argomenti e Ricerca web (Admin «Usa», gli altri «Inattivo», solo righe mancanti); rieseguibile |
 | `0097_specialistica_regioni.sql` | AURA: normativa regionale dell'assistente specialistico (`spec_regioni` = regioni e province autonome dal pacchetto con i siti ufficiali, `spec_elenchi_regionali` = elenchi regionali degli argomenti come importati; `spec_fonti` + `ambito` nazionale/ue/regionale e `regione` ('' per le non regionali), unicità (argomento, regione, chiave) al posto di (argomento, chiave), campi dei bandi `scadenza`, `apertura`, `destinatari`, `stato_bando`, `programma`, `dotazione`; `spec_impostazioni.regione` predefinita `emilia_romagna`); rieseguibile |
 | `0100_versioni_documento.sql` | AURA R2 (MikeOSS): cronologia delle versioni dei documenti degli atti e dei verbali (`versioni_documento`: impronta SHA-256 dei byte e del contenuto, formati prodotti, copia conservata, autore, origine; nuova versione solo se il contenuto cambia; copia eliminata dopo `AURA_VERSIONI_ANNI`, 10); rieseguibile |
@@ -115,19 +116,19 @@ File SQL da eseguire **in ordine**, una sola volta ciascuno, sul database MySQL 
 | `0116_assistenti_rup.sql` | AURA (19/12/2026): `contratti.assistente_rup_email` e `assistente_rup_conferma` (collazione di `rup_email`) e indice; rieseguibile |
 | `0117_siseps.sql` | AURA (19/12/2026): tabelle `siseps_*` (impostazioni, versioni, strutture, abbinamenti alle sedi, posti letto, degenze) e voce «Dati ospedalieri SISEPS» in Archivi → Server MCP (servizio `mcp-siseps`, interno, INSERT IGNORE) per il server MCP dei dati ospedalieri; rieseguibile |
 
-**Tabelle dei dati dell'ufficio tecnico (già «tabelle di NocoBase»).** Ambiti, comuni, sedi, catasto,
+**Tabelle dei dati dell'ufficio tecnico (già «tabelle»).** Ambiti, comuni, sedi, catasto,
 padiglioni, tipi_contratto, operatori, contratti, classificazioni, ruoli, interventi, rup, codici_appalti,
 tipi_ruolo… Fino al 29/11/2026 stavano nel database `nocobase` di produzione, create dallo «schema del piano»
 (`01_struttura.sql` e migrazioni v6-v8, fuori da questa cartella); con la fusione del 29/11 sono passate nel
-database di AURA (`deploy/datitec/fusione`). Dal 18/12/2026 (decisione dell'utente) NocoBase non si usa più e AURA è
+database di AURA. Dal 18/12/2026 (decisione dell'utente) NocoBase non si usa più e AURA è
 l'unica interfaccia del suo database: le migrazioni di AURA possono crearle e cambiarne vincoli, trigger e righe, in
 modo prudente e rieseguibile. **`0029_tabelle_dati_base.sql` le crea nelle installazioni nuove** (struttura
 dell'archivio prima della 0107; poi 0107, 0109 e 0110 fanno il resto come in produzione); in produzione, dove ci sono
 già, non cambia nulla. Le migrazioni si fermano se vengono eseguite per errore sul vecchio database `nocobase`.
-Compatibilità dello schema con i modelli (`common/nocobase/modelli.py`):
-`deploy/manutenzione/verifica_schema_nocobase.py --url <database di AURA>`. Le installazioni di prova che
+Compatibilità dello schema con i modelli (`common/dati_ente/modelli.py`):
+`deploy/manutenzione/verifica_schema_dati.py --url <database di AURA>`. Le installazioni di prova che
 avevano eseguito le vecchie 0030-0032 e 0050-0052 (tabelle parallele con altre colonne, ora tolte) devono
-cancellarle a mano prima delle nuove (progettazione/aura_nocobase.md, "Passaggio").
+cancellarle a mano prima delle nuove (progettazione/aura_dati_ente.md, "Passaggio").
 
 Nuova installazione: MySQL (8.0.29 o successivo: `mysql:8.0` va bene) li esegue da solo, in ordine
 alfabetico, al primo avvio con il volume vuoto (in Kubernetes: ConfigMap `mysql-schema` generata in

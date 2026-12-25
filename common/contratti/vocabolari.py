@@ -1,5 +1,5 @@
 """Tabelle di riferimento di Contratti modificabili in AURA (18/12/2026, decisione dell'utente:
-«nocobase va lasciato fuori, quindi le tabelle devono essere tutte modificabili in AURA»; e
+«le tabelle devono essere tutte modificabili in AURA»; e
 «aura deve essere autonoma anche da bitrix24»). progettazione/aura_contratti.md, «Tabelle
 modificabili, Global e Gare – 18/12/2026».
 
@@ -31,9 +31,9 @@ from typing import Any
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from common.nocobase import scrittura
-from common.nocobase.db import colonne_presenti, colonne_tabella
-from common.nocobase.modelli import (
+from common.dati_ente import scrittura
+from common.dati_ente.db import colonne_presenti, colonne_tabella
+from common.dati_ente.modelli import (
     SIGLA_AQ,
     SIGLA_BG,
     SIGLA_CA,

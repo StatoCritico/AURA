@@ -1,5 +1,9 @@
 # AURA – installazione di prova su datitec
 
+> **Documento storico (29/11/2026).** Racconta la prima installazione, quando i dati stavano in un altro programma. Dal 25/12/2026 quel programma non
+> c'entra più con AURA: i suoi script sono stati tolti dal repository e la variabile `ENTE_DATI` sostituisce quella vecchia. Per installare o aggiornare
+> AURA si seguono la pagina Installazione del sito e `deploy/datitec/aggiornamenti/`.
+
 *29 novembre 2026. Codice: https://github.com/StatoCritico/AURA, ramo `v1` (AGPL-3.0, fork di atti-pa della Provincia di Lucca). Server: datitec (<server>, <IP del server>).*
 
 Scopo: **vedere AURA funzionare sui dati veri di NocoBase** (patrimonio, contratti, codici degli appalti) con l'accesso degli utenti locali. Non è ancora l'uso vero: niente Active Directory né Keycloak, nessun indirizzo `ai-` (si apre dal PC con un tunnel SSH).

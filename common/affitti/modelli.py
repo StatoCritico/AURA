@@ -15,7 +15,7 @@ from typing import Any
 from sqlalchemy import Boolean, Date, Numeric, SmallInteger, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from common.nocobase.modelli import ID, IMPORTO, MQ, BaseNocobase, _fk, _i, _id, _Sistema
+from common.dati_ente.modelli import ID, IMPORTO, MQ, BaseDati, _fk, _i, _id, _Sistema
 
 PERC = Numeric(6, 3)
 USO_DIVERSO, ABITATIVA, FONDO, COMODATO = "Uso diverso", "Abitativa", "Fondo rustico", "Comodato"
@@ -77,11 +77,11 @@ class _Locazione(_Sistema):
     documento: Mapped[str | None] = mapped_column(String(400), info=_i("Documento", aiuto="Percorso del file o della cartella"))
 
 
-class LocazioneAttiva(_Locazione, BaseNocobase):
+class LocazioneAttiva(_Locazione, BaseDati):
     __tablename__ = "affitti_attive"
 
 
-class LocazionePassiva(_Locazione, BaseNocobase):
+class LocazionePassiva(_Locazione, BaseDati):
     __tablename__ = "affitti_passive"
 
 
@@ -98,19 +98,19 @@ class _Rata(_Sistema):
     sollecito: Mapped[date | None] = mapped_column(Date, info=_i("Ultimo sollecito"))
 
 
-class Incasso(_Rata, BaseNocobase):
+class Incasso(_Rata, BaseDati):
     __tablename__ = "affitti_incassi"
 
     contratto_id: Mapped[int] = _fk("affitti_attive", "Locazione attiva", nullable=False)
 
 
-class Pagamento(_Rata, BaseNocobase):
+class Pagamento(_Rata, BaseDati):
     __tablename__ = "affitti_pagamenti"
 
     contratto_id: Mapped[int] = _fk("affitti_passive", "Locazione passiva", nullable=False)
 
 
-class Condominio(_Sistema, BaseNocobase):
+class Condominio(_Sistema, BaseDati):
     __tablename__ = "affitti_condomini"
 
     id: Mapped[int] = _id()
@@ -126,7 +126,7 @@ class Condominio(_Sistema, BaseNocobase):
     documento: Mapped[str | None] = mapped_column(String(400), info=_i("Documento", aiuto="Percorso di regolamento, tabelle e verbali"))
 
 
-class SpesaCondominiale(_Sistema, BaseNocobase):
+class SpesaCondominiale(_Sistema, BaseDati):
     __tablename__ = "affitti_spese"
 
     id: Mapped[int] = _id()
@@ -147,7 +147,7 @@ class SpesaCondominiale(_Sistema, BaseNocobase):
     rimborsato: Mapped[Decimal | None] = mapped_column(IMPORTO, info=_i("Rimborsato €"))
 
 
-class Stima(_Sistema, BaseNocobase):
+class Stima(_Sistema, BaseDati):
     __tablename__ = "affitti_stime"
 
     id: Mapped[int] = _id()
@@ -162,7 +162,7 @@ class Stima(_Sistema, BaseNocobase):
     documento: Mapped[str | None] = mapped_column(String(400), info=_i("Documento"))
 
 
-class Costo(_Sistema, BaseNocobase):
+class Costo(_Sistema, BaseDati):
     __tablename__ = "affitti_costi"
 
     id: Mapped[int] = _id()
@@ -176,7 +176,7 @@ class Costo(_Sistema, BaseNocobase):
 STATI_ASTA = ("In preparazione", "Pubblicata", "Deserta", "Aggiudicata", "Stipulata", "Annullata")
 
 
-class Asta(_Sistema, BaseNocobase):
+class Asta(_Sistema, BaseDati):
     __tablename__ = "affitti_aste"
 
     id: Mapped[int] = _id()
@@ -213,7 +213,7 @@ class Asta(_Sistema, BaseNocobase):
     documento: Mapped[str | None] = mapped_column(String(400), info=_i("Documento"))
 
 
-class Offerta(_Sistema, BaseNocobase):
+class Offerta(_Sistema, BaseDati):
     __tablename__ = "affitti_offerte"
 
     id: Mapped[int] = _id()
@@ -226,7 +226,7 @@ class Offerta(_Sistema, BaseNocobase):
     motivo: Mapped[str | None] = mapped_column(Text, info=_i("Motivo dell'esclusione", tipo="testo_lungo"))
 
 
-class IndiceFoi(_Sistema, BaseNocobase):
+class IndiceFoi(_Sistema, BaseDati):
     __tablename__ = "affitti_indici"
 
     id: Mapped[int] = _id()
@@ -235,7 +235,7 @@ class IndiceFoi(_Sistema, BaseNocobase):
     variazione: Mapped[Decimal] = mapped_column(PERC, info=_i("Variazione annua FOI %", aiuto="Sullo stesso mese dell'anno prima, senza tabacchi"))
 
 
-class TassoLegale(_Sistema, BaseNocobase):
+class TassoLegale(_Sistema, BaseDati):
     __tablename__ = "affitti_tassi"
 
     id: Mapped[int] = _id()
@@ -244,7 +244,7 @@ class TassoLegale(_Sistema, BaseNocobase):
     norma: Mapped[str | None] = mapped_column(String(120), info=_i("Decreto"))
 
 
-class Aggiornamento(_Sistema, BaseNocobase):
+class Aggiornamento(_Sistema, BaseDati):
     """Storico degli aggiornamenti ISTAT applicati: lo scrive solo AURA, non è nella griglia."""
 
     __tablename__ = "affitti_aggiornamenti"

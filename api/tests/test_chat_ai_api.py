@@ -32,7 +32,7 @@ from common.contabilita.modelli import Fattura  # noqa: E402
 from common.contratti.modelli import OrdineLavoro  # noqa: E402
 from common.llm import ClientAnthropic, LlmError  # noqa: E402
 from common.models import Base, Ente, EnteDominio, GruppoVoce, User  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 from common.riservatezza.instradamento import ClientInstradato  # noqa: E402
 
 PASSWORD = "Password-di-prova-1"
@@ -117,7 +117,7 @@ class ChatAi(unittest.TestCase):
         asyncio.run(dati())
         cls.app = create_app(Settings(
             secondo_fattore_amministratori=False, _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False,
-            nocobase_ente="ausl", llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name,
+            ente_dati="ausl", llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name,
             rabbitmq_url="amqp://nessuno:nessuno@127.0.0.1:1/", chiave_cifratura="chiave-di-prova-dei-segreti"))  # fmt: skip
 
     @classmethod

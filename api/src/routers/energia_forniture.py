@@ -18,7 +18,7 @@ from http import HTTPStatus
 from typing import Any, Literal
 
 from auth.gruppi import richiede_voce
-from deps import db, db_nocobase, ente, richiede_ente_nocobase, utente
+from deps import db, db_dati, ente, richiede_ente_dati, utente
 from flask import Blueprint, request
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -36,8 +36,8 @@ from common.energia.forniture import (
 )
 from common.energia.importa_forniture import leggi_consumi
 from common.models import Ente
-from common.nocobase import scrittura
-from common.nocobase.modelli import Sede
+from common.dati_ente import scrittura
+from common.dati_ente.modelli import Sede
 from common.patrimonio import fogli
 from common.patrimonio.tabelle import serializza
 
@@ -64,7 +64,7 @@ CAMPI_CONVENZIONE = ("numero_ordine", "lotto", "determina", "data_determina", "d
 @richiede_voce("energia.contatori", "usa")
 async def importa_consumi():
     """Foglio dei consumi (`file`): anteprima; con `conferma=1` salva. I contatori devono esserci già."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     f = request.files.get("file")
     if f is None or not f.filename:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Scegli un file .xlsx, .xls o .csv")
@@ -77,15 +77,15 @@ async def importa_consumi():
     if not letti.righe:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Nessun consumo riconosciuto: servono i fogli delle fatture di energia "
                         "elettrica o gas, i consumi mensili del gas o i consumi annui dell'acqua")  # fmt: skip
-    return await C.importa(db_nocobase(), letti, utente().username, request.form.get("conferma") == "1")
+    return await C.importa(db_dati(), letti, utente().username, request.form.get("conferma") == "1")
 
 
 # ------------------------------------------------------------------ punti di una convenzione
 
 
 async def _convenzione(id_: int) -> Convenzione:
-    richiede_ente_nocobase()
-    z = await db_nocobase().get(Convenzione, id_)
+    richiede_ente_dati()
+    z = await db_dati().get(Convenzione, id_)
     if z is None or z.valido_al is not None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Convenzione non trovata")
     return z
@@ -102,7 +102,7 @@ def _descrizione(z: Convenzione) -> dict[str, Any]:
 async def punti(convenzione_id: int):
     """Contatori attivi del vettore della convenzione (e quelli aderenti anche se cessati), con i volumi noti."""
     z = await _convenzione(convenzione_id)
-    s = db_nocobase()
+    s = db_dati()
     aderenti = {p.contatore_id: p for p in (await s.scalars(select(PuntoConvenzione).where(
         PuntoConvenzione.convenzione_id == z.id, PuntoConvenzione.valido_al.is_(None)))).all()}  # fmt: skip
     righe = (await s.execute(select(Contatore, Sede.codice, Sede.denominazione).outerjoin(Sede, Sede.id == Contatore.sede_id).where(
@@ -132,7 +132,7 @@ class PuntiIn(BaseModel):
 async def scegli_punti(convenzione_id: int):
     """Contatori aderenti: quelli tolti si chiudono (nessuna riga si cancella), quelli rimessi si riaprono."""
     z = await _convenzione(convenzione_id)
-    s, scelti, chi = db_nocobase(), set(corpo(PuntiIn).contatori), utente().username
+    s, scelti, chi = db_dati(), set(corpo(PuntiIn).contatori), utente().username
     validi = set((await s.scalars(select(Contatore.id).where(
         Contatore.id.in_(scelti), Contatore.vettore == z.vettore, Contatore.valido_al.is_(None)))).all())  # fmt: skip
     if scelti - validi:
@@ -217,7 +217,7 @@ async def analizza():
                         f"{z.vettore.lower()}")  # fmt: skip
     mappatura = z.mappatura
     if not (mappatura or {}).get("ente"):  # dati dell'ente già scritti per un'altra convenzione
-        altre = (await db_nocobase().scalars(select(Convenzione.mappatura).where(
+        altre = (await db_dati().scalars(select(Convenzione.mappatura).where(
             Convenzione.mappatura.is_not(None), Convenzione.valido_al.is_(None)).order_by(Convenzione.id.desc()))).all()  # fmt: skip
         dell_ente = next((x["ente"] for x in altre if x and x.get("ente")), {})
         mappatura = {**(mappatura or {}), "ente": dell_ente}
@@ -236,7 +236,7 @@ async def salva_mappatura(convenzione_id: int):
     z = await _convenzione(convenzione_id)
     z.mappatura = corpo(Mappatura).model_dump()
     scrittura.segna_modifica(z, utente().username)
-    await db_nocobase().commit()
+    await db_dati().commit()
     return {"mappatura": z.mappatura}
 
 
@@ -268,7 +268,7 @@ async def compila():
 
 
 async def _punti_da_scrivere(z: Convenzione, modo: str, m: M.Modulo) -> tuple[list[M.Punto], list[str]]:
-    s = db_nocobase()
+    s = db_dati()
     righe = (await s.execute(select(PuntoConvenzione, Contatore).join(Contatore, Contatore.id == PuntoConvenzione.contatore_id).where(
         PuntoConvenzione.convenzione_id == z.id, PuntoConvenzione.valido_al.is_(None), Contatore.valido_al.is_(None))
         .order_by(Contatore.comune, Contatore.indirizzo, Contatore.codice))).all()  # fmt: skip
@@ -360,8 +360,8 @@ def _elenco(codici: list[str], quanti: int = 10) -> str:
 @richiede_voce("energia.contatori", "usa")
 async def agevolazioni():
     """Elenco Excel dei contatori con accise agevolate o esenti, o con l'IVA diversa dall'aliquota ordinaria del 22%."""
-    richiede_ente_nocobase()
-    s = db_nocobase()
+    richiede_ente_dati()
+    s = db_dati()
     righe = (await s.execute(select(Contatore, Sede.codice).outerjoin(Sede, Sede.id == Contatore.sede_id).where(
         Contatore.valido_al.is_(None), Contatore.stato == "attivo",
         Contatore.accise.in_(("Agevolate", "Esente")) | (Contatore.aliquota_iva.is_not(None) & (Contatore.aliquota_iva != 22)))

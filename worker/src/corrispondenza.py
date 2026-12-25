@@ -23,12 +23,12 @@ PRIMO_GIRO = 150  # secondi dall'avvio: dopo il primo giro dei testi dei documen
 
 
 class LavoriCorrispondenza:
-    def __init__(self, sessionmaker: async_sessionmaker[AsyncSession], settings, sessionmaker_nocobase=None):
-        ente = (getattr(settings, "nocobase_ente", "") or "").strip()
+    def __init__(self, sessionmaker: async_sessionmaker[AsyncSession], settings, sessionmaker_dati=None):
+        ente = (getattr(settings, "ente_dati", "") or "").strip()
         self.sessionmaker = sessionmaker
         self.minuti = int(getattr(settings, "corrispondenza_minuti", 10))
-        self.ricostruzione = Ricostruzione(sessionmaker, sessionmaker_nocobase, ente_archivio=ente)
-        self.incrocio = Incrocio(sessionmaker, sessionmaker_nocobase, getattr(settings, "chiave_cifratura", "") or "", ente_archivio=ente)
+        self.ricostruzione = Ricostruzione(sessionmaker, sessionmaker_dati, ente_archivio=ente)
+        self.incrocio = Incrocio(sessionmaker, sessionmaker_dati, getattr(settings, "chiave_cifratura", "") or "", ente_archivio=ente)
         self._task: asyncio.Task | None = None
         self._prossimo = datetime.now() + timedelta(seconds=PRIMO_GIRO)
         self._ripreso = False

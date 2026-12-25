@@ -132,8 +132,8 @@ async def versioni_nuove(sessioni, cliente: ClienteAcdat, c: AcdatCollegamento, 
 async def _codice_sede(dbn, sede_id: int | None) -> str | None:
     if dbn is None or sede_id is None:
         return None
-    from common.nocobase import scrittura
-    from common.nocobase.modelli import Sede
+    from common.dati_ente import scrittura
+    from common.dati_ente.modelli import Sede
 
     s = await scrittura.leggi(dbn, Sede, sede_id)
     return s.codice if s is not None else None

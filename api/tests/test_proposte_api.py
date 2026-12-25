@@ -1,5 +1,5 @@
 """Modulo RUP («Contratti → Nuovi affidamenti») e attivazione degli amministrativi via HTTP (SQLite, campione
-di common/nocobase/prova.py), CIG e CUP dei contratti (20/12/2026):
+di common/dati_ente/prova.py), CIG e CUP dei contratti (20/12/2026):
 - RUP (solo chi è nella tabella `rup`: altrimenti 403): più bozze, salvataggio parziale, natura dalla categoria,
   importi calcolati, allegati PDF (testo estratto, controllo degli importi), «Invia» con errori → 422 con il
   dizionario, «Invia» giusto → inviata ed e-mail agli Attivatori (Amministrazione → Organizzazione → Gruppi); CPV e CCNL non sono
@@ -117,7 +117,7 @@ class ProposteApi(_Base):
 
         from common import gruppi as G
         from common.models import Ente, Ruolo, User
-        from common.nocobase.modelli import Rup
+        from common.dati_ente.modelli import Rup
 
         motore = create_async_engine(cls.url)
         async with AsyncSession(motore) as db:
@@ -149,7 +149,7 @@ class ProposteApi(_Base):
             # anagrafica del RUP (dati inventati) e un professionista esterno (il CSE) in Operatori
             from common.cifratura import cifra
             from common.contratti.modelli import RupAnagrafica
-            from common.nocobase.modelli import Operatore
+            from common.dati_ente.modelli import Operatore
 
             db.add(RupAnagrafica(ente_id=ente.id, rup_id=50, email="rup.uno@esempio.it", nome="Rup", cognome="Uno",
                                  titolo="Ing.", forma="femminile", luogo_nascita="Paese di Prova (PR)",

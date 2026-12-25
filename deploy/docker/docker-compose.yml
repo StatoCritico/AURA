@@ -63,9 +63,8 @@ x-ambiente: &ambiente
   LOG_LEVEL: ${LOG_LEVEL:-INFO}
   LOG_SQL: "false"
   DATABASE_URL: mysql+aiomysql://atti_pa:${MYSQL_PASSWORD:?manca MYSQL_PASSWORD}@mysql:3306/atti_pa
-  # database NocoBase (facoltativo, progettazione/aura_nocobase.md): vuoto = tabelle nel database di AURA
-  NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}
-  NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+  # ente a cui appartengono sedi, catasto e contratti (progettazione/aura_dati_ente.md); vuoto = tutti
+  ENTE_DATI: ${ENTE_DATI:-}
   RABBITMQ_URL: amqp://atti_pa:${RABBITMQ_PASSWORD:?manca RABBITMQ_PASSWORD}@rabbitmq:5672/
   RABBITMQ_PREFISSO: atti-pa
   JWT_SECRET: ${JWT_SECRET:?manca JWT_SECRET}
@@ -449,14 +448,14 @@ services:
     profiles: [mcp]
     environment:
       DATABASE_URL: mysql+aiomysql://atti_pa:${MYSQL_PASSWORD:?manca MYSQL_PASSWORD}@mysql:3306/atti_pa
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      ENTE_DATI: ${ENTE_DATI:-}
       EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
       EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
       RISERVATEZZA_MODALITA: ${RISERVATEZZA_MODALITA:-bilanciata}
       RISERVATEZZA_HOST_INTERNI: ${RISERVATEZZA_HOST_INTERNI:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
-      # codice dell'ente servito (vuoto = NOCOBASE_ENTE o l'unico ente attivo); chiave facoltativa,
+      # codice dell'ente servito (vuoto = ENTE_DATI o l'unico ente attivo); chiave facoltativa,
       # da scrivere anche in Archivi → Server MCP (intestazione Authorization)
       SPECIALISTICA_MCP_ENTE: ${SPECIALISTICA_MCP_ENTE:-}
       SPECIALISTICA_MCP_CHIAVE: ${SPECIALISTICA_MCP_CHIAVE:-}
@@ -480,7 +479,7 @@ services:
     profiles: [mcp]
     environment:
       DATABASE_URL: mysql+aiomysql://atti_pa:${MYSQL_PASSWORD:?manca MYSQL_PASSWORD}@mysql:3306/atti_pa
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      ENTE_DATI: ${ENTE_DATI:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       SISEPS_MCP_ENTE: ${SISEPS_MCP_ENTE:-}
       SISEPS_MCP_CHIAVE: ${SISEPS_MCP_CHIAVE:-}
@@ -504,8 +503,7 @@ services:
     profiles: [mcp]
     environment:
       DATABASE_URL: mysql+aiomysql://atti_pa:${MYSQL_PASSWORD:?manca MYSQL_PASSWORD}@mysql:3306/atti_pa
-      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # contratti di AURA; vuoto = lo stesso database
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      ENTE_DATI: ${ENTE_DATI:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       ANAC_MCP_ENTE: ${ANAC_MCP_ENTE:-}
       ANAC_MCP_CHIAVE: ${ANAC_MCP_CHIAVE:-}
@@ -529,8 +527,7 @@ services:
     profiles: [mcp]
     environment:
       DATABASE_URL: mysql+aiomysql://atti_pa:${MYSQL_PASSWORD:?manca MYSQL_PASSWORD}@mysql:3306/atti_pa
-      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # contratti di AURA; vuoto = lo stesso database
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      ENTE_DATI: ${ENTE_DATI:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       CHIAVE_CIFRATURA: ${CHIAVE_CIFRATURA:?manca CHIAVE_CIFRATURA}
       PROTOCOLLO_MCP_ENTE: ${PROTOCOLLO_MCP_ENTE:-}
@@ -554,8 +551,7 @@ services:
     profiles: [mcp]
     environment:
       DATABASE_URL: mysql+aiomysql://atti_pa:${MYSQL_PASSWORD:?manca MYSQL_PASSWORD}@mysql:3306/atti_pa
-      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # dati dell'energia; vuoto = lo stesso database
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      ENTE_DATI: ${ENTE_DATI:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       ENERGIA_MCP_ENTE: ${ENERGIA_MCP_ENTE:-}
       ENERGIA_MCP_CHIAVE: ${ENERGIA_MCP_CHIAVE:-}
@@ -577,8 +573,7 @@ services:
     profiles: [mcp]
     environment:
       DATABASE_URL: mysql+aiomysql://atti_pa:${MYSQL_PASSWORD:?manca MYSQL_PASSWORD}@mysql:3306/atti_pa
-      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # contratti; vuoto = lo stesso database
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      ENTE_DATI: ${ENTE_DATI:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       ARCHIVIO_DIR: /var/lib/atti-pa/archivio
       CHIAVE_CIFRATURA: ${CHIAVE_CIFRATURA:?manca CHIAVE_CIFRATURA}
@@ -611,8 +606,7 @@ services:
     profiles: [mcp]
     environment:
       DATABASE_URL: mysql+aiomysql://atti_pa:${MYSQL_PASSWORD:?manca MYSQL_PASSWORD}@mysql:3306/atti_pa
-      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # sedi e contratti; vuoto = lo stesso database
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      ENTE_DATI: ${ENTE_DATI:-}
       AURA_ARCHIVIO_CONTRATTI: ${AURA_ARCHIVIO_CONTRATTI:-/mnt/CONTRATTI}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       BIM_MCP_ENTE: ${BIM_MCP_ENTE:-}
@@ -638,8 +632,7 @@ services:
     profiles: [mcp]
     environment:
       DATABASE_URL: mysql+aiomysql://atti_pa:${MYSQL_PASSWORD:?manca MYSQL_PASSWORD}@mysql:3306/atti_pa
-      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # nomi delle sedi; vuoto = lo stesso database
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      ENTE_DATI: ${ENTE_DATI:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       ACDAT_MCP_ENTE: ${ACDAT_MCP_ENTE:-}
       ACDAT_MCP_CHIAVE: ${ACDAT_MCP_CHIAVE:-}
@@ -663,7 +656,7 @@ services:
     profiles: [mcp]
     environment:
       DATABASE_URL: mysql+aiomysql://atti_pa:${MYSQL_PASSWORD:?manca MYSQL_PASSWORD}@mysql:3306/atti_pa
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      ENTE_DATI: ${ENTE_DATI:-}
       CHIAVE_CIFRATURA: ${CHIAVE_CIFRATURA:?manca CHIAVE_CIFRATURA}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       RAG_MCP_ADATTATORE: ${RAG_MCP_ADATTATORE:-francesco74}

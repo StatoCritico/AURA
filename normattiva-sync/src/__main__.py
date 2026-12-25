@@ -11,8 +11,7 @@ from datetime import datetime
 
 from common.config import get_settings
 from common.db import crea_engine, crea_sessionmaker
-from common.monitoraggio.avvisi import avvisa_modifiche, lettore_nocobase
-from common.nocobase.db import crea_engine_nocobase
+from common.monitoraggio.avvisi import avvisa_modifiche, lettore_contratti
 from common.log import configura_da_ambiente
 from common.normattiva import NormattivaClient, NormattivaError
 from job import SyncJob
@@ -24,14 +23,12 @@ log = logging.getLogger("normattiva_sync")
 async def main() -> int:
     settings = get_settings()
     engine = crea_engine(settings.database_url)
-    # contratti e RUP di NocoBase per gli avvisi (senza NOCOBASE_DATABASE_URL: stesso database)
-    engine_nocobase = crea_engine_nocobase(settings.nocobase_database_url)
     sessioni = crea_sessionmaker(engine)
-    contratti = lettore_nocobase(crea_sessionmaker(engine_nocobase) if engine_nocobase else sessioni)
+    contratti = lettore_contratti(sessioni)  # contratti e RUP per gli avvisi
 
     async def avvisi() -> dict:
         async with sessioni() as s:
-            return await avvisa_modifiche(s, contratti, ente_nocobase=settings.nocobase_ente or None)
+            return await avvisa_modifiche(s, contratti, ente_dei_dati=settings.ente_dati or None)
 
     try:
         async with NormattivaClient(
@@ -54,8 +51,6 @@ async def main() -> int:
         return 2
     finally:
         await engine.dispose()
-        if engine_nocobase is not None:
-            await engine_nocobase.dispose()
 
     log.info(
         "Esito %s: %d atti modificati, %d articoli controllati, %d aggiornati, %d errori",

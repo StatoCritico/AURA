@@ -1,5 +1,5 @@
 """Cronologia del contratto via HTTP (GET /api/v1/contratti/contratti/<id>/cronologia) sul
-campione di NocoBase in SQLite (common/nocobase/prova.py) e su una cartella CONTRATTI temporanea:
+campione dei dati in SQLite (common/dati_ente/prova.py) e su una cartella CONTRATTI temporanea:
 fonte sempre presente, conflitto tra il campo data_inizio e la data nel nome del verbale di
 consegna, date parziali, lacune con la soglia, scadenze indicative, ordini di lavoro e storico
 come fonti, apertura del documento di una fonte (e rifiuto dei percorsi fuori cartella),

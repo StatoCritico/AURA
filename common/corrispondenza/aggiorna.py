@@ -25,8 +25,8 @@ from common.corrispondenza import messaggi
 from common.corrispondenza import modelli as M
 from common.corrispondenza import riconosci as R
 from common.models import Ente, EnteDominio, TestoDocumento
-from common.nocobase import scrittura
-from common.nocobase.modelli import Contratto, Operatore
+from common.dati_ente import scrittura
+from common.dati_ente.modelli import Contratto, Operatore
 
 log = logging.getLogger("common.corrispondenza.aggiorna")
 

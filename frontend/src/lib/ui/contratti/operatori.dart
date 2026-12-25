@@ -34,7 +34,7 @@ List<ColonnaTabella> colonneOperatori({bool modificabili = true}) {
   ];
 }
 
-/// Voce "Operatori" (tabella operatori di NocoBase): elenco con ricerca libera, vista doppia
+/// Voce "Operatori" (tabella operatori): elenco con ricerca libera, vista doppia
 /// Elenco/Scheda, nuovo operatore, importazione da CSV ed esportazione in CSV (dati presenti o
 /// modello vuoto). Un operatore non si cancella: si chiude (valido_al).
 class OperatoriPage extends StatefulWidget {

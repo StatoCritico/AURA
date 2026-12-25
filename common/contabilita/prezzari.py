@@ -325,7 +325,7 @@ def filtra(c: Confronto, stato: str | None, q: str | None, cerca: Callable[[str]
 async def applicabili(db: AsyncSession, sd: AsyncSession, contratti: Iterable[Any], colonne: Iterable[str]) -> dict[int, dict[str, Any]]:
     """{contratto: {id, nome, anno, territorio, ereditato}}: il prezzario scritto nel contratto o, se manca, quello del suo accordo quadro.
     [colonne]: quelle presenti nella tabella dei contratti (senza la migrazione 0178 non ce n'è nessuno)."""
-    from common.nocobase.modelli import Contratto
+    from common.dati_ente.modelli import Contratto
 
     if "prezzario_id" not in colonne:
         return {}

@@ -43,14 +43,14 @@ from common.contratti.modelli import OrdineLavoro, PropostaContratto
 from common.corrispondenza import elenco as E
 from common.corrispondenza import modelli as CM
 from common.models import Bozza, Fase, ModelloAtto
-from common.nocobase import scrittura
-from common.nocobase.db import colonne_presenti, ha_colonna
-from common.nocobase.modelli import Contratto, Operatore, Ruolo, TipoContratto
+from common.dati_ente import scrittura
+from common.dati_ente.db import colonne_presenti, ha_colonna
+from common.dati_ente.modelli import Contratto, Operatore, Ruolo, TipoContratto
 from common.procedimento import economico as EC
 from common.procedimento import modelli as M
 from common.procedimento import regole as R
 from common.procedimento import stato as S
-from deps import audit, db, db_nocobase, db_nocobase_ente, ente_id, richiede_ente_nocobase, utente
+from deps import audit, db, db_dati, db_dati_ente, ente_id, richiede_ente_dati, utente
 from web import ErroreApi, allegato, corpo, nessun_contenuto
 
 bp = Blueprint("procedimento", __name__, url_prefix="/api/v1/procedimento")
@@ -115,8 +115,8 @@ class Dati:
 
 
 async def _leggi(contratto_id: int, *, scrivi: bool = False) -> Dati:
-    richiede_ente_nocobase()
-    dbn = db_nocobase()
+    richiede_ente_dati()
+    dbn = db_dati()
     c = await scrittura.leggi(dbn, Contratto, contratto_id)
     if c is None:
         raise _non_trovato("Contratto")
@@ -153,12 +153,12 @@ async def _leggi(contratto_id: int, *, scrivi: bool = False) -> Dati:
 
 
 async def _permessi() -> rd.Permessi:
-    return await rd.permessi(db(), db_nocobase_ente(), utente(), ente_id())
+    return await rd.permessi(db(), db_dati_ente(), utente(), ente_id())
 
 
 async def _cartella(d: Dati, *, anche_assente: bool = False) -> tuple[Path | None, str | None]:
     """(cartella del contratto, avviso)."""
-    c = await aa.contratto(db(), ente_id(), d.id, dbn=db_nocobase())
+    c = await aa.contratto(db(), ente_id(), d.id, dbn=db_dati())
     try:
         cartella = await aa.cartella_contratto(db(), c, ente_id()) if c else None
     except aa.CartellaNonValida:
@@ -234,10 +234,18 @@ def _testata(d: Dati) -> dict[str, Any]:
 @bp.get("/contratti")
 @richiede_voce("procedimento", G.MOSTRA)
 async def contratti():
-    dbn = db_nocobase_ente()
+    """Tutti i contratti; `lavori`: quelli che si propongono nella scelta (gli altri si aprono dai collegamenti)."""
+    from routers.contabilita_comune import solo_lavori
+
+    dbn = db_dati_ente()
     p = await _permessi()
     elenco = await aa.contratti(db(), ente_id(), dbn=dbn) if dbn is not None else None
+    lavori = set()
+    if elenco:
+        q = (await scrittura.seleziona(dbn, Contratto)).where(solo_lavori(await colonne_presenti(dbn, Contratto)))
+        lavori = {str(i) for i in await dbn.scalars(q.with_only_columns(Contratto.id))}
     return [{"id": c["id"], "etichetta": c["etichetta"], "operatore": c["operatore"], "cig": c["cig"], "stato": c["stato"],
+             "lavori": c["id"] in lavori,
              "modificabile": p.contratto_visibile(c["id"])} for c in elenco or []]  # fmt: skip
 
 
@@ -334,7 +342,7 @@ async def attivita(contratto_id: int):
     p = await _permessi()
     lettere = await _lettere(d, p)
     elenco, info = await _stato_fasi(d, lettere)
-    candidati = await candidati_contratto(db_nocobase(), db(), ente_id(), d.c)
+    candidati = await candidati_contratto(db_dati(), db(), ente_id(), d.c)
     avvisi = list(info["avvisi"])
     file_lettere: dict[str, int] = {}
     if info["cartella"] is not None:
@@ -381,7 +389,7 @@ async def file(contratto_id: int):
 
 async def _incarichi(d: Dati) -> list[dict[str, Any]]:
     """Ruoli che servono il contratto, con il contratto dell'incarico."""
-    dbn = db_nocobase()
+    dbn = db_dati()
     if not await ha_colonna(dbn, Ruolo, "contratto_servito_id"):
         return []
     ruoli = list(await dbn.scalars((await scrittura.seleziona(dbn, Ruolo)).where(Ruolo.contratto_servito_id == d.c.id).order_by(Ruolo.id)))
@@ -469,7 +477,7 @@ async def togli_voce(contratto_id: int, voce_id: int):
 
 async def _date_proposte(d: Dati, cartella: Path | None) -> dict[str, dict[str, Any]]:
     """Consegna e ultimazione trovate nei documenti, con la fonte: proposte, non scritte."""
-    candidati = await candidati_contratto(db_nocobase(), db(), ente_id(), d.c)
+    candidati = await candidati_contratto(db_dati(), db(), ente_id(), d.c)
     if cartella is not None:
         candidati += (await asyncio.to_thread(CR.documenti_cartella, cartella))[0]
     proposte = {}
@@ -588,7 +596,7 @@ async def salva_certificato(contratto_id: int):
 # --------------------------------------------------------------------------- collegamenti (ruoli professionali)
 
 async def _collegamenti(d: Dati) -> dict[str, Any]:
-    dbn = db_nocobase()
+    dbn = db_dati()
     risposta = _testata(d) | {"lavori": d.lavori, "modificabile": (await _permessi()).contratto_visibile(d.id)}
     if not d.lavori:  # incarico o servizio: i lavori che serve
         serviti = []
@@ -633,7 +641,7 @@ async def collegamenti(contratto_id: int):
 async def candidati(contratto_id: int):
     """Incarichi professionali e servizi da collegare: prima quelli con lo stesso CUP, poi i più recenti."""
     d = await _leggi(contratto_id)
-    dbn = db_nocobase()
+    dbn = db_dati()
     q = (await scrittura.seleziona(dbn, Contratto)).where(Contratto.id != d.c.id, or_(Contratto.categoria.in_(("I", "E", "S")), *(
         [Contratto.natura.in_(("servizi", "servizi_intellettuali"))] if "natura" in d.colonne else [])))  # fmt: skip
     operatori = {o.id: o.denominazione for o in await dbn.scalars(await scrittura.seleziona(dbn, Operatore, anche_chiusi=True))}
@@ -667,7 +675,7 @@ async def collega(contratto_id: int):
     d = await _leggi(contratto_id, scrivi=True)
     if not d.lavori:
         raise ErroreApi(HTTPStatus.CONFLICT, "I ruoli professionali si collegano ai contratti di lavori: apri il contratto dei lavori")
-    dbn = db_nocobase()
+    dbn = db_dati()
     if not await ha_colonna(dbn, Ruolo, "contratto_servito_id"):
         raise ErroreApi(HTTPStatus.CONFLICT, "Manca la migrazione v8 dell'archivio dei ruoli")
     collega_nome = (dati.collega or "").strip() or None
@@ -699,7 +707,7 @@ async def collega(contratto_id: int):
 @_scheda("collegamenti", G.USA)
 async def scollega(contratto_id: int, ruolo_id: int):
     d = await _leggi(contratto_id, scrivi=True)
-    dbn = db_nocobase()
+    dbn = db_dati()
     r = await scrittura.leggi(dbn, Ruolo, ruolo_id, anche_chiusi=False) if await ha_colonna(dbn, Ruolo, "contratto_servito_id") else None
     if r is None or r.contratto_servito_id != d.c.id:
         raise _non_trovato("Collegamento")

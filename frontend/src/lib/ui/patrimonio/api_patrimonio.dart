@@ -91,7 +91,8 @@ class ColonnaPatrimonio {
         sistema = j['sistema'] == true,
         aiuto = j['aiuto'] as String?,
         opzioni = [for (final o in (j['opzioni'] as List? ?? const [])) o.toString()],
-        rif = j['rif'] as String?;
+        rif = j['rif'] as String?,
+        elenco = j['elenco'] as String?;
 
   final String campo;
   final String etichetta;
@@ -101,13 +102,16 @@ class ColonnaPatrimonio {
   final bool solaLettura;
   final bool obbligatoria;
 
-  /// Colonna di sistema di NocoBase (uuid, valido_dal, creato_il, bitrix_id...): sola lettura.
+  /// Colonna di sistema (uuid, valido_dal, creato_il, bitrix_id...): sola lettura.
   final bool sistema;
 
   /// Commento della colonna nel database (es. «NXXX. Il primo carattere è il numero dell'ambito»).
   final String? aiuto;
   final List<String> opzioni;
   final String? rif;
+
+  /// «utenti» o «persone»: si sceglie da una tendina che si apre subito, in ordine di cognome.
+  final String? elenco;
 }
 
 /// Una schermata della pagina remota delle visure: [numero] crescente (`X-Schermo-N`) e i byte JPEG.
@@ -188,9 +192,15 @@ class ApiPatrimonio {
     }
   }
 
+  final _nomi = <String, String>{};
+
+  /// Come si mostra una voce proposta: «Rossi Maria (m.rossi)» per il nome utente.
+  String nomeSuggerito(String voce) => _nomi[voce] ?? voce;
+
   /// Nomi che AURA conosce per una colonna di testo (utenti, operatori, comuni...) e quelli già scritti nella colonna.
   Future<List<String>> suggerimenti(String tabella, String campo, String q) async {
     final r = await api.get('$percorsoPatrimonio/$tabella/suggerimenti/$campo', query: {'q': q}) as Map<String, dynamic>;
+    (r['etichette'] as Map?)?.forEach((k, v) => _nomi['$k'] = '$v');
     return [for (final v in r['voci'] as List? ?? const []) '$v'];
   }
 

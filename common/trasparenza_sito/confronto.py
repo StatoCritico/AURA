@@ -15,7 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from common.contratti.cig import cig_valido, correzioni_possibili, messaggio_cig, normalizza
-from common.nocobase.modelli import CATEGORIE_CONTRATTO, Cig, Contratto, Operatore
+from common.dati_ente.modelli import CATEGORIE_CONTRATTO, Cig, Contratto, Operatore
 from common.trasparenza_sito.modelli import Esclusione, Obbligo, Pubblicato
 
 ANNO_DAL = 2024  # gli obblighi della delibera ANAC 264/2023 valgono dalle procedure del 2024

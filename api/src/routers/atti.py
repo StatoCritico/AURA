@@ -27,7 +27,7 @@ from deps import (
     audit,
     autenticato,
     db,
-    db_nocobase_ente,
+    db_dati_ente,
     ente_id,
     impostazioni,
     solo_admin,
@@ -180,20 +180,20 @@ class FiltroContratti(BaseModel):
 async def elenco_contratti():
     """Contratti per il filtro e per "Nuovo atto"; `disponibili` false finché l'area
     Contratti non ha creato la tabella."""
-    elenco = await contratti_nocobase(db(), parametri(FiltroContratti).q)
+    elenco = await contratti_dati(db(), parametri(FiltroContratti).q)
     return {"disponibili": elenco is not None, "contratti": elenco or []}
 
 
-async def contratti_nocobase(sessione, q: str | None = None) -> list[dict] | None:
-    """Contratti di NocoBase (None se l'ente non ne vede i dati o la tabella non c'è)."""
-    dbn = db_nocobase_ente()
+async def contratti_dati(sessione, q: str | None = None) -> list[dict] | None:
+    """Contratti (None se l'ente non ne vede i dati o la tabella non c'è)."""
+    dbn = db_dati_ente()
     if dbn is None:
         return None
     return await aa.contratti(sessione, ente_id(), q, dbn=dbn)
 
 
-async def contratto_nocobase(sessione, contratto_id: str) -> dict | None:
-    dbn = db_nocobase_ente()
+async def contratto_dati(sessione, contratto_id: str) -> dict | None:
+    dbn = db_dati_ente()
     if dbn is None:
         return None
     return await aa.contratto(sessione, ente_id(), contratto_id, dbn=dbn)
@@ -204,7 +204,7 @@ async def contratto_nocobase(sessione, contratto_id: str) -> dict | None:
 async def filtro_rup():
     """Filtro per RUP di "I miei atti" per l'utente corrente: modalità (tutti / rup / propri),
     se è bloccato, il RUP fisso e i RUP tra cui scegliere."""
-    return (await aa.ambito_atti(db(), db_nocobase_ente(), utente())).out()
+    return (await aa.ambito_atti(db(), db_dati_ente(), utente())).out()
 
 
 def _oggi() -> date:
@@ -220,7 +220,7 @@ class FiltroCodici(BaseModel):
 async def elenco_codici():
     """Codici dei contratti pubblici e quello vigente nella data (predefinito: oggi)."""
     giorno = parametri(FiltroCodici).data or _oggi()
-    elenco, da_tabella = await aa.codici(db(), ente_id(), dbn=db_nocobase_ente())
+    elenco, da_tabella = await aa.codici(db(), ente_id(), dbn=db_dati_ente())
     vigente = aa.codice_vigente(elenco, giorno)
     return {"data": giorno.isoformat(), "da_tabella": da_tabella, "codici": elenco,
             "vigente_id": vigente and vigente["id"]}  # fmt: skip
@@ -272,7 +272,7 @@ async def destinazione(sessione, contratto_id: str | None, fase_id: str | None,
     fase = await _fase(sessione, fase_id) if fase_id else None
     radici = await aa.radici_consentite(sessione, ente_id())
     if contratto_id:
-        c = await contratto_nocobase(sessione, contratto_id)
+        c = await contratto_dati(sessione, contratto_id)
         if c is None:
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Contratto inesistente")
         try:
@@ -318,7 +318,7 @@ async def ordini_del_contratto():
     from common.contratti.odl import nome_odl
 
     q = parametri(FiltroOrdini)
-    c = await contratto_nocobase(db(), q.contratto_id)
+    c = await contratto_dati(db(), q.contratto_id)
     if c is None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Contratto inesistente")
     if not codl.contabilita_per_odl(c.get("tipo")):

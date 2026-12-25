@@ -12,7 +12,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from common.energia import cliente as C
 from common.energia import registro
 from common.energia.registro import Tabella
-from common.nocobase.modelli import BaseNocobase, _fk, _i, _id, _Sistema
+from common.dati_ente.modelli import BaseDati, _fk, _i, _id, _Sistema
 from common.patrimonio import modelli as PM
 
 
@@ -29,7 +29,7 @@ def _installa(tabella: str, scheda: str, crea) -> type:
 
 
 def _contatori():
-    class ContatoreFinto(_Sistema, BaseNocobase):
+    class ContatoreFinto(_Sistema, BaseDati):
         __tablename__ = "energia_contatori"
         id: Mapped[int] = _id()
         sede_id: Mapped[int | None] = _fk("sedi", "Sede")
@@ -47,7 +47,7 @@ def _contatori():
 
 
 def _consumi():
-    class ConsumoFinto(_Sistema, BaseNocobase):
+    class ConsumoFinto(_Sistema, BaseDati):
         __tablename__ = "energia_consumi"
         id: Mapped[int] = _id()
         contatore_id: Mapped[int] = _fk("energia_contatori", "Contatore", nullable=False)
@@ -62,7 +62,7 @@ def _consumi():
 
 
 def _impianti():
-    class ImpiantoFinto(_Sistema, BaseNocobase):
+    class ImpiantoFinto(_Sistema, BaseDati):
         __tablename__ = "energia_impianti"
         id: Mapped[int] = _id()
         sede_id: Mapped[int] = _fk("sedi", "Sede", nullable=False)
@@ -76,7 +76,7 @@ def _impianti():
 
 
 def _ape():
-    class ApeFinto(_Sistema, BaseNocobase):
+    class ApeFinto(_Sistema, BaseDati):
         __tablename__ = "energia_ape"
         id: Mapped[int] = _id()
         sede_id: Mapped[int] = _fk("sedi", "Sede", nullable=False)
@@ -125,9 +125,9 @@ class ClienteFinto(C.ClienteEnergia):
 
 
 async def sedi_di_prova(sessione, n: int = 2) -> list:
-    """Le prime [n] sedi del campione di common/nocobase/prova.py."""
+    """Le prime [n] sedi del campione di common/dati_ente/prova.py."""
     from sqlalchemy import select
 
-    from common.nocobase.modelli import Sede
+    from common.dati_ente.modelli import Sede
 
     return list((await sessione.scalars(select(Sede).where(Sede.valido_al.is_(None)).order_by(Sede.codice).limit(n))).all())

@@ -5,7 +5,7 @@ stato_aggiornamento) con il protocollo MCP di common/mcp_server/protocollo.py su
 (common/mcp_server/asgi.py: POST /mcp, /healthz, /ready). Legge solo la copia locale nel database di AURA
 (tabelle siseps_*, aggiornate dal worker), mai ReportER in tempo reale.
 
-Un server per ente: `SISEPS_MCP_ENTE` (codice; vuoto = `NOCOBASE_ENTE` o l'unico ente attivo). Chiave
+Un server per ente: `SISEPS_MCP_ENTE` (codice; vuoto = `ENTE_DATI` o l'unico ente attivo). Chiave
 facoltativa: con `SISEPS_MCP_CHIAVE` ogni richiesta a /mcp deve portarla nell'intestazione
 `SISEPS_MCP_INTESTAZIONE` (predefinita Authorization, «Bearer» facoltativo), come la chiave che
 l'amministratore scrive in Archivi → Server MCP.
@@ -92,7 +92,7 @@ def crea_app() -> App:
     configura_da_ambiente()
     settings = get_settings()
     engine = crea_engine(settings.database_url)
-    servizio = Servizio(crea_sessionmaker(engine), ente=settings.siseps_mcp_ente or settings.nocobase_ente,
+    servizio = Servizio(crea_sessionmaker(engine), ente=settings.siseps_mcp_ente or settings.ente_dati,
                         chiave=settings.siseps_mcp_chiave, intestazione=settings.siseps_mcp_intestazione)  # fmt: skip
     if not servizio.chiave:
         log.info("Server MCP senza chiave d'accesso: raggiungibile solo dalla rete interna")

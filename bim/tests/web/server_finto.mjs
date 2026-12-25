@@ -18,7 +18,7 @@ const bim = path.resolve(qui, '../..');
 const servizio = process.env.BIM_SERVER ?? path.join(bim, 'src/server');
 const cartella = process.env.BIM_PROVE ?? path.join(os.tmpdir(), 'aura_bim_prove');
 export const CSP = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; "
-  + "connect-src 'self'; img-src 'self' data: blob:; font-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'";
+  + "connect-src 'self' https://tile.openstreetmap.org https://geoportale.agea.gov.it https://eugenio.statocritico.it; img-src 'self' data: blob:; font-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'";
 
 const carica = (nome) => import(pathToFileURL(path.join(servizio, nome)).href);
 const TIPI = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.map': 'application/json' };
@@ -33,6 +33,35 @@ export function converti(ifc) {
   }
   return uscita;
 }
+
+// ---- dintorni finti: una sede, un archivio con una cella di edifici, tessere di un colore solo --------------
+// CONTESTO_VERO=lat,lon prova invece le fonti vere (EuGEnio, AGEA, OpenStreetMap) attorno a quel punto.
+const VERO = process.env.CONTESTO_VERO?.split(',').map(Number);
+const [LAT, LON] = VERO ?? [44.405, 12.205];
+const mappa3d = path.join(bim, '../frontend/src/web/mappa3d');
+const metri = (e, n) => [LON + e / (111320 * Math.cos((LAT * Math.PI) / 180)), LAT + n / 110574];
+const casa = (id, e, n, l, p, gronda, altro = {}) => ({ type: 'Feature',
+  properties: { id, edificio: id, gronda, colmo: null, h: gronda, ...altro },
+  geometry: { type: 'Polygon', coordinates: [[[e, n], [e + l, n], [e + l, n + p], [e, n + p], [e, n]].map(([x, y]) => metri(x, y))] } });
+/** «sopra» sta al posto del modello; gli altri attorno */
+export const EDIFICI = [casa('sopra', -4, -3, 8, 6, 6), casa('nord', -10, 40, 20, 10, 9), casa('est', 60, -5, 12, 12, 7), casa('sud', -8, -60, 30, 9, 4)];
+const cellaDi = (x) => Math.floor(x / 0.01 + 1e-9);
+const ARCHIVIO = '/edifici3d/prova/';
+function dintorni(p, porta) {
+  if (p === '/edifici3d/archivi.json') return { archivi: [{ base: ARCHIVIO, nome: 'Prova', attribuzione: 'Edifici di prova', riquadro: [LON - 0.05, LAT - 0.05, LON + 0.05, LAT + 0.05] }] };
+  if (p === `${ARCHIVIO}indice.json`) return { cella: 0.01, nomi_celle: [`${cellaDi(LON)}_${cellaDi(LAT)}`] };
+  if (p === `${ARCHIVIO}contesto/${cellaDi(LON)}_${cellaDi(LAT)}.json`) return { type: 'FeatureCollection', features: EDIFICI };
+  if (p === '/api/v1/patrimonio/mappa/tetti') return { tetti: {}, modificabile: false };
+  if (p === '/api/v1/patrimonio/mappa/config') {
+    const fonte = (id, nome, attribuzione, url, altro) => ({ id, nome, attribuzione, zoom_max: 18, ...(VERO ? { diretta: { url } } : {}), ...altro });
+    return { edifici3d: VERO ? 'https://eugenio.statocritico.it' : `http://localhost:${porta}`, fonti: [
+      fonte('mappa', 'Mappa', '© contributori OpenStreetMap (ODbL)', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
+      fonte('ortofoto', 'Ortofoto AGEA', 'AGEA, ortofoto RGB {anni} (CC BY 4.0)',
+        'https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_{anno}/ImageServer/tile/{z}/{y}/{x}', { anni: [2024, 2023, 2022] })] };
+  }
+  return null;
+}
+const TESSERA = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEUlEQVR4nGOo6Imq6IligFAAJs4FeWiQqrQAAAAASUVORK5CYII=', 'base64');
 
 const testo = (v) => (v === true ? 'vero' : v === false ? 'falso' : String(v));
 /** Ricerca come common/bim/esplora.py, ridotta a ciò che serve alle prove. */
@@ -96,6 +125,8 @@ export async function avvia(porta = 8790, altri = []) {
         esiti: Object.entries({ aggiunti: 'aggiunto', tolti: 'tolto', modificati: 'modificato' }).flatMap(([k, tipo]) => cambi[k].map(({ modifiche, ...x }) => ({ chiave: `${tipo}.${x.guid}`, tipo, versione: tipo === 'tolto' ? V1 : V2, stato: 'nuovo', ...x, campi: modifiche }))), creato_il: '2026-12-24T08:10:00Z' },
     ],
     richieste: [], violazioni: [],
+    // GET /bim/contesto: sede senza coordinate con `sede: null`
+    sede: { id: 1, nome: 'Sede di prova', lat: LAT, lon: LON }, posizione: null,
   };
 
   const json = (res, dati, codice = 200) => res.writeHead(codice, { 'Content-Type': 'application/json; charset=utf-8' }).end(JSON.stringify(dati));
@@ -118,6 +149,18 @@ export async function avvia(porta = 8790, altri = []) {
         if (!f.startsWith(path.resolve(bim, 'dist/web') + path.sep) || !fs.existsSync(f)) return res.writeHead(404).end('Non trovato');
         return res.writeHead(200, { 'Content-Type': TIPI[path.extname(f)] ?? 'application/octet-stream' }).end(fs.readFileSync(f));
       }
+      if (p.startsWith('/mappa3d/')) {
+        const f = path.resolve(mappa3d, p.slice(9));
+        if (!f.startsWith(mappa3d + path.sep) || !fs.existsSync(f)) return res.writeHead(404).end('Non trovato');
+        return res.writeHead(200, { 'Content-Type': TIPI[path.extname(f)] ?? 'application/octet-stream' }).end(fs.readFileSync(f));
+      }
+      if (p.startsWith('/api/v1/patrimonio/mappa/tessere/')) {
+        // come AGEA: 2024 vuota (PNG piccolo), 2023 c'è; quella finta resta un PNG piccolo, quindi si dà come JPEG
+        const vuota = u.searchParams.get('anno') === '2024';
+        return res.writeHead(200, { 'Content-Type': vuota ? 'image/png' : 'image/jpeg' }).end(TESSERA);
+      }
+      const attorno = dintorni(p, server.address().port);
+      if (attorno) return json(res, attorno);
       if (!p.startsWith('/api/v1/bim')) return res.writeHead(404).end('Non trovato');
       const pezzi = p.slice(12).split('/').filter(Boolean);
       stato.richieste.push(`${req.method} ${p}`);
@@ -130,11 +173,28 @@ export async function avvia(porta = 8790, altri = []) {
         return res.writeHead(200, { 'Content-Type': cosa === 'frag' ? 'application/octet-stream' : 'application/json', 'Content-Length': fs.statSync(f).size }).end(fs.readFileSync(f));
       }
       if (voce === 'viste' || voce === 'ricerche' || voce === 'verifiche') {
+        // il worker finto: una ricerca di interferenze finisce al terzo sguardo, con gli esiti veri di V1 e IMP
+        if (req.method === 'GET' && voce === 'verifiche' && !id) {
+          for (const x of stato.verifiche) {
+            if (x.stato !== 'in_coda' || (x.sguardi = (x.sguardi ?? 0) + 1) < 3) continue;
+            Object.assign(x, { stato: 'pronto', riepilogo: clash.riepilogo, esiti: clash.esiti });
+          }
+        }
         if (req.method === 'GET') return json(res, id ? stato[voce].find((x) => x.id === id) ?? { detail: 'Non trovato' } : stato[voce].map(({ esiti, ...x }) => x));
         if (req.method === 'DELETE') { stato[voce] = stato[voce].filter((x) => x.id !== id); return res.writeHead(204).end(); }
         const nuovo = { id: randomUUID(), creato_il: new Date().toISOString(), ...(await corpo(req)) };
+        if (nuovo.tipo === 'clash') nuovo.stato = 'in_coda';
         stato[voce].push(nuovo);
         return json(res, nuovo, 201);
+      }
+      if (voce === 'contesto') {
+        return json(res, { sede: stato.sede, salvabile: true, avviso: null,
+          posizione: stato.sede && (stato.posizione ? { origine: 'salvata', ...stato.posizione } : { origine: 'sede', rotazione: 0 }) });
+      }
+      if (voce === 'posizione') {
+        const { versioni: _, ...x } = req.method === 'PUT' ? await corpo(req) : {};
+        stato.posizione = req.method === 'PUT' ? x : null;
+        return res.writeHead(204).end();
       }
       if (voce === 'esplora') {
         const r = await corpo(req);

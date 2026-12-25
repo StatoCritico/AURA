@@ -13,7 +13,7 @@ from http import HTTPStatus
 from pathlib import Path
 from typing import Any
 
-from deps import db, db_nocobase_ente, ente_id, impostazioni, risorse
+from deps import db, db_dati_ente, ente_id, impostazioni, risorse
 from flask import request
 from routers.contabilita_comune import codici_contratto, contratto, intestazione, ordine
 from sqlalchemy import select
@@ -32,7 +32,7 @@ from common.contabilita.xpwe import DocumentoXpwe, XpweNonValido, leggi
 from common.contratti import contabilita_odl as codl
 from common.contratti.modelli import OrdineLavoro, PropostaContratto
 from common.documenti import DocumentiError
-from common.nocobase.modelli import Contratto, Operatore
+from common.dati_ente.modelli import Contratto, Operatore
 
 CARTELLE_CONTABILITA = ("49_Contab", "47_Contab", "45_Contab")  # nomi della fase nelle versioni v06, v05 e v04
 
@@ -80,7 +80,7 @@ async def importo_aggiornato(c: Contratto) -> Decimal | None:
 
 
 async def dizionario(c: Contratto) -> dict[str, Any]:
-    return await aa.contratto(db(), ente_id(), str(c.id), dbn=db_nocobase_ente()) or {}
+    return await aa.contratto(db(), ente_id(), str(c.id), dbn=db_dati_ente()) or {}
 
 
 async def ribasso_proposto(c: Contratto) -> Decimal | None:
@@ -114,7 +114,7 @@ async def riga(modello, id_: str | None, nome: str):
 async def nome_rup(c: Contratto) -> str | None:
     if not c.rup_email:
         return None
-    elenco = await aa.elenco_rup(db_nocobase_ente())
+    elenco = await aa.elenco_rup(db_dati_ente())
     return next((r["nome"] for r in elenco if r["email"].lower() == c.rup_email.lower()), c.rup_email)
 
 
@@ -124,7 +124,7 @@ async def dati_testata(a: Ambito) -> list[tuple[str, Any]]:
     cig, cup = await codici_contratto(c)
     if a.ordine is not None and a.ordine.cup:
         cup = [a.ordine.cup]
-    op = await db_nocobase_ente().get(Operatore, c.operatore_id) if c.operatore_id else None
+    op = await db_dati_ente().get(Operatore, c.operatore_id) if c.operatore_id else None
     dati = [("Contratto", " – ".join(x for x in (c.codice, c.titolo) if x))]
     if a.ordine is not None:
         dati.append(("Ordine di lavoro", " – ".join(x for x in (f"n. {a.ordine.numero}", a.ordine.oggetto) if x)))

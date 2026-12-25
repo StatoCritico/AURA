@@ -15,7 +15,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from common.manutenzione.base import RegolaViolata, Tabella
 from common.manutenzione.inail import ESPLOSIONE, FULMINI, PRESSIONE, SOLLEVAMENTO, TERRA
-from common.nocobase.modelli import BaseNocobase, _fk, _i, _id, _Sistema
+from common.dati_ente.modelli import BaseDati, _fk, _i, _id, _Sistema
 
 TABELLE: list[Tabella] = []  # niente griglia: si scrive solo dalle rotte dei documenti
 
@@ -27,7 +27,7 @@ TIPI = ("verbale di verifica", "dichiarazione di conformità", "dichiarazione di
 VALE_ANCHE = {"dichiarazione di conformità": ("dichiarazione di rispondenza",)}
 
 
-class Documento(_Sistema, BaseNocobase):
+class Documento(_Sistema, BaseDati):
     __tablename__ = "mt_documenti"
 
     id: Mapped[int] = _id()

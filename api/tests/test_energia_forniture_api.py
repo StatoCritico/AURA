@@ -1,4 +1,4 @@
-"""Energia, forniture via HTTP (23/12/2026) sul campione di NocoBase in SQLite: contatori con la griglia di Patrimonio
+"""Energia, forniture via HTTP (23/12/2026) sul campione dei dati in SQLite: contatori con la griglia di Patrimonio
 (codici, doppioni, padiglione), importazione dei contatori e dei consumi, punti di una convenzione, modulo Excel di
 adesione (analisi, controllo, compilazione, mappatura ricordata), agevolazioni, scheda della sede, permessi.
 
@@ -76,7 +76,7 @@ class FornitureApi(unittest.TestCase):
         cls.env = mock.patch.dict(os.environ, {"AURA_CATASTO_DIR": str(Path(cls.cartella.name) / "catasto")})
         cls.env.start()
         cls.app = create_app(Settings(
-            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=5,
         ))  # fmt: skip
 

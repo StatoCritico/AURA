@@ -1,7 +1,6 @@
-"""Tabelle del database NocoBase in produzione in produzione (fonte autorevole di patrimonio e
-contratti, progettazione/aura_nocobase.md).
+"""Tabelle di patrimonio e contratti dell'ente, nel database di AURA (fonte autorevole; progettazione/aura_dati_ente.md).
 
-- `db.py`: seconda sorgente dati (NOCOBASE_DATABASE_URL) e colonne presenti nello schema reale
+- `db.py`: colonne presenti nello schema reale
   (v7 o v8, colonne aggiunte con script successivi);
 - `modelli.py`: modelli ORM su una Base separata, fedeli a 01_struttura.sql (schema v6) con le
   migrazioni 07 (v7) e 08 (v8): AURA non crea né altera mai queste tabelle;

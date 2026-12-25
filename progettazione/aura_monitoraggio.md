@@ -40,7 +40,7 @@ Flusso (`common/monitoraggio/avvisi.py`, `avvisa_modifiche`):
    dell'atto e articolo in forma canonica.
 4. Per le bozze di un contratto legge in NocoBase `contratti` (codice, titolo, `rup_email`, `stato`,
    `valido_al`): un contratto chiuso (`valido_al` passato) o in fase `chiusura`/`revoca` esclude la bozza
-   («atti dei contratti attivi»). NocoBase solo per l'ente `NOCOBASE_ENTE` (vuoto: tutti), come nell'API.
+   («atti dei contratti attivi»). NocoBase solo per l'ente `ENTE_DATI` (vuoto: tutti), come nell'API.
    Se NocoBase non risponde si avvisano solo gli autori (e le bozze dei contratti chiusi restano).
 5. Destinatari: l'autore della bozza (`owner_id`) e il RUP del contratto. Il RUP si abbina a un utente AURA
    dello stesso ente per email; se non è utente di AURA riceve solo l'email (avviso senza utente).
@@ -135,7 +135,7 @@ chiave ma non si possono collegare per URN né scaricare articolo per articolo.
 | `MONITORAGGIO_ORA` | 5 | worker: ora dopo la quale parte il giro periodico dei temi |
 | `MONITORAGGIO_RISULTATI_RICERCA` | 20 | worker: atti letti per parola chiave |
 | `MONITORAGGIO_MAX_CLASSIFICAZIONI` | 40 | worker: novità classificate per tema e giro (le altre restano da valutare) |
-| `NOCOBASE_DATABASE_URL`, `NOCOBASE_ENTE` | – | ora letti anche da normattiva-sync (RUP e stato dei contratti); nel compose di datitec ci sono già (`x-db-esterno`) |
+| `NOCOBASE_DATABASE_URL`, `ENTE_DATI` | – | ora letti anche da normattiva-sync (RUP e stato dei contratti); nel compose di datitec ci sono già (`x-db-esterno`) |
 
 ## Test
 
@@ -202,7 +202,7 @@ chiave ma non si possono collegare per URN né scaricare articolo per articolo.
 - Nuove API `/api/v1/monitoraggio` (temi con «Mostra»/«Usa» sulla scheda Aggiornamenti, avvisi e preferenze
   personali); prompt `common/prompt/monitoraggio_sistema.md` e `monitoraggio_utente.md`; variabili facoltative
   del worker `MONITORAGGIO_ORA`, `MONITORAGGIO_RISULTATI_RICERCA`, `MONITORAGGIO_MAX_CLASSIFICAZIONI`.
-  normattiva-sync legge anche `NOCOBASE_DATABASE_URL`/`NOCOBASE_ENTE`.
+  normattiva-sync legge anche `NOCOBASE_DATABASE_URL`/`ENTE_DATI`.
 - Migrazioni `0089_avvisi_normativi.sql` e `0090_temi_sorvegliati.sql` (tabelle nuove, da eseguire prima di
   aggiornare normattiva-sync).
 ```

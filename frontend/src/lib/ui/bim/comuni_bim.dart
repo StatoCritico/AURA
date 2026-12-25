@@ -26,6 +26,7 @@ String testoDi(Object? v) => '${v ?? ''}'.trim();
 const disciplineBim = <String, String>{
   'architettonico': 'Architettonico',
   'strutturale': 'Strutturale',
+  'impianti': 'Impianti (tutti)',
   'meccanico': 'Meccanico',
   'elettrico': 'Elettrico',
   'antincendio': 'Antincendio',
@@ -43,6 +44,7 @@ const fasiBim = <String, String>{
 IconData iconaDisciplina(Object? d) => switch (d) {
       'architettonico' => Icons.architecture_outlined,
       'strutturale' => Icons.foundation_outlined,
+      'impianti' => Icons.plumbing_outlined,
       'meccanico' => Icons.hvac_outlined,
       'elettrico' => Icons.electrical_services_outlined,
       'antincendio' => Icons.local_fire_department_outlined,
@@ -402,7 +404,7 @@ class PulsanteScarica extends StatelessWidget {
               PopupMenuItem(
                 value: v.key,
                 padding: EdgeInsets.zero,
-                child: VoceSopraIframe(child: ListTile(dense: true, title: Text(v.value))),
+                child: VoceSopraIframe(child: ListTile(dense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 16), title: Text(v.value))),
               ),
           ],
           child: IgnorePointer(

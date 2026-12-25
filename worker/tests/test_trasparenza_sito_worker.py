@@ -20,7 +20,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine  # no
 
 from common import gruppi as G  # noqa: E402
 from common.models import Base, Ente, NotificaEmail, User  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 from common.trasparenza_sito import lettura as L  # noqa: E402
 from common.trasparenza_sito.modelli import Obbligo  # noqa: E402
 from trasparenza_sito import LavoriTrasparenzaSito  # noqa: E402
@@ -55,7 +55,7 @@ class LavoriSito(unittest.TestCase):
                     return L.Lettura("portale", [L.Riga("1", "Elenco")], 1, date(2026, 1, 8), "Elenco")
                 return L.Lettura("tabella", [L.Riga("1", "x", date(2027, 1, 1), "B000001000")], 1, date(2027, 1, 1), "x")
 
-            lavori = LavoriTrasparenzaSito(S, SimpleNamespace(nocobase_ente="ausl"), lettore=lettore)
+            lavori = LavoriTrasparenzaSito(S, SimpleNamespace(ente_dati="ausl"), lettore=lettore)
             domenica, lunedi = datetime(2027, 1, 31, 10), datetime(2027, 2, 1, 8)
             self.assertIsNone(lavori.soglia(datetime(2027, 1, 31, 3)))
             await lavori.manutenzione(domenica)
@@ -74,7 +74,7 @@ class LavoriSito(unittest.TestCase):
                 for e in (await db.scalars(select(NotificaEmail))).all():
                     e.created_at = lunedi
                 await db.commit()
-            altro = LavoriTrasparenzaSito(S, SimpleNamespace(nocobase_ente="ausl"), lettore=lettore)
+            altro = LavoriTrasparenzaSito(S, SimpleNamespace(ente_dati="ausl"), lettore=lettore)
             self.assertEqual(await altro.avvisa(lunedi.replace(hour=11)), 0)
             await motore.dispose()
             cartella.cleanup()

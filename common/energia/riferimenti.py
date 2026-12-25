@@ -14,7 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import mapped_column
 
 from common.energia import registro as R
-from common.nocobase.modelli import ID, Sede, _i
+from common.dati_ente.modelli import ID, Sede, _i
 
 
 def rif(tabella: str, etichetta: str, nullable: bool = True, **altro: Any) -> Any:

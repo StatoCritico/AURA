@@ -15,7 +15,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from common.manutenzione import figlie as F
 from common.manutenzione.base import ConDocumenti, Impianto, InSede, RegolaViolata, Tabella, unito
-from common.nocobase.modelli import BaseNocobase, _i, _id, _Sistema
+from common.dati_ente.modelli import BaseDati, _i, _id, _Sistema
 
 D = Decimal
 ZERO = D(0)
@@ -73,7 +73,7 @@ _CLIMA = (CONDIZIONAMENTO, POMPA, CHILLER_CLIMA)
 _FREDDO = (REFRIGERAZIONE, CHILLER_FREDDO)
 
 
-class Apparecchiatura(_Sistema, ConDocumenti, Impianto, BaseNocobase):
+class Apparecchiatura(_Sistema, ConDocumenti, Impianto, BaseDati):
     __tablename__ = "mt_fgas_apparecchiature"
 
     id: Mapped[int] = _id()
@@ -198,7 +198,7 @@ async def dopo_apparecchiatura(sessione, o) -> None:
     await sessione.flush()
 
 
-class DichiarazioneFgas(_Sistema, InSede, BaseNocobase):
+class DichiarazioneFgas(_Sistema, InSede, BaseDati):
     """Dichiarazione annuale sui gas fluorurati (utente, 25/12/2026). Nessuna scadenza calcolata: quella all'ISPRA del 31 maggio
     è stata sostituita dalla Banca dati del D.P.R. 146/2018, quindi il termine, se c'è, lo scrive l'ufficio."""
 

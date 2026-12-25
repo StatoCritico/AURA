@@ -21,7 +21,7 @@ import 'webhook.dart';
 
 /// Archivi (voce di menu `archivi`, progettazione/aura_pacchetti.md): pacchetti di modelli e
 /// checklist (la stessa pagina di Amministrazione → Pacchetti), censimento MEF da confrontare con
-/// le sedi e il catasto di NocoBase, aggiornamenti delle fonti esterne (di predefinito Normattiva) con
+/// le sedi e il catasto, aggiornamenti delle fonti esterne (di predefinito Normattiva) con
 /// "Aggiorna ora" e monitoraggio normativo (temi sorvegliati, avvisi a chi usa la norma), percorsi
 /// delle cartelle dell'archivio; per l'assistente specialistico gli elenchi delle fonti per
 /// argomento (argomenti.dart) e il motore di ricerca su internet (ricerca_web.dart).
@@ -347,7 +347,7 @@ class _AggiornamentiPanelState extends State<AggiornamentiPanel>
 // --- Censimento MEF ------------------------------------------------------------------------
 
 /// Censimento «Patrimonio della PA» del MEF: si carica il file (o lo si scarica dal sito del MEF)
-/// e lo si confronta con le sedi e il catasto REALI di NocoBase: anteprima delle proposte (dati
+/// e lo si confronta con le sedi e il catasto REALI: anteprima delle proposte (dati
 /// mancanti delle sedi abbinate, unità catastali nuove) e conferma delle voci scelte. Il
 /// censimento non crea sedi: quelle non abbinate restano da valutare (il codice NXXX lo decide l'ufficio).
 class CensimentoMefPanel extends StatefulWidget {

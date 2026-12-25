@@ -25,7 +25,7 @@ di sovrascriverli)».
 
 1. **La tabella `rup` non si altera** (deviazione motivata dal compito, che chiedeva colonne nuove in `rup`).
    `rup` è una tabella dei dati dell'ufficio tecnico creata da NocoBase; la regola vincolante del 29/11
-   (`progettazione/aura_nocobase.md`, `deploy/k8s/sql/README.md`) dice che nessuna migrazione di AURA ne crea
+   (`progettazione/aura_dati_ente.md`, `deploy/k8s/sql/README.md`) dice che nessuna migrazione di AURA ne crea
    o ne altera la struttura, e su datitec la migrazione si esegue sul database `aura`, dove `rup` (finché AURA
    usa `NOCOBASE_DATABASE_URL`) non c'è. La 0093 crea quindi **`rup_anagrafica`** nel database di AURA,
    collegata per `rup.id` (vale anche con il database unico dopo la fusione), più `rup_impostazioni`.
@@ -266,7 +266,7 @@ mostrato nella tabella rup in una colonna Contratti a destra di Attivo».
     contratti su» con gli **altri RUP attivi con e-mail**, quelli con lo stesso cognome in cima
     (`altriRupPerCognome`, la stessa regola di Unisci); «Riversa ed elimina» resta spento finché non si
     sceglie. Senza contratti basta «Elimina».
-  - **Altri riferimenti al RUP** (controllati in `common/nocobase/modelli.py` e nelle migrazioni): per id o
+  - **Altri riferimenti al RUP** (controllati in `common/dati_ente/modelli.py` e nelle migrazioni): per id o
     e-mail solo `contratti.rup_email` (riversati) e `rup_anagrafica.rup_id` (cancellata). Gli **interventi**
     di Bitrix24 riportano il RUP solo per **nome** (`interventi.rup_nome`, copia notturna in sola lettura):
     AURA non li tocca; la finestra dice quanti sono, se ce ne sono. I **ruoli** (`ruoli.collega_nome`) e lo

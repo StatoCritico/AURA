@@ -80,8 +80,8 @@ Future<Map<String, dynamic>?> chiediNuovaRiga(BuildContext context, String titol
   };
 }
 
-/// Una tabella di riferimento dell'area contratti. Dal 18/12/2026 (decisioni dell'utente: NocoBase
-/// fuori, AURA autonoma da Bitrix24) tipi di contratto, codici degli appalti, classificazioni e tipi
+/// Una tabella di riferimento dell'area contratti. Dal 18/12/2026 (decisione dell'utente: AURA
+/// autonoma da Bitrix24) tipi di contratto, codici degli appalti, classificazioni e tipi
 /// di ruolo si modificano in AURA (griglia e scheda, «Nuova voce», «Elimina»: i tipi e le
 /// classificazioni si chiudono, i codici e i tipi di ruolo si cancellano solo se non usati). Le
 /// categorie (lettera del codice AAXNN) restano fisse: sono il vincolo del database.

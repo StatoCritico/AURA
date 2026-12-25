@@ -14,9 +14,9 @@ from sqlalchemy import String, UniqueConstraint, select
 from sqlalchemy.orm import Mapped, mapped_column
 
 from common.energia.registro import RegolaViolata
-from common.nocobase import scrittura
-from common.nocobase.db import colonne_tabella
-from common.nocobase.modelli import BaseNocobase, _i, _id, _Sistema
+from common.dati_ente import scrittura
+from common.dati_ente.db import colonne_tabella
+from common.dati_ente.modelli import BaseDati, _i, _id, _Sistema
 
 CURVE, CONSUMI = "curve", "consumi"
 NOMI = {"elyx": "Elyx", "ento": "Ento", "e_distribuzione": "e-distribuzione", "acquirente_unico": "Portale Consumi",
@@ -28,7 +28,7 @@ PREDEFINITI: dict[str, tuple[str, ...]] = {
 }
 
 
-class OrdineFonti(_Sistema, BaseNocobase):
+class OrdineFonti(_Sistema, BaseDati):
     """Ordine delle fonti di un ambito: la prima prevale."""
 
     __tablename__ = "energia_fonti_ordine"

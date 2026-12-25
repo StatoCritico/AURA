@@ -3,7 +3,7 @@
 Espone gli strumenti di common/contabilita/strumenti.py con il protocollo MCP di common/mcp_server (POST /mcp, /healthz, /ready): sola
 lettura sugli archivi di AURA e, se configurato in Contabilità → Gestionale contabile, sul web service del gestionale.
 
-Un server per ente: `CONTABILITA_MCP_ENTE` (codice; vuoto = `NOCOBASE_ENTE` o l'unico ente attivo). Chiave facoltativa
+Un server per ente: `CONTABILITA_MCP_ENTE` (codice; vuoto = `ENTE_DATI` o l'unico ente attivo). Chiave facoltativa
 `CONTABILITA_MCP_CHIAVE`, nell'intestazione `CONTABILITA_MCP_INTESTAZIONE` (predefinita Authorization), da scrivere anche in
 Archivi → Server MCP. Per i file (XML, XPWE) serve l'archivio montato in sola lettura; per il gestionale CHIAVE_CIFRATURA e
 CONTABILITA_HOST_INTERNI come nell'API.
@@ -63,7 +63,7 @@ class Servizio(ServizioMcp):
         return Strumento(x.nome, x.titolo, x.descrizione, x.schema, esegui, esterno=x.esterno)
 
     async def ente(self) -> tuple[str, str]:
-        """(id, codice) dell'ente servito, solo se i contratti sono suoi (NOCOBASE_ENTE)."""
+        """(id, codice) dell'ente servito, solo se i contratti sono suoi (ENTE_DATI)."""
         if self._ente is None:
             async with self.sessioni() as db:
                 q = select(Ente.id, Ente.codice)
@@ -89,21 +89,17 @@ def crea_app() -> App:
     from common.config import get_settings
     from common.db import crea_engine, crea_sessionmaker
     from common.log import configura_da_ambiente
-    from common.nocobase.db import crea_engine_nocobase
 
     configura_da_ambiente()
     s = get_settings()
     engine = crea_engine(s.database_url)
-    engine_dati = crea_engine_nocobase(s.nocobase_database_url)
-    servizio = Servizio(crea_sessionmaker(engine), s, sessioni_dati=crea_sessionmaker(engine_dati) if engine_dati else None,
-                        ente=s.contabilita_mcp_ente or s.nocobase_ente, ente_dati=s.nocobase_ente, chiave=s.contabilita_mcp_chiave,
+    servizio = Servizio(crea_sessionmaker(engine), s,
+                        ente=s.contabilita_mcp_ente or s.ente_dati, ente_dati=s.ente_dati, chiave=s.contabilita_mcp_chiave,
                         intestazione=s.contabilita_mcp_intestazione)  # fmt: skip
     if not servizio.chiave:
         log.info("Server MCP senza chiave d'accesso: raggiungibile solo dalla rete interna")
 
     async def chiudi() -> None:
         await engine.dispose()
-        if engine_dati is not None:
-            await engine_dati.dispose()
 
     return App(servizio, chiudi)

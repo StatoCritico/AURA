@@ -35,8 +35,8 @@ import httpx
 from sqlalchemy import String, select, type_coerce
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from common.nocobase import scrittura
-from common.nocobase.modelli import Catasto, Comune, Sede
+from common.dati_ente import scrittura
+from common.dati_ente.modelli import Catasto, Comune, Sede
 from common.patrimonio import belfiore, contorni, mappa
 from common.patrimonio.modelli import CatastoMappa
 

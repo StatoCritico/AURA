@@ -41,8 +41,8 @@ from common.contabilita.modelli import (
 )
 from common.contabilita.numeri import cent, d, somma
 from common.mcp_server.protocollo import ErroreStrumento, FonteNonDisponibile
-from common.nocobase.modelli import Cig, Contratto, Operatore
-from common.nocobase.scrittura import seleziona
+from common.dati_ente.modelli import Cig, Contratto, Operatore
+from common.dati_ente.scrittura import seleziona
 
 log = logging.getLogger("mcp_contabilita")
 

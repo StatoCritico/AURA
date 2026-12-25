@@ -18,7 +18,7 @@ adattate ai contratti dell'Ufficio tecnico:
   regola configurabile con la sua base normativa (`REGOLE_SCADENZE`, `AURA_CRONOLOGIA_SCADENZE`).
 
 Fonti, dalla più affidabile:
-  1. dati strutturati (NocoBase e AURA): fonte = tabella e campo, affidabilità «alta»;
+  1. dati strutturati (tabelle dei dati e di AURA): fonte = tabella e campo, affidabilità «alta»;
   2. documenti nelle cartelle delle fasi (`NN_Fase`, solo nomi v06 esatti; le altre con un avviso): fonte = percorso del file; la data
      scritta nel nome ha affidabilità «media», la data di modifica del file (ripiego dichiarato)
      «bassa» e non crea conflitti;

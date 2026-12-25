@@ -1,10 +1,10 @@
 """mcp-energia: server MCP dei dati dell'energia (progettazione/aura_energia_collegamenti.md).
 
 Espone gli strumenti di common/energia/strumenti.py con il protocollo MCP di common/mcp_server (POST /mcp, /healthz,
-/ready). SOLA lettura sulle tabelle `energia_*` di AURA (nel database dei dati, NOCOBASE_DATABASE_URL; vuoto = lo
-stesso di AURA); nessuna richiesta verso l'esterno, nessun nominativo nelle risposte.
+/ready). SOLA lettura sulle tabelle `energia_*` di AURA;
+nessuna richiesta verso l'esterno, nessun nominativo nelle risposte.
 
-Un server per ente: `ENERGIA_MCP_ENTE` (codice; vuoto = `NOCOBASE_ENTE` o l'unico ente attivo). Chiave facoltativa
+Un server per ente: `ENERGIA_MCP_ENTE` (codice; vuoto = `ENTE_DATI` o l'unico ente attivo). Chiave facoltativa
 `ENERGIA_MCP_CHIAVE`, nell'intestazione `ENERGIA_MCP_INTESTAZIONE` (predefinita Authorization), da scrivere anche in
 Archivi → Server MCP.
 
@@ -40,7 +40,7 @@ class Servizio(ServizioMcp):
     def __init__(self, sessioni: async_sessionmaker[AsyncSession], *, sessioni_dati: async_sessionmaker[AsyncSession] | None = None,
                  ente: str = "", ente_dati: str = "", chiave: str = "", intestazione: str = "Authorization"):  # fmt: skip
         """[sessioni_dati]: database dei dati dell'energia (lo stesso di AURA se non indicato); [ente_dati]: l'ente a cui
-        appartengono (NOCOBASE_ENTE; vuoto = l'ente servito)."""
+        appartengono (ENTE_DATI; vuoto = l'ente servito)."""
         self.sessioni = sessioni
         self.sessioni_dati = sessioni_dati or sessioni
         self.ente_codice, self.ente_dati = ente.strip(), ente_dati.strip()
@@ -57,7 +57,7 @@ class Servizio(ServizioMcp):
         return Strumento(d.nome, d.titolo, d.descrizione, d.schema, esegui)
 
     async def ente(self) -> str:
-        """Codice dell'ente servito, solo se i dati dell'energia sono suoi (sono di un ente solo: NOCOBASE_ENTE)."""
+        """Codice dell'ente servito, solo se i dati dell'energia sono suoi (sono di un ente solo: ENTE_DATI)."""
         if self._ente is None:
             async with self.sessioni() as db:
                 if self.ente_codice:
@@ -86,21 +86,17 @@ def crea_app() -> App:
     from common.config import get_settings
     from common.db import crea_engine, crea_sessionmaker
     from common.log import configura_da_ambiente
-    from common.nocobase.db import crea_engine_nocobase
 
     configura_da_ambiente()
     s = get_settings()
     engine = crea_engine(s.database_url)
-    engine_dati = crea_engine_nocobase(s.nocobase_database_url)
-    servizio = Servizio(crea_sessionmaker(engine), sessioni_dati=crea_sessionmaker(engine_dati) if engine_dati else None,
-                        ente=s.energia_mcp_ente or s.nocobase_ente, ente_dati=s.nocobase_ente, chiave=s.energia_mcp_chiave,
+    servizio = Servizio(crea_sessionmaker(engine),
+                        ente=s.energia_mcp_ente or s.ente_dati, ente_dati=s.ente_dati, chiave=s.energia_mcp_chiave,
                         intestazione=s.energia_mcp_intestazione)  # fmt: skip
     if not servizio.chiave:
         log.info("Server MCP senza chiave d'accesso: raggiungibile solo dalla rete interna")
 
     async def chiudi() -> None:
         await engine.dispose()
-        if engine_dati is not None:
-            await engine_dati.dispose()
 
     return App(servizio, chiudi)

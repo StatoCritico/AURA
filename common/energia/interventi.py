@@ -29,14 +29,14 @@ from common.energia.edifici import (
 )
 from common.energia.importa import Importatore, RigaImportata, codice_testo
 from common.energia.registro import Sezione, Tabella
-from common.nocobase.modelli import IMPORTO, BaseNocobase, Sede, _fk, _i, _id, _Sistema
+from common.dati_ente.modelli import IMPORTO, BaseDati, Sede, _fk, _i, _id, _Sistema
 
 TEP_TERMICO, TEP_ELETTRICO = 0.086, 0.187  # tep per MWh, fattori usati dall'ufficio (elettrico: energia primaria)
 ENERGIA = Numeric(14, 2)
 STATI = ("Realizzato", "In corso", "Programmato")
 
 
-class Intervento(_Sistema, BaseNocobase):
+class Intervento(_Sistema, BaseDati):
     """Intervento di efficientamento energetico."""
 
     __tablename__ = "energia_interventi"

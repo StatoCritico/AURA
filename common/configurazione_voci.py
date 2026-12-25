@@ -12,7 +12,7 @@ Due tipi di requisiti:
 
 Ciò che è facoltativo per scelta NON è un requisito: il modello esterno (LLM_ESTERNO_*, la
 scheda Riservatezza funziona anche senza), Active Directory o Keycloak (si può usare l'accesso
-locale), il modello di embedding (la ricerca per parole funziona sempre), NocoBase separato.
+locale), il modello di embedding (la ricerca per parole funziona sempre).
 
 I controlli sono veloci e **senza chiamate di rete**: impostazioni presenti, righe nel database,
 cartelle montate. Che un servizio configurato risponda davvero lo dice Amministrazione → Stato

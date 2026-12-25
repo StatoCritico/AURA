@@ -34,7 +34,7 @@ from common.config import Settings
 from common.energia import curve as C
 from common.energia import curve_dati as CD
 from common.models import Base, Ente, EnteDominio, GruppoVoce, Ruolo, User
-from common.nocobase import prova
+from common.dati_ente import prova
 
 PASSWORD = "Password-di-prova-1"
 ENTE = "http://aura.example.it"
@@ -188,7 +188,7 @@ class EnergiaPortaliApi(unittest.TestCase):
             self.addCleanup(p.stop)
         energia_portali._blocchi.clear()
         self.app = create_app(Settings(_env_file=None, database_url=self.url, jwt_secret="x" * 40, cookie_secure=False,
-                                       nocobase_ente="ausl", llm_provider="ollama", llm_model="prova",
+                                       ente_dati="ausl", llm_provider="ollama", llm_model="prova",
                                        archivio_dir=self.t.name, upload_max_mb=5))  # fmt: skip
         self.c = self._client("energetico")
 

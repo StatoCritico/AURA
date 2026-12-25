@@ -25,8 +25,8 @@ from common.contabilita.gestionale import adattatore as A
 from common.contabilita.gestionale.modelli import CARTELLA, CollegamentoContabile, Sincronizzazione
 from common.contabilita.gestionale.soap import ErroreSoap
 from common.contabilita.modelli import STATI_FATTURA, Fattura, PagamentoFattura
-from common.nocobase.modelli import Cig, Contratto
-from common.nocobase.scrittura import seleziona
+from common.dati_ente.modelli import Cig, Contratto
+from common.dati_ente.scrittura import seleziona
 
 log = logging.getLogger("contabilita.gestionale")
 

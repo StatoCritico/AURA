@@ -49,7 +49,7 @@ class _ProcedimentoPageState extends State<ProcedimentoPage> with SingleTickerPr
   List<Map<String, dynamic>> _elenco = const [];
 
   /// Il contratto per Quadro economico, Riepilogo e Revisione prezzi, che hanno la ricerca di Contabilità.
-  final _scelto = ContrattoScelto();
+  final _scelto = ContrattoScelto(soloLavori: true);
 
   /// L'ultimo contratto aperto: si ritrova tornando nella voce.
   static String? _ultimo;
@@ -138,7 +138,7 @@ class _ProcedimentoPageState extends State<ProcedimentoPage> with SingleTickerPr
 }
 
 const guidaProcedimento = Guida('Procedimento', [
-  'Scegli il contratto in alto: vale per tutte le schede.',
+  'Scegli il contratto di lavori in alto: vale per tutte le schede.',
   'Quadro economico: si scrive prima dell\'appalto, anche senza contratto, nella tabella o nel modello Excel; poi si collega al contratto e continua per versioni.',
   'Collegamenti: per un contratto di lavori, gli incarichi professionali e i servizi che lo riguardano, ruolo per ruolo.',
   'Fasi: a sinistra tutte le fasi, a destra che cosa contiene quella scelta. AURA dice se la fase è necessaria secondo il codice dei '
@@ -160,7 +160,8 @@ class _SenzaContratto extends StatelessWidget {
       const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('Scegli un contratto per vederne il procedimento.')));
 }
 
-/// Il contratto scelto e la ricerca per codice, oggetto, operatore o CIG.
+/// Il contratto scelto e la ricerca per codice, oggetto, operatore o CIG. Si propongono solo i lavori (richiesta dell'utente,
+/// 30/12/2026); incarichi e servizi si aprono dalla scheda Collegamenti del loro lavoro.
 class BarraContratto extends StatelessWidget {
   const BarraContratto({super.key, required this.contratti, required this.scelto, required this.onScelto});
 
@@ -169,7 +170,7 @@ class BarraContratto extends StatelessWidget {
   final ValueChanged<String> onScelto;
 
   Future<void> _cerca(BuildContext context) async {
-    final id = await showDialog<String>(context: context, builder: (_) => ScegliContratto(contratti: contratti));
+    final id = await showDialog<String>(context: context, builder: (_) => ScegliContratto(contratti: [for (final c in contratti) if (c['lavori'] != false) c]));
     if (id != null) onScelto(id);
   }
 
@@ -221,7 +222,7 @@ class _ScegliContrattoState extends State<ScegliContratto> {
         if (parole.every('${c['etichetta']} ${c['operatore'] ?? ''} ${c['cig'] ?? ''}'.toLowerCase().contains)) c,
     ];
     return AlertDialog(
-      title: const Text('Scegli il contratto'),
+      title: const Text('Scegli il contratto di lavori'),
       content: SizedBox(
         width: 640,
         height: 480,
@@ -234,7 +235,7 @@ class _ScegliContrattoState extends State<ScegliContratto> {
           const SizedBox(height: 8),
           Expanded(
             child: trovati.isEmpty
-                ? const Center(child: Text('Nessun contratto trovato'))
+                ? const Center(child: Text('Nessun contratto di lavori trovato'))
                 : ListView.builder(
                     itemCount: trovati.length,
                     itemBuilder: (context, i) => ListTile(

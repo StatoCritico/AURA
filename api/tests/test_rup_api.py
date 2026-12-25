@@ -1,5 +1,5 @@
 """Anagrafica dei RUP e importazione da Word via HTTP (SQLite, tabella `rup` del campione di
-common/nocobase/prova.py): anteprima che non scrive nulla, conferma (nuovo, aggiorna solo i campi
+common/dati_ente/prova.py): anteprima che non scrive nulla, conferma (nuovo, aggiorna solo i campi
 scelti, invariato, nessuna disattivazione o cancellazione), tutto o niente sulle righe sbagliate,
 e-mail dal modello e da un Active Directory finto, codice fiscale e data di nascita cifrati e
 nascosti a chi ha «Mostra», permessi, audit e log senza dati personali, dati per Crea atto.

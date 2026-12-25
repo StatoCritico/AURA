@@ -20,7 +20,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from auth.gruppi import richiede_voce
-from deps import audit, db, db_nocobase_ente, ente, ente_id, impostazioni, utente
+from deps import audit, db, db_dati_ente, ente, ente_id, impostazioni, utente
 from routers import contabilita_comune as comune
 from web import ErroreApi, allegato, corpo, file_caricato
 from common import archivio
@@ -32,8 +32,8 @@ from common.contabilita import prezzari_xpwe as E
 from common.contabilita import xpwe as X
 from common.contabilita.modelli import Adeguamento, FileXpwe, Prezzario, VocePrezzario
 from common.contabilita.numeri import d, testo
-from common.nocobase.db import ha_colonna
-from common.nocobase.modelli import Contratto
+from common.dati_ente.db import ha_colonna
+from common.dati_ente.modelli import Contratto
 
 bp = Blueprint("contabilita_prezzari", __name__, url_prefix="/api/v1/contabilita")
 SCHEDA = "contabilita.prezzari"
@@ -64,7 +64,7 @@ async def _voce(id_: int) -> tuple[VocePrezzario, Prezzario]:
 
 async def _usato(p: Prezzario) -> str | None:
     """Perché il prezzario non si può togliere né riscrivere: serve ai contratti e ai calcoli che lo citano."""
-    s = db_nocobase_ente()
+    s = db_dati_ente()
     codici: list[str] = []
     if s is not None and await ha_colonna(s, Contratto, "prezzario_id"):
         codici = [c or "?" for c in (await s.scalars(select(Contratto.codice).where(Contratto.prezzario_id == p.id, Contratto.valido_al.is_(None)).limit(6))).all()]
@@ -125,7 +125,7 @@ def _out(p: Prezzario, contratto: str | None = None, superato: bool = False, con
 
 
 async def _codici_contratti(ids: set[int]) -> dict[int, str]:
-    s = db_nocobase_ente()
+    s = db_dati_ente()
     if s is None or not ids:
         return {}
     return dict((await s.execute(select(Contratto.id, Contratto.codice).where(Contratto.id.in_(ids)))).tuples().all())
@@ -180,7 +180,7 @@ async def elenco():
     for p in righe:
         if p.tipo == P.REGIONALE and p.territorio and p.anno and p.anno <= date.today().year:
             recente[p.territorio] = max(recente.get(p.territorio, 0), p.anno)
-    s, usi = db_nocobase_ente(), {}
+    s, usi = db_dati_ente(), {}
     if s is not None and await ha_colonna(s, Contratto, "prezzario_id"):
         q = select(Contratto.prezzario_id, func.count()).where(Contratto.prezzario_id.is_not(None), Contratto.valido_al.is_(None)).group_by(Contratto.prezzario_id)
         usi = dict((await s.execute(q)).tuples().all())

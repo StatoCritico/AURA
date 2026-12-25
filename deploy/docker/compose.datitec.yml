@@ -1,7 +1,5 @@
 # AURA – sovrapposizione per un'installazione con il MySQL GIÀ PRESENTE (server «datitec» del primo ente),
-# con il MySQL GIÀ PRESENTE: quello di NocoBase (contenitore nocobase-mysql-1, MySQL 8.4,
-# porta 3307), che ospita il database `nocobase` e, accanto, il database `aura`
-# (deploy/datitec/crea_database_aura.sql). Nessun container MySQL.
+# MySQL 8.4 sulla porta 3307, con il database `aura` (deploy/datitec/crea_database_aura.sql). Nessun container MySQL.
 # Istruzioni passo passo: deploy/datitec/LEGGIMI_installazione_datitec.md.
 #
 #   # nel .env (modello: deploy/datitec/env.datitec.esempio, permessi 600)
@@ -22,16 +20,14 @@
 #   prova si apre con un tunnel SSH dal PC, poi Apache con il certificato star e un alias ai-);
 #   RabbitMQ senza porte pubbliche, phpMyAdmin non si avvia;
 # - LLM tramite LiteLLM di app-ai (Mistral «risposte», bge-m3 «embedding»), con chiave dedicata;
-# - contenitori con nomi aura-* (sul server ci sono già stack-pa e NocoBase).
+# - contenitori con nomi aura-* (sul server ci sono già altri contenitori).
 # Lo schema del database `aura` NON si crea da solo: si eseguono a mano, in ordine, i file di
 # deploy/k8s/sql/ (passo E del LEGGIMI). Serve Docker Compose 2.24 o successivo (!reset, !override).
 
 x-db-esterno: &db-esterno
-  DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL di NocoBase su datitec)}
-  # database NocoBase (fonte autorevole di patrimonio e contratti, progettazione/aura_nocobase.md):
-  # stesso MySQL, database `nocobase`, utente `aura` (deploy/datitec/permessi_nocobase.sql)
-  NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}
-  NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+  DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL già presente sul server)}
+  # ente a cui appartengono sedi, catasto e contratti (progettazione/aura_dati_ente.md); vuoto = tutti
+  ENTE_DATI: ${ENTE_DATI:-}
   JWT_SECRET: ${JWT_SECRET:?manca JWT_SECRET}
   CHIAVE_CIFRATURA: ${CHIAVE_CIFRATURA:?manca CHIAVE_CIFRATURA}
   PASSWORD_INIZIALE: ${PASSWORD_INIZIALE:?manca PASSWORD_INIZIALE}
@@ -81,7 +77,7 @@ x-contratti: &contratti
 
 services:
   mysql:
-    profiles: [mai]  # il MySQL è quello di NocoBase su datitec
+    profiles: [mai]  # il MySQL è quello già presente sul server
 
   rabbitmq:
     container_name: aura-rabbitmq
@@ -144,7 +140,7 @@ services:
     mem_limit: 512m
 
   phpmyadmin:
-    profiles: [mai]  # sul MySQL di NocoBase non serve: si usa il client mysql del contenitore
+    profiles: [mai]  # sul MySQL già presente non serve: si usa il client mysql del contenitore
 
   # BIM (profilo bim, facoltativo): solo se il servizio sta su questo server (BIM_URL=http://bim:8080). Immagine, chiave,
   # memoria e sola lettura: docker-compose.yml e .env. Se sta su un altro server questo contenitore non si avvia e
@@ -160,8 +156,8 @@ services:
     <<: *host
     container_name: aura-mcp-specialistica
     environment:
-      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL di NocoBase su datitec)}
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL già presente sul server)}
+      ENTE_DATI: ${ENTE_DATI:-}
       EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
       EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
@@ -174,8 +170,8 @@ services:
     <<: *host
     container_name: aura-mcp-siseps
     environment:
-      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL di NocoBase su datitec)}
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL già presente sul server)}
+      ENTE_DATI: ${ENTE_DATI:-}
     depends_on: !reset []
     mem_limit: 256m
 
@@ -187,9 +183,8 @@ services:
     <<: *host
     container_name: aura-mcp-anac
     environment:
-      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL di NocoBase su datitec)}
-      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # contratti di AURA; vuoto = lo stesso database
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL già presente sul server)}
+      ENTE_DATI: ${ENTE_DATI:-}
     depends_on: !reset []
     mem_limit: 256m
 
@@ -200,9 +195,8 @@ services:
     <<: *host
     container_name: aura-mcp-protocollo
     environment:
-      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL di NocoBase su datitec)}
-      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # contratti di AURA; vuoto = lo stesso database
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL già presente sul server)}
+      ENTE_DATI: ${ENTE_DATI:-}
     depends_on: !reset []
     mem_limit: 256m
 
@@ -213,9 +207,8 @@ services:
     <<: *host
     container_name: aura-mcp-energia
     environment:
-      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL di NocoBase su datitec)}
-      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # dati dell'energia; vuoto = lo stesso database
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL già presente sul server)}
+      ENTE_DATI: ${ENTE_DATI:-}
     depends_on: !reset []
     mem_limit: 256m
 
@@ -225,9 +218,8 @@ services:
     <<: *host
     container_name: aura-mcp-contabilita
     environment:
-      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL di NocoBase su datitec)}
-      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL già presente sul server)}
+      ENTE_DATI: ${ENTE_DATI:-}
       CHIAVE_CIFRATURA: ${CHIAVE_CIFRATURA:?manca CHIAVE_CIFRATURA}
     depends_on: !reset []
     mem_limit: 512m
@@ -239,9 +231,8 @@ services:
     <<: *host
     container_name: aura-mcp-bim
     environment:
-      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL di NocoBase su datitec)}
-      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # sedi e contratti; vuoto = lo stesso database
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL già presente sul server)}
+      ENTE_DATI: ${ENTE_DATI:-}
       AURA_ARCHIVIO_CONTRATTI: ${AURA_ARCHIVIO_CONTRATTI:-/mnt/contratti}
     volumes:
       - ${AURA_CONTRATTI_HOST:-/mnt/contratti}:/mnt/contratti:ro
@@ -254,9 +245,8 @@ services:
     <<: *host
     container_name: aura-mcp-acdat
     environment:
-      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL di NocoBase su datitec)}
-      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # nomi delle sedi; vuoto = lo stesso database
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL già presente sul server)}
+      ENTE_DATI: ${ENTE_DATI:-}
     depends_on: !reset []
     mem_limit: 256m
 
@@ -267,8 +257,8 @@ services:
     <<: *host
     container_name: aura-mcp-rag
     environment:
-      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL di NocoBase su datitec)}
-      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL già presente sul server)}
+      ENTE_DATI: ${ENTE_DATI:-}
       CHIAVE_CIFRATURA: ${CHIAVE_CIFRATURA:?manca CHIAVE_CIFRATURA}
     depends_on: !reset []
     mem_limit: 256m

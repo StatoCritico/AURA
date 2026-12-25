@@ -3,6 +3,26 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 25/12/2026 – NocoBase tolto da AURA; BIM: filtri, interferenze dal modello e finestra a pieno schermo, contesto 3D; sottomenu su due righe
+
+- **NocoBase non c'è più in AURA**: tolti la voce in Stato dei servizi, il collegamento a un secondo database (`NOCOBASE_DATABASE_URL`), gli script della
+  vecchia fusione e i riferimenti nel codice e nel sito. `common/nocobase` è ora `common/dati_ente`; `NOCOBASE_ENTE` è `ENTE_DATI`. Restano solo nella storia:
+  migrazioni già eseguite, novità e istruzioni passate, note di progetto.
+- **BIM → Sedi**: filtri per comune e Ospedali / Distretto / Territorio; l'icona dei modelli solo se ci sono, altrimenti «Modelli non presenti».
+- **Modelli BIM**: disciplina «Impianti (tutti)» per i file con tutti gli impianti (MEP).
+- **Interferenze**: «Cerca le interferenze» nel riquadro delle verifiche e nel pannello Verifica del modello; gli esiti si aprono da soli quando la ricerca
+  finisce. Nei menu sopra il modello risponde tutta la riga, non solo il testo.
+- **Visualizzatore a pieno schermo** in una finestra a parte con il nome della sede (strumenti, modello, tabelle laterali), che va avanti da sola.
+- **Contesto** nel visualizzatore: edifici con i tetti e ortofoto o mappa attorno alla sede geolocalizzata, con i dati della vista «Modello» di Patrimonio
+  (`mappa3d/aura_corpi.js`, ora comune ai due). Posizione del modello dalla georeferenziazione dell'IFC (`common/bim/georef.py`: IfcMapConversion, coordinate UTM,
+  IfcSite) o dal punto della sede; si corregge a mano e si salva per tutti (`GET /bim/contesto`, `PUT|DELETE /bim/posizione`). Entra nelle viste salvate.
+- **Sottomenu** (`BarraSchede` annidata, `BarraSecondaria`): se le voci non stanno in una riga vanno a capo, al massimo su tre; sul telefono resta l'elenco.
+- **Procedimento**: la scelta del contratto propone solo i lavori (`lavori` in `GET /procedimento/contratti`, `?lavori=1` in `GET /contabilita/contratti`); gli
+  altri contratti si aprono dai Collegamenti. Contabilità resta con tutti.
+- **Utente di un ruolo e nomi di persone**: casella a discesa che si apre subito, in ordine di cognome, con la ricerca dal cognome (`scegli_persone` in
+  `common/patrimonio/suggerimenti.py`, `elenco` nella descrizione delle colonne). Nel Gruppo di lavoro si salvano solo utenti esistenti.
+- Migrazione 0223; va ricostruito anche il servizio `bim`. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-25_senza_nocobase_bim_sedi.md`.
+
 ## 25/12/2026 – Prime correzioni dai controlli nel browser
 
 - **Trasparenza → Obblighi**: il sito dell'ente che dal server risponde con un indirizzo interno («Host non consentito») si ammette con

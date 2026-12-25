@@ -20,7 +20,7 @@ from typing import Any
 from sqlalchemy import select
 
 from common.energia.importa import Fogli, codice_testo, intestazioni, norma
-from common.nocobase import scrittura
+from common.dati_ente import scrittura
 from common.patrimonio import tabelle as T
 from common.patrimonio.modelli import MODELLI, STRATEGIA
 from common.prevenzione_incendi import attivita as PIA
@@ -305,7 +305,7 @@ class _Giro:
 
     async def contratto(self, v: Any) -> int:
         if self.contratti is None:
-            from common.nocobase.modelli import Contratto
+            from common.dati_ente.modelli import Contratto
 
             self.contratti = {c.upper(): i for i, c in (await self.sessione.execute(
                 select(Contratto.id, Contratto.codice).where(Contratto.valido_al.is_(None), Contratto.codice.is_not(None)))).all()}  # fmt: skip
@@ -344,7 +344,7 @@ class _Giro:
 
 async def _sedi(sessione):
     from common.energia.codici import Sedi
-    from common.nocobase.modelli import Sede
+    from common.dati_ente.modelli import Sede
 
     righe = (await sessione.execute(select(Sede.id, Sede.codice, Sede.denominazione, Sede.localita, Sede.indirizzo)
                                     .where(Sede.valido_al.is_(None)))).all()  # fmt: skip

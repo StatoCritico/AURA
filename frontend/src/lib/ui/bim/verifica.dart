@@ -31,6 +31,8 @@ class _VerificaBimState extends State<VerificaBim> {
   void _messaggio(Map<String, Object?> m) {
     // gli esiti li salva il visualizzatore («Salva gli esiti»): l'elenco si rilegge finché non compaiono
     if (m['tipo'] == 'ids') _riquadro.currentState?.aspettaNuova();
+    // interferenze avviate dal pannello «Verifica» del modello: gli esiti si aprono anche qui
+    if (m['tipo'] == 'verifica') _riquadro.currentState?.segui('${m['id']}');
   }
 
   @override

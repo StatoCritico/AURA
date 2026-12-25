@@ -219,7 +219,7 @@ def ruolo_direttore(natura: str | None) -> str:
 def regole_modulo() -> dict[str, Any]:
     """Le regole del modulo per l'app (una sola fonte: questo file): nature, campi per natura, sicurezza,
     categorie SOA, tipi d'intervento, finanziamenti."""
-    from common.nocobase.modelli import CATEGORIE_CONTRATTO
+    from common.dati_ente.modelli import CATEGORIE_CONTRATTO
 
     return {
         "categorie": [{"codice": k, "nome": v, "nature": list(nature_ammesse(k))}
@@ -445,7 +445,7 @@ def controlla(dati: Mapping[str, Any], *, allegati: int | None = None,
     ammesse (predefinite quelle di CATEGORIE_CONTRATTO). Gli importi negativi o incoerenti (sconto oltre la
     base, percentuali oltre 100) sono errori; la coerenza con il preventivo è solo un avviso."""
     if categorie is None:
-        from common.nocobase.modelli import CATEGORIE_CONTRATTO as categorie
+        from common.dati_ente.modelli import CATEGORIE_CONTRATTO as categorie
     errori: dict[str, str] = {}
 
     def manca(campo: str, chiave: str | None = None) -> None:

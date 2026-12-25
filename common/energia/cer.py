@@ -19,7 +19,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from common.energia.importa import pod as leggi_pod
 from common.energia.registro import RegolaViolata, Sezione, Tabella
 from common.energia.riferimenti import attivi, finale, in_ordine, rif, sovrapposti
-from common.nocobase.modelli import BaseNocobase, _fk, _i, _id, _Sistema
+from common.dati_ente.modelli import BaseDati, _fk, _i, _id, _Sistema
 
 STATI = ("in valutazione", "in costituzione", "attiva", "recesso", "cessata")
 RUOLI = ("socio fondatore", "prosumer", "produttore", "consumer")
@@ -27,7 +27,7 @@ RUOLI_POD = RUOLI[1:]  # «socio fondatore» è un ruolo dell'ente, non di un pu
 LINK = r"^https?://\S+$"
 
 
-class Cer(_Sistema, BaseNocobase):
+class Cer(_Sistema, BaseDati):
     """Comunità energetica a cui l'ente aderisce."""
 
     __tablename__ = "energia_cer"
@@ -54,7 +54,7 @@ class Cer(_Sistema, BaseNocobase):
         "Sito", formato=LINK, aiuto="Indirizzo che comincia con http:// o https://"))
 
 
-class CerCabina(_Sistema, BaseNocobase):
+class CerCabina(_Sistema, BaseDati):
     """Cabina primaria (area convenzionale) in cui opera una CER."""
 
     __tablename__ = "energia_cer_cabine"
@@ -67,7 +67,7 @@ class CerCabina(_Sistema, BaseNocobase):
     denominazione: Mapped[str | None] = mapped_column(String(150), info=_i("Denominazione", aiuto="Nome o zona della cabina"))
 
 
-class CerRuolo(_Sistema, BaseNocobase):
+class CerRuolo(_Sistema, BaseDati):
     """Ruolo dell'ente in una CER (anche più d'uno)."""
 
     __tablename__ = "energia_cer_ruoli"
@@ -79,7 +79,7 @@ class CerRuolo(_Sistema, BaseNocobase):
     al: Mapped[date | None] = mapped_column(Date, info=_i("Al"))
 
 
-class CerPod(_Sistema, BaseNocobase):
+class CerPod(_Sistema, BaseDati):
     """POD dell'ente presente in una CER."""
 
     __tablename__ = "energia_cer_pod"

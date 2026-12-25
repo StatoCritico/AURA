@@ -14,7 +14,7 @@ import logging
 from http import HTTPStatus
 
 from auth.gruppi import permesso, richiede_voce
-from deps import audit, db, db_nocobase, richiede_ente_nocobase, utente
+from deps import audit, db, db_dati, richiede_ente_dati, utente
 from flask import Blueprint, request
 from sqlalchemy import JSON, String, null, select, type_coerce
 from sqlalchemy.exc import DBAPIError
@@ -23,9 +23,9 @@ from web import ErroreApi
 from common import gruppi as G
 from common.energia import geometria as GE
 from common.energia import registro as EN
-from common.nocobase import scrittura
-from common.nocobase.db import messaggio_errore
-from common.nocobase.modelli import Sede
+from common.dati_ente import scrittura
+from common.dati_ente.db import messaggio_errore
+from common.dati_ente.modelli import Sede
 from common.patrimonio import mappa, tabelle
 
 log = logging.getLogger("atti_api.energia")
@@ -47,7 +47,7 @@ async def _sedi(ids: set[int]) -> dict[int, dict]:
     """Sedi con le coordinate lette come sulla mappa del Patrimonio (testo con la virgola, lat/lon scambiate)."""
     if not ids:
         return {}
-    righe = await db_nocobase().execute(select(
+    righe = await db_dati().execute(select(
         Sede.id, Sede.codice, Sede.denominazione, type_coerce(Sede.latitudine, String), type_coerce(Sede.longitudine, String),
     ).where(Sede.id.in_(ids)))  # fmt: skip
     uscita = {}
@@ -75,8 +75,8 @@ def _riga(o, sede: dict | None) -> dict:
 @richiede_voce(VOCE, "mostra")
 async def elenco():
     """Impianti (facoltativo ?sede_id=): con la geometria se disegnati, altrimenti `geometria` nulla."""
-    richiede_ente_nocobase()
-    modello, s = _modello(), db_nocobase()
+    richiede_ente_dati()
+    modello, s = _modello(), db_dati()
     q = await scrittura.seleziona(s, modello)
     if grezzo := request.args.get("sede_id"):
         try:
@@ -91,8 +91,8 @@ async def elenco():
 
 
 async def _impianto(id_: int):
-    richiede_ente_nocobase()
-    modello, s = _modello(), db_nocobase()
+    richiede_ente_dati()
+    modello, s = _modello(), db_dati()
     o = (await s.scalars((await scrittura.seleziona(s, modello)).where(modello.id == id_))).first()
     if o is None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Impianto non trovato")
@@ -113,7 +113,7 @@ async def _salva(o, geometria: dict | None, azione: str, dettaglio: dict) -> Non
 
 
 async def _conferma() -> None:
-    sessioni = dict.fromkeys((db_nocobase(), db()))
+    sessioni = dict.fromkeys((db_dati(), db()))
     try:
         for s in sessioni:
             await s.commit()
@@ -152,7 +152,7 @@ def _converti(campo: str, valore):
 async def _prepara(valori: dict, attuale=None) -> dict:
     """Le stesse regole della griglia degli impianti."""
     try:
-        return await EN.prepara(db_nocobase(), TABELLA, valori, attuale)
+        return await EN.prepara(db_dati(), TABELLA, valori, attuale)
     except EN.RegolaViolata as e:
         raise ErroreApi(HTTPStatus.CONFLICT, str(e)) from e
 
@@ -190,8 +190,8 @@ async def salva_geometria(id_: int):
 async def disegna_nuovo():
     """{tipo, sede_id, denominazione, stato?, fv_tipologia?, potenza_kw?, geometria}: impianto nuovo con il suo disegno,
     in una sola transazione e con le regole della griglia. Stato predefinito: studio."""
-    richiede_ente_nocobase()
-    corpo, s = _corpo(), db_nocobase()
+    richiede_ente_dati()
+    corpo, s = _corpo(), db_dati()
     valori = {c: _converti(c, corpo.get(c)) for c in ("tipo", "sede_id", "denominazione", "stato")}
     for c, messaggio in (("tipo", "Indica il tipo di impianto"), ("sede_id", "Scegli la sede dell'impianto"),
                          ("denominazione", "Scrivi il nome dell'impianto")):  # fmt: skip

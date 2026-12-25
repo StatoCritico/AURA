@@ -11,7 +11,7 @@ from typing import Any, Literal
 
 import contabilita_lavori as L
 from auth.gruppi import richiede_voce
-from deps import audit, db, db_nocobase, ente_id, utente
+from deps import audit, db, db_dati, ente_id, utente
 from flask import request
 from pydantic import BaseModel, Field
 from routers.contabilita_computi import NON_VALIDO, Numero, bp, elenco, intero, sal_out
@@ -228,7 +228,7 @@ async def elimina_certificato(certificato_id: str):
 async def _avvisi_fatture(c: Certificato) -> None:
     """I controlli delle fatture del contratto dipendono dai certificati emessi: si rifanno nella stessa transazione."""
     await db().flush()
-    await fatture.rivedi_contratto(db(), db_nocobase(), ente_id(), c.contratto_id)
+    await fatture.rivedi_contratto(db(), db_dati(), ente_id(), c.contratto_id)
 
 
 @bp.post("/certificati/<certificato_id>/emetti")

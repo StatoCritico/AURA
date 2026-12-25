@@ -18,7 +18,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from common.manutenzione.base import ConDocumenti, Impianto, InSede, RegolaViolata, Tabella, unito
 from common.manutenzione.eventi import non_futura
 from common.manutenzione.figlie import gma, non_negativi
-from common.nocobase.modelli import ID, BaseNocobase, _i, _id, _Sistema
+from common.dati_ente.modelli import ID, BaseDati, _i, _id, _Sistema
 
 UPS_TIPI = ["UPS", "gruppo elettrogeno", "soccorritore (CPSS)", "commutatore (CROSS)", "raddrizzatore", "altro"]
 
@@ -34,7 +34,7 @@ class _Tecnico(ConDocumenti, Impianto):
 
 # --------------------------------------------------------------------------------------- ascensori, terra, ATEX
 
-class Ascensore(_Sistema, _Tecnico, BaseNocobase):
+class Ascensore(_Sistema, _Tecnico, BaseDati):
     __tablename__ = "mt_ascensori"
 
     id: Mapped[int] = _id()
@@ -48,7 +48,7 @@ class Ascensore(_Sistema, _Tecnico, BaseNocobase):
     antincendio: Mapped[bool | None] = mapped_column(Boolean, info=_i("Antincendio o di soccorso", aiuto="Vuoto se non si sa"))
 
 
-class ImpiantoTerra(_Sistema, _Tecnico, BaseNocobase):
+class ImpiantoTerra(_Sistema, _Tecnico, BaseDati):
     __tablename__ = "mt_terra"
 
     id: Mapped[int] = _id()
@@ -59,7 +59,7 @@ class ImpiantoTerra(_Sistema, _Tecnico, BaseNocobase):
     edifici_serviti: Mapped[str | None] = mapped_column(String(200), info=_i("Edifici serviti", aiuto="Se è comune a più edifici"))
 
 
-class Atex(_Sistema, _Tecnico, BaseNocobase):
+class Atex(_Sistema, _Tecnico, BaseDati):
     """Luoghi con pericolo di esplosione e i loro impianti elettrici (indicazione dell'utente, 25/12/2026: voce propria)."""
 
     __tablename__ = "mt_atex"
@@ -77,7 +77,7 @@ class Atex(_Sistema, _Tecnico, BaseNocobase):
 
 # ------------------------------------------------------------------------------------------------ impianti elettrici e UTA
 
-class Illuminazione(_Sistema, _Tecnico, BaseNocobase):
+class Illuminazione(_Sistema, _Tecnico, BaseDati):
     __tablename__ = "mt_illum"
 
     id: Mapped[int] = _id()
@@ -88,7 +88,7 @@ class Illuminazione(_Sistema, _Tecnico, BaseNocobase):
     diagnosi: Mapped[str | None] = mapped_column(String(40), info=_i("Prove", tipo="scelta", opzioni=["manuali", "autodiagnosi", "sistema centralizzato"]))
 
 
-class Rivelazione(_Sistema, _Tecnico, BaseNocobase):
+class Rivelazione(_Sistema, _Tecnico, BaseDati):
     __tablename__ = "mt_irai"
 
     id: Mapped[int] = _id()
@@ -100,7 +100,7 @@ class Rivelazione(_Sistema, _Tecnico, BaseNocobase):
     copertura_totale: Mapped[bool | None] = mapped_column(Boolean, info=_i("Copertura totale", aiuto="Vuoto se non si sa"))
 
 
-class Quadro(_Sistema, _Tecnico, BaseNocobase):
+class Quadro(_Sistema, _Tecnico, BaseDati):
     __tablename__ = "mt_quadri"
 
     id: Mapped[int] = _id()
@@ -114,7 +114,7 @@ class Quadro(_Sistema, _Tecnico, BaseNocobase):
     schema_del: Mapped[date | None] = mapped_column(Date, info=_i("Schema aggiornato al", aiuto="Data dell'ultimo schema unifilare"))
 
 
-class UpsGe(_Sistema, _Tecnico, BaseNocobase):
+class UpsGe(_Sistema, _Tecnico, BaseDati):
     __tablename__ = "mt_ups_ge"
 
     id: Mapped[int] = _id()
@@ -128,7 +128,7 @@ class UpsGe(_Sistema, _Tecnico, BaseNocobase):
     serbatoio_l: Mapped[int | None] = mapped_column(Integer, info=_i("Serbatoio (litri)", minimo=0))
 
 
-class ProtezioneFulmini(_Sistema, _Tecnico, BaseNocobase):
+class ProtezioneFulmini(_Sistema, _Tecnico, BaseDati):
     __tablename__ = "mt_fulmini_impianti"
 
     id: Mapped[int] = _id()
@@ -138,7 +138,7 @@ class ProtezioneFulmini(_Sistema, _Tecnico, BaseNocobase):
     edificio: Mapped[str | None] = mapped_column(String(150), info=_i("Edificio o parte", aiuto="Se non copre tutta la sede"))
 
 
-class Pressione(_Sistema, _Tecnico, BaseNocobase):
+class Pressione(_Sistema, _Tecnico, BaseDati):
     __tablename__ = "mt_ped"
 
     id: Mapped[int] = _id()
@@ -159,7 +159,7 @@ class Pressione(_Sistema, _Tecnico, BaseNocobase):
         "Esclusa o esente", aiuto="Esclusione o esenzione accertata (D.M. 329/2004, artt. 2 e 11): scrivi il motivo nelle note"))
 
 
-class Uta(_Sistema, _Tecnico, BaseNocobase):
+class Uta(_Sistema, _Tecnico, BaseDati):
     __tablename__ = "mt_uta"
 
     id: Mapped[int] = _id()
@@ -174,7 +174,7 @@ class Uta(_Sistema, _Tecnico, BaseNocobase):
     umidificazione: Mapped[str | None] = mapped_column(String(30), info=_i("Umidificazione", tipo="scelta", opzioni=["assente", "a vapore", "ad acqua"]))
 
 
-class Sollevamento(_Sistema, _Tecnico, BaseNocobase):
+class Sollevamento(_Sistema, _Tecnico, BaseDati):
     """Gru, paranchi e piattaforme aeree (indicazione dell'utente, 25/12/2026): non gli ascensori né i sollevapazienti."""
 
     __tablename__ = "mt_sollevamento"
@@ -207,7 +207,7 @@ async def prepara(sessione, valori: dict[str, Any], attuale=None) -> dict[str, A
 ESITI_FULMINI = ("struttura autoprotetta", "servono misure di protezione", "protezione già adeguata")
 
 
-class ValutazioneFulmini(_Sistema, InSede, BaseNocobase):
+class ValutazioneFulmini(_Sistema, InSede, BaseDati):
     __tablename__ = "mt_fulmini_valutazioni"
 
     id: Mapped[int] = _id()

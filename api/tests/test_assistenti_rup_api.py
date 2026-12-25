@@ -8,7 +8,7 @@
 - cambio del RUP del contratto: l'assistente resta, da confermare; se diventa lui il RUP, si toglie;
 - la colonna non si scrive dal generico PUT /contratti; senza la migrazione 0116 la pagina lo dice.
 
-Database SQLite temporaneo con il pacchetto AURA e il campione di NocoBase (common/nocobase/prova.py:
+Database SQLite temporaneo con il pacchetto AURA e il campione dei dati (common/dati_ente/prova.py:
 contratti 1, 2, 4 di Paolo Bianco, 5 di Luca Verdi) più il RUP Mario Verdi.
     cd api/tests && python -m pytest test_assistenti_rup_api.py
 """
@@ -34,7 +34,7 @@ from common import gruppi as G  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.contratti import assistenti as A  # noqa: E402
 from common.models import Base, Ente, EnteDominio, Modulo, User  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 from common.pacchetti import da_cartella, importa, leggi_pacchetto  # noqa: E402
 
 PASSWORD = "Password-di-prova-1"
@@ -85,7 +85,7 @@ def _app(cartella: str, url: str):
     from main import create_app
 
     settings = Settings(
-        _env_file=None, database_url=url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+        _env_file=None, database_url=url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
         llm_provider="ollama", llm_model="prova", archivio_dir=cartella, chiave_cifratura="chiave-di-prova-rup",
         secondo_fattore_amministratori=False,  # base MikeOSS: admin con la sola password nei test
     )  # fmt: skip
@@ -130,7 +130,7 @@ class AssistentiRupApi(unittest.TestCase):
         return self._ok(c.post("/api/v1/bozze", json={"modello_id": modello["id"], "contratto_id": contratto}), 201)["id"]
 
     def _assistente_negli_avvisi(self, contratto: str) -> str | None:
-        """Assistente al RUP letto dagli avvisi normativi (common/monitoraggio/avvisi.lettore_nocobase)."""
+        """Assistente al RUP letto dagli avvisi normativi (common/monitoraggio/avvisi.lettore_contratti)."""
         from sqlalchemy.ext.asyncio import async_sessionmaker
 
         from common.monitoraggio import avvisi as av
@@ -138,7 +138,7 @@ class AssistentiRupApi(unittest.TestCase):
         async def leggi():
             motore = create_async_engine(self.url)
             try:
-                info = await av.lettore_nocobase(async_sessionmaker(motore, expire_on_commit=False))({contratto})
+                info = await av.lettore_contratti(async_sessionmaker(motore, expire_on_commit=False))({contratto})
             finally:
                 await motore.dispose()
             return info[contratto].assistente_email

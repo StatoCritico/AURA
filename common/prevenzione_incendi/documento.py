@@ -701,12 +701,12 @@ def capitoli_predefiniti() -> list[dict[str, Any]]:
 
 
 async def carica(sessione, edizione_id: int, oggi: date | None = None) -> Dati | None:
-    """I dati dell'edizione dal database di NocoBase; None se l'edizione non c'è."""
+    """I dati dell'edizione dal database; None se l'edizione non c'è."""
     from sqlalchemy import select
 
-    from common.nocobase.db import colonne_presenti
-    from common.nocobase.modelli import Ambito, Comune, Sede
-    from common.nocobase.scrittura import seleziona
+    from common.dati_ente.db import colonne_presenti
+    from common.dati_ente.modelli import Ambito, Comune, Sede
+    from common.dati_ente.scrittura import seleziona
     from common.prevenzione_incendi.modelli import SedeAttivitaPI
 
     async def righe(modello, *condizioni):

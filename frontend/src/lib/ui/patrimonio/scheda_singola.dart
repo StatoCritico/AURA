@@ -192,6 +192,9 @@ class _SchedaSingolaState extends State<SchedaSingola> {
             suggerimento: c.tipo == 'data' ? 'gg/mm/aaaa' : null,
             // il testo va al server come prima: è lui a controllarlo e convertirlo
             onSalva: (t) => _salvaCampo(c.campo, t),
+            tendina: c.elenco != null,
+            soloVoci: c.elenco == 'utenti',
+            mostra: _ap.nomeSuggerito,
             suggerimenti: c.tipo == 'testo' ? (q) => _ap.suggerimenti(widget.tabella, c.campo, q) : null,
             scegli: c.tipo == 'data'
                 ? (context) async {

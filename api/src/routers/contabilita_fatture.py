@@ -21,7 +21,7 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 from sqlalchemy import String, cast, delete, func, or_, select
 
 from auth.gruppi import richiede_voce
-from deps import audit, db, db_nocobase, ente_id, impostazioni, richiede_ente_nocobase, risorse, utente
+from deps import audit, db, db_dati, ente_id, impostazioni, richiede_ente_dati, risorse, utente
 from routers.contabilita_comune import intestazione, rispondi
 from web import ErroreApi, allegato, corpo, nessun_contenuto
 from common import archivio
@@ -142,7 +142,7 @@ async def _contratti_di(fatture: list[Fattura]) -> dict[str, list[dict[str, Any]
     quote = []
     for b in blocchi(f.id for f in fatture):
         quote += (await db().execute(select(QuotaFattura.fattura_id, QuotaFattura.contratto_id, QuotaFattura.proposta).where(QuotaFattura.fattura_id.in_(b)))).all()
-    contratti = await dati_contratti(db_nocobase(), {q.contratto_id for q in quote}) if quote else {}
+    contratti = await dati_contratti(db_dati(), {q.contratto_id for q in quote}) if quote else {}
     out: dict[str, list[dict[str, Any]]] = {}
     for q in quote:
         c = contratti.get(q.contratto_id) or {}
@@ -157,7 +157,7 @@ async def _contratti_di(fatture: list[Fattura]) -> dict[str, list[dict[str, Any]
 async def elenco_fatture():
     """Fatture con i filtri di `_filtri`; pagina, per_pagina (50, massimo 200), ordina (data, fornitore, importo, scadenza), verso
     (giu, su). I totali sono di tutto il risultato, con le note di credito sottratte e senza le rifiutate e i PDF da confermare."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     filtri = _filtri()
     try:
         pagina, per_pagina = max(int(request.args.get("pagina", 1)), 1), min(max(int(request.args.get("per_pagina", 50)), 1), 200)
@@ -204,7 +204,7 @@ async def _esporta(nome: str, titolo: str, colonne: list[tuple[str, str]], righe
 @richiede_voce(SCHEDA, "usa")
 async def esporta_fatture():
     """L'elenco con gli stessi filtri: `formato` xlsx, ods, pdf o csv. Le note di credito hanno importi negativi."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     fatture = list((await db().scalars(select(Fattura).where(*_filtri()).order_by(Fattura.data, Fattura.numero).limit(MASSIMO_ESPORTAZIONE + 1))).all())
     if len(fatture) > MASSIMO_ESPORTAZIONE:
         raise non_valido(f"Più di {MASSIMO_ESPORTAZIONE} fatture: restringi i filtri")
@@ -259,7 +259,7 @@ async def _aperte() -> list[dict[str, Any]]:
 @bp.get("/fatture/scadenzario")
 @richiede_voce(SCHEDA, "mostra")
 async def scadenzario():
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     aperte = await _aperte()
     return {
         "fasce": [{"codice": k, "nome": n, "fatture": sum(x["fascia"] == k for x in aperte), "importo": testo(somma(x["resta"] for x in aperte if x["fascia"] == k))}
@@ -273,7 +273,7 @@ async def scadenzario():
 @bp.get("/fatture/scadenzario/esporta")
 @richiede_voce(SCHEDA, "usa")
 async def esporta_scadenzario():
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     nomi = dict(FASCE)
     righe = [[x["f"].data_scadenza, x["giorni"], nomi[x["fascia"]], x["f"].fornitore, x["f"].numero, x["f"].data, ", ".join(c["codice"] for c in x["contratti"]),
               STATI[x["f"].stato], x["resta"]] for x in await _aperte()]  # fmt: skip
@@ -339,14 +339,14 @@ async def scrivi_impostazioni():
 async def carica_fatture():
     """Uno o più file nel campo `file` (XML, .p7m, zip, PDF); `contratto_id` facoltativo, per le fatture senza un CIG riconosciuto.
     Un esito per documento; i file che non si leggono non fermano gli altri."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     file = [f for f in request.files.getlist("file") if f and f.filename]
     if not file:
         raise non_valido("Nessun file nel campo 'file'")
     if len(file) > 100:
         raise non_valido("Al massimo 100 file per volta: per di più usa uno zip")
     contratto_id = request.form.get("contratto_id")
-    if contratto_id and (not contratto_id.isdigit() or int(contratto_id) not in await dati_contratti(db_nocobase(), [int(contratto_id)])):
+    if contratto_id and (not contratto_id.isdigit() or int(contratto_id) not in await dati_contratti(db_dati(), [int(contratto_id)])):
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Contratto non trovato")
     limite = impostazioni().upload_max_mb * 1024 * 1024
     letti, metadati = [], {}
@@ -363,7 +363,7 @@ async def carica_fatture():
         if len(contenuto) > limite:
             esiti.append(F.Esito(nome, F.SCARTATA, f"File troppo grande: il massimo è {impostazioni().upload_max_mb} MB"))
             continue
-        esiti += await F.registra(db(), ente_id(), contenuto, nome, "file", utente().username, sessione_dati=db_nocobase(), archivio_dir=impostazioni().archivio_dir,
+        esiti += await F.registra(db(), ente_id(), contenuto, nome, "file", utente().username, sessione_dati=db_dati(), archivio_dir=impostazioni().archivio_dir,
                                   llm=risorse().llm, contratto_id=int(contratto_id) if contratto_id else None, massimo=limite * 5,
                                   identificativo_sdi=metadati.get(FP.radice_nome(nome)))  # fmt: skip
         # un file per volta: se uno dei prossimi va storto i precedenti restano, e il modello di IA non tiene aperta la transazione
@@ -372,7 +372,7 @@ async def carica_fatture():
         if e.esito in (F.NUOVA, F.AGGIORNATA):
             audit(db(), utente(), "fattura", e.fattura_id, "CARICATA" if e.esito == F.NUOVA else "AGGIORNATA_DA_FILE", {"file": e.file[:200], "numero": e.numero})
     await db().commit()
-    contratti = await dati_contratti(db_nocobase(), {c for e in esiti for c in e.contratti})
+    contratti = await dati_contratti(db_dati(), {c for e in esiti for c in e.contratti})
     return {"esiti": [{**e.__dict__, "contratti": [{"id": c, "codice": contratti[c]["codice"]} for c in e.contratti if c in contratti]} for e in esiti],
             "conteggi": Counter(e.esito for e in esiti)}  # fmt: skip
 
@@ -450,7 +450,7 @@ async def _applica_dati(f: Fattura, dati: DatiIn) -> None:
 @richiede_voce(SCHEDA, "usa")
 async def nuova_fattura():
     """Fattura scritta a mano (es. un documento che non è elettronico). `conferma_differenze` = accetta un totale che non torna."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     grezzi = request.get_json(silent=True) or {}
     dati = corpo(DatiIn)
     _controlla(dati, grezzi.get("conferma_differenze") is True)
@@ -458,8 +458,8 @@ async def nuova_fattura():
     await _applica_dati(f, dati)
     db().add(f)
     await db().flush()
-    await F.abbina(db(), db_nocobase(), f, grezzi.get("contratto_id") if isinstance(grezzi.get("contratto_id"), int) else None, utente().username)
-    await F.rivedi(db(), db_nocobase(), f)
+    await F.abbina(db(), db_dati(), f, grezzi.get("contratto_id") if isinstance(grezzi.get("contratto_id"), int) else None, utente().username)
+    await F.rivedi(db(), db_dati(), f)
     audit(db(), utente(), "fattura", f.id, "CREATA", {"numero": f.numero, "fornitore": f.fornitore})
     await db().commit()
     return await _scheda(f), HTTPStatus.CREATED
@@ -469,7 +469,7 @@ async def nuova_fattura():
 
 
 async def _fattura(fattura_id: str) -> Fattura:
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     f = await db().get(Fattura, fattura_id)
     if f is None or f.ente_id != ente_id() or f.eliminato_il is not None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Fattura non trovata")
@@ -482,7 +482,7 @@ async def _scheda(f: Fattura, controlli: list[dict[str, Any]] | None = None) -> 
     quote = await F.quote_di(db(), f.id)
     pagamenti = await F.pagamenti_di(db(), f.id)
     dati = f.dati or {}
-    contratti = await dati_contratti(db_nocobase(), {*(q.contratto_id for q in quote), *dati.get("contratti_possibili", [])})
+    contratti = await dati_contratti(db_dati(), {*(q.contratto_id for q in quote), *dati.get("contratti_possibili", [])})
     certificati = await F.certificati_di(db(), ente_id(), {q.contratto_id for q in quote})
     ordini = {o.id: o for o in (await db().scalars(select(OrdineLavoro).where(OrdineLavoro.id.in_([q.ordine_id for q in quote if q.ordine_id])))).all()}
     voci = list(f.avvisi or []) if controlli is None else controlli
@@ -516,7 +516,7 @@ def _nome_contratto(c: dict[str, Any] | None, ident: int) -> str:
 async def leggi_fattura(fattura_id: str):
     """La scheda completa, con i controlli rifatti sui dati di adesso (il contratto o il certificato possono essere cambiati)."""
     f = await _fattura(fattura_id)
-    controlli = await F.rivedi(db(), db_nocobase(), f)
+    controlli = await F.rivedi(db(), db_dati(), f)
     await db().commit()
     return await _scheda(f, controlli)
 
@@ -535,7 +535,7 @@ async def modifica_fattura(fattura_id: str):
         await _applica_dati(f, dati)
         quote = await F.quote_di(db(), f.id)
         if not quote:
-            await F.abbina(db(), db_nocobase(), f, None, utente().username)
+            await F.abbina(db(), db_dati(), f, None, utente().username)
         elif len(quote) == 1:  # la quota segue l'imponibile confermato
             quote[0].imponibile, quote[0].iva = f.imponibile, f.iva
         azione = "CONFERMATA" if prima else "MODIFICATA"
@@ -551,7 +551,7 @@ async def modifica_fattura(fattura_id: str):
             f.dati = {**(f.dati or {}), "scadenza_fonte": "utente" if grezzi["data_scadenza"] else None}
     if "note" in grezzi:
         f.note = str(grezzi["note"] or "").strip()[:5000] or None
-    controlli = await F.rivedi(db(), db_nocobase(), f)
+    controlli = await F.rivedi(db(), db_dati(), f)
     audit(db(), utente(), "fattura", f.id, azione, {"numero": f.numero})
     await db().commit()
     return await _scheda(f, controlli)
@@ -594,7 +594,7 @@ async def cambia_stato(fattura_id: str):
     storia = [*(f.dati or {}).get("storia_stati", []), {"da": prima, "a": dati.stato, "il": datetime.now().isoformat(timespec="minutes"), "utente": utente().username,
                                                        "motivo": motivo}]  # fmt: skip
     f.dati = {**(f.dati or {}), "storia_stati": storia[-50:], "motivo_stato": motivo}
-    controlli = await F.rivedi(db(), db_nocobase(), f)
+    controlli = await F.rivedi(db(), db_dati(), f)
     f.stato = dati.stato  # la scelta dell'utente vale più dello stato calcolato dai pagamenti
     audit(db(), utente(), "fattura", f.id, "STATO", {"da": prima, "a": dati.stato})
     await db().commit()
@@ -620,8 +620,8 @@ class QuoteIn(_In):
 @richiede_voce(SCHEDA, "mostra")
 async def scelte_del_contratto(contratto_id: int):
     """Ciò a cui si può collegare una quota: OdL, certificati emessi e voci del quadro vigente."""
-    richiede_ente_nocobase()
-    c = (await dati_contratti(db_nocobase(), [contratto_id])).get(contratto_id)
+    richiede_ente_dati()
+    c = (await dati_contratti(db_dati(), [contratto_id])).get(contratto_id)
     if c is None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Contratto non trovato")
     ordini = (await db().scalars(select(OrdineLavoro).where(OrdineLavoro.ente_id == ente_id(), OrdineLavoro.contratto_id == contratto_id,
@@ -643,7 +643,7 @@ async def scrivi_quote(fattura_id: str):
     dati = corpo(QuoteIn).quote
     if f.imponibile is None:
         raise ErroreApi(HTTPStatus.CONFLICT, "Prima conferma gli importi della fattura")
-    contratti = await dati_contratti(db_nocobase(), {q.contratto_id for q in dati})
+    contratti = await dati_contratti(db_dati(), {q.contratto_id for q in dati})
     certificati = await F.certificati_di(db(), ente_id(), contratti)
     ordini = {o.id: o.contratto_id for o in (await db().scalars(select(OrdineLavoro).where(
         OrdineLavoro.ente_id == ente_id(), OrdineLavoro.id.in_([q.ordine_id for q in dati if q.ordine_id])))).all()}  # fmt: skip
@@ -668,7 +668,7 @@ async def scrivi_quote(fattura_id: str):
                               certificato_id=q.certificato_id or None, voce_quadro=q.voce_quadro or None, imponibile=q.imponibile, iva=x, proposta=False,
                               creato_da=utente().username))  # fmt: skip
     f.dati = {k: v for k, v in (f.dati or {}).items() if k != "contratti_possibili"}
-    controlli = await F.rivedi(db(), db_nocobase(), f)
+    controlli = await F.rivedi(db(), db_dati(), f)
     audit(db(), utente(), "fattura", f.id, "QUOTE", {"quote": [{"contratto_id": q.contratto_id, "imponibile": testo(q.imponibile)} for q in dati]})
     await db().commit()
     return await _scheda(f, controlli)
@@ -681,8 +681,8 @@ async def riabbina(fattura_id: str):
     f = await _fattura(fattura_id)
     if await F.quote_di(db(), f.id):
         raise ErroreApi(HTTPStatus.CONFLICT, "La fattura è già collegata a un contratto")
-    await F.abbina(db(), db_nocobase(), f, None, utente().username)
-    controlli = await F.rivedi(db(), db_nocobase(), f)
+    await F.abbina(db(), db_dati(), f, None, utente().username)
+    controlli = await F.rivedi(db(), db_dati(), f)
     await db().commit()
     return await _scheda(f, controlli)
 
@@ -691,16 +691,16 @@ async def riabbina(fattura_id: str):
 @richiede_voce(SCHEDA, "usa")
 async def riabbina_tutte():
     """Lo stesso per tutte le fatture senza contratto."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     q = select(Fattura).where(Fattura.ente_id == ente_id(), Fattura.eliminato_il.is_(None), Fattura.stato != "rifiutata",
                               Fattura.id.not_in(select(QuotaFattura.fattura_id))).limit(2000)  # fmt: skip
     fatture, abbinate = (await db().scalars(q)).all(), 0
     regole = await F.impostazioni_ente(db(), ente_id())
     for f in fatture:
-        await F.abbina(db(), db_nocobase(), f, None, utente().username)
+        await F.abbina(db(), db_dati(), f, None, utente().username)
         if await F.quote_di(db(), f.id):
             abbinate += 1
-            await F.rivedi(db(), db_nocobase(), f, regole)
+            await F.rivedi(db(), db_dati(), f, regole)
     audit(db(), utente(), "fattura", ente_id(), "ABBINA_TUTTE", {"abbinate": abbinate})
     await db().commit()
     return {"esaminate": len(fatture), "abbinate": abbinate}
@@ -712,7 +712,7 @@ async def conferma_abbinamento(fattura_id: str):
     f = await _fattura(fattura_id)
     for q in await F.quote_di(db(), f.id):
         q.proposta = False
-    controlli = await F.rivedi(db(), db_nocobase(), f)
+    controlli = await F.rivedi(db(), db_dati(), f)
     audit(db(), utente(), "fattura", f.id, "ABBINAMENTO_CONFERMATO")
     await db().commit()
     return await _scheda(f, controlli)
@@ -740,7 +740,7 @@ async def aggiungi_pagamento(fattura_id: str):
     if dati.riferimento and any(p.riferimento == dati.riferimento for p in await F.pagamenti_di(db(), f.id)):
         raise ErroreApi(HTTPStatus.CONFLICT, f"Il mandato {dati.riferimento} è già registrato per questa fattura")
     db().add(PagamentoFattura(fattura_id=f.id, data=dati.data, importo=dati.importo, riferimento=dati.riferimento or None, origine="manuale"))
-    controlli = await F.rivedi(db(), db_nocobase(), f)
+    controlli = await F.rivedi(db(), db_dati(), f)
     audit(db(), utente(), "fattura", f.id, "PAGAMENTO", {"importo": testo(dati.importo), "riferimento": dati.riferimento})
     await db().commit()
     return await _scheda(f, controlli), HTTPStatus.CREATED
@@ -757,7 +757,7 @@ async def togli_pagamento(fattura_id: str, pagamento_id: str):
     await db().flush()
     if f.stato == "pagata" and not await F.pagamenti_di(db(), f.id):
         f.stato = "liquidata"
-    await F.rivedi(db(), db_nocobase(), f)
+    await F.rivedi(db(), db_dati(), f)
     audit(db(), utente(), "fattura", f.id, "PAGAMENTO_TOLTO", {"importo": testo(p.importo), "riferimento": p.riferimento})
     await db().commit()
     return nessun_contenuto()
@@ -810,7 +810,7 @@ async def allegato_della_fattura(fattura_id: str, indice: int):
 async def riepilogo(fattura_id: str):
     """La fattura leggibile, i controlli, le quote e i pagamenti in un documento (`formato` pdf, xlsx, ods)."""
     f = await _fattura(fattura_id)
-    controlli = await F.rivedi(db(), db_nocobase(), f)
+    controlli = await F.rivedi(db(), db_dati(), f)
     x = await _scheda(f, controlli)
     await db().commit()
     n = lambda v: None if v is None else Decimal(v)  # noqa: E731

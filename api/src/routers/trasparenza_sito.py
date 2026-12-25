@@ -18,13 +18,13 @@ from sqlalchemy import delete, func, or_, select, update
 
 from auth.gruppi import richiede_voce, verifica_voce
 from common.models import Modulo
-from common.nocobase.modelli import Contratto
+from common.dati_ente.modelli import Contratto
 from common.patrimonio.fogli import MAX_RIGHE
 from common.trasparenza_sito import confronto as C
 from common.trasparenza_sito import lettura
 from common.trasparenza_sito import obblighi as O
 from common.trasparenza_sito.modelli import FREQUENZE, TABELLE_CONTRATTI, Esclusione, Obbligo, Pubblicato
-from deps import audit, db, db_nocobase, ente_id, richiede_ente_nocobase, utente
+from deps import audit, db, db_dati, ente_id, richiede_ente_dati, utente
 from web import ErroreApi, allegato_foglio, formato_foglio
 
 bp = Blueprint("trasparenza_sito", __name__, url_prefix="/api/v1/trasparenza-sito")
@@ -180,10 +180,10 @@ async def _elenchi() -> list[dict[str, Any]]:
 @bp.get("/contratti")
 @richiede_voce(CONTRATTI, "mostra", modulo=Modulo.TRASPARENZA)
 async def contratti():
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     if await O.assicura(db(), ente_id()):
         await db().commit()
-    esito = await C.leggi(db(), db_nocobase(), ente_id(), _anno_dal())
+    esito = await C.leggi(db(), db_dati(), ente_id(), _anno_dal())
     esito.pop("noti")
     esito["conteggi"]["righe_da_controllare"] = len(esito["righe_da_controllare"])
     esito["righe_da_controllare"] = esito["righe_da_controllare"][:500]
@@ -194,7 +194,7 @@ async def contratti():
 @richiede_voce(CONTRATTI, "mostra", modulo=Modulo.TRASPARENZA)
 async def cerca_sito():
     """Ricerca nelle righe pubblicate (di tutti gli uffici) per CIG o parole dell'oggetto; al massimo 200."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     obblighi = {o.id: o for o in (await db().scalars(select(Obbligo).where(
         Obbligo.ente_id == ente_id(), Obbligo.attivo.is_(True), Obbligo.tabella.is_not(None)))).all()}  # fmt: skip
     q = select(Pubblicato).where(Pubblicato.ente_id == ente_id(), Pubblicato.obbligo_id.in_(list(obblighi)))
@@ -219,8 +219,8 @@ async def esporta():
     """Contratti da verificare con le colonne del portale di pubblicazione, una riga per CIG
     (`formato` xlsx, predefinito, ods o csv)."""
     formato = formato_foglio("xlsx")
-    richiede_ente_nocobase()
-    esito = await C.leggi(db(), db_nocobase(), ente_id(), _anno_dal())
+    richiede_ente_dati()
+    esito = await C.leggi(db(), db_dati(), ente_id(), _anno_dal())
     righe = [[v or None for v in riga] for riga in C.righe_portale(esito["da_verificare"])]
     return allegato_foglio(list(C.COLONNE_PORTALE), righe, f"contratti_da_pubblicare_{date.today().isoformat()}", formato, "Da pubblicare")
 
@@ -228,11 +228,11 @@ async def esporta():
 @bp.put("/contratti/<int:contratto_id>/esclusione")
 @richiede_voce(CONTRATTI, "usa", modulo=Modulo.TRASPARENZA)
 async def escludi(contratto_id: int):
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     motivo = str((request.get_json(silent=True) or {}).get("motivo") or "").strip()
     if not motivo or len(motivo) > 255:
         raise _errore("Scrivi il motivo (al massimo 255 caratteri)")
-    c = await db_nocobase().get(Contratto, contratto_id)
+    c = await db_dati().get(Contratto, contratto_id)
     if c is None or c.valido_al is not None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Contratto non trovato")
     e = await db().scalar(select(Esclusione).where(Esclusione.ente_id == ente_id(), Esclusione.contratto_id == contratto_id))

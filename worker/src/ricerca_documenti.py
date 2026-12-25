@@ -16,8 +16,6 @@ import time
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from common.db import crea_sessionmaker
-from common.nocobase.db import crea_engine_nocobase
 from common.testi_documenti import Impostazioni, Indicizzatore
 
 log = logging.getLogger("worker.ricerca_documenti")
@@ -27,15 +25,13 @@ PRIMO_GIRO = 60  # secondi dall'avvio
 
 class LavoriRicercaDocumenti:
     def __init__(self, sessionmaker: async_sessionmaker[AsyncSession], settings, documenti, rag_http=None, *,
-                 sessionmaker_nocobase=None, impostazioni: Impostazioni | None = None):  # fmt: skip
+                 sessionmaker_dati=None, impostazioni: Impostazioni | None = None):  # fmt: skip
         self.impostazioni = impostazioni or Impostazioni.da_ambiente()
-        if sessionmaker_nocobase is None:
-            motore = crea_engine_nocobase(getattr(settings, "nocobase_database_url", ""))
-            sessionmaker_nocobase = crea_sessionmaker(motore) if motore is not None else sessionmaker
+        sessionmaker_dati = sessionmaker_dati or sessionmaker
         self.indicizzatore = Indicizzatore(
-            sessionmaker, sessionmaker_nocobase, documenti, self.impostazioni, rag_http=rag_http,
+            sessionmaker, sessionmaker_dati, documenti, self.impostazioni, rag_http=rag_http,
             chiave_cifratura=getattr(settings, "chiave_cifratura", ""),
-            nocobase_ente=getattr(settings, "nocobase_ente", "") or None,
+            ente_dati=getattr(settings, "ente_dati", "") or None,
         )  # fmt: skip
         intervallo = self.impostazioni.intervallo_minuti * 60
         self._ultimo = time.monotonic() - intervallo + PRIMO_GIRO

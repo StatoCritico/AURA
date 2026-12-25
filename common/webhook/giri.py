@@ -86,8 +86,8 @@ async def prendi_in_carico(sessione, giro_id: str) -> bool:
     return bool(r.rowcount)
 
 
-async def esegui_giro(sessionmaker, sessionmaker_nocobase, giro_id: str, chiave_cifratura: str, *,
-                      http: httpx.AsyncClient | None = None, attesa=None, nocobase_ente: str | None = None) -> str | None:  # fmt: skip
+async def esegui_giro(sessionmaker, sessionmaker_dati, giro_id: str, chiave_cifratura: str, *,
+                      http: httpx.AsyncClient | None = None, attesa=None, ente_dati: str | None = None) -> str | None:  # fmt: skip
     """Esegue un giro IN_CODA (lo prende in carico: due worker non lo eseguono due volte).
     Restituisce lo stato finale (None se non era in coda)."""
     async with sessionmaker() as db:
@@ -96,7 +96,7 @@ async def esegui_giro(sessionmaker, sessionmaker_nocobase, giro_id: str, chiave_
         g = await db.get(M.GiroWebhook, giro_id)
         w = await db.get(M.Webhook, g.webhook_id)
         try:
-            esito = await _esegui(db, sessionmaker_nocobase, g, w, chiave_cifratura, http, attesa, nocobase_ente)
+            esito = await _esegui(db, sessionmaker_dati, g, w, chiave_cifratura, http, attesa, ente_dati)
             g.stato, g.conteggi, g.errori = M.COMPLETATO, esito["conteggi"], esito["errori"]
             g.dettaglio, g.messaggio = esito["righe"], esito["messaggio"]
             if esito["trovati"] and (g.conferma_uscita or not w.esterno):
@@ -115,21 +115,21 @@ async def esegui_giro(sessionmaker, sessionmaker_nocobase, giro_id: str, chiave_
         return g.stato
 
 
-async def _esegui(db, sessionmaker_nocobase, g: M.GiroWebhook, w: M.Webhook | None, chiave: str, http, attesa,
-                  nocobase_ente: str | None) -> dict[str, Any]:  # fmt: skip
+async def _esegui(db, sessionmaker_dati, g: M.GiroWebhook, w: M.Webhook | None, chiave: str, http, attesa,
+                  ente_dati: str | None) -> dict[str, Any]:  # fmt: skip
     if w is None:
         raise ValueError("Webhook eliminato")
     if g.modalita == M.APPLICA and not w.attivo:
         raise ValueError("Il webhook è disattivato: si può solo fare l'anteprima")
-    if nocobase_ente:
+    if ente_dati:
         from common.models import Ente
 
         ente = await db.get(Ente, w.ente_id)
-        if ente is None or ente.codice != nocobase_ente:
+        if ente is None or ente.codice != ente_dati:
             raise ValueError("I contratti dell'archivio non sono di questo ente")
     url = url_webhook(w, chiave)
     richiesta = g.richiesta or {}
-    async with sessionmaker_nocobase() as dbn:
+    async with sessionmaker_dati() as dbn:
         contratti = await R.leggi_contratti(dbn, contratti_id=richiesta.get("contratti"), email=richiesta.get("email"))
     confermato = bool(g.conferma_uscita)
     contesto = riservatezza.ContestoUscita(ente_id=w.ente_id, utente=g.utente if confermato else None,

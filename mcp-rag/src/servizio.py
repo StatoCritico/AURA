@@ -13,7 +13,7 @@ Configurazione (variabili d'ambiente, come mcp-specialistica):
     RAG_MCP_CHIAVE_RAG     RAG dell'ente (enti.rag_json, chiave decifrata con CHIAVE_CIFRATURA): si
                            configura una volta sola, nell'interfaccia di AURA, e vale subito (riletta ogni
                            minuto)
-    RAG_MCP_ENTE           codice dell'ente servito (vuoto = NOCOBASE_ENTE o l'unico ente attivo)
+    RAG_MCP_ENTE           codice dell'ente servito (vuoto = ENTE_DATI o l'unico ente attivo)
     RAG_MCP_ARCHIVI        archivi (topic) ammessi, separati da virgole; vuoto = tutti quelli della chiave
     RAG_MCP_CHIAVE         chiave d'accesso facoltativa al server (da scrivere anche in Archivi → Server
     RAG_MCP_INTESTAZIONE   MCP), nell'intestazione indicata (predefinita Authorization, «Bearer» facoltativo)
@@ -193,7 +193,7 @@ def crea_app() -> App:
     settings = get_settings()
     usa_db = settings.rag_mcp_adattatore.strip().lower() != "memoria" and not settings.rag_mcp_url.strip()
     engine = sessioni = None
-    if usa_db or settings.rag_mcp_ente or settings.nocobase_ente:
+    if usa_db or settings.rag_mcp_ente or settings.ente_dati:
         from common.db import crea_engine, crea_sessionmaker
 
         engine = crea_engine(settings.database_url)
@@ -201,7 +201,7 @@ def crea_app() -> App:
     http = httpx.AsyncClient(timeout=max(5.0, float(settings.rag_mcp_timeout or 20.0)))
     conf = Configurazione(adattatore=settings.rag_mcp_adattatore, url=settings.rag_mcp_url,
                           chiave_rag=settings.rag_mcp_chiave_rag,
-                          ente=settings.rag_mcp_ente or settings.nocobase_ente, file_memoria=settings.rag_mcp_file_memoria,
+                          ente=settings.rag_mcp_ente or settings.ente_dati, file_memoria=settings.rag_mcp_file_memoria,
                           sessioni=sessioni, chiave_cifratura=settings.chiave_cifratura, http=http)  # fmt: skip
     servizio = Servizio(conf, chiave=settings.rag_mcp_chiave, intestazione=settings.rag_mcp_intestazione,
                         archivi=settings.rag_mcp_archivi, passaggi=settings.rag_mcp_passaggi)  # fmt: skip

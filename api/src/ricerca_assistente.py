@@ -22,7 +22,7 @@ from typing import Any, Literal
 
 from common import ricerca_documenti as rd
 from common.llm import testo_prompt
-from deps import audit, db, db_nocobase_ente, ente_id, risorse, utente
+from deps import audit, db, db_dati_ente, ente_id, risorse, utente
 from web import ErroreApi
 
 AmbitoRicerca = dict[str, Any] | Literal["miei_atti", "tutti"] | None
@@ -56,7 +56,7 @@ async def aggiungi_archivio(valore: AmbitoRicerca, domanda_ricerca: str, domanda
         return None
     try:
         ambito = _ambito(valore)
-        p = await rd.permessi(db(), db_nocobase_ente(), utente(), ente_id())
+        p = await rd.permessi(db(), db_dati_ente(), utente(), ente_id())
         estratti = await rd.estratti_per_assistente(db(), p, ambito, domanda_ricerca, budget=_budget())
     except rd.RicercaNonValida as e:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, str(e)) from e

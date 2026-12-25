@@ -26,17 +26,17 @@ from sqlalchemy.orm import Mapped, mapped_column  # noqa: E402
 from common.manutenzione import nuovi_impianti as N  # noqa: E402
 from common.manutenzione.base import Impianto, Tabella  # noqa: E402
 from common.manutenzione.registri import REGISTRI  # noqa: E402
-from common.nocobase.modelli import BaseNocobase, _fk, _i, _id, _Sistema  # noqa: E402
+from common.dati_ente.modelli import BaseDati, _fk, _i, _id, _Sistema  # noqa: E402
 
 
-class ProvaImpianto(_Sistema, Impianto, BaseNocobase):
+class ProvaImpianto(_Sistema, Impianto, BaseDati):
     __tablename__ = "mt_prova_impianti"
     id: Mapped[int] = _id()
     matricola: Mapped[str] = mapped_column(String(30), info=_i("Matricola"))
     prossima: Mapped[date | None] = mapped_column(Date, info=_i("Prossima verifica"))
 
 
-class ProvaVerifica(_Sistema, BaseNocobase):
+class ProvaVerifica(_Sistema, BaseDati):
     __tablename__ = "mt_prova_verifiche"
     id: Mapped[int] = _id()
     impianto_id: Mapped[int] = _fk("mt_prova_impianti", "Impianto", nullable=False)

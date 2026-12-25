@@ -86,7 +86,7 @@ che elenca gli archivi). Configurazione:
 |---|---|
 | `RAG_MCP_ADATTATORE` | `francesco74` (predefinito) o `memoria` (prova, con `RAG_MCP_FILE_MEMORIA`) |
 | `RAG_MCP_URL`, `RAG_MCP_CHIAVE_RAG` | indirizzo e chiave del RAG; **vuoti = Amministrazione → Collegamento al RAG** dell'ente (chiave decifrata con `CHIAVE_CIFRATURA`, riletta ogni minuto): si configura una volta sola, nell'interfaccia |
-| `RAG_MCP_ENTE` | ente servito (vuoto = `NOCOBASE_ENTE` o l'unico ente attivo) |
+| `RAG_MCP_ENTE` | ente servito (vuoto = `ENTE_DATI` o l'unico ente attivo) |
 | `RAG_MCP_ARCHIVI` | archivi ammessi (vuoto = tutti quelli della chiave del RAG) |
 | `RAG_MCP_CHIAVE`, `RAG_MCP_INTESTAZIONE` | chiave facoltativa d'accesso al server, da scrivere anche in Archivi → Server MCP |
 

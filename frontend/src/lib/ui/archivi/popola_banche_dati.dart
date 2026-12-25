@@ -10,8 +10,8 @@ import '../permessi.dart';
 
 /// Archivi → «Popola da banche dati» (api/src/routers/archivi.py, common/archivi/popola.py): una
 /// sottoscheda per tipologia importabile. Ogni tipologia segue lo schema del censimento MEF:
-/// 1) si scarica dalla fonte (lavoro del worker), 2) «Anteprima» confronta con le tabelle di
-/// NocoBase per chiave naturale (nuovi, già presenti uguali, già presenti ma diversi), 3) «Importa»
+/// 1) si scarica dalla fonte (lavoro del worker), 2) «Anteprima» confronta con le tabelle
+/// dell'ente per chiave naturale (nuovi, già presenti uguali, già presenti ma diversi), 3) «Importa»
 /// scrive solo i nuovi scelti e aggiorna solo i diversi scelti. Mai doppioni, mai cancellazioni.
 class PopolaBancheDatiPanel extends StatelessWidget {
   const PopolaBancheDatiPanel({super.key});

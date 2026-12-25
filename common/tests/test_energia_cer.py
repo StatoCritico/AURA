@@ -18,7 +18,7 @@ from sqlalchemy import select
 from common.energia import arera, cer, gse, rendicontazioni
 from common.energia import registro as R
 from common.energia.riferimenti import sovrapposti
-from common.nocobase.modelli import Sede
+from common.dati_ente.modelli import Sede
 from common.patrimonio.modelli import MODELLI
 
 SQL = Path(__file__).resolve().parents[2] / "deploy" / "k8s" / "sql"
@@ -93,7 +93,7 @@ class Regole(unittest.TestCase):
         async def principale():
             from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
-            from common.nocobase import prova
+            from common.dati_ente import prova
 
             motore = create_async_engine("sqlite+aiosqlite://")
             await prova.prepara(motore)

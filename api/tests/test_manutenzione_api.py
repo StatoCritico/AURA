@@ -52,7 +52,7 @@ class BaseManutenzione(unittest.TestCase):
         cls.env = mock.patch.dict(os.environ, {"AURA_ARCHIVIO_CONTRATTI": str(Path(cls.cartella.name) / "archivio"), **cls.ambiente})
         cls.env.start()
         cls.app = create_app(Settings(
-            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=5))  # fmt: skip
 
     @classmethod

@@ -619,6 +619,127 @@ await prova('riapre altri modelli senza lasciare quelli vecchi', async (p) => {
   assert.deepEqual((await p.stato()).versioni, [IMP.id]);
 });
 
+await prova('interferenze: si avviano dal pannello e gli esiti si aprono da soli', async (p) => {
+  await p.apri([V1, IMP], { modo: 'verifica', sede_id: 7 });
+  await p.premi('Verifica');
+  await p.premi('Interferenze');
+  await p.scatta('24_interferenze_nuova');
+  await p.premi('Cerca le interferenze');
+  const avviata = await p.attendi('verifica');
+  await p.cornice.waitForFunction(() => /\d+ interferenz/.test(document.querySelector('.azioni strong')?.innerText ?? ''), { timeout: 30_000 });
+  const v = S.stato.verifiche.find((x) => x.id === avviata.id);
+  assert.deepEqual(v.versioni, [V1.id, IMP.id]);
+  assert.deepEqual(v.parametri, { tipo: 'rigido', tolleranza_mm: 10, escludi_stesso_elemento: true,
+    gruppi: { a: { modelli: [0], filtro: { classi: [] } }, b: { modelli: [1], filtro: { classi: [] } } } });
+  await p.scatta('25_interferenze_esiti');
+  // con «Mostra» si guarda e basta
+  await p.apri([V1, IMP], { modo: 'verifica', permesso: 'mostra' });
+  await p.premi('Verifica');
+  await p.premi('Interferenze');
+  await p.premi('Tutte le verifiche');
+  await p.cornice.waitForFunction(() => document.querySelector('.elenco'));
+  assert.equal(await p.cornice.evaluate(() => [...document.querySelectorAll('button')].some((b) => b.innerText.trim() === 'Cerca le interferenze')), false);
+});
+
+await prova('pieno schermo: finestra a parte con il nome della sede, che va avanti da sola', async (p) => {
+  await p.apri([V1, IMP], { sede_id: 7, sede_nome: '1ABC – Edificio di prova' });
+  await p.casella('Solaio');
+  await pausa(600);
+  const nuova = browser.waitForTarget((t) => t.type() === 'page' && t.url().includes('finestra=1'), { timeout: 20_000 }).then((t) => t.page());
+  await p.premi('Apri a pieno schermo in una finestra a parte');
+  const w = await nuova;
+  const errori = [];
+  w.on('pageerror', (e) => errori.push(e.message));
+  await w.setViewport({ width: 1500, height: 850 });
+  const pronta = () => w.waitForFunction(() => document.querySelector('.carico')?.hidden && document.querySelector('.tela canvas'), { timeout: 60_000 });
+  await pronta();
+  await pausa(2500);
+  assert.equal(await w.title(), '1ABC – Edificio di prova');
+  const pannelli = await w.evaluate(() => [...document.querySelectorAll('.pannello')].map((e) => !e.hidden));
+  assert.deepEqual(pannelli, [true, true], 'le due tabelle laterali');
+  const solaio = await w.evaluate(() => [...document.querySelectorAll('[role=treeitem]')].find((r) => r.getAttribute('aria-label')?.startsWith('Solaio'))?.getAttribute('aria-checked'));
+  assert.equal(solaio, 'false', 'la vista di prima passa nella finestra');
+  if (foto) await w.screenshot({ path: path.join(foto, '26_finestra.png') });
+  // la pagina di partenza cambia: la finestra resta e si ricarica da sola
+  await p.pagina.goto('about:blank');
+  await w.reload();
+  await pronta();
+  await pausa(3500);
+  assert.equal(await w.title(), '1ABC – Edificio di prova');
+  assert.deepEqual(errori, []);
+  await w.close();
+});
+
+const contesto = {
+  interruttore: (p, testo) => p.cornice.evaluate((t) => [...document.querySelectorAll('.interruttore')].find((x) => x.innerText.startsWith(t)).querySelector('input').click(), testo),
+  /** aspetta che il pannello dica quanti edifici si vedono e quanti stanno al posto del modello */
+  conta: (p, visti, sotto) => p.cornice.waitForFunction((a, b) => {
+    const t = document.querySelector('.pannello.sinistra').innerText;
+    return t.includes(`${a} edific`) && t.includes(`al posto del modello (${b})`);
+  }, { timeout: 30_000 }, visti, sotto),
+  scrivi: (p, campo, valore) => p.cornice.evaluate((c, v) => {
+    const i = [...document.querySelectorAll('.campo')].find((x) => x.innerText.startsWith(c)).querySelector('input');
+    i.value = v;
+    i.dispatchEvent(new Event('input'));
+  }, campo, valore),
+};
+await prova('contesto: edifici e terreno attorno alla sede, posizione corretta a mano e salvata, vista', async (p) => {
+  await p.apri([V1]);
+  await p.premi('Contesto');
+  await contesto.interruttore(p, 'Mostra i dintorni');
+  await contesto.conta(p, 3, 1);
+  await p.cornice.waitForFunction(() => document.querySelector('.fonti-contesto').innerText.includes('RGB 2023') && document.querySelector('.fonti-contesto').innerText.includes('Edifici di prova'));
+  await p.premi('Inquadra i dintorni');
+  await pausa(1500);
+  await p.scatta('24_contesto');
+  // spostato a est e poi a nord il modello prende il posto di altri edifici; in mezzo non copre niente
+  for (const [campo, valore, sotto] of [['Est', '66', 1], ['Est', '30', 0], ['Est', '-66', 0], ['Est', '0', 1], ['Nord', '45', 1], ['Nord', '-25', 0]]) {
+    await contesto.scrivi(p, campo, valore);
+    await p.cornice.waitForFunction(() => !document.querySelector('.pannello.sinistra .pieno').disabled);
+    await contesto.interruttore(p, 'Mostra anche');
+    await contesto.conta(p, 4, sotto);
+    if (valore === '66') await p.scatta('25_contesto_est');
+    await contesto.interruttore(p, 'Mostra anche');
+    await contesto.conta(p, 4 - sotto, sotto);
+  }
+  await p.premi('Annulla');
+  await contesto.conta(p, 3, 1);
+  await contesto.scrivi(p, 'Nord', '45');
+  await contesto.scrivi(p, 'Rotazione', '90');
+  await p.premi('Salva per tutti');
+  await p.cornice.waitForFunction(() => document.querySelector('.pannello.sinistra').innerText.includes('corretta a mano'));
+  assert.equal(S.stato.posizione.rotazione, 90);
+  assert.ok(Math.abs((S.stato.posizione.lat - S.stato.sede.lat) * 110574 - 45) < 0.01, 'il centro del modello è 45 m a nord');
+  await contesto.conta(p, 3, 1);
+  // la vista salvata si porta dietro il contesto
+  await p.manda({ tipo: 'stato?' });
+  const { dati } = await p.attendi('stato');
+  assert.deepEqual(dati.contesto, { acceso: true, sfondo: 'ortofoto', finestre: true, sovrapposti: false });
+  await contesto.interruttore(p, 'Mostra i dintorni');
+  assert.equal(await p.cornice.$eval('.fonti-contesto', (e) => e.hidden), true);
+  await p.manda({ tipo: 'vista', dati });
+  await contesto.conta(p, 3, 1);
+  const valori = await p.cornice.$$eval('.griglia-due input', (l) => l.map((x) => x.valueAsNumber));
+  assert.deepEqual(valori, [90, 0, 0, 45], 'la posizione salvata torna uguale');
+  await p.premi('Torna alla posizione automatica');
+  await p.premi('Togli', 'dialog');
+  await p.cornice.waitForFunction(() => document.querySelector('.pannello.sinistra').innerText.includes('non ha coordinate utilizzabili'));
+  assert.equal(S.stato.posizione, null);
+});
+
+await prova('contesto: sede senza coordinate, e solo «Mostra» senza caselle', async (p) => {
+  const { sede } = S.stato;
+  S.stato.sede = null;
+  await p.apri([V1], { permesso: 'mostra' });
+  await p.premi('Contesto');
+  await contesto.interruttore(p, 'Mostra i dintorni');
+  await p.cornice.waitForFunction(() => document.querySelector('.errore-riga')?.innerText.includes('non ha le coordinate'));
+  S.stato.sede = sede;
+  await contesto.interruttore(p, 'Mostra i dintorni');
+  await contesto.conta(p, 3, 1);
+  assert.equal(await p.cornice.$('.griglia-due'), null);
+});
+
 await prova('telefono, 400 px', async (p) => {
   await p.apri([V1, IMP]);
   await p.scatta('18_400px_modello');

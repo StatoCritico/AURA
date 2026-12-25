@@ -1,4 +1,5 @@
 import { Motore, Vector3 } from "./adattatore/motore";
+import { Dintorni } from "./adattatore/dintorni";
 import { Sezioni } from "./adattatore/sezioni";
 import { Misure } from "./adattatore/misure";
 import { Ids } from "./adattatore/ids";
@@ -9,10 +10,11 @@ import { nomeClasse, nomeIfc, SPENTE_ALL_APERTURA, chiaveClasse } from "./dati/c
 import { coloraPer } from "./dati/colori";
 import { aggiungi, type Insieme, Modello, quanti, vuoto } from "./dati/modello";
 import { COPPIA, Scena } from "./dati/scena";
-import { dentroApp, invia } from "./messaggi";
+import { apriFinestra, dentroApp, inFinestra, invia } from "./messaggi";
 import { PannelloClassi } from "./pannelli/classi";
 import { PannelloColora } from "./pannelli/colora";
 import type { Contesto, Pannello, StatoCaricamento } from "./pannelli/contesto";
+import { PannelloDintorni } from "./pannelli/dintorni";
 import { PannelloEsplora } from "./pannelli/esplora";
 import { PannelloMisure } from "./pannelli/misure";
 import { PannelloModelli } from "./pannelli/modelli";
@@ -34,6 +36,7 @@ const VOCI: { id: string; testo: string; icona: string; titolo: string }[] = [
   { id: "sezioni", testo: "Sezioni", icona: "sezioni", titolo: "Piani di taglio" },
   { id: "misure", testo: "Misure", icona: "misure", titolo: "Lunghezze, aree, angoli e volumi" },
   { id: "viste", testo: "Viste", icona: "viste", titolo: "Viste standard e salvate" },
+  { id: "dintorni", testo: "Contesto", icona: "dintorni", titolo: "Dintorni 3D della sede" },
   { id: "colora", testo: "Colora", icona: "colora", titolo: "Colora per proprietà" },
   { id: "tavole", testo: "Tavole", icona: "tavole", titolo: "Piante, prospetti e tavole DXF" },
   { id: "esplora", testo: "Esplora", icona: "esplora", titolo: "Cerca elementi per proprietà" },
@@ -51,9 +54,12 @@ export class App implements Contesto {
   readonly misure: Misure;
   readonly ids: Ids;
   readonly piante: Piante;
+  readonly dintorni: Dintorni;
   versioni: VersioneAperta[] = [];
   permesso: Permesso = "mostra";
   sede: string | number | null = null;
+  #sedeNome = "";
+  #tema: Tema = "chiaro";
 
   #caricamenti = new Map<string, StatoCaricamento>();
   #stop: AbortController | null = null;
@@ -70,6 +76,7 @@ export class App implements Contesto {
   #barra = h("nav", { class: "barra", "aria-label": "Strumenti del visualizzatore" });
   #selezione = h("div", { class: "selezione", hidden: true, role: "toolbar", "aria-label": "Elementi scelti" });
   #stato = h("div", { class: "pillole" });
+  #fonti = h("div", { class: "fonti-contesto", hidden: true });
   #carico = h("div", { class: "carico", hidden: true, role: "status" });
   #bottoni = new Map<string, HTMLButtonElement>();
   #pannelli = new Map<string, Pannello>();
@@ -88,7 +95,7 @@ export class App implements Contesto {
   #sezioniPannello: PannelloSezioni;
 
   constructor(radice: HTMLElement) {
-    this.#palco.append(this.#tela, this.#stato, this.#selezione, this.#carico);
+    this.#palco.append(this.#tela, this.#stato, this.#selezione, this.#fonti, this.#carico);
     const corpo = h("div", { class: "corpo" }, this.#sinistra, this.#palco, this.#destra);
     radice.append(this.#barra, corpo);
 
@@ -99,6 +106,16 @@ export class App implements Contesto {
     this.misure = new Misure(this.motore);
     this.ids = new Ids(this.motore);
     this.piante = new Piante(this.motore, visibili);
+
+    this.dintorni = new Dintorni(this.motore, () => [...this.scena.modelli.values()], () => this.versioni.filter((v) => this.scena.modelli.has(v.id)));
+    const dintorni = new PannelloDintorni(this);
+    this.dintorni.suCambio = () => {
+      dintorni.disegna();
+      const a = this.dintorni.attribuzioni();
+      this.#fonti.hidden = !a.length;
+      this.#fonti.textContent = a.join(" · ");
+      this.#fonti.title = this.#fonti.textContent;
+    };
 
     this.#classi = new PannelloClassi(this);
     this.#proprieta = new PannelloProprieta(this, (m, i) => {
@@ -112,7 +129,7 @@ export class App implements Contesto {
     for (const p of [
       this.#classi, new PannelloModelli(this),
       new PannelloStruttura(this, (m, i) => { this.apri("tavole"); void this.#tavole.apriPiano(m, i); }),
-      this.#sezioniPannello, new PannelloMisure(this), new PannelloViste(this), new PannelloColora(this), this.#tavole,
+      this.#sezioniPannello, new PannelloMisure(this), new PannelloViste(this), dintorni, new PannelloColora(this), this.#tavole,
       new PannelloEsplora(this), this.#verifica,
     ]) this.#pannelli.set(p.id, p);
 
@@ -150,6 +167,8 @@ export class App implements Contesto {
       return b;
     }));
     this.#barra.append(sinistra, h("div", { class: "barra-destra" },
+      pulsante({ icona: "pieno", titolo: inFinestra ? "Schermo intero (Esc per uscire)" : "Apri a pieno schermo in una finestra a parte",
+        su: () => this.#pienoSchermo() }),
       pulsante({ icona: "inquadra", titolo: "Inquadra tutto (F)", su: () => void this.inquadra(null) }),
       this.#bProiezione, this.#bPersona, this.#bProprieta,
       pulsante({ icona: "aiuto", titolo: "Aiuto e scorciatoie", su: () => this.#aiuto() })));
@@ -199,6 +218,7 @@ export class App implements Contesto {
     premi(this.#bProprieta, si);
   }
   tema(t: Tema): void {
+    this.#tema = t;
     document.documentElement.dataset.tema = t;
     this.motore.tema(t);
   }
@@ -263,6 +283,22 @@ export class App implements Contesto {
       pulsante({ icona: "inquadra", titolo: "Inquadra (F)", su: () => void this.inquadra(s.selezione) }),
       this.#destra.hidden && pulsante({ icona: "proprieta", titolo: "Proprietà", su: () => { this.#proprietaChiusa = false; this.#mostraProprieta(true); } }),
       pulsante({ icona: "chiudi", titolo: "Annulla la scelta (Esc)", su: () => s.seleziona(new Map()) }));
+  }
+  /** Nella pagina di AURA apre una finestra a parte, che si sposta anche su un altro schermo; lì passa a schermo intero. */
+  #pienoSchermo(): void {
+    if (inFinestra) {
+      const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+      return void p.catch(() => avviso("Il browser non permette lo schermo intero: usa F11."));
+    }
+    if (!this.versioni.length) return avviso("Apri prima un modello.");
+    const aperta = apriFinestra(`aura-bim-${this.sede ?? "sede"}`, () => [
+      { tipo: "apri", versioni: this.versioni, modo: "visualizzatore", permesso: this.permesso, tema: this.#tema, sede_id: this.sede, sede_nome: this.#sedeNome },
+      ...(this.#pronto && this.scena.modelli.size ? [{ tipo: "vista", dati: this.statoVista() } as const] : []),
+    ]);
+    if (!aperta) avviso("Il browser ha bloccato la finestra: consenti le finestre a comparsa per AURA e riprova.", "errore");
+  }
+  aperto(id: string): boolean {
+    return this.#aperto?.id === id;
   }
   #aiuto(): void {
     const righe: [string, string][] = [
@@ -487,6 +523,7 @@ export class App implements Contesto {
       if (primi && this.scena.modelli.size > 1) await this.motore.inquadra();
       this.scena.aggiornata();
       this.#disegnaCarico();
+      void this.dintorni.aggiorna();
       this.#pronto = true;
       this.#aperto?.mostra?.(); // un pannello aperto prima dei modelli rilegge campi e piani
       invia({ tipo: "caricato", versioni: [...this.scena.modelli.keys()] });
@@ -568,7 +605,7 @@ export class App implements Contesto {
       classi_spente: Object.fromEntries([...s.vociSpente].map(([id, v]) => [id, [...v].map((k) => s.modelli.get(id)!.voci[k].chiave)])),
       nascosti: guid(s.nascosti), isolati: s.isolati ? guid(s.isolati) : null, fantasma: !!s.fuoco,
       selezione: s.elencoSelezione(5000, s.inEsame()).map(({ versione, guid: g }) => ({ versione, guid: g })).filter((x) => x.guid),
-      sezioni: this.sezioni.dati(), colora,
+      sezioni: this.sezioni.dati(), colora, contesto: this.dintorni.dati(),
     };
   }
   async ripristinaVista(d: DatiVista): Promise<void> {
@@ -595,6 +632,8 @@ export class App implements Contesto {
     s.aggiornata();
     this.#comandoApp = false;
     this.sezioni.ripristina(d.sezioni ?? []);
+    if (d.contesto?.acceso) void this.dintorni.accendi(d.contesto);
+    else if (d.contesto && this.dintorni.acceso) this.dintorni.spegni();
     await this.motore.impostaCamera(d.camera);
     this.#disegnaStato();
   }
@@ -691,6 +730,8 @@ export class App implements Contesto {
         if (!Array.isArray(m.versioni)) return this.#errore(new Error("Richiesta di apertura senza versioni."));
         this.permesso = m.permesso === "usa" ? "usa" : "mostra";
         this.sede = m.sede_id ?? null;
+        this.#sedeNome = m.sede_nome ?? "";
+        if (inFinestra) document.title = this.#sedeNome || "AURA – Visualizzatore BIM";
         this.tema(m.tema === "scuro" ? "scuro" : "chiaro");
         const id = MODI[m.modo ?? "visualizzatore"] ?? "classi";
         // sul telefono il modello viene prima dell'elenco
@@ -702,6 +743,8 @@ export class App implements Contesto {
         } else if (this.#aperto?.id === id) this.#aperto.mostra?.();
         else if (m.modo && m.modo !== "visualizzatore") this.apri(id);
         else if (!stretto() && !this.#aperto) this.apri(id);
+        // nella finestra a parte c'è posto per le due tabelle laterali: classi a sinistra, proprietà a destra
+        if (inFinestra && this.#insieme(!!this.#aperto?.largo)) this.#mostraProprieta(true);
         if (m.verifica) {
           const v = m.verifica;
           this.#quandoPronto(() => { this.apri("verifica"); provaci(this.#verifica.apriVerifica(v)); });

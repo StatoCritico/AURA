@@ -1,4 +1,4 @@
-"""Modelli ORM delle tabelle di NocoBase (database `nocobase` in produzione, MySQL 8.4).
+"""Modelli ORM delle tabelle dei dati (patrimonio e contratti, MySQL 8.4).
 
 Riflettono le colonne reali di 10_PORTFOLIO_BITRIX24/output/01_struttura.sql (schema generato da
 schema.py) con 07_migrazione_v7.sql (eseguita il 26/10/2026), 08_migrazione_v8.sql (eseguita in produzione
@@ -6,11 +6,11 @@ il 6/11/2026, D107) e 09_migrazione_v9.sql (accordi quadro AQNN e contratti appl
 consorziata esecutrice, D108: pronta il 9/11/2026, da verificare se eseguita), più le colonne aggiunte
 dagli script successivi
 (superficie_scoperta_2026-10-28.sql, tipologia_contratti_2026-10-28.sql, titolo_rup_2026-10-28.sql)
-e quelle create dalle API di NocoBase (tabella `rup`, campi del servizio di documenti).
+e quelle create dalle API (tabella `rup`, campi del servizio di documenti).
 
 Base SEPARATA da common.models.Base: `Base.metadata.create_all` di AURA non le crea mai. Su MySQL le crea
 la migrazione deploy/k8s/sql/0029_tabelle_dati_base.sql nelle installazioni nuove (in produzione ci sono già,
-dalla fusione del 29/11/2026); su SQLite, per i test, `common.nocobase.prova` (senza trigger veri né
+dalla fusione del 29/11/2026); su SQLite, per i test, `common.dati_ente.prova` (senza trigger veri né
 vincoli CHECK). common/tests/test_tabelle_dati_base.py controlla che la 0029 abbia le colonne di questi modelli.
 
 `info` di ogni colonna (letto dalla vista tabellare generica, common/patrimonio/tabelle.py):
@@ -60,8 +60,8 @@ IMPORTO = Numeric(14, 2)
 ORIGINE_AURA = "aura"  # valore di `origine` per le righe create da AURA
 
 
-class BaseNocobase(DeclarativeBase):
-    """Base delle tabelle di NocoBase: metadata distinto da quello di AURA."""
+class BaseDati(DeclarativeBase):
+    """Base delle tabelle dei dati: metadata distinto da quello di AURA."""
 
     type_annotation_map = {int: Integer, str: String, Decimal: Numeric}
 
@@ -117,7 +117,7 @@ _NOME_GESTIONALE = os.environ.get("PATRIMONIO_NOME_GESTIONALE", "").strip()[:60]
 _ETICHETTA_GESTIONALE = f"Censito in {_NOME_GESTIONALE}" if _NOME_GESTIONALE else "Censito nel gestionale tecnico"
 
 
-class Ambito(_Sistema, BaseNocobase):
+class Ambito(_Sistema, BaseDati):
     """Ambiti territoriali dell'ente (numero 1-9 = primo carattere del codice delle sedi)."""
 
     __tablename__ = "ambiti"
@@ -142,7 +142,7 @@ class Ambito(_Sistema, BaseNocobase):
     bitrix_id: Mapped[int | None] = mapped_column(Integer, info=_s("ID Bitrix24"))
 
 
-class Comune(_Sistema, BaseNocobase):
+class Comune(_Sistema, BaseDati):
     """Vocabolario dei comuni (codice ISTAT) con il loro ambito."""
 
     __tablename__ = "comuni"
@@ -156,7 +156,7 @@ class Comune(_Sistema, BaseNocobase):
     iri: Mapped[str | None] = mapped_column(String(255), info=_s("IRI (ontologia)"))
 
 
-class Sede(_Sistema, BaseNocobase):
+class Sede(_Sistema, BaseDati):
     """Sedi (comprensori): edifici, terreni e raggruppamenti territoriali, codice NXXX."""
 
     __tablename__ = "sedi"
@@ -232,7 +232,7 @@ class Sede(_Sistema, BaseNocobase):
         "Cartella della pratica VVF", facoltativa=PI, aiuto="Percorso della cartella con le pratiche dei Vigili del fuoco"))
 
 
-class Catasto(_Sistema, BaseNocobase):
+class Catasto(_Sistema, BaseDati):
     """Unità catastali di ciascuna sede."""
 
     __tablename__ = "catasto"
@@ -285,7 +285,7 @@ class Catasto(_Sistema, BaseNocobase):
 PAD_ENERGIA = "0152_padiglioni_energia"
 
 
-class Padiglione(_Sistema, BaseNocobase):
+class Padiglione(_Sistema, BaseDati):
     """Padiglioni (edifici o blocchi) di una sede, codice NXXXZZZ = codice sede + 3 caratteri."""
 
     __tablename__ = "padiglioni"
@@ -309,7 +309,7 @@ class Padiglione(_Sistema, BaseNocobase):
     superficie_lorda_mq: Mapped[Decimal | None] = mapped_column(MQ, info=_i("Superficie lorda m²", facoltativa=PAD_ENERGIA))
 
 
-class MacroCategoriaAsset(_Sistema, BaseNocobase):
+class MacroCategoriaAsset(_Sistema, BaseDati):
     __tablename__ = "macro_categorie_asset"
 
     id: Mapped[int] = _id()
@@ -317,7 +317,7 @@ class MacroCategoriaAsset(_Sistema, BaseNocobase):
     iri: Mapped[str | None] = mapped_column(String(255), info=_s("IRI (ontologia)"))
 
 
-class CategoriaAsset(_Sistema, BaseNocobase):
+class CategoriaAsset(_Sistema, BaseDati):
     __tablename__ = "categorie_asset"
 
     id: Mapped[int] = _id()
@@ -331,7 +331,7 @@ class CategoriaAsset(_Sistema, BaseNocobase):
     iri: Mapped[str | None] = mapped_column(String(255), info=_s("IRI (ontologia)"))
 
 
-class Asset(_Sistema, BaseNocobase):
+class Asset(_Sistema, BaseDati):
     __tablename__ = "asset"
 
     id: Mapped[int] = _id()
@@ -403,7 +403,7 @@ def tipo_da_codice(codice: str | None) -> str | None:
     return SIGLA_CA if "CA" in codice[4:] else SIGLA_AQ
 
 
-class TipoContratto(_Sistema, BaseNocobase):
+class TipoContratto(_Sistema, BaseDati):
     """Tipi di contratto: AQ accordo quadro, CA contratto applicativo, AD affidamento diretto,
     BG bando di gara."""
 
@@ -416,7 +416,7 @@ class TipoContratto(_Sistema, BaseNocobase):
     iri: Mapped[str | None] = mapped_column(String(255), info=_s("IRI (ontologia)"))
 
 
-class Operatore(_Sistema, BaseNocobase):
+class Operatore(_Sistema, BaseDati):
     """Operatori economici (imprese, professionisti, enti) affidatari dei contratti."""
 
     __tablename__ = "operatori"
@@ -436,9 +436,9 @@ class Operatore(_Sistema, BaseNocobase):
     bitrix_contact_id: Mapped[int | None] = mapped_column(Integer, info=_s("ID Contatto Bitrix24"))
 
 
-class Rup(BaseNocobase):
-    """Tabella `rup` creata da NocoBase (D82, 24/10/2026): RUP con e-mail aziendale. Colonne di
-    sistema di NocoBase (createdAt...) e titolo/nome_firma (titolo_rup_2026-10-28.sql) facoltative.
+class Rup(BaseDati):
+    """Tabella `rup` nata fuori da AURA (D82, 24/10/2026): RUP con e-mail aziendale. Colonne di
+    sistema (createdAt...) e titolo/nome_firma (titolo_rup_2026-10-28.sql) facoltative.
     Collazione utf8mb4_0900_ai_ci (le tabelle dello schema sono utf8mb4_unicode_ci).
     La struttura non si altera: l'anagrafica per gli atti (nome e cognome separati, nascita,
     codice fiscale cifrato, unità operativa) sta in `rup_anagrafica` del database di AURA
@@ -453,16 +453,16 @@ class Rup(BaseNocobase):
     titolo: Mapped[str | None] = mapped_column(String(20), info=_i("Titolo", facoltativa="titolo_rup_2026-10-28"))
     nome_firma: Mapped[str | None] = mapped_column(String(150), info=_s(
         "Nome per i documenti", facoltativa="titolo_rup_2026-10-28"))
-    createdAt: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Creato il (NocoBase)", facoltativa="nocobase"))
-    updatedAt: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Modificato il (NocoBase)", facoltativa="nocobase"))
-    # NocoBase con «underscored»: created_at e updated_at, spesso NOT NULL senza valore predefinito
+    createdAt: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Creato il", facoltativa="sistema"))
+    updatedAt: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Modificato il", facoltativa="sistema"))
+    # secondo nome delle stesse colonne: created_at e updated_at, spesso NOT NULL senza valore predefinito
     # (8/12: «Field 'created_at' doesn't have a default value» importando i RUP). AURA li valorizza
     # in scrittura.inserisci / aggiorna_campi quando esistono.
-    created_at: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Creato il (NocoBase)", facoltativa="nocobase"))
-    updated_at: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Modificato il (NocoBase)", facoltativa="nocobase"))
+    created_at: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Creato il", facoltativa="sistema"))
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Modificato il", facoltativa="sistema"))
 
 
-class Contratto(_Sistema, BaseNocobase):
+class Contratto(_Sistema, BaseDati):
     """Contratti di tutte le categorie (servizi professionali compresi), codice AAXNN e fase."""
 
     __tablename__ = "contratti"
@@ -518,9 +518,9 @@ class Contratto(_Sistema, BaseNocobase):
               "l'associazione resta ma è da confermare"))
     percorso_cartella: Mapped[str | None] = mapped_column(String(400), info=_i(
         "Cartella", aiuto="CONTRATTI\\AA\\X\\AAXNN_SIGLA_OggettoBreve"))
-    # campi creati dalle API di NocoBase dal servizio di documenti (D73): facoltativi
-    # codice degli appalti vigente alla nascita del contratto (tabella unica codici_appalti di
-    # NocoBase, decisione del 29/11/2026): lo assegna AURA se vuoto, lo usa il servizio documenti
+    # campi creati dalle API dal servizio di documenti (D73): facoltativi
+    # codice degli appalti vigente alla nascita del contratto (tabella unica codici_appalti,
+    # decisione del 29/11/2026): lo assegna AURA se vuoto, lo usa il servizio documenti
     codice_appalti_id: Mapped[int | None] = mapped_column(ID, ForeignKey("codici_appalti.id"), info=_i(
         "Codice appalti", tipo="rif", rif="codici_appalti", facoltativa="servizio_documenti"))
     data_avvio_procedura: Mapped[date | None] = mapped_column(Date, info=_i(
@@ -577,8 +577,8 @@ class Contratto(_Sistema, BaseNocobase):
     data_opzione: Mapped[date | None] = mapped_column(Date, info=_i(
         "Opzione entro il", facoltativa="v11", aiuto="Data entro cui si può usare l'opzione"))
     bitrix_id: Mapped[int | None] = mapped_column(Integer, info=_s("ID Bitrix24"))
-    createdById: Mapped[int | None] = mapped_column(ID, info=_s("Creato da (utente NocoBase)"))
-    updatedById: Mapped[int | None] = mapped_column(ID, info=_s("Modificato da (utente NocoBase)"))
+    createdById: Mapped[int | None] = mapped_column(ID, info=_s("Creato da (numero utente)"))
+    updatedById: Mapped[int | None] = mapped_column(ID, info=_s("Modificato da (numero utente)"))
 
     # nelle API e nell'app si parla di oggetto_compatto: è la colonna oggetto_breve (25 caratteri usati
     # nel nome della cartella), che non si rinomina perché la usano trigger, storico e copie notturne
@@ -592,7 +592,7 @@ PIATTAFORME_CIG = ("SATER", "PCP", "MePA", "altro")
 FORMATO_CUP = r"^[A-Z][0-9]{2}[A-Z][0-9]{11}$"
 
 
-class Cig(_Sistema, BaseNocobase):
+class Cig(_Sistema, BaseDati):
     """CIG (codice identificativo di gara, ANAC) del database unico (migrazione 0120 di AURA, 10/12/2026):
     un contratto ha zero, uno o più CIG; un CIG appartiene a un solo contratto (UNIQUE). Al massimo un
     CIG `principale` per contratto (controllo nell'API); contratti.cig resta = CIG principale."""
@@ -625,7 +625,7 @@ class Cig(_Sistema, BaseNocobase):
     registro_sater: Mapped[str | None] = mapped_column(String(20), info=_i("Registro SATER"))
 
 
-class Cup(_Sistema, BaseNocobase):
+class Cup(_Sistema, BaseDati):
     """Anagrafica dei CUP (codice unico di progetto) del database unico (migrazione 0120): lo stesso CUP
     serve spesso più contratti dello stesso progetto (progettazione, lavori, DL); i collegamenti sono in
     `contratti_cup` (un contratto ha zero, uno o più CUP); contratti.cup resta il codice del principale."""
@@ -639,7 +639,7 @@ class Cup(_Sistema, BaseNocobase):
     finanziamento: Mapped[str | None] = mapped_column(String(40), info=_i("Finanziamento"))
 
 
-class ContrattoCup(_Sistema, BaseNocobase):
+class ContrattoCup(_Sistema, BaseDati):
     """Collegamento contratto ↔ CUP (migrazione 0120, decisione dell'utente del 10/12/2026): al massimo
     un CUP principale per contratto (controllo nell'API), che è anche contratti.cup (testo, per Bitrix24)."""
 
@@ -652,7 +652,7 @@ class ContrattoCup(_Sistema, BaseNocobase):
     principale: Mapped[bool] = mapped_column(Boolean, default=False, info=_i("Principale"))
 
 
-class ContrattoStorico(_Sistema, BaseNocobase):
+class ContrattoStorico(_Sistema, BaseDati):
     """Storico delle modifiche dei contratti, scritto dal trigger trg_contratti_storico_upd."""
 
     __tablename__ = "contratti_storico"
@@ -665,8 +665,8 @@ class ContrattoStorico(_Sistema, BaseNocobase):
     modificato_da_utente: Mapped[str | None] = mapped_column(String(60), info=_i("Utente"))
 
 
-class CodiceAppalti(BaseNocobase):
-    """Tabella `codici_appalti` creata dal servizio di documenti con le API di NocoBase (D73):
+class CodiceAppalti(BaseDati):
+    """Tabella `codici_appalti` creata dal servizio di documenti con le API (D73):
     UNICA tabella dei codici degli appalti (decisione dell'utente del 29/11/2026: AURA non ne tiene
     una copia). Voci: D163, D50, D50C, D36, D36C; il servizio documenti vi collega riferimenti
     normativi e modelli. riferimento_normativo e urn_normattiva li aggiunge
@@ -685,20 +685,20 @@ class CodiceAppalti(BaseNocobase):
         "Riferimento normativo", facoltativa="codici_appalti_unificati"))
     urn_normattiva: Mapped[str | None] = mapped_column(String(255), info=_i(
         "URN Normattiva", facoltativa="codici_appalti_unificati"))
-    createdAt: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Creato il (NocoBase)", facoltativa="nocobase"))
-    updatedAt: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Modificato il (NocoBase)", facoltativa="nocobase"))
-    # NocoBase con «underscored»: created_at e updated_at, spesso NOT NULL senza valore predefinito
+    createdAt: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Creato il", facoltativa="sistema"))
+    updatedAt: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Modificato il", facoltativa="sistema"))
+    # secondo nome delle stesse colonne: created_at e updated_at, spesso NOT NULL senza valore predefinito
     # (8/12: «Field 'created_at' doesn't have a default value» importando i RUP). AURA li valorizza
     # in scrittura.inserisci / aggiorna_campi quando esistono.
-    created_at: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Creato il (NocoBase)", facoltativa="nocobase"))
-    updated_at: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Modificato il (NocoBase)", facoltativa="nocobase"))
+    created_at: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Creato il", facoltativa="sistema"))
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime, info=_s("Modificato il", facoltativa="sistema"))
 
     ccnn = synonym("codice")
     vigenza_inizio = synonym("vigente_dal")
     vigenza_fine = synonym("vigente_al")
 
 
-class Classificazione(_Sistema, BaseNocobase):
+class Classificazione(_Sistema, BaseDati):
     """Classificazioni funzionali degli interventi (e dei contratti, D98)."""
 
     __tablename__ = "classificazioni"
@@ -716,7 +716,7 @@ class Classificazione(_Sistema, BaseNocobase):
 CATEGORIE_INTERVENTO = ("lavori", "servizi", "forniture")
 
 
-class Intervento(_Sistema, BaseNocobase):
+class Intervento(_Sistema, BaseDati):
     """Interventi (lavori, servizi, forniture): prima specchio in sola lettura degli Interventi di Bitrix24
     (copie notturne); dal 18/12/2026 (decisione dell'utente: AURA autonoma da Bitrix24) si scrivevano
     anche in AURA (bitrix_id vuoto, migrazione 0109). Dal 19/12/2026 SUPERATI (decisione dell'utente:
@@ -744,7 +744,7 @@ class Intervento(_Sistema, BaseNocobase):
     sincronizzato_il: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, info=_s("Sincronizzato il"))
 
 
-class Ruolo(_Sistema, BaseNocobase):
+class Ruolo(_Sistema, BaseDati):
     """Ruoli (D87): ruolo nel contratto del professionista (contratto_id) o di un collega, con il
     contratto servito (v8). Prima specchio in sola lettura dei Ruoli di Bitrix24; dal 18/12/2026 si
     scrivono anche in AURA (bitrix_id vuoto per le righe create da AURA, migrazione 0109)."""
@@ -770,7 +770,7 @@ class Ruolo(_Sistema, BaseNocobase):
 # --------------------------------------------------------------------------- documenti
 
 
-class TipoDocumento(_Sistema, BaseNocobase):
+class TipoDocumento(_Sistema, BaseDati):
     __tablename__ = "tipi_documento"
 
     id: Mapped[int] = _id()
@@ -781,7 +781,7 @@ class TipoDocumento(_Sistema, BaseNocobase):
     iri: Mapped[str | None] = mapped_column(String(255), info=_s("IRI (ontologia)"))
 
 
-class Modello(_Sistema, BaseNocobase):
+class Modello(_Sistema, BaseDati):
     """Modelli Word del servizio di documenti: una riga per versione."""
 
     __tablename__ = "modelli"
@@ -803,11 +803,11 @@ class Modello(_Sistema, BaseNocobase):
     autore: Mapped[str | None] = mapped_column(String(60), info=_i("Autore"))
     approvato_da: Mapped[str | None] = mapped_column(String(60), info=_i("Approvato da"))
     approvato_il: Mapped[datetime | None] = mapped_column(DateTime, info=_i("Approvato il"))
-    createdById: Mapped[int | None] = mapped_column(ID, info=_s("Creato da (utente NocoBase)"))
-    updatedById: Mapped[int | None] = mapped_column(ID, info=_s("Modificato da (utente NocoBase)"))
+    createdById: Mapped[int | None] = mapped_column(ID, info=_s("Creato da (numero utente)"))
+    updatedById: Mapped[int | None] = mapped_column(ID, info=_s("Modificato da (numero utente)"))
 
 
-class RichiestaDocumento(_Sistema, BaseNocobase):
+class RichiestaDocumento(_Sistema, BaseDati):
     __tablename__ = "richieste_documenti"
 
     id: Mapped[int] = _id()
@@ -822,10 +822,10 @@ class RichiestaDocumento(_Sistema, BaseNocobase):
     file_impronta: Mapped[str | None] = mapped_column(String(64), info=_s("Impronta"))
     percorso_salvataggio: Mapped[str | None] = mapped_column(String(1024), info=_i("Percorso di salvataggio"))
     prodotta_il: Mapped[datetime | None] = mapped_column(DateTime, info=_i("Prodotta il"))
-    createdById: Mapped[int | None] = mapped_column(ID, info=_s("Creato da (utente NocoBase)"))
+    createdById: Mapped[int | None] = mapped_column(ID, info=_s("Creato da (numero utente)"))
 
 
-class Cartella(_Sistema, BaseNocobase):
+class Cartella(_Sistema, BaseDati):
     __tablename__ = "cartelle"
 
     id: Mapped[int] = _id()
@@ -842,7 +842,7 @@ class Cartella(_Sistema, BaseNocobase):
     associata_da: Mapped[str] = mapped_column(String(60), info=_s("Associata da"))
 
 
-class Documento(_Sistema, BaseNocobase):
+class Documento(_Sistema, BaseDati):
     __tablename__ = "documenti"
 
     id: Mapped[int] = _id()
@@ -861,7 +861,7 @@ class Documento(_Sistema, BaseNocobase):
 
 
 # tabella -> modello, per la verifica dello schema e la vista tabellare
-MODELLI: dict[str, type[BaseNocobase]] = {
+MODELLI: dict[str, type[BaseDati]] = {
     m.__tablename__: m
     for m in (Ambito, Comune, Sede, Catasto, Padiglione, MacroCategoriaAsset, CategoriaAsset, Asset,
               TipoContratto, Operatore, Rup, CodiceAppalti, Cup, Contratto, Cig, ContrattoCup, ContrattoStorico, Classificazione,
@@ -869,7 +869,7 @@ MODELLI: dict[str, type[BaseNocobase]] = {
               TipoDocumento, Modello, RichiestaDocumento, Cartella, Documento)
 }  # fmt: skip
 # tabelle che AURA modifica (permessi INSERT/UPDATE dell'utente MySQL `aura`)
-# dal 18/12/2026 (decisioni dell'utente: NocoBase fuori, AURA autonoma da Bitrix24) anche i vocabolari, gli
+# dal 18/12/2026 (decisione dell'utente: AURA autonoma da Bitrix24) anche i vocabolari, gli
 # interventi e i ruoli (common/contratti/vocabolari.py, api/src/routers/contratti.py)
 # rup dal 08/12/2026: righe dei RUP importati da Word (progettazione/aura_rup.md), mai la struttura
 # interventi: dal 19/12/2026 solo in lettura (sono ordini di lavoro, tabella ordini_lavoro di AURA, 0115)

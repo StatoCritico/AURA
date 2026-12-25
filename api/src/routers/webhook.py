@@ -34,7 +34,7 @@ from common.webhook import bitrix24 as B
 from common.webhook import giri as G
 from common.webhook import modelli as M
 
-from deps import audit, db, ente_id, impostazioni, notifica, richiede_ente_nocobase, utente
+from deps import audit, db, ente_id, impostazioni, notifica, richiede_ente_dati, utente
 from web import ErroreApi, corpo, limite_righe, nessun_contenuto
 
 log = logging.getLogger("atti_api.webhook")
@@ -58,7 +58,7 @@ _HTTP = None  # i test sostituiscono il client HTTP verso Bitrix24
 
 AVVISO_COPIE_NOTTURNE = (
     "L'anagrafica dei RUP autorevole è in AURA: AURA alimenta Bitrix24, mai il contrario. Ogni notte le "
-    "copie notturne scrivono già il RUP dei contratti da AURA/NocoBase verso Bitrix24 con le stesse regole "
+    "copie notturne scrivono già il RUP dei contratti da AURA verso Bitrix24 con le stesse regole "
     "(entità 1044, campi ufCrm13Rup e assignedById, dominio aziendale, RUP attivo, un solo utente attivo): "
     "qui si fa l'invio immediato dopo un cambio e la verifica manuale. La tabella rup non viene mai scritta "
     "da Bitrix24. Gli Interventi per ora non si toccano (in seguito, con «crea nuovo», anche il loro RUP).")  # fmt: skip
@@ -297,7 +297,7 @@ async def avvia_giro(webhook_id: str):
     """Anteprima (sola lettura) o applica: il giro va al worker e si segue con GET /giri/<id>.
     Applica solo con il webhook attivo. `conferma_uscita`: chi avvia ha confermato che le
     e-mail dei RUP escono verso il portale (solo per un webhook esterno)."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     w = await _webhook(webhook_id)
     dati = corpo(GiroIn)
     if not w.url_cifrato:

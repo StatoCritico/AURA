@@ -28,7 +28,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy import func, or_, select, update
 
 from auth.gruppi import richiede_voce
-from deps import audit, db, db_nocobase, db_nocobase_ente, ente_id, ente_richiesta, impostazioni, richiede_ente_nocobase, risorse, utente
+from deps import audit, db, db_dati, db_dati_ente, ente_id, ente_richiesta, impostazioni, richiede_ente_dati, risorse, utente
 from web import ErroreApi, corpo, nessun_contenuto
 from common import percorsi, riservatezza
 from common.acdat import accesso as ACC
@@ -47,8 +47,8 @@ from common.bim import archivio as A
 from common.bim.modelli import DISCIPLINE, FASI, PRONTO, BimModello, BimSegnalazione, BimVersione, adesso
 from common.cifratura import ErroreCifratura, cifra
 from common.models import Ruolo, User
-from common.nocobase import scrittura
-from common.nocobase.modelli import Contratto, Sede
+from common.dati_ente import scrittura
+from common.dati_ente.modelli import Contratto, Sede
 
 log = logging.getLogger("atti_api.acdat")
 bp = Blueprint("acdat", __name__, url_prefix="/api/v1/bim/acdat")
@@ -533,7 +533,7 @@ async def _progetto(id_: str) -> AcdatProgetto:
 
 
 async def _righe(modello, ids: set[int]) -> dict[int, Any]:
-    dbn = db_nocobase_ente()
+    dbn = db_dati_ente()
     if dbn is None or not ids:
         return {}
     q = (await scrittura.seleziona(dbn, modello, anche_chiusi=True)).where(modello.id.in_(ids))
@@ -561,8 +561,8 @@ async def _progetti_out(progetti: list[AcdatProgetto]) -> list[dict[str, Any]]:
 async def _controlla_dati(modello, id_: int | None, cosa: str) -> None:
     if id_ is None:
         return
-    richiede_ente_nocobase()
-    if await scrittura.leggi(db_nocobase(), modello, id_) is None:
+    richiede_ente_dati()
+    if await scrittura.leggi(db_dati(), modello, id_) is None:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"{cosa} inesistente")
 
 

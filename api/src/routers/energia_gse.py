@@ -6,7 +6,7 @@ from __future__ import annotations
 from flask import Blueprint
 
 from auth.gruppi import richiede_voce
-from deps import db_nocobase, richiede_ente_nocobase
+from deps import db_dati, richiede_ente_dati
 from common.energia import cer
 
 bp = Blueprint("energia_gse", __name__, url_prefix="/api/v1/energia/gse")
@@ -16,5 +16,5 @@ bp = Blueprint("energia_gse", __name__, url_prefix="/api/v1/energia/gse")
 @richiede_voce("energia.cer", "mostra")
 async def riepilogo_cer():
     """Ogni CER con ruoli dell'ente, cabine primarie, POD di oggi e link; `avvisi`: POD in più CER, POD senza cabina."""
-    richiede_ente_nocobase()
-    return await cer.riepilogo(db_nocobase())
+    richiede_ente_dati()
+    return await cer.riepilogo(db_dati())

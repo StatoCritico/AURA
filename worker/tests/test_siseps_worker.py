@@ -1,6 +1,6 @@
 """Dati SISEPS nel worker (worker/src/siseps.py): il giro parte dalla manutenzione, al più uno alla volta e
 una lettura del database al minuto, scarica dal ReportER finto (risposte vere registrate) e propone gli
-abbinamenti stabilimento → sede con le sedi del campione NocoBase (Ospedale di Ravenna → 1RAV); con
+abbinamenti stabilimento → sede con le sedi del campione dei dati (Ospedale di Ravenna → 1RAV); con
 SISEPS_GIORNI=0 non parte. Nessuna rete.
     cd worker/tests && python test_siseps_worker.py
 """
@@ -22,7 +22,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine  # no
 
 import siseps as W  # noqa: E402
 from common.models import Base, Ente  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 from common.siseps import aggiorna as A  # noqa: E402
 from common.siseps import modelli as M  # noqa: E402
 from common.tests.siseps_finti import ADESSO, client_finto, impostazioni_prova  # noqa: E402

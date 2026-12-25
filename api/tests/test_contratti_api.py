@@ -1,11 +1,11 @@
-"""Area contratti via HTTP sulle tabelle REALI di NocoBase (campione su SQLite,
-common/nocobase/prova.py): tabelle di riferimento modificabili (18/12/2026), operatori
+"""Area contratti via HTTP sulle tabelle REALI dei dati (campione su SQLite,
+common/dati_ente/prova.py): tabelle di riferimento modificabili (18/12/2026), operatori
 (ricerca, autocompletamento, importazione ed esportazione CSV, chiusura invece della
 cancellazione), contratti con i filtri e le famiglie (Affidamenti, Accordi quadro, Contratti
 applicativi, Servizi professionali, Gare, Global), codice assegnato dal trigger (anche GSNN e AAGNN),
 campi fissi, fase e classificazione modificabili in AURA, RUP dalla tabella rup, storico, CCNN alla
 nascita, applicativi, ordini di lavoro, interventi e ruoli scritti anche da AURA (v7 e v8), dati per
-Crea atto; ente di NocoBase.
+Crea atto; ente dei dati.
     cd api/tests && python test_contratti_api.py
 """
 
@@ -27,9 +27,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine  # noqa: E4
 
 from auth import password as pw  # noqa: E402
 from common.config import Settings  # noqa: E402
-from common.nocobase.modelli import CodiceAppalti  # noqa: E402
+from common.dati_ente.modelli import CodiceAppalti  # noqa: E402
 from common.models import Base, Ente, EnteDominio, Ruolo, User  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 
 PASSWORD = "Password-di-prova-1"
 ENTE = "http://aura.example.it"
@@ -60,7 +60,7 @@ class _Base(unittest.TestCase):
                     db.add(EnteDominio(dominio=dominio, ente_id=ente.id))
                     db.add(User(ente_id=ente.id, username="tecnico", origine="LOCALE",
                                 password_hash=pw.calcola(PASSWORD), ruoli=[Ruolo.REDATTORE]))  # fmt: skip
-                # codici degli appalti (tabella di NocoBase): solo le colonne sempre presenti (anche v7)
+                # codici degli appalti (tabella): solo le colonne sempre presenti (anche v7)
                 await db.execute(insert(CodiceAppalti.__table__), [
                     dict(id=1, codice="D50", denominazione="D.Lgs. 50/2016",
                          vigente_dal=date(2016, 4, 19), vigente_al=date(2019, 4, 18)),
@@ -78,7 +78,7 @@ class _Base(unittest.TestCase):
         asyncio.run(dati())
         settings = Settings(
             _env_file=None, secondo_fattore_amministratori=False,  # AURA S1
-            database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=5,
         )  # fmt: skip
         cls.app = create_app(settings)
@@ -322,7 +322,7 @@ class ContrattiApi(_Base):
 
 class TipiRuolo(_Base):
     """«Importa i tipi di ruolo» dell'amministratore nella tabella tipi_ruolo dell'archivio (creata da
-    NocoBase: created_at NOT NULL senza valore predefinito, nomi_bitrix)."""
+    sistema: created_at NOT NULL senza valore predefinito, nomi_bitrix)."""
 
     @classmethod
     def setUpClass(cls):
@@ -416,7 +416,7 @@ class ContrattiV7(_Base):
 
 class FamiglieContratti(_Base):
     """Sottovoci di Contratti del 18/12/2026: Diretti (affidamenti e servizi professionali), Accordi
-    quadro, Contratti applicativi, Gare (tipo BG) e Global (tipo GS o GL, che NocoBase oggi non ha:
+    quadro, Contratti applicativi, Gare (tipo BG) e Global (tipo GS o GL, che oggi nei dati non ci sono:
     vuota finché non c'è), con i nomi di prima ancora validi."""
 
     def test_famiglie_del_menu(self):
@@ -430,7 +430,7 @@ class FamiglieContratti(_Base):
         diretti = ["23I34", "24UBT", "25L07", "26L19"]
         self.assertEqual(self._codici(c, macro="diretto"), diretti)
         self.assertEqual(self._codici(c, macro="affidamento|servizio_professionale"), diretti)
-        # una gara (anche di servizi professionali) e, creato il tipo GS in NocoBase, un global service
+        # una gara (anche di servizi professionali) e, creato il tipo GS nelle tabelle dei dati, un global service
         gara = self._invia(c, "post", "/contratti", {"anno": 2026, "categoria": "L", "sigla_operatore": "GA",
                                                      "oggetto_breve": "Pronto", "titolo": "Nuovo pronto soccorso",
                                                      "tipo_contratto_id": 4}, stato=201)  # fmt: skip
@@ -462,7 +462,7 @@ class FamiglieContratti(_Base):
 
 
 class TabelleModificabili(_Base):
-    """18/12/2026: «nocobase va lasciato fuori, quindi le tabelle devono essere tutte modificabili in
+    """18/12/2026: «le tabelle devono essere tutte modificabili in
     AURA» e «aura deve essere autonoma anche da bitrix24»: vocabolari, fase e classificazione dei
     contratti, interventi e ruoli si scrivono con «Usa» sulla scheda; con «Mostra» no."""
 

@@ -125,13 +125,13 @@ class Regole(unittest.TestCase):
         async def principale():
             from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
-            from common.nocobase import prova
+            from common.dati_ente import prova
             from common.prevenzione_incendi.modelli import AttivitaPI
 
             motore = create_async_engine("sqlite+aiosqlite://")
             await prova.prepara(motore)
             async with AsyncSession(motore, expire_on_commit=False) as s:
-                from common.nocobase.modelli import Sede
+                from common.dati_ente.modelli import Sede
                 from sqlalchemy import select
 
                 sede = (await s.scalars(select(Sede).limit(1))).first()

@@ -316,7 +316,7 @@ async def salva_strutture(db: AsyncSession, ente_id: str, *, stabilimenti: dict[
 
 async def enti_serviti(db: AsyncSession, preferito: str = "") -> list[Ente]:
     """Enti con SISEPS: quelli con le impostazioni attive; se nessuno le ha ancora, l'ente indicato
-    (SISEPS_MCP_ENTE o NOCOBASE_ENTE) o l'unico ente attivo."""
+    (SISEPS_MCP_ENTE o ENTE_DATI) o l'unico ente attivo."""
     righe = (await db.execute(select(Ente, M.SisepsImpostazioni).outerjoin(
         M.SisepsImpostazioni, M.SisepsImpostazioni.ente_id == Ente.id).where(Ente.attivo.is_(True)))).all()  # fmt: skip
     if any(imp is not None for _e, imp in righe):

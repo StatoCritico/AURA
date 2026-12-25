@@ -30,9 +30,9 @@ from typing import Any
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from common.nocobase import scrittura
-from common.nocobase.db import colonne_presenti
-from common.nocobase.modelli import Contratto, Rup
+from common.dati_ente import scrittura
+from common.dati_ente.db import colonne_presenti
+from common.dati_ente.modelli import Contratto, Rup
 
 COLONNA = "assistente_rup_email"
 COLONNA_CONFERMA = "assistente_rup_conferma"

@@ -34,9 +34,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from common.energia import fonti as FO
 from common.energia import registro
 from common.mcp_server.protocollo import ErroreStrumento
-from common.nocobase.db import colonne_tabella
-from common.nocobase.modelli import Comune, Sede
-from common.nocobase.scrittura import seleziona
+from common.dati_ente.db import colonne_tabella
+from common.dati_ente.modelli import Comune, Sede
+from common.dati_ente.scrittura import seleziona
 
 log = logging.getLogger("mcp_energia")
 

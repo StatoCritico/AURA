@@ -1,13 +1,13 @@
 """Tabelle del Patrimonio.
 
-Le tabelle autorevoli (ambiti, comuni, sedi, padiglioni, catasto) sono quelle di NocoBase
-(common/nocobase/modelli.py): AURA le legge e le scrive direttamente, con le regole di
-common/nocobase/scrittura.py. Qui restano solo le tabelle che NocoBase non ha, nel database di
+Le tabelle autorevoli (ambiti, comuni, sedi, padiglioni, catasto) sono quelle
+(common/dati_ente/modelli.py): AURA le legge e le scrive direttamente, con le regole di
+common/dati_ente/scrittura.py. Qui restano solo le tabelle proprie di AURA, nel database di
 AURA (migrazione deploy/k8s/sql/0030_aura_patrimonio_extra.sql; 0111 Identifica; 0113 lavori e documenti
 delle visure da SISTER, `visure_lavori` e `visure_documenti`):
 
 - `visure`: visure richieste a visura-api o archiviate nella cartella del catasto;
-- `catasto_visure`: dati dell'ultima visura di un'unità della tabella `catasto` di NocoBase che
+- `catasto_visure`: dati dell'ultima visura di un'unità della tabella `catasto` che
   la tabella reale non ha (catasto F/T, classe, consistenza, rendita, redditi, titolarità...).
 
 Ogni colonna porta in `info` i dati della vista tabellare generica (common/patrimonio/tabelle.py).
@@ -23,7 +23,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from common.manutenzione.registri import REGISTRI
 from common.models import Base
-from common.nocobase import modelli as nb
+from common.dati_ente import modelli as nb
 from common.affitti import registro as _affitti
 from common.energia import registro as _energia
 from common.prevenzione_incendi import strategia as _strategia
@@ -44,14 +44,14 @@ _SISTEMA = {"sistema": True}
 
 class Visura(Base):
     """Visura richiesta o archiviata: il file (PDF o JSON di visura-api) sta nella cartella del
-    catasto (Archivi → Percorsi, chiave "catasto"); qui lo stato e la sede di NocoBase."""
+    catasto (Archivi → Percorsi, chiave "catasto"); qui lo stato e la sede."""
 
     __tablename__ = "visure"
     __table_args__ = (UniqueConstraint("ente_id", "impronta", name="uq_visure_impronta"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True, info=_i("ID", **_SISTEMA))
     ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"), info=_ENTE)
-    # sede di NocoBase (sedi.id): nessuna chiave esterna, la tabella è in un altro database
+    # sede (sedi.id): nessuna chiave esterna
     sede_id: Mapped[int | None] = mapped_column(Integer, info=_i("Sede", tipo="rif", rif="sedi"))
     tipo: Mapped[str] = mapped_column(String(10), default="attuale", info=_i("Tipo", tipo="scelta", opzioni=list(TIPI_VISURA)))
     catasto: Mapped[str | None] = mapped_column(String(1), info=_i("Catasto (F/T)", tipo="scelta", opzioni=list(TIPI_CATASTO)))
@@ -82,7 +82,7 @@ class Visura(Base):
 
 
 class CatastoVisura(Base):
-    """Dati di visura di un'unità della tabella `catasto` di NocoBase (una riga per unità, quella
+    """Dati di visura di un'unità della tabella `catasto` (una riga per unità, quella
     dell'ultima visura allineata). Dati personali: gli intestatari NON si salvano, solo la
     titolarità ("Proprietà per 1/1") e se l'intestatario è l'ente."""
 
@@ -91,7 +91,7 @@ class CatastoVisura(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True, info=_i("ID", **_SISTEMA))
     ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"), info=_ENTE)
-    # unità catastale di NocoBase: id per i collegamenti, uuid come chiave stabile
+    # unità catastale: id per i collegamenti, uuid come chiave stabile
     catasto_id: Mapped[int] = mapped_column(Integer, info=_i("Unità catastale", tipo="rif", rif="catasto", sola_lettura=True))
     catasto_uuid: Mapped[str] = mapped_column(String(36), info=_i("UUID dell'unità", **_SISTEMA))
     tipo_catasto: Mapped[str | None] = mapped_column(String(1), info=_i(
@@ -299,7 +299,7 @@ class TettoScelto(Base):
                                                         onupdate=datetime.now)  # fmt: skip
 
 
-# Tabelle della voce Patrimonio: nome nell'API -> modello. Le prime cinque sono di NocoBase.
+# Tabelle della voce Patrimonio: nome nell'API -> modello. Le prime cinque sono.
 MODELLI: dict[str, type] = {
     "ambiti": nb.Ambito,
     "comuni": nb.Comune,
@@ -331,5 +331,5 @@ TABELLE_AURA = ("visure", "catasto_visure")
 TABELLE_SOLA_LETTURA = ("catasto_visure", *(n for n, t in REGISTRI.items() if t.sola_lettura))
 
 
-def di_nocobase(tabella: str) -> bool:
+def tabella_dei_dati(tabella: str) -> bool:
     return tabella not in TABELLE_AURA

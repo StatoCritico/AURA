@@ -9,7 +9,7 @@ from __future__ import annotations
 from http import HTTPStatus
 
 from auth.gruppi import permesso, richiede_voce
-from deps import audit, db, db_nocobase, richiede_ente_nocobase, utente
+from deps import audit, db, db_dati, richiede_ente_dati, utente
 from flask import Blueprint, request
 from sqlalchemy import func, select
 from sqlalchemy.exc import DBAPIError
@@ -19,8 +19,8 @@ from common import gruppi as G
 from common.energia import registro as R
 from common.energia.codici import Sedi, ricorda
 from common.energia.produzione import Impianto
-from common.nocobase import scrittura
-from common.nocobase.modelli import Ambito
+from common.dati_ente import scrittura
+from common.dati_ente.modelli import Ambito
 
 bp = Blueprint("energia_da_associare", __name__, url_prefix="/api/v1/energia/impianti")
 VOCE = "energia.autoproduzione"
@@ -30,8 +30,8 @@ VOCE = "energia.autoproduzione"
 @richiede_voce(VOCE, "mostra")
 async def da_associare():
     """Impianti sulle sedi di ambito, per ambito, con le sedi proposte (prima quelle dello stesso ambito)."""
-    richiede_ente_nocobase()
-    s = db_nocobase()
+    richiede_ente_dati()
+    s = db_dati()
     sedi = await Sedi.carica(s)
     impianti = (await s.scalars(select(Impianto).where(
         Impianto.valido_al.is_(None), Impianto.sede_id.in_(sedi.di_ambito)).order_by(Impianto.tipo, Impianto.denominazione))).all()  # fmt: skip
@@ -55,13 +55,13 @@ async def da_associare():
 async def associa():
     """{id, sede_id}: l'impianto va sulla sede vera. Il luogo scritto nel file si ricorda per le importazioni seguenti
     quando nessun altro impianto con lo stesso luogo sta su una sede diversa («Ospedale di X» può valere per più sedi)."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     corpo = request.get_json(silent=True)
     corpo = corpo if isinstance(corpo, dict) else {}
     id_, sede_id = corpo.get("id"), corpo.get("sede_id")
     if not isinstance(id_, int) or not isinstance(sede_id, int):
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Servono id (impianto) e sede_id")
-    s, chi = db_nocobase(), utente().username
+    s, chi = db_dati(), utente().username
     o = (await s.scalars(select(Impianto).where(Impianto.id == id_, Impianto.valido_al.is_(None)))).first()
     if o is None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Impianto non trovato")

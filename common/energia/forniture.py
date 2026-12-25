@@ -42,8 +42,8 @@ from common.energia.importa_forniture import (  # noqa: F401 - IMPORTATORI: rott
     VAPORE,
 )
 from common.energia.registro import RegolaViolata, Sezione, Tabella
-from common.nocobase.modelli import (
-    BaseNocobase,
+from common.dati_ente.modelli import (
+    BaseDati,
     Contratto,
     Padiglione,
     _fk,
@@ -68,7 +68,7 @@ def unita(vettore: str | None) -> str:
     return UNITA.get(vettore or "", "kWh t")
 
 
-class Contatore(_Sistema, BaseNocobase):
+class Contatore(_Sistema, BaseDati):
     """Punto di fornitura con il suo contatore."""
 
     __tablename__ = "energia_contatori"
@@ -130,7 +130,7 @@ class Contatore(_Sistema, BaseNocobase):
     note: Mapped[str | None] = mapped_column(Text, info=_i("Note"))
 
 
-class Consumo(_Sistema, BaseNocobase):
+class Consumo(_Sistema, BaseDati):
     """Consumo di un contatore in un mese (o nell'anno intero), secondo una fonte."""
 
     __tablename__ = "energia_consumi"
@@ -152,7 +152,7 @@ class Consumo(_Sistema, BaseNocobase):
     note: Mapped[str | None] = mapped_column(Text, info=_i("Note"))
 
 
-class Convenzione(_Sistema, BaseNocobase):
+class Convenzione(_Sistema, BaseDati):
     """Convenzione o contratto di fornitura a cui l'ente aderisce."""
 
     __tablename__ = "energia_convenzioni"
@@ -181,7 +181,7 @@ class Convenzione(_Sistema, BaseNocobase):
     note: Mapped[str | None] = mapped_column(Text, info=_i("Note"))
 
 
-class PuntoConvenzione(_Sistema, BaseNocobase):
+class PuntoConvenzione(_Sistema, BaseDati):
     """Contatore servito con una convenzione."""
 
     __tablename__ = "energia_convenzioni_punti"

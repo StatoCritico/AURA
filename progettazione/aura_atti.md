@@ -26,7 +26,7 @@ aggiungono `10_AccessoAtti` e `46_Subaffidamenti`, D108; `47_Subappalti` ora sol
 `0062_fasi_v03.sql` sostituisce l'elenco provvisorio nelle installazioni che l'avevano. Se un ente
 non ha fasi, l'API inserisce le fasi v06 al primo uso (le stesse della migrazione: un test
 verifica che coincidano). Cartella del contratto: `<AURA_ARCHIVIO_CONTRATTI>/<percorso_cartella
-di NocoBase senza "CONTRATTI\">/<NN_Fase>` (progettazione/aura_nocobase.md). Una fase usata da atti non si
+di NocoBase senza "CONTRATTI\">/<NN_Fase>` (progettazione/aura_dati_ente.md). Una fase usata da atti non si
 elimina: si disattiva. API: `GET/POST /api/v1/fasi`, `PUT/DELETE /api/v1/fasi/<id>`,
 `POST /api/v1/fasi/conferma`.
 

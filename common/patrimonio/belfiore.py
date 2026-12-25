@@ -2,7 +2,7 @@
 
 Il catasto e il WFS delle particelle dell'Agenzia delle Entrate indicano il comune con il **codice
 Belfiore** (una lettera e tre cifre, es. H501 = Roma, lo stesso del codice fiscale), la tabella
-`comuni` di NocoBase con il **codice ISTAT** (sei cifre). I due codici sono diversi: l'ISTAT cambia
+`comuni` con il **codice ISTAT** (sei cifre). I due codici sono diversi: l'ISTAT cambia
 quando un comune passa a un'altra provincia (Novafeltria nel 2009), il Belfiore no; una fusione di
 comuni dà un Belfiore nuovo. L'elenco dei comuni italiani dell'ISTAT li ha entrambi, riga per riga
 (colonne «Codice Comune formato alfanumerico» e «Codice Catastale del comune»):

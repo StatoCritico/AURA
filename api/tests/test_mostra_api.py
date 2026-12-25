@@ -25,7 +25,7 @@ from auth import password as pw  # noqa: E402
 from common import gruppi as G  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.models import Base, Ente, EnteDominio, Gruppo, GruppoVoce, Modulo, Ruolo, User  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 
 PASSWORD = "Password-di-prova-1"
 ENTE = "http://mostra.example.it"
@@ -146,7 +146,7 @@ class MostraApi(unittest.TestCase):
         asyncio.run(dati())
         settings = Settings(
             secondo_fattore_amministratori=False,  # AURA S1: accesso degli admin con la sola password
-            _env_file=None, database_url=url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=5,
             rabbitmq_url="amqp://nessuno:nessuno@127.0.0.1:1/",
         )  # fmt: skip

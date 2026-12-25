@@ -26,8 +26,8 @@ from common.manutenzione import referenti as R  # noqa: E402
 from common.manutenzione.documenti import Documento  # noqa: E402
 from common.manutenzione.locali_medici import DocumentoLocali  # noqa: E402
 from common.models import Base, Ente  # noqa: E402
-from common.nocobase import prova  # noqa: E402
-from common.nocobase.modelli import Sede  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
+from common.dati_ente.modelli import Sede  # noqa: E402
 from sottoscrizioni import LavoriSottoscrizioni  # noqa: E402
 
 OGGI = datetime(2031, 12, 1, 8, 0)
@@ -77,7 +77,7 @@ class Sottoscrizioni(unittest.TestCase):
                     self.mandate.append((destinatari, oggetto, testo, k["allegati"]))
 
                 self.conv = Convertitore()
-                nuovo = lambda: LavoriSottoscrizioni(fabbrica, SimpleNamespace(nocobase_ente="ausl", chiave_cifratura="x"), self.conv, invio=invio)
+                nuovo = lambda: LavoriSottoscrizioni(fabbrica, SimpleNamespace(ente_dati="ausl", chiave_cifratura="x"), self.conv, invio=invio)
                 await prova_(nuovo, fabbrica, r.id)
                 await motore.dispose()
 

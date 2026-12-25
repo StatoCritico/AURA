@@ -22,7 +22,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from common.manutenzione.base import MATERIE, InSede, RegolaViolata, Tabella, data, unito
 from common.manutenzione.documenti import valido
-from common.nocobase.modelli import ID, BaseNocobase, _fk, _i, _id, _Sistema
+from common.dati_ente.modelli import ID, BaseDati, _fk, _i, _id, _Sistema
 
 TIPI: dict[str, str] = {
     "caldaia": "Caldaia o generatore di calore", "frigorifera": "Macchina frigorifera o pompa di calore",
@@ -37,7 +37,7 @@ CONTENUTI = ("gasolio o altro liquido combustibile", "GPL", "ossigeno o altro ga
 STATI = ("da fare", "fatto", "non dovuto")
 
 
-class NuovoImpianto(_Sistema, InSede, BaseNocobase):
+class NuovoImpianto(_Sistema, InSede, BaseDati):
     __tablename__ = "mt_nuovi_impianti"
 
     id: Mapped[int] = _id()
@@ -69,7 +69,7 @@ class NuovoImpianto(_Sistema, InSede, BaseNocobase):
     profondita_m: Mapped[Decimal | None] = mapped_column(Numeric(8, 2), info=_i("Profondità (m)", aiuto="Pozzi: profondità della perforazione"))
 
 
-class Adempimento(_Sistema, InSede, BaseNocobase):
+class Adempimento(_Sistema, InSede, BaseDati):
     __tablename__ = "mt_adempimenti"
 
     id: Mapped[int] = _id()

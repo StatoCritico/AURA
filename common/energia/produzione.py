@@ -35,7 +35,7 @@ from common.energia.importa import (
 from common.energia.importa import pdr as _pdr
 from common.energia.importa import pod as _pod
 from common.energia.registro import RegolaViolata, Sezione, Tabella, testo
-from common.nocobase.modelli import IMPORTO, BaseNocobase, _fk, _i, _id, _Sistema
+from common.dati_ente.modelli import IMPORTO, BaseDati, _fk, _i, _id, _Sistema
 
 FOTOVOLTAICO = "Fotovoltaico"
 TIPI = (FOTOVOLTAICO, "Cogenerazione", "Trigenerazione", "Fuel cell", "Solare termico", "Altro")
@@ -49,7 +49,7 @@ STATI_OFFICINA = ("In corso", "Attiva", "Sospesa", "Cessata")
 SOGLIA_OFFICINA_FV_KW = 20
 
 
-class Officina(_Sistema, BaseNocobase):
+class Officina(_Sistema, BaseDati):
     """Officina elettrica: licenza (o autorizzazione) dell'Agenzia delle Dogane e dei Monopoli."""
 
     __tablename__ = "energia_officine"
@@ -75,7 +75,7 @@ class Officina(_Sistema, BaseNocobase):
     cartella_documenti: Mapped[str | None] = mapped_column(String(400), info=_i("Cartella dei documenti", **E.PERCORSO))
 
 
-class Impianto(_Sistema, BaseNocobase):
+class Impianto(_Sistema, BaseDati):
     """Impianto di autoproduzione di una sede."""
 
     __tablename__ = "energia_impianti"

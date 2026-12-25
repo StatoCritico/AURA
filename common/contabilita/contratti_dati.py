@@ -10,9 +10,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from common.contratti import MACRO_ACCORDO_QUADRO, famiglia
 from common.contratti.proposte import natura_predefinita
-from common.nocobase import scrittura
-from common.nocobase.db import colonne_presenti
-from common.nocobase.modelli import (
+from common.dati_ente import scrittura
+from common.dati_ente.db import colonne_presenti
+from common.dati_ente.modelli import (
     Cig,
     Contratto,
     ContrattoCup,

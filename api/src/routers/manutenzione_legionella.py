@@ -24,7 +24,7 @@ from common.manutenzione import registro_eventi as E
 from common.manutenzione.base import RegolaViolata
 from common.manutenzione.eventi import figlie, valida
 from common.patrimonio import tabelle as T
-from deps import audit, db, db_nocobase, impostazioni, richiede_ente_nocobase, utente
+from deps import audit, db, db_dati, impostazioni, richiede_ente_dati, utente
 from routers import manutenzione as M
 from routers import patrimonio as P
 from web import allegato
@@ -46,16 +46,16 @@ def _json() -> dict[str, Any]:
 
 async def _gia_letti(percorsi: list[str]) -> set[str]:
     m = Q.Campione
-    return set((await db_nocobase().scalars(select(m.file).where(m.file.in_(percorsi), valida(m)))).all()) if percorsi else set()
+    return set((await db_dati().scalars(select(m.file).where(m.file.in_(percorsi), valida(m)))).all()) if percorsi else set()
 
 
 async def _radice(ambito_id: Any) -> A.Radice:
     """La cartella della materia nell'ambito, con il percorso da salvare."""
-    from common.nocobase import scrittura
-    from common.nocobase.modelli import Ambito
+    from common.dati_ente import scrittura
+    from common.dati_ente.modelli import Ambito
 
     await M._con_percorso()
-    a = await scrittura.leggi(db_nocobase(), Ambito, M._intero(ambito_id, "Ambito"))
+    a = await scrittura.leggi(db_dati(), Ambito, M._intero(ambito_id, "Ambito"))
     if a is None:
         raise M._no("Ambito non trovato", HTTPStatus.NOT_FOUND)
     try:
@@ -70,7 +70,7 @@ async def _radice(ambito_id: Any) -> A.Radice:
 @usa_acqua
 async def rapporti():
     """I PDF di una cartella (?ambito_id=&cartella=), con quelli già importati, e le sue sottocartelle."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     radice = await _radice(request.args.get("ambito_id"))
     try:
         r = await asyncio.to_thread(A.sfoglia, radice, request.args.get("cartella") or "", True)
@@ -87,7 +87,7 @@ async def rapporti():
 @usa_acqua
 async def leggi():
     """{"ambito_id", "file": [percorsi]} → i valori trovati in ogni PDF, con i dubbi. Non salva niente."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     dati = _json()
     file = [str(f) for f in dati.get("file") or []]
     if not file or len(file) > MAX_LETTURA:
@@ -120,7 +120,7 @@ async def _valida(tabella: str, campi: dict[str, Any], dove: dict[str, Any]) -> 
     errori: list[dict] = []
     valori = await P._valida(tabella, campi, errori, dove, None, nuova=True)
     if errori:
-        await db_nocobase().rollback()
+        await db_dati().rollback()
         P._rifiuta(errori)
     return await P._regole_pi(tabella, valori, None)
 
@@ -131,8 +131,8 @@ async def importa():
     """{"ambito_id", "motivo", "casi", "laboratorio", "evento": bool, "righe": [{"impianto_id", "data", "percorso", ...CAMPI}]}: i campioni
     confermati dall'utente. Una campagna per impianto, data e motivo (quella che c'è già, o nuova). Con `evento` i campioni oltre 100 UFC/L (o
     rilevati nei reparti a rischio molto elevato) aprono un evento nel registro. O tutto o niente."""
-    richiede_ente_nocobase()
-    dati, s = _json(), db_nocobase()
+    richiede_ente_dati()
+    dati, s = _json(), db_dati()
     righe = [r for r in dati.get("righe") or [] if isinstance(r, dict)]
     if not righe or len(righe) > MAX_RIGHE:
         raise M._no(f"Indica da 1 a {MAX_RIGHE} campioni")
@@ -203,8 +203,8 @@ async def importa():
 @usa_registro
 async def registro():
     """Il registro di una sede (?sede_id=) in Excel, nella forma dell'allegato del programma di controllo."""
-    richiede_ente_nocobase()
-    s, sede = db_nocobase(), await M._sede(M._intero(request.args.get("sede_id"), "Sede"))
+    richiede_ente_dati()
+    s, sede = db_dati(), await M._sede(M._intero(request.args.get("sede_id"), "Sede"))
     m = E.EventoLegionella
     eventi = (await s.scalars(select(m).where(m.sede_id == sede.id, valida(m)).order_by(m.numero, m.id))).all()
     coppie = [(e, await figlie(s, E.AzioneLegionella, "evento_id", e.id)) for e in eventi]
@@ -217,8 +217,8 @@ async def registro():
 @usa_registro
 async def registro_importa():
     """Il foglio dell'ufficio (campo `file`, `sede_id`): anteprima; con `conferma=1` lo salva. Un numero già presente nella sede si salta."""
-    richiede_ente_nocobase()
-    s, sede = db_nocobase(), await M._sede(M._intero(request.form.get("sede_id"), "Sede"))
+    richiede_ente_dati()
+    s, sede = db_dati(), await M._sede(M._intero(request.form.get("sede_id"), "Sede"))
     f = request.files.get("file")
     if f is None:
         raise M._no("Nessun file nel campo «file»")

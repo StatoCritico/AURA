@@ -23,11 +23,11 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine  # no
 
 from common import testi_documenti as td  # noqa: E402
 from common.models import Base, Ente, TestoDocumento  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 from common.tests.test_ricerca_documenti import ConverterFinto, crea_archivio  # noqa: E402
 from ricerca_documenti import PRIMO_GIRO, LavoriRicercaDocumenti  # noqa: E402
 
-IMPOSTAZIONI = SimpleNamespace(chiave_cifratura="x", nocobase_ente="ausl", nocobase_database_url="")
+IMPOSTAZIONI = SimpleNamespace(chiave_cifratura="x", ente_dati="ausl")
 
 
 class GiroLento:
@@ -45,7 +45,7 @@ class GiroLento:
 
 class RicercaDocumentiWorker(unittest.IsolatedAsyncioTestCase):
     async def test_intervallo_e_un_giro_alla_volta(self):
-        lavori = LavoriRicercaDocumenti(None, IMPOSTAZIONI, None, sessionmaker_nocobase=object(),
+        lavori = LavoriRicercaDocumenti(None, IMPOSTAZIONI, None, sessionmaker_dati=object(),
                                         impostazioni=td.Impostazioni(intervallo_minuti=10))  # fmt: skip
         lento = lavori.indicizzatore = GiroLento()
         self.assertFalse(lavori.dovuto())  # appena avviato
@@ -63,11 +63,11 @@ class RicercaDocumentiWorker(unittest.IsolatedAsyncioTestCase):
         self.assertGreater(PRIMO_GIRO, 0)
 
     async def test_disattivato_e_arresto(self):
-        spento = LavoriRicercaDocumenti(None, IMPOSTAZIONI, None, sessionmaker_nocobase=object(),
+        spento = LavoriRicercaDocumenti(None, IMPOSTAZIONI, None, sessionmaker_dati=object(),
                                         impostazioni=td.Impostazioni(attiva=False))  # fmt: skip
         spento._ultimo = -1e9  # molto tempo fa, qualunque sia l'orologio monotono
         self.assertFalse(spento.dovuto())
-        lavori = LavoriRicercaDocumenti(None, IMPOSTAZIONI, None, sessionmaker_nocobase=object(),
+        lavori = LavoriRicercaDocumenti(None, IMPOSTAZIONI, None, sessionmaker_dati=object(),
                                         impostazioni=td.Impostazioni())  # fmt: skip
         lavori.indicizzatore = GiroLento()
         lavori._ultimo = -1e9  # molto tempo fa, qualunque sia l'orologio monotono
@@ -93,7 +93,7 @@ class RicercaDocumentiWorker(unittest.IsolatedAsyncioTestCase):
         async with fabbrica() as db:
             db.add(Ente(codice="ausl", nome="AUSL", dati_json={}, moduli_json=[]))
             await db.commit()
-        lavori = LavoriRicercaDocumenti(fabbrica, IMPOSTAZIONI, ConverterFinto(), sessionmaker_nocobase=fabbrica,
+        lavori = LavoriRicercaDocumenti(fabbrica, IMPOSTAZIONI, ConverterFinto(), sessionmaker_dati=fabbrica,
                                         impostazioni=td.Impostazioni(max_file=3))  # fmt: skip
         esiti = await lavori.giro()
         self.assertEqual((esiti["nuovi"], esiti["estratti"]), (10, 3))  # al più 3 estrazioni per giro

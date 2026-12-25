@@ -26,7 +26,7 @@ from common.config import Settings  # noqa: E402
 from common.corrispondenza import aggiorna as A  # noqa: E402
 from common.models import Base, Ente, EnteDominio, GruppoVoce, ModelloAtto, TipologiaAtto, User  # noqa: E402
 from common.modelli import leggi_modello  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 from common.tests import protocollo_finto as PF  # noqa: E402
 from common.tests.test_ricerca_documenti import C1, PAOLO, ConverterFinto, scrivi  # noqa: E402
 
@@ -76,13 +76,13 @@ class Api(unittest.TestCase):
                 await db.execute(text("UPDATE contratti SET natura='lavori', importo=90000, importo_base=100000, cup='J91B25000010005' WHERE id=1"))
                 await db.execute(text("UPDATE contratti SET cup='J91B25000010005' WHERE id=4"))
                 await db.commit()
-            await td.Indicizzatore(S, S, ConverterFinto(), td.Impostazioni(), nocobase_ente="ausl").giro()
+            await td.Indicizzatore(S, S, ConverterFinto(), td.Impostazioni(), ente_dati="ausl").giro()
             await A.Ricostruzione(S, S, ente_archivio="ausl").giro()
             await motore.dispose()
 
         asyncio.run(dati())
         cls.app = create_app(Settings(
-            secondo_fattore_amministratori=False, _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            secondo_fattore_amministratori=False, _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=2, rabbitmq_url="amqp://n:n@127.0.0.1:1/",
             chiave_cifratura="chiave-di-prova-dei-segreti"))  # fmt: skip
 
@@ -124,6 +124,15 @@ class Api(unittest.TestCase):
         a("get", f"{P}/1/file", 422, query_string={"percorso": "../../../etc/passwd"})
         a("get", f"{P}/1/file", 404, query_string={"percorso": "/etc/passwd"})
         a("get", f"{P}/999/fasi", 404)
+
+    def test_1b_scelta_solo_lavori(self):
+        a = self.c()
+        tutti = a("get", f"{P}/contratti")
+        self.assertEqual({c["id"] for c in tutti if c["lavori"]}, {"1", "5"})  # natura scritta, o categoria L
+        self.assertGreater(len(tutti), 2)  # gli altri restano per aprirli dai collegamenti
+        base = "/api/v1/contabilita/contratti"
+        self.assertEqual({c["id"] for c in a("get", base, query_string={"lavori": "1"})["contratti"]}, {1, 5})
+        self.assertGreater(len(a("get", base)["contratti"]), 2)  # Contabilità: tutti
 
     def test_2_permessi(self):
         paolo, tecnico, lettore = self.c("paolo"), self.c("tecnico"), self.c("lettore")

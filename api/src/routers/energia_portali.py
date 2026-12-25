@@ -22,7 +22,7 @@ from typing import Any
 
 import httpx
 from auth.gruppi import richiede_voce
-from deps import audit, db, db_nocobase, ente_id, richiede_ente_nocobase, utente
+from deps import audit, db, db_dati, ente_id, richiede_ente_dati, utente
 from flask import Blueprint, current_app, request
 from sqlalchemy import select
 from web import ErroreApi, allegato, nessun_contenuto
@@ -41,8 +41,8 @@ from common.energia.portali import (
     configurato,
     valida_input,
 )  # fmt: skip
-from common.nocobase import scrittura
-from common.nocobase.modelli import Sede
+from common.dati_ente import scrittura
+from common.dati_ente.modelli import Sede
 
 log = logging.getLogger("atti_api.energia.portali")
 bp = Blueprint("energia_portali", __name__, url_prefix="/api/v1/energia")
@@ -66,8 +66,8 @@ async def _radice() -> Path:
 # =========================================================================== curve
 
 async def _punti() -> dict[str, C.Punto]:
-    richiede_ente_nocobase()
-    return await C.punti(db_nocobase())
+    richiede_ente_dati()
+    return await C.punti(db_dati())
 
 
 async def _punto(codice: Any, *, nuovo: bool = False) -> C.Punto:
@@ -110,8 +110,8 @@ async def curve_punti():
     """Punti (POD e impianti) con le grandezze in archivio; `sede_id` per una sola sede."""
     punti = await _punti()
     sede_id = request.args.get("sede_id", type=int)
-    sedi = {s.id: f"{s.codice} – {s.denominazione}" for s in (await db_nocobase().scalars(
-        await scrittura.seleziona(db_nocobase(), Sede))).all()}  # fmt: skip
+    sedi = {s.id: f"{s.codice} – {s.denominazione}" for s in (await db_dati().scalars(
+        await scrittura.seleziona(db_dati(), Sede))).all()}  # fmt: skip
     return {"punti": [{"codice": p.codice, "tipo": p.tipo, "descrizione": p.descrizione, "sede_id": p.sede_id,
                        "sede": sedi.get(p.sede_id), "impianto_id": p.impianto_id, "grandezze": p.grandezze, "tensione": p.tensione,
                        "immette": p.immette}
@@ -128,7 +128,7 @@ async def curve_copertura():
     al = request.args.get("al") or C.ultimo_mese_chiuso()
     try:
         dal = request.args.get("dal") or CD.sposta_mese(CD.valida_mese(al), 1 - MESI_INDIETRO)
-        righe = (await db_nocobase().scalars(select(C.Curva).where(C.Curva.codice == p.codice, C.Curva.grandezza == g,
+        righe = (await db_dati().scalars(select(C.Curva).where(C.Curva.codice == p.codice, C.Curva.grandezza == g,
                                                                    C.Curva.valido_al.is_(None)))).all()  # fmt: skip
         return {"codice": p.codice, "grandezza": g, "unita": CD.GRANDEZZE[g][1], "mesi": C.copertura(righe, dal, al)}
     except CD.CurvaNonValida as e:
@@ -191,7 +191,7 @@ async def curve_scarica():
 async def _registra(p: C.Punto, g: str, serie: CD.Serie, fonte: str, *, prova: bool = False,
                     sostituisci: bool = False, passo: int = CD.PASSO) -> list[dict[str, Any]]:  # fmt: skip
     try:
-        return await C.registra(db_nocobase(), await _radice(), p, g, serie, fonte, utente().username, prova=prova,
+        return await C.registra(db_dati(), await _radice(), p, g, serie, fonte, utente().username, prova=prova,
                                 sostituisci=sostituisci, passo=passo)  # fmt: skip
     except CD.CurvaNonValida as e:
         raise _no(str(e), HTTPStatus.CONFLICT) from None
@@ -239,7 +239,7 @@ async def curve_importa():
                 per_mese |= {m["mese"]: m for m in await _registra(p, g, tutte[passo], "file", prova=not conferma, sostituisci=True, passo=passo)}
         mesi = [per_mese[m] for m in sorted(per_mese)]
         if conferma:
-            await db_nocobase().commit()
+            await db_dati().commit()
     if conferma and mesi:
         audit(db(), utente(), "energia_curve", p.codice, "IMPORTA", {"grandezza": g, "mesi": [m["mese"] for m in mesi]})
         await db().commit()
@@ -266,8 +266,8 @@ async def curve_importa_archivio():
     except CD.CurvaNonValida as e:
         raise _no(str(e)) from None
     noti = await _punti()
-    sedi = {s.id: f"{s.codice} – {s.denominazione}" for s in (await db_nocobase().scalars(
-        await scrittura.seleziona(db_nocobase(), Sede))).all()}  # fmt: skip
+    sedi = {s.id: f"{s.codice} – {s.denominazione}" for s in (await db_dati().scalars(
+        await scrittura.seleziona(db_dati(), Sede))).all()}  # fmt: skip
     if solo := {x for x in (request.form.get("solo") or "").split(",") if x}:
         lette, scartati = {k: v for k, v in lette.items() if k in solo}, []
     esiti, restanti = [], sorted(lette)
@@ -281,7 +281,7 @@ async def curve_importa_archivio():
             async with C.SCRITTURA:
                 for passo, serie in letta.per_passo():
                     mesi |= {m["mese"]: m for m in await _registra(p, g, serie, "file", passo=passo)}
-                await db_nocobase().commit()  # un punto alla volta: un errore più avanti non perde quelli già fatti
+                await db_dati().commit()  # un punto alla volta: un errore più avanti non perde quelli già fatti
         else:
             for passo, serie in letta.per_passo():
                 mesi |= {m["mese"]: m for m in await _registra(p, g, serie, "file", prova=True, passo=passo)}
@@ -414,8 +414,8 @@ def _lavoro_json(l: C.PortaleLavoro) -> dict[str, Any]:
 
 
 async def _lavoro(id_: int, *, mio: bool = False) -> C.PortaleLavoro:
-    richiede_ente_nocobase()
-    l = await db_nocobase().get(C.PortaleLavoro, id_, populate_existing=True)
+    richiede_ente_dati()
+    l = await db_dati().get(C.PortaleLavoro, id_, populate_existing=True)
     if l is None or l.valido_al is not None:
         raise _no("Lavoro non trovato", HTTPStatus.NOT_FOUND)
     if mio and l.utente_id != _uid():
@@ -465,7 +465,7 @@ async def lavori_crea():
         p = punti.get(codice) or await _punto(codice, nuovo=True)
         if p.tipo != "pod":
             raise _no(f"{p.codice}: dal portale si scaricano i POD, non gli impianti")
-        righe = (await db_nocobase().scalars(select(C.Curva).where(C.Curva.codice == p.codice, C.Curva.grandezza.in_(grandezze),
+        righe = (await db_dati().scalars(select(C.Curva).where(C.Curva.codice == p.codice, C.Curva.grandezza.in_(grandezze),
                                                                    C.Curva.valido_al.is_(None)))).all()  # fmt: skip
         for g in grandezze:
             stati = C.copertura([r for r in righe if r.grandezza == g], dal, al)
@@ -480,10 +480,10 @@ async def lavori_crea():
         return await c.crea_lavoro(s["sessione_id"], {"elementi": elementi})
 
     r = await _servizio(crea)
-    id_ = await scrittura.inserisci(db_nocobase(), C.PortaleLavoro, utente().username, {
+    id_ = await scrittura.inserisci(db_dati(), C.PortaleLavoro, utente().username, {
         "utente_id": _uid(), "utente": utente().username, "canale": "e_distribuzione", "lavoro_servizio": r["lavoro_id"],
         "stato": r["stato"], "richiesta": richiesta, "risultati": [], "totale": r["totale"], "fatti": 0})  # fmt: skip
-    await db_nocobase().commit()
+    await db_dati().commit()
     audit(db(), utente(), "energia_portali", str(id_), "LAVORO", {"punti": len(codici), "dal": dal, "al": al, "grandezze": grandezze})
     await db().commit()
     return {**_lavoro_json(await _lavoro(id_)), "avvisi": avvisi}, HTTPStatus.CREATED
@@ -492,8 +492,8 @@ async def lavori_crea():
 @bp.get("/portali/lavori")
 @mostra
 async def lavori_elenco():
-    richiede_ente_nocobase()
-    righe = (await db_nocobase().scalars(select(C.PortaleLavoro).where(C.PortaleLavoro.valido_al.is_(None))
+    richiede_ente_dati()
+    righe = (await db_dati().scalars(select(C.PortaleLavoro).where(C.PortaleLavoro.valido_al.is_(None))
                                          .order_by(C.PortaleLavoro.id.desc()).limit(30))).all()  # fmt: skip
     return {"lavori": [{k: v for k, v in _lavoro_json(l).items() if k != "risultati"} for l in righe]}
 
@@ -514,7 +514,7 @@ async def _aggiorna(l: C.PortaleLavoro) -> C.PortaleLavoro:
                         raise
                     l.stato, l.concluso_il = "errore", datetime.now().replace(microsecond=0)
                     l.messaggio = "Il servizio è stato riavviato: i mesi già archiviati restano, avvia un nuovo scarico"
-                    await db_nocobase().commit()
+                    await db_dati().commit()
                     return l
                 fatti = {(r["pod"], r["grandezza"], r["mese"]): r for r in l.risultati or [] if not r.get("da_riprovare")}
                 punti, completo = None, True
@@ -537,7 +537,7 @@ async def _aggiorna(l: C.PortaleLavoro) -> C.PortaleLavoro:
                             async with C.SCRITTURA:
                                 m = (await _registra(punti.get(r["pod"]) or C.Punto(r["pod"], "pod"), g, letta.serie,
                                                      l.canale))[0]  # fmt: skip
-                                await db_nocobase().commit()
+                                await db_dati().commit()
                             esito |= {"archivio": m["esito"], "presenti": m["presenti"], "attesi": m["attesi"],
                                       "totale": m["totale"], "messaggio": "; ".join([*letta.avvisi, *filter(None, [m["avviso"]])])}  # fmt: skip
                         except CD.CurvaNonValida as e:
@@ -553,7 +553,7 @@ async def _aggiorna(l: C.PortaleLavoro) -> C.PortaleLavoro:
                     l.richiesta = {**l.richiesta, "ricognizione": stato["ricognizione"]}
                 if stato["stato"] in CONCLUSI and completo:
                     l.concluso_il = datetime.now().replace(microsecond=0)
-                await db_nocobase().commit()
+                await db_dati().commit()
                 if l.concluso_il:
                     try:
                         await c.cancella(l.lavoro_servizio)
@@ -615,7 +615,7 @@ async def raccolti_archivia():
                 raise _no(f"{e}. Scarica il file e mandalo a chi segue AURA: serve a riconoscere il formato") from None
             async with C.SCRITTURA:
                 mesi = await _registra(p, g, letta.serie, s["canale"])
-                await db_nocobase().commit()
+                await db_dati().commit()
         await c.togli_raccolto(s["sessione_id"], r["nome"])
         return mesi
 

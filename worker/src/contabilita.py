@@ -35,11 +35,11 @@ def dovuto(c: CollegamentoContabile, adesso: datetime) -> bool:
 
 
 class LavoriContabilita:
-    def __init__(self, sessionmaker: async_sessionmaker[AsyncSession], settings, sessionmaker_nocobase=None, http=None):
-        self.sessionmaker, self.sessionmaker_nocobase = sessionmaker, sessionmaker_nocobase or sessionmaker
+    def __init__(self, sessionmaker: async_sessionmaker[AsyncSession], settings, sessionmaker_dati=None, http=None):
+        self.sessionmaker, self.sessionmaker_dati = sessionmaker, sessionmaker_dati or sessionmaker
         self.settings, self.http = settings, http
         self.acceso = bool(getattr(settings, "contabilita_giro", True))
-        self.ente_archivio = (getattr(settings, "nocobase_ente", "") or "").strip()
+        self.ente_archivio = (getattr(settings, "ente_dati", "") or "").strip()
         self._task: asyncio.Task | None = None
         self._prossimo = datetime.min
 
@@ -67,7 +67,7 @@ class LavoriContabilita:
     async def _ente(self, ente_id: str, adesso: datetime) -> None:
         avviata = adesso.replace(microsecond=0)
         dal, al = (adesso - timedelta(days=GIORNI)).date(), adesso.date()
-        async with self.sessionmaker() as s, self.sessionmaker_nocobase() as sd:
+        async with self.sessionmaker() as s, self.sessionmaker_dati() as sd:
             c = await CO.dell_ente(s, ente_id)
             piano = esito = errore = http = None
             if c.tipo != "soap":  # nella cartella conta il file, non la data della fattura

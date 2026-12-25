@@ -193,7 +193,7 @@ gestisce, e quindi può eliminare, gli atti della fase: **Amministrativi** (di q
 
 ### BIM
 
-- La **sede** scelta vale per tutta la voce. Un **modello** = file IFC con titolo, disciplina (architettonico, strutturale, meccanico,
+- La **sede** scelta vale per tutta la voce. Un **modello** = file IFC con titolo, disciplina (architettonico, strutturale, impianti, meccanico,
   elettrico, antincendio, idrico, coordinato, altro) e fase (stato di fatto, progetto, as built); padiglione e contratto facoltativi.
   Ogni caricamento è una **versione**; stati: in coda, conversione in corso, pronto, conversione non riuscita. L'originale non si
   modifica. @/guida/bim.html#modelli

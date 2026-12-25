@@ -7,9 +7,9 @@ nuovo in `norme_modifiche` (normattiva-sync/src/repository.py, stessa transazion
 1. prende le modifiche non ancora avvisate (anche quelle di un giro precedente non concluso);
 2. cerca gli atti che citano quegli articoli: le bozze (atti in lavorazione) con l'articolo tra i
    riferimenti dichiarati (`bozze.riferimenti_json`) o tra quelli trovati nel testo dall'ultima
-   verifica (`verifiche.esito_riferimenti`); le bozze di contratti chiusi o revocati in NocoBase
+   verifica (`verifiche.esito_riferimenti`); le bozze di contratti chiusi o revocati nelle tabelle dei dati
    non contano più;
-3. avvisa l'autore della bozza, il RUP del contratto (contratti.rup_email di NocoBase) e, dal
+3. avvisa l'autore della bozza, il RUP del contratto (contratti.rup_email) e, dal
    19/12/2026, l'assistente al RUP del contratto (contratti.assistente_rup_email, migrazione 0116;
    decisione dell'utente: «vanno anche all'assistente al RUP»; solo se è un RUP attivo dell'elenco,
    come per i suoi poteri): UN avviso per persona per giro, con tutti gli articoli e gli atti che la riguardano, il confronto tra
@@ -43,7 +43,7 @@ ORIGINE = "avvisi_normativi"
 NORMATTIVA_URN = "https://www.normattiva.it/uri-res/N2Ls?"
 MAX_RIGHE_DIFFERENZE = 30
 MAX_CARATTERI_RIGA = 700
-# fasi del contratto (contratti.stato di NocoBase) dopo le quali gli atti non contano più
+# fasi del contratto (contratti.stato) dopo le quali gli atti non contano più
 FASI_CONCLUSE = {"chiusura", "revoca"}
 
 RUOLO_AUTORE, RUOLO_RUP = "autore", "RUP del contratto"
@@ -60,7 +60,7 @@ class InfoContratto:
     assistente_email: str | None = None
 
 
-# id dei contratti (stringa, come Bozza.contratto_id) -> dati; None: NocoBase non raggiungibile
+# id dei contratti (stringa, come Bozza.contratto_id) -> dati; None: tabella non leggibile
 LettoreContratti = Callable[[set[str]], Awaitable[dict[str, InfoContratto] | None]]
 
 
@@ -252,11 +252,11 @@ def testo_avviso(d: Destinatario, articoli: dict[Chiave, Articolo], contratti: d
 
 
 async def avvisa_modifiche(sessione: AsyncSession, contratti: LettoreContratti | None = None, *,
-                           ente_nocobase: str | None = None, adesso: datetime | None = None) -> dict[str, int]:  # fmt: skip
+                           ente_dei_dati: str | None = None, adesso: datetime | None = None) -> dict[str, int]:  # fmt: skip
     """Manda gli avvisi delle modifiche non ancora avvisate e le segna (vedi docstring del modulo).
 
-    `contratti`: lettore dei contratti di NocoBase (None: nessun RUP e nessun filtro sui contratti
-    chiusi); `ente_nocobase`: codice dell'ente che vede NocoBase (vuoto: tutti)."""
+    `contratti`: lettore dei contratti (None: nessun RUP e nessun filtro sui contratti
+    chiusi); `ente_dei_dati`: codice dell'ente che vede i dati (vuoto: tutti)."""
     adesso = adesso or datetime.now().replace(microsecond=0)
     modifiche = list(await sessione.scalars(select(NormaModifica).where(NormaModifica.avvisata_il.is_(None))))
     esito = {"modifiche": len(modifiche), "atti": 0, "avvisi": 0, "email": 0}
@@ -266,14 +266,14 @@ async def avvisa_modifiche(sessione: AsyncSession, contratti: LettoreContratti |
     atti = await atti_citanti(sessione, set(articoli))
 
     enti = {e.id: e for e in await sessione.scalars(select(Ente))}
-    con_nocobase = {i for i, e in enti.items() if not ente_nocobase or e.codice == ente_nocobase}
-    ids_contratti = {a.contratto_id for a in atti if a.contratto_id and a.ente_id in con_nocobase}
+    con_dati = {i for i, e in enti.items() if not ente_dei_dati or e.codice == ente_dei_dati}
+    ids_contratti = {a.contratto_id for a in atti if a.contratto_id and a.ente_id in con_dati}
     info: dict[str, InfoContratto] = {}
     if contratti is not None and ids_contratti:
         try:
             info = await contratti(ids_contratti) or {}
-        except Exception:  # noqa: BLE001 - senza NocoBase si avvisano solo gli autori
-            log.exception("Contratti di NocoBase non leggibili: avvisi solo agli autori degli atti")
+        except Exception:  # noqa: BLE001 - senza le tabelle dei dati si avvisano solo gli autori
+            log.exception("Contratti non leggibili: avvisi solo agli autori degli atti")
             info = {}
 
     utenti = {u.id: u for u in await sessione.scalars(select(User).where(User.attivo.is_(True)))}
@@ -324,18 +324,18 @@ async def avvisa_modifiche(sessione: AsyncSession, contratti: LettoreContratti |
     return esito
 
 
-# --- contratti di NocoBase -----------------------------------------------------------------------
+# --- contratti -----------------------------------------------------------------------
 
 
-def lettore_nocobase(sessionmaker) -> LettoreContratti:
-    """Lettore dei contratti dalla tabella `contratti` di NocoBase (common/nocobase), anche chiusi
+def lettore_contratti(sessionmaker) -> LettoreContratti:
+    """Lettore dei contratti dalla tabella `contratti` (common/dati_ente), anche chiusi
     (valido_al passato = non attivo)."""
 
     async def leggi(ids: set[str]) -> dict[str, InfoContratto] | None:
         from common.contratti import assistenti
-        from common.nocobase import scrittura
-        from common.nocobase.db import colonne_tabella
-        from common.nocobase.modelli import Contratto
+        from common.dati_ente import scrittura
+        from common.dati_ente.db import colonne_tabella
+        from common.dati_ente.modelli import Contratto
 
         numeri = {int(i) for i in ids if str(i).isdigit()}
         if not numeri:

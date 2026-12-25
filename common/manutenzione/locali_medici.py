@@ -14,13 +14,13 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from common.manutenzione.base import InSede, RegolaViolata, Tabella, data, unito
 from common.manutenzione.eventi import non_futura
-from common.nocobase.modelli import BaseNocobase, _i, _id, _Sistema
+from common.dati_ente.modelli import BaseDati, _i, _id, _Sistema
 
 SCHEDA = "manutenzione.locali_medici"
 PLANIMETRIA, VERBALE = "planimetria", "verbale di verifica"
 
 
-class DocumentoLocali(_Sistema, InSede, BaseNocobase):
+class DocumentoLocali(_Sistema, InSede, BaseDati):
     __tablename__ = "mt_locali_medici"
 
     id: Mapped[int] = _id()

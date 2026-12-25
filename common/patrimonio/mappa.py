@@ -31,7 +31,7 @@ Fonti (variabili d'ambiente, per esempio un server di tessere interno dell'ente)
 Il contenitore api può non uscire su Internet (sfondo grigio in produzione, 30/11/2026): il proxy
 risponde 502 con il motivo e /mappa/prova-tessere dice cosa vede il server.
 
-Coordinate delle sedi: colonne `latitudine`/`longitudine` di `sedi` (NocoBase). La lettura è
+Coordinate delle sedi: colonne `latitudine`/`longitudine` di `sedi`. La lettura è
 tollerante (testo con la virgola, lat/lon scambiate, zeri, valori fuori dall'Italia) e la mappa
 riceve un riepilogo (`diagnosi`) che spiega perché una sede non compare.
 """

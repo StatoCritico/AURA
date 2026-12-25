@@ -24,7 +24,7 @@ from decimal import Decimal
 from sqlalchemy import Boolean, Date, SmallInteger, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from common.nocobase.modelli import BaseNocobase, _fk, _i, _id, _Sistema
+from common.dati_ente.modelli import BaseDati, _fk, _i, _id, _Sistema
 
 CATEGORIE = ("A", "B", "C")
 TIPI_PERMESSO = ("SCIA", "DIA", "CPI")
@@ -39,7 +39,7 @@ STATI_ATTIVITA = ("attiva", "in progetto", "cessata")
 _ = Decimal  # (Numeric nelle altre tabelle)
 
 
-class AttivitaPI(_Sistema, BaseNocobase):
+class AttivitaPI(_Sistema, BaseDati):
     """Sottoclasse dell'Allegato I del D.P.R. 151/2011 (archivio)."""
 
     __tablename__ = "pi_attivita"
@@ -58,7 +58,7 @@ class AttivitaPI(_Sistema, BaseNocobase):
         "In evidenza", aiuto="Le attività in evidenza si ripetono in cima alle scelte con ★ (come OG1, OG11, OS28, OS30) e restano anche al loro posto; all'inizio 68, 5, 49, 74, 34, 71, 72, 75, in quest'ordine"))
 
 
-class SedeAttivitaPI(_Sistema, BaseNocobase):
+class SedeAttivitaPI(_Sistema, BaseDati):
     """Attività soggetta presente in una sede (o in un suo padiglione)."""
 
     __tablename__ = "sedi_attivita_pi"
@@ -82,7 +82,7 @@ class SedeAttivitaPI(_Sistema, BaseNocobase):
     note: Mapped[str | None] = mapped_column(Text, info=_i("Note"))
 
 
-class PraticaPI(_Sistema, BaseNocobase):
+class PraticaPI(_Sistema, BaseDati):
     """Pratica di prevenzione incendi di un'attività della sede (storico)."""
 
     __tablename__ = "pi_pratiche"
@@ -100,7 +100,7 @@ class PraticaPI(_Sistema, BaseNocobase):
     note: Mapped[str | None] = mapped_column(Text, info=_i("Note"))
 
 
-class Fase2015(_Sistema, BaseNocobase):
+class Fase2015(_Sistema, BaseDati):
     """Scadenza di una fase del piano di adeguamento antincendio del D.M. 19/3/2015."""
 
     __tablename__ = "pi_fasi_2015"

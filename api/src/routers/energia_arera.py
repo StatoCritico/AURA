@@ -10,12 +10,12 @@ from flask import Blueprint, request
 from sqlalchemy import select
 
 from auth.gruppi import richiede_voce
-from deps import db_nocobase, richiede_ente_nocobase, utente
+from deps import db_dati, richiede_ente_dati, utente
 from web import ErroreApi, allegato
 from common.energia import arera
 from common.energia.riferimenti import nome_impianto, nomi_sedi
-from common.nocobase import scrittura
-from common.nocobase.modelli import Comune, Sede
+from common.dati_ente import scrittura
+from common.dati_ente.modelli import Comune, Sede
 from common.patrimonio import fogli
 from common.patrimonio.tabelle import serializza
 
@@ -35,16 +35,16 @@ def _anno(valore) -> int:
 @bp.get("/riepilogo")
 @richiede_voce("energia.arera", "mostra")
 async def riepilogo():
-    richiede_ente_nocobase()
-    return await arera.riepilogo(db_nocobase())
+    richiede_ente_dati()
+    return await arera.riepilogo(db_dati())
 
 
 @bp.get("/produzioni")
 @richiede_voce("energia.arera", "mostra")
 async def produzioni():
     """Controlli sui dati di un anno (predefinito: l'anno scorso)."""
-    richiede_ente_nocobase()
-    d = await arera.produzioni(db_nocobase(), _anno(request.args.get("anno")))
+    richiede_ente_dati()
+    d = await arera.produzioni(db_dati(), _anno(request.args.get("anno")))
     return {"anno": d["anno"], "righe": len(d["righe"]),
             "da_controllare": [{"id": r["riga"].id, "impianto": nome_impianto(r["impianto"]), "controlli": r["controlli"]}
                                for r in d["righe"] if r["controlli"]],
@@ -56,8 +56,8 @@ async def produzioni():
 @richiede_voce("energia.arera", "usa")
 async def prepara_anno():
     """Una riga vuota per ogni impianto in esercizio che non ha ancora i dati dell'anno (solo il combustibile dell'archivio)."""
-    richiede_ente_nocobase()
-    s = db_nocobase()
+    richiede_ente_dati()
+    s = db_dati()
     anno = _anno((request.get_json(silent=True) or {}).get("anno"))
     mancanti = (await arera.produzioni(s, anno))["mancanti"]
     for o in mancanti:
@@ -76,8 +76,8 @@ TITOLI = ("Anno", "Impianto", "Tipo", "Codice CENSIMP", "Impianto GAUDÌ", "Sede
 @richiede_voce("energia.arera", "usa")  # un'esportazione: con «Mostra» no
 async def esporta():
     """Dati dell'anno in Excel, con i totali dell'ente nell'ultima riga. Non è il formato di caricamento di ARERA."""
-    richiede_ente_nocobase()
-    s = db_nocobase()
+    richiede_ente_dati()
+    s = db_dati()
     d = await arera.produzioni(s, _anno(request.args.get("anno")))
     ids = {r["impianto"].sede_id for r in d["righe"] if r["impianto"] is not None} - {None}
     sedi = await nomi_sedi(s, ids)

@@ -171,7 +171,7 @@ async def senza_scadenza(sessione: AsyncSession) -> list[dict[str, Any]]:
 
 
 def _righe_scadenze():
-    from common.nocobase.modelli import Comune, Sede
+    from common.dati_ente.modelli import Comune, Sede
 
     # colonne scelte: di Sede alcune esistono solo dopo la loro migrazione
     return (select(SedeAttivitaPI, AttivitaPI, Sede.id, Sede.codice, Sede.denominazione, Sede.num_pos, Comune.provincia)

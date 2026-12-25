@@ -3,7 +3,7 @@
 ## Per l'utente
 
 1. **Superato (29/11/2026)**: AURA lavora direttamente sulle tabelle di NocoBase su datitec
-   (progettazione/aura_nocobase.md): niente export né import, niente tabelle parallele.
+   (progettazione/aura_dati_ente.md): niente export né import, niente tabelle parallele.
 2. **Ambiti**: i sei ambiti della tabella `ambiti` di NocoBase (numero 1-6 = primo carattere
    del codice sede).
 3. **Sottomenu delle sedi (mappatura scelta, da confermare)** sulle colonne reali `tipo`,

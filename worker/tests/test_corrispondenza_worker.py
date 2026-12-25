@@ -25,7 +25,7 @@ class Giro(unittest.IsolatedAsyncioTestCase):
         self.a = TC.Archivio("giro")
         await self.a.asyncSetUp()
         await self.a.indicizzatore.giro()
-        self.lavori = LavoriCorrispondenza(self.a.fabbrica, SimpleNamespace(nocobase_ente="ausl", chiave_cifratura="x", corrispondenza_minuti=10), self.a.fabbrica)
+        self.lavori = LavoriCorrispondenza(self.a.fabbrica, SimpleNamespace(ente_dati="ausl", chiave_cifratura="x", corrispondenza_minuti=10), self.a.fabbrica)
 
     async def asyncTearDown(self):
         await self.lavori.ferma()

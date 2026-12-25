@@ -1,6 +1,6 @@
 """Tabelle della voce BIM (deploy/k8s/sql/0210_bim.sql). Stessa Base di common/models.py.
 
-sede_id, padiglione_id e contratto_id sono id delle tabelle dei dati (common/nocobase), senza chiave esterna."""
+sede_id, padiglione_id e contratto_id sono id delle tabelle dei dati (common/dati_ente), senza chiave esterna."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import (JSON, BigInteger, Boolean, Date, DateTime, ForeignKey, Integer, Numeric, String, Text,
+from sqlalchemy import (JSON, BigInteger, Boolean, Date, DateTime, Double, ForeignKey, Integer, Numeric, String, Text,
                         UniqueConstraint, func, select)
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -16,7 +16,7 @@ from common.models import Base, TestoLungo, nuovo_id
 
 INTERO = BigInteger().with_variant(Integer, "sqlite")
 
-DISCIPLINE = ("architettonico", "strutturale", "meccanico", "elettrico", "antincendio", "idrico", "coordinato", "altro")
+DISCIPLINE = ("architettonico", "strutturale", "impianti", "meccanico", "elettrico", "antincendio", "idrico", "coordinato", "altro")
 FASI = ("stato_di_fatto", "progetto", "as_built")
 IN_CODA, IN_CORSO, PRONTO, ERRORE = "in_coda", "in_corso", "pronto", "errore"
 TIPI_VERIFICA = ("clash", "ids", "confronto", "dati")
@@ -62,6 +62,23 @@ class BimModello(Base):
     eliminato_il: Mapped[datetime | None] = mapped_column(DateTime)
     creato_da: Mapped[str | None] = mapped_column(String(255))
     creato_il: Mapped[datetime] = _creato()
+    aggiornato_il: Mapped[datetime] = mapped_column(DateTime, default=adesso, onupdate=adesso, server_default=func.now())
+
+
+class BimPosizione(Base):
+    """Dove sta il modello nel «Contesto», deciso a mano (migrazione 0223): vince sulla georeferenziazione dell'IFC."""
+
+    __tablename__ = "bim_posizioni"
+
+    modello_id: Mapped[str] = mapped_column(ForeignKey("bim_modelli.id", ondelete="CASCADE"), primary_key=True)
+    ente_id: Mapped[str] = _ente()
+    x: Mapped[float] = mapped_column(Double)  # punto dell'IFC (metri) che sta a lat e lon: il centro del modello quando si salva
+    y: Mapped[float] = mapped_column(Double)
+    lat: Mapped[float] = mapped_column(Double)
+    lon: Mapped[float] = mapped_column(Double)
+    rotazione: Mapped[float] = mapped_column(Double)  # gradi dal nord, in senso orario, dell'asse Y dell'IFC
+    quota: Mapped[float] = mapped_column(Double)  # quota Z dell'IFC che sta a terra
+    aggiornato_da: Mapped[str | None] = mapped_column(String(255))
     aggiornato_il: Mapped[datetime] = mapped_column(DateTime, default=adesso, onupdate=adesso, server_default=func.now())
 
 

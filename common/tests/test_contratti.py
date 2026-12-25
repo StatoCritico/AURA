@@ -1,6 +1,6 @@
-"""Area contratti: codice degli appalti vigente a una data (voci della tabella unica di NocoBase,
-contigue), famiglie dei contratti di NocoBase, conversione dei
-valori dei CSV, lettura di CSV e xlsx, operatori importati nella tabella operatori di NocoBase
+"""Area contratti: codice degli appalti vigente a una data (voci della tabella unica,
+contigue), famiglie dei contratti, conversione dei
+valori dei CSV, lettura di CSV e xlsx, operatori importati nella tabella operatori
 (riconosciuti per partita IVA, origine "aura", modificato_da).
     python -m unittest common.tests.test_contratti
 """
@@ -29,11 +29,11 @@ from common.contratti import (
 from common.contratti import importazione as imp
 
 RADICE = Path(__file__).resolve().parents[2]
-SCRIPT_NOCOBASE = RADICE / "deploy" / "datitec" / "registra_aura_v10.py"
+SCRIPT_DATI = RADICE / "deploy" / "k8s" / "sql" / "0029_tabelle_dati_base.sql"
 
-# Voci della tabella unica codici_appalti di NocoBase (servizio di documenti, estendi_documenti.py,
+# Voci della tabella unica codici_appalti (servizio di documenti, estendi_documenti.py,
 # D73): dal 29/11/2026 AURA non ha più una sua tabella (CC01-CC06).
-VOCI_NOCOBASE = [
+VOCI_DATI = [
     ("D163", "2006-07-01", "2016-04-18"),
     ("D50", "2016-04-19", "2017-05-19"),
     ("D50C", "2017-05-20", "2023-06-30"),
@@ -42,23 +42,23 @@ VOCI_NOCOBASE = [
 ]
 
 
-def codici_di_nocobase() -> list[SimpleNamespace]:
+def codici_tabella_dei_dati() -> list[SimpleNamespace]:
     return [
         SimpleNamespace(ccnn=c, codice=c, vigenza_inizio=date.fromisoformat(i),
                         vigenza_fine=date.fromisoformat(f) if f else None)
-        for c, i, f in VOCI_NOCOBASE
+        for c, i, f in VOCI_DATI
     ]  # fmt: skip
 
 
 class CodiceVigente(unittest.TestCase):
     def test_voci_contigue(self):
-        codici = codici_di_nocobase()
+        codici = codici_tabella_dei_dati()
         for prima, dopo in zip(codici, codici[1:], strict=False):
             self.assertEqual(prima.vigenza_fine + timedelta(days=1), dopo.vigenza_inizio, dopo.ccnn)
         self.assertIsNone(codici[-1].vigenza_fine)
 
     def test_codice_a_una_data(self):
-        codici = codici_di_nocobase()
+        codici = codici_tabella_dei_dati()
 
         def ccnn(giorno):
             c = codice_vigente(codici, giorno)
@@ -73,10 +73,10 @@ class CodiceVigente(unittest.TestCase):
         self.assertEqual(ccnn(date(2026, 11, 28)), "D36C")
         self.assertIsNone(ccnn(None))
 
-    def test_script_nocobase_copre_le_voci(self):
-        testo = SCRIPT_NOCOBASE.read_text(encoding="utf-8")
-        for codice, _, _ in VOCI_NOCOBASE:
-            self.assertIn(f'"{codice}": (', testo)
+    def test_script_dati_copre_le_voci(self):
+        testo = SCRIPT_DATI.read_text(encoding="utf-8")
+        for codice, _, _ in VOCI_DATI:
+            self.assertIn(f"('{codice}', ", testo)
         self.assertNotIn("CREATE TABLE IF NOT EXISTS codici_appalti",
                          (RADICE / "deploy" / "k8s" / "sql" / "0050_aura_contratti_extra.sql").read_text(encoding="utf-8"))
 
@@ -106,7 +106,7 @@ class Famiglie(unittest.TestCase):
         self.assertEqual(famiglia("L", "AQ", None, "AQ03"), "accordo_quadro")
 
     def test_codici(self):
-        from common.nocobase.modelli import FORMATO_CODICE_CONTRATTO, tipo_da_codice
+        from common.dati_ente.modelli import FORMATO_CODICE_CONTRATTO, tipo_da_codice
         import re
 
         for codice, tipo in (("GS04", "GS"), ("27G01", "BG"), ("27G101", "BG"), ("AQ03", "AQ"), ("AQ03CA08", "CA"),
@@ -183,11 +183,11 @@ class Valori(unittest.TestCase):
 
 
 class ImportazioneOperatori(unittest.TestCase):
-    """Operatori importati nella tabella operatori di NocoBase (campione su SQLite)."""
+    """Operatori importati nella tabella operatori (campione su SQLite)."""
 
     def test_importa_e_riconosce(self):
-        from common.nocobase import prova, scrittura
-        from common.nocobase.modelli import Operatore
+        from common.dati_ente import prova, scrittura
+        from common.dati_ente.modelli import Operatore
 
         async def esegui():
             motore = create_async_engine("sqlite+aiosqlite://")

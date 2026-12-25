@@ -26,13 +26,13 @@ from sqlalchemy.orm import undefer
 from auth.gruppi import richiede_voce
 from common.documenti import DocumentiError
 from common.models import Ente
-from common.nocobase import scrittura
+from common.dati_ente import scrittura
 from common.prevenzione_incendi import documento as D
 from common.prevenzione_incendi import documento_controlli as C
 from common.prevenzione_incendi import documento_docx as W
 from common.prevenzione_incendi import regole as R
 from common.prevenzione_incendi import strategia as S
-from deps import audit, db, db_nocobase, ente, richiede_ente_nocobase, risorse, utente
+from deps import audit, db, db_dati, ente, richiede_ente_dati, risorse, utente
 from web import ErroreApi, allegato, corpo
 
 log = logging.getLogger("atti_api.prevenzione_documento")
@@ -59,8 +59,8 @@ class Firma(BaseModel):
 
 
 async def _edizione(id_: int) -> S.Edizione:
-    richiede_ente_nocobase()
-    e = await db_nocobase().scalar(select(S.Edizione).where(S.Edizione.id == id_, S.Edizione.valido_al.is_(None)))
+    richiede_ente_dati()
+    e = await db_dati().scalar(select(S.Edizione).where(S.Edizione.id == id_, S.Edizione.valido_al.is_(None)))
     if e is None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Edizione non trovata")
     return e
@@ -78,7 +78,7 @@ def _vista(e: S.Edizione) -> dict[str, Any]:
 
 
 async def _solo_rta() -> None:
-    if not await R.puo_firmare(db_nocobase(), utente().username, utente().email):
+    if not await R.puo_firmare(db_dati(), utente().username, utente().email):
         raise ErroreApi(HTTPStatus.FORBIDDEN, "Firma e riapre solo il responsabile tecnico antincendio in carica. L'amministratore indica il suo "
                         "utente in Riferimenti → Gruppo di lavoro")  # fmt: skip
 
@@ -99,7 +99,7 @@ async def _documento(e: S.Edizione) -> tuple[dict[str, Any], D.Dati | None, D.Do
     """L'istantanea della firma, oppure il documento composto adesso con i suoi dati."""
     if _congelata(e):
         return e.istantanea, None, None
-    dati = await D.carica(db_nocobase(), e.id)
+    dati = await D.carica(db_dati(), e.id)
     composto = D.componi(dati)
     composto.intestazione.update(_testata())
     return composto.istantanea(), dati, composto
@@ -115,11 +115,11 @@ async def vocabolario():
 @bp.get("/edizioni")
 @lettura
 async def edizioni():
-    richiede_ente_nocobase()
-    righe = (await db_nocobase().scalars(select(S.Edizione).where(S.Edizione.valido_al.is_(None))
+    richiede_ente_dati()
+    righe = (await db_dati().scalars(select(S.Edizione).where(S.Edizione.valido_al.is_(None))
                                          .order_by(S.Edizione.anno.desc(), S.Edizione.id.desc()))).all()  # fmt: skip
     return {"edizioni": [_vista(e) for e in righe],
-            "puo_firmare": await R.puo_firmare(db_nocobase(), utente().username, utente().email)}
+            "puo_firmare": await R.puo_firmare(db_dati(), utente().username, utente().email)}
 
 
 @bp.post("/edizioni")
@@ -128,8 +128,8 @@ async def nuova():
     """Edizione nuova in bozza, con i capitoli predefiniti o con i testi di un'altra (`da`)."""
     dati = corpo(NuovaEdizione)
     precedente = await _edizione(dati.da) if dati.da is not None else None
-    richiede_ente_nocobase()
-    s = db_nocobase()
+    richiede_ente_dati()
+    s = db_dati()
     anno = dati.anno
     if anno is None:
         ultimo = await s.scalar(select(func.max(S.Edizione.anno)).where(S.Edizione.valido_al.is_(None)))
@@ -212,7 +212,7 @@ async def firma(id_: int):
     giorno = dati.data or e.data_firma or date.today()
     if giorno > date.today() + timedelta(days=1):  # il server può essere un giorno indietro (ora UTC)
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "La data della firma è nel futuro")
-    fonti = await D.carica(db_nocobase(), e.id)
+    fonti = await D.carica(db_dati(), e.id)
     errori = [c for c in C.controlla(fonti) if c["gravita"] == D.ERRORE]
     if errori and not dati.nonostante_errori:
         raise ErroreApi(HTTPStatus.CONFLICT, {"messaggio": f"Ci sono {len(errori)} errori da correggere: vedi Controlli" if len(errori) > 1
@@ -224,7 +224,7 @@ async def firma(id_: int):
     e.istantanea, e.stato = composto.istantanea(), FIRMATA
     scrittura.segna_modifica(e, utente().username)
     audit(db(), utente(), "pi_edizione", str(e.id), "FIRMATA", {"anno": e.anno, "data": giorno.isoformat(), "errori_accettati": len(errori)})
-    await db_nocobase().commit()
+    await db_dati().commit()
     await db().commit()
     return _vista(await _edizione(id_))
 
@@ -240,6 +240,6 @@ async def riapri(id_: int):
     audit(db(), utente(), "pi_edizione", str(e.id), "RIAPERTA", {"anno": e.anno, "data_firma": e.data_firma.isoformat() if e.data_firma else None})
     e.stato, e.data_firma, e.istantanea = BOZZA, None, None
     scrittura.segna_modifica(e, utente().username)
-    await db_nocobase().commit()
+    await db_dati().commit()
     await db().commit()
     return _vista(await _edizione(id_))

@@ -6,6 +6,7 @@ import 'package:atti_pa/api/api_client.dart';
 import 'package:atti_pa/stato/auth_state.dart';
 import 'package:atti_pa/ui/bim/bim_page.dart';
 import 'package:atti_pa/ui/bim/caricamento.dart';
+import 'package:atti_pa/ui/bim/comuni_bim.dart';
 import 'package:atti_pa/ui/bim/file_grande.dart';
 import 'package:atti_pa/ui/bim/giornale.dart';
 import 'package:atti_pa/ui/bim/stato_bim.dart';
@@ -30,7 +31,7 @@ import 'package:provider/provider.dart';
 http.Response _json(Object? corpo, [int stato = 200]) =>
     http.Response.bytes(utf8.encode(jsonEncode(corpo)), stato, headers: {'content-type': 'application/json'});
 
-const _sede = {'id': 7, 'codice': '1ABC', 'nome': 'Edificio di prova', 'comune': 'Comune di prova', 'ambito': 'Nord', 'ambito_id': 1, 'modelli': 2};
+const _sede = {'id': 7, 'codice': '1ABC', 'nome': 'Edificio di prova', 'comune': 'Comune di prova', 'ambito': 'Nord', 'ambito_id': 1, 'comune_id': 51, 'livello': 'ospedale', 'modelli': 2};
 
 Map<String, Object?> _versione(String id, int numero, [String stato = 'pronto', String? errore]) => {
       'id': id, 'numero': numero, 'nome_file': 'edificio.ifc', 'dimensione': 13002547, 'stato': stato, 'errore': errore,
@@ -331,6 +332,27 @@ void main() {
     expect(s.richieste, contains('GET /modelli?sede_id=8'));
   });
 
+  testWidgets('elenco delle sedi: comune, ospedali, distretto e territorio; il pulsante solo se ci sono modelli', (tester) async {
+    final s = await _apri(tester, const BimPage());
+    expect(find.descendant(of: _k('bim-sede-7'), matching: find.byTooltip('Apri i modelli della sede')), findsOneWidget);
+    expect(find.descendant(of: _k('bim-sede-8'), matching: find.byTooltip('Apri i modelli della sede')), findsNothing);
+    expect(find.descendant(of: _k('bim-sede-8'), matching: find.text('Modelli non presenti')), findsOneWidget);
+    await tester.tap(_k('bim-livello-distretto'));
+    await tester.pumpAndSettle();
+    expect(s.richieste.last, 'GET /sedi?livelli=ospedale,territorio');
+    await tester.tap(_k('bim-livello-territorio'));
+    await tester.pumpAndSettle();
+    expect(s.richieste.last, 'GET /sedi?livelli=ospedale');
+    await tester.tap(_k('bim-livello-distretto'));
+    await tester.tap(_k('bim-livello-territorio'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byWidgetPredicate((w) => w is SceltaBim && w.etichetta == 'Comune'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Comune di prova').last);
+    await tester.pumpAndSettle();
+    expect(s.richieste.last, 'GET /sedi?comune=51');
+  });
+
   group('Modelli', () {
     testWidgets('si rilegge da solo finché una conversione è in corso, poi no', (tester) async {
       final server = _Server()..statoConversione = 'in_corso';
@@ -512,6 +534,15 @@ void main() {
           'tipo': 'rigido', 'tolleranza_mm': 5.5, 'escludi_stesso_elemento': true,
         },
       }); // fmt: skip
+    });
+
+    testWidgets('interferenze avviate dal modello: gli esiti si aprono da soli', (tester) async {
+      final c = ControlloVistaBim();
+      await _conStato(tester, VerificaBim(controllo: c));
+      expect(_k('esito-k1'), findsNothing);
+      c.ricevi(const {'tipo': 'verifica', 'id': 'q1'});
+      await tester.pumpAndSettle();
+      expect(_k('esito-k1'), findsOneWidget);
     });
 
     testWidgets('esiti: filtro, evidenzia, ignora con nota, segnalazione BCF', (tester) async {

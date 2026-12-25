@@ -1,4 +1,4 @@
-"""Documento di strategia antincendio via HTTP (23/12/2026) sul campione di NocoBase in SQLite: edizione dai capitoli
+"""Documento di strategia antincendio via HTTP (23/12/2026) sul campione dei dati in SQLite: edizione dai capitoli
 predefiniti e da un'altra, anteprima, controlli, Word (con e senza servizio documenti), firma con istantanea, riapertura,
 permessi. Dati inventati.
 
@@ -50,7 +50,7 @@ class DocumentoApi(unittest.TestCase):
 
         asyncio.run(permessi())
         cls.app = create_app(Settings(
-            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=5))  # fmt: skip
 
     @classmethod
@@ -145,7 +145,14 @@ class DocumentoApi(unittest.TestCase):
 
         # solo il RTA in carica firma e riapre
         rta = self._chiama("get", f"{P}/pi_gruppo")["righe"][0]["id"]
-        self._chiama("put", f"{P}/pi_gruppo/{rta}", json={"utente": "altro"}, da_admin=True)
+        # l'utente si sceglie da una tendina, per cognome: senza scrivere arrivano tutti, un testo che non è un utente non si salva
+        colonne = {c["campo"]: c.get("elenco") for c in self._chiama("get", f"{P}/tabelle")["pi_gruppo"]["colonne"]}
+        self.assertEqual((colonne["utente"], colonne["nome"], colonne["unita"]), ("utenti", "persone", None))
+        r = self._chiama("get", f"{P}/pi_gruppo/suggerimenti/utente")
+        self.assertIn("tecnico", r["voci"])
+        self.assertEqual(set(r["etichette"]), set(r["voci"]))
+        self._chiama("put", f"{P}/pi_gruppo/{rta}", 422, json={"utente": "ros"}, da_admin=True)
+        self._chiama("put", f"{P}/pi_gruppo/{rta}", json={"utente": None}, da_admin=True)
         self.assertFalse(self._chiama("get", E)["puo_firmare"])
         self._chiama("post", f"{E}/{e['id']}/riapri", 403)
         self._chiama("post", f"{E}/{e2['id']}/firma", 403, json={"nonostante_errori": True})

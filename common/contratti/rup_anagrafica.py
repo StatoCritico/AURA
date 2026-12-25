@@ -27,9 +27,9 @@ from common.cifratura import cifra, decifra
 from common.contratti import assistenti
 from common.contratti import rup_import as ri
 from common.contratti.modelli import RupAnagrafica, RupImpostazioni
-from common.nocobase import scrittura
-from common.nocobase.db import colonne_presenti
-from common.nocobase.modelli import Contratto, Intervento, Rup
+from common.dati_ente import scrittura
+from common.dati_ente.db import colonne_presenti
+from common.dati_ente.modelli import Contratto, Intervento, Rup
 
 # campi confrontati fra il documento e i dati presenti: (chiave, etichetta)
 CAMPI = (

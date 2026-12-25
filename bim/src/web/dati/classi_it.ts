@@ -167,7 +167,7 @@ export const SPENTE_ALL_APERTURA = new Set([
 ]);
 
 export const DISCIPLINE: Record<string, string> = {
-  architettonico: "Architettonico", strutturale: "Strutturale", meccanico: "Meccanico", elettrico: "Elettrico",
+  architettonico: "Architettonico", strutturale: "Strutturale", impianti: "Impianti", meccanico: "Meccanico", elettrico: "Elettrico",
   antincendio: "Antincendio", idrico: "Idrico", coordinato: "Coordinato", altro: "Altro",
 };
 export const nomeDisciplina = (d?: string | null): string => (d ? DISCIPLINE[d] ?? d : "");

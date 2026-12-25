@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 
 from auth.gruppi import richiede_voce
-from deps import amministratore_ente, audit, db, db_nocobase, ente, ente_id, impostazioni, richiede_ente_nocobase, utente
+from deps import amministratore_ente, audit, db, db_dati, ente, ente_id, impostazioni, richiede_ente_dati, utente
 from web import ErroreApi, allegato, corpo, limite_righe, nessun_contenuto
 from common import archivio, percorsi
 from common import atti_aura as aa
@@ -44,7 +44,7 @@ def rotta(livello: str):
         @richiede_voce(VOCE, livello)
         @wraps(vista)
         async def protetta(*args, **kwargs):
-            richiede_ente_nocobase()
+            richiede_ente_dati()
             try:
                 return await vista(*args, **kwargs)
             except LF.AvvisiDaConfermare as e:
@@ -72,8 +72,8 @@ def rotta(livello: str):
 
 async def giro() -> L.Giro:
     u = utente()
-    a = await L.ambito(db(), db_nocobase(), u)
-    return L.Giro(db(), db_nocobase(), ente_id(), u.username, a, impostazioni().archivio_dir, a.rup_nome or u.nome_completo or u.username,
+    a = await L.ambito(db(), db_dati(), u)
+    return L.Giro(db(), db_dati(), ente_id(), u.username, a, impostazioni().archivio_dir, a.rup_nome or u.nome_completo or u.username,
                   (u.email or a.rup_email or "").strip() or None)  # fmt: skip
 
 
@@ -107,7 +107,7 @@ async def situazione():
     e = await db().get(Ente, ente_id())
     return {
         "ruolo": "tutti" if a.contratti is None else "rup" if a.rup_email else "nessuno", "admin": a.admin, "liquida": a.liquida, "messaggio": a.messaggio,
-        "rup": await aa.elenco_rup(db_nocobase()) if a.contratti is None else [], "fonte": fonte, "canali": await LI.canali(g, impostazioni(), e),
+        "rup": await aa.elenco_rup(db_dati()) if a.contratti is None else [], "fonte": fonte, "canali": await LI.canali(g, impostazioni(), e),
         "lotti": [LF.vista_lotto(x, await LF.documenti_di(g, x)) for x in lotti],
         "stati": STATI, "contenuti": CONTENUTI, "impostazioni": imp, "avvertenza_firma": FI.AVVERTENZA,
         "cause_rifiuto": list(L.CF.CAUSE_RIFIUTO.values()), "max_mb": impostazioni().upload_max_mb,

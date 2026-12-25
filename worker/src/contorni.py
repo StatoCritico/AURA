@@ -13,21 +13,17 @@ from datetime import date, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from common.db import crea_sessionmaker
-from common.nocobase.db import crea_engine_nocobase
 from common.patrimonio import contorni_notte
 
 log = logging.getLogger("worker.contorni")
 
 
 class LavoriContorni:
-    def __init__(self, sessionmaker: async_sessionmaker[AsyncSession], settings, sessionmaker_nocobase=None):
+    def __init__(self, sessionmaker: async_sessionmaker[AsyncSession], settings, sessionmaker_dati=None):
         self.settings = settings
         self.sessionmaker = sessionmaker  # database di AURA: particelle di Identifica (catasto_mappa)
-        if sessionmaker_nocobase is None:
-            motore = crea_engine_nocobase(getattr(settings, "nocobase_database_url", ""))
-            sessionmaker_nocobase = crea_sessionmaker(motore) if motore is not None else sessionmaker
-        self.sessionmaker_nocobase = sessionmaker_nocobase
+        sessionmaker_dati = sessionmaker_dati or sessionmaker
+        self.sessionmaker_dati = sessionmaker_dati
         self._task: asyncio.Task | None = None
         self._notte: date | None = None  # data d'inizio dell'ultima notte in cui è partito un giro
 
@@ -56,7 +52,7 @@ class LavoriContorni:
 
     async def _esegui(self, fine: datetime) -> None:
         try:
-            esito = await contorni_notte.giro(self.sessionmaker_nocobase, self.settings.archivio_dir, fine=fine,
+            esito = await contorni_notte.giro(self.sessionmaker_dati, self.settings.archivio_dir, fine=fine,
                                               sessionmaker_aura=self.sessionmaker)  # fmt: skip
             log.info("Contorni catastali: %d sedi da scaricare, %d scaricate (%d con particella), %d errori%s",
                      esito["sedi_da_scaricare"], esito["scaricate"], esito["trovate"], esito["errori"],
@@ -69,8 +65,8 @@ class LavoriContorni:
         try:
             from common.patrimonio import catasto_ricerca
 
-            e = await catasto_ricerca.giro_notturno(self.sessionmaker_nocobase, self.sessionmaker, self.settings.archivio_dir,
-                                                    fine=fine, ente_codice=(getattr(self.settings, "nocobase_ente", "") or "").strip() or None)  # fmt: skip
+            e = await catasto_ricerca.giro_notturno(self.sessionmaker_dati, self.sessionmaker, self.settings.archivio_dir,
+                                                    fine=fine, ente_codice=(getattr(self.settings, "ente_dati", "") or "").strip() or None)  # fmt: skip
             log.info("Particelle del catasto: %d comuni, %d particelle nuove%s%s", e["comuni"], e["nuove"],
                      f"; {e['fermato']}" if e["fermato"] else "", f"; errori: {e['errori'][:3]}" if e["errori"] else "")  # fmt: skip
         except asyncio.CancelledError:

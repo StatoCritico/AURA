@@ -23,7 +23,7 @@ from common import mcp_client, rete  # noqa: E402
 from common.anac import aggiorna, in_linea  # noqa: E402
 from common.anac import modelli as M  # noqa: E402
 from common.models import Base, Ente  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 from common.tests import anac_finti as F  # noqa: E402
 
 STRUMENTI = ["cerca_contratti", "scheda_cig", "verifica_cig", "confronta_registro", "contratti_operatore", "schede_mancanti",

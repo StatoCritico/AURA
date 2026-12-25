@@ -209,8 +209,8 @@ class AvvisiSync(unittest.TestCase):
         self.assertEqual(len(self._tutti(AvvisoNormativo)), 4)
         self.assertEqual(len(self._tutti(NormaModifica)), 2)
 
-    def test_senza_nocobase_solo_autori(self):
-        """Senza i contratti di NocoBase: avvisi agli autori, anche per gli atti di contratti chiusi."""
+    def test_senza_contratti_solo_autori(self):
+        """Senza i contratti: avvisi agli autori, anche per gli atti di contratti chiusi."""
         self._giro(self._client_cambiato(), None)
         avvisi = self._tutti(AvvisoNormativo)
         self.assertEqual([a.user_id for a in avvisi], [self.utenti["autore"]])

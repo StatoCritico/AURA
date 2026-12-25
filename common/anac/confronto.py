@@ -27,9 +27,9 @@ from common.anac.aggiorna import giorno, numero
 from common.archivi.anac import norma_cf
 from common.cpv.codici import separa
 from common.cpv.modelli import CodiceCpv
-from common.nocobase import scrittura
-from common.nocobase.db import colonne_presenti, colonne_tabella
-from common.nocobase.modelli import Cig, Contratto, ContrattoCup, Cup, Operatore
+from common.dati_ente import scrittura
+from common.dati_ente.db import colonne_presenti, colonne_tabella
+from common.dati_ente.modelli import Cig, Contratto, ContrattoCup, Cup, Operatore
 
 ETICHETTE = {
     "importo": "importo contrattuale €", "importo_base": "importo a base €", "importo_sicurezza": "oneri della sicurezza €",

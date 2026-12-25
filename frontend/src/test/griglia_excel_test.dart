@@ -28,8 +28,8 @@ void main() {
     addTearDown(tester.view.reset);
     scritture = [];
     aperte = [];
-    Map<String, dynamic> col(String campo, String etichetta, {String tipo = 'testo', bool sola = false, bool obb = false, List<String>? opzioni, String? rif}) =>
-        {'campo': campo, 'etichetta': etichetta, 'tipo': tipo, 'sola_lettura': sola, 'obbligatoria': obb, 'opzioni': ?opzioni, 'rif': ?rif};
+    Map<String, dynamic> col(String campo, String etichetta, {String tipo = 'testo', bool sola = false, bool obb = false, List<String>? opzioni, String? rif, String? elenco}) =>
+        {'elenco': ?elenco, 'campo': campo, 'etichetta': etichetta, 'tipo': tipo, 'sola_lettura': sola, 'obbligatoria': obb, 'opzioni': ?opzioni, 'rif': ?rif};
     final client = MockClient((r) async {
       final p = r.url.path;
       if (r.method != 'GET') {
@@ -45,7 +45,7 @@ void main() {
             'colonne': [
               col('id', 'ID', tipo: 'intero', sola: true),
               col('nome', 'Nome', obb: true),
-              col('utente', 'Utente'),
+              col('utente', 'Utente', elenco: 'utenti'),
               col('ruolo', 'Ruolo', tipo: 'scelta', opzioni: ['capo', 'membro', 'consulente']),
               col('sede_id', 'Sede', tipo: 'rif', rif: 'sedi'),
               col('note', 'Note', tipo: 'testo_lungo'),
@@ -54,7 +54,9 @@ void main() {
         });
       }
       if (p.endsWith('/suggerimenti/utente')) {
-        return json({'voci': [for (final v in ['mario.rossi', 'maria.bianchi']) if (v.contains(r.url.queryParameters['q']!)) v]});
+        const nomi = {'m.bianchi': 'Bianchi Maria (m.bianchi)', 'm.rossi': 'Rossi Mario (m.rossi)'};
+        final q = r.url.queryParameters['q'] ?? '';
+        return json({'voci': [for (final v in nomi.entries) if (v.value.toLowerCase().contains(q)) v.key], 'etichette': nomi});
       }
       if (p.contains('/suggerimenti/')) return json({'voci': <String>[]});
       if (p.endsWith('/voci')) return json({'voci': [{'id': 7, 'etichetta': '1ABC – Ospedale'}, {'id': 8, 'etichetta': '2DEF – Distretto'}]});
@@ -144,14 +146,16 @@ void main() {
 
   prova('completamento: utente di AURA, riferimento e scelta', (tester) async {
     await clic(tester, cella(tester, 'Utente', 'Due'));
-    await tester.enterText(casella(), 'mar');
+    // l'elenco degli utenti si apre subito, con i nomi dal cognome; scrivendo il cognome si filtra e si salva il nome utente
+    expect(find.text('Rossi Mario (m.rossi)'), findsOneWidget);
+    await tester.enterText(casella(), 'bia');
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
-    expect(find.text('mario.rossi'), findsOneWidget);
-    await tester.tap(find.text('maria.bianchi'), kind: PointerDeviceKind.mouse);
+    expect(find.text('Rossi Mario (m.rossi)'), findsNothing);
+    await tester.tap(find.text('Bianchi Maria (m.bianchi)'), kind: PointerDeviceKind.mouse);
     await tester.pumpAndSettle(const Duration(milliseconds: 700));
     await clic(tester, cella(tester, 'Sede', 'Due'));
-    expect('${scritture.last.$2}', contains('utente: maria.bianchi'));
+    expect('${scritture.last.$2}', contains('utente: m.bianchi'));
     // l'elenco chiuso si apre da solo; scrivendo si filtra e Invio prende la prima
     expect(find.text('2DEF – Distretto'), findsOneWidget);
     await tester.enterText(casella(), 'distr');

@@ -23,13 +23,13 @@ from test_patrimonio_api import ENTE, _Base
 
 from common.energia import geometria as GE
 from common.energia import produzione
-from common.nocobase.modelli import BaseNocobase, _fk, _i, _id, _Sistema
+from common.dati_ente.modelli import BaseDati, _fk, _i, _id, _Sistema
 
 E = "/api/v1/energia/impianti"
 
 if not hasattr(produzione, "Impianto"):
 
-    class Impianto(_Sistema, BaseNocobase):
+    class Impianto(_Sistema, BaseDati):
         """Tabella finta con le colonne del contratto usate dalla mappa."""
 
         __tablename__ = "energia_impianti"

@@ -32,12 +32,12 @@ from common.manutenzione import stato as S
 from common.manutenzione.base import MATERIE, RegolaViolata, Tabella
 from common.manutenzione.registri import REGISTRI
 from common.models import Ruolo
-from common.nocobase import scrittura
-from common.nocobase.db import colonne_presenti
-from common.nocobase.modelli import Ambito, Comune, Contratto, Padiglione, Sede
+from common.dati_ente import scrittura
+from common.dati_ente.db import colonne_presenti
+from common.dati_ente.modelli import Ambito, Comune, Contratto, Padiglione, Sede
 from common.patrimonio import tabelle as T
 from common.prevenzione_incendi import attivita as PIA
-from deps import audit, autenticato, db, db_nocobase, ente, impostazioni, richiede_ente_nocobase, risorse, utente
+from deps import audit, autenticato, db, db_dati, ente, impostazioni, richiede_ente_dati, risorse, utente
 from routers import patrimonio as P
 from web import ErroreApi, limite_righe, nessun_contenuto
 
@@ -84,7 +84,7 @@ async def _vede(voce: str) -> bool:
 
 
 async def _sede(sede_id: int) -> Sede:
-    s = await scrittura.leggi(db_nocobase(), Sede, sede_id)
+    s = await scrittura.leggi(db_dati(), Sede, sede_id)
     if s is None or s.valido_al is not None and s.valido_al <= date.today():
         raise _no("Sede non trovata", HTTPStatus.NOT_FOUND)
     return s
@@ -97,9 +97,9 @@ async def _sede(sede_id: int) -> Sede:
 async def stato():
     """{"sedi": {id: {stato, testo, scadute, in_scadenza, ok, senza_data, prossima}}}: le sedi che mancano non hanno
     dati nei registri che l'utente vede (grigie)."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     schede = await _schede_visibili()
-    per_sede = await S.per_sede(db_nocobase(), schede)
+    per_sede = await S.per_sede(db_dati(), schede)
     return {"sedi": {str(k): v.json() for k, v in per_sede.items()}, "vuoto": S.Stato().json(), "preavviso": S.PREAVVISO_GIORNI,
             "tutte": schede >= {t.scheda for t in S.con_scadenza()}}  # fmt: skip
 
@@ -108,9 +108,9 @@ async def stato():
 @richiede_voce("manutenzione", "mostra")
 async def stato_sede(sede_id: int):
     """Righe scadute, in scadenza e senza data della sede, per materia."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     s = await _sede(sede_id)
-    r = await S.della_sede(db_nocobase(), sede_id, await _schede_visibili())
+    r = await S.della_sede(db_dati(), sede_id, await _schede_visibili())
     return {"sede": {"id": s.id, "codice": s.codice, "denominazione": s.denominazione, "dismessa": bool(s.dismessa)}, **r}
 
 
@@ -122,27 +122,27 @@ async def _riga(tabella: Any, riga_id: Any, livello: str, *, aperta: bool = Fals
     if t is None:
         raise _no("Registro sconosciuto")
     await verifica_voce(t.scheda, livello)
-    richiede_ente_nocobase()
-    r = await db_nocobase().get(t.modello, _intero(riga_id, "Riga"))
+    richiede_ente_dati()
+    r = await db_dati().get(t.modello, _intero(riga_id, "Riga"))
     if r is None or aperta and r.valido_al is not None and r.valido_al <= date.today():
         raise _no("Riga non trovata nel registro", HTTPStatus.NOT_FOUND)
     return t, r
 
 
 async def _con_percorso() -> None:
-    if "percorso_manutenzione" not in await colonne_presenti(db_nocobase(), Ambito):
+    if "percorso_manutenzione" not in await colonne_presenti(db_dati(), Ambito):
         raise _no("Manca la colonna «Percorso documenti manutenzione» degli ambiti: l'amministratore deve eseguire la migrazione 0137", HTTPStatus.CONFLICT)
 
 
 async def _radice(t: Tabella, r: Any) -> tuple[A.Radice, Sede, Padiglione | None]:
     """Cartella dell'ambito della sede della riga."""
-    sede_id, padiglione_id = await D.luogo(db_nocobase(), t, r)
-    s = await scrittura.leggi(db_nocobase(), Sede, sede_id) if sede_id else None
+    sede_id, padiglione_id = await D.luogo(db_dati(), t, r)
+    s = await scrittura.leggi(db_dati(), Sede, sede_id) if sede_id else None
     if s is None:
         raise _no("La riga non ha una sede: senza sede non si sa in quale cartella mettere il documento", HTTPStatus.CONFLICT)
-    p = await scrittura.leggi(db_nocobase(), Padiglione, padiglione_id) if padiglione_id else None
+    p = await scrittura.leggi(db_dati(), Padiglione, padiglione_id) if padiglione_id else None
     await _con_percorso()
-    a = await scrittura.leggi(db_nocobase(), Ambito, s.ambito_id) if s.ambito_id else None
+    a = await scrittura.leggi(db_dati(), Ambito, s.ambito_id) if s.ambito_id else None
     if a is None:
         raise _no(f"La sede {s.codice} non ha un ambito: indicalo in Patrimonio → Sedi", HTTPStatus.CONFLICT)
     try:
@@ -152,12 +152,12 @@ async def _radice(t: Tabella, r: Any) -> tuple[A.Radice, Sede, Padiglione | None
 
 
 async def _codici_sedi() -> dict[str, Sede]:
-    s = db_nocobase()
+    s = db_dati()
     return {x.codice.upper(): x for x in (await s.scalars(await scrittura.seleziona(s, Sede))).all()}
 
 
 async def _dati_sede(s: Sede) -> A.DatiSede:
-    c = await scrittura.leggi(db_nocobase(), Comune, s.comune_id) if s.comune_id else None
+    c = await scrittura.leggi(db_dati(), Comune, s.comune_id) if s.comune_id else None
     return A.DatiSede(s.codice, s.denominazione or "", c.denominazione if c else "", s.categoria or "", frozenset(await _codici_sedi()))
 
 
@@ -187,7 +187,7 @@ def _iso(v: Any) -> Any:
 
 
 async def _elenco(tabella: str, riga_id: int) -> list[dict[str, Any]]:
-    righe = await D.della_riga(db_nocobase(), tabella, riga_id)
+    righe = await D.della_riga(db_dati(), tabella, riga_id)
     return await asyncio.to_thread(lambda: [_vista(d) for d in righe])
 
 
@@ -230,11 +230,11 @@ async def documenti():
 async def _registra(t: Tabella, r: Any, s: Sede, valori: dict[str, Any], azione: str, nuovo: Path | None) -> int:
     """Riga di mt_documenti; se il database la rifiuta, il file appena scritto da questa richiesta si toglie."""
     try:
-        id_ = await scrittura.inserisci(db_nocobase(), D.Documento, utente().username, {
+        id_ = await scrittura.inserisci(db_dati(), D.Documento, utente().username, {
             "tabella": t.nome, "riga_id": r.id, "sede_id": s.id, "materia": D.materia(t, r), **valori})  # fmt: skip
         audit(db(), utente(), "mt_documenti", str(id_), azione, {"tabella": t.nome, "riga": r.id, "percorso": valori["percorso"]})
-        await D.aggiorna_documenti(db_nocobase(), t, r)
-        await P._commit(db_nocobase(), db())
+        await D.aggiorna_documenti(db_dati(), t, r)
+        await P._commit(db_dati(), db())
         return id_
     except Exception:
         if nuovo is not None:
@@ -314,7 +314,7 @@ async def collega():
         raise _no(f"File non leggibile: {e.strerror or type(e).__name__}", HTTPStatus.CONFLICT) from e
     if len(percorso) > 700:
         raise _no("Percorso del file troppo lungo (al più 700 caratteri)")
-    if any(d.percorso == percorso for d in await D.della_riga(db_nocobase(), t.nome, r.id)):
+    if any(d.percorso == percorso for d in await D.della_riga(db_dati(), t.nome, r.id)):
         raise _no("Il file è già collegato a questa riga", HTTPStatus.CONFLICT)
     await _registra(t, r, s, {"tipo": tipo, "nome": file.name[:255], "percorso": percorso, "sha256": sha, "byte": byte, "data": quando,
                               "scadenza": scadenza, "collegato": True}, "COLLEGATO", None)  # fmt: skip
@@ -322,8 +322,8 @@ async def collega():
 
 
 async def _documento(documento_id: int, livello: str) -> D.Documento:
-    richiede_ente_nocobase()
-    d = await db_nocobase().get(D.Documento, documento_id)
+    richiede_ente_dati()
+    d = await db_dati().get(D.Documento, documento_id)
     if d is None or d.valido_al is not None or d.tabella not in REGISTRI:
         raise _no("Documento non trovato", HTTPStatus.NOT_FOUND)
     await verifica_voce(REGISTRI[d.tabella].scheda, livello)
@@ -332,7 +332,7 @@ async def _documento(documento_id: int, livello: str) -> D.Documento:
 
 async def _documenti_cambiati(d: D.Documento) -> None:
     """Dopo un cambio di tipo o una rimozione: documenti presenti e mancanti dell'impianto."""
-    s, t = db_nocobase(), REGISTRI[d.tabella]
+    s, t = db_dati(), REGISTRI[d.tabella]
     await s.flush()
     await D.aggiorna_documenti(s, t, await s.get(t.modello, d.riga_id))
 
@@ -352,7 +352,7 @@ async def modifica(documento_id: int):
     d.data, d.scadenza = quando, scadenza
     scrittura.segna_modifica(d, utente().username)
     await _documenti_cambiati(d)
-    await P._commit(db_nocobase())
+    await P._commit(db_dati())
     return {"documenti": await _elenco(d.tabella, d.riga_id)}
 
 
@@ -365,7 +365,7 @@ async def togli(documento_id: int):
     cancella = request.args.get("file") in ("1", "true")
     if cancella:
         altre = select(func.count()).select_from(D.Documento).where(D.Documento.percorso == d.percorso, D.Documento.id != d.id, D.valido(D.Documento))
-        if n := await db_nocobase().scalar(altre):
+        if n := await db_dati().scalar(altre):
             raise _no(f"Il file è collegato anche ad altre righe ({n}): toglilo senza cancellarlo", HTTPStatus.CONFLICT)
     scrittura.chiudi(d, utente().username)
     await _documenti_cambiati(d)
@@ -376,7 +376,7 @@ async def togli(documento_id: int):
             await asyncio.to_thread(A.elimina, d.percorso)
         except _ERRORI as e:
             raise _errore_archivio(e) from e
-    await P._commit(db_nocobase(), db())
+    await P._commit(db_dati(), db())
     return nessun_contenuto()
 
 
@@ -411,7 +411,7 @@ async def _pagina_archivio(materia: str, livello: str) -> None:
     if voce is None:
         raise _no("Cartella sconosciuta", HTTPStatus.NOT_FOUND)
     await verifica_voce(voce, livello)
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     await _con_percorso()
 
 
@@ -422,7 +422,7 @@ async def archivio(materia: str):
     `altre`: cartelle senza una sede (da aprire a mano); `avvisi`: ambiti senza percorso o con una cartella che manca o non
     si vede. L'indice vale un quarto d'ora; `?aggiorna=1` rilegge le cartelle."""
     await _pagina_archivio(materia, G.MOSTRA)
-    s = db_nocobase()
+    s = db_dati()
     ambiti = (await s.scalars((await scrittura.seleziona(s, Ambito)).order_by(Ambito.numero))).all()
     sedi = await _codici_sedi()
     aggiorna = request.args.get("aggiorna") == "1"
@@ -453,7 +453,7 @@ async def archivio(materia: str):
 
 
 async def _radice_materia(materia: str) -> A.Radice:
-    a = await scrittura.leggi(db_nocobase(), Ambito, _intero(request.args.get("ambito_id"), "Ambito"))
+    a = await scrittura.leggi(db_dati(), Ambito, _intero(request.args.get("ambito_id"), "Ambito"))
     if a is None:
         raise _no("Ambito non trovato", HTTPStatus.NOT_FOUND)
     try:
@@ -502,14 +502,14 @@ async def _padiglione(sede: Sede) -> Padiglione | None:
     """?padiglione_id=, che deve essere della sede."""
     if not request.args.get("padiglione_id"):
         return None
-    p = await scrittura.leggi(db_nocobase(), Padiglione, _intero(request.args["padiglione_id"], "Padiglione"))
+    p = await scrittura.leggi(db_dati(), Padiglione, _intero(request.args["padiglione_id"], "Padiglione"))
     if p is None or p.sede_id != sede.id:
         raise _no("Padiglione non trovato nella sede", HTTPStatus.NOT_FOUND)
     return p
 
 
 async def _raccolta(sede_id: int, p: Padiglione | None = None) -> dict[str, Any]:
-    return await F.raccogli(db_nocobase(), sede_id, _materie_richieste(), await _schede_visibili(), padiglione_id=p.id if p else None)
+    return await F.raccogli(db_dati(), sede_id, _materie_richieste(), await _schede_visibili(), padiglione_id=p.id if p else None)
 
 
 @bp.get("/scadenze")
@@ -517,19 +517,19 @@ async def _raccolta(sede_id: int, p: Padiglione | None = None) -> dict[str, Any]
 async def scadenze():
     """Tutte le scadenze dei registri che l'utente vede, con i rinnovi di Prev. incendi: passate e entro ?entro= giorni
     (predefinito 365, 0 = tutte); ?sede_id= e ?padiglione_id= per una sola sede."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     giorni = _intero(request.args.get("entro") or "365", "Giorni")
     entro = None if giorni <= 0 else giorni
     s = await _sede(_intero(request.args["sede_id"], "Sede")) if request.args.get("sede_id") else None
     p = await _padiglione(s) if s else None
-    righe = await S.elenco(db_nocobase(), await _schede_visibili(), entro, s.id if s else None, p.id if p else None)
+    righe = await S.elenco(db_dati(), await _schede_visibili(), entro, s.id if s else None, p.id if p else None)
     nascosti = sorted({t.titolo for t in S.con_scadenza()} - {t.titolo for t in S.con_scadenza(await _schede_visibili())})
     if await _vede("prevenzione_incendi.scadenze"):
         righe += [{"tabella": "sedi_attivita_pi", "registro": "Attività soggette (Prev. incendi)", "scheda": "prevenzione_incendi.attivita", "id": r["id"],
                    "materia": "antincendio", "etichetta_materia": "Prevenzione incendi", "etichetta": f"Attività {r['codice']} – {r['attivita']}"[:160],
                    "sede_id": r["sede_id"], "sede": r["sede"], "padiglione": None, "che_cosa": "Rinnovo periodico", "scadenza": r["prossimo_rinnovo"],
                    "giorni": r["giorni"], "esito": S.esito_scadenza(date.fromisoformat(r["prossimo_rinnovo"]))}
-                  for r in await PIA.scadenze(db_nocobase(), entro) if s is None or r["sede_id"] == s.id]  # fmt: skip
+                  for r in await PIA.scadenze(db_dati(), entro) if s is None or r["sede_id"] == s.id]  # fmt: skip
     else:
         nascosti.append("Prevenzione incendi")
     righe.sort(key=lambda r: (r["scadenza"], r["sede"]))
@@ -548,7 +548,7 @@ async def fascicolo_opzioni():
 @richiede_voce("manutenzione", "mostra", scheda=lambda _: FASCICOLO)
 async def fascicolo():
     """Riepilogo della sede (?sede_id=&materie=a,b): voci, scadenze, documenti presenti, righe senza documento."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     s = await _sede(_intero(request.args.get("sede_id"), "Sede"))
     schede, p = await _schede_visibili(), await _padiglione(s)
     r = await _raccolta(s.id, p)
@@ -561,7 +561,7 @@ async def fascicolo():
 @richiede_voce("manutenzione", "usa", scheda=lambda _: FASCICOLO)
 async def fascicolo_zip():
     """ZIP con Indice.xlsx, Riepilogo.html (e Riepilogo.pdf se il convertitore risponde) e i file per materia."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     s = await _sede(_intero(request.args.get("sede_id"), "Sede"))
     p = await _padiglione(s)
     r = await _raccolta(s.id, p)
@@ -611,7 +611,7 @@ async def nuovi_opzioni():
 
 
 async def _vista_impianti(righe: list[N.NuovoImpianto]) -> list[dict[str, Any]]:
-    s = db_nocobase()
+    s = db_dati()
     ade: dict[int, list[N.Adempimento]] = {}
     for i in range(0, len(righe), 500):
         for a in await N.adempimenti(s, [r.id for r in righe[i:i + 500]]):
@@ -638,7 +638,7 @@ async def _vista_impianti(righe: list[N.NuovoImpianto]) -> list[dict[str, Any]]:
 @nuovi_mostra
 async def nuovi_elenco():
     """Interventi con i loro adempimenti (?contratto_id=, ?sede_id=, ?aperti=1), dal più recente; al più 500."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     m = N.NuovoImpianto
     q = select(m).where(D.valido(m)).order_by(m.id.desc())
     for campo in ("contratto_id", "sede_id"):
@@ -646,8 +646,8 @@ async def nuovi_elenco():
             q = q.where(getattr(m, campo) == _intero(request.args[campo], campo))
     if request.args.get("aperti") in ("1", "true"):
         q = q.where(m.id.in_(select(N.Adempimento.impianto_id).where(D.valido(N.Adempimento), N.Adempimento.stato == "da fare")))
-    totale = await db_nocobase().scalar(q.with_only_columns(func.count(m.id)).order_by(None)) or 0
-    righe = await _vista_impianti(list((await db_nocobase().scalars(q.limit(limite_righe(500)))).all()))
+    totale = await db_dati().scalar(q.with_only_columns(func.count(m.id)).order_by(None)) or 0
+    righe = await _vista_impianti(list((await db_dati().scalars(q.limit(limite_righe(500)))).all()))
     return {"impianti": righe, "totale": totale, "aperti": sum(r["aperti"] for r in righe), "scaduti": sum(r["scaduti"] for r in righe)}
 
 
@@ -655,12 +655,12 @@ async def nuovi_elenco():
 @nuovi_usa
 async def nuovi_contratti():
     """Contratti da indicare come esecutori dell'intervento (?q= codice, titolo): codice e titolo, al più 30."""
-    richiede_ente_nocobase()
-    q = await scrittura.seleziona(db_nocobase(), Contratto)
+    richiede_ente_dati()
+    q = await scrittura.seleziona(db_dati(), Contratto)
     for parola in (request.args.get("q") or "").split()[:6]:
         q = q.where(or_(Contratto.codice.contains(parola, autoescape=True), Contratto.titolo.contains(parola, autoescape=True)))
     return {"contratti": [{"id": c.id, "codice": c.codice, "titolo": c.titolo}
-                          for c in (await db_nocobase().scalars(q.order_by(Contratto.id.desc()).limit(30))).all()]}  # fmt: skip
+                          for c in (await db_dati().scalars(q.order_by(Contratto.id.desc()).limit(30))).all()]}  # fmt: skip
 
 
 async def _dati_impianto(dati: dict[str, Any], *, completi: bool) -> dict[str, Any]:
@@ -675,7 +675,7 @@ async def _dati_impianto(dati: dict[str, Any], *, completi: bool) -> dict[str, A
         raise _no("Scegli il tipo di impianto")
     valori.setdefault("operazione", "installato")
     if contratto_id not in (None, ""):
-        c = await scrittura.leggi(db_nocobase(), Contratto, _intero(contratto_id, "Contratto"))
+        c = await scrittura.leggi(db_dati(), Contratto, _intero(contratto_id, "Contratto"))
         if c is None:
             raise _no("Contratto non trovato", HTTPStatus.NOT_FOUND)
         valori["contratto_id"] = c.id
@@ -686,7 +686,7 @@ async def _dati_impianto(dati: dict[str, Any], *, completi: bool) -> dict[str, A
 @nuovi_mostra
 async def nuovi_proposta():
     """Adempimenti per i dati indicati, senza salvare niente."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     valori = await _dati_impianto(request.get_json(silent=True) or {}, completi=False)
     voci = N.proposta(valori)
     for v in voci:
@@ -700,7 +700,7 @@ async def nuovi_proposta():
 async def nuovi_crea():
     """Salva l'intervento e i suoi adempimenti: {...impianto, "adempimenti": [{regola, stato, motivo, fatto_il, termine}]}.
     Le regole si ricalcolano qui: di quelle proposte e non nominate dal client nascono comunque gli adempimenti «da fare»."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     dati = request.get_json(silent=True) or {}
     valori = await _dati_impianto(dati, completi=True)
     risposte = {str(a.get("regola")): a for a in dati.get("adempimenti") or [] if isinstance(a, dict)}
@@ -712,7 +712,7 @@ async def nuovi_crea():
         ade = await P._valida("mt_adempimenti", {**campi, "fatto_il": r.get("fatto_il"), "sede_id": valori["sede_id"], "che_cosa": v["che_cosa"],
                                                  "materia": v["materia"], "quando": v["quando"], "norma": v["norma"]}, errori, {"regola": v["regola"]}, None, nuova=True)  # fmt: skip
         if errori:
-            await db_nocobase().rollback()
+            await db_dati().rollback()
             P._rifiuta(errori)
         ade.update(regola=v["regola"], registro=v["registro"], termine_regola=v["termine"],
                    termine=_data(r.get("termine"), "Entro il") if r.get("termine") else v["termine"])  # fmt: skip
@@ -721,12 +721,12 @@ async def nuovi_crea():
         try:
             ade = await P._regole_pi("mt_adempimenti", ade, None)
         except ErroreApi as e:
-            await db_nocobase().rollback()
+            await db_dati().rollback()
             raise ErroreApi(e.stato, f"{v['che_cosa'][:80]}…: {e.detail}") from e
         await P._crea("mt_adempimenti", ade)
     audit(db(), utente(), "mt_nuovi_impianti", str(id_), "CREATO", {"contratto_id": valori.get("contratto_id"), "tipo": valori["tipo"]})
-    await P._commit(db_nocobase(), db())
-    nuovo = await db_nocobase().get(N.NuovoImpianto, id_)
+    await P._commit(db_dati(), db())
+    nuovo = await db_dati().get(N.NuovoImpianto, id_)
     return (await _vista_impianti([nuovo]))[0], HTTPStatus.CREATED
 
 
@@ -734,22 +734,22 @@ async def nuovi_crea():
 @nuovi_usa
 async def nuovi_contratto(impianto_id: int):
     """Indica o toglie (null) il contratto che ha eseguito l'intervento."""
-    richiede_ente_nocobase()
-    r = await db_nocobase().get(N.NuovoImpianto, impianto_id)
+    richiede_ente_dati()
+    r = await db_dati().get(N.NuovoImpianto, impianto_id)
     if r is None or r.valido_al is not None:
         raise _no("Intervento non trovato", HTTPStatus.NOT_FOUND)
     v = (request.get_json(silent=True) or {}).get("contratto_id")
-    if v is not None and await scrittura.leggi(db_nocobase(), Contratto, _intero(v, "Contratto")) is None:
+    if v is not None and await scrittura.leggi(db_dati(), Contratto, _intero(v, "Contratto")) is None:
         raise _no("Contratto non trovato", HTTPStatus.NOT_FOUND)
     r.contratto_id = v if v is None else int(v)
     scrittura.segna_modifica(r, utente().username)
-    await P._commit(db_nocobase())
+    await P._commit(db_dati())
     return (await _vista_impianti([r]))[0]
 
 
 async def _adempimento_con_registro(adempimento_id: int) -> tuple[N.Adempimento, N.NuovoImpianto, str]:
-    richiede_ente_nocobase()
-    a = await db_nocobase().get(N.Adempimento, adempimento_id)
+    richiede_ente_dati()
+    a = await db_dati().get(N.Adempimento, adempimento_id)
     if a is None or a.valido_al is not None:
         raise _no("Adempimento non trovato", HTTPStatus.NOT_FOUND)
     # il registro può essere nato dopo l'adempimento: si guarda di nuovo la regola
@@ -757,9 +757,9 @@ async def _adempimento_con_registro(adempimento_id: int) -> tuple[N.Adempimento,
     if tabella is None:
         raise _no("Questo adempimento non ha un registro in AURA", HTTPStatus.CONFLICT)
     await verifica_voce(REGISTRI[tabella].scheda, G.USA)
-    impianto = await db_nocobase().get(N.NuovoImpianto, a.impianto_id)
+    impianto = await db_dati().get(N.NuovoImpianto, a.impianto_id)
     if a.riga_id is not None:
-        r = await db_nocobase().get(REGISTRI[tabella].modello, a.riga_id)
+        r = await db_dati().get(REGISTRI[tabella].modello, a.riga_id)
         if r is not None and r.valido_al is None:
             raise _no(f"La riga c'è già: {REGISTRI[tabella].titolo}, ID {a.riga_id}", HTTPStatus.CONFLICT)
     return a, impianto, tabella
@@ -781,7 +781,7 @@ async def adempimento_riga(adempimento_id: int):
     m = REGISTRI[tabella].modello
     if "sede_id" in m.__table__.columns:
         q = select(m).where(m.sede_id == impianto.sede_id, D.valido(m)).order_by(m.id.desc()).limit(50)
-        altri = {r.id: REGISTRI[tabella].etichetta(r) or str(r.id) for r in (await db_nocobase().scalars(q)).all()}
+        altri = {r.id: REGISTRI[tabella].etichetta(r) or str(r.id) for r in (await db_dati().scalars(q)).all()}
     return {"tabella": tabella, "registro": REGISTRI[tabella].titolo, "valori": valori, "colonne": colonne, "riferimenti": riferimenti,
             "mancano": [c["campo"] for c in colonne if c["obbligatoria"] and valori.get(c["campo"]) is None],
             "esistenti": [{"id": k, "etichetta": v} for k, v in altri.items()]}  # fmt: skip
@@ -796,7 +796,7 @@ async def adempimento_crea_riga(adempimento_id: int):
     dati = request.get_json(silent=True) or {}
     if dati.get("riga_id") is not None:
         t, r = await _riga(tabella, dati["riga_id"], G.USA, aperta=True)
-        if (await D.luogo(db_nocobase(), t, r))[0] != impianto.sede_id:
+        if (await D.luogo(db_dati(), t, r))[0] != impianto.sede_id:
             raise _no("La riga è di un'altra sede", HTTPStatus.CONFLICT)
         a.riga_id, a.registro = r.id, tabella
     else:
@@ -809,12 +809,12 @@ async def adempimento_crea_riga(adempimento_id: int):
             nuovo = await P._crea(tabella, valori)
             await P._dopo_registro(tabella, nuovo)
         except P.DBAPIError as e:
-            await db_nocobase().rollback()
+            await db_dati().rollback()
             raise _no(f"Il database ha rifiutato la riga: {P.messaggio_errore(e)}") from e
         a.riga_id, a.registro = nuovo, tabella
     scrittura.segna_modifica(a, utente().username)
-    for b in await N.adempimenti(db_nocobase(), [impianto.id]):  # gli altri adempimenti della stessa riga la trovano già
+    for b in await N.adempimenti(db_dati(), [impianto.id]):  # gli altri adempimenti della stessa riga la trovano già
         if b.id != a.id and b.riga_id is None and N.stessa_riga(a, b):
             b.riga_id, b.registro = a.riga_id, tabella
-    await P._commit(db_nocobase())
+    await P._commit(db_dati())
     return (await _vista_impianti([impianto]))[0], HTTPStatus.CREATED

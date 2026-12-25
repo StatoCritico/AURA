@@ -6,6 +6,7 @@
    "operatore": "Edilcostruzioni Romagna S.r.l.",
    "cig": "B123456789",
    "stato": "esecuzione",
+   "lavori": true,
    "modificabile": true
   },
   {
@@ -14,6 +15,7 @@
    "operatore": null,
    "cig": null,
    "stato": "esecuzione",
+   "lavori": false,
    "modificabile": true
   },
   {
@@ -22,6 +24,7 @@
    "operatore": null,
    "cig": null,
    "stato": "istruttoria",
+   "lavori": true,
    "modificabile": true
   },
   {
@@ -30,6 +33,7 @@
    "operatore": "Edilcostruzioni Romagna S.r.l.",
    "cig": null,
    "stato": "esecuzione",
+   "lavori": false,
    "modificabile": true
   },
   {
@@ -38,6 +42,7 @@
    "operatore": null,
    "cig": null,
    "stato": "esecuzione",
+   "lavori": false,
    "modificabile": true
   },
   {
@@ -46,6 +51,7 @@
    "operatore": "Studio Tecnico Rossi",
    "cig": null,
    "stato": "verifica",
+   "lavori": false,
    "modificabile": true
   }
  ],

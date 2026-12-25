@@ -39,7 +39,7 @@ keywords = ["password", "secret", "segreto", "api_key", "chiave_cifratura", "mcp
 
 [[rules]]
 id = "aura-url-con-password"
-description = "Password scritta dentro l'indirizzo di un database o di RabbitMQ (DATABASE_URL, NOCOBASE_DATABASE_URL, RABBITMQ_URL…)"
+description = "Password scritta dentro l'indirizzo di un database o di RabbitMQ (DATABASE_URL, RABBITMQ_URL…)"
 regex = '''(?i)\b(?:mysql|mariadb|postgres(?:ql)?|amqps?|redis)(?:\+[a-z0-9]+)?://[^:/\s"'@]+:([^@\s"'/$<{]{4,})@'''
 secretGroup = 1
 keywords = ["mysql", "mariadb", "postgres", "amqp", "redis"]

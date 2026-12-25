@@ -1,9 +1,9 @@
 """Tipi di ruolo dei contratti (Contratti → Tipi di ruolo, progettazione/aura_contratti.md).
 
 Dove stanno:
-- la tabella `tipi_ruolo` dell'archivio: creata da NocoBase con il servizio di documenti 1.2.0
+- la tabella `tipi_ruolo` dell'archivio: nata fuori da AURA con il servizio di documenti 1.2.0
   (`estendi_documenti.py`, piano di sviluppo, D74 del 18/10/2026) e portata nel database di AURA con
-  la fusione del 29/11/2026 (deploy/datitec/fusione/tabelle_dati.txt). AURA non ne conosce in anticipo
+  la fusione del 29/11/2026. AURA non ne conosce in anticipo
   le colonne (non ne altera la struttura): le legge dallo schema reale e usa quelle che trova
   (nome, codice, `nomi_bitrix`, fonte);
 - la colonna `ruoli.tipo_ruolo`: il nome del tipo copiato da Bitrix24 (processo «Tipi di ruolo»
@@ -36,7 +36,7 @@ from sqlalchemy import column, func, insert, select, table
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from common.nocobase.modelli import Ruolo
+from common.dati_ente.modelli import Ruolo
 
 TABELLA = "tipi_ruolo"
 
@@ -329,8 +329,8 @@ def da_importare(voci: list[Voce]) -> list[Voce]:
 
 def controlla(sch: Schema | None) -> None:
     if sch is None:
-        raise ErroreImportazione("Nell'archivio non c'è la tabella tipi_ruolo (la crea il servizio di documenti di "
-                                 "NocoBase): i tipi di ruolo si vedono ma non si possono importare")  # fmt: skip
+        raise ErroreImportazione("Nell'archivio non c'è la tabella tipi_ruolo (va eseguita la migrazione 0029"
+                                 "): i tipi di ruolo si vedono ma non si possono importare")  # fmt: skip
     if not sch.nome:
         raise ErroreImportazione("La tabella tipi_ruolo non ha una colonna per il nome (cercate: "
                                  + ", ".join(COLONNE_NOME) + ")")

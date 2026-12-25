@@ -1,4 +1,4 @@
-"""Prev. incendi via HTTP (21/12/2026) sul campione di NocoBase in SQLite: attività soggette delle sedi e pratiche
+"""Prev. incendi via HTTP (21/12/2026) sul campione dei dati in SQLite: attività soggette delle sedi e pratiche
 con la griglia di Patrimonio (regole: una sola attività per numero nella sede, prossimo rinnovo, sottoclasse e
 categoria della pratica), riepilogo della sede (squadra, classi RTV V.11, Comando VVF), scadenze, permessi.
 
@@ -65,7 +65,7 @@ class PrevenzioneIncendiApi(unittest.TestCase):
         cls.env = mock.patch.dict(os.environ, {"AURA_CATASTO_DIR": str(Path(cls.cartella.name) / "catasto")})
         cls.env.start()
         settings = Settings(
-            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=5,
         )  # fmt: skip
         cls.app = create_app(settings)

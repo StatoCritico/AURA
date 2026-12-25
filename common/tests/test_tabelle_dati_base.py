@@ -1,7 +1,7 @@
 """AURA – migrazione 0029: tabelle dei dati dell'ufficio tecnico per le installazioni nuove
 (deploy/k8s/sql/0029_tabelle_dati_base.sql).
 
-- ogni tabella dei modelli (common/nocobase/modelli.py, MODELLI) più `tipi_ruolo` è creata con
+- ogni tabella dei modelli (common/dati_ente/modelli.py, MODELLI) più `tipi_ruolo` è creata con
   CREATE TABLE IF NOT EXISTS, con tutte le colonne obbligatorie dei modelli e le facoltative di produzione
   (tranne `esecutrice_id` della v9, che aggiunge la 0107, e createdAt/updatedAt: qui created_at/updated_at);
 - il file non altera, non cancella e non aggiorna nulla (niente ALTER, DROP TABLE/TRIGGER, UPDATE, DELETE),
@@ -29,14 +29,14 @@ from pathlib import Path
 RADICE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RADICE))
 
-from common.nocobase.modelli import MODELLI, facoltativa  # noqa: E402
+from common.dati_ente.modelli import MODELLI, facoltativa  # noqa: E402
 
 CARTELLA = RADICE / "deploy" / "k8s" / "sql"
 SQL = CARTELLA / "0029_tabelle_dati_base.sql"
 # cig, cup e contratti_cup le crea la 0120 (modulo RUP), come le colonne «v11» di contratti
 TABELLE_DOPO = {"cig", "cup", "contratti_cup"}
 TABELLE = tuple(t for t in (*MODELLI, "tipi_ruolo") if t not in TABELLE_DOPO)
-# facoltative che la 0029 non crea: la v9 la aggiunge la 0107; i nomi camelCase di NocoBase sono
+# facoltative che la 0029 non crea: la v9 la aggiunge la 0107; i nomi camelCase sono
 # sostituiti da created_at/updated_at
 NON_CREATE = {("contratti", "esecutrice_id"), ("rup", "createdAt"), ("rup", "updatedAt"),
               ("contratti", "assistente_rup_email"), ("contratti", "assistente_rup_conferma"),  # 0116
@@ -84,7 +84,7 @@ class FileSql(unittest.TestCase):
         self.assertEqual(len(re.findall(r"INSERT INTO (?!contratti_storico)", self.codice)), 4)  # lo storico: trigger
         self.assertEqual(self.codice.count("TABLE_COMMENT LIKE '%[AURA 0029]%'"), 4)
         self.assertIn("IF DATABASE() = 'nocobase' THEN", self.codice)
-        # il trigger dello storico non legge la tabella users di NocoBase
+        # il trigger dello storico non legge la tabella users
         self.assertNotIn("FROM users", self.codice)
 
     def test_collazioni(self):

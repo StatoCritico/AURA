@@ -1,14 +1,14 @@
-"""Tabelle dell'area contratti che NocoBase non aveva, nel database di AURA
+"""Tabelle dell'area contratti che si aggiungono a quelle dei dati, nel database di AURA
 (deploy/k8s/sql/0050_aura_contratti_extra.sql, 0093, 0121). I contratti veri sono le tabelle dei dati
-(common/nocobase/modelli.py: contratti, cig, cup, operatori, tipi_contratto, classificazioni, ruoli): qui
+(common/dati_ente/modelli.py: contratti, cig, cup, operatori, tipi_contratto, classificazioni, ruoli): qui
 li si collega per id e uuid, senza chiave esterna (potevano stare in un altro database).
 
 Dal 10/12/2026 (migrazione 0120) la data di nascita del contratto è contratti.data_avvio_procedura e la
 tabella `contratti_aura` non c'è più; le proposte dei RUP sono in `proposte_contratto` (0121).
 
-I codici degli appalti sono UNA sola tabella, `codici_appalti` di NocoBase (decisione dell'utente
-del 29/11/2026; modello in common/nocobase/modelli.py, importato qui per compatibilità), e il
-codice assegnato al contratto è contratti.codice_appalti_id di NocoBase: AURA non ne tiene copie.
+I codici degli appalti sono UNA sola tabella, `codici_appalti` (decisione dell'utente
+del 29/11/2026; modello in common/dati_ente/modelli.py, importato qui per compatibilità), e il
+codice assegnato al contratto è contratti.codice_appalti_id: AURA non ne tiene copie.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from sqlalchemy import JSON, BigInteger, Boolean, Date, DateTime, ForeignKey, In
 from sqlalchemy.orm import Mapped, mapped_column
 
 from common.models import Base, nuovo_id
-from common.nocobase.modelli import CodiceAppalti  # noqa: F401  (compatibilità: tabella di NocoBase)
+from common.dati_ente.modelli import CodiceAppalti  # noqa: F401  (compatibilità: tabella)
 
 Importo = Numeric(14, 2)
 
@@ -43,7 +43,7 @@ class OrdineLavoro(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
     ente_id: Mapped[str] = mapped_column(ForeignKey("enti.id", ondelete="CASCADE"))
-    contratto_id: Mapped[int] = mapped_column(Integer)  # contratti.id di NocoBase
+    contratto_id: Mapped[int] = mapped_column(Integer)  # contratti.id
     contratto_uuid: Mapped[str | None] = mapped_column(String(36))
     numero: Mapped[int] = mapped_column(Integer)
     # 0064: emesso, in corso, sospeso, concluso, annullato (gli annullati non contano nell'ordinato)
@@ -56,7 +56,7 @@ class OrdineLavoro(Base):
     data_fine: Mapped[date | None] = mapped_column(Date)
     importo: Mapped[Decimal | None] = mapped_column(Importo)
     capitolo: Mapped[str | None] = mapped_column(String(100))
-    sede_id: Mapped[int | None] = mapped_column(Integer)  # sedi.id di NocoBase
+    sede_id: Mapped[int | None] = mapped_column(Integer)  # sedi.id
     note: Mapped[str | None] = mapped_column(Text)
     # 0114: dagli interventi (lavori, servizi, forniture), classificazione funzionale e RUP per nome
     categoria: Mapped[str | None] = mapped_column(String(10))

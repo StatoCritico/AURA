@@ -150,8 +150,6 @@ async def _esegui(s: P.Strumento | None, chiamata: dict[str, Any]) -> tuple[dict
 async def _ripristina() -> None:
     """Dopo un errore imprevisto: transazioni annullate, utente ed ente ricaricati (il rollback li fa scadere)."""
     await db().rollback()
-    if g.get("db_nocobase") is not None:
-        await g.db_nocobase.rollback()
     for oggetto in (g.utente, g.ente):
         await db().refresh(oggetto)
 

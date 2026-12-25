@@ -94,7 +94,7 @@ String _giorno(Object? iso) {
 }
 
 /// Scheda «Cronologia» del singolo contratto (D2, progettazione/aura_cronologia.md): eventi dai
-/// dati di NocoBase e di AURA e dai documenti delle cartelle di fase, raggruppati per anno, con
+/// dati dell\'ente e di AURA e dai documenti delle cartelle di fase, raggruppati per anno, con
 /// icona per tipo, fonte cliccabile (apre il documento o gli atti del contratto), evidenza di
 /// conflitti tra le fonti e lacune, filtro per tipo, «Scarica» (Excel, LibreOffice, CSV) ed esportazione DOCX. Nessuna azione
 /// modifica dati; con «Mostra» (sola consultazione) si consulta tutto, ma esportazioni e apertura

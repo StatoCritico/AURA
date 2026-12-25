@@ -41,7 +41,7 @@ from common.manutenzione.eventi import (
     prima_scadenza,
     valida,
 )
-from common.nocobase.modelli import BaseNocobase, Sede, _fk, _i, _id, _Sistema
+from common.dati_ente.modelli import BaseDati, Sede, _fk, _i, _id, _Sistema
 
 SCHEDA = "manutenzione.autorizzazioni"
 TIPI = ("caldaia", "generatore di vapore", "cogeneratore", "gruppo elettrogeno", "altro")
@@ -57,7 +57,7 @@ NUOVO_DAL = date(2018, 12, 20)
 MEDIO, GRANDE, SOGLIA_5, SOGLIA_CIVILE = Decimal(1), Decimal(50), Decimal(5), Decimal(3)
 
 
-class ImpiantoEmissioni(_Sistema, Impianto, BaseNocobase):
+class ImpiantoEmissioni(_Sistema, Impianto, BaseDati):
     __tablename__ = "mt_emissioni_impianti"
 
     id: Mapped[int] = _id()
@@ -100,7 +100,7 @@ class ImpiantoEmissioni(_Sistema, Impianto, BaseNocobase):
     da_completare: Mapped[str | None] = mapped_column(String(255), info=_i("Da completare", sola_lettura=True))
 
 
-class ControlloEmissioni(_Sistema, BaseNocobase):
+class ControlloEmissioni(_Sistema, BaseDati):
     __tablename__ = "mt_emissioni_controlli"
 
     id: Mapped[int] = _id()

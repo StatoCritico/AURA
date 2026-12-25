@@ -20,7 +20,7 @@ from common.affitti.impostazioni import impostazioni
 from common.affitti.modelli import IndiceFoi
 from common.archivi.modelli import ServerMcp
 from common.models import StrumentoMcp
-from common.nocobase import scrittura
+from common.dati_ente import scrittura
 
 CODICE_SERVER = "istat"
 OK, ERRORE, IN_CORSO = "OK", "ERRORE", "IN_CORSO"

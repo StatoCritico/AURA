@@ -49,7 +49,8 @@ class SediBim extends StatelessWidget {
   }
 }
 
-/// Elenco delle sedi con la ricerca (codice, nome, comune), l'ambito e «Solo con modelli».
+/// Elenco delle sedi con la ricerca (codice, nome, comune), l'ambito, il comune, Ospedali/Distretto/Territorio (in
+/// partenza tutti accesi) e «Solo con modelli».
 class ElencoSedi extends StatefulWidget {
   const ElencoSedi({super.key, required this.onScelta, this.onModelli, this.scelta});
 
@@ -64,8 +65,15 @@ class ElencoSedi extends StatefulWidget {
 class _ElencoSediState extends State<ElencoSedi> {
   final _q = TextEditingController();
   String? _ambito;
+  String? _comune;
+  final _livelli = {..._nomiLivelli.keys}; // in partenza tutte accese, come in Energia e Manutenzione
   bool _conModelli = false;
   List<String> _ambiti = const [];
+
+  /// Comuni visti finora: id → (nome, ambito); con un ambito scelto si offrono solo i suoi.
+  final _comuni = <String, (String, String)>{};
+
+  static const _nomiLivelli = {'ospedale': 'Ospedali', 'distretto': 'Distretto', 'territorio': 'Territorio'};
   late Future<List<Riga>> _sedi;
 
   @override
@@ -82,15 +90,27 @@ class _ElencoSediState extends State<ElencoSedi> {
 
   void _carica() => setState(() {
         _sedi = ApiBim(apiDi(context))
-            .sedi(q: _q.text.trim(), ambito: _ambito ?? '', conModelli: _conModelli)
+            .sedi(q: _q.text.trim(), ambito: _ambito ?? '', comune: _comune ?? '', livelli: _livelli.length == _nomiLivelli.length ? null : _livelli, conModelli: _conModelli)
             .then((sedi) {
           // gli ambiti visti finora: il filtro non perde le voci restringendo la ricerca
           final ambiti = {..._ambiti, for (final s in sedi) if (testoDi(s['ambito']).isNotEmpty) testoDi(s['ambito'])}.toList()
             ..sort();
-          if (mounted && ambiti.length != _ambiti.length) setState(() => _ambiti = ambiti);
+          final prima = _comuni.length;
+          for (final s in sedi) {
+            if (s['comune_id'] != null) _comuni['${s['comune_id']}'] = (testoDi(s['comune']), testoDi(s['ambito']));
+          }
+          if (mounted && (ambiti.length != _ambiti.length || _comuni.length != prima)) setState(() => _ambiti = ambiti);
           return sedi;
         });
       });
+
+  Map<String, String> get _vociComuni {
+    final voci = [
+      for (final c in _comuni.entries)
+        if (_ambito == null || c.value.$2 == _ambito) MapEntry(c.key, c.value.$1),
+    ]..sort((a, b) => a.value.toLowerCase().compareTo(b.value.toLowerCase()));
+    return Map.fromEntries(voci);
+  }
 
   Widget _conScarica(List<Riga> sedi, Widget elenco) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Align(
@@ -136,9 +156,32 @@ class _ElencoSediState extends State<ElencoSedi> {
             voci: {for (final a in _ambiti) a: a},
             onCambia: (v) {
               _ambito = v;
+              if (v != null && _comuni[_comune]?.$2 != v) _comune = null;
               _carica();
             },
           ),
+          SceltaBim(
+            etichetta: 'Comune',
+            larghezza: 220,
+            tutti: 'Tutti',
+            valore: _comune,
+            voci: _vociComuni,
+            onCambia: (v) {
+              _comune = v;
+              _carica();
+            },
+          ),
+          for (final l in _nomiLivelli.entries)
+            FilterChip(
+              key: ValueKey('bim-livello-${l.key}'),
+              label: Text(l.value),
+              tooltip: l.key == 'territorio' ? 'Territorio, supporto e sedi senza categoria' : null,
+              selected: _livelli.contains(l.key),
+              onSelected: (v) {
+                v ? _livelli.add(l.key) : _livelli.remove(l.key);
+                _carica();
+              },
+            ),
           FilterChip(
             key: const ValueKey('bim-con-modelli'),
             label: const Text('Solo con modelli'),
@@ -174,11 +217,13 @@ class _ElencoSediState extends State<ElencoSedi> {
                       subtitle: Text([
                         testoDi(s['comune']),
                         testoDi(s['ambito']),
-                        n == 0 ? 'nessun modello' : (n == 1 ? '1 modello' : '$n modelli'),
+                        if (n > 0) n == 1 ? '1 modello' : '$n modelli' else if (widget.onModelli == null) 'nessun modello',
                       ].where((x) => x.isNotEmpty).join(' · ')),
                       trailing: widget.onModelli == null
                           ? null
-                          : IconButton(
+                          : n == 0
+                              ? Text('Modelli non presenti', style: tema.textTheme.bodySmall)
+                              : IconButton(
                               tooltip: 'Apri i modelli della sede',
                               icon: const Icon(Icons.view_in_ar_outlined),
                               onPressed: () => widget.onModelli!(s),

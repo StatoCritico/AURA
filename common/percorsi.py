@@ -10,7 +10,7 @@ CONTRATTI montata nel container). I contratti seguono la struttura delle regole 
     CONTRATTI \ GSNN_OggettoBreve \ NN_Fase                            (global service, come gli AQ: 0109)
     CONTRATTI \ AA \ G \ AAGNN_SIGLA_OggettoBreve \ NN_Fase          (gara, come gli AAXNN: 0109)
 
-e la cartella di ciascuno è `contratti.percorso_cartella` di NocoBase: la chiave "contratti" è
+e la cartella di ciascuno è `contratti.percorso_cartella`: la chiave "contratti" è
 quindi la radice stessa (sottocartella "."). Catasto (visure), energia, normativa (archivio degli
 atti dell'assistente specialistico), visure (SISTER e Consultazione personale, per ambito e sede) e bim (modelli IFC) hanno una sottocartella
 configurabile per ente in Amministrazione -> Configurazione -> Percorsi (tabella `percorsi`); senza configurazione

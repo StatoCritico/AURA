@@ -122,8 +122,6 @@ async def _ripristina(chiave: ChiaveMcp) -> None:
     rollback li fa scadere e nelle sessioni asincrone non si ricaricano da soli)."""
     sessione = db()
     await sessione.rollback()
-    if g.get("db_nocobase") is not None:
-        await g.db_nocobase.rollback()
     for oggetto in (g.utente, g.ente, chiave):
         await sessione.refresh(oggetto)
 

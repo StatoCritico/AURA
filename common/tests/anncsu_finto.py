@@ -54,7 +54,7 @@ def zip_finto(nome: str = "INDIR_EMIL_20261102.csv") -> bytes:
     return b.getvalue()
 
 
-# sedi come le prepara l'API (popola.sedi_da_posizionare) per il campione di common/nocobase/prova.py
+# sedi come le prepara l'API (popola.sedi_da_posizionare) per il campione di common/dati_ente/prova.py
 SEDI = [
     {"id": 8, "codice": "1RAU", "denominazione": "Casa Circondariale", "indirizzo": "Via Port'Aurea, 57",
      "comune": "Ravenna", "provincia": "RA", "istat": "039014"},

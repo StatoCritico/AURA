@@ -28,8 +28,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from common.contabilita import modelli as cm
 from common.contratti.modelli import OrdineLavoro
-from common.nocobase import modelli as nb
-from common.nocobase.db import colonne_tabella
+from common.dati_ente import modelli as nb
+from common.dati_ente.db import colonne_tabella
 from common.patrimonio import modelli as pm
 from common.patrimonio import tabelle
 from common.procedimento import modelli as prm
@@ -218,7 +218,7 @@ class Contesto:
     vede: Callable[[str], bool]  # chiave di una voce o scheda -> almeno «Mostra»
 
     def sessione(self, nome: str) -> AsyncSession | None:
-        return self.dbn if issubclass(CATALOGO[nome].modello, nb.BaseNocobase) else self.db
+        return self.dbn if issubclass(CATALOGO[nome].modello, nb.BaseDati) else self.db
 
     def permessa(self, nome: str) -> bool:
         if nome not in CATALOGO or self.sessione(nome) is None:
@@ -300,7 +300,7 @@ def _valide(c: Contesto, nome: str) -> list:
     m = voce.modello if voce else _SOLO_NOME[nome]
     t = m.__table__.c
     condizioni = []
-    if "valido_al" in t and issubclass(m, nb.BaseNocobase):
+    if "valido_al" in t and issubclass(m, nb.BaseDati):
         condizioni.append(or_(t.valido_al.is_(None), t.valido_al > date.today()))
     if "ente_id" in t:
         condizioni.append(t.ente_id == c.ente_id)

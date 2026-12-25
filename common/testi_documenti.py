@@ -4,7 +4,7 @@ Per ogni documento dell'ente si conserva in `testi_documenti` (0101) il testo es
 pagine e l'impronta SHA-256 del contenuto (la «versione»). Lo aggiorna il worker con un giro
 periodico (worker/src/ricerca_documenti.py, ogni RICERCA_DOCUMENTI_INTERVALLO_MINUTI):
 
-1. **File della cartella CONTRATTI** (origine `contratti`): per ogni contratto valido di NocoBase la
+1. **File della cartella CONTRATTI** (origine `contratti`): per ogni contratto valido la
    cartella `<AURA_ARCHIVIO_CONTRATTI>/<percorso_cartella>` (common/atti_aura.py); i file nelle
    sottocartelle `NN_Fase` hanno la fase. Le cartelle dei contratti applicativi dentro quella del
    loro accordo quadro appartengono all'applicativo. Si confrontano data di modifica e dimensione
@@ -270,18 +270,18 @@ def _stato_iniziale(fmt: str, impostazioni: Impostazioni) -> tuple[str, str | No
 class Indicizzatore:
     """Il giro di aggiornamento dei testi (chiamato dal worker). `documenti`: DocumentiClient
     del converter; `rag_http` e `chiave_cifratura`: per l'OCR del RAG dell'ente (facoltativo);
-    `nocobase_ente`: codice dell'ente a cui appartengono i contratti (vuoto = tutti gli enti)."""
+    `ente_dati`: codice dell'ente a cui appartengono i contratti (vuoto = tutti gli enti)."""
 
-    def __init__(self, sessionmaker: async_sessionmaker[AsyncSession], sessionmaker_nocobase, documenti,
+    def __init__(self, sessionmaker: async_sessionmaker[AsyncSession], sessionmaker_dati, documenti,
                  impostazioni: Impostazioni | None = None, *, rag_http=None, chiave_cifratura: str = "",
-                 nocobase_ente: str | None = None):  # fmt: skip
+                 ente_dati: str | None = None):  # fmt: skip
         self.sessionmaker = sessionmaker
-        self.sessionmaker_nocobase = sessionmaker_nocobase or sessionmaker
+        self.sessionmaker_dati = sessionmaker_dati or sessionmaker
         self.documenti = documenti
         self.impostazioni = impostazioni or Impostazioni.da_ambiente()
         self.rag_http = rag_http
         self.chiave_cifratura = chiave_cifratura
-        self.nocobase_ente = (nocobase_ente or "").strip() or None
+        self.ente_dati = (ente_dati or "").strip() or None
 
     async def giro(self) -> dict[str, int]:
         """Allinea file e atti di tutti gli enti attivi, poi estrae i documenti in attesa."""
@@ -291,7 +291,7 @@ class Indicizzatore:
         for ente in enti:
             for k, n in (await self.allinea_atti(ente.id)).items():
                 esiti[k] += n
-            if self.nocobase_ente is None or ente.codice == self.nocobase_ente:
+            if self.ente_dati is None or ente.codice == self.ente_dati:
                 for k, n in (await self.allinea_contratti(ente.id)).items():
                     esiti[k] += n
         esiti["estratti"] = await self.estrai_in_attesa()
@@ -303,7 +303,7 @@ class Indicizzatore:
         from common import atti_aura as aa
 
         radice = await aa.percorso(db, aa.CHIAVE_CONTRATTI, ente_id) or aa.radice_contratti()
-        async with self.sessionmaker_nocobase() as dbn:
+        async with self.sessionmaker_dati() as dbn:
             contratti = await aa.contratti(db, ente_id, dbn=dbn)
         if contratti is None:
             return radice, None

@@ -1,7 +1,7 @@
 /** Tipi del contratto (progettazione/aura_bim.md) usati dal visualizzatore. */
 
 export type Disciplina =
-  | "architettonico" | "strutturale" | "meccanico" | "elettrico"
+  | "architettonico" | "strutturale" | "impianti" | "meccanico" | "elettrico"
   | "antincendio" | "idrico" | "coordinato" | "altro";
 
 export interface VersioneAperta {
@@ -127,6 +127,39 @@ export interface DatiVista {
   selezione: RiferimentoElemento[];
   sezioni: DatiSezione[];
   colora: string | null;
+  /** dintorni della sede; manca nelle viste salvate prima del 26/12/2026 */
+  contesto?: DatiContesto;
+}
+
+export type SfondoContesto = "ortofoto" | "mappa" | "nessuno";
+export interface DatiContesto {
+  acceso: boolean;
+  sfondo: SfondoContesto;
+  finestre: boolean;
+  sovrapposti: boolean;
+}
+/** GET /bim/contesto: `x`, `y` = punto del modello che sta a `lat`, `lon`; con origine «sede» le coordinate mancano. */
+export interface ContestoSede {
+  sede: { id: number; nome: string; lat: number; lon: number } | null;
+  posizione: {
+    origine: "salvata" | "crs" | "coordinate" | "sito" | "sede";
+    rotazione: number; x?: number; y?: number; lat?: number; lon?: number; quota?: number;
+  } | null;
+  salvabile: boolean;
+  avviso: string | null;
+}
+/** GET /patrimonio/mappa/config, la parte che serve qui. */
+export interface FonteMappa {
+  id: string;
+  nome: string;
+  attribuzione: string;
+  zoom_max?: number;
+  anni?: number[];
+  diretta?: { url: string };
+}
+export interface ConfigMappa {
+  fonti: FonteMappa[];
+  edifici3d: string;
 }
 
 export interface VistaSalvata {
@@ -194,6 +227,7 @@ export interface Verifica {
   tipo: "clash" | "ids" | "confronto" | "dati";
   titolo: string;
   stato?: string;
+  errore?: string | null;
   versioni?: string[];
   parametri?: Record<string, unknown>;
   riepilogo?: Record<string, unknown>;
@@ -235,6 +269,7 @@ export type MessaggioIn =
       tema?: Tema;
       /** facoltativi, in aggiunta al contratto */
       sede_id?: number | string | null;
+      sede_nome?: string;
       verifica?: string;
     }
   | { tipo: "evidenzia"; elementi: RiferimentoElemento[]; zoom?: boolean }
@@ -249,4 +284,6 @@ export type MessaggioOut =
   | { tipo: "stato"; dati: DatiVista }
   | { tipo: "viewpoint"; bcf: ViewpointBcf; immagine: string }
   | { tipo: "ids"; riepilogo: RiepilogoIds; esiti: EsitoIds[] }
+  /** interferenze avviate dal pannello «Verifica» */
+  | { tipo: "verifica"; id: string }
   | { tipo: "errore"; messaggio: string };

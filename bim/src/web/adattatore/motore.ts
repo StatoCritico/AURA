@@ -341,6 +341,10 @@ export class Motore implements Disegno {
     const b = await this.riquadro();
     if (!b.isEmpty()) await this.#guarda([b], verso, 1.1, animata);
   }
+  async inquadraRiquadro(b: THREE.Box3): Promise<void> {
+    if (this.navigazione !== "orbita") await this.naviga("orbita");
+    await this.#guarda([b], this.mondo.camera.three.getWorldDirection(new THREE.Vector3()), 1.05, true);
+  }
   async vista(v: VistaNota, animata = true): Promise<void> {
     if (this.navigazione !== "orbita") await this.naviga("orbita");
     const b = await this.riquadro();

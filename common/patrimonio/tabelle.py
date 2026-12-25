@@ -1,10 +1,10 @@
-"""Vista tabellare generica delle tabelle del Patrimonio (di NocoBase e di AURA): descrizione
+"""Vista tabellare generica delle tabelle del Patrimonio (dei dati e di AURA): descrizione
 delle colonne (per la griglia e la scheda singola), conversione dei valori scritti dall'utente o
 letti da un foglio di calcolo, filtri, ricerca e ordinamento.
 
 Le colonne si ricavano dai modelli ORM (`info` di ogni colonna): la griglia mostra tutte le
 colonne reali; quelle di sistema (uuid, valido_dal, creato_il, bitrix_id...) in fondo e in sola
-lettura; le colonne facoltative (common/nocobase/modelli.py) solo se esistono nello schema reale
+lettura; le colonne facoltative (common/dati_ente/modelli.py) solo se esistono nello schema reale
 (`presenti`, letto da information_schema).
 """
 
@@ -20,7 +20,8 @@ from sqlalchemy import Boolean, Date, DateTime, Double, Float, Integer, Numeric,
 from sqlalchemy.sql import Select
 
 from common.manutenzione.registri import REGISTRI as REGISTRI_MT
-from common.nocobase.modelli import Padiglione, Sede
+from common.dati_ente.modelli import Padiglione, Sede
+from common.patrimonio import suggerimenti as SUG
 from common.patrimonio.modelli import MODELLI, REGISTRI, STRATEGIA, TABELLE_SOLA_LETTURA
 
 # colonne di sistema delle tabelle di AURA, in fondo alla griglia
@@ -128,6 +129,8 @@ def descrivi(tabella: str, presenti: set[str] | None = None) -> list[dict[str, A
             "obbligatoria": _obbligatoria(c),
             "sistema": bool(info.get("sistema")),
         }
+        if tipo == "testo" and (e := SUG.elenco_di(tabella, c.name)) in SUG.DI_PERSONE:
+            d["elenco"] = e  # si sceglie da una tendina, per cognome
         if info.get("aiuto"):
             d["aiuto"] = info["aiuto"]
         if tipo == "scelta":
@@ -180,7 +183,7 @@ def _data(testo: str) -> date:
 
 def converti(tabella: str, campo: str, valore: Any) -> Any:
     """Valore per la colonna: dal JSON della griglia, da una cella di foglio di calcolo o da un
-    CSV. Stringa vuota = nullo. Controlla anche i vincoli CHECK di NocoBase (valori ammessi,
+    CSV. Stringa vuota = nullo. Controlla anche i vincoli CHECK (valori ammessi,
     formato dei codici, intervalli). ValoreNonValido con un messaggio per l'utente."""
     col = modello(tabella).__table__.columns.get(campo)
     if col is None:

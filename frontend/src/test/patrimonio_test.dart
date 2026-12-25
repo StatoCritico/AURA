@@ -12,7 +12,7 @@ import 'package:trina_grid/trina_grid.dart';
 
 /// Patrimonio: voci del menu, griglia con tutte le colonne, doppio clic → scheda singola,
 /// navigazione interna ("Vai a scheda…" / catasto della sede) con il filtro già scelto, sottomenu
-/// delle sedi sulle colonne reali di NocoBase (tipo, possesso, dismessa).
+/// delle sedi sulle colonne reali (tipo, possesso, dismessa).
 void main() {
   late List<String> chiamate;
 

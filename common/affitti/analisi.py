@@ -16,8 +16,8 @@ from sqlalchemy import select
 
 from common.affitti import calcoli as C
 from common.affitti import modelli as M
-from common.nocobase import scrittura
-from common.nocobase.modelli import Comune, Sede
+from common.dati_ente import scrittura
+from common.dati_ente.modelli import Comune, Sede
 
 VERSI = {"attive": (M.LocazioneAttiva, M.Incasso), "passive": (M.LocazionePassiva, M.Pagamento)}
 NOMI_VERSO = {"attive": "Locazione attiva", "passive": "Locazione passiva"}

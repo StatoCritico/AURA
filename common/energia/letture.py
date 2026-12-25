@@ -26,15 +26,15 @@ from common.energia import curve as CU
 from common.energia import curve_dati as CD
 from common.energia.produzione import Impianto
 from common.energia.registro import RegolaViolata, Tabella
-from common.nocobase import scrittura
-from common.nocobase.modelli import BaseNocobase, _fk, _i, _id, _Sistema
+from common.dati_ente import scrittura
+from common.dati_ente.modelli import BaseDati, _fk, _i, _id, _Sistema
 
 COSE = {"consumi": "Consumi mensili", "curve": "Curve di carico", "produzione": "Produzione degli impianti"}
 MAX_GIORNI = 550  # 18 mesi
 _ENERGIA = ("kWh", "kWh t")
 
 
-class CodiceImpianto(_Sistema, BaseNocobase):
+class CodiceImpianto(_Sistema, BaseDati):
     """Riferimento di un impianto di produzione in un'altra fonte."""
 
     __tablename__ = "energia_codici_impianto"

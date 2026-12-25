@@ -1,13 +1,13 @@
-"""Regole di lettura e scrittura sulle tabelle di NocoBase (progettazione/aura_nocobase.md).
+"""Regole di lettura e scrittura sulle tabelle dei dati (progettazione/aura_dati_ente.md).
 
 - non si cancella mai una riga: "elimina" chiude la validità (`valido_al` = oggi);
 - le righe create da AURA hanno `origine` = "aura", `creato_da` e `modificato_da` = utente AURA
-  (il trigger dello storico dei contratti usa `modificato_da` quando non c'è l'utente NocoBase);
+  (il trigger dello storico dei contratti usa `modificato_da` quando non c'è il numero utente);
 - AURA non scrive mai i codici assegnati dai trigger (codice e progressivo dei contratti), né le
   colonne di sistema (uuid, valido_dal, creato_il, bitrix_id...): li lascia al database;
 - le colonne facoltative si leggono e si scrivono solo se esistono nello schema reale;
-- le colonne di sistema di NocoBase con la data (createdAt/updatedAt o created_at/updated_at),
-  quando esistono, le valorizza AURA: NocoBase le riempie dal suo codice, non dal database, e
+- le colonne di sistema con la data (createdAt/updatedAt o created_at/updated_at),
+  quando esistono, le valorizza AURA: il database non le riempie da solo e
   possono essere NOT NULL senza valore predefinito.
 """
 
@@ -22,11 +22,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import load_only
 from sqlalchemy.sql import Select
 
-from common.nocobase.db import colonne_presenti
-from common.nocobase.modelli import ORIGINE_AURA
+from common.dati_ente.db import colonne_presenti
+from common.dati_ente.modelli import ORIGINE_AURA
 
-COLONNE_CREAZIONE_NOCOBASE = ("createdAt", "created_at")
-COLONNE_MODIFICA_NOCOBASE = ("updatedAt", "updated_at")
+COLONNE_DATA_CREAZIONE = ("createdAt", "created_at")
+COLONNE_DATA_MODIFICA = ("updatedAt", "updated_at")
 
 
 def utente_db(username: str | None) -> str:
@@ -57,7 +57,7 @@ async def inserisci(sessione: AsyncSession, modello, utente: str | None, campi: 
     presenti = set(await colonne_presenti(sessione, modello))
     valori = {k: v for k, v in campi.items() if k in presenti}
     adesso = datetime.now().replace(microsecond=0)
-    for c in COLONNE_CREAZIONE_NOCOBASE + COLONNE_MODIFICA_NOCOBASE:
+    for c in COLONNE_DATA_CREAZIONE + COLONNE_DATA_MODIFICA:
         if c in presenti:
             valori.setdefault(c, adesso)
     if hasattr(modello, "origine") and origine is not None:
@@ -78,7 +78,7 @@ async def aggiorna_campi(sessione: AsyncSession, modello, id_: int, utente: str 
         return False
     if "modificato_da" in presenti:
         valori["modificato_da"] = utente_db(utente)
-    for c in COLONNE_MODIFICA_NOCOBASE:
+    for c in COLONNE_DATA_MODIFICA:
         if c in presenti:
             valori.setdefault(c, datetime.now().replace(microsecond=0))
     tabella = modello.__table__

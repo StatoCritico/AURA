@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 
 from auth.gruppi import permesso, richiede_voce
-from deps import audit, db, db_nocobase, ente_id, impostazioni, richiede_ente_nocobase, utente
+from deps import audit, db, db_dati, ente_id, impostazioni, richiede_ente_dati, utente
 from routers.contabilita_comune import contratto
 from web import ErroreApi, allegato, corpo, limite_righe
 from common import gruppi as G
@@ -315,7 +315,7 @@ async def prova():
 @richiede_voce(VOCE, "usa")
 async def sincronizza():
     """Anteprima; con `conferma` rilegge la fonte e registra le sole righe scelte rimaste uguali."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     dati, imp, avviata = corpo(SincronizzaIn), impostazioni(), datetime.now().replace(microsecond=0)
     if dati.conferma and not G.basta(await permesso("contabilita.fatture"), G.USA):
         raise ErroreApi(HTTPStatus.FORBIDDEN, "Per registrare le fatture serve «Usa» su Contabilità → Fatture")
@@ -326,7 +326,7 @@ async def sincronizza():
     c = await CO.dell_ente(db(), ente_id())
     if not c.attivo:
         raise ErroreApi(HTTPStatus.CONFLICT, "Il collegamento non è attivo" if CO.pronto(c) else A.MANCANO)
-    s, sd = db(), db_nocobase()
+    s, sd = db(), db_dati()
     registro = {"origine": "manuale", "utente": utente().username, "contratto_id": dati.contratto_id, "dal": dati.dal, "al": dati.al}
     try:
         async with _Http() as http:

@@ -33,7 +33,7 @@ from common.energia import fonti as FO
 from common.energia import letture
 from common.energia.codici import CodiceSede, Sedi
 from common.energia.registro import RegolaViolata, Sezione, Tabella, testo
-from common.nocobase.modelli import BaseNocobase, Sede, _i, _id, _Sistema
+from common.dati_ente.modelli import BaseDati, Sede, _i, _id, _Sistema
 
 NOMI = {"elyx": "Elyx", "ento": "Ento"}
 AUTENTICAZIONI = ("nessuna", "chiave", "bearer", "utente", "oauth")
@@ -42,7 +42,7 @@ TABELLA_CONTATORI = "energia_contatori"
 TABELLE: dict[str, Tabella] = letture.TABELLE
 
 
-class Collegamento(_Sistema, BaseNocobase):
+class Collegamento(_Sistema, BaseDati):
     """Configurazione del collegamento a una fonte."""
 
     __tablename__ = "energia_collegamenti"
@@ -341,7 +341,7 @@ async def applica(s, fonte: str, righe: list[Riga], confermate: dict[str, str], 
     """Salva le righe confermate {chiave: impronta dell'anteprima} e i siti abbinati dal codice della sede, che non hanno
     bisogno di conferma. Una riga cambiata nel frattempo non si salva; un errore ferma solo la sua riga. Il commit lo fa il chiamante."""
     from common.energia import registro
-    from common.nocobase import scrittura
+    from common.dati_ente import scrittura
 
     per_chiave = {r.chiave: r for r in righe if r.esito in ("nuovo", "aggiorna")}
     esito: dict[str, Any] = {"salvate": 0, "non_salvate": []}

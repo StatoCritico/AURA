@@ -22,7 +22,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine  # no
 
 from common import gruppi as G  # noqa: E402
 from common.models import Base, Ente, NotificaEmail, User  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 from common.prevenzione_incendi import strategia as S  # noqa: E402
 from prevenzione_incendi import LavoriPrevenzioneIncendi  # noqa: E402
 from prevenzione_incendi import testo_email as componi_email  # noqa: E402
@@ -77,7 +77,7 @@ class EmailScadenze(unittest.TestCase):
                     gruppi = await G.assicura_gruppi(db, ente.id)
                     db.add(User(ente_id=ente.id, username="t1", email="t1@example.it", origine="LOCALE", ruoli=[],
                                 gruppo_id=gruppi["TECNICI"].id))  # fmt: skip
-                    from common.nocobase.modelli import Sede
+                    from common.dati_ente.modelli import Sede
                     from common.prevenzione_incendi.modelli import AttivitaPI
 
                     sede = await db.scalar(select(Sede.id).limit(1))
@@ -86,7 +86,7 @@ class EmailScadenze(unittest.TestCase):
                     await db.flush()
                     db.add_all(semina(sede, a.id))
                     await db.commit()
-                n = await LavoriPrevenzioneIncendi(fabbrica, SimpleNamespace(nocobase_ente="prova")).controlla(LUNEDI)
+                n = await LavoriPrevenzioneIncendi(fabbrica, SimpleNamespace(ente_dati="prova")).controlla(LUNEDI)
                 async with fabbrica() as db:
                     testi = list((await db.scalars(select(NotificaEmail.testo))).all())
                 await motore.dispose()
@@ -159,7 +159,7 @@ class EmailScadenze(unittest.TestCase):
                 gruppi = await G.assicura_gruppi(db, ente.id)
                 db.add(User(ente_id=ente.id, username="t1", email="t1@example.it", origine="LOCALE", ruoli=[],
                             gruppo_id=gruppi["TECNICI"].id))  # fmt: skip
-                from common.nocobase.modelli import Sede
+                from common.dati_ente.modelli import Sede
                 from common.prevenzione_incendi.modelli import AttivitaPI, SedeAttivitaPI
 
                 sede = (await db.scalars(select(Sede).limit(1))).first()
@@ -169,7 +169,7 @@ class EmailScadenze(unittest.TestCase):
                 db.add(SedeAttivitaPI(sede_id=sede.id, attivita_id=a.id, numero=68, stato="attiva",
                                       prossimo_rinnovo=date(2032, 3, 1)))  # fmt: skip
                 await db.commit()
-            lavori = LavoriPrevenzioneIncendi(fabbrica, SimpleNamespace(nocobase_ente="ausl"))
+            lavori = LavoriPrevenzioneIncendi(fabbrica, SimpleNamespace(ente_dati="ausl"))
             self.assertEqual(await lavori.controlla(datetime(2031, 12, 2, 8, 0)), 0)  # martedì
             self.assertEqual(await lavori.controlla(datetime(2031, 12, 1, 6, 0)), 0)  # lunedì prima delle 7
             self.assertEqual(await lavori.controlla(LUNEDI), 1)
@@ -179,7 +179,7 @@ class EmailScadenze(unittest.TestCase):
                 self.assertEqual([e.destinatario for e in email], ["t1@example.it"])
                 self.assertIn("68.3.B", email[0].testo)
             # più di 180 giorni prima: niente
-            lavori2 = LavoriPrevenzioneIncendi(fabbrica, SimpleNamespace(nocobase_ente="ausl"))
+            lavori2 = LavoriPrevenzioneIncendi(fabbrica, SimpleNamespace(ente_dati="ausl"))
             self.assertEqual(await lavori2.controlla(datetime(2031, 6, 2, 8, 0)), 0)
             await motore.dispose()
             cartella.cleanup()

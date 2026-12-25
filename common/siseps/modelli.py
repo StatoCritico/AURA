@@ -9,7 +9,7 @@ di common/models.py.
                        distretto, pubblico o privato);
 - siseps_abbinamenti   stabilimento (o presidio) → sedi di AURA: proposti da AURA, confermati o scritti
                        dall'utente; la sede è copiata (codice e denominazione) perché le sedi stanno nelle
-                       tabelle ex NocoBase, che il server MCP non legge;
+                       tabelle dei dati, che il server MCP non legge;
 - siseps_posti_letto   posti letto per anno, stabilimento e disciplina, per regime di ricovero;
 - siseps_degenze       giornate di degenza (accessi in day hospital) e dimessi per anno, stabilimento e
                        disciplina.

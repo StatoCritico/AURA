@@ -22,10 +22,10 @@ log = logging.getLogger("worker.siseps")
 
 
 class LavoriSiseps:
-    def __init__(self, sessionmaker: async_sessionmaker[AsyncSession], settings, sessionmaker_nocobase=None):
+    def __init__(self, sessionmaker: async_sessionmaker[AsyncSession], settings, sessionmaker_dati=None):
         self.sessionmaker = sessionmaker
         self.settings = settings
-        self.sessionmaker_nocobase = sessionmaker_nocobase or sessionmaker  # sedi (tabelle ex NocoBase)
+        self.sessionmaker_dati = sessionmaker_dati or sessionmaker  # sedi (tabelle dei dati)
         self._task: asyncio.Task | None = None
         self._prossimo = datetime.min  # una lettura del database al minuto al massimo
 
@@ -43,7 +43,7 @@ class LavoriSiseps:
         return True
 
     async def _proponi(self, ente_id: str) -> None:
-        async with self.sessionmaker_nocobase() as dbn:
+        async with self.sessionmaker_dati() as dbn:
             sedi = await abbinamento.sedi_di_aura(dbn)
         async with self.sessionmaker() as db:
             n = await abbinamento.proponi(db, ente_id, sedi)
@@ -55,7 +55,7 @@ class LavoriSiseps:
         try:
             esito = await aggiorna.giro(self.sessionmaker, self.settings,
                                         preferito=(getattr(self.settings, "siseps_mcp_ente", "") or
-                                                   getattr(self.settings, "nocobase_ente", "") or ""),
+                                                   getattr(self.settings, "ente_dati", "") or ""),
                                         dopo_strutture=self._proponi)  # fmt: skip
             if esito.enti:
                 livello = logging.WARNING if esito.errori else logging.INFO

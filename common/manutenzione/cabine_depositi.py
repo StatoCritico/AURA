@@ -15,7 +15,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from common.manutenzione import figlie as F
 from common.manutenzione.base import STATI_IMPIANTO, Impianto, InSede, RegolaViolata, Tabella
-from common.nocobase.modelli import BaseNocobase, _fk, _i, _id, _Sistema
+from common.dati_ente.modelli import BaseDati, _fk, _i, _id, _Sistema
 
 # --------------------------------------------------------------------------- cabine
 
@@ -27,7 +27,7 @@ SPI_ASSENTE, SPI_ESTERNA, SPI_INTEGRATA = "assente", "esterna", "integrata con a
 ADEGUATEZZA = ("da fare", "inviata al distributore", "revocata", "non necessaria (connessione chiesta dopo il 16/11/2006)")
 
 
-class Cabina(_Sistema, Impianto, BaseNocobase):
+class Cabina(_Sistema, Impianto, BaseDati):
     __tablename__ = "mt_cabine"
 
     id: Mapped[int] = _id()
@@ -100,7 +100,7 @@ USI = ("gruppo elettrogeno", "centrale termica", "gruppo elettrogeno e centrale"
 REGISTRO = ("non tenuto", "cartaceo", "informatico")
 
 
-class DepositoCarburante(_Sistema, InSede, BaseNocobase):
+class DepositoCarburante(_Sistema, InSede, BaseDati):
     __tablename__ = "mt_depositi"
 
     id: Mapped[int] = _id()
@@ -127,7 +127,7 @@ class DepositoCarburante(_Sistema, InSede, BaseNocobase):
     da_fare: Mapped[str | None] = mapped_column(String(500), info=_i("Da sistemare", sola_lettura=True))
 
 
-class Serbatoio(_Sistema, BaseNocobase):
+class Serbatoio(_Sistema, BaseDati):
     __tablename__ = "mt_depositi_serbatoi"
 
     id: Mapped[int] = _id()
@@ -220,7 +220,7 @@ async def prepara_serbatoio(sessione, valori: dict[str, Any], attuale=None) -> d
 
 
 async def ricalcola_deposito(sessione, id_: int) -> None:
-    from common.nocobase import scrittura
+    from common.dati_ente import scrittura
 
     d = await scrittura.leggi(sessione, DepositoCarburante, id_, anche_chiusi=False)
     if d is None:

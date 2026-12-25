@@ -1,4 +1,4 @@
-"""Area contratti di AURA (progettazione/aura_contratti.md e aura_nocobase.md).
+"""Area contratti di AURA (progettazione/aura_contratti.md e aura_dati_ente.md).
 
 I contratti, gli operatori, i tipi di contratto, le classificazioni, i ruoli e gli interventi sono
 le tabelle REALI dell'archivio (database in produzione); nel database di AURA restano i codici degli
@@ -12,7 +12,7 @@ tabelle `cig` (più CIG per contratto) e `cup`; le proposte dei RUP (modulo RUP)
   tranne le categorie, fissate dal vincolo del database; common/contratti/vocabolari.py). Tipi di ruolo: tabella `tipi_ruolo` dell'archivio + tipi usati
   nei ruoli + elenco di riferimento; `/tabelle/tipi-ruolo/importa` (amministratore) aggiunge alla
   tabella quelli che mancano, con anteprima (common/contratti/tipi_ruolo.py).
-- `/operatori`: tabella operatori di NocoBase, ricerca libera, autocompletamento, importazione da
+- `/operatori`: tabella operatori, ricerca libera, autocompletamento, importazione da
   CSV ed esportazione (anche il modello vuoto). Nessun operatore si cancella: si chiude.
 - `/contratti`: filtri anno, classificazione, categoria, operatore, famiglia (Diretti = Affidamenti
   e Servizi professionali, Accordi quadro, Contratti applicativi, Gare, Global), tipo, accordo
@@ -84,9 +84,9 @@ from common.contratti import proposte as P
 from common.contratti.modelli import OrdineLavoro
 from common.cifratura import ErroreCifratura
 from common.models import Struttura
-from common.nocobase import scrittura
-from common.nocobase.db import colonne_presenti, colonne_tabella, ha_colonna, messaggio_errore
-from common.nocobase.modelli import (
+from common.dati_ente import scrittura
+from common.dati_ente.db import colonne_presenti, colonne_tabella, ha_colonna, messaggio_errore
+from common.dati_ente.modelli import (
     CATEGORIE_SERVIZI_PROFESSIONALI,
     CodiceAppalti,
     CATEGORIE_CONTRATTO,
@@ -117,10 +117,10 @@ from deps import (
     audit,
     autenticato,
     db,
-    db_nocobase,
+    db_dati,
     ente,
     ente_id,
-    richiede_ente_nocobase,
+    richiede_ente_dati,
     utente,
 )
 from web import ErroreApi, allegato, allegato_foglio, corpo, file_caricato, limite_righe, nessun_contenuto
@@ -178,9 +178,9 @@ def _data(v: date | None) -> str | None:
 
 
 def _nb():
-    """Sessione di NocoBase, solo per l'ente a cui appartengono i dati."""
-    richiede_ente_nocobase()
-    return db_nocobase()
+    """Sessione dei dati, solo per l'ente a cui appartengono i dati."""
+    richiede_ente_dati()
+    return db_dati()
 
 
 def _chi() -> str:
@@ -214,7 +214,7 @@ def _intero(nome: str, *alias: str) -> int | None:
 
 
 def _vista_codice(x: CodiceAppalti) -> dict:
-    # «ccnn» = codice della tabella di NocoBase (D163, D50, D50C, D36, D36C): nome tenuto per l'app
+    # «ccnn» = codice della tabella (D163, D50, D50C, D36, D36C): nome tenuto per l'app
     facoltativi = x.__dict__
     return {
         "id": x.id, "ccnn": x.codice, "codice": x.codice, "denominazione": x.denominazione,
@@ -261,7 +261,7 @@ async def _tipi_ruolo() -> list[str]:
 
 
 async def _codici() -> list[CodiceAppalti]:
-    """Codici degli appalti: tabella unica di NocoBase (29/11/2026); vuota se non c'è ancora."""
+    """Codici degli appalti: tabella unica (29/11/2026); vuota se non c'è ancora."""
     s = _nb()
     if not await colonne_tabella(s, "codici_appalti"):
         return []
@@ -653,7 +653,7 @@ async def esporta_operatori():
 @scrittura_
 async def importa_operatori():
     """Importa gli operatori da un CSV (campo "file"; separatore ; , o tab; anche xlsx e ods) nella
-    tabella di NocoBase: crea i nuovi e aggiorna quelli riconosciuti da partita IVA, codice
+    tabella: crea i nuovi e aggiorna quelli riconosciuti da partita IVA, codice
     fiscale o denominazione. Le righe sbagliate si scartano con il motivo."""
     file = file_caricato()
     nome = file.filename or "operatori.csv"
@@ -745,7 +745,6 @@ async def elimina_operatore(operatore_id: int):
 _NON_MODIFICABILI = {
     "codice": "il codice lo assegna il database alla creazione e non si cambia",
     "progressivo": "il progressivo lo assegna il database alla creazione",
-    "codice_appalti_id_nocobase": "campo del servizio di documenti di NocoBase",
     # 19/12/2026: lo scrivono solo il RUP del contratto e l'amministratore (routers/assistenti_rup.py)
     "assistente_rup_email": "l'assistente al RUP si sceglie in Contratti → Assistenti (RUP del contratto o amministratore)",
     "proposta_id": "la proposta da cui nasce il contratto la scrive la presa in carico",
@@ -1247,7 +1246,7 @@ async def _controlla_categoria_aq(dati: dict) -> None:
     """Accordi quadro e contratti applicativi: solo categoria L o S (decisione dell'utente del 10/12/2026,
     confermata il 25/12; lo stesso controllo è nel trigger del database dalla migrazione 0220); l'applicativo
     ha la categoria del suo AQ."""
-    from common.nocobase.modelli import SIGLA_AQ, SIGLA_CA
+    from common.dati_ente.modelli import SIGLA_AQ, SIGLA_CA
 
     sigla = None
     if dati.get("tipo_contratto_id"):
@@ -1926,7 +1925,7 @@ async def _controlla_collegati(dati: dict) -> None:
         if dati.get(campo) is None:
             continue
         if modello is None:
-            from common.nocobase.modelli import Sede
+            from common.dati_ente.modelli import Sede
 
             modello = Sede
         if await scrittura.leggi(s, modello, dati[campo]) is None:
@@ -2037,7 +2036,7 @@ async def elimina_ruolo(ruolo_id: int):
 @bp.get("/contratti/<int:contratto_id>/storico")
 @lettura
 async def storico(contratto_id: int):
-    """Storico delle modifiche (scritto dal trigger trg_contratti_storico_upd di NocoBase)."""
+    """Storico delle modifiche (scritto dal trigger trg_contratti_storico_upd)."""
     c = await _contratto(contratto_id)
     s = _nb()
     q = (await scrittura.seleziona(s, ContrattoStorico, anche_chiusi=True)).where(ContrattoStorico.contratto_id == c.id)
@@ -2396,8 +2395,7 @@ async def unisci_rup(rup_id: int):
 def _motivo_rifiuto(e: DBAPIError) -> str:
     testo = messaggio_errore(e)
     if "denied" in testo.lower() or "negat" in testo.lower():
-        testo += (" (all'utente del database di AURA manca il permesso DELETE sulla tabella rup: "
-                  "va eseguito deploy/datitec/permessi_nocobase_rup.sql)")  # fmt: skip
+        testo += " (all'utente del database di AURA manca il permesso DELETE sulla tabella rup)"
     return testo
 
 
@@ -2784,7 +2782,7 @@ async def elenco_ordini(contratto_id: int):
 
 async def _sedi_scelta() -> list[dict]:
     """Sedi non dismesse per la scelta della sede dell'OdL: id, codice e denominazione."""
-    from common.nocobase.modelli import Sede
+    from common.dati_ente.modelli import Sede
 
     s = _nb()
     q = (await scrittura.seleziona(s, Sede)).order_by(Sede.codice)
@@ -2905,7 +2903,7 @@ MIME_DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.docu
 
 
 async def _cartella_cronologia(c: Contratto) -> tuple[Any, dict]:
-    """Cartella del contratto nell'archivio CONTRATTI (percorso_cartella di NocoBase o quella
+    """Cartella del contratto nell'archivio CONTRATTI (percorso_cartella o quella
     ricavata dalle regole v04) e la sua descrizione per l'app, senza il percorso del server."""
     from common import atti_aura
 

@@ -38,7 +38,7 @@ def zip_csv(intestazioni, righe) -> bytes:
     return uscita.getvalue()
 
 
-# B123456789 = contratto 1 del campione (common/nocobase/prova.py): 38.500 €, CUP J91B25000010005
+# B123456789 = contratto 1 del campione (common/dati_ente/prova.py): 38.500 €, CUP J91B25000010005
 GENNAIO, NOVEMBRE = "Fri, 16 Jan 2026 16:00:00 GMT", "Tue, 03 Nov 2026 08:00:00 GMT"
 FILE = {
     "cig_csv_2025_02": (GENNAIO, zip_csv(H_CIG, [

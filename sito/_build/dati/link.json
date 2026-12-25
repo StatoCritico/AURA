@@ -741,15 +741,6 @@
      "fonte": "ui/archivi/webhook.dart; progettazione/aura_bitrix.md"
     },
     {
-     "nome": "NocoBase",
-     "url": "https://www.nocobase.com/",
-     "descrizione": "Piattaforma no-code usata in passato per patrimonio e contratti; oggi tutti i dati si modificano in AURA.",
-     "usato_in": "Storico (non più usato)",
-     "verificato": "2026-12-19",
-     "verifica": "richiesta HTTP",
-     "fonte": "COORDINAMENTO_AGENTI.md; progettazione/aura_nocobase.md"
-    },
-    {
      "nome": "LibreOffice",
      "url": "https://www.libreoffice.org/",
      "descrizione": "Conversione dei documenti nel servizio converter.",

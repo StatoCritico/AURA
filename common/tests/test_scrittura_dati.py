@@ -1,4 +1,4 @@
-"""Scrittura sulle tabelle create da NocoBase: colonne di sistema con la data NOT NULL senza valore
+"""Scrittura sulle tabelle dei dati: colonne di sistema con la data NOT NULL senza valore
 predefinito (8/12: «Field 'created_at' doesn't have a default value» importando i RUP)."""
 
 import asyncio
@@ -7,15 +7,15 @@ import unittest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
-from common.nocobase import scrittura
-from common.nocobase.modelli import Rup
+from common.dati_ente import scrittura
+from common.dati_ente.modelli import Rup
 
 
-class ColonneDataNocobase(unittest.TestCase):
+class ColonneData(unittest.TestCase):
     def setUp(self):
         # le colonne lette sono in una copia indicizzata dall'id del motore: un motore in memoria nuovo può
         # riprendere l'id di quello di un test precedente (con altre colonne), quindi si parte da vuoto
-        from common.nocobase import db
+        from common.dati_ente import db
 
         db._CACHE.clear()
 

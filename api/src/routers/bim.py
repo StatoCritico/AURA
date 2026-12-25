@@ -20,30 +20,76 @@ from http import HTTPStatus
 from pathlib import Path, PurePosixPath
 from typing import Annotated, Any, Literal
 
-from flask import Blueprint, Response, request, send_file
-from pydantic import AliasChoices, BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints, field_validator
-from sqlalchemy import func, or_, select, update
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import undefer
-
 from auth.gruppi import richiede_voce
-from deps import audit, db, db_nocobase, db_nocobase_ente, ente, ente_id, impostazioni, richiede_ente_nocobase, risorse, utente
+from deps import (
+    audit,
+    db,
+    db_dati,
+    db_dati_ente,
+    ente,
+    ente_id,
+    impostazioni,
+    richiede_ente_dati,
+    risorse,
+    utente,
+)
+from flask import Blueprint, Response, request, send_file
+from pydantic import (
+    AliasChoices,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+)
+from sqlalchemy import String, delete, false, func, or_, select, type_coerce, update
+from sqlalchemy.exc import DBAPIError, IntegrityError
+from sqlalchemy.orm import undefer
 from web import ErroreApi, allegato, corpo, file_caricato, nessun_contenuto, parametri
+
 from common import percorsi
 from common.bim import archivio as A
 from common.bim import bcf as BCF
 from common.bim import esplora as E
+from common.bim import georef as GEO
 from common.bim import giornale as G
 from common.bim import verifiche as V
 from common.bim.cliente import ErroreBim, crea_cliente
-from common.bim.modelli import (BOZZA, CHIUSO, DISCIPLINE, ERRORE, FASI, IMPOSTAZIONI, IN_CODA, IN_CORSO, PRONTO, STATI_ESITO,
-                                TIPI_VERIFICA, BimCaricamento, BimCommento, BimEsitoStato, BimGiornale, BimGiornaleAllegato,
-                                BimImpostazioni, BimModello, BimRicerca, BimSegnalazione, BimVerifica, BimVersione, BimVista,
-                                adesso, copia_stati, impostazioni_ente)  # fmt: skip
+from common.bim.modelli import (
+    BOZZA,
+    CHIUSO,
+    DISCIPLINE,
+    ERRORE,
+    FASI,
+    IMPOSTAZIONI,
+    IN_CODA,
+    IN_CORSO,
+    PRONTO,
+    STATI_ESITO,
+    TIPI_VERIFICA,
+    BimCaricamento,
+    BimCommento,
+    BimEsitoStato,
+    BimGiornale,
+    BimGiornaleAllegato,
+    BimImpostazioni,
+    BimModello,
+    BimPosizione,
+    BimRicerca,
+    BimSegnalazione,
+    BimVerifica,
+    BimVersione,
+    BimVista,
+    adesso,  # fmt: skip
+    copia_stati,
+    impostazioni_ente,
+)
+from common.dati_ente import scrittura
+from common.dati_ente.modelli import Ambito, Comune, Contratto, Padiglione, Sede
 from common.documenti import DocumentiError
 from common.models import Ruolo
-from common.nocobase import scrittura
-from common.nocobase.modelli import Ambito, Comune, Contratto, Padiglione, Sede
+from common.patrimonio import mappa as MAPPA
 from common.relazioni import html_relazione
 
 log = logging.getLogger("atti_api.bim")
@@ -126,26 +172,30 @@ async def _leggi_dati(modello, id_: int | None, cosa: str):
     """Riga di una tabella dei dati (None se non indicata), con le sole colonne presenti."""
     if id_ is None:
         return None
-    richiede_ente_nocobase()
-    riga = await scrittura.leggi(db_nocobase(), modello, id_)
+    richiede_ente_dati()
+    riga = await scrittura.leggi(db_dati(), modello, id_)
     if riga is None:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"{cosa} inesistente")
     return riga
 
 
 async def _righe(modello, ids: set[int]) -> dict[int, Any]:
-    dbn = db_nocobase_ente()
+    dbn = db_dati_ente()
     if dbn is None or not ids:
         return {}
     q = (await scrittura.seleziona(dbn, modello, anche_chiusi=True)).where(modello.id.in_(ids))
     return {r.id: r for r in (await dbn.scalars(q)).all()}
 
 
+LIVELLI_SEDE = ("ospedale", "distretto", "territorio")
+
+
 @bp.get("/sedi")
 @_voce("mostra")
 async def sedi():
-    """?q=&ambito=<id o nome>&con_modelli=1. `modelli` = modelli BIM non eliminati della sede."""
-    dbn = db_nocobase_ente()
+    """?q=&ambito=<id o nome>&comune=<id>&livelli=ospedale,distretto,territorio&con_modelli=1. `modelli` = modelli BIM non
+    eliminati della sede. Livelli come sulla mappa di Patrimonio: «territorio» = tutto ciò che non è ospedale né distretto."""
+    dbn = db_dati_ente()
     if dbn is None:
         return []
     conteggi = dict((await db().execute(
@@ -160,6 +210,15 @@ async def sedi():
     if ambito := (request.args.get("ambito") or "").strip():
         scelti = [a.id for a in ambiti.values() if a.nome.lower() == ambito.lower()] or ([int(ambito)] if ambito.isdigit() else [])
         q = q.where(Sede.ambito_id.in_(scelti))
+    if comune := (request.args.get("comune") or "").strip():
+        q = q.where(Sede.comune_id == (int(comune) if comune.isdigit() else -1))
+    chiesti = (request.args.get("livelli") or "").strip()
+    livelli = {x.strip() for x in chiesti.split(",")} & set(LIVELLI_SEDE)
+    if chiesti and livelli != set(LIVELLI_SEDE):
+        prove = [false()] + [Sede.categoria == x for x in ("ospedale", "distretto") if x in livelli]
+        if "territorio" in livelli:
+            prove.append(or_(Sede.categoria.is_(None), Sede.categoria.not_in(("ospedale", "distretto"))))
+        q = q.where(or_(*prove))
     if testo := (request.args.get("q") or "").strip():
         for parola in testo.split()[:8]:
             p = "%" + re.sub(r"([%_\\])", r"\\\1", parola) + "%"
@@ -171,6 +230,7 @@ async def sedi():
     return [{"id": s.id, "codice": s.codice, "nome": s.denominazione,
              "comune": comuni[s.comune_id].denominazione if s.comune_id in comuni else None,
              "ambito": ambiti[s.ambito_id].nome if s.ambito_id in ambiti else None, "ambito_id": s.ambito_id,
+             "comune_id": s.comune_id, "livello": s.categoria if s.categoria in ("ospedale", "distretto") else "territorio",
              "modelli": conteggi.get(s.id, 0)} for s in righe]  # fmt: skip
 
 
@@ -396,7 +456,7 @@ async def annulla_caricamento(id_: str):
 @_voce("usa", "modelli")
 async def sfoglia_archivio():
     """Sottocartelle e IFC dell'archivio montato (tutta la radice: gli IFC stanno anche nelle cartelle dei contratti)."""
-    richiede_ente_nocobase()  # l'archivio è dell'ente dei dati
+    richiede_ente_dati()  # l'archivio è dell'ente dei dati
     return await asyncio.to_thread(A.naviga, percorsi.radice(), request.args.get("cartella", ""))
 
 
@@ -425,7 +485,7 @@ async def nuova_versione(id_: str):
         if not presa.rowcount:
             raise ErroreApi(HTTPStatus.CONFLICT, "Il caricamento è già in uso")
     else:
-        richiede_ente_nocobase()
+        richiede_ente_dati()
         sorgente = await asyncio.to_thread(A.dentro, percorsi.radice(), dati.percorso)
         nome, atteso = sorgente.name, None
         if not nome.lower().endswith(A.ESTENSIONI) or not await asyncio.to_thread(sorgente.is_file):
@@ -561,6 +621,152 @@ async def riconverti(id_: str):
     await db().commit()
     await db().refresh(v)
     return _versione_out(v)
+
+
+# --- contesto: i dintorni della sede (26/12/2026, progettazione/aura_bim.md) ------------------------------
+
+VICINO = 2000  # metri: una georeferenziazione più lontana dalla sede non si usa (spesso è quella del programma)
+_georef: dict[tuple[str, str], dict[str, Any]] = {}  # (versione, sha256) → common/bim/georef.py: il file non cambia
+
+
+async def _coordinate_sede(sede_id: int | None) -> dict[str, Any] | None:
+    dbn = db_dati_ente()
+    if dbn is None or not sede_id:
+        return None
+    # lette come testo e interpretate come sulla mappa di Patrimonio (virgola, lat e lon scambiate)
+    q = await scrittura.seleziona(dbn, Sede, anche_chiusi=True)
+    s = await dbn.scalar(q.where(Sede.id == sede_id))
+    if s is None or not MAPPA.ha_posizione(s.tipo):
+        return None
+    grezze = (await dbn.execute(select(type_coerce(Sede.latitudine, String), type_coerce(Sede.longitudine, String))
+                                .where(Sede.id == sede_id))).one()  # fmt: skip
+    lat, lon, _ = MAPPA.coordinate(*grezze)
+    return None if lat is None else {"id": s.id, "nome": s.denominazione, "lat": lat, "lon": lon}
+
+
+async def _georef_versione(v: BimVersione) -> dict[str, Any]:
+    chiave = (v.id, v.sha256)
+    if chiave not in _georef:
+        try:
+            percorso = await _file_versione(v, A.ORIGINALE)
+        except A.ErroreArchivio:
+            return {}
+        if len(_georef) > 500:
+            _georef.clear()
+        _georef[chiave] = await asyncio.to_thread(GEO.leggi, percorso)
+    return _georef[chiave]
+
+
+async def _posizioni(modelli: set[str]) -> dict[str, BimPosizione] | None:
+    """None se manca la tabella (migrazione 0223): il contesto si vede lo stesso, ma la posizione non si salva."""
+    try:
+        async with db().begin_nested():
+            righe = (await db().scalars(select(BimPosizione).where(BimPosizione.ente_id == ente_id(),
+                                                                   BimPosizione.modello_id.in_(modelli)))).all()  # fmt: skip
+    except DBAPIError as e:
+        log.warning("Posizioni dei modelli BIM non leggibili (migrazione 0223?): %s", e.orig)
+        return None
+    return {r.modello_id: r for r in righe}
+
+
+def _elenco_versioni(testo: str | None) -> list[str]:
+    ids = list(dict.fromkeys(x for x in (testo or "").split(",") if x))
+    if not ids or len(ids) > MAX_VERSIONI:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Indicare da 1 a {MAX_VERSIONI} versioni")
+    return ids
+
+
+@bp.get("/contesto")
+@_voce("mostra")
+async def contesto():
+    """?versioni=a,b&centro=x,y (centro del modello in coordinate dell'IFC, metri). Coordinate della sede e posizione del
+    modello nel mondo, in quest'ordine: salvata a mano; IfcMapConversion; coordinate UTM usate direttamente nel modello;
+    IfcSite; altrimenti `origine` «sede»: il visualizzatore mette il centro del modello sulle coordinate della sede.
+    `x` e `y` sono il punto del modello che sta a `lat` e `lon`; `quota` è la quota Z del modello che sta a terra.
+    I modelli aperti insieme hanno le stesse coordinate, quindi la posizione è una."""
+    versioni = [await _versione(x) for x in _elenco_versioni(request.args.get("versioni"))]
+    modelli = [await _modello(v.modello_id) for v in versioni]
+    sede = None
+    for m in modelli:
+        if sede := await _coordinate_sede(m.sede_id):
+            break
+    esito: dict[str, Any] = {"sede": sede, "salvabile": False, "posizione": None, "avviso": None}
+    if sede is None:
+        return esito
+    salvate = await _posizioni({m.id for m in modelli})
+    esito["salvabile"] = salvate is not None
+    for m in modelli:
+        if p := (salvate or {}).get(m.id):
+            esito["posizione"] = {"origine": "salvata", "x": p.x, "y": p.y, "lat": p.lat, "lon": p.lon, "rotazione": p.rotazione, "quota": p.quota,
+                                  "da": p.aggiornato_da, "il": _iso(p.aggiornato_il)}  # fmt: skip
+            return esito
+
+    def vicina(x: dict[str, Any]) -> bool:
+        return "lat" in x and GEO.distanza(x["lat"], x["lon"], sede["lat"], sede["lon"]) <= VICINO
+
+    lette = [await _georef_versione(v) for v in versioni]
+    dirette = []
+    try:
+        x, y = (float(c) for c in (request.args.get("centro") or "").split(","))
+    except ValueError:
+        pass
+    else:
+        dirette = [d for d in GEO.da_coordinate(x, y) if vicina(d)]
+    scelta = (next((g for g in lette if g.get("origine") == "crs" and vicina(g)), None) or next(iter(dirette), None)
+              or next((g for g in lette if g.get("origine") == "sito" and vicina(g)), None))  # fmt: skip
+    if scelta:
+        esito["posizione"] = {"x": 0.0, "y": 0.0, **{k: scelta[k] for k in ("origine", "x", "y", "lat", "lon", "rotazione") if k in scelta}}
+        return esito
+    # lontana dalla sede: le coordinate non valgono, il nord dichiarato sì
+    esito["posizione"] = {"origine": "sede", "rotazione": next((g["rotazione"] for g in lette if "rotazione" in g), 0.0)}
+    esito["avviso"] = next((g["avviso"] for g in lette if g.get("avviso")), None) or (
+        "Le coordinate scritte nel modello sono lontane dalla sede: non si usano." if any("lat" in g for g in lette) else None)
+    return esito
+
+
+class PosizioneIn(BaseModel):
+    versioni: list[str] = Field(min_length=1, max_length=MAX_VERSIONI)
+    x: float = Field(ge=-1e8, le=1e8, allow_inf_nan=False)
+    y: float = Field(ge=-1e8, le=1e8, allow_inf_nan=False)
+    lat: float = Field(ge=-85, le=85, allow_inf_nan=False)
+    lon: float = Field(ge=-180, le=180, allow_inf_nan=False)
+    rotazione: float = Field(ge=-360, le=360, allow_inf_nan=False)
+    quota: float = Field(ge=-10_000, le=10_000, allow_inf_nan=False)
+
+
+async def _modelli_da_posizionare(versioni: list[str]) -> list[str]:
+    ids = sorted({(await _versione(x)).modello_id for x in versioni})
+    if await _posizioni(set(ids)) is None:
+        raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE, "La posizione non si può salvare: manca la migrazione 0223")
+    return ids
+
+
+@bp.put("/posizione")
+@_voce("usa", "modelli")
+async def salva_posizione():
+    """Posizione dei modelli aperti insieme, per tutti gli utenti."""
+    dati = corpo(PosizioneIn)
+    valori = {**dati.model_dump(exclude={"versioni"}), "aggiornato_da": utente().username, "aggiornato_il": adesso()}
+    ids = await _modelli_da_posizionare(dati.versioni)
+    await db().execute(delete(BimPosizione).where(BimPosizione.ente_id == ente_id(), BimPosizione.modello_id.in_(ids)))
+    for i in ids:
+        db().add(BimPosizione(modello_id=i, ente_id=ente_id(), **valori))
+        audit(db(), utente(), "bim_modello", i, "POSIZIONE", {k: valori[k] for k in ("x", "y", "lat", "lon", "rotazione", "quota")})
+    await db().commit()
+    return nessun_contenuto()
+
+
+@bp.delete("/posizione")
+@_voce("usa", "modelli")
+async def togli_posizione():
+    """?versioni=a,b: si torna alla posizione automatica."""
+    ids = await _modelli_da_posizionare(_elenco_versioni(request.args.get("versioni")))
+    tolte = await db().execute(delete(BimPosizione).where(BimPosizione.ente_id == ente_id(), BimPosizione.modello_id.in_(ids)))
+    if tolte.rowcount:
+        for i in ids:
+            audit(db(), utente(), "bim_modello", i, "POSIZIONE_TOLTA", {})
+        await db().commit()
+    return nessun_contenuto()
 
 
 # --- viste e ricerche salvate ----------------------------------------------------------------------------

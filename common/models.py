@@ -1318,7 +1318,7 @@ class Percorso(Base):
 
 class TestoDocumento(Base):
     """Testo estratto di un documento dell'ente: un file della cartella CONTRATTI (origine
-    'contratti', sotto la cartella di un contratto di NocoBase, `fase` = sottocartella NN_Fase) o
+    'contratti', sotto la cartella di un contratto, `fase` = sottocartella NN_Fase) o
     il testo di un atto di AURA (origine 'atto', `bozza_id`). La versione è l'impronta `sha256`;
     `sezioni` = [{"pagina", "inizio", "fine"}] in caratteri del testo."""
 

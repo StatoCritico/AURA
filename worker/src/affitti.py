@@ -37,16 +37,16 @@ def testo_email(righe: list[dict], indirizzo: str | None) -> tuple[str, str]:
 
 
 class LavoriAffitti:
-    def __init__(self, sessionmaker, settings, sessionmaker_nocobase=None):
+    def __init__(self, sessionmaker, settings, sessionmaker_dati=None):
         self.sessionmaker = sessionmaker
-        self.sessionmaker_nocobase = sessionmaker_nocobase or sessionmaker
+        self.sessionmaker_dati = sessionmaker_dati or sessionmaker
         self.settings = settings
         self._ultima: date | None = None
         self._foi: asyncio.Task | None = None
 
     async def _enti(self, db) -> list[Ente]:
         """L'ente dei dati delle sedi: uno solo."""
-        codice = (getattr(self.settings, "nocobase_ente", "") or "").strip()
+        codice = (getattr(self.settings, "ente_dati", "") or "").strip()
         return [e for e in (await db.scalars(select(Ente).where(Ente.attivo.is_(True)))).all() if not codice or e.codice == codice][:1]
 
     def avvia_foi(self) -> bool:
@@ -67,7 +67,7 @@ class LavoriAffitti:
     async def aggiorna_foi(self, adesso: datetime | None = None, http=None) -> str | None:
         """L'esito, o None se non è il momento."""
         adesso = adesso or datetime.now()
-        async with self.sessionmaker() as db, self.sessionmaker_nocobase() as dbn:
+        async with self.sessionmaker() as db, self.sessionmaker_dati() as dbn:
             for ente in await self._enti(db):
                 if not await FOI.da_fare(db, dbn, ente.id, adesso):
                     return None
@@ -95,7 +95,7 @@ class LavoriAffitti:
             for ente in await self._enti(db):
                 if not (utenti := await DE.destinatari(db, ente.id, TIPO)):
                     continue
-                async with self.sessionmaker_nocobase() as dbn:
+                async with self.sessionmaker_dati() as dbn:
                     righe = A.scadenze(await A.leggi(dbn, adesso.date()), GIORNI)
                 if righe:
                     oggetto, testo = testo_email(righe, await posta.indirizzo_app(db, ente))

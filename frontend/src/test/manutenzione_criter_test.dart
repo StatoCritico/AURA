@@ -31,7 +31,7 @@ Future<Set<String>> _apri(WidgetTester tester, Widget pagina, Size misura) async
       corpo = {
         for (final t in _tabelle)
           t: {
-            'nocobase': true,
+            'dei_dati': true,
             'sola_lettura': false,
             'colonne': [_colonna('id', 'ID', fissa: true), _colonna('descrizione', 'Descrizione'), _colonna('da_fare', 'Da sistemare', fissa: true)],
           },

@@ -42,7 +42,7 @@ class _Server {
       });
     }
     if (p.endsWith('/patrimonio/tabelle')) {
-      return _json({'pi_strutture': {'nocobase': true, 'colonne': [
+      return _json({'pi_strutture': {'dei_dati': true, 'colonne': [
         {'campo': 'denominazione', 'etichetta': 'Nome nel documento', 'tipo': 'testo', 'obbligatorio': true},
       ]}});
     }

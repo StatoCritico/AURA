@@ -182,16 +182,6 @@ async def _database() -> str:
     return "Il database risponde"
 
 
-async def _nocobase() -> str:
-    motore = risorse().nocobase_engine
-    if motore is None:
-        raise NonConfigurato("NOCOBASE_DATABASE_URL vuota: le tabelle di patrimonio e contratti si cercano "
-                             "nel database di AURA")
-    async with motore.connect() as conn:
-        await conn.execute(text("SELECT 1"))
-    return "Il database NocoBase risponde"
-
-
 async def _coda() -> Esito:
     """Connessione a RabbitMQ e messaggi in attesa nelle code principali (dichiarazione passiva:
     una coda che non esiste ancora non si crea)."""
@@ -491,15 +481,9 @@ def controlli(dati: dict[str, Any]) -> list[Controllo]:
     """I controlli da eseguire, nell'ordine in cui si mostrano."""
     elenco = [
         Controllo("database", "Database di AURA", BASE,
-                  "Senza database AURA non funziona: non si accede e non si salva nulla.",
+                  "Senza database AURA non funziona: non si accede, non si vedono sedi e contratti e non si salva nulla.",
                   "Controlla che MySQL sia acceso e raggiungibile e che DATABASE_URL sia corretta "
                   "(docker compose logs api).", _database),
-        # solo dove sedi e contratti stanno in un database a parte: con la variabile vuota sono nel database di AURA
-        *([] if risorse().nocobase_engine is None else [Controllo("nocobase", "Database NocoBase", BASE,
-                  "Senza NocoBase non si vedono né si modificano sedi, catasto, contratti e operatori.",
-                  "Controlla che il MySQL di NocoBase sia acceso, che NOCOBASE_DATABASE_URL sia corretta e che "
-                  "l'utente di AURA abbia i permessi.", _nocobase,
-                  come_attivare="Imposta NOCOBASE_DATABASE_URL nel file .env e riavvia l'API.")]),
         Controllo("coda", "Coda dei lavori (RabbitMQ)", BASE,
                   "Senza coda i lavori in background (conversioni, verifiche, azioni dell'assistente, "
                   "aggiornamenti degli archivi) restano in attesa.",

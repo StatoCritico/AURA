@@ -26,8 +26,8 @@ from common import gruppi as G  # noqa: E402
 from common.cifratura import decifra  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.models import AuditLog, Base, Ente, EnteDominio, GruppoVoce, Ruolo, User  # noqa: E402
-from common.nocobase import prova  # noqa: E402
-from common.nocobase.modelli import Contratto  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
+from common.dati_ente.modelli import Contratto  # noqa: E402
 from common.riservatezza.modelli import UscitaRegistrata  # noqa: E402
 from common.tests.bitrix24_finto import URL, Bitrix24Finto  # noqa: E402
 from common.webhook import giri  # noqa: E402
@@ -82,7 +82,7 @@ class WebhookApi(unittest.TestCase):
         asyncio.run(dati())
         settings = Settings(
             secondo_fattore_amministratori=False,  # AURA S1: accesso degli admin con la sola password
-            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=2,
             rabbitmq_url="amqp://nessuno:nessuno@127.0.0.1:1/", chiave_cifratura=CHIAVE,
         )  # fmt: skip
@@ -128,7 +128,7 @@ class WebhookApi(unittest.TestCase):
             try:
                 fabbrica = async_sessionmaker(motore, expire_on_commit=False)
                 return await giri.esegui_giro(fabbrica, fabbrica, giro_id, CHIAVE, http=self.finto.client(),
-                                              attesa=_senza_attesa, nocobase_ente="ausl")  # fmt: skip
+                                              attesa=_senza_attesa, ente_dati="ausl")  # fmt: skip
             finally:
                 await motore.dispose()
 

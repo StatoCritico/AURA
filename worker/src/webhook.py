@@ -11,8 +11,6 @@ from datetime import timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from common.nocobase.db import crea_engine_nocobase
-from common.db import crea_sessionmaker
 from common.webhook import giri
 
 log = logging.getLogger("worker.webhook")
@@ -22,14 +20,12 @@ TEMPO_MASSIMO = timedelta(hours=1)
 
 
 class LavoriWebhook:
-    def __init__(self, sessionmaker: async_sessionmaker[AsyncSession], settings, sessionmaker_nocobase=None, http=None):
+    def __init__(self, sessionmaker: async_sessionmaker[AsyncSession], settings, sessionmaker_dati=None, http=None):
         self.sessionmaker = sessionmaker
         self.settings = settings
         self.http = http
-        if sessionmaker_nocobase is None:
-            motore = crea_engine_nocobase(getattr(settings, "nocobase_database_url", ""))
-            sessionmaker_nocobase = crea_sessionmaker(motore) if motore is not None else sessionmaker
-        self.sessionmaker_nocobase = sessionmaker_nocobase
+        sessionmaker_dati = sessionmaker_dati or sessionmaker
+        self.sessionmaker_dati = sessionmaker_dati
         self._turno = asyncio.Lock()  # un giro alla volta: il limite di Bitrix24 è per webhook
         self._in_corso: set[asyncio.Task] = set()
 
@@ -41,9 +37,9 @@ class LavoriWebhook:
 
     async def esegui(self, giro_id: str) -> str | None:
         async with self._turno:
-            return await giri.esegui_giro(self.sessionmaker, self.sessionmaker_nocobase, giro_id,
+            return await giri.esegui_giro(self.sessionmaker, self.sessionmaker_dati, giro_id,
                                           self.settings.chiave_cifratura, http=self.http,
-                                          nocobase_ente=(getattr(self.settings, "nocobase_ente", "") or "").strip() or None)  # fmt: skip
+                                          ente_dati=(getattr(self.settings, "ente_dati", "") or "").strip() or None)  # fmt: skip
 
     async def manutenzione(self) -> None:
         try:

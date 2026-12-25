@@ -21,7 +21,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from common.energia import curve as C
 from common.energia import curve_dati as CD
 from common.energia import fonti as FO
-from common.nocobase import prova
+from common.dati_ente import prova
 from common.patrimonio import modelli as _modelli  # noqa: F401 - crea anche le tabelle delle altre aree
 
 POD = "IT001E00000001"

@@ -7,7 +7,7 @@ documenti (`testi_documenti`, aggiornato dal worker: common/testi_documenti.py).
    (common/atti_aura.ambito_atti, api/src/ambito_bozze.py), con gli atti visibili letti al momento
    dalla tabella delle bozze:
    - Admin e Amministrativi: tutti i documenti dell'ente (file dei contratti e atti);
-   - RUP (gruppo RUP e/o e-mail nella tabella `rup` di NocoBase): i file dei contratti di cui è RUP
+   - RUP (gruppo RUP e/o e-mail nella tabella `rup`): i file dei contratti di cui è RUP
      (contratti.rup_email), gli atti di quei contratti e i propri atti senza contratto;
    - gli altri gruppi (e un RUP che non è nella tabella): solo i propri atti;
 2. **ambito** (`Ambito`): un contratto, una fase di un contratto, tutti i documenti accessibili,

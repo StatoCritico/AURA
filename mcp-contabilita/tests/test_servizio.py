@@ -32,9 +32,9 @@ from common.contabilita.gestionale import soap as S  # noqa: E402
 from common.contabilita.gestionale import wsdl as W  # noqa: E402
 from common.contabilita.gestionale.modelli import CollegamentoContabile  # noqa: E402
 from common.models import Base, Ente, User  # noqa: E402
-from common.nocobase import prova  # noqa: E402
-from common.nocobase.db import azzera_cache  # noqa: E402
-from common.nocobase.modelli import Contratto  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
+from common.dati_ente.db import azzera_cache  # noqa: E402
+from common.dati_ente.modelli import Contratto  # noqa: E402
 from common.tests import contabilita_gestionale_finto as F  # noqa: E402
 
 CIG = "A00000000A"

@@ -9,7 +9,7 @@ import type { EsitoClash, EsitoIds, RiepilogoIds, RiepilogoSpecifica, Verifica }
 import { h, messaggioErrore, numero, plurale, sostituisci } from "../ui/dom";
 import { icona } from "../ui/icone";
 import { ListaVirtuale } from "../ui/lista";
-import { avviso, pulsante } from "../ui/comuni";
+import { avviso, campo, pulsante, scelta } from "../ui/comuni";
 import { legenda } from "./colora";
 import type { Contesto, Pannello } from "./contesto";
 
@@ -34,6 +34,9 @@ export class PannelloVerifica implements Pannello {
   #bottoni = new Map<Scheda, HTMLButtonElement>();
   #scheda: Scheda = "ids";
   #verifiche: Verifica[] | null = null;
+  /** la ricerca di interferenze avviata da qui, finché non è finita */
+  #attesa: { id: string; titolo: string } | null = null;
+  #clash = { a: "", b: "", tolleranza: "10" };
 
   // IDS
   #file = "";
@@ -250,6 +253,7 @@ export class PannelloVerifica implements Pannello {
   async #elenco(tipo: "clash" | "confronto"): Promise<void> {
     const e = this.#schede[tipo];
     if (e.dataset.aperta) return;
+    if (tipo === "clash" && this.#attesa) return this.#disegnaAttesa();
     if (!this.#verifiche) sostituisci(e, h("p", { class: "nota" }, "Leggo le verifiche…"));
     try {
       this.#verifiche = await api.verifiche(this.c.sede);
@@ -258,13 +262,81 @@ export class PannelloVerifica implements Pannello {
       return;
     }
     const aperte = this.#verifiche.filter((v) => v.tipo === tipo);
-    sostituisci(e, aperte.length
+    if (e.dataset.aperta || (tipo === "clash" && this.#attesa)) return; // intanto si è aperto altro
+    sostituisci(e, tipo === "clash" && this.#nuovaClash(), aperte.length
       ? h("ul", { class: "elenco" }, aperte.map((v) => h("li", null,
           h("button", { type: "button", class: "voce", onclick: () => void this.apriVerifica(v.id) }, v.titolo,
             h("span", { class: "nota" }, [v.creato_il ? new Date(v.creato_il).toLocaleDateString("it-IT") : "", descriviStato(v)].filter(Boolean).join(" · "))))))
       : h("p", { class: "vuoto" }, tipo === "clash"
-        ? "Nessuna ricerca di interferenze. Si avvia dalla scheda «Verifica progetto» di AURA; qui se ne vedono gli esiti."
-        : "Nessun confronto fra versioni. Si avvia dalla scheda «Verifica progetto» di AURA; qui se ne vedono gli esiti."));
+        ? "Nessuna ricerca di interferenze su questa sede, finora."
+        : "Nessun confronto fra versioni. Si avvia in BIM → Verifica progetto, con il pulsante «Nuova verifica»; qui se ne vedono gli esiti."));
+  }
+  /** Interferenze fra due dei modelli aperti; per scegliere le classi o cercare distanze c'è «Nuova verifica» nell'app. */
+  #nuovaClash(): HTMLElement | null {
+    const modelli = [...this.c.scena.modelli.values()].map((m) => ({ valore: m.id, testo: m.titolo }));
+    if (!this.c.puoScrivere() || !modelli.length) return null;
+    const c = this.#clash;
+    const c_e = (id: string) => modelli.some((m) => m.valore === id);
+    if (!c_e(c.a)) c.a = modelli[0].valore;
+    if (!c_e(c.b)) c.b = (modelli.find((m) => m.valore !== c.a) ?? modelli[0]).valore;
+    const t = h("input", { type: "number", min: "0", step: "1", value: c.tolleranza, oninput: () => (c.tolleranza = t.value) });
+    return h("div", { class: "colonna nuova-verifica" },
+      campo("Elementi di", scelta(modelli, c.a, (v) => (c.a = v))),
+      campo("contro elementi di", scelta(modelli, c.b, (v) => (c.b = v))),
+      campo("Tolleranza (mm)", t, "Le compenetrazioni più piccole non si segnalano"),
+      h("div", { class: "azioni" }, pulsante({ testo: "Cerca le interferenze", icona: "verifica", tipo: "pieno", su: () => void this.#avviaClash() })));
+  }
+  async #avviaClash(): Promise<void> {
+    const { a, b, tolleranza } = this.#clash;
+    const mm = Number(tolleranza);
+    if (tolleranza.trim() === "" || !Number.isFinite(mm) || mm < 0) return avviso("La tolleranza è un numero di millimetri.", "errore");
+    const versioni = a === b ? [a] : [a, b];
+    const nome = (id: string) => this.c.scena.modelli.get(id)?.titolo ?? id;
+    const titolo = a === b ? nome(a) : `${nome(a)} / ${nome(b)}`;
+    this.#attesa = { id: "", titolo };
+    this.#disegnaAttesa();
+    try {
+      const v = await api.salvaVerifica({
+        tipo: "clash", titolo, sede_id: this.c.sede, versioni,
+        parametri: {
+          tipo: "rigido", tolleranza_mm: mm, escludi_stesso_elemento: true,
+          gruppi: { a: { modelli: [0], filtro: { classi: [] } }, b: { modelli: [versioni.length - 1], filtro: { classi: [] } } },
+        },
+      });
+      this.#attesa = { id: v.id, titolo };
+      invia({ tipo: "verifica", id: v.id });
+      await this.#aspetta(v.id);
+    } catch (e) {
+      this.#attesa = null;
+      avviso(`Ricerca non avviata: ${messaggioErrore(e)}`, "errore");
+      void this.#elenco("clash");
+    }
+  }
+  /** Ogni due secondi, finché il server non ha finito; un errore di rete passeggero non ferma l'attesa. */
+  async #aspetta(id: string): Promise<void> {
+    for (let errori = 0; this.#attesa?.id === id; ) {
+      await new Promise((r) => setTimeout(r, 2000));
+      let v: Verifica | undefined;
+      try {
+        v = (await api.verifiche(this.c.sede)).find((x) => x.id === id);
+        errori = 0;
+      } catch (e) {
+        if (++errori < 5) continue;
+        throw e;
+      }
+      if (v && (v.stato === "in_coda" || v.stato === "in_corso")) continue;
+      if (this.#attesa?.id !== id) return;
+      this.#attesa = null;
+      if (v?.stato === "pronto") {
+        if (this.c.aperto(this.id) && this.#scheda === "clash") return this.apriVerifica(id);
+        avviso("La ricerca delle interferenze è finita: gli esiti sono in Verifica → Interferenze.");
+      } else avviso(`Ricerca non riuscita${v?.errore ? `: ${v.errore}` : "."}`, "errore");
+      if (this.#scheda === "clash") void this.#elenco("clash");
+      return;
+    }
+  }
+  #disegnaAttesa(): void {
+    sostituisci(this.#schede.clash, h("p", { class: "nota", role: "status" }, `Cerco le interferenze: ${this.#attesa?.titolo ?? ""}. Di solito basta meno di un minuto; intanto puoi continuare a lavorare.`));
   }
   async apriVerifica(id: string): Promise<void> {
     try {

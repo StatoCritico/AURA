@@ -1,12 +1,25 @@
 import { App } from "./app";
-import { ascolta, invia } from "./messaggi";
+import { ascolta, inFinestra, invia, ricordata } from "./messaggi";
 import { h, messaggioErrore } from "./ui/dom";
 
 const radice = document.getElementById("app")!;
 try {
   const app = new App(radice);
-  ascolta((m) => app.ricevi(m));
+  let arrivato = false;
+  ascolta((m) => {
+    arrivato = true;
+    app.ricevi(m);
+  });
   invia({ tipo: "pronto" });
+  if (inFinestra) {
+    // la pagina di partenza risponde subito; se non c'è più si riparte da ciò che questa finestra aveva aperto
+    setTimeout(() => {
+      if (arrivato) return;
+      const m = ricordata();
+      if (m) app.ricevi(m);
+      else radice.replaceChildren(h("p", { class: "fatale" }, "Chiudi questa finestra e riaprila dal visualizzatore di AURA, con «Apri a pieno schermo»."));
+    }, 2000);
+  }
 } catch (e) {
   // il caso più frequente: WebGL spento o scheda grafica non disponibile
   const messaggio = /webgl|context/i.test(messaggioErrore(e))

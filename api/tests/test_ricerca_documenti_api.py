@@ -2,7 +2,7 @@
 (ambito_ricerca in POST /api/v1/assistente/messaggi, ricerca_assistente.py).
 
 Cartella CONTRATTI temporanea e converter finti di common/tests/test_ricerca_documenti.py, campione di
-NocoBase (contratti 1, 2, 4 di Paolo Bianco, 5 di Luca Verdi), testi indicizzati prima delle prove.
+dati (contratti 1, 2, 4 di Paolo Bianco, 5 di Luca Verdi), testi indicizzati prima delle prove.
     cd api/tests && python test_ricerca_documenti_api.py
 """
 
@@ -28,7 +28,7 @@ from common import riservatezza  # noqa: E402
 from common import testi_documenti as td  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.models import AuditLog, Base, Bozza, Ente, EnteDominio, GruppoVoce, Modulo, TestoDocumento, User  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 from common.tests.test_ricerca_documenti import C1, C5, ConverterFinto, crea_archivio, scrivi  # noqa: E402
 
 PASSWORD = "Password-di-prova-1"
@@ -100,7 +100,7 @@ class RicercaDocumentiApi(unittest.TestCase):
         async def indicizza_e_limita():
             motore = create_async_engine(url)
             fabbrica = async_sessionmaker(motore, expire_on_commit=False)
-            await td.Indicizzatore(fabbrica, fabbrica, ConverterFinto(), td.Impostazioni(), nocobase_ente="ausl").giro()
+            await td.Indicizzatore(fabbrica, fabbrica, ConverterFinto(), td.Impostazioni(), ente_dati="ausl").giro()
             async with fabbrica() as db:  # Energia: voce Atti inattiva
                 energia = await db.scalar(select(User).where(User.username == "energia"))
                 await db.execute(update(GruppoVoce).where(GruppoVoce.gruppo_id == energia.gruppo_id,
@@ -111,7 +111,7 @@ class RicercaDocumentiApi(unittest.TestCase):
         asyncio.run(indicizza_e_limita())
         settings = Settings(
             secondo_fattore_amministratori=False,  # AURA S1: accesso degli admin con la sola password
-            _env_file=None, database_url=url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name,
         )  # fmt: skip
         cls.app = create_app(settings)

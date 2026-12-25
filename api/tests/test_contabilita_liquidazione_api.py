@@ -83,7 +83,7 @@ class LiquidazioneApi(unittest.TestCase):
         for p in (mock.patch.dict(os.environ, {"AURA_ARCHIVIO_CONTRATTI": str(self.archivio)}), mock.patch.object(smtplib, "SMTP", Smtp)):
             p.start()
             self.addCleanup(p.stop)
-        self.app = create_app(Settings(_env_file=None, database_url=self.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl", llm_provider="ollama",
+        self.app = create_app(Settings(_env_file=None, database_url=self.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl", llm_provider="ollama",
                                        llm_model="prova", archivio_dir=str(base / "archivio"), chiave_cifratura="chiave-di-prova",
                                        secondo_fattore_amministratori=False))  # fmt: skip
         self.rup, self.altro, self.amm = self._c("p.bianco"), self._c("l.verdi"), self._c("amm")
@@ -99,7 +99,7 @@ class LiquidazioneApi(unittest.TestCase):
         from common.contratti.modelli import RupAnagrafica
         from common.contratti.rup_anagrafica import impronta_cf
         from common.models import Ente, GruppoVoce, User
-        from common.nocobase.modelli import Cig, Contratto
+        from common.dati_ente.modelli import Cig, Contratto
 
         motore = create_async_engine(self.url)
         async with AsyncSession(motore) as db:

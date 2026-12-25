@@ -24,11 +24,11 @@ log = logging.getLogger("worker.anac")
 
 
 class LavoriAnac:
-    def __init__(self, sessionmaker: async_sessionmaker[AsyncSession], settings, sessionmaker_nocobase=None):
+    def __init__(self, sessionmaker: async_sessionmaker[AsyncSession], settings, sessionmaker_dati=None):
         self.sessionmaker = sessionmaker
-        self.sessionmaker_nocobase = sessionmaker_nocobase or sessionmaker
+        self.sessionmaker_dati = sessionmaker_dati or sessionmaker
         self.ora = int(getattr(settings, "anac_ora", 4))
-        self.ente_archivio = (getattr(settings, "nocobase_ente", "") or "").strip()
+        self.ente_archivio = (getattr(settings, "ente_dati", "") or "").strip()
         self._task: asyncio.Task | None = None
         self._prossimo = datetime.min
         self._ripreso = False
@@ -54,7 +54,7 @@ class LavoriAnac:
     async def _cig_di_aura(self, codice_ente: str) -> set[str]:
         if self.ente_archivio and self.ente_archivio != codice_ente:
             return set()
-        async with self.sessionmaker_nocobase() as dbn:
+        async with self.sessionmaker_dati() as dbn:
             return {v.cig for v in await cig_di_aura(dbn)}
 
     async def _esegui(self) -> None:

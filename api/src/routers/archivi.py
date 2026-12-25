@@ -5,7 +5,7 @@
   un lavoro per il worker (coda "archivi") invece di aspettare la notte;
 - **Censimento MEF**: righe del censimento «Patrimonio della PA» dell'ente, caricate da file o
   scaricate dal sito del MEF (worker), e pulsanti per confrontarle con le sedi e il catasto REALI
-  di NocoBase (common/archivi/mef.py): anteprima delle proposte (dati mancanti delle sedi
+  (common/archivi/mef.py): anteprima delle proposte (dati mancanti delle sedi
   abbinate, unità catastali nuove) e conferma; il censimento non crea sedi;
 - la scheda **Pacchetti** usa le API esistenti (/api/v1/pacchetti); **Percorsi** sono dell'agente
   amministrazione (common/percorsi.py).
@@ -32,7 +32,7 @@ from common.archivi.modelli import (
     TipoLavoroArchivi,
 )
 from common.models import NormattivaSync
-from common.nocobase.db import messaggio_errore
+from common.dati_ente.db import messaggio_errore
 from common.patrimonio import allinea, import_mef
 from flask import Blueprint, request
 from pydantic import BaseModel, Field
@@ -43,7 +43,7 @@ from deps import (
     amministratore_ente,
     audit,
     db,
-    db_nocobase_ente,
+    db_dati_ente,
     ente,
     ente_id,
     impostazioni,
@@ -284,7 +284,7 @@ async def stato_mef():
                                     LavoroArchivi.tipo == TipoLavoroArchivi.MEF_SCARICA)
         .order_by(LavoroArchivi.created_at.desc()).limit(1))
     return (await mef.riepilogo(sessione, ente_id())) | {
-        "tabelle": await mef.stato_tabelle(db_nocobase_ente()),
+        "tabelle": await mef.stato_tabelle(db_dati_ente()),
         "predefiniti": {"anno": import_mef.ANNO_PREDEFINITO, "codice_fiscale": _cf_ente(),
                         "file": import_mef.FILE_SANITA.format(anno=import_mef.ANNO_PREDEFINITO),
                         "pagina": import_mef.MEF_PAGINA.format(anno=import_mef.ANNO_PREDEFINITO)},
@@ -339,14 +339,14 @@ async def scarica_mef():
 
 
 async def _popola(tipo: str, confronta, applica, voce: str):
-    """Confronto del censimento con le tabelle reali di NocoBase: senza `conferma` solo
+    """Confronto del censimento con le tabelle reali dei dati: senza `conferma` solo
     l'anteprima; con `conferma` applica le voci `scelte` (elenco di chiavi o "tutte")."""
     dati = corpo(MefPopolaIn) if _ha_corpo() else MefPopolaIn()
     sessione = db()
     anno = dati.anno or await mef.ultimo_anno(sessione, ente_id())
     if anno is None:
         raise ErroreApi(HTTPStatus.CONFLICT, "Prima caricare o scaricare il censimento MEF")
-    dbn = db_nocobase_ente()
+    dbn = db_dati_ente()
     if dbn is None:
         raise ErroreApi(HTTPStatus.CONFLICT, "Le sedi e il catasto in archivio non sono di questo ente")
     risultato = await confronta(sessione, dbn, ente_id(), anno)
@@ -389,7 +389,7 @@ def _ha_corpo() -> bool:
 @bp.post("/mef/sedi")
 @puo_usare
 async def popola_sedi():
-    """Sedi del censimento abbinate alle sedi di NocoBase (per particella o indirizzo) con i dati
+    """Sedi del censimento abbinate alle sedi (per particella o indirizzo) con i dati
     mancanti da completare, e non abbinate da valutare: nessuna sede nuova viene creata."""
     return await _popola(TipoLavoroArchivi.MEF_SEDI, mef.confronta_sedi, mef.applica_sedi, "sedi")
 
@@ -693,7 +693,7 @@ def _http_mcp():
 
 # --- Popola da banche dati ----------------------------------------------------------------------
 # Comuni (ISTAT), catasto (Zornade), contratti e operatori (BDNCP di ANAC): il worker scarica dalla
-# fonte nella tabella popola_dati (lavoro POPOLA_SCARICA); qui l'anteprima confronta con NocoBase
+# fonte nella tabella popola_dati (lavoro POPOLA_SCARICA); qui l'anteprima confronta con le tabelle dei dati
 # (nuovi, già presenti uguali, già presenti ma diversi) e la conferma importa i nuovi scelti e
 # aggiorna i diversi scelti (common/archivi/popola.py). Le sedi vengono dal censimento MEF; le loro
 # POSIZIONI (latitudine/longitudine) dall'indirizzario ANNCSU (common/archivi/anncsu.py): qui si
@@ -703,8 +703,8 @@ def _http_mcp():
 from common.archivi import anac as _anac, anncsu as _anncsu, istat as _istat, popola as _banche, zornade as _zornade  # noqa: E402
 from common.archivi.modelli import DatoPopola  # noqa: E402
 from sqlalchemy import func as _func  # noqa: E402
-from common.nocobase import scrittura as _scrittura  # noqa: E402
-from common.nocobase.modelli import Ambito as _Ambito, Comune as _Comune, Sede as _Sede  # noqa: E402
+from common.dati_ente import scrittura as _scrittura  # noqa: E402
+from common.dati_ente.modelli import Ambito as _Ambito, Comune as _Comune, Sede as _Sede  # noqa: E402
 
 _TIPOLOGIE_URL = {"comuni": _banche.COMUNI, "posizioni": _banche.POSIZIONI, "catasto": _banche.CATASTO, "contratti": _banche.CONTRATTI,
                   "operatori": _banche.OPERATORI}  # fmt: skip
@@ -714,7 +714,7 @@ class PopolaScaricaIn(BaseModel):
     url: str | None = Field(None, max_length=500, pattern=r"^https?://\S+$")  # comuni: ISTAT; posizioni: ANNCSU
     regione: str | None = Field(None, max_length=4, pattern=r"^[A-Za-z]{3,4}$")  # posizioni: file regionale ANNCSU
     province: list[str] | None = None  # posizioni: sigle delle province delle sedi
-    comune_id: int | None = None  # catasto: comune di NocoBase
+    comune_id: int | None = None  # catasto: comune
     foglio: str | None = Field(None, max_length=200, pattern=r"^[0-9A-Za-z, ]*$")  # uno o più fogli, con la virgola
     particella: str | None = Field(None, max_length=20)
     sezione: str | None = Field(None, max_length=10)
@@ -742,7 +742,7 @@ def _tipologia(nome: str) -> str:
 
 
 def _dbn_popola():
-    dbn = db_nocobase_ente()
+    dbn = db_dati_ente()
     if dbn is None:
         raise ErroreApi(HTTPStatus.CONFLICT, "Le tabelle in archivio non sono di questo ente")
     return dbn
@@ -794,7 +794,7 @@ async def popola_province():
 @bp.get("/popola/riferimenti")
 @puo_vedere
 async def popola_riferimenti():
-    """Ambiti, comuni e sedi di NocoBase (scelta del comune e della sede per il catasto)."""
+    """Ambiti, comuni e sedi (scelta del comune e della sede per il catasto)."""
     dbn = _dbn_popola()
     ambiti = (await dbn.scalars((await _scrittura.seleziona(dbn, _Ambito)).order_by(_Ambito.numero))).all()
     comuni = (await dbn.scalars((await _scrittura.seleziona(dbn, _Comune)).order_by(_Comune.denominazione))).all()
@@ -830,7 +830,7 @@ async def popola_scarica(nome: str):
         if not sedi:
             raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Nessuna sede valida con indirizzo e comune"
                             + (f" nelle province {', '.join(province)}" if province else ""))
-        # l'elenco delle sedi va al worker (che non legge NocoBase); il worker lo toglie a lavoro finito
+        # l'elenco delle sedi va al worker (che non legge le tabelle dei dati); il worker lo toglie a lavoro finito
         richiesta |= {"url": _anncsu.url_regione(dati.url, regione), "regione": regione, "province": province,
                       "sedi": sedi}  # fmt: skip
     elif tipologia == _banche.CATASTO:

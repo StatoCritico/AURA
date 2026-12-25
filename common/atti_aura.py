@@ -6,11 +6,11 @@ Un atto (bozza) nasce per un contratto oppure "libero". Il documento prodotto si
     contratto   <radice CONTRATTI>/<contratti.percorso_cartella>/<NN_Fase>/
     libero      <percorso configurato scelto>/<sottocartella indicata>/
 
-I contratti sono la tabella `contratti` di NocoBase (common/nocobase, sessione `dbn`): la cartella
+I contratti sono la tabella `contratti` (common/dati_ente, sessione `dbn`): la cartella
 è `percorso_cartella` (CONTRATTI\AA\X\AAXNN_SIGLA_OggettoBreve, regole v04) relativa alla
 radice montata AURA_ARCHIVIO_CONTRATTI (chiave "contratti" di common/percorsi.py); le fasi sono le
 cartelle di fase v06 (00_Corrisp ... 99_Archivio, common/fasi_contratti.py). I codici dei contratti
-pubblici sono la tabella unica `codici_appalti` di NocoBase e il codice di ciascun contratto è
+pubblici sono la tabella unica `codici_appalti` e il codice di ciascun contratto è
 contratti.codice_appalti_id (decisione del 29/11/2026).
 """
 
@@ -244,7 +244,7 @@ def cartella_derivata(codice: str | None, sigla: str | None, oggetto_breve: str 
     contratto applicativo dentro il suo AQ, <cartella dell'AQ>/AQNNCANN_OggettoBreve, senza sigla."""
     if not codice or len(codice) < 3 or not oggetto_breve:
         return None
-    from common.nocobase.modelli import SIGLA_AQ, SIGLA_CA, SIGLA_GS, tipo_da_codice
+    from common.dati_ente.modelli import SIGLA_AQ, SIGLA_CA, SIGLA_GS, tipo_da_codice
 
     tipo = tipo_da_codice(codice)
     if tipo in (SIGLA_AQ, SIGLA_GS):  # global service GSNN nella radice come gli AQ (0109); gare AAGNN come AAXNN
@@ -255,7 +255,7 @@ def cartella_derivata(codice: str | None, sigla: str | None, oggetto_breve: str 
 
 
 def relativa_contratti(percorso: str | None) -> str | None:
-    """percorso_cartella di NocoBase («CONTRATTI\\25\\L\\25L07_DV_Caldaia», «CONTRATTI\\AQ03_Opere\\
+    """percorso_cartella («CONTRATTI\\25\\L\\25L07_DV_Caldaia», «CONTRATTI\\AQ03_Opere\\
     AQ03CA08_...», anche UNC o con la lettera di unità) relativo alla radice CONTRATTI."""
     if not percorso or not str(percorso).strip():
         return None
@@ -270,10 +270,10 @@ relativa_v03 = relativa_contratti  # nome precedente
 
 
 async def _ccnn_contratti(dbn: AsyncSession, righe: list) -> dict[int, int]:
-    """{id del contratto: id del codice degli appalti} da contratti.codice_appalti_id di NocoBase
+    """{id del contratto: id del codice degli appalti} da contratti.codice_appalti_id
     (tabella unica dei codici, 29/11/2026); vuoto se la colonna non c'è."""
-    from common.nocobase.db import ha_colonna
-    from common.nocobase.modelli import Contratto
+    from common.dati_ente.db import ha_colonna
+    from common.dati_ente.modelli import Contratto
 
     if not await ha_colonna(dbn, Contratto, "codice_appalti_id"):
         return {}
@@ -282,9 +282,9 @@ async def _ccnn_contratti(dbn: AsyncSession, righe: list) -> dict[int, int]:
 
 async def _leggi_contratti(db: AsyncSession, dbn: AsyncSession, ente_id: str, contratto_id: int | None = None) -> list[dict]:
     from common.contratti import famiglia
-    from common.nocobase import scrittura
-    from common.nocobase.db import colonne_presenti
-    from common.nocobase.modelli import Contratto, Operatore, TipoContratto
+    from common.dati_ente import scrittura
+    from common.dati_ente.db import colonne_presenti
+    from common.dati_ente.modelli import Contratto, Operatore, TipoContratto
 
     q = await scrittura.seleziona(dbn, Contratto, anche_chiusi=contratto_id is not None)
     if contratto_id is not None:
@@ -330,8 +330,8 @@ async def _leggi_contratti(db: AsyncSession, dbn: AsyncSession, ente_id: str, co
 
 async def contratti(db: AsyncSession, ente_id: str, q: str | None = None, *,
                     dbn: AsyncSession | None = None) -> list[dict] | None:  # fmt: skip
-    """Contratti validi di NocoBase per il filtro e la scelta in "Nuovo atto"; None se la tabella
-    non c'è o l'ente non ne vede i dati. `dbn`: sessione di NocoBase (None = stessa di `db`)."""
+    """Contratti validi per il filtro e la scelta in "Nuovo atto"; None se la tabella
+    non c'è o l'ente non ne vede i dati. `dbn`: sessione dei dati (None = stessa di `db`)."""
     dbn = dbn if dbn is not None else db
     if not await _colonne(dbn, "contratti"):
         return None
@@ -367,7 +367,7 @@ def _codice_out(c: dict) -> dict:
 
 async def codici(db: AsyncSession, ente_id: str, *, dbn: AsyncSession | None = None) -> tuple[list[dict], bool]:
     """Codici dei contratti pubblici (dal più recente) e se vengono dalla tabella. La tabella è
-    quella unica di NocoBase (`dbn`, 29/11/2026); senza NocoBase, quella di `db` se c'è (prove),
+    quella unica (`dbn`, 29/11/2026); senza le tabelle dei dati, quella di `db` se c'è (prove),
     altrimenti l'elenco predefinito."""
     db = dbn if dbn is not None else db
     colonne = await _colonne(db, "codici_appalti")
@@ -546,7 +546,7 @@ def salva_documento(cartella: Path, nome: str, contenuto: bytes) -> Path:
 # Chi vede gli atti dell'elenco "I miei atti" (deciso dal server, il parametro `rup` non lo allarga):
 #   tutti   Admin e Amministrativi: gli atti di tutti gli utenti dell'ente; filtro per RUP libero,
 #           predefinito "Tutti";
-#   rup     chi è RUP (gruppo RUP e/o e-mail nella tabella `rup` di NocoBase): gli atti dei
+#   rup     chi è RUP (gruppo RUP e/o e-mail nella tabella `rup`): gli atti dei
 #           contratti di cui è RUP o assistente al RUP (dal 19/12/2026), di chiunque siano, più i
 #           propri; filtro bloccato su di lui;
 #   propri  gli altri gruppi (Tecnici, Energia, Provveditore, Visitatori), come prima del filtro:
@@ -608,11 +608,11 @@ def rup_dell_utente(email: str | None, username: str | None, elenco: list[dict])
 
 
 async def elenco_rup(dbn: AsyncSession | None) -> list[dict]:
-    """RUP della tabella `rup` di NocoBase [{email, nome, attivo}] (vuoto se non disponibile)."""
+    """RUP della tabella `rup` [{email, nome, attivo}] (vuoto se non disponibile)."""
     if dbn is None or not await _colonne(dbn, "rup"):
         return []
-    from common.nocobase import scrittura
-    from common.nocobase.modelli import Rup
+    from common.dati_ente import scrittura
+    from common.dati_ente.modelli import Rup
 
     righe = (await dbn.scalars(await scrittura.seleziona(dbn, Rup))).all()
     elenco = [{"email": r.email, "nome": r.nome or r.email, "attivo": r.attivo is not False} for r in righe if r.email]
@@ -667,7 +667,7 @@ def puo_eliminare(ambito: AmbitoAtti, *, autore: bool, del_rup: bool, gestione: 
 
 
 async def contratti_del_rup(dbn: AsyncSession | None, email: str | None, *, anche_assistente: bool = True) -> set[str]:
-    """Id (stringa, come Bozza.contratto_id) dei contratti di NocoBase con quel RUP, anche chiusi.
+    """Id (stringa, come Bozza.contratto_id) dei contratti con quel RUP, anche chiusi.
     Con [anche_assistente] (predefinito) anche quelli di cui è assistente al RUP: l'assistente ha
     gli stessi poteri del RUP (decisione dell'utente del 19/12/2026, common/contratti/assistenti.py).
     Il filtro «per RUP» di Admin e Amministrativi in I miei atti passa False (conta il RUP)."""

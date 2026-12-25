@@ -1,11 +1,11 @@
 """AURA - Atti via HTTP: fasi (cartelle v03, CRUD dell'amministratore, sola lettura per gli
-altri), contratti della tabella reale di NocoBase e codici degli appalti (tabella unica di NocoBase), codice
+altri), contratti della tabella reale e codici degli appalti (tabella unica), codice
 vigente o assegnato al contratto alla nascita, "I miei atti" con filtro per contratto, atto
 libero con cartella scelta, salvataggio del documento in
 <radice CONTRATTI>/<percorso_cartella del contratto>/<NN_Fase>.
 
 Database SQLite temporaneo con il pacchetto standard e il pacchetto AURA importati e il campione
-delle tabelle di NocoBase (common/nocobase/prova.py).
+delle tabelle dei dati (common/dati_ente/prova.py).
     cd api/tests && python test_atti_aura_api.py
 """
 
@@ -37,8 +37,8 @@ from common import atti_aura as aa  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.models import Base, Ente, EnteDominio, Modulo, Ruolo, User  # noqa: E402
 from common.pacchetti import da_cartella, importa, leggi_pacchetto  # noqa: E402
-from common.nocobase.modelli import CodiceAppalti  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente.modelli import CodiceAppalti  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 
 PASSWORD = "Password-di-prova-1"
 
@@ -83,7 +83,7 @@ class AttiAuraApi(unittest.TestCase):
                     CodiceAppalti(id=36, ccnn="D36", denominazione="D.Lgs. 36/2023", vigenza_inizio=date(2023, 7, 1)),
                 ])
                 await db.flush()
-                # 23I34: codice degli appalti assegnato alla nascita (contratti.codice_appalti_id di NocoBase)
+                # 23I34: codice degli appalti assegnato alla nascita (contratti.codice_appalti_id)
                 await db.execute(text("UPDATE contratti SET codice_appalti_id = 50 WHERE id = 4"))
                 # ordini di lavoro (19/12/2026): uno dell'affidamento 25L07, uno del contratto applicativo 25S11
                 from common.contratti.modelli import OrdineLavoro
@@ -102,7 +102,7 @@ class AttiAuraApi(unittest.TestCase):
         asyncio.run(usa_ovunque(url))  # «Mostra» = sola consultazione: qui «Usa» ovunque
         settings = Settings(
             secondo_fattore_amministratori=False,  # AURA S1: accesso degli admin con la sola password
-            _env_file=None, database_url=url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name,
         )  # fmt: skip
         cls.app = create_app(settings)

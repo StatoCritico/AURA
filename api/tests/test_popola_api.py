@@ -1,5 +1,5 @@
 """Archivi → Popola da banche dati via HTTP (api/src/routers/archivi.py, common/archivi/popola.py):
-righe già scaricate dal worker (tabella popola_dati) confrontate con le tabelle REALI di NocoBase
+righe già scaricate dal worker (tabella popola_dati) confrontate con le tabelle REALI dei dati
 (campione su SQLite) per chiave naturale normalizzata: nuovi, già presenti uguali, già presenti ma
 diversi; si importano solo i nuovi scelti e si aggiornano solo i diversi scelti; nessun doppione al
 secondo giro, nessuna riga cancellata, origine "aura".
@@ -27,7 +27,7 @@ from common.archivi import popola  # noqa: E402
 from common.archivi.modelli import LavoroArchivi, ServerMcp  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.models import Base, Ente, EnteDominio, Ruolo, User  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 
 PASSWORD = "Password-di-prova-1"
 ENTE = "http://popola.example.it"
@@ -79,7 +79,7 @@ class PopolaApi(unittest.TestCase):
         asyncio.run(dati())
         settings = Settings(
             secondo_fattore_amministratori=False,  # AURA S1: accesso degli admin con la sola password
-            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=2,
             rabbitmq_url="amqp://nessuno:nessuno@127.0.0.1:1/", chiave_cifratura="chiave-di-prova-dei-segreti",
         )  # fmt: skip

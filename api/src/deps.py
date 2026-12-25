@@ -35,9 +35,6 @@ class Risorse:
     authenticator: type[LdapAuthenticator]  # costruito con la configurazione AD dell'ente
     engine: AsyncEngine | None = None
     sessionmaker: async_sessionmaker[AsyncSession] | None = None
-    # AURA: database NocoBase (NOCOBASE_DATABASE_URL); None = stesso database e sessione di AURA
-    nocobase_engine: AsyncEngine | None = None
-    nocobase_sessionmaker: async_sessionmaker[AsyncSession] | None = None
     normattiva: Any = None
     llm: Any = None
     documenti: Any = None
@@ -106,44 +103,33 @@ def db() -> AsyncSession:
     return g.db
 
 
-def db_nocobase() -> AsyncSession:
-    """Sessione verso il database NocoBase (tabelle reali di patrimonio e contratti, common/nocobase).
-    Senza NOCOBASE_DATABASE_URL è la stessa sessione di `db()`: le tabelle stanno nel database di
-    AURA (sviluppo, test) e una sola transazione evita i blocchi di SQLite."""
-    fabbrica = risorse().nocobase_sessionmaker
-    if fabbrica is None:
-        return db()
-    if "db_nocobase" not in g:
-        g.db_nocobase = fabbrica()
-    return g.db_nocobase
+def db_dati() -> AsyncSession:
+    """La sessione della richiesta, per le tabelle di patrimonio e contratti (common/dati_ente): stesso
+    database e stessa transazione di `db()`. Il nome diverso ricorda che quelle tabelle non hanno `ente_id`."""
+    return db()
 
 
-def nocobase_separato() -> bool:
-    return risorse().nocobase_sessionmaker is not None
-
-
-def ente_nocobase() -> bool:
-    """Vero se l'ente della richiesta vede i dati di NocoBase (NOCOBASE_ENTE vuoto o uguale)."""
-    codice = (impostazioni().nocobase_ente or "").strip()
+def ente_dei_dati() -> bool:
+    """Vero se l'ente della richiesta vede sedi, catasto e contratti (ENTE_DATI vuoto o uguale)."""
+    codice = (impostazioni().ente_dati or "").strip()
     return not codice or ente().codice == codice
 
 
-def db_nocobase_ente() -> AsyncSession | None:
-    """Sessione di NocoBase se l'ente della richiesta ne vede i dati, altrimenti None."""
-    return db_nocobase() if ente_nocobase() else None
+def db_dati_ente() -> AsyncSession | None:
+    """`db_dati()` se l'ente della richiesta vede quei dati, altrimenti None."""
+    return db_dati() if ente_dei_dati() else None
 
 
-def richiede_ente_nocobase() -> None:
-    """I dati di NocoBase sono di un solo ente (NOCOBASE_ENTE): gli altri non li vedono."""
-    if not ente_nocobase():
+def richiede_ente_dati() -> None:
+    """Patrimonio e contratti sono di un solo ente (ENTE_DATI): gli altri non li vedono."""
+    if not ente_dei_dati():
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Dati del patrimonio e dei contratti non disponibili per questo ente")
 
 
 async def chiudi_db(_errore: BaseException | None = None) -> None:
-    for chiave in ("db", "db_nocobase"):
-        sessione = g.pop(chiave, None)
-        if sessione is not None:
-            await sessione.close()
+    sessione = g.pop("db", None)
+    if sessione is not None:
+        await sessione.close()
 
 
 _NON_AUTENTICATO = ErroreApi(

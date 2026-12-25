@@ -100,8 +100,8 @@ async def _sedi(amb: Ambito, ids: set[int | None]) -> dict[int, str]:
     ids.discard(None)
     if amb.dbn is None or not ids:
         return {}
-    from common.nocobase.modelli import Sede
-    from common.nocobase.scrittura import seleziona
+    from common.dati_ente.modelli import Sede
+    from common.dati_ente.scrittura import seleziona
 
     q = (await seleziona(amb.dbn, Sede, anche_chiusi=True)).where(Sede.id.in_(ids))
     return {s.id: f"{s.codice} – {s.denominazione}" for s in (await amb.dbn.scalars(q)).all()}

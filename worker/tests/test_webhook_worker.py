@@ -22,8 +22,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from common.cifratura import cifra  # noqa: E402
 from common.models import Base, Ente  # noqa: E402
-from common.nocobase import prova  # noqa: E402
-from common.nocobase.modelli import Contratto  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
+from common.dati_ente.modelli import Contratto  # noqa: E402
 from common.riservatezza import modelli as _riservatezza  # noqa: E402,F401
 from common.tests.bitrix24_finto import URL, Bitrix24Finto  # noqa: E402
 from common.webhook import modelli as M  # noqa: E402
@@ -64,8 +64,8 @@ class WebhookWorker(unittest.TestCase):
                                       origine=M.MANUALE, stato=M.IN_CODA, created_at=datetime.now())  # fmt: skip
                 db.add_all([perso, fermo, nuovo])
                 await db.commit()
-            settings = SimpleNamespace(chiave_cifratura=CHIAVE, nocobase_ente="ausl", nocobase_database_url="")
-            lavori = LavoriWebhook(fabbrica, settings, sessionmaker_nocobase=fabbrica, http=finto.client())
+            settings = SimpleNamespace(chiave_cifratura=CHIAVE, ente_dati="ausl")
+            lavori = LavoriWebhook(fabbrica, settings, sessionmaker_dati=fabbrica, http=finto.client())
             await lavori.manutenzione()  # esegue «perso», chiude «fermo», lascia «nuovo» (appena accodato)
             await lavori.manutenzione()  # nulla da rifare
             await lavori.gestisci({"giro_webhook_id": "nuovo"})

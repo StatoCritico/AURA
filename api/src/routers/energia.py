@@ -18,7 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import DBAPIError
 
 from auth.gruppi import permesso, richiede_voce
-from deps import db_nocobase, richiede_ente_nocobase, utente
+from deps import db_dati, richiede_ente_dati, utente
 from web import ErroreApi, allegato
 from common import gruppi as G
 from common.energia import importa as I
@@ -26,8 +26,8 @@ from common.energia import registro as R
 from common.energia import tabelle_csv as TC
 from common.energia.edifici import padiglioni_di, superficie_di
 from common.energia.codici import CodiceSede, Sedi, ricorda
-from common.nocobase import scrittura
-from common.nocobase.modelli import Comune, Sede
+from common.dati_ente import scrittura
+from common.dati_ente.modelli import Comune, Sede
 from common.patrimonio import fogli as F
 from common.patrimonio import sede_ambito as SA
 from common.patrimonio import tabelle as T
@@ -45,8 +45,8 @@ AMBITO_NOTE = "Creata da AURA (Energia): impianti importati e non ancora associa
 @richiede_voce("energia", "mostra")
 async def scheda_sede(sede_id: int):
     """Scheda energetica della sede: solo le sezioni delle schede di Energia che l'utente può vedere."""
-    richiede_ente_nocobase()
-    s = db_nocobase()
+    richiede_ente_dati()
+    s = db_dati()
     sede = (await s.scalars((await scrittura.seleziona(s, Sede)).where(Sede.id == sede_id))).first()
     if sede is None or sede.valido_al is not None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Sede non trovata")
@@ -101,7 +101,7 @@ async def importa():
     restano elencate; quelle già presenti (stessa chiave) si aggiornano solo nelle colonne compilate del file, o con
     `solo_vuoti=1` solo nelle colonne vuote di AURA. Un impianto senza sede va sulla sede di ambito riconosciuta nel
     file o scelta in `ambiti` = JSON {riferimento: numero dell'ambito}."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     f = request.files.get("file")
     if f is None or not f.filename:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Scegli un file .xlsx, .xls o .csv")
@@ -119,7 +119,7 @@ async def importa():
         raise ErroreApi(HTTPStatus.FORBIDDEN, "Per importare questo file serve «Usa» sulla scheda corrispondente di Energia")
     scelti, scelti_ambiti = _scelte("abbinamenti", "id della sede"), _scelte("ambiti", "numero dell'ambito")
     conferma = request.form.get("conferma") == "1"
-    s = db_nocobase()
+    s = db_dati()
     giro = Giro(await Sedi.carica(s, scelti), await SA.Ambiti.carica(s), scelti_ambiti, conferma,
                 request.form.get("solo_vuoti") == "1")  # fmt: skip
     ambiti = [{"numero": a.numero, "nome": a.nome} for a in giro.ambiti.ambiti]

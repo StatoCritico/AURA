@@ -42,7 +42,7 @@ from common.corrispondenza import modelli as M
 from common.corrispondenza import registro as REG
 from common.protocollo.maggioli import SOLO_LETTURA, Collegamento, ErroreProtocollo, Protocollo
 from common.rete import motivo_rifiuto_servizio
-from deps import audit, db, db_nocobase_ente, ente_id, impostazioni, utente
+from deps import audit, db, db_dati_ente, ente_id, impostazioni, utente
 from web import ErroreApi, allegato, corpo
 
 bp = Blueprint("corrispondenza", __name__, url_prefix="/api/v1/corrispondenza")
@@ -62,7 +62,7 @@ configura = richiede_voce("archivi", G.USA, scheda=lambda _kwargs: "server_mcp")
 
 
 async def _permessi() -> rd.Permessi:
-    return await rd.permessi(db(), db_nocobase_ente(), utente(), ente_id())
+    return await rd.permessi(db(), db_dati_ente(), utente(), ente_id())
 
 
 def _data(nome: str) -> date | None:
@@ -78,7 +78,7 @@ def _non_trovata(cosa: str = "Corrispondenza") -> ErroreApi:
 
 
 async def _etichette() -> dict[str, str]:
-    dbn = db_nocobase_ente()
+    dbn = db_dati_ente()
     return {} if dbn is None else {c["id"]: c["etichetta"] for c in await aa.contratti(db(), ente_id(), dbn=dbn) or []}
 
 
@@ -280,7 +280,7 @@ async def _contratto_visibile(contratto_id: str) -> None:
 async def da_collegare():
     contratto_id = (request.args.get("contratto_id") or "")[:36]
     await _contratto_visibile(contratto_id)
-    dbn = db_nocobase_ente()
+    dbn = db_dati_ente()
     dati = (await A.dati_contratti(dbn)).get(contratto_id) if dbn is not None else None
     if dati is None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Contratto non trovato")
@@ -298,7 +298,7 @@ class CollegaIn(BaseModel):
 async def collega():
     dati = corpo(CollegaIn)
     await _contratto_visibile(dati.contratto_id)
-    dbn = db_nocobase_ente()
+    dbn = db_dati_ente()
     contratto = (await A.dati_contratti(dbn)).get(dati.contratto_id) if dbn is not None else None
     if contratto is None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Contratto non trovato")

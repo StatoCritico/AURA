@@ -24,7 +24,7 @@ from auth import password as pw  # noqa: E402
 from common import gruppi as G  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.models import Ente, GruppoVoce, Ruolo, User  # noqa: E402
-from common.nocobase.modelli import Sede  # noqa: E402
+from common.dati_ente.modelli import Sede  # noqa: E402
 from test_patrimonio_api import ENTE, PASSWORD, P, prepara_db  # noqa: E402
 
 class MappaEdificiApi(unittest.TestCase):
@@ -68,7 +68,7 @@ class MappaEdificiApi(unittest.TestCase):
         cls.env = mock.patch.dict(os.environ, {"AURA_CATASTO_DIR": str(Path(cls.cartella.name) / "catasto")})
         cls.env.start()
         settings = Settings(
-            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=5,
             chiave_cifratura="chiave-di-prova-dei-segreti",
         )  # fmt: skip

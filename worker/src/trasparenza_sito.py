@@ -62,9 +62,9 @@ def testo_email(righe: list[str], da_verificare: int | None, indirizzo: str | No
 
 
 class LavoriTrasparenzaSito:
-    def __init__(self, sessionmaker, settings, sessionmaker_nocobase=None, lettore=L.leggi):
+    def __init__(self, sessionmaker, settings, sessionmaker_dati=None, lettore=L.leggi):
         self.sessionmaker = sessionmaker
-        self.sessionmaker_nocobase = sessionmaker_nocobase or sessionmaker
+        self.sessionmaker_dati = sessionmaker_dati or sessionmaker
         self.settings = settings
         self.lettore = lettore
         self.ora = _numero("TRASPARENZA_ORA_CONTROLLO", 4)
@@ -116,7 +116,7 @@ class LavoriTrasparenzaSito:
             return 0
         self._ultima_email = adesso.date()
         inviate = 0
-        codice = (getattr(self.settings, "nocobase_ente", "") or "").strip()
+        codice = (getattr(self.settings, "ente_dati", "") or "").strip()
         async with self.sessionmaker() as db:
             for ente in await self._enti(db):
                 gia = await db.scalar(select(func.count()).select_from(NotificaEmail).where(
@@ -134,7 +134,7 @@ class LavoriTrasparenzaSito:
         da_verificare = None
         # solo se almeno un elenco di contratti è stato letto: altrimenti mancherebbero tutti
         if contratti and any(o.tabella and (o.controllo or {}).get("elementi") for o in obblighi):
-            async with self.sessionmaker_nocobase() as dbn:
+            async with self.sessionmaker_dati() as dbn:
                 da_verificare = (await confronto.leggi(db, dbn, ente.id))["conteggi"]["da_verificare"]
         if not segnalati and not da_verificare:
             return 0

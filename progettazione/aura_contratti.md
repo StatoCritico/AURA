@@ -2,7 +2,7 @@
 
 Voce del menu `contratti`, pagina radice `ContrattiPage` (`frontend/src/lib/ui/contratti/contratti_page.dart`).
 **Dal 29/11/2026 lavora direttamente sulle tabelle reali di NocoBase** (contratti, operatori,
-tipi_contratto, classificazioni, ruoli, interventi, rup, contratti_storico: progettazione/aura_nocobase.md);
+tipi_contratto, classificazioni, ruoli, interventi, rup, contratti_storico: progettazione/aura_dati_ente.md);
 le sezioni sotto su schema e importazione sono aggiornate di conseguenza.
 
 ## Struttura della pagina
@@ -103,7 +103,7 @@ griglia si ricreava vuota di filtri e mostrava tutto).
 **Decisione dell'utente (29/11/2026):** una sola tabella, `codici_appalti` del database `nocobase` (creata dal servizio di
 documenti, D73), con le voci **D163, D50, D50C, D36, D36C**; il codice del contratto è `contratti.codice_appalti_id` di
 NocoBase. AURA non ha più una sua tabella: la legge in sola lettura (modello `CodiceAppalti` in
-`common/nocobase/modelli.py`; nell'API il campo si chiama ancora `ccnn` e contiene il `codice`), assegna il codice vigente
+`common/dati_ente/modelli.py`; nell'API il campo si chiama ancora `ccnn` e contiene il `codice`), assegna il codice vigente
 alla nascita se il contratto non ne ha uno e lo cambia solo se richiesto. Si è tenuto l'elenco di NocoBase perché il
 servizio di documenti vi collega riferimenti normativi (`riferimenti_normativi.codice_appalti_id`) e modelli
 (`modelli_codici_appalti`): voci nuove li lascerebbero scoperti. Le suddivisioni più fini di AURA (CC02-CC04: D.L.
@@ -129,7 +129,7 @@ L'utente scrive "DL 50/2016": è il **D.Lgs.** 50/2016. Per CC05 si usa la data 
 
 ## Schema (29/11/2026)
 
-- Tabelle di NocoBase (`common/nocobase/modelli.py`): `contratti` (codice AAXNN assegnato dal trigger, anno,
+- Tabelle di NocoBase (`common/dati_ente/modelli.py`): `contratti` (codice AAXNN assegnato dal trigger, anno,
   categoria, progressivo, sigla, oggetto breve, titolo, tipo, `padre_id`, fase `stato` e `classificazione_id` decise da
   Bitrix24, operatore, CIG, CUP, importo, determina, date, `rup_email`, `percorso_cartella`), `operatori`,
   `tipi_contratto`, `classificazioni`, `ruoli` (D87, `contratto_servito_id` dalla v8), `interventi`, `rup`,
@@ -169,7 +169,7 @@ con la sigla dell'assegnatario, cartella e dichiarazioni di conflitto di interes
 ### Schema (migrazioni 0098 e 0099)
 
 - **Una sola tabella dei contratti**: `contratti` del database unico. AURA vi **aggiunge solo colonne NULL**
-  (cambio di regola, `aura_nocobase.md`): `oggetto_rup`, `oggetto_esteso`, `proposta_id`, `ambito`,
+  (cambio di regola, `aura_dati_ente.md`): `oggetto_rup`, `oggetto_esteso`, `proposta_id`, `ambito`,
   `referente_amministrativo`, `dec_nome`, `dec_email`, `importo_base` (l'`importo` esistente è l'aggiudicato),
   `importo_opzioni`, `importo_sicurezza`, `importo_incentivi`, `oneri_percentuale`, `procedura`,
   `operatori_invitati`, `provvedimento_tipo`, `finanziamento`, `finanziamento_dettaglio`, `incentivi`,
@@ -441,7 +441,7 @@ sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PAS
   sincronizzazione oltre a quella dei RUP già esistente (Archivi → Webhook).
 
 Conseguenze: la regola storica «le migrazioni di AURA non alterano le tabelle di NocoBase» è superata (vedi
-`progettazione/aura_nocobase.md` e `COORDINAMENTO_AGENTI.md`): le migrazioni possono cambiare vincoli, trigger e righe,
+`progettazione/aura_dati_ente.md` e `COORDINAMENTO_AGENTI.md`): le migrazioni possono cambiare vincoli, trigger e righe,
 in modo prudente e rieseguibile. Restano: nessuna cancellazione di righe dove c'è `valido_al` (si chiude la riga),
 `origine = 'aura'`, `creato_da`/`modificato_da`, audit di ogni scrittura, permessi «Usa»/«Mostra» per scheda.
 Nessun campo è più «di Bitrix24, in sola lettura»: resta tecnico solo `bitrix_id` (e gli id Bitrix24 degli
@@ -495,7 +495,7 @@ con `contratti.contratti`), audit (`contratti.<tabella>`, CREA/MODIFICA/CHIUDE/E
 - **I BG già registrati** con un codice AAXNN restano come sono; un BG inserito con un codice AAXNN scritto a mano
   segue ancora le regole di prima (compatibilità); un BG senza codice prende AAGNN.
 - Vincolo `ck_contratti_codice_formato`: `^([0-9]{2}([FLISEPORA][0-9]{2,3}|G[0-9]{2,3}|U(MT|BT|GN|GC|AA))|AQ[0-9]{2}(CA[0-9]{2})?|GS[0-9]{2})$`
-  (stesso valore in `FORMATO_CODICE_CONTRATTO`, `common/nocobase/modelli.py`).
+  (stesso valore in `FORMATO_CODICE_CONTRATTO`, `common/dati_ente/modelli.py`).
 
 ### Famiglie (`common/contratti/__init__.py`)
 
@@ -538,14 +538,14 @@ modifica del titolo della gara con storico.
   codice in uso 409; fase e classificazione del contratto, fasi dei servizi professionali, storico; interventi e ruoli:
   nuovo, controlli, modifica, `bitrix_id` non scrivibile, chiusura; «Mostra» → 403), `TipiRuolo.test_modifica`,
   `CodiciGlobalGare` (27G01, 27G02, 27L01, GS04 a mano e GS05, codice a mano vietato per le gare, famiglie dal solo
-  codice). Simulazione SQLite dei trigger GS/gara in `common/nocobase/prova.py`.
+  codice). Simulazione SQLite dei trigger GS/gara in `common/dati_ente/prova.py`.
 - Flutter: `test/tabelle_modificabili_test.dart` (colonne modificabili, «Nuova voce» con POST, categorie fisse,
   «Mostra»), `test/contratti_test.dart` (fase e classificazione modificabili con le scelte).
 
 ### Da fare nelle copie notturne (piano di sviluppo) – flusso invertito
 
 Le copie notturne (servizio esterno dell'utente) **non devono più scrivere da Bitrix24 verso AURA**. Se servirà,
-sincronizzano solo **AURA → Bitrix24**. Campi e tabelle che oggi (secondo `aura_nocobase.md` e `aura_bitrix.md`) vanno
+sincronizzano solo **AURA → Bitrix24**. Campi e tabelle che oggi (secondo `aura_dati_ente.md` e `aura_bitrix.md`) vanno
 da Bitrix24 all'archivio e che d'ora in poi sono autorevoli in AURA:
 
 | Tabella.campo | Prima (Bitrix24 → archivio) | Da fare (AURA → Bitrix24) |

@@ -34,7 +34,7 @@ import common.bim.modelli  # noqa: E402,F401 - tabelle in Base.metadata
 from auth import password as pw  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.models import Base, Ente, EnteDominio, Ruolo, User  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 
 # il modulo del worker ha lo stesso nome del router: si carica dal percorso
 _spec = importlib.util.spec_from_file_location("bim_worker", RADICE / "worker" / "src" / "bim.py")
@@ -105,7 +105,7 @@ class BimApi(unittest.TestCase):
         asyncio.run(_prepara(cls.url))
         cls.env = mock.patch.dict(os.environ, {"AURA_ARCHIVIO_CONTRATTI": str(cls.radice), "AURA_SOTTOCARTELLA_BIM": "BIM"})
         cls.env.start()
-        cls.settings = Settings(_env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="e" + SUFFISSO,
+        cls.settings = Settings(_env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="e" + SUFFISSO,
                                 llm_provider="ollama", llm_model="prova", archivio_dir=cls.t.name, upload_max_mb=5)  # fmt: skip
         cls.app = main.create_app(cls.settings)
         cls.documenti = cls.app.state.documenti = _Documenti()
@@ -173,6 +173,94 @@ class BimApi(unittest.TestCase):
 
     # --- modelli e file -------------------------------------------------------------------------------
 
+    # --- contesto ---
+    def _contesto(self, c, v, **k):
+        return self._ok(c.get(B + "/contesto", base_url=ENTE, query_string={"versioni": v, **k}))
+
+    def _geolocalizzata(self) -> int:
+        return self._sql("SELECT id FROM sedi WHERE latitudine IS NOT NULL AND valido_al IS NULL ORDER BY id LIMIT 1")[0]
+
+    def _con_ifc(self, c, testo: str) -> str:
+        m = self._ok(c.post(B + "/modelli", base_url=ENTE, json={"titolo": "Contesto", "sede_id": self._geolocalizzata()}), 201)
+        v = self._ok(self._carica(c, m["id"], IFC.replace(b"\nDATA;\n", b"\nDATA;\n" + testo.encode())), 201)
+        self._coda()
+        return v["id"]
+
+    def test_contesto_posizione(self):
+        c, lettore = self._client(), self._client("lettore")
+        _, v = self._pronta(c, "Sede senza coordinate")
+        if self._sql(f"SELECT latitudine FROM sedi WHERE id = {int(self.sede['id'])}") == [None]:
+            self.assertEqual(self._contesto(c, v), {"sede": None, "posizione": None, "salvabile": False, "avviso": None})
+        v = self._con_ifc(c, "")
+        r = self._contesto(lettore, v, centro="5,5")
+        self.assertAlmostEqual(r["sede"]["lat"], 44.4067, 4)
+        self.assertEqual((r["posizione"], r["salvabile"], r["avviso"]), ({"origine": "sede", "rotazione": 0.0}, True, None))
+        # coordinate UTM 33 usate direttamente nel modello; le stesse nel fuso 32 sono lontane e non valgono
+        r = self._contesto(c, v, centro="276000,4921000")["posizione"]
+        self.assertEqual((r["origine"], r["x"], r["y"]), ("coordinate", 276000, 4921000))
+        self.assertAlmostEqual(r["lat"], 44.406, 2)
+        self.assertAlmostEqual(r["rotazione"], -1.97, 1)  # a ovest del meridiano centrale il nord della griglia va a ovest
+        # salvata a mano, per tutti; «Mostra» non basta
+        dati = {"versioni": [v], "x": 5, "y": 6, "lat": 44.4, "lon": 12.2, "rotazione": 12.5, "quota": 0.3}
+        self.assertEqual(lettore.put(B + "/posizione", base_url=ENTE, json=dati).status_code, 403)
+        self.assertEqual(lettore.delete(f"{B}/posizione?versioni={v}", base_url=ENTE).status_code, 403)
+        self.assertEqual(c.put(B + "/posizione", base_url=ENTE, json=dati | {"lat": 200}).status_code, 422)
+        for _ in range(2):  # anche sopra una già salvata
+            self.assertEqual(c.put(B + "/posizione", base_url=ENTE, json=dati).status_code, 204)
+        r = self._contesto(lettore, v, centro="276000,4921000")["posizione"]
+        self.assertEqual({k: r[k] for k in ("origine", "x", "y", "lat", "lon", "rotazione", "quota")},
+                         {"origine": "salvata"} | {k: x for k, x in dati.items() if k != "versioni"})  # fmt: skip
+        altro = self._client(base=ALTRO)
+        self.assertEqual(altro.get(f"{B}/contesto?versioni={v}", base_url=ALTRO).status_code, 404)
+        self.assertEqual(altro.put(B + "/posizione", base_url=ALTRO, json=dati).status_code, 404)
+        self.assertEqual(c.delete(f"{B}/posizione?versioni={v}", base_url=ENTE).status_code, 204)
+        self.assertEqual(self._contesto(c, v)["posizione"]["origine"], "sede")
+        self._no(c.get(B + "/contesto", base_url=ENTE), 422, "versioni")
+
+    def test_contesto_georeferenziato(self):
+        c = self._client()
+        v = self._con_ifc(c, "#1=IFCPROJECTEDCRS('EPSG:32633',$,'WGS84',$,'UTM','33N',$);\n"
+                             "#2=IFCMAPCONVERSION(#9,#1,276000.,4921000.,3.,1.,0.,$);\n")  # fmt: skip
+        r = self._contesto(c, v)["posizione"]
+        self.assertEqual((r["origine"], r["x"], r["y"]), ("crs", 0, 0))
+        # lontana dalla sede (Chicago): non si usa, ma il nord dichiarato sì
+        v = self._con_ifc(c, "#1=IFCSITE('g',$,$,$,$,$,$,$,.ELEMENT.,(41,52,27,840000),(-87,-38,-21,-840000),0.,$,$);\n"
+                             "#2=IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,0.01,#4,#3);\n#3=IFCDIRECTION((1.,1.));\n")  # fmt: skip
+        r = self._contesto(c, v)
+        self.assertEqual(r["posizione"], {"origine": "sede", "rotazione": -45.0})
+        self.assertIn("lontane", r["avviso"])
+
+    def test_contesto_senza_migrazione(self):
+        """Prima della 0223 il contesto si vede, ma la posizione non si salva."""
+        if URL_ESTERNO:
+            self.skipTest("toglie una tabella: solo su SQLite")
+        c = self._client()
+        v = self._con_ifc(c, "")
+        self._sql("ALTER TABLE bim_posizioni RENAME TO bim_posizioni_via")
+        try:
+            r = self._contesto(c, v)
+            self.assertEqual((r["salvabile"], r["posizione"]["origine"]), (False, "sede"))
+            dati = {"versioni": [v], "x": 0, "y": 0, "lat": 44.4, "lon": 12.2, "rotazione": 0, "quota": 0}
+            self._no(c.put(B + "/posizione", base_url=ENTE, json=dati), 503, "0223")
+        finally:
+            self._sql("ALTER TABLE bim_posizioni_via RENAME TO bim_posizioni")
+
+    def test_contesto_rotte_della_mappa(self):
+        """Fonti e tetti della mappa di Patrimonio bastano a chi vede solo il BIM; l'elenco delle sedi no."""
+        c = self._client("lettore")
+        mappa = "/api/v1/patrimonio/mappa/"
+        altre = " OR ".join(f"voce LIKE '{x}%'" for x in ("patrimonio", "manutenzione", "energia", "prevenzione_incendi"))
+        visitatori = "gruppo_id IN (SELECT id FROM gruppi WHERE codice = 'VISITATORI')"
+        prima = self._sql(f"SELECT voce FROM gruppo_voci WHERE permesso = 'mostra' AND ({altre}) AND {visitatori}")
+        self._sql(f"UPDATE gruppo_voci SET permesso = 'inattivo' WHERE ({altre}) AND {visitatori}")
+        try:
+            self.assertIn("edifici3d", self._ok(c.get(mappa + "config", base_url=ENTE)))
+            self.assertIn("tetti", self._ok(c.get(mappa + "tetti", base_url=ENTE)))
+            self.assertEqual(c.get(mappa + "sedi", base_url=ENTE).status_code, 403)
+        finally:
+            for voce in set(prima):
+                self._sql(f"UPDATE gruppo_voci SET permesso = 'mostra' WHERE voce = '{voce}' AND {visitatori}")
+
     def test_modelli_versioni_e_file(self):
         c = self._client()
         self._no(c.post(B + "/modelli", base_url=ENTE, json={"titolo": "X", "sede_id": 999999}), 422, "Sede")
@@ -219,10 +307,25 @@ class BimApi(unittest.TestCase):
     def test_sedi(self):
         c = self._client()
         tutte = self._ok(c.get(B + "/sedi", base_url=ENTE))
-        self.assertEqual(set(tutte[0]), {"id", "codice", "nome", "comune", "ambito", "ambito_id", "modelli"})
+        self.assertEqual(set(tutte[0]), {"id", "codice", "nome", "comune", "ambito", "ambito_id", "comune_id", "livello", "modelli"})
         for q in ({"q": tutte[0]["codice"]}, {"ambito": tutte[0]["ambito"]}, {"ambito": str(tutte[0]["ambito_id"])}, {"q": tutte[0]["nome"].split()[0].lower()}):
             self.assertIn(tutte[0]["id"], [s["id"] for s in self._ok(c.get(B + "/sedi", base_url=ENTE, query_string=q))], q)
         self.assertEqual(self._ok(c.get(B + "/sedi?q=%25%25zz", base_url=ENTE)), [])
+
+        def ids(**q):
+            return {s["id"] for s in self._ok(c.get(B + "/sedi", base_url=ENTE, query_string=q))}
+
+        # comune e livelli (nessuno = tutte; territorio = tutto ciò che non è ospedale né distretto)
+        for comune in {s["comune_id"] for s in tutte if s["comune_id"]}:
+            self.assertEqual(ids(comune=comune), {s["id"] for s in tutte if s["comune_id"] == comune})
+        self.assertEqual(ids(comune="inventato"), set())
+        per_livello = {x: ids(livelli=x) for x in ("ospedale", "distretto", "territorio")}
+        self.assertTrue(per_livello["ospedale"])
+        self.assertEqual({s["id"] for s in tutte if s["livello"] == "territorio"}, per_livello["territorio"])
+        self.assertEqual(sum(map(len, per_livello.values())), len(tutte))
+        self.assertEqual(ids(livelli="ospedale,territorio"), per_livello["ospedale"] | per_livello["territorio"])
+        self.assertEqual(ids(livelli="ospedale,distretto,territorio"), {s["id"] for s in tutte})
+        self.assertEqual(ids(livelli="nessuno"), set())
 
     def test_caricamenti(self):
         c, altro = self._client(), self._client("collega")

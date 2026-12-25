@@ -13,12 +13,12 @@ from flask import Blueprint, request
 from sqlalchemy.exc import DBAPIError
 
 from auth.gruppi import permesso, richiede_voce
-from deps import db_nocobase, ente, impostazioni, richiede_ente_nocobase, utente
+from deps import db_dati, ente, impostazioni, richiede_ente_dati, utente
 from web import ErroreApi, allegato
 from common import gruppi as G
 from common.energia.importa import leggi_fogli
 from common.models import Ruolo
-from common.nocobase.db import messaggio_errore
+from common.dati_ente.db import messaggio_errore
 from common.patrimonio import fogli as F
 from common.prevenzione_incendi import fabbisogno as FB
 from common.prevenzione_incendi import importa as I
@@ -34,8 +34,8 @@ MAX_ANTEPRIMA = 500
 async def fabbisogno():
     """Interventi ancora da fare, sommati per scadenza di legge, struttura e ambito, divisi fra ospedali e territorio,
     accanto alle stime comunicate. Importi numerici, date ISO; `scadenza` nulla = nessuna scadenza di legge."""
-    richiede_ente_nocobase()
-    return FB.per_json(await FB.leggi(db_nocobase()))
+    richiede_ente_dati()
+    return FB.per_json(await FB.leggi(db_dati()))
 
 
 @bp.get("/strategia/modello.xlsx")
@@ -50,7 +50,7 @@ async def modello():
 async def importa():
     """Carica la cartella Excel (`file`): anteprima; con `conferma=1` salva in una transazione sola le righe buone.
     Quelle scartate, con il motivo, e quelle con la sede da indicare restano nell'elenco e non fermano le altre."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     f = request.files.get("file")
     if f is None or not f.filename:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Scegli un file .xlsx o .xls")
@@ -69,7 +69,7 @@ async def importa():
     if vietati:
         raise ErroreApi(HTTPStatus.FORBIDDEN, f"Non hai il permesso di modificare: {', '.join(vietati)}")
     conferma = request.form.get("conferma") == "1"
-    s = db_nocobase()
+    s = db_dati()
     try:
         esito = await I.importa(s, letto, utente().username, utente().ha_ruolo(Ruolo.ADMIN),
                                  {"ente": ente().nome, "direzione": (ente().dati_json or {}).get("direzione") or None})

@@ -1,6 +1,6 @@
 # AURA per gli assistenti e gli agenti AI
 
-> **File generato il 25/12/2026** dal sito di documentazione https://aura.statocritico.it/ · Versione di AURA documentata:
+> **File generato il 30/12/2026** dal sito di documentazione https://aura.statocritico.it/ · Versione di AURA documentata:
 > ramo `v1`, novità fino al 25/12/2026 (https://aura.statocritico.it/novita.html) · Indirizzo stabile di questo file: https://aura.statocritico.it/AURA_PER_AGENTI.md · Indice breve:
 > https://aura.statocritico.it/llms.txt
 >
@@ -1801,7 +1801,7 @@ Gruppi senza fasi predefinite: Altre fasi 61-90 (codici liberi per fasi aggiunte
 
 ### BIM
 
-- La **sede** scelta vale per tutta la voce. Un **modello** = file IFC con titolo, disciplina (architettonico, strutturale, meccanico,
+- La **sede** scelta vale per tutta la voce. Un **modello** = file IFC con titolo, disciplina (architettonico, strutturale, impianti, meccanico,
   elettrico, antincendio, idrico, coordinato, altro) e fase (stato di fatto, progetto, as built); padiglione e contratto facoltativi.
   Ogni caricamento è una **versione**; stati: in coda, conversione in corso, pronto, conversione non riuscita. L'originale non si
   modifica. https://aura.statocritico.it/guida/bim.html#modelli

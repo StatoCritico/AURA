@@ -1,18 +1,18 @@
 """Archivi → «Popola da banche dati»: comuni (ISTAT), catasto (Zornade), contratti e operatori
-(BDNCP di ANAC) confrontati con le tabelle REALI di NocoBase prima di importarli. Le sedi vengono
+(BDNCP di ANAC) confrontati con le tabelle REALI dei dati prima di importarli. Le sedi vengono
 dal censimento MEF (common/archivi/mef.py), che segue lo stesso schema.
 
 Schema (come il censimento MEF): il worker scarica dalla fonte e salva le righe nella tabella di
 appoggio `popola_dati` (una tipologia alla volta, sostituendo lo scaricamento precedente); l'API
-confronta con NocoBase per chiave naturale normalizzata e mostra l'anteprima:
-- **nuovi**: chiave assente in NocoBase, si possono importare;
+confronta con le tabelle dei dati per chiave naturale normalizzata e mostra l'anteprima:
+- **nuovi**: chiave assente nelle tabelle dei dati, si possono importare;
 - **uguali**: già presenti con gli stessi dati, non si toccano;
 - **diversi**: già presenti con campi che cambiano (prima → dopo), si aggiornano solo se scelti.
 Chiavi: codice ISTAT del comune; comune/foglio/particella/subalterno; CIG; codice fiscale o
 partita IVA. Le POSIZIONI (indirizzario ANNCSU, common/archivi/anncsu.py) sono diverse: il worker
 abbina già ogni sede al civico e salva una riga per sede (chiave: id della sede); l'anteprima la
 confronta con le coordinate attuali e l'importazione scrive solo latitudine e longitudine. Le righe già chiuse (valido_al) contano come presenti: mai doppioni, e mai
-cancellazioni; le righe nuove hanno origine "aura" (common/nocobase/scrittura.py).
+cancellazioni; le righe nuove hanno origine "aura" (common/dati_ente/scrittura.py).
 """
 
 from __future__ import annotations
@@ -32,10 +32,10 @@ from common.anac import confronto as _anac
 from common.anac.modelli import AnacCig, AnacImpostazioni
 from common.archivi.anac import norma_cf, operatori_da_contratti
 from common.archivi.modelli import DatoPopola
-from common.nocobase import scrittura
+from common.dati_ente import scrittura
 from common.contratti.cig import sistema_cig
-from common.nocobase.db import colonne_tabella
-from common.nocobase.modelli import Ambito, Catasto, Cig, Comune, Contratto, Operatore, Sede
+from common.dati_ente.db import colonne_tabella
+from common.dati_ente.modelli import Ambito, Catasto, Cig, Comune, Contratto, Operatore, Sede
 
 COMUNI, CATASTO, CONTRATTI, OPERATORI = "COMUNI", "CATASTO", "CONTRATTI", "OPERATORI"
 POSIZIONI = "POSIZIONI"  # coordinate delle sedi dall'indirizzario ANNCSU (una riga per sede)
@@ -117,8 +117,8 @@ async def riepilogo(db: AsyncSession, ente_id: str) -> dict[str, dict[str, Any]]
 
 def confronto(fonte: list[dict[str, Any]], presenti: dict[str, dict[str, Any]], campi: dict[str, str]) -> dict[str, Any]:
     """`fonte`: voci {chiave, descrizione, valori: {campo: valore}, ...};
-    `presenti`: {chiave: {id, descrizione, valori}} di NocoBase;
-    `campi`: {campo: "sovrascrivi" | "completa"} — "completa" propone il valore solo se in NocoBase manca.
+    `presenti`: {chiave: {id, descrizione, valori}};
+    `campi`: {campo: "sovrascrivi" | "completa"} — "completa" propone il valore solo se nelle tabelle dei dati manca.
     Restituisce nuovi, uguali, diversi (con le differenze {campo: [prima, dopo]})."""
     nuovi, uguali, diversi = [], [], []
     viste: set[str] = set()
@@ -204,7 +204,7 @@ async def applica_comuni(db, dbn, ente_id: str, utente: str | None, parametri: d
             continue
         ambito = per_provincia.get(v["valori"]["provincia"], v.get("ambito_id"))
         if ambito not in ambiti_validi:
-            saltati += 1  # l'ambito è obbligatorio in NocoBase
+            saltati += 1  # l'ambito è obbligatorio nelle tabelle dei dati
             continue
         await scrittura.inserisci(dbn, Comune, utente, {
             "codice_istat": v["chiave"], "denominazione": v["valori"]["denominazione"][:100],

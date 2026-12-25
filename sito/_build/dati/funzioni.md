@@ -110,14 +110,14 @@ Flusso (ui/patrimonio/identifica_page.dart docstring e testi):
 - Griglia come Excel: un clic attiva la cella, cambiando cella si salva; «Ricarica», «Filtri per colonna», «Annulla» (ultima modifica),
   «Elimina» (chiusura logica delle righe spuntate), «Nuovo» in basso a destra, completamento mentre si scrive, menu «Scarica» in Excel, LibreOffice o CSV, «Reimporta il
   foglio modificato…» con «Anteprima dell'importazione» e «Applica» (ui/patrimonio/griglia.dart).
-- Nessuna riga si cancella: si chiude (validità) (COORDINAMENTO_AGENTI.md; common/nocobase).
+- Nessuna riga si cancella: si chiude (validità) (COORDINAMENTO_AGENTI.md; common/dati_ente).
 
 ### 2.4 Sedi
 - Sotto-voci: Immobili (edifici non dismessi), Terreni, Immobili da reddito (campo «da reddito»), Fabbricati
   dismessi; filtri Ambito e Comune (patrimonio_page.dart `SediPatrimonio`).
 - Dalla scheda: «Catasto della sede», «Padiglioni», «Correggi sulla mappa» (patrimonio_page.dart `_azioni`).
 - **Superfici** oggi nella sede: interna, pavimentata, verde, scoperta, catastale (la lorda è nascosta)
-  (common/nocobase/modelli.py righe 165-193). Il progetto ha una **proposta** di nomenclatura urbanistica
+  (common/dati_ente/modelli.py righe 165-193). Il progetto ha una **proposta** di nomenclatura urbanistica
   (Superficie totale, sedime, viabilità, parcheggi, verde, netta interna, terrazze/balconi, portici; quadratura
   con il lotto) non ancora nel codice: nel sito presentarla solo se confermata (progetto:
   claude/AURA_superfici_sedi.md, conversazione «Superfici sedi Aura»).
@@ -154,7 +154,7 @@ Quattro schede e, sopra, la barra di stato della sessione (stato, scadenza) (ui/
 Ordine delle schede (19/12/2026): Contratti (prima scheda), Nuovi affidamenti, Tipi di contratto, Codici, Tipi di ruolo,
 Classificazioni, Categorie, Operatori, RUP, Assistenti (ui/contratti/contratti_page.dart `schede`).
 
-### 3.1 Codici dei contratti (common/nocobase/modelli.py `FORMATO_CODICE_CONTRATTO`, `CATEGORIE_CONTRATTO`; progettazione/aura_contratti.md)
+### 3.1 Codici dei contratti (common/dati_ente/modelli.py `FORMATO_CODICE_CONTRATTO`, `CATEGORIE_CONTRATTO`; progettazione/aura_contratti.md)
 | Famiglia | Codice | Esempio |
 |---|---|---|
 | Contratto diretto / affidamento | `AAXNN`: anno a 2 cifre, lettera della categoria, progressivo (2-3 cifre) | 26L05 |
@@ -646,8 +646,8 @@ manuale/comandi.md §4).
 - **Installazione e rete**: `AURA_REGISTRY`, `AURA_VERSIONE`, `COMPOSE_PROJECT_NAME`, `COMPOSE_PROFILES`, `DOMINIO`, `ACME_EMAIL`, `COMPOSE_FILE`, `CORS_ORIGINI`, `PROXY_HOPS`,
   `COOKIE_SECURE`, `FUSO_ORARIO`, `LOG_LEVEL`, `LOG_SQL`.
 - **Database e code**: `DATABASE_URL`, `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `RABBITMQ_URL`,
-  `RABBITMQ_PASSWORD`, `RABBITMQ_COOKIE`, `RABBITMQ_PREFISSO`, (`NOCOBASE_DATABASE_URL`, `NOCOBASE_ENTE`:
-  compatibilità con un database esterno dei dati; nel sito non approfondire).
+  `RABBITMQ_PASSWORD`, `RABBITMQ_COOKIE`, `RABBITMQ_PREFISSO`, `ENTE_DATI`
+  (ente a cui appartengono patrimonio e contratti).
 - **Accesso e sicurezza**: `JWT_SECRET`, `JWT_SCADENZA_MINUTI`, `CHIAVE_CIFRATURA`, `PASSWORD_INIZIALE`,
   `LOGIN_TENTATIVI`, `LOGIN_FINESTRA_MINUTI`, `SECONDO_FATTORE_AMMINISTRATORI`, `KEYCLOAK_ISSUER`,
   `KEYCLOAK_CLIENT_ID`, `KEYCLOAK_CLIENT_SECRET`, `KEYCLOAK_SCOPE`, `KEYCLOAK_CA_FILE`, `KEYCLOAK_TIMEOUT`.

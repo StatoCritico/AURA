@@ -1,6 +1,6 @@
 """A2 - ricerca nel testo dei documenti accessibili (common/testi_documenti.py, common/ricerca_documenti.py).
 
-Cartella CONTRATTI temporanea con i contratti del campione di NocoBase (common/nocobase/prova.py:
+Cartella CONTRATTI temporanea con i contratti del campione dei dati (common/dati_ente/prova.py:
 1, 2, 4 di Paolo Bianco, 5 di Luca Verdi), converter finto: indicizzazione (file temporanei e di
 sistema esclusi, pagine, scansioni = ocr_incompleto, formati non leggibili, errori definitivi e
 temporanei), file cambiati, tolti e toccati senza cambiare contenuto, atti di AURA, permessi per
@@ -25,7 +25,7 @@ from common import ricerca_documenti as rd
 from common import testi_documenti as td
 from common.documenti import PAGINE_SCANSIONATE, DocumentiError
 from common.models import Base, Bozza, Ente, Fase, TestoDocumento, User
-from common.nocobase import prova
+from common.dati_ente import prova
 
 PAOLO = "paolo.bianco@ausl.example.it"
 C1 = "25/L/25L07_DV_CaldaiaRiccione"  # contratto 1, RUP Paolo
@@ -112,7 +112,7 @@ class Ambiente(unittest.IsolatedAsyncioTestCase):
             await db.commit()
         self.converter = ConverterFinto()
         self.indicizzatore = td.Indicizzatore(self.fabbrica, self.fabbrica, self.converter, td.Impostazioni(),
-                                              nocobase_ente="ausl")  # fmt: skip
+                                              ente_dati="ausl")  # fmt: skip
 
     async def asyncTearDown(self):
         await self.motore.dispose()

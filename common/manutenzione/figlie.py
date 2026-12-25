@@ -8,7 +8,7 @@ from decimal import Decimal
 from typing import Any
 
 from common.manutenzione.base import RegolaViolata, aggiungi_mesi, data
-from common.nocobase import scrittura
+from common.dati_ente import scrittura
 
 
 async def valide(sessione, modello, campo: str, id_: int) -> list[Any]:

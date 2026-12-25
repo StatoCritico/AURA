@@ -23,7 +23,7 @@ import httpx  # noqa: E402
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine  # noqa: E402
 
 from common.models import Base  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 from common.patrimonio import contorni as c  # noqa: E402
 from contorni import LavoriContorni  # noqa: E402
 

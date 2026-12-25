@@ -31,7 +31,7 @@ import common.acdat.modelli  # noqa: E402,F401 - tabelle in Base.metadata
 from auth import password as pw  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.models import Base, Ente, EnteDominio, Ruolo, User  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("acdat_worker", RADICE / "worker" / "src" / "acdat.py")
 W = importlib.util.module_from_spec(_spec)
@@ -92,7 +92,7 @@ class AcdatApi(unittest.TestCase):
         asyncio.run(_prepara(cls.url))
         cls.env = mock.patch.dict(os.environ, {"AURA_ARCHIVIO_CONTRATTI": str(cls.radice), "AURA_SOTTOCARTELLA_BIM": "BIM"})
         cls.env.start()
-        cls.settings = Settings(_env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="e" + SUFFISSO,
+        cls.settings = Settings(_env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="e" + SUFFISSO,
                                 secondo_fattore_amministratori=False, chiave_cifratura="chiave-di-prova", llm_provider="ollama", llm_model="prova",
                                 archivio_dir=cls.t.name)  # fmt: skip
         cls.app = main.create_app(cls.settings)

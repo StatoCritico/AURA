@@ -89,6 +89,8 @@ Archivio: `<percorso bim>/<sede o _senza_sede>/<modello_id>/v<NN>/{originale.ifc
   oppure `{percorso}` (IFC già nell'archivio, relativo alla radice, mai fuori).
 - `GET /versioni/<id>` · `GET /versioni/<id>/frag|ifc|indice` (ETag, cache privata) · `POST /versioni/<id>/riconverti`
 - `GET /archivio?cartella=` elenco di sottocartelle e file .ifc/.ifczip
+- `GET /contesto?versioni=a,b&centro=x,y` → `{sede:{id,nome,lat,lon}|null, posizione:{origine:"salvata|crs|coordinate|sito|sede", x, y, lat, lon, rotazione, quota?},
+  salvabile, avviso}`; `PUT /posizione {versioni, x, y, lat, lon, rotazione, quota}`, `DELETE /posizione?versioni=` (scheda modelli, «Usa»)
 - `GET|POST|DELETE /viste`, `/ricerche`
 - `GET|POST /segnalazioni`, `GET|PATCH|DELETE /segnalazioni/<id>`, `POST /segnalazioni/<id>/commenti`,
   `POST /segnalazioni/importa` (.bcfzip), `GET /segnalazioni/esporta?sede_id=&versione=2.1|3.0`
@@ -105,7 +107,20 @@ Archivio: `<percorso bim>/<sede o _senza_sede>/<modello_id>/v<NN>/{originale.ifc
 Verso l'iframe: `{tipo:"apri", versioni:[{id, titolo, disciplina}], modo:"visualizzatore|esplora|verifica|tavole", permesso:"usa|mostra", tema:"chiaro|scuro"}`,
 `{tipo:"evidenzia", elementi:[{versione, guid}], zoom:true}`, `{tipo:"vista", dati, fuoco?:true}` (fuoco: il resto del modello in trasparenza), `{tipo:"stato?"}`, `{tipo:"viewpoint?"}`.
 Dall'iframe: `{tipo:"pronto"}`, `{tipo:"caricato", versioni}`, `{tipo:"selezione", elementi:[{versione, id, guid, classe, nome}]}`,
-`{tipo:"stato", dati}`, `{tipo:"viewpoint", bcf, immagine}`, `{tipo:"ids", riepilogo, esiti}`, `{tipo:"errore", messaggio}`.
+`{tipo:"stato", dati}`, `{tipo:"viewpoint", bcf, immagine}`, `{tipo:"ids", riepilogo, esiti}`, `{tipo:"verifica", id}` (interferenze avviate dal pannello), `{tipo:"errore", messaggio}`.
+`apri` porta anche `sede_id` e `sede_nome`. **Finestra a parte** (25/12/2026): il visualizzatore apre sé stesso con `?finestra=1`; la finestra manda `pronto` a chi
+l'ha aperta, riceve una volta `apri` e `vista` e poi va avanti da sola (l'ultima apertura resta in `sessionStorage` per il ricaricamento).
+
+## Contesto 3D (26/12/2026)
+- Pannello **Contesto**: edifici fino a 600 m con i tetti, ortofoto AGEA o mappa OpenStreetMap a terra, finestre ipotetiche. Il modello non si muove: sono i dintorni
+  a essere portati nel suo spazio (`adattatore/dintorni.ts`), così misure, sezioni, viste e BCF non cambiano. Il terreno è piatto, come nella mappa.
+- **Stessi dati della mappa**: il visualizzatore carica da `/mappa3d/` `edifici_calcoli.js`, `vista3d.js` (solo i calcoli), `aura_tetti.js` e `aura_corpi.js`
+  (lettura di celle, LiDAR e tetti scelti, prima dentro `aura_modello.js`). Le geometrie sono in `adattatore/edifici3d.ts`: `vista3d.js` disegna solo dentro MapLibre
+  e i file di EuGEnio non si modificano. Config, tetti e tessere della mappa si leggono anche con il solo permesso BIM; l'elenco delle sedi no.
+- **Posizione**, nell'ordine: salvata (`bim_posizioni`, migrazione 0223); IfcMapConversion con EPSG UTM 32 o 33; coordinate UTM usate direttamente nel modello; IfcSite con il
+  nord vero; centro del modello sul punto della sede. Quelle lette dal file valgono solo entro 2 km dalla sede. Gauss-Boaga non si converte: lo dice.
+- **Quota a terra**: salvata; piano con «terra» nel nome; lo zero del modello; il punto più basso.
+- Gli edifici della mappa coperti dal modello (impronta a celle di 2 m) si nascondono; un interruttore li mostra.
 
 ## Aggiornamenti della libreria
 Il worker legge ogni notte le versioni dal registro npm; **il lunedì dalle 7** una e-mail agli amministratori SOLO se c'è una

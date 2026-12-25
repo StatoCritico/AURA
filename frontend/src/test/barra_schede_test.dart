@@ -112,6 +112,39 @@ void main() {
     expect(find.descendant(of: selettore, matching: find.text('Posta in uscita')), findsOneWidget);
   });
 
+  testWidgets('sottomenu: su due righe se non sta in una, mai la casella a discesa; sul telefono l\'elenco', (tester) async {
+    Future<void> annidata(double larghezza) async {
+      tester.view.physicalSize = Size(larghezza, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        theme: ThemeData(fontFamily: 'Roboto'),
+        home: Scaffold(
+          body: DefaultTabController(
+            length: nomi.length,
+            child: Column(children: [
+              BarraSchede(aiuto: false, schede: [for (final n in nomi) Scheda(const Icon(Icons.circle_outlined), n)]),
+              Expanded(child: TabBarView(children: [for (final n in nomi) Center(child: Text('Contenuto di $n'))])),
+            ]),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+
+    await apri(tester, 1600); // carica il carattere vero
+    await annidata(1000);
+    expect(find.byTooltip('Scegli la scheda'), findsNothing);
+    final altezze = {for (final n in nomi) tester.getTopLeft(find.text(n)).dy};
+    expect(altezze.length, 2);
+    await tester.tap(find.text('Posta in uscita'));
+    await tester.pumpAndSettle();
+    expect(find.text('Contenuto di Posta in uscita'), findsOneWidget);
+    await annidata(390);
+    expect(find.byTooltip('Scegli la scheda'), findsOneWidget);
+  });
+
   /// Una pagina con la barra di primo livello, una barra annidata e una tabella con la riga unica.
   Future<void> pagina(WidgetTester tester, {int righe = 60}) async {
     tester.view.physicalSize = const Size(1600, 900);

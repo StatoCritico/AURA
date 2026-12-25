@@ -25,16 +25,16 @@ from http import HTTPStatus
 from typing import Any
 
 import httpx
-from deps import audit, db, db_nocobase, ente_id, impostazioni, richiede_ente_nocobase, risorse, utente
+from deps import audit, db, db_dati, ente_id, impostazioni, richiede_ente_dati, risorse, utente
 from flask import Blueprint, request
 from routers import patrimonio as P
 from routers import patrimonio_visure as PV
 from sqlalchemy import select
 from web import ErroreApi, allegato
 
-from common.nocobase import scrittura
-from common.nocobase.db import colonne_presenti
-from common.nocobase.modelli import CATEGORIE_SEDE, POSSESSI, Ambito, Catasto, Comune, Sede
+from common.dati_ente import scrittura
+from common.dati_ente.db import colonne_presenti
+from common.dati_ente.modelli import CATEGORIE_SEDE, POSSESSI, Ambito, Catasto, Comune, Sede
 from common.patrimonio import belfiore, contorni, mappa
 from common.patrimonio import cartelle_visure as CV
 from common.patrimonio import catasto_agenzia as CA
@@ -58,7 +58,7 @@ usa = P.identifica_usa
 # --------------------------------------------------------------------------- aiuti
 
 async def _installata() -> bool:
-    return "associata" in await colonne_presenti(db_nocobase(), Catasto)
+    return "associata" in await colonne_presenti(db_dati(), Catasto)
 
 
 async def _richiede_0133() -> None:
@@ -79,8 +79,8 @@ def _iso(v: Any) -> str | None:
 
 async def _contesto() -> dict[str, Any]:
     """Sedi, comuni, ambiti, righe valide del catasto e codici dei comuni (una lettura per richiesta)."""
-    richiede_ente_nocobase()
-    s = db_nocobase()
+    richiede_ente_dati()
+    s = db_dati()
     col_sedi = set(await colonne_presenti(s, Sede))
     col_cat = set(await colonne_presenti(s, Catasto))
     sedi = list((await s.scalars(await scrittura.seleziona(s, Sede))).all())
@@ -303,12 +303,12 @@ async def _contorno_e_documenti(sede: Sede, righe: list[Catasto], ctx: dict, chi
 async def _associa(sede: Sede, righe: list[Catasto], ctx: dict) -> dict:
     chi = utente().username
     for u in righe:
-        await scrittura.aggiorna_campi(db_nocobase(), Catasto, u.id, chi, {
+        await scrittura.aggiorna_campi(db_dati(), Catasto, u.id, chi, {
             "sede_id": sede.id, "associata": True, "sede_proposta_id": None, "proposta_motivo": None})  # fmt: skip
     fatto = await _contorno_e_documenti(sede, righe, ctx, chi)
     audit(db(), utente(), "identifica", f"sede:{sede.id}", "ASSOCIA",
           {"sede": sede.codice, "unita": [u.id for u in righe], **fatto})  # fmt: skip
-    await P._commit(db_nocobase(), db())
+    await P._commit(db_dati(), db())
     return {"associate": len(righe), **fatto}
 
 
@@ -327,7 +327,7 @@ async def identifica_associa():
 
 
 async def _sede_ambito(numero: int, ctx: dict, chi: str, crea: bool = True) -> int | None:
-    return await SA.sede_ambito(db_nocobase(), numero, chi, ctx["sedi"], ctx["ambiti"].values(), crea)
+    return await SA.sede_ambito(db_dati(), numero, chi, ctx["sedi"], ctx["ambiti"].values(), crea)
 
 
 @bp.post("/identifica/dissocia")
@@ -343,10 +343,10 @@ async def identifica_dissocia():
         c = ctx["comuni"].get(u.comune_catastale_id or 0) or _comune_da_belfiore(_bel_unita(u, ctx), ctx)
         a = ctx["ambiti"].get(c.ambito_id) if c else None
         sid = await _sede_ambito(a.numero, ctx, chi) if a else None
-        await scrittura.aggiorna_campi(db_nocobase(), Catasto, u.id, chi, {"sede_id": sid, "associata": False})
+        await scrittura.aggiorna_campi(db_dati(), Catasto, u.id, chi, {"sede_id": sid, "associata": False})
         fatte += 1
     audit(db(), utente(), "identifica", "catasto", "DISSOCIA", {"unita": [u.id for u in righe]})
-    await P._commit(db_nocobase(), db())
+    await P._commit(db_dati(), db())
     return {"dissociate": fatte}
 
 
@@ -417,8 +417,8 @@ async def identifica_nuova_sede():
     if lat is not None and lon is not None and 35 <= lat <= 48 and 6 <= lon <= 19:
         campi["latitudine"], campi["longitudine"] = round(lat, 6), round(lon, 6)
     chi = utente().username
-    nuova = await scrittura.inserisci(db_nocobase(), Sede, chi, campi)
-    sede = await scrittura.leggi(db_nocobase(), Sede, nuova)
+    nuova = await scrittura.inserisci(db_dati(), Sede, chi, campi)
+    sede = await scrittura.leggi(db_dati(), Sede, nuova)
     ctx["sedi"].append(sede)
     audit(db(), utente(), "identifica", f"sede:{nuova}", "NUOVA_SEDE", {"codice": codice, "unita": [u.id for u in righe]})
     esito = await _associa(sede, righe, ctx)
@@ -520,7 +520,7 @@ async def identifica_controlli():
 # --------------------------------------------------------------------------- planimetrie e mappe
 
 async def _riga(id_: int) -> Catasto:
-    u = await scrittura.leggi(db_nocobase(), Catasto, id_, anche_chiusi=False)
+    u = await scrittura.leggi(db_dati(), Catasto, id_, anche_chiusi=False)
     if u is None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Unità non trovata")
     return u
@@ -682,15 +682,15 @@ async def popola(dati: dict, chi: str) -> dict:
         if sid is not None:
             sede_ambito[n] = sid
     for i, campi in piano.aggiorna:
-        await scrittura.aggiorna_campi(db_nocobase(), Catasto, i, chi, campi)
+        await scrittura.aggiorna_campi(db_dati(), Catasto, i, chi, campi)
     for r in piano.inserisci:
         campi = {k: v for k, v in r.items() if k not in ("chiave", "comune", "ambito")}
         c = _comune_da_belfiore(str(r.get("belfiore") or ""), ctx)
         campi.update({"sede_id": sede_ambito.get(r["ambito"]) if r.get("ambito") else None,
                       "comune_catastale_id": c.id if c else None, "principale": False, "associata": False})  # fmt: skip
-        await scrittura.inserisci(db_nocobase(), Catasto, chi, campi, origine=CA.ORIGINE)
+        await scrittura.inserisci(db_dati(), Catasto, chi, campi, origine=CA.ORIGINE)
     audit(db(), utente(), "identifica", "catasto", "POPOLA", piano.riepilogo())
-    await P._commit(db_nocobase(), db())
+    await P._commit(db_dati(), db())
     return piano.riepilogo()
 
 
@@ -751,7 +751,7 @@ async def catasto_ricerca_avvia():
     if not contorni.wfs():
         raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE, "WFS delle particelle spento (PATRIMONIO_CATASTO_WFS vuota)")
     tab = belfiore.tabella(impostazioni().archivio_dir)
-    cercate = (await CR.unita_da_cercare(db_nocobase(), tab)).get(bel) or set()
+    cercate = (await CR.unita_da_cercare(db_dati(), tab)).get(bel) or set()
     if not cercate:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Nessuna unità del catasto nel comune {bel}")
     chiave = f"{ente_id()}|{bel}"
@@ -760,6 +760,6 @@ async def catasto_ricerca_avvia():
         raise ErroreApi(HTTPStatus.CONFLICT, "Ricerca già in corso per questo comune")
     r = risorse()
     _ricerche_in_corso[chiave] = asyncio.get_running_loop().create_task(
-        _cerca(r.sessionmaker, r.nocobase_sessionmaker, ente_id(), bel, set(cercate), tab.istat(bel),
+        _cerca(r.sessionmaker, ente_id(), bel, set(cercate), tab.istat(bel),
                str(impostazioni().archivio_dir)))  # fmt: skip
     return {"avviata": True, "belfiore": bel, "particelle": len(cercate)}, HTTPStatus.ACCEPTED

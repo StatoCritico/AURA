@@ -37,8 +37,8 @@ from pathlib import Path
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from common.nocobase import scrittura
-from common.nocobase.modelli import Sede
+from common.dati_ente import scrittura
+from common.dati_ente.modelli import Sede
 from common.patrimonio import contorni, identifica, mappa
 from common.patrimonio.modelli import CatastoMappa
 

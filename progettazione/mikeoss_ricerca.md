@@ -179,7 +179,7 @@ Il giro elenca la condivisione ogni 10 minuti (stat di ogni file): su SMB con 50
   PDF possono spostare di uno la numerazione (il converter toglie i separatori ai bordi).
 - La ricerca dell'assistente è letterale sui termini della domanda, non semantica.
 - Atti liberi salvati fuori dalle cartelle dei contratti: indicizzati solo dal testo della bozza.
-- Più enti senza `NOCOBASE_ENTE`: i file dei contratti si indicizzano per ogni ente (duplicati).
+- Più enti senza `ENTE_DATI`: i file dei contratti si indicizzano per ogni ente (duplicati).
 
 ## Domande aperte
 

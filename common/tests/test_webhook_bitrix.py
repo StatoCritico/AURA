@@ -14,8 +14,8 @@ from datetime import date
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
-from common.nocobase import prova
-from common.nocobase.modelli import Contratto, Rup
+from common.dati_ente import prova
+from common.dati_ente.modelli import Contratto, Rup
 from common.tests.bitrix24_finto import URL, Bitrix24Finto
 from common.webhook import modelli as M
 from common.webhook import rup as R

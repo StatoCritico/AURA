@@ -1,8 +1,9 @@
 import type {
-  Indice, RicercaSalvata, RichiestaEsplora, RispostaEsplora, Verifica, VistaSalvata,
+  ConfigMappa, ContestoSede, Indice, RicercaSalvata, RichiestaEsplora, RispostaEsplora, Verifica, VistaSalvata,
 } from "./tipi";
 
 const BASE = "/api/v1/bim";
+const MAPPA = "/api/v1/patrimonio/mappa";
 
 export class ErroreApi extends Error {
   constructor(messaggio: string, readonly stato: number) {
@@ -20,10 +21,10 @@ const MESSAGGI: Record<number, string> = {
   503: "Il servizio BIM non è disponibile.",
 };
 
-async function chiama(percorso: string, o: RequestInit = {}): Promise<Response> {
+async function chiama(percorso: string, o: RequestInit = {}, base = BASE): Promise<Response> {
   let r: Response;
   try {
-    r = await fetch(BASE + percorso, { credentials: "same-origin", ...o });
+    r = await fetch(base + percorso, { credentials: "same-origin", ...o });
   } catch (e) {
     if (o.signal?.aborted) throw e;
     throw new ErroreApi("AURA non risponde: controlla la connessione.", 0);
@@ -39,7 +40,7 @@ async function chiama(percorso: string, o: RequestInit = {}): Promise<Response> 
   }
   throw new ErroreApi(dettaglio || MESSAGGI[r.status] || `Errore del server (${r.status}).`, r.status);
 }
-const json = async <T>(p: string, o?: RequestInit): Promise<T> => (await chiama(p, o)).json() as Promise<T>;
+const json = async <T>(p: string, o?: RequestInit, base?: string): Promise<T> => (await chiama(p, o, base)).json() as Promise<T>;
 const invia = (metodo: string, dati: unknown): RequestInit => ({
   method: metodo, headers: { "Content-Type": "application/json" }, body: JSON.stringify(dati),
 });
@@ -96,6 +97,15 @@ export const api = {
     const nome = /filename="?([^";]+)"?/i.exec(x.headers.get("Content-Disposition") ?? "")?.[1];
     return { nome: nome ?? `ricerca_bim.${formato}`, dati: await x.blob() };
   },
+
+  contesto: (versioni: string[], x: number, y: number) =>
+    json<ContestoSede>(`/contesto?versioni=${versioni.map(id).join(",")}&centro=${x},${y}`),
+  salvaPosizione: (p: { versioni: string[]; x: number; y: number; lat: number; lon: number; rotazione: number; quota: number }) =>
+    chiama("/posizione", invia("PUT", p)),
+  togliPosizione: (versioni: string[]) => chiama(`/posizione?versioni=${versioni.map(id).join(",")}`, { method: "DELETE" }),
+  // fonti, archivi degli edifici e tetti scelti: le stesse rotte della mappa di Patrimonio
+  configMappa: () => json<ConfigMappa>("/config", undefined, MAPPA),
+  tetti: async () => (await json<{ tetti?: Record<string, unknown> }>("/tetti", undefined, MAPPA)).tetti ?? {},
 
   verifiche: async (sede?: string | number | null) =>
     elenco<Verifica>(await json(`/verifiche${sede == null ? "" : `?sede_id=${id(String(sede))}`}`)),

@@ -129,7 +129,7 @@ async def valide(sessione: AsyncSession, modello) -> list:
 
 
 async def nomi_sedi(sessione: AsyncSession, ids: Iterable[int]) -> dict[int, str]:
-    from common.nocobase.modelli import Sede
+    from common.dati_ente.modelli import Sede
 
     q = select(Sede.id, Sede.codice, Sede.denominazione).where(Sede.id.in_(set(ids)))
     return {i: f"{c} – {d}" for i, c, d in (await sessione.execute(q)).all()}

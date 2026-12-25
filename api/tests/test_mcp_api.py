@@ -33,7 +33,7 @@ from common.models import (  # noqa: E402
     Base, Bozza, Ente, EnteDominio, GruppoVoce, ModelloAtto, NormaArticoloVersione, NormaAtto, Ruolo, User,
 )
 from common.normattiva import NormattivaError  # noqa: E402
-from common.nocobase import prova  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
 
 PASSWORD = "Password-di-prova-1"
 ENTE = "http://mcp.example.it"
@@ -118,7 +118,7 @@ class McpApi(unittest.TestCase):
         asyncio.run(dati())
         settings = Settings(
             secondo_fattore_amministratori=False,  # AURA S1: accesso degli admin con la sola password
-            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=cls.cartella.name, upload_max_mb=2,
             rabbitmq_url="amqp://nessuno:nessuno@127.0.0.1:1/", chiave_cifratura="chiave-di-prova-dei-segreti",
             mcp_limite_chiamate=20, mcp_finestra_minuti=15,

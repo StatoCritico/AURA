@@ -43,7 +43,7 @@ class PrevenzioneSgsaApi(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
         self.app = create_app(Settings(
-            _env_file=None, database_url=self.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl",
+            _env_file=None, database_url=self.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl",
             llm_provider="ollama", llm_model="prova", archivio_dir=self.cartella.name, upload_max_mb=5))  # fmt: skip
         self.c = self.app.test_client()
         r = self.c.post("/api/v1/auth/login", base_url=ENTE, json={"username": "tecnico", "password": PASSWORD})

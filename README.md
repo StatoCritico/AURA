@@ -608,7 +608,7 @@ docker compose build && docker compose up -d
 
 Guida: `manuale/installazione_docker.md`. L'installazione su datitec usa invece il
 `docker-compose.yml` della radice con `deploy/docker/compose.datitec.yml` (immagini costruite sul
-server, MySQL di NocoBase già presente).
+server, MySQL già presente).
 
 ## Fonte dei dati normativi
 

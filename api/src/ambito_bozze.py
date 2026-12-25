@@ -16,11 +16,11 @@ from common import atti_aura as aa
 from common.models import Bozza, Fase, User
 from sqlalchemy import and_, false, or_
 
-from deps import db_nocobase_ente, segna_come_assistente, utente
+from deps import db_dati_ente, segna_come_assistente, utente
 
 
 async def ambito(sessione) -> aa.AmbitoAtti:
-    return await aa.ambito_atti(sessione, db_nocobase_ente(), utente())
+    return await aa.ambito_atti(sessione, db_dati_ente(), utente())
 
 
 async def filtro_visibili(sessione, amb: aa.AmbitoAtti | None = None):
@@ -31,7 +31,7 @@ async def filtro_visibili(sessione, amb: aa.AmbitoAtti | None = None):
     if amb.modalita == aa.AMBITO_TUTTI:
         return None, set()
     if amb.modalita == aa.AMBITO_RUP and amb.rup_email:
-        del_rup = await aa.contratti_del_rup(db_nocobase_ente(), amb.rup_email)
+        del_rup = await aa.contratti_del_rup(db_dati_ente(), amb.rup_email)
         propri_liberi = and_(Bozza.owner_id == io, Bozza.contratto_id.is_(None))
         dei_contratti = Bozza.contratto_id.in_(sorted(del_rup)) if del_rup else false()
         return or_(dei_contratti, propri_liberi), del_rup
@@ -47,7 +47,7 @@ async def accessibile(sessione, bozza: Bozza, *, elimina: bool = False) -> bool:
     autore = bozza.owner_id == u.id
     del_rup = False
     if amb.modalita == aa.AMBITO_RUP and bozza.contratto_id:
-        del_rup = bozza.contratto_id in await aa.contratti_del_rup(db_nocobase_ente(), amb.rup_email)
+        del_rup = bozza.contratto_id in await aa.contratti_del_rup(db_dati_ente(), amb.rup_email)
     if amb.modalita == aa.AMBITO_TUTTI:
         visibile = True
     elif amb.modalita == aa.AMBITO_RUP and amb.rup_email:
@@ -59,7 +59,7 @@ async def accessibile(sessione, bozza: Bozza, *, elimina: bool = False) -> bool:
         return False
     if del_rup and not autore:
         # assistente al RUP (19/12/2026): l'audit della richiesta lo dice (deps.audit)
-        if bozza.contratto_id in await aa.contratti_come_assistente(db_nocobase_ente(), amb.rup_email):
+        if bozza.contratto_id in await aa.contratti_come_assistente(db_dati_ente(), amb.rup_email):
             segna_come_assistente(bozza.contratto_id)
     if elimina:
         return aa.puo_eliminare(amb, autore=autore, del_rup=del_rup, gestione=await gestione_fase(sessione, bozza))

@@ -174,27 +174,27 @@ class Worker:
         self.archivi = LavoriArchivi(sessionmaker)
         # Archivi → Webhook (AURA): RUP dei contratti verso Bitrix24, stessa coda «archivi»
         self.webhook = LavoriWebhook(sessionmaker, settings)
-        self.contorni = LavoriContorni(sessionmaker, settings, getattr(self.webhook, "sessionmaker_nocobase", None))
+        self.contorni = LavoriContorni(sessionmaker, settings, getattr(self.webhook, "sessionmaker_dati", None))
         # Patrimonio → Identifica (18/12/2026): codici Belfiore dei comuni dall'elenco dell'ISTAT, ogni 7 giorni
         self.belfiore = LavoriBelfiore(settings)
         # SISEPS (19/12/2026): controllo notturno e copia di posti letto e degenze per il server MCP mcp-siseps
-        self.siseps = LavoriSiseps(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
+        self.siseps = LavoriSiseps(sessionmaker, settings, getattr(self.contorni, "sessionmaker_dati", None))
         # Contratti ANAC (22/12/2026): copia locale per mcp-anac e Popola da banche dati
-        self.anac = LavoriAnac(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
+        self.anac = LavoriAnac(sessionmaker, settings, getattr(self.contorni, "sessionmaker_dati", None))
         # Prezzari regionali (23/12/2026): controllo quotidiano dei siti ufficiali, solo per le fonti accese
         self.prezzari = LavoriPrezzari(sessionmaker, settings)
         # Corrispondenza dei contratti e protocollo (23/12/2026)
-        self.corrispondenza = LavoriCorrispondenza(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
+        self.corrispondenza = LavoriCorrispondenza(sessionmaker, settings, getattr(self.contorni, "sessionmaker_dati", None))
         # Contabilità (23/12/2026): giro periodico del gestionale contabile, solo se attivo
-        self.contabilita = LavoriContabilita(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
+        self.contabilita = LavoriContabilita(sessionmaker, settings, getattr(self.contorni, "sessionmaker_dati", None))
         # Prev. incendi (21/12/2026): e-mail settimanale dei rinnovi antincendio in scadenza
-        self.prevenzione = LavoriPrevenzioneIncendi(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
+        self.prevenzione = LavoriPrevenzioneIncendi(sessionmaker, settings, getattr(self.contorni, "sessionmaker_dati", None))
         # Manutenzione (25/12/2026): richieste programmate di sottoscrizione dei locali medici
-        self.sottoscrizioni = LavoriSottoscrizioni(sessionmaker, settings, documenti, getattr(self.contorni, "sessionmaker_nocobase", None))
+        self.sottoscrizioni = LavoriSottoscrizioni(sessionmaker, settings, documenti, getattr(self.contorni, "sessionmaker_dati", None))
         # Affitti (23/12/2026): e-mail del lunedì con le scadenze di locazioni, condomini e aste
-        self.affitti = LavoriAffitti(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
+        self.affitti = LavoriAffitti(sessionmaker, settings, getattr(self.contorni, "sessionmaker_dati", None))
         # Trasparenza (22/12/2026): controllo delle pagine degli obblighi di pubblicazione ed e-mail del lunedì
-        self.trasparenza_sito = LavoriTrasparenzaSito(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
+        self.trasparenza_sito = LavoriTrasparenzaSito(sessionmaker, settings, getattr(self.contorni, "sessionmaker_dati", None))
         # Modello di IA interno (22/12/2026): e-mail agli amministratori se non risponde da più di 60 minuti
         self.modello_ia = ControlloModello(sessionmaker, llm, settings)
         # BIM (24/12/2026): ogni notte le versioni della libreria, e-mail il lunedì se ce n'è una nuova
@@ -206,7 +206,7 @@ class Worker:
         # BIM (24/12/2026): conversioni degli IFC, clash e confronti con il servizio `bim`
         self.bim = LavoriBim(sessionmaker, settings)
         # ACDat esterni (24/12/2026): verifica delle capacità all'avvio e ogni giorno, allineamento, documenti
-        self.acdat = LavoriAcdat(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
+        self.acdat = LavoriAcdat(sessionmaker, settings, getattr(self.contorni, "sessionmaker_dati", None))
         # Assistente specialistico (AURA): giro notturno e «Aggiorna ora»
         try:
             embedding = crea_embedding(settings)

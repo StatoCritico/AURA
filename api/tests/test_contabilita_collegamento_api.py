@@ -26,7 +26,7 @@ from common import gruppi as G  # noqa: E402
 from common.config import Settings  # noqa: E402
 from common.contabilita.gestionale import soap as S  # noqa: E402
 from common.models import AuditLog, GruppoVoce, User  # noqa: E402
-from common.nocobase.modelli import Contratto  # noqa: E402
+from common.dati_ente.modelli import Contratto  # noqa: E402
 from common.tests import contabilita_gestionale_finto as F  # noqa: E402
 from test_patrimonio_api import ENTE, PASSWORD, prepara_db  # noqa: E402
 
@@ -62,7 +62,7 @@ class CollegamentoApi(unittest.TestCase):
         for p in (mock.patch.object(R, "_HTTP", self.g.http()), mock.patch.dict(os.environ, {"AURA_ARCHIVIO_CONTRATTI": str(self.archivio)})):
             p.start()
         self.app = create_app(Settings(
-            _env_file=None, database_url=self.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="ausl", llm_provider="ollama", llm_model="prova",
+            _env_file=None, database_url=self.url, jwt_secret="x" * 40, cookie_secure=False, ente_dati="ausl", llm_provider="ollama", llm_model="prova",
             archivio_dir=self.cartella.name, upload_max_mb=5, chiave_cifratura="chiave-di-prova", contabilita_host_interni=F.HOST))  # fmt: skip
         self.c = self.app.test_client()
         self.ok(self.c.post("/api/v1/auth/login", base_url=ENTE, json={"username": "tecnico", "password": PASSWORD}))

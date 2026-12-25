@@ -55,9 +55,11 @@ void main() {
     expect(find.text('Scegli un contratto per vederne il procedimento.'), findsOneWidget);
     await tester.tap(find.text('Scegli'));
     await tester.pumpAndSettle();
+    expect(find.text('25L07 - Sostituzione caldaia della sede di Riccione'), findsOneWidget);
+    expect(find.byType(ListTile), findsNWidgets(2)); // solo i lavori: niente servizi, utenze e incarichi
     await tester.enterText(find.byType(TextField), 'caldaia riccione');
     await tester.pumpAndSettle();
-    expect(find.byType(ListTile), findsNWidgets((dati['contratti'] as List).where((c) => '${c['etichetta']}'.contains('caldaia')).length));
+    expect(find.byType(ListTile), findsNWidgets((dati['contratti'] as List).where((c) => c['lavori'] == true && '${c['etichetta']}'.contains('caldaia')).length));
     await tester.tap(find.text('25L07 - Sostituzione caldaia della sede di Riccione'));
     await tester.pumpAndSettle();
     expect(richieste.last, 'GET /api/v1/procedimento/1/fasi');

@@ -15,9 +15,9 @@ from flask import Blueprint, request
 from sqlalchemy import func, select
 
 from auth.gruppi import richiede_voce
-from deps import db, db_nocobase, ente_id, richiede_ente_nocobase
+from deps import db, db_dati, ente_id, richiede_ente_dati
 from web import ErroreApi
-from common.nocobase.modelli import Comune, Padiglione, Sede
+from common.dati_ente.modelli import Comune, Padiglione, Sede
 from common.prevenzione_incendi import attivita as A
 from common.prevenzione_incendi import calcoli as C
 from common.prevenzione_incendi.modelli import AttivitaPI, Fase2015, PraticaPI, SedeAttivitaPI
@@ -72,8 +72,8 @@ async def _posti_letto_siseps(sede_id: int) -> dict | None:
 async def riepilogo(sede_id: int):
     """Riepilogo antincendio della sede: dati, Comando VVF, classi RTV V.11, squadra (D.M. 19/3/2015, Titolo V),
     attività soggette con lo storico delle pratiche, posti letto proposti da SISEPS."""
-    richiede_ente_nocobase()
-    s = db_nocobase()
+    richiede_ente_dati()
+    s = db_dati()
     sede = await s.get(Sede, sede_id)
     if sede is None or sede.valido_al is not None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Sede non trovata")
@@ -121,21 +121,21 @@ async def riepilogo(sede_id: int):
 async def scadenze():
     """Rinnovi periodici in scadenza (entro=giorni, predefinito 365; 0 = tutti), già scaduti compresi, e
     `senza_scadenza`: le attività attive di cui manca la data, che altrimenti non si vedrebbero."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     try:
         entro = int(request.args.get("entro", 365))
     except ValueError as e:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "entro: numero di giorni") from e
-    righe = await A.scadenze(db_nocobase(), None if entro <= 0 else entro)
-    return {"scadenze": righe, "senza_scadenza": await A.senza_scadenza(db_nocobase()), "entro": entro}
+    righe = await A.scadenze(db_dati(), None if entro <= 0 else entro)
+    return {"scadenze": righe, "senza_scadenza": await A.senza_scadenza(db_dati()), "entro": entro}
 
 
 @bp.get("/fasi-2015")
 @richiede_voce("prevenzione_incendi", "mostra")
 async def fasi_2015():
     """Scadenze del piano di adeguamento antincendio del D.M. 19/3/2015 (con le proroghe)."""
-    richiede_ente_nocobase()
-    fasi = (await db_nocobase().scalars(select(Fase2015).where(Fase2015.valido_al.is_(None))
+    richiede_ente_dati()
+    fasi = (await db_dati().scalars(select(Fase2015).where(Fase2015.valido_al.is_(None))
                                         .order_by(Fase2015.articolo, Fase2015.fase))).all()  # fmt: skip
     return {"fasi": [{"articolo": f.articolo, "fase": f.fase, "descrizione": f.descrizione,
                       "scadenza": _valore(f.scadenza), "norma": f.norma} for f in fasi]}  # fmt: skip

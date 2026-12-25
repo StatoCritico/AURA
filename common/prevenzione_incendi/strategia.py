@@ -23,7 +23,7 @@ from typing import Any
 from sqlalchemy import JSON, Boolean, Date, Integer, Numeric, SmallInteger, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from common.nocobase.modelli import IMPORTO, MQ, BaseNocobase, _fk, _i, _id, _s, _Sistema
+from common.dati_ente.modelli import IMPORTO, MQ, BaseDati, _fk, _i, _id, _s, _Sistema
 
 OSPEDALE, AMB_GRANDE, AMB_PICCOLO, ALTRA = (
     "Oltre 25 posti letto", "Ambulatorio oltre 1000 m²", "Ambulatorio 500-1000 m²", "Altra struttura")
@@ -71,7 +71,7 @@ def _anno():
     return mapped_column(SmallInteger, info=_i("Anno", minimo=2000, massimo=2100))
 
 
-class Struttura(_Sistema, BaseNocobase):
+class Struttura(_Sistema, BaseDati):
     """Struttura del documento di strategia: una sede, o un suo padiglione valutato da solo."""
 
     __tablename__ = "pi_strutture"
@@ -96,7 +96,7 @@ class Struttura(_Sistema, BaseNocobase):
     ordine: Mapped[int | None] = _ordine()
 
 
-class Lotto(_Sistema, BaseNocobase):
+class Lotto(_Sistema, BaseDati):
     """Lotto o blocco della struttura, per la percentuale di superficie adeguata."""
 
     __tablename__ = "pi_lotti"
@@ -111,7 +111,7 @@ class Lotto(_Sistema, BaseNocobase):
     descrizione: Mapped[str | None] = _lungo("Descrizione")
 
 
-class Finanziamento(_Sistema, BaseNocobase):
+class Finanziamento(_Sistema, BaseDati):
     __tablename__ = "pi_finanziamenti"
     id: Mapped[int] = _id()
     nome: Mapped[str] = _testo("Finanziamento")
@@ -123,7 +123,7 @@ class Finanziamento(_Sistema, BaseNocobase):
     descrizione: Mapped[str | None] = _lungo("Descrizione")
 
 
-class InterventoPI(_Sistema, BaseNocobase):
+class InterventoPI(_Sistema, BaseDati):
     """Lavori di adeguamento con costo e scadenza di legge a cui servono."""
 
     __tablename__ = "pi_interventi"
@@ -142,7 +142,7 @@ class InterventoPI(_Sistema, BaseNocobase):
     contratto_id: Mapped[int | None] = _fk("contratti", "Contratto")
 
 
-class Incarico(_Sistema, BaseNocobase):
+class Incarico(_Sistema, BaseDati):
     """Incarico a un professionista antincendio."""
 
     __tablename__ = "pi_incarichi"
@@ -155,7 +155,7 @@ class Incarico(_Sistema, BaseNocobase):
     data: Mapped[date | None] = mapped_column(Date, info=_i("Data"))
 
 
-class Stima(_Sistema, BaseNocobase):
+class Stima(_Sistema, BaseDati):
     """Importi comunicati ad altri (es. comitato regionale), accanto a quelli calcolati dagli interventi."""
 
     __tablename__ = "pi_stime"
@@ -168,7 +168,7 @@ class Stima(_Sistema, BaseNocobase):
     destinatario: Mapped[str | None] = _testo("Comunicato a", 150)
 
 
-class SpesaSGSA(_Sistema, BaseNocobase):
+class SpesaSGSA(_Sistema, BaseDati):
     __tablename__ = "pi_spese_sgsa"
     id: Mapped[int] = _id()
     anno: Mapped[int] = _anno()
@@ -178,7 +178,7 @@ class SpesaSGSA(_Sistema, BaseNocobase):
     descrizione: Mapped[str | None] = _lungo("Descrizione", aiuto="Es. ricompreso nel servizio di vigilanza")
 
 
-class SquadraSede(_Sistema, BaseNocobase):
+class SquadraSede(_Sistema, BaseDati):
     """Struttura soggetta a SGSA: squadra antincendio e centro di gestione delle emergenze."""
 
     __tablename__ = "pi_sgsa"
@@ -197,7 +197,7 @@ class SquadraSede(_Sistema, BaseNocobase):
     ordine: Mapped[int | None] = _ordine()
 
 
-class Addetti(_Sistema, BaseNocobase):
+class Addetti(_Sistema, BaseDati):
     """Totale degli addetti antincendio designati, senza nomi."""
 
     __tablename__ = "pi_addetti"
@@ -207,7 +207,7 @@ class Addetti(_Sistema, BaseNocobase):
     atto: Mapped[str | None] = _testo("Atto di designazione")
 
 
-class Formazione(_Sistema, BaseNocobase):
+class Formazione(_Sistema, BaseDati):
     __tablename__ = "pi_formazione"
     id: Mapped[int] = _id()
     anno: Mapped[int] = _anno()
@@ -221,7 +221,7 @@ class Formazione(_Sistema, BaseNocobase):
     costo_sostenuto: Mapped[Decimal | None] = mapped_column(IMPORTO, info=_i("Costo sostenuto €"))
 
 
-class PianoEmergenza(_Sistema, BaseNocobase):
+class PianoEmergenza(_Sistema, BaseDati):
     __tablename__ = "pi_piani_emergenza"
     id: Mapped[int] = _id()
     sede_id: Mapped[int] = _fk("sedi", "Sede", nullable=False)
@@ -232,7 +232,7 @@ class PianoEmergenza(_Sistema, BaseNocobase):
     documento: Mapped[str | None] = _testo("Documento", 400, aiuto="Percorso del file")
 
 
-class Evento(_Sistema, BaseNocobase):
+class Evento(_Sistema, BaseDati):
     """Incendi e principi di incendio."""
 
     __tablename__ = "pi_eventi"
@@ -247,7 +247,7 @@ class Evento(_Sistema, BaseNocobase):
     segnalato_regione: Mapped[bool | None] = mapped_column(Boolean, info=_i("Inserito nel portale regionale"))
 
 
-class ScadenzaLegge(_Sistema, BaseNocobase):
+class ScadenzaLegge(_Sistema, BaseDati):
     """Scadenze del D.M. 19/3/2015 per tipologia e step, con le proroghe."""
 
     __tablename__ = "pi_scadenze_legge"
@@ -264,7 +264,7 @@ class ScadenzaLegge(_Sistema, BaseNocobase):
     da_verificare: Mapped[bool] = mapped_column(Boolean, default=False, info=_i("Da verificare"))
 
 
-class Riferimento(_Sistema, BaseNocobase):
+class Riferimento(_Sistema, BaseDati):
     __tablename__ = "pi_riferimenti"
     id: Mapped[int] = _id()
     tipo: Mapped[str] = _scelta("Tipo", TIPI_RIFERIMENTO)
@@ -275,7 +275,7 @@ class Riferimento(_Sistema, BaseNocobase):
     ordine: Mapped[int | None] = _ordine()
 
 
-class Componente(_Sistema, BaseNocobase):
+class Componente(_Sistema, BaseDati):
     """Gruppo di lavoro della prevenzione incendi."""
 
     __tablename__ = "pi_gruppo"
@@ -283,14 +283,14 @@ class Componente(_Sistema, BaseNocobase):
     nome: Mapped[str] = _testo("Nome e cognome", 150, aiuto="Con il titolo, es. Ing. Maria Rossi")
     unita: Mapped[str | None] = _testo("Unità operativa")
     ruolo: Mapped[str] = _scelta("Ruolo", RUOLI_GRUPPO, default="Componente")
-    utente: Mapped[str | None] = _testo("Utente di AURA", 100, aiuto="Nome utente o e-mail: solo il RTA in carica firma il documento. "
+    utente: Mapped[str | None] = _testo("Utente di AURA", 100, aiuto="Si sceglie dal cognome: solo il RTA in carica firma il documento. "
                                         "RTA e utente li indica l'amministratore")
     dal: Mapped[date | None] = mapped_column(Date, info=_i("Dal"))
     al: Mapped[date | None] = mapped_column(Date, info=_i("Al", aiuto="Vuoto se è nel gruppo"))
     ordine: Mapped[int | None] = _ordine()
 
 
-class Edizione(_Sistema, BaseNocobase):
+class Edizione(_Sistema, BaseDati):
     """Edizione annuale del documento di strategia."""
 
     __tablename__ = "pi_edizioni"
@@ -307,7 +307,7 @@ class Edizione(_Sistema, BaseNocobase):
     istantanea: Mapped[dict | None] = mapped_column(JSON(none_as_null=True), info=_s("Dati al momento della firma"))
 
 
-class TestoEdizione(_Sistema, BaseNocobase):
+class TestoEdizione(_Sistema, BaseDati):
     """Paragrafo dell'edizione. Nel testo: {{segnaposto}} per i valori, [[tabella:nome]] su una riga per le tabelle."""
 
     __tablename__ = "pi_testi"

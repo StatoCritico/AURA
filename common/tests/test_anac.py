@@ -24,8 +24,8 @@ from common.archivi import anac as popola_anac
 from common.archivi import popola
 from common.cpv.modelli import CodiceCpv
 from common.models import Base, Ente
-from common.nocobase import prova
-from common.nocobase.modelli import Cig, Contratto
+from common.dati_ente import prova
+from common.dati_ente.modelli import Cig, Contratto
 from common.tests import anac_finti as F
 
 ADESSO = datetime(2026, 12, 22, 10, 0)

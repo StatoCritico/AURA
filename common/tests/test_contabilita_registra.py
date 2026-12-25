@@ -24,8 +24,8 @@ from common.contabilita.modelli import (
     Sal,
 )
 from common.models import Base, Ente
-from common.nocobase import prova, scrittura
-from common.nocobase.modelli import Cig, Contratto, Operatore
+from common.dati_ente import prova, scrittura
+from common.dati_ente.modelli import Cig, Contratto, Operatore
 from common.tests import fatture_finte as X
 
 

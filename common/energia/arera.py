@@ -25,7 +25,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from common.energia.registro import RegolaViolata, Sezione, Tabella, testo
 from common.energia.riferimenti import attivi, finale, impianti, in_ordine, nome_impianto, rif
-from common.nocobase.modelli import IMPORTO, BaseNocobase, _i, _id, _Sistema
+from common.dati_ente.modelli import IMPORTO, BaseDati, _i, _id, _Sistema
 
 GIORNI_VARIAZIONE = 15
 SOGLIA_ESONERO_KW = 100
@@ -40,7 +40,7 @@ KW = Numeric(12, 3)
 _CODICE_FISCALE = re.compile(r"\b[A-Z]{6}[0-9LMNP-V]{2}[A-Z][0-9LMNP-V]{2}[A-Z][0-9LMNP-V]{3}[A-Z]\b", re.I)
 
 
-class AnagraficaArera(_Sistema, BaseNocobase):
+class AnagraficaArera(_Sistema, BaseDati):
     """Dato dell'ente nell'Anagrafica operatori di ARERA."""
 
     __tablename__ = "energia_arera_anagrafica"
@@ -60,7 +60,7 @@ class AnagraficaArera(_Sistema, BaseNocobase):
     ricevuta: Mapped[str | None] = mapped_column(String(255), info=_i("Ricevuta"))
 
 
-class AdempimentoArera(_Sistema, BaseNocobase):
+class AdempimentoArera(_Sistema, BaseDati):
     """Scadenza verso ARERA (indagine annuale, contributo, separazione contabile)."""
 
     __tablename__ = "energia_arera_adempimenti"
@@ -84,7 +84,7 @@ class AdempimentoArera(_Sistema, BaseNocobase):
     fonte: Mapped[str | None] = mapped_column(String(255), info=_i("Fonte della scadenza"))
 
 
-class ProduzioneArera(_Sistema, BaseNocobase):
+class ProduzioneArera(_Sistema, BaseDati):
     """Dati annuali di produzione di un impianto per l'indagine di ARERA."""
 
     __tablename__ = "energia_arera_produzioni"

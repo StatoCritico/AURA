@@ -31,11 +31,11 @@ from deps import (
     audit,
     autenticato,
     db,
-    db_nocobase,
+    db_dati,
     ente,
     ente_id,
     impostazioni,
-    richiede_ente_nocobase,
+    richiede_ente_dati,
     utente,
 )
 from flask import Blueprint, current_app, request
@@ -44,9 +44,9 @@ from sqlalchemy import select
 from web import ErroreApi, allegato, allegato_foglio, formato_foglio, nessun_contenuto
 
 from common import percorsi
-from common.nocobase import scrittura
-from common.nocobase.db import colonne_presenti
-from common.nocobase.modelli import Ambito, Catasto, Comune, Padiglione, Sede
+from common.dati_ente import scrittura
+from common.dati_ente.db import colonne_presenti
+from common.dati_ente.modelli import Ambito, Catasto, Comune, Padiglione, Sede
 from common.patrimonio import belfiore
 from common.patrimonio import elenco_ente as EE
 from common.patrimonio import fogli
@@ -462,7 +462,7 @@ async def lavori_crea():
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Sedi non valide") from e
     if not ids or len(ids) > MAX_SEDI:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Scegli da 1 a {MAX_SEDI} sedi")
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     async with _client() as c:
         try:
             sessione = await _sessione_pronta(c, "sister")
@@ -540,8 +540,8 @@ ELENCO_ENTE = "_elenco_ente"  # sottocartella di `visure` con i confronti (JSON 
 
 
 async def _confronta_elenco(elenco: list[dict]) -> EE.Confronto:
-    richiede_ente_nocobase()
-    s = db_nocobase()
+    richiede_ente_dati()
+    s = db_dati()
     sedi = {x.id: x for x in (await s.scalars(await scrittura.seleziona(s, Sede))).all()}
     padiglioni = list((await s.scalars(await scrittura.seleziona(s, Padiglione))).all())
     comuni = await P._comuni_per_id()
@@ -699,7 +699,7 @@ async def _documenti_del_lavoro(l: VisuraLavoro) -> list[VisuraDocumento]:
 async def _sedi_e_ambiti(sede_ids: set[int]) -> tuple[dict[int, Sede], dict[int, Ambito]]:
     if not sede_ids:
         return {}, {}
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     sedi = {s.id: s for s in await P._per_id("sedi", sede_ids)}
     ambiti = {a.id: a for a in await P._per_id("ambiti", {s.ambito_id for s in sedi.values()})}
     return sedi, ambiti

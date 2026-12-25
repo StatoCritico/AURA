@@ -1,22 +1,22 @@
-"""Patrimonio (AURA, progettazione/aura_patrimonio.md e aura_nocobase.md): ambiti, comuni, sedi,
-padiglioni e unità catastali delle tabelle REALI di NocoBase (database in produzione, fonte
+"""Patrimonio (AURA, progettazione/aura_patrimonio.md e aura_dati_ente.md): ambiti, comuni, sedi,
+padiglioni e unità catastali delle tabelle REALI dei dati (database in produzione, fonte
 autorevole), visure e dati di visura nel database di AURA.
 
 - CRUD generico per tabella (`/api/v1/patrimonio/<tabella>`), con paginazione, filtri
   (`f.<campo>=valore`, più valori separati da "|", `_vuoto` = nullo), ricerca (`q`),
   ordinamento, righe chiuse (`storico=1`), modifica a blocchi (tutto o niente), selettori,
   esportazione e reimportazione in .ods/.xlsx/.csv con anteprima delle differenze;
-- regole di NocoBase: nessuna riga si cancella ("elimina" chiude valido_al), origine "aura",
+- regole: nessuna riga si cancella ("elimina" chiude valido_al), origine "aura",
   modificato_da = utente AURA, colonne di sistema in sola lettura, colonne facoltative (v7/v8)
   solo se presenti; i rifiuti dei trigger tornano come errori leggibili (422);
 - mappa: configurazione e sedi con le coordinate per la pagina web/mappa3d (MapLibre, ripresa da
   EuGEnio) e proxy delle tessere (ripiego quando il browser non le riceve; catasto sempre);
 - visure: scaricamento con visura-api, archivio dei file nella cartella del catasto e
-  allineamento della tabella `catasto` di NocoBase (con anteprima) e di catasto_visure.
+  allineamento della tabella `catasto` (con anteprima) e di catasto_visure.
 
 Permessi: voce "patrimonio" della matrice dei gruppi (`richiede_voce`): "mostra" per leggere,
 "usa" per modificare. Le rotte della mappa (`/mappa/...`) si aprono anche con le voci Manutenzione
-ed Energia (elenco degli edifici con la mappa 3D, 11/12/2026). I dati di NocoBase sono dell'ente NOCOBASE_ENTE (se indicato).
+ed Energia (elenco degli edifici con la mappa 3D, 11/12/2026). I dati dell\'ente sono dell'ente ENTE_DATI (se indicato).
 """
 
 from __future__ import annotations
@@ -38,9 +38,9 @@ from typing import Any
 
 import httpx
 from common.models import Ruolo, Struttura, User
-from common.nocobase import scrittura
-from common.nocobase.db import colonne_presenti, messaggio_errore
-from common.nocobase.modelli import Catasto, Comune, Operatore, Rup, Sede
+from common.dati_ente import scrittura
+from common.dati_ente.db import colonne_presenti, messaggio_errore
+from common.dati_ente.modelli import Catasto, Comune, Operatore, Rup, Sede
 from common.patrimonio import allinea, archivio_catasto, belfiore, contorni, fogli, identifica, mappa, tabelle
 from common.patrimonio import suggerimenti as SUG
 from common.patrimonio import tetti as falde_tetti
@@ -59,7 +59,7 @@ from common.patrimonio.modelli import (
     TettoScelto,
     Visura,
     VisuraDocumento,
-    di_nocobase,
+    tabella_dei_dati,
 )
 from common.patrimonio.tabelle import ValoreNonValido
 from common.patrimonio import contorni_notte  # 17/12/2026: giro notturno dei contorni (riepilogo)
@@ -86,11 +86,11 @@ from deps import (
     audit,
     autenticato,
     db,
-    db_nocobase,
+    db_dati,
     ente,
     ente_id,
     impostazioni,
-    richiede_ente_nocobase,
+    richiede_ente_dati,
     utente,
 )
 from web import ErroreApi, allegato, nessun_contenuto
@@ -202,6 +202,12 @@ def lettura_mappa(vista):
     return wraps(vista)(autenticato(modulo=None)(interna))
 
 
+def lettura_dintorni(vista):
+    """Fonti, tetti e tessere: servono anche al «Contesto» del visualizzatore BIM (bim/src/web/adattatore/contesto3d.ts)."""
+    interna = _controlla_voce((*VOCI_MAPPA, "bim"), "mostra")(vista) if _controlla_voce is not None else vista
+    return wraps(vista)(autenticato(modulo=None)(interna))
+
+
 def _controlla_lettura_contratti(vista):
     voci = ("prevenzione_incendi", "contratti")
     interna = _controlla_voce(voci, "mostra")(vista) if _controlla_voce is not None else vista
@@ -217,18 +223,18 @@ def _filtri() -> dict[str, str]:
 
 
 def _sessione(tabella: str):
-    return db_nocobase() if di_nocobase(tabella) else db()
+    return db_dati() if tabella_dei_dati(tabella) else db()
 
 
 async def _presenti(tabella: str) -> set[str] | None:
-    """Colonne reali delle tabelle di NocoBase (None per le tabelle di AURA: tutte)."""
-    if not di_nocobase(tabella):
+    """Colonne reali delle tabelle dei dati (None per le tabelle di AURA: tutte)."""
+    if not tabella_dei_dati(tabella):
         return None
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     if "strutture" in tabelle.elenchi_di(tabella):
         righe = (await db().scalars(select(Struttura).where(Struttura.ente_id == ente_id()).order_by(Struttura.ordine, Struttura.codice))).all()
         tabelle.ELENCHI.set({"strutture": {s.id: f"{s.codice} – {s.descrizione}" + ("" if s.attiva else " (non attiva)") for s in righe}})
-    return set(await colonne_presenti(db_nocobase(), MODELLI[tabella]))
+    return set(await colonne_presenti(db_dati(), MODELLI[tabella]))
 
 
 def _storico() -> bool:
@@ -237,9 +243,9 @@ def _storico() -> bool:
 
 async def _query(tabella: str, con_filtri: bool = True, presenti: set[str] | None = None):
     m = MODELLI[tabella]
-    if di_nocobase(tabella):
-        richiede_ente_nocobase()
-        q = await scrittura.seleziona(db_nocobase(), m, anche_chiusi=_storico())
+    if tabella_dei_dati(tabella):
+        richiede_ente_dati()
+        q = await scrittura.seleziona(db_dati(), m, anche_chiusi=_storico())
     else:
         q = select(m).where(m.ente_id == ente_id())
     if con_filtri:
@@ -252,9 +258,9 @@ async def _query(tabella: str, con_filtri: bool = True, presenti: set[str] | Non
 
 async def _oggetto(tabella: str, id_: int):
     m = MODELLI[tabella]
-    if di_nocobase(tabella):
-        richiede_ente_nocobase()
-        o = await scrittura.leggi(db_nocobase(), m, id_)
+    if tabella_dei_dati(tabella):
+        richiede_ente_dati()
+        o = await scrittura.leggi(db_dati(), m, id_)
     else:
         o = await db().get(m, id_)
         if o is not None and o.ente_id != ente_id():
@@ -268,8 +274,8 @@ async def _per_id(tabella: str, ids: set) -> list:
     if not ids:
         return []
     m = MODELLI.get(tabella) or SOLO_RIFERIMENTI[tabella]
-    if di_nocobase(tabella):  # anche le righe chiuse: un riferimento resta leggibile
-        q = await scrittura.seleziona(db_nocobase(), m, anche_chiusi=True)
+    if tabella_dei_dati(tabella):  # anche le righe chiuse: un riferimento resta leggibile
+        q = await scrittura.seleziona(db_dati(), m, anche_chiusi=True)
     else:
         q = select(m).where(m.ente_id == ente_id())
     return list((await _sessione(tabella).scalars(q.where(m.id.in_(ids)))).all())
@@ -281,7 +287,7 @@ async def _nomi(tabella: str, oggetti: list) -> list[str]:
     nomi = [tabelle.etichetta(tabella, o) for o in oggetti]
     if tabella != "sedi_attivita_pi" or not oggetti:
         return nomi
-    codici = dict((await db_nocobase().execute(select(Sede.id, Sede.codice).where(Sede.id.in_({o.sede_id for o in oggetti})))).all())
+    codici = dict((await db_dati().execute(select(Sede.id, Sede.codice).where(Sede.id.in_({o.sede_id for o in oggetti})))).all())
     return [f"{codici.get(o.sede_id, '?')} – {n}" for o, n in zip(oggetti, nomi, strict=True)]
 
 
@@ -319,7 +325,7 @@ async def descrizione():
     uscita = {}
     for t in MODELLI:
         presenti = await _presenti(t)
-        uscita[t] = {"colonne": tabelle.descrivi(t, presenti), "nocobase": di_nocobase(t),
+        uscita[t] = {"colonne": tabelle.descrivi(t, presenti), "dei_dati": tabella_dei_dati(t),
                      "sola_lettura": t in TABELLE_SOLA_LETTURA}  # fmt: skip
     return uscita
 
@@ -327,7 +333,7 @@ async def descrizione():
 # --------------------------------------------------------------------------- mappa
 
 @bp.get("/mappa/config")
-@lettura_mappa
+@lettura_dintorni
 async def mappa_config():
     # vista d'apertura e nome del territorio dal profilo dell'ente (migrazione 0118), altrimenti l'Italia
     e = ente()
@@ -359,10 +365,10 @@ async def mappa_sedi():
     presenti = await _presenti("sedi")
     q = await _query("sedi", presenti=presenti)
     # i raggruppamenti territoriali sono entità di area, senza luogo fisico: fuori dalla mappa e dal conteggio
-    sedi = [s for s in (await db_nocobase().scalars(q.order_by(Sede.codice))).all() if mappa.ha_posizione(s.tipo)]
+    sedi = [s for s in (await db_dati().scalars(q.order_by(Sede.codice))).all() if mappa.ha_posizione(s.tipo)]
     grezze = {}
     if sedi:
-        righe = await db_nocobase().execute(select(
+        righe = await db_dati().execute(select(
             Sede.id, type_coerce(Sede.latitudine, String), type_coerce(Sede.longitudine, String),
         ).where(Sede.id.in_([s.id for s in sedi])))  # fmt: skip
         grezze = {r[0]: (r[1], r[2]) for r in righe}
@@ -408,7 +414,7 @@ def _motivo(e: Exception) -> str:
 
 
 @bp.get("/mappa/tessere/<fonte>/<int:z>/<int:x>/<int:y>.png")
-@lettura_mappa
+@lettura_dintorni
 async def tessera(fonte: str, z: int, x: int, y: int):
     f = mappa.fonti().get(fonte)
     if f is None:
@@ -458,10 +464,10 @@ async def mappa_contorni():
         return {"contorni": {}, "errori": {}}
     if not contorni.wfs():
         return {"contorni": {}, "errori": {}, "spento": True}
-    richiede_ente_nocobase()
-    q = await scrittura.seleziona(db_nocobase(), Sede)
-    sedi = [s for s in (await db_nocobase().scalars(q.where(Sede.id.in_(ids)))).all() if mappa.ha_posizione(s.tipo)]
-    dati = await identifica.ingressi(db_nocobase(), await _sessione_identifica(), [s.id for s in sedi],
+    richiede_ente_dati()
+    q = await scrittura.seleziona(db_dati(), Sede)
+    sedi = [s for s in (await db_dati().scalars(q.where(Sede.id.in_(ids)))).all() if mappa.ha_posizione(s.tipo)]
+    dati = await identifica.ingressi(db_dati(), await _sessione_identifica(), [s.id for s in sedi],
                                      impostazioni().archivio_dir, ente_id(), sedi) if sedi else {}  # fmt: skip
     cartella = contorni.cartella(impostazioni().archivio_dir)
     uscita: dict[str, dict] = {}
@@ -506,7 +512,7 @@ async def mappa_contorni():
 async def mappa_contorni_riepilogo():
     """Esito dell'ultimo giro notturno dei contorni (common/patrimonio/contorni_notte.py), la
     finestra impostata e il numero di file pronti."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     cartella = contorni.cartella(impostazioni().archivio_dir)
     f = contorni_notte.finestra()
     try:
@@ -597,7 +603,7 @@ def _tetto_json(t) -> dict:
 
 
 @bp.get("/mappa/tetti")
-@lettura_mappa
+@lettura_dintorni
 async def mappa_tetti():
     """Tetti scelti dagli utenti dell'ente: {"tetti": {"archivio|corpo": {f, i, g, q, a, u, t}}, "modificabile": bool}.
     `falde`: si possono salvare anche giro, gronda e falde disegnate (migrazione 0149)."""
@@ -746,12 +752,12 @@ async def _sessione_identifica_obbligatoria():
 
 
 async def _sede_identifica(sede_id) -> Sede:
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     try:
         sid = int(sede_id)
     except (TypeError, ValueError) as e:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Indicare la sede") from e
-    s = await scrittura.leggi(db_nocobase(), Sede, sid, anche_chiusi=False)
+    s = await scrittura.leggi(db_dati(), Sede, sid, anche_chiusi=False)
     if s is None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Sede non trovata")
     return s
@@ -792,9 +798,9 @@ async def identifica_stato():
     """Sede da correggere: punto, righe della tabella catasto raggruppate per particella (con il codice
     Belfiore del comune catastale), particelle di Identifica, contorno attuale e codici dei comuni."""
     s = await _sede_identifica(request.args.get("sede_id"))
-    comuni = await identifica.comuni_istat(db_nocobase())
+    comuni = await identifica.comuni_istat(db_dati())
     tab = belfiore.tabella(impostazioni().archivio_dir)
-    grezze = (await db_nocobase().execute(select(type_coerce(Sede.latitudine, String), type_coerce(Sede.longitudine, String))
+    grezze = (await db_dati().execute(select(type_coerce(Sede.latitudine, String), type_coerce(Sede.longitudine, String))
                                           .where(Sede.id == s.id))).first() or (None, None)  # fmt: skip
     lat, lon, esito_punto = mappa.coordinate(*grezze)
     unita = await _unita_valide({s.id})
@@ -818,7 +824,7 @@ async def identifica_stato():
             particelle[k]["identifica"] = {"stato": d["stato"], "rif": d["rif"]}
     contorno = None
     if lat is not None:
-        dati = await identifica.ingressi(db_nocobase(), await _sessione_identifica(), [s.id], impostazioni().archivio_dir,
+        dati = await identifica.ingressi(db_dati(), await _sessione_identifica(), [s.id], impostazioni().archivio_dir,
                                          ente_id(), [s])  # fmt: skip
         contorno = contorni.leggi_cache(contorni.cartella(impostazioni().archivio_dir), s.id, dati[s.id].chiave)
     comune = comuni.get(s.comune_id or 0)
@@ -841,7 +847,7 @@ async def identifica_stato():
 async def identifica_particelle():
     """Particelle del WFS dell'AdE attorno a un punto (lat, lon, raggio in metri fino a 600) come
     FeatureCollection, con le sedi che già le hanno (tabella catasto o Identifica)."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     try:
         lat, lon = float(request.args["lat"]), float(request.args["lon"])
         raggio = float(request.args.get("raggio") or identifica.RAGGIO_PREDEFINITO)
@@ -858,7 +864,7 @@ async def identifica_particelle():
             particelle = await identifica.particelle_attorno(c, lat, lon, raggio)
         except (httpx.HTTPError, ValueError, ET.ParseError) as e:
             raise ErroreApi(HTTPStatus.BAD_GATEWAY, f"Particelle non disponibili dal WFS dell'AdE: {_motivo(e)}") from e
-    proprietari = await _proprietari(tab, await identifica.comuni_istat(db_nocobase()))
+    proprietari = await _proprietari(tab, await identifica.comuni_istat(db_dati()))
     features = []
     for p in particelle:
         f = identifica.feature(p, tab)
@@ -873,7 +879,7 @@ async def _operazioni_identifica(corpo: dict) -> tuple[Sede, list[dict], list[st
     togli: [{rif} | {belfiore, foglio, numero}], punto: {lat, lon} | null}. Ogni operazione ha un id
     stabile (le caselle dell'anteprima) e i dati per eseguirla."""
     s = await _sede_identifica(corpo.get("sede_id"))
-    comuni = await identifica.comuni_istat(db_nocobase())
+    comuni = await identifica.comuni_istat(db_dati())
     tab = belfiore.tabella(impostazioni().archivio_dir)
     unita = await _unita_valide({s.id})
     proprietari = await _proprietari(tab, comuni)
@@ -984,10 +990,10 @@ async def identifica_conferma():
     for o in ops:
         if o["tipo"] == "aggiungi_catasto":
             for sub in o["subalterni"]:
-                nuovo = await scrittura.inserisci(db_nocobase(), Catasto, chi, {
+                nuovo = await scrittura.inserisci(db_dati(), Catasto, chi, {
                     "sede_id": s.id, "comune_catastale_id": o["comune_id"], "foglio": o["foglio"],
                     "particella": o["particella"], "subalterno": sub, "principale": False})  # fmt: skip
-                u = await scrittura.leggi(db_nocobase(), Catasto, nuovo)
+                u = await scrittura.leggi(db_dati(), Catasto, nuovo)
                 if u is not None and getattr(u, "uuid", None):
                     uuid_per_rif.setdefault(o["rif"], []).append(u.uuid)
                 fatto["righe_create"] += 1
@@ -998,7 +1004,7 @@ async def identifica_conferma():
                     scrittura.chiudi(u, chi)
                     fatto["righe_chiuse"] += 1
         elif o["tipo"] == "punto":
-            await scrittura.aggiorna_campi(db_nocobase(), Sede, s.id, chi, {"latitudine": o["lat"], "longitudine": o["lon"]})
+            await scrittura.aggiorna_campi(db_dati(), Sede, s.id, chi, {"latitudine": o["lat"], "longitudine": o["lon"]})
             fatto["punto"] = True
     for o in ops:
         if o["tipo"] not in ("includi", "escludi"):
@@ -1018,7 +1024,7 @@ async def identifica_conferma():
         fatto["incluse" if o["tipo"] == "includi" else "escluse"] += 1
     audit(db(), utente(), "identifica", f"sede:{s.id}", "CONFERMA",
           {"sede": s.codice, "operazioni": [o["id"] for o in ops], **fatto})  # fmt: skip
-    await _commit(db_nocobase(), sa)
+    await _commit(db_dati(), sa)
     # visure delle particelle aggiunte (con il permesso «Usa» su Visure)
     visure: dict[str, Any] = {"richieste": 0, "errori": []}
     if corpo.get("visure") and aggiunte:
@@ -1041,7 +1047,7 @@ async def identifica_conferma():
             visure["richieste"] = len(create)
     # contorno ricalcolato subito (niente attesa del giro notturno)
     contorno, errore_contorno = None, None
-    dati = await identifica.ingressi(db_nocobase(), sa, [s.id], impostazioni().archivio_dir, ente_id())
+    dati = await identifica.ingressi(db_dati(), sa, [s.id], impostazioni().archivio_dir, ente_id())
     x = dati.get(s.id)
     if x is not None and x.lat is not None and contorni.wfs():
         try:
@@ -1068,15 +1074,15 @@ async def _cartella():
 
 
 async def _comuni_per_id() -> dict[int, Comune]:
-    q = await scrittura.seleziona(db_nocobase(), Comune, anche_chiusi=True)
-    return {c.id: c for c in (await db_nocobase().scalars(q)).all()}
+    q = await scrittura.seleziona(db_dati(), Comune, anche_chiusi=True)
+    return {c.id: c for c in (await db_dati().scalars(q)).all()}
 
 
 async def _unita_valide(sede_ids: set[int] | None = None) -> list[Catasto]:
-    q = await scrittura.seleziona(db_nocobase(), Catasto)
+    q = await scrittura.seleziona(db_dati(), Catasto)
     if sede_ids is not None:
         q = q.where(Catasto.sede_id.in_(sede_ids))
-    return list((await db_nocobase().scalars(q.order_by(Catasto.id))).all())
+    return list((await db_dati().scalars(q.order_by(Catasto.id))).all())
 
 
 def _particelle(unita: list[Catasto], sede: Sede) -> list[tuple[int | None, str, str]]:
@@ -1160,7 +1166,7 @@ async def visure_sedi():
     from routers.patrimonio_visure import ultimi_documenti
 
     presenti = await _presenti("sedi")
-    sedi = (await db_nocobase().scalars((await _query("sedi", presenti=presenti)).order_by(Sede.codice))).all()
+    sedi = (await db_dati().scalars((await _query("sedi", presenti=presenti)).order_by(Sede.codice))).all()
     etichette = await _etichette("sedi", sedi, presenti)
     unita = await _unita_valide({s.id for s in sedi})
     ambiti = {a.id: a for a in await _per_id("ambiti", {s.ambito_id for s in sedi})}
@@ -1202,7 +1208,7 @@ async def visure_scarica():
     ids = [int(x) for x in corpo.get("sede_ids") or []]
     if not ids or len(ids) > 200:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Scegli da 1 a 200 sedi")
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     sedi = await _per_id("sedi", set(ids))
     comuni = await _comuni_per_id()
     unita = await _unita_valide({s.id for s in sedi})
@@ -1326,7 +1332,7 @@ async def _esistenti_catasto() -> tuple[list[dict[str, Any]], dict[int, CatastoV
 
 
 async def _anteprima_allineamento():
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     cartella = await _cartella()
     files = allinea.leggi_cartella(cartella, _letture_visure)
     for f in files:
@@ -1374,7 +1380,7 @@ async def allinea_conferma():
     nella tabella reale, il resto in catasto_visure; da sopprimere: valido_al chiuso."""
     corpo = request.get_json(silent=True) or {}
     _cartella_, files, scelte, anteprima, visure, dettagli, comuni = await _anteprima_allineamento()
-    nb, aura, chi = db_nocobase(), db(), utente().username
+    nb, aura, chi = db_dati(), db(), utente().username
 
     def scelte_di(voce: str) -> set[str]:
         v = corpo.get(voce)
@@ -1499,22 +1505,35 @@ async def _valida(tabella: str, campi: dict[str, Any], errori: list[dict], dove:
     return valori
 
 
+async def _utente_esistente(valore: str | None, o) -> None:
+    """L'utente di un ruolo si sceglie fra quelli di AURA: con un nome sbagliato il RTA non potrebbe firmare. Un valore già
+    scritto prima resta valido finché non cambia."""
+    if not valore or (o is not None and o.utente == valore):
+        return
+    cercato = valore.strip().lower()
+    if await db().scalar(select(User.id).where(User.ente_id == ente_id(), or_(func.lower(User.username) == cercato, func.lower(User.email) == cercato)).limit(1)) is None:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY,
+                        f"«{valore}» non è un utente di AURA: scegli dall'elenco. Chi non c'è deve prima entrare una volta in AURA")  # fmt: skip
+
+
 async def _regole_pi(tabella: str, valori: dict[str, Any], o) -> dict[str, Any]:
     """Prevenzione incendi (21/12/2026): numero e prossimo rinnovo dell'attività della sede, una sola attività per
     tipo nella sede, sottoclasse e categoria della pratica (common/prevenzione_incendi/attivita.py)."""
     try:
         if tabella == "sedi_attivita_pi":
-            return await PIA.prepara_attivita_sede(db_nocobase(), valori, o)
+            return await PIA.prepara_attivita_sede(db_dati(), valori, o)
         if tabella == "pi_pratiche" and o is None:
-            return await PIA.prepara_pratica(db_nocobase(), valori)
+            return await PIA.prepara_pratica(db_dati(), valori)
         if tabella in STRATEGIA:
             if PIR.riservato(tabella, valori, o) and not utente().ha_ruolo(Ruolo.ADMIN):
                 raise ErroreApi(HTTPStatus.FORBIDDEN, PIR.RISERVATO)
-            return await PIS.prepara(db_nocobase(), tabella, valori, o)
+            if tabella == "pi_gruppo":
+                await _utente_esistente(valori.get("utente"), o)
+            return await PIS.prepara(db_dati(), tabella, valori, o)
         if tabella in REGISTRI_MT and REGISTRI_MT[tabella].prepara is not None:
-            return await REGISTRI_MT[tabella].prepara(db_nocobase(), valori, o)
+            return await REGISTRI_MT[tabella].prepara(db_dati(), valori, o)
         if tabella in REGISTRI:
-            return await _registro(tabella).prepara(db_nocobase(), tabella, valori, o)
+            return await _registro(tabella).prepara(db_dati(), tabella, valori, o)
     except (PIA.RegolaViolata, RegolaRegistro, EN.RegolaViolata) as e:
         raise ErroreApi(HTTPStatus.CONFLICT, str(e)) from e
     return valori
@@ -1526,16 +1545,16 @@ async def _dopo_registro(tabella: str, id_: int, eliminata: Any = None) -> None:
     t = REGISTRI_MT.get(tabella)
     if t is None:
         return
-    await db_nocobase().flush()
+    await db_dati().flush()
     try:
         if eliminata is not None:
             if t.dopo_elimina is not None:
-                await t.dopo_elimina(db_nocobase(), eliminata)
+                await t.dopo_elimina(db_dati(), eliminata)
         else:
             if t.dopo is not None:
-                await t.dopo(db_nocobase(), await _oggetto(tabella, id_))
+                await t.dopo(db_dati(), await _oggetto(tabella, id_))
             if t.attesi:
-                await documenti_mt.aggiorna_documenti(db_nocobase(), t, await _oggetto(tabella, id_))
+                await documenti_mt.aggiorna_documenti(db_dati(), t, await _oggetto(tabella, id_))
     except RegolaRegistro as e:
         raise ErroreApi(HTTPStatus.CONFLICT, str(e)) from e
 
@@ -1543,16 +1562,16 @@ async def _dopo_registro(tabella: str, id_: int, eliminata: Any = None) -> None:
 async def _dopo(tabella: str, o, prima: dict[str, Any] | None = None) -> None:
     """Effetti di una riga salvata o eliminata ([prima]: la pratica com'era): regole di Energia e Affitti, attività soggetta."""
     if tabella in REGISTRI:
-        await _registro(tabella).dopo(db_nocobase(), tabella, o)
+        await _registro(tabella).dopo(db_dati(), tabella, o)
     elif tabella == "pi_pratiche":
         try:
             if prima is not None:
-                await db_nocobase().flush()
-                await PIA.ricalcola_da_pratiche(db_nocobase(), prima)
+                await db_dati().flush()
+                await PIA.ricalcola_da_pratiche(db_dati(), prima)
             if o.valido_al is None and (prima is None or prima["sede_attivita_id"] != o.sede_attivita_id):
-                await PIA.dopo_pratica(db_nocobase(), PIA.foto_pratica(o))
+                await PIA.dopo_pratica(db_dati(), PIA.foto_pratica(o))
         except PIA.RegolaViolata as e:
-            await db_nocobase().rollback()
+            await db_dati().rollback()
             raise ErroreApi(HTTPStatus.CONFLICT, str(e)) from e
 
 
@@ -1571,10 +1590,10 @@ async def _modifica_con_regole(tabella: str, o, valori: dict[str, Any]) -> None:
 
 
 async def _crea(tabella: str, valori: dict[str, Any]):
-    """Nuova riga: in NocoBase con origine "aura" e le sole colonne presenti; in AURA con l'ente."""
+    """Nuova riga: nelle tabelle dei dati con origine "aura" e le sole colonne presenti; in AURA con l'ente."""
     m = MODELLI[tabella]
-    if di_nocobase(tabella):
-        nuovo_id = await scrittura.inserisci(db_nocobase(), m, utente().username, valori)
+    if tabella_dei_dati(tabella):
+        nuovo_id = await scrittura.inserisci(db_dati(), m, utente().username, valori)
         return nuovo_id
     o = m(ente_id=ente_id(), **valori)
     db().add(o)
@@ -1585,13 +1604,13 @@ async def _crea(tabella: str, valori: dict[str, Any]):
 def _modifica(tabella: str, o, valori: dict[str, Any]) -> None:
     for campo, v in valori.items():
         setattr(o, campo, v)
-    if di_nocobase(tabella) and valori:
+    if tabella_dei_dati(tabella) and valori:
         scrittura.segna_modifica(o, utente().username)
 
 
 async def _elimina(tabella: str, o) -> None:
-    """NocoBase: non si cancella mai una riga, si chiude la validità. AURA: si cancella."""
-    if di_nocobase(tabella):
+    """Tabelle dei dati: non si cancella mai una riga, si chiude la validità. Tabelle di AURA: si cancella."""
+    if tabella_dei_dati(tabella):
         scrittura.chiudi(o, utente().username)
     else:
         await db().delete(o)
@@ -1600,9 +1619,9 @@ async def _elimina(tabella: str, o) -> None:
 async def _elimina_con_regole(tabella: str, o) -> None:
     if tabella in STRATEGIA:
         try:
-            await PIR.prima_di_eliminare(db_nocobase(), tabella, o)
+            await PIR.prima_di_eliminare(db_dati(), tabella, o)
         except PIA.RegolaViolata as e:
-            await db_nocobase().rollback()
+            await db_dati().rollback()
             raise ErroreApi(HTTPStatus.CONFLICT, str(e)) from e
     prima = PIA.foto_pratica(o) if tabella == "pi_pratiche" else None
     await _elimina(tabella, o)
@@ -1620,8 +1639,8 @@ def _rifiuta(errori: list[dict]) -> None:
 
 async def _rileggi(tabella: str, id_: int, presenti: set[str] | None):
     o = await _oggetto(tabella, id_)
-    if di_nocobase(tabella):
-        await scrittura.ricarica(db_nocobase(), o)
+    if tabella_dei_dati(tabella):
+        await scrittura.ricarica(db_dati(), o)
     return tabelle.riga(o, presenti)
 
 
@@ -1664,22 +1683,27 @@ async def voci(tabella: str):
     return {"voci": [{"id": o.id, "etichetta": n} for o, n in zip(oggetti, nomi, strict=True)]}
 
 
+async def _persone(elenco: str) -> list[tuple[str | None, str | None, str | None]]:
+    """(valore da scrivere, nome, e-mail): il nome utente per gli utenti di AURA, il nome per le persone (RUP compresi)."""
+    utenti = (await db().execute(select(User.username, User.nome_completo, User.email).where(
+        User.ente_id == ente_id(), User.attivo.is_(True)))).all()  # fmt: skip
+    if elenco == SUG.UTENTI:
+        return [(u.username, u.nome_completo, u.email) for u in utenti]
+    rup = (await db_dati().execute(select(Rup.nome, Rup.email).where(Rup.nome.is_not(None)))).all()
+    return [*((r.nome, r.nome, r.email) for r in rup), *((u.nome_completo, u.nome_completo, u.email) for u in utenti)]
+
+
 async def _noti(elenco: str | None, q: str) -> list[str]:
     """I nomi dell'elenco che contengono [q]."""
     def scelta(sessione, colonna, *condizioni):
         return sessione.scalars(select(colonna).where(colonna.contains(q, autoescape=True), *condizioni).order_by(colonna).limit(SUG.MASSIMO))
 
-    if elenco == SUG.UTENTI:  # si scrive il nome utente; si trova anche per nome e per e-mail
-        cerca = or_(*(c.contains(q, autoescape=True) for c in (User.username, User.nome_completo, User.email)))
-        return list(await db().scalars(select(User.username).where(User.ente_id == ente_id(), User.attivo.is_(True), cerca).limit(SUG.MASSIMO)))
-    if elenco == SUG.PERSONE:
-        return [*await scelta(db_nocobase(), Rup.nome), *await scelta(db(), User.nome_completo, User.ente_id == ente_id(), User.attivo.is_(True))]
     if elenco == SUG.OPERATORI:
-        return list(await scelta(db_nocobase(), Operatore.denominazione))
+        return list(await scelta(db_dati(), Operatore.denominazione))
     if elenco == SUG.COMUNI:
-        return list(await scelta(db_nocobase(), Comune.denominazione))
+        return list(await scelta(db_dati(), Comune.denominazione))
     if elenco == SUG.PROVINCE:
-        return list(set(await scelta(db_nocobase(), Comune.provincia)))
+        return list(set(await scelta(db_dati(), Comune.provincia)))
     if elenco == SUG.STRUTTURE:
         return list(await scelta(db(), Struttura.descrizione, Struttura.ente_id == ente_id(), Struttura.attiva.is_(True)))
     return []
@@ -1693,12 +1717,16 @@ async def suggerimenti(tabella: str, campo: str):
     presenti = await _presenti(tabella)
     if campo not in {c["campo"] for c in tabelle.descrivi(tabella, presenti) if c["tipo"] == "testo" and not c["sola_lettura"]}:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Colonna senza completamento")
+    elenco = SUG.elenco_di(tabella, campo)
+    if elenco in SUG.DI_PERSONE:  # tutte anche senza testo, dal cognome; `etichette` è il nome da mostrare
+        voci_, nomi = SUG.scegli_persone(q, await _persone(elenco))
+        return {"voci": voci_, "etichette": {v: f"{n} ({v})" if elenco == SUG.UTENTI and n != v else n for v, n in nomi.items()}}
     if not q:
         return {"voci": []}
     colonna = MODELLI[tabella].__table__.columns[campo]
     usati = (await _query(tabella, con_filtri=False, presenti=presenti)).with_only_columns(colonna, maintain_column_froms=True)
     usati = usati.where(colonna.contains(q, autoescape=True)).order_by(None).distinct().limit(SUG.MASSIMO)
-    return {"voci": SUG.unisci(q, await _noti(SUG.elenco_di(tabella, campo), q), await _sessione(tabella).scalars(usati))}
+    return {"voci": SUG.unisci(q, await _noti(elenco, q), await _sessione(tabella).scalars(usati))}
 
 
 MAX_CONTRATTI = 3000  # voci del selettore: i più recenti; la griglia cerca solo fra quelle ricevute
@@ -1709,20 +1737,20 @@ MAX_CONTRATTI = 3000  # voci del selettore: i più recenti; la griglia cerca sol
 async def voci_contratti():
     """id e nome dei contratti per la colonna «Contratto» delle tabelle di Prev. incendi: i contratti si vedono e si
     modificano nella loro voce, qui c'è solo la scelta."""
-    richiede_ente_nocobase()
+    richiede_ente_dati()
     m = SOLO_RIFERIMENTI["contratti"]
-    q = (await scrittura.seleziona(db_nocobase(), m)).order_by(m.anno.desc(), m.codice.desc(), m.id.desc())
+    q = (await scrittura.seleziona(db_dati(), m)).order_by(m.anno.desc(), m.codice.desc(), m.id.desc())
     for parola in (request.args.get("q") or "").split():
         q = q.where(m.codice.ilike(f"%{parola}%") | m.titolo.ilike(f"%{parola}%"))
-    oggetti = (await db_nocobase().scalars(q.limit(MAX_CONTRATTI))).all()
+    oggetti = (await db_dati().scalars(q.limit(MAX_CONTRATTI))).all()
     return {"voci": [{"id": o.id, "etichetta": tabelle.etichetta("contratti", o)} for o in oggetti]}
 
 
 async def _collegati(tabella: str, o) -> dict[str, list[dict[str, Any]]]:
     async def elenco_di(t: str, campo: str, valore) -> list[dict[str, Any]]:
         m = MODELLI[t]
-        if di_nocobase(t):
-            q = await scrittura.seleziona(db_nocobase(), m)
+        if tabella_dei_dati(t):
+            q = await scrittura.seleziona(db_dati(), m)
         else:
             q = select(m).where(m.ente_id == ente_id())
         q = tabelle.ordina(q.where(getattr(m, campo) == valore), t, None, None).limit(MAX_ANTEPRIMA)
@@ -1792,7 +1820,7 @@ async def modifica(tabella: str, id_: int):
 @bp.delete(f"/<{TABELLE}:tabella>/<int:id_>")
 @scrittura_
 async def elimina(tabella: str, id_: int):
-    """Nelle tabelle di NocoBase la riga non si cancella: si chiude la validità (valido_al)."""
+    """Nelle tabelle dei dati la riga non si cancella: si chiude la validità (valido_al)."""
     _non_modificabile(tabella)
     o = await _oggetto(tabella, id_)
     await _elimina_con_regole(tabella, o)
@@ -1903,7 +1931,7 @@ async def importa(tabella: str):
     """Reimporta un foglio esportato (o modificato in LibreOffice/Excel): campo "file";
     "conferma" = 1 applica, altrimenti solo anteprima. Righe con ID: modifica; senza: nuove.
     Le colonne si riconoscono per etichetta o nome del campo; le altre (anche quelle di sistema
-    di NocoBase) si ignorano."""
+   ) si ignorano."""
     _non_modificabile(tabella)
     presenti = await _presenti(tabella)
     file = request.files.get("file")
@@ -1929,7 +1957,7 @@ async def importa(tabella: str):
         trovato = per_titolo.get(_norma_titolo(t))
         if trovato and (trovato[0] in modificabili or trovato[0] == "id"):
             indici.append((i, *trovato))
-        elif t and not trovato:  # le colonne di sola lettura (date, ID NocoBase...) si saltano in silenzio
+        elif t and not trovato:  # le colonne di sola lettura (date, identificativi...) si saltano in silenzio
             ignorate.append(t)
     if not any(campo == "id" for _, campo, _ in indici) and not indici:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Nessuna colonna riconosciuta: la prima riga deve avere i titoli")
@@ -1939,7 +1967,7 @@ async def importa(tabella: str):
         if c["tipo"] == "rif" and any(campo == c["campo"] and nome for _, campo, nome in indici):
             rif = c["rif"]
             m = MODELLI.get(rif) or SOLO_RIFERIMENTI[rif]
-            q = (await scrittura.seleziona(db_nocobase(), m)) if di_nocobase(rif) else select(m).where(m.ente_id == ente_id())
+            q = (await scrittura.seleziona(db_dati(), m)) if tabella_dei_dati(rif) else select(m).where(m.ente_id == ente_id())
             oggetti = (await _sessione(rif).scalars(q)).all()
             nomi[c["campo"]] = {n.lower(): x.id for x, n in zip(oggetti, await _nomi(rif, oggetti), strict=True)}
             if rif in ("sedi", "padiglioni"):  # basta anche il solo codice

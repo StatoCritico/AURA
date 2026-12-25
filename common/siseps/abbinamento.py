@@ -96,11 +96,11 @@ def proposte(struttura: M.SisepsStruttura, sedi: list[Sede]) -> list[tuple[Sede,
     return buone[:MASSIMO]
 
 
-async def sedi_di_aura(db_nocobase: AsyncSession) -> list[Sede]:
-    """Sedi (con il comune) dalle tabelle ex NocoBase."""
-    from common.nocobase.modelli import Comune, Sede as SedeN
+async def sedi_di_aura(db_dati: AsyncSession) -> list[Sede]:
+    """Sedi (con il comune) dalle tabelle dei dati."""
+    from common.dati_ente.modelli import Comune, Sede as SedeN
 
-    righe = (await db_nocobase.execute(
+    righe = (await db_dati.execute(
         select(SedeN.id, SedeN.codice, SedeN.denominazione, Comune.denominazione, SedeN.indirizzo, SedeN.localita,
                SedeN.dismessa, SedeN.categoria).outerjoin(Comune, Comune.id == SedeN.comune_id).where(SedeN.valido_al.is_(None))
         .order_by(SedeN.codice))).all()  # fmt: skip

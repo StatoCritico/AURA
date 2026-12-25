@@ -309,6 +309,9 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
       controller: testo,
       fuoco: fuoco,
       chiuso: ammesse != null,
+      subito: c.elenco != null,
+      evidenzia: c.elenco == 'utenti',
+      mostra: _ap.nomeSuggerito,
       cerca: (q) async {
         if (ammesse == null) return _ap.suggerimenti(_tabella, c.campo, q);
         // gli elenchi molto lunghi arrivano a pezzi: quello che manca si cerca sul server

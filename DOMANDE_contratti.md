@@ -46,7 +46,7 @@
 ## Aggiornamento del 29/11/2026 (agente nocobase): contratti sulle tabelle reali di NocoBase
 
 Le domande sull'esportazione e sulla mappa delle colonne sono superate: AURA legge e scrive la
-tabella `contratti` di NocoBase (progettazione/aura_nocobase.md). Domande nuove:
+tabella `contratti` di NocoBase (progettazione/aura_dati_ente.md). Domande nuove:
 
 1. **Codici degli appalti** (**risolto il 29/11**: tabella unica di NocoBase, voci D163-D36C, codice del contratto in
    `contratti.codice_appalti_id`; vedi progettazione/aura_contratti.md). Testo originale: NocoBase ha una tabella `codici_appalti` creata dal servizio di

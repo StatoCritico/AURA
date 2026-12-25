@@ -6,11 +6,11 @@
 - MEF_SCARICA: scarica dal sito del MEF il censimento dell'anno (predefinito il file degli enti del
   Servizio sanitario), tiene le righe dell'ente (codice fiscale) e le salva in mef_immobili;
 - POPOLA_SCARICA: «Popola da banche dati» (common/archivi/popola.py): scarica dalla fonte della
-  tipologia e salva le righe in popola_dati, da confrontare poi con NocoBase (anteprima nell'API):
+  tipologia e salva le righe in popola_dati, da confrontare poi con le tabelle dei dati (anteprima nell'API):
   COMUNI dall'elenco ISTAT, CATASTO dalle particelle di Zornade (server MCP configurato in Archivi),
   ANAC (contratti e operatori) dai file mensili dei CIG e dagli aggiudicatari della BDNCP,
   POSIZIONI dall'indirizzario regionale dell'ANNCSU (common/archivi/anncsu.py): abbina le sedi della
-  richiesta (preparate dall'API, il worker non legge NocoBase) ai civici e salva una riga per sede.
+  richiesta (preparate dall'API, il worker non legge le tabelle dei dati) ai civici e salva una riga per sede.
 
 Un lavoro può durare più del consumer_timeout di RabbitMQ (30 minuti): il messaggio si conferma
 subito dopo la presa in carico e il lavoro prosegue in un task; lo stato resta nel database.

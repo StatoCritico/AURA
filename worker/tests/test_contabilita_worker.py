@@ -23,9 +23,9 @@ from common.contabilita.gestionale import wsdl as W  # noqa: E402
 from common.contabilita.gestionale.modelli import CollegamentoContabile, Sincronizzazione  # noqa: E402
 from common.contabilita.modelli import Fattura  # noqa: E402
 from common.models import Base, Ente  # noqa: E402
-from common.nocobase import prova  # noqa: E402
-from common.nocobase.db import azzera_cache  # noqa: E402
-from common.nocobase.modelli import Contratto  # noqa: E402
+from common.dati_ente import prova  # noqa: E402
+from common.dati_ente.db import azzera_cache  # noqa: E402
+from common.dati_ente.modelli import Contratto  # noqa: E402
 from common.tests import contabilita_gestionale_finto as F  # noqa: E402
 
 CIG = "A00000000A"
@@ -54,7 +54,7 @@ class Giro(unittest.IsolatedAsyncioTestCase):
         self.lavori = self._lavori()
 
     def _lavori(self, **altri):
-        imp = SimpleNamespace(**{"chiave_cifratura": "x", "upload_max_mb": 5, "archivio_dir": self.cartella.name, "nocobase_ente": "", "contabilita_giro": True, **altri})
+        imp = SimpleNamespace(**{"chiave_cifratura": "x", "upload_max_mb": 5, "archivio_dir": self.cartella.name, "ente_dati": "", "contabilita_giro": True, **altri})
         return WC.LavoriContabilita(self.S, imp, http=self.g.http())
 
     async def asyncTearDown(self):
@@ -101,7 +101,7 @@ class Giro(unittest.IsolatedAsyncioTestCase):
         self.assertIn("503", r.errori[0])
 
     async def test_spento(self):
-        for lavori in (self._lavori(contabilita_giro=False), self._lavori(nocobase_ente="altro")):
+        for lavori in (self._lavori(contabilita_giro=False), self._lavori(ente_dati="altro")):
             await self.giro(ORA, lavori)
         await self.imposta(attivo=False)
         await self.giro(ORA)
