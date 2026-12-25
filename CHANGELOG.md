@@ -58,6 +58,12 @@ tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principal
   (`limite_righe`, `?righe=tutte`). Elenchi di RUP e utenti solo all'amministratore. Vale anche per le pagine del BIM.
 - Variabili facoltative: `AURA_ARCHIVI_RETE` e `AURA_ARCHIVI_HOST` (condivisioni montate, volume `/mnt/archivi`), `AURA_FASCICOLO_MAX_MB` (500).
 - Istruzioni: `deploy/datitec/aggiornamenti/2026-12-23_manutenzione_registri.md`.
+## 25/12/2026 – Accordi quadro anche di servizi
+
+- **Migrazione 0220** (`deploy/k8s/sql/0220_accordi_quadro_servizi.sql`): il trigger `trg_contratti_codice_ins` accetta gli accordi quadro di lavori o di servizi (categoria L o S,
+  decisione dell'utente del 10/12/2026); il contratto applicativo prende la categoria del suo accordo quadro e non può averne un'altra. Prima il database rifiutava ogni accordo
+  quadro che non fosse di lavori, anche se le API di AURA lo ammettevano. Codici, numerazione e altre regole invariati; nessun dato modificato.
+- **Compilazione del frontend** (`frontend/Dockerfile`): `flutter build web` con `--no-wasm-dry-run`. Il picco di memoria scende da quasi 5 GB a circa 1,5 GB; analisi e test invariati, app identica.
 
 ## 23/12/2026 – Contabilità: SAL e certificati dai file XPWE, prezzari, fatture, liquidazione, quadro economico
 

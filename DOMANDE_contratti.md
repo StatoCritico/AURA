@@ -83,10 +83,9 @@ e 23:57). Ipotesi fatte nel codice (si cambiano in un punto solo):
    Stato/Regione, POR FESR, art. 20 o misto; e-mail del DEC valida se scritta. Le utenze (U) non nascono dalle proposte (il codice si scrive a mano). Vanno bene?
 2. **Elenchi chiusi** (procedure, finanziamenti, ambiti) e le loro etichette: da confermare, in particolare le
    etichette «Art. 20 L. 67/1988» e «SSD – Servizi sanitari di supporto e direzione» (sigla da spiegare).
-3. **Accordi quadro solo L o S** (decisione del 10/12): il controllo è in AURA (proposte e `POST /contratti`). La
-   definizione esatta di `trg_contratti_codice_ins` **non è nel repository**, quindi la 0098 non lo ricrea: il file
-   di aggiornamento dell'11/12 fa stampare il trigger (`SHOW CREATE TRIGGER`) per correggerlo dopo averlo visto.
-   Finché non è corretto, un accordo quadro di categoria S potrebbe essere rifiutato dal database.
+3. **Accordi quadro solo L o S** (decisione del 10/12, confermata il 25/12): RISOLTO. Il controllo è in AURA
+   (proposte e `POST /contratti`) e, dalla migrazione 0220, anche nel trigger `trg_contratti_codice_ins`: accordo
+   quadro L o S, contratto applicativo con la categoria del suo accordo quadro.
 4. **Data di nascita del contratto creato** = giorno in cui il RUP ha premuto «Crea» (`inviata_il`), scritta in
    `data_avvio_procedura`: decide il codice degli appalti. In alternativa il giorno della creazione del contratto.
 5. ~~**RUP non nella tabella `rup`**~~ **Chiusa l'11/12**: le proposte le scrive solo chi è già RUP (403); se alla

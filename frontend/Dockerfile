@@ -9,9 +9,11 @@ COPY frontend/src/pubspec.yaml ./
 RUN flutter pub get
 
 COPY frontend/src/ ./
+# --no-wasm-dry-run: senza, Flutter fa in parallelo anche una compilazione di prova per WebAssembly (che
+# AURA non usa) e il picco di memoria passa da circa 1,5 a quasi 5 GB: il 25/12/2026 ha bloccato datitec
 RUN flutter analyze --no-fatal-infos --no-fatal-warnings \
     && flutter test \
-    && flutter build web --release --no-web-resources-cdn
+    && flutter build web --release --no-web-resources-cdn --no-wasm-dry-run
 
 # --- Server statico ------------------------------------------------------------------
 FROM nginxinc/nginx-unprivileged:1.27-alpine

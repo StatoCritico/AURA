@@ -1244,8 +1244,9 @@ async def _assegna_codice_appalti(c: Contratto, codice_id: int | None) -> None:
 
 
 async def _controlla_categoria_aq(dati: dict) -> None:
-    """Accordi quadro e contratti applicativi: solo categoria L o S (decisione dell'utente del 10/12/2026;
-    il trigger del database va adeguato, vedi DOMANDE_contratti.md); l'applicativo ha la categoria del suo AQ."""
+    """Accordi quadro e contratti applicativi: solo categoria L o S (decisione dell'utente del 10/12/2026,
+    confermata il 25/12; lo stesso controllo è nel trigger del database dalla migrazione 0220); l'applicativo
+    ha la categoria del suo AQ."""
     from common.nocobase.modelli import SIGLA_AQ, SIGLA_CA
 
     sigla = None
