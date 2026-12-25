@@ -82,7 +82,8 @@ class Archivio(unittest.TestCase):
             A.cartella_documento(r, {**c, "sede": A.DatiSede("..", "../../x")})
         # il codice si riconosce dovunque sia nel nome; UPS: cartella che contiene solo oggetti della sede
         codici = {"9XYZ", "9ABC"}
-        for nome, atteso in (("d_9xyz città", "9XYZ"), ("9XYZ-UPS0001. Sala", "9XYZ"), ("9 ABC Ospedale", "9ABC"), ("9XYZ2_Altra", None), ("Varie", None)):
+        for nome, atteso in (("d_9xyz città", "9XYZ"), ("9XYZ-UPS0001. Sala", "9XYZ"), ("9 ABC Ospedale", "9ABC"), ("9XYZ2_Altra", None), ("Varie", None),
+                             ("d9XYZ città", "9XYZ"), ("t9abc", "9ABC"), ("x9XYZ", None), ("d9XYZ2", None), ("Varie d9XYZ", None)):
             self.assertEqual(A.codice_nel_nome(nome, codici), atteso, nome)
         (r.cartella / "UTA" / "Ospedale" / "9ABC-UTA1").mkdir(parents=True)
         (r.cartella / "UTA" / "Presidi" / "9ABC-1").mkdir(parents=True)
@@ -93,6 +94,13 @@ class Archivio(unittest.TestCase):
         for d, atteso in ((A.DatiSede("9ABC", codici=frozenset(codici)), "Ospedale"), (A.DatiSede("9XYZ", codici=frozenset(codici)), "9xyz - Vecchio nome"),
                           (A.DatiSede("9NEW", "Via Roma", "Città", "distretto"), "d_9NEW Via Roma")):
             self.assertEqual(A.cartella_sede(r.cartella, r.cartella / "UTA", d), atteso)
+        # prefisso attaccato, come nelle procedure: la cartella c'è già (nella materia o in un'altra) e non se ne crea una nuova
+        nuova = A.DatiSede("9NEW", "Via Roma", "Città", "distretto")
+        (r.cartella / "Quadri" / "d9NEW città").mkdir(parents=True)
+        for materia in ("Quadri", "UTA"):
+            self.assertEqual(A.cartella_sede(r.cartella, r.cartella / materia, nuova), "d9NEW città")
+        self.assertEqual(A.indice(r, "quadri", {"9NEW"}), {"sedi": {"9NEW": {"cartelle": ["d9NEW città"], "file": []}}, "altre": []})
+        shutil.rmtree(r.cartella / "Quadri")
         shutil.rmtree(r.cartella / "UTA")
         self.assertEqual(A.sottocartelle(r.cartella), ["Frigo", "Frigo/9xyz - Vecchio nome", "Frigo/9xyz - Vecchio nome/Libretti", "Frigo/9XYZ2_Altra"])
 

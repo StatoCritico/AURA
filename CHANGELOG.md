@@ -3,6 +3,11 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 25/12/2026 – Documenti: cartelle delle sedi con il prefisso attaccato
+
+- **Documenti nelle cartelle degli ambiti**: la sede si riconosce anche con la «d» (distretto) o la «t» (territorio) attaccata al codice, `d1ABC`,
+  oltre che con `d_1ABC`. Solo all'inizio del nome. Nessuna migrazione, solo api. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-25_cartelle_prefisso.md`.
+
 ## 25/12/2026 – Manutenzione: autorizzazioni, impianti e documenti; tabelle da scaricare ovunque
 
 - **Migrazioni 0160-0168**: 0160 titoli di AUA e scarichi; 0161 pratiche INAIL; 0162 CRITER, F-gas, cabine e depositi; 0163 emissioni e scarichi;

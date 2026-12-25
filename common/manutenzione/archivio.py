@@ -8,7 +8,7 @@ l'amministratore ha montato la condivisione e l'ha indicata in `AURA_ARCHIVI_RET
 percorso che il server non vede, non si scrive da nessun'altra parte: si dice che cosa manca e dove si compila.
 
 Suddivisione dell'utente (23/12/2026), uguale in ogni ambito: una cartella per materia con nome fisso (CARTELLE), dentro
-le cartelle delle sedi, che si riconoscono dal codice scritto nel nome, dovunque sia («1ABC città», «d_1ABC città via»,
+le cartelle delle sedi, che si riconoscono dal codice scritto nel nome, dovunque sia («1ABC città», «d_1ABC» o «d1ABC città via»,
 «1ABC - Ospedale», «Ospedale città UPS/1ABC-UPS0001»), anche qualche livello più sotto (`indice`). Il file va nella cartella
 della sede o nella sottocartella, già esistente, scelta da chi carica. Una materia senza cartella
 in CARTELLE non si archivia: si dice, senza inventare una cartella nuova.
@@ -204,13 +204,15 @@ def file_salvato(percorso: str) -> Path:
 
 def codice_nel_nome(nome: str, codici: Container[str]) -> str | None:
     """Il primo codice di sede scritto nel nome come parola intera: «d_1ABC città», «1ABC-UPS0001», «1 ABC Ospedale» sì,
-    «1ABCD» no. [codici] in maiuscolo."""
+    «1ABCD» no. In testa vale anche il prefisso attaccato di distretto o territorio: «d1ABC», «t1ABC». [codici] in maiuscolo."""
     parole = re.findall(r"[^\W_]+", nome.upper())
     for i, p in enumerate(parole):
         if p in codici:
             return p
         if len(p) == 1 and i + 1 < len(parole) and p + parole[i + 1] in codici:
             return p + parole[i + 1]
+        if i == 0 and p[0] in "DT" and p[1:] in codici:
+            return p[1:]
     return None
 
 
@@ -255,14 +257,14 @@ def _sede_dei_figli(cartella: Path, codici: Container[str]) -> str | None:
 
 def cartella_sede(ambito: Path, materia: Path, s: DatiSede) -> str:
     """Cartella della sede dentro quella della materia. Nell'ordine: quella che c'è (prima chi comincia con il codice o
-    con il prefisso «d_», «t_»), quella che contiene solo oggetti della sede, il nome che la sede ha già nelle altre
+    con il prefisso «d_», «t_» o «d», «t»), quella che contiene solo oggetti della sede, il nome che la sede ha già nelle altre
     cartelle dell'ambito, un nome nuovo: codice e comune per gli ospedali, «d_» o «t_», codice e denominazione per distretti
     e territorio, codice e denominazione per le altre."""
     codice = pulisci(s.codice, 20)
     if not codice:
         raise PercorsoNonAmmesso("Codice della sede non valido")
     uno, codici = {codice.upper()}, s.codici or frozenset({codice.upper()})
-    in_testa = re.compile(rf"([a-z]_)?{re.escape(codice)}(?![^\W_])", re.I)
+    in_testa = re.compile(rf"([a-z]_|[dt])?{re.escape(codice)}(?![^\W_])", re.I)
     nomi = _sottocartelle(materia)
     con_codice = [n for n in nomi if codice_nel_nome(n, uno)]
     if con_codice:

@@ -26,7 +26,7 @@ Un registro nuovo: modulo, riga in `registri.py`, voce in `common/gruppi.py` e `
 ## Cartelle dell'archivio
 Ogni ambito ha il suo percorso (`ambiti.percorso_manutenzione`) e replica le stesse cartelle: `archivio.CARTELLE` (materia → cartella).
 Dentro ci sono le cartelle delle sedi; più sotto le suddivisioni sono libere. Dall'inventario di un ambito (70.774 file):
-- il codice della sede non è sempre all'inizio: «1ABC città», «d_1ABC città via» (d_ distretto, t_ territorio: la categoria della sede),
+- il codice della sede non è sempre all'inizio: «1ABC città», «d_1ABC città via» o «d1ABC città via» (d distretto, t territorio: la categoria della sede),
   «1ABC - Ospedale», «Ospedale città UPS/1ABC-UPS0001»; `indice` lo cerca nei nomi di cartelle e file fino a quattro livelli;
 - alcune materie sono divise per attività o per anno (legionella, locali medici, AUA): lì una sede ha più cartelle e file sparsi, e resta un
   gruppo di «altre cartelle» che si aprono a mano;
