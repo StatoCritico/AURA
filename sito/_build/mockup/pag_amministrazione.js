@@ -15,6 +15,8 @@ function paginaGruppi(st) {
   // permessi di esempio per gruppo (Admin, Amministrativi, RUP, Tecnici, Energia, Provveditore, Visitatori)
   const tabella = {
     home: ['usa', 'usa', 'usa', 'usa', 'usa', 'usa', 'usa'], patrimonio: ['usa', 'mostra', 'misto', 'misto', 'mostra', 'mostra', 'mostra'],
+    affitti: ['usa', 'inattivo', 'inattivo', 'inattivo', 'inattivo', 'inattivo', 'inattivo'],
+    bim: ['usa', 'mostra', 'usa', 'usa', 'mostra', 'mostra', 'mostra'],
     contratti: ['usa', 'usa', 'misto', 'mostra', 'mostra', 'usa', 'inattivo'], atti: ['usa', 'usa', 'usa', 'misto', 'misto', 'usa', 'inattivo'],
     manutenzione: ['usa', 'inattivo', 'mostra', 'usa', 'mostra', 'inattivo', 'inattivo'], energia: ['usa', 'inattivo', 'mostra', 'mostra', 'usa', 'inattivo', 'inattivo'],
     archivi: ['usa', 'inattivo', 'inattivo', 'inattivo', 'inattivo', 'inattivo', 'inattivo'], trasparenza: ['usa', 'misto', 'mostra', 'inattivo', 'inattivo', 'mostra', 'inattivo'],

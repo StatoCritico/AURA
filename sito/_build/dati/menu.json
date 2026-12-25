@@ -246,6 +246,308 @@
    ]
   },
   {
+   "chiave": "bim",
+   "etichetta": "BIM",
+   "icona": "view_in_ar",
+   "descrizione": "Modelli IFC delle sedi nel browser: visualizzatore 3D con le classi da accendere e spegnere, ricerche e quantità, interferenze, IDS, confronto fra versioni, segnalazioni BCF, giornale dei lavori, scambio con ACDat esterni, ontologia dell'ente.",
+   "fonte": "frontend/src/lib/ui/bim/bim_page.dart",
+   "schede": [
+    {
+     "chiave": "sedi",
+     "etichetta": "Sedi",
+     "permesso": "bim.sedi",
+     "icona_material": "apartment_outlined",
+     "descrizione": "Le sedi con il numero dei loro modelli: quella scelta vale per tutta la voce.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Codice, nome o comune",
+      "Ambito",
+      "Solo con modelli",
+      "Apri i modelli della sede"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "modelli",
+     "etichetta": "Modelli",
+     "permesso": "bim.modelli",
+     "icona_material": "view_in_ar_outlined",
+     "descrizione": "I modelli IFC della sede: caricamento, disciplina, fase, versioni e conversione.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Nuovo modello",
+      "Dal computer / Prendi dall'archivio",
+      "Apri insieme",
+      "Apri",
+      "IFC",
+      "FRAG",
+      "Riconverti",
+      "Nuova versione"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "carica",
+       "etichetta": "Caricare un modello",
+       "descrizione": "File .ifc o .ifczip dal computer o dall'archivio; la conversione parte da sola."
+      },
+      {
+       "chiave": "versioni",
+       "etichetta": "Versioni",
+       "descrizione": "Ogni versione resta: si riapre, si scarica e si confronta."
+      }
+     ]
+    },
+    {
+     "chiave": "visualizzatore",
+     "etichetta": "Visualizzatore",
+     "permesso": "bim.visualizzatore",
+     "icona_material": "threed_rotation",
+     "descrizione": "Più modelli insieme nel browser: classi, piani, proprietà, sezioni, misure, viste, colori, piante e tavole.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Modelli",
+      "Segnala",
+      "Classi",
+      "Struttura",
+      "Sezioni",
+      "Misure",
+      "Viste",
+      "Colora",
+      "Tavole"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "classi",
+       "etichetta": "Classi",
+       "descrizione": "Albero delle classi IFC con i nomi in italiano: si accendono e si spengono modelli, classi e tipi."
+      },
+      {
+       "chiave": "elementi",
+       "etichetta": "Elementi e proprietà",
+       "descrizione": "Proprietà, quantità e materiali dell'elemento scelto; isola, nascondi, trasparenza, struttura per piani."
+      },
+      {
+       "chiave": "sezioni",
+       "etichetta": "Sezioni e misure",
+       "descrizione": "Tagli orizzontali, verticali, su una faccia o a scatola; lunghezze, aree, angoli e volumi."
+      },
+      {
+       "chiave": "viste",
+       "etichetta": "Viste e colori",
+       "descrizione": "Viste salvate e colori per valore di una proprietà."
+      },
+      {
+       "chiave": "tavole",
+       "etichetta": "Piante e tavole",
+       "descrizione": "Piante e prospetti in scala con quote, in DXF, PDF e immagine."
+      }
+     ]
+    },
+    {
+     "chiave": "esplora",
+     "etichetta": "Esplora",
+     "permesso": "bim.esplora",
+     "icona_material": "manage_search",
+     "descrizione": "Ricerche negli elementi per classe, proprietà, piano, materiale e quantità, con i totali e l'esportazione.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Aggiungi filtro",
+      "Cerca",
+      "Evidenzia",
+      "Isola",
+      "Raggruppa",
+      "Salva la ricerca",
+      "Esporta (CSV, Excel, JSON)"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
+     "chiave": "verifica",
+     "etichetta": "Verifica progetto",
+     "permesso": "bim.verifica",
+     "icona_material": "rule_outlined",
+     "descrizione": "Interferenze, IDS, confronto fra versioni e controllo dell'ontologia; gli esiti diventano segnalazioni.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Nuova verifica",
+      "Tutti i tipi / Tutti gli stati",
+      "Accetta / Ignora / Riporta a nuovo",
+      "Ripeti sulle ultime versioni",
+      "Crea segnalazione BCF",
+      "Torna alla vista normale"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "interferenze",
+       "etichetta": "Interferenze (clash detection)",
+       "descrizione": "Elementi che si compenetrano, troppo vicini o doppi, fra due gruppi scelti per modello e classe."
+      },
+      {
+       "chiave": "ids",
+       "etichetta": "IDS",
+       "descrizione": "Controllo delle informazioni richieste da un file IDS, specifica per specifica."
+      },
+      {
+       "chiave": "confronto",
+       "etichetta": "Confronto fra versioni",
+       "descrizione": "Elementi aggiunti, tolti e modificati fra due versioni."
+      },
+      {
+       "chiave": "ontologia",
+       "etichetta": "Controllo dell'ontologia",
+       "descrizione": "Elementi non descritti e proprietà mancanti rispetto alle classi dell'ente."
+      }
+     ]
+    },
+    {
+     "chiave": "cantiere",
+     "etichetta": "Cantiere e BCF",
+     "permesso": "bim.cantiere",
+     "icona_material": "construction_outlined",
+     "descrizione": "Segnalazioni da scambiare in BCF e giornale dei lavori di ogni contratto.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Nuova",
+      "Importa BCF",
+      "Esporta BCF",
+      "Apri nel modello",
+      "Pagina di oggi",
+      "Copia dal giorno prima",
+      "Chiudi",
+      "Rettifica",
+      "PDF o DOCX"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "segnalazioni",
+       "etichetta": "Segnalazioni",
+       "descrizione": "Titolo, tipo, priorità, stato, scadenza, commenti e viste del modello; BCF 2.1 e 3.0."
+      },
+      {
+       "chiave": "giornale",
+       "etichetta": "Giornale dei lavori",
+       "descrizione": "Una pagina al giorno per contratto; chiusa non si cambia, si aggiunge una rettifica."
+      }
+     ]
+    },
+    {
+     "chiave": "acdat",
+     "etichetta": "ACDat",
+     "permesso": "bim.acdat",
+     "icona_material": "hub_outlined",
+     "descrizione": "Collegamenti con gli ambienti di condivisione dei dati (ACDat, in inglese CDE) di altri enti e progettisti, con lo standard aperto OpenCDE: documenti e segnalazioni.",
+     "chi": "All'inizio solo Admin; poi i gruppi a cui la concede. I collegamenti li crea un amministratore.",
+     "comandi": [
+      "Nuovo collegamento",
+      "Verifica",
+      "Collega il mio account",
+      "Associa un progetto",
+      "Aggiorna dall'ACDat",
+      "Scegli nell'ACDat",
+      "Invia modelli",
+      "Conferma e invia",
+      "Tieni AURA / Prendi l'ACDat"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "che-cose",
+       "etichetta": "Che cos'è un ACDat",
+       "descrizione": "L'ambiente dove enti, progettisti e imprese si scambiano i documenti di un'opera, e che differenza c'è con AURA."
+      },
+      {
+       "chiave": "collegamenti",
+       "etichetta": "Collegamenti",
+       "descrizione": "Gli ACDat dell'ente, che cosa offrono davvero e l'account di chi li usa."
+      },
+      {
+       "chiave": "progetti",
+       "etichetta": "Progetti",
+       "descrizione": "Progetti dell'ACDat associati a una sede e a un contratto."
+      },
+      {
+       "chiave": "documenti",
+       "etichetta": "Documenti",
+       "descrizione": "Documenti da prendere e modelli IFC da inviare, con l'anteprima."
+      },
+      {
+       "chiave": "segnalazioni",
+       "etichetta": "Segnalazioni",
+       "descrizione": "Segnalazioni BCF scambiate e conflitti; provate finora solo con un servizio simulato."
+      },
+      {
+       "chiave": "registro",
+       "etichetta": "Registro",
+       "descrizione": "Chi ha scambiato che cosa, con chi e con che esito."
+      }
+     ]
+    },
+    {
+     "chiave": "configurazione",
+     "etichetta": "Configurazione",
+     "permesso": "bim.configurazione",
+     "icona_material": "settings_outlined",
+     "descrizione": "Stato del servizio, aggiornamenti della libreria, server MCP, cartelle, classi openBIM e ontologia dell'ente.",
+     "chi": "All'inizio solo Admin; poi i gruppi a cui la concede.",
+     "comandi": [
+      "Controlla di nuovo",
+      "Controlla ora",
+      "Avviso del lunedì",
+      "Importa",
+      "Nuova classe",
+      "Esporta"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "installazione",
+       "etichetta": "Installazione",
+       "descrizione": "Servizio raggiungibile, versioni, conversioni."
+      },
+      {
+       "chiave": "aggiornamenti",
+       "etichetta": "Aggiornamenti",
+       "descrizione": "Versioni installate e nuove della libreria; e-mail del lunedì solo se ce n'è una nuova."
+      },
+      {
+       "chiave": "server-mcp",
+       "etichetta": "Server MCP",
+       "descrizione": "Il server che fa leggere i modelli all'assistente."
+      },
+      {
+       "chiave": "cartelle",
+       "etichetta": "Cartelle",
+       "descrizione": "Cartella dei modelli, spazio e limiti."
+      },
+      {
+       "chiave": "classi",
+       "etichetta": "Classi openBIM",
+       "descrizione": "IFC4, IFC4X3, dizionari di bSDD e file importati."
+      },
+      {
+       "chiave": "ontologia",
+       "etichetta": "Ontologia",
+       "descrizione": "Classi dell'ente, proprietà attese e relazioni; Turtle, JSON e IDS."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "chiave": "contratti",
    "etichetta": "Contratti",
    "icona": "handshake",

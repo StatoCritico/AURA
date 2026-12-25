@@ -86,7 +86,9 @@ separato (Amministrazione → Configurazione → Collegamento al RAG), facoltati
 MCP (Model Context Protocol) è un protocollo aperto con cui un'IA usa strumenti esterni. In **Archivi →
 Server MCP** (@/guida/archivi.html#server-mcp) l'ente configura i server che l'assistente può usare:
 **Normattiva**, **dati catastali e territoriali** (Zornade), **contratti pubblici** dell'ente (ANAC,
-servizio `mcp-anac`: ricerca, scheda e verifica di un CIG, confronto con i contratti di AURA), **AURA** stessa, **assistente specialistico** (servizio `mcp-specialistica`, strumenti
+servizio `mcp-anac`: ricerca, scheda e verifica di un CIG, confronto con i contratti di AURA), **BIM** (servizio `mcp-bim`: modelli, elementi, quantità, segnalazioni, verifiche, giornale, ontologia; vede tutti i modelli
+senza i permessi dell'utente, nasce spento; @/assistente-ai.html#mcp-bim), **ACDat** (servizio `mcp-acdat`: collegamenti, progetti, documenti e segnalazioni
+scambiati; sola lettura dalla copia in AURA, non dall'ACDat; nasce spento; @/assistente-ai.html#mcp-acdat), **AURA** stessa, **assistente specialistico** (servizio `mcp-specialistica`, strumenti
 `elenca_argomenti`, `elenca_regioni`, `cerca_fonti`, `fonti_argomento`, `testo_fonte`, `bandi_aperti`),
 **posti letto e degenze (SISEPS)** dai dati aperti regionali di ReportER. Per ciascuno: indirizzo, chiave
 (cifrata, non si rilegge), «Attivo», **Interno/Esterno** (un esterno passa dal controllo delle uscite e dal

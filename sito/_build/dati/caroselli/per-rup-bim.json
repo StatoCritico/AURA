@@ -1,0 +1,40 @@
+{
+  "titolo": "Il progetto in 3D",
+  "icona": "view_in_ar",
+  "tipo": "vetrina",
+  "intro": "Il modello IFC del progetto si controlla e si segue in cantiere da AURA.",
+  "diapositive": [
+    {
+      "img": "home/bim-verifica.webp",
+      "alt": "Interferenza fra strutture e impianti evidenziata nel modello",
+      "titolo": "Verifica il progetto",
+      "testo": "Interferenze, IDS e confronto fra versioni prima di validare. Sono un aiuto: la verifica del progetto resta di chi la firma.",
+      "link": "@/guida/bim.html#verifica",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "home/bim-segnalazioni.webp",
+      "alt": "Segnalazione BCF con la vista del modello e i commenti",
+      "titolo": "Segnala e segui",
+      "testo": "Ogni problema ha una persona assegnata, una scadenza e la sua vista nel modello.",
+      "link": "@/guida/bim.html#cantiere-segnalazioni",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "home/bim-giornale.webp",
+      "alt": "Giornale dei lavori con il calendario e la pagina del giorno",
+      "titolo": "Controlla il giornale",
+      "testo": "Le pagine chiuse non si cambiano: le correzioni sono rettifiche con il motivo.",
+      "link": "@/guida/bim.html#cantiere-giornale",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "home/bim-acdat-documenti.webp",
+      "alt": "Documenti scambiati con un ACDat: una versione nuova da decidere e due già in AURA",
+      "titolo": "Ricevi i modelli del progettista",
+      "testo": "Da un ACDat collegato prendi i documenti; AURA ti propone le versioni nuove. Vanno fuori solo gli IFC che confermi.",
+      "link": "@/guida/bim.html#acdat-documenti",
+      "etichetta_link": "Nella Guida"
+    }
+  ]
+}

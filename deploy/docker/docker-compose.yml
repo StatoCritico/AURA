@@ -22,9 +22,13 @@
 # rete interna del progetto.
 #   --profile visure     visure catastali assistite (visure-sister), http://visure:8000
 #   --profile portali-energia  e-distribuzione e Portale Consumi con l'accesso dell'utente, http://portali-energia:8000
+#   --profile bim        modelli BIM: conversione degli IFC e visualizzatore 3D, http://bim:8080 (BIM_URL e BIM_API_KEY);
+#                        per metterlo su un altro server: compose.bim.yml
 #   --profile mcp        server MCP: mcp-specialistica (http://mcp-specialistica:8000/mcp),
 #                        mcp-siseps (http://mcp-siseps:8000/mcp, dati ospedalieri dell'Emilia-Romagna),
 #                        mcp-energia (http://mcp-energia:8000/mcp, dati dell'energia),
+#                        mcp-bim (http://mcp-bim:8000/mcp, modelli BIM),
+#                        mcp-acdat (http://mcp-acdat:8000/mcp, collegamenti con ACDat esterni),
 #                        mcp-contabilita (http://mcp-contabilita:8000/mcp, contabilità dei contratti),
 #                        mcp-rag (http://mcp-rag:8000/mcp, RAG degli archivi),
 #                        mcp-normattiva-adellorto (http://mcp-normattiva-adellorto:8000/mcp),
@@ -130,6 +134,15 @@ x-ambiente: &ambiente
   # portali dell'energia (profilo portali-energia): stessa chiave nel servizio
   PORTALI_ENERGIA_URL: ${PORTALI_ENERGIA_URL:-http://portali-energia:8000}
   PORTALI_ENERGIA_API_KEY: ${PORTALI_ENERGIA_API_KEY:-}
+  # BIM (24/12/2026, progettazione/aura_bim.md): servizio di conversione e visualizzatore. Vuoto = non installato;
+  # http://bim:8080 = profilo «bim» ; http://NOME:8090 = su un altro server (compose.bim.yml)
+  BIM_URL: ${BIM_URL:-}
+  BIM_API_KEY: ${BIM_API_KEY:-}
+  BIM_TIMEOUT: ${BIM_TIMEOUT:-3900}  # attesa massima di una conversione (secondi): più di BIM_TEMPO_MAX_S
+  BIM_AGGIORNAMENTI_ORA: ${BIM_AGGIORNAMENTI_ORA:-3}  # controllo notturno delle versioni della libreria (-1 = mai)
+  BIM_AGGIORNAMENTI_EMAIL: ${BIM_AGGIORNAMENTI_EMAIL:-1}  # e-mail del lunedì, solo se c'è una versione nuova (0 = spenta)
+  # CA interna che firma il certificato di un ACDat (BIM → ACDat): percorso nel contenitore, vuoto = solo CA pubbliche
+  ACDAT_CA_FILE: ${ACDAT_CA_FILE:-}
   # dati dell'ente e territorio (valori predefiniti generici; vedi .env.example)
   PATRIMONIO_CF_ENTE: ${PATRIMONIO_CF_ENTE:-}
   PATRIMONIO_NOME_GESTIONALE: ${PATRIMONIO_NOME_GESTIONALE:-}
@@ -302,6 +315,7 @@ services:
     <<: [*log, *sicuro]
     environment:
       API_URL: ""  # stessa origine: /api passa da Caddy
+      BIM_URL: ${BIM_URL:-}  # visualizzatore BIM sotto /bim3d/ (vuoto: messaggio «non configurato»)
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     tmpfs: [/tmp, /var/cache/nginx]
     # Logo dell'installazione, facoltativo: marchio/logo.png accanto a questo file
@@ -386,6 +400,36 @@ services:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
       interval: 30s
       start_period: 30s
+      retries: 3
+
+  # BIM (facoltativo, 24/12/2026, progettazione/aura_bim.md): converte gli IFC in Fragments, cerca le interferenze,
+  # confronta le versioni e serve il visualizzatore. Senza stato e senza database: riceve un file, restituisce il
+  # risultato. Libreria aperta di That Open (MIT) e web-ifc (MPL-2.0), presa da npm; si aggiorna con bim/aggiorna.sh.
+  # Nel .env: BIM_URL=http://bim:8080 e BIM_API_KEY (openssl rand -hex 32); senza chiave il servizio rifiuta i lavori.
+  #   docker compose --profile bim build bim && docker compose --profile bim up -d bim && docker compose up -d api worker frontend
+  # Nessuna porta sull'host e nessuna rete esterna. Su un altro server: compose.bim.yml.
+  bim:
+    # bim/aggiorna.sh costruisce un'etichetta nuova: si usa scrivendola in BIM_IMMAGINE
+    image: ${BIM_IMMAGINE:-${AURA_REGISTRY:-ghcr.io/statocritico}/aura-bim:${AURA_VERSIONE:-latest}}
+    build: { context: ../../bim }
+    <<: [*log, *sicuro]
+    profiles: [bim]
+    environment:
+      BIM_API_KEY: ${BIM_API_KEY:-}
+      BIM_MEMORIA_MB: ${BIM_MEMORIA_MB:-3072}  # memoria di una conversione; il contenitore deve averne di più
+      BIM_TEMPO_MAX_S: ${BIM_TEMPO_MAX_S:-3600}
+      BIM_PARALLELE: ${BIM_PARALLELE:-1}
+      BIM_MASSIMO_MB: ${BIM_MASSIMO_MB:-300}  # IFC più grande accettato (memoria: 350 MB + 10 per ogni MB di IFC)
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    tmpfs: ["/tmp:size=${BIM_TMP_MB:-1024}m"]  # file in lavorazione: circa 3 volte l'IFC, contano nella memoria
+    mem_limit: ${BIM_MEM_LIMIT:-4g}
+    memswap_limit: ${BIM_MEM_LIMIT:-4g}  # niente swap: un modello troppo grande fallisce, non rallenta il server
+    init: true  # raccoglie i processi figli delle conversioni
+    cpu_shares: 512  # a server carico cede il passo ad API e database
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 60s
+      start_period: 20s
       retries: 3
 
   # Server MCP dell'assistente specialistico (AURA, mcp-specialistica/; Archivi → Server MCP →
@@ -544,6 +588,57 @@ services:
     volumes:
       - ${AURA_ARCHIVIO_APP:-archivio}:/var/lib/atti-pa/archivio:ro
     mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]
+      interval: 60s
+      retries: 3
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  # Server MCP dei modelli BIM (AURA, mcp-bim/; Archivi → Server MCP → «BIM»): sola lettura su modelli, elementi,
+  # proprietà, segnalazioni e ontologia. Nessuna porta sull'host, nessuna rete esterna: http://mcp-bim:8000/mcp
+  #   docker compose --profile mcp build mcp-bim && docker compose --profile mcp up -d mcp-bim
+  mcp-bim:
+    image: ${AURA_REGISTRY:-ghcr.io/statocritico}/aura-mcp-bim:${AURA_VERSIONE:-latest}
+    build: { context: ../.., dockerfile: mcp-bim/Dockerfile }
+    <<: [*log, *sicuro]
+    profiles: [mcp]
+    environment:
+      DATABASE_URL: mysql+aiomysql://atti_pa:${MYSQL_PASSWORD:?manca MYSQL_PASSWORD}@mysql:3306/atti_pa
+      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # sedi e contratti; vuoto = lo stesso database
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      AURA_ARCHIVIO_CONTRATTI: ${AURA_ARCHIVIO_CONTRATTI:-/mnt/CONTRATTI}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      BIM_MCP_ENTE: ${BIM_MCP_ENTE:-}
+      BIM_MCP_CHIAVE: ${BIM_MCP_CHIAVE:-}
+      BIM_MCP_INTESTAZIONE: ${BIM_MCP_INTESTAZIONE:-Authorization}
+    volumes:  # indici degli elementi dei modelli (cartella BIM), in sola lettura
+      - ${AURA_CONTRATTI_HOST:-./archivio/CONTRATTI}:${AURA_ARCHIVIO_CONTRATTI:-/mnt/CONTRATTI}:ro
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]
+      interval: 60s
+      retries: 3
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  # Server MCP dei collegamenti con ACDat esterni (AURA, mcp-acdat/; Archivi → Server MCP → «ACDat»): sola lettura dal
+  # database di AURA. Non si collega agli ACDat e non ha segreti: niente CHIAVE_CIFRATURA qui. http://mcp-acdat:8000/mcp
+  #   docker compose --profile mcp build mcp-acdat && docker compose --profile mcp up -d mcp-acdat
+  mcp-acdat:
+    image: ${AURA_REGISTRY:-ghcr.io/statocritico}/aura-mcp-acdat:${AURA_VERSIONE:-latest}
+    build: { context: ../.., dockerfile: mcp-acdat/Dockerfile }
+    <<: [*log, *sicuro]
+    profiles: [mcp]
+    environment:
+      DATABASE_URL: mysql+aiomysql://atti_pa:${MYSQL_PASSWORD:?manca MYSQL_PASSWORD}@mysql:3306/atti_pa
+      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # nomi delle sedi; vuoto = lo stesso database
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ACDAT_MCP_ENTE: ${ACDAT_MCP_ENTE:-}
+      ACDAT_MCP_CHIAVE: ${ACDAT_MCP_CHIAVE:-}
+      ACDAT_MCP_INTESTAZIONE: ${ACDAT_MCP_INTESTAZIONE:-Authorization}
+    mem_limit: 256m
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]
       interval: 60s

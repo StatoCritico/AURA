@@ -20,7 +20,7 @@ risorsa esterna: la mappa (ortofoto, strade, particelle, edifici, vista 3D) è d
 | `stile.css` | Material 3 da `ColorScheme.fromSeed(0xFF1F4E79)` (palette tonale calcolata, tema chiaro), Roboto, componenti |
 | `app.js` | guscio (menu laterale, barra della voce, menu utente, cassetto sul telefono), voci e schede, router, suggerimenti |
 | `componenti.js` | componenti: pulsanti, campi, chip, segmenti, barre di schede, tabelle, scheda singola, dialoghi, menu |
-| `pag_*.js` | pagine: `home` (anche accesso e secondo fattore), `patrimonio`, `contratti`, `affidamenti` (Nuovi affidamenti, dialoghi CPV e CCNL, Destinatari delle e-mail, riquadri CNEL e CPV di Archivi), `atti`, `altre` (manutenzione, energia, archivi, trasparenza, strumenti), `amministrazione` |
+| `pag_*.js` | pagine: `home` (anche accesso e secondo fattore), `patrimonio`, `bim`, `contratti`, `affidamenti` (Nuovi affidamenti, dialoghi CPV e CCNL, Destinatari delle e-mail, riquadri CNEL e CPV di Archivi), `atti`, `altre` (manutenzione, energia, archivi, trasparenza, strumenti), `amministrazione` |
 | `mappa.js` | mappa disegnata: territorio, sede (ortofoto, particelle, contorni), 3D e «Modello» |
 | `guida.js` | suggerimenti e guide delle sezioni estratti da `ui/guida.dart` |
 | `icone.js` | icone Material di Google (Apache 2.0), generate da `genera_icone.py` |
@@ -68,6 +68,13 @@ le icone, a 1440 px anche i nomi.
 | `patrimonio/visure/scarica` | sedi, documenti, scarico; `?stato=in_corso` (avanzamento ed esiti) |
 | `patrimonio/visure/archivio`, `patrimonio/visure/allinea` | file archiviati di una sede; differenze da applicare al catasto |
 | `patrimonio/rendicontazioni` | funzione in arrivo (scheda arancio: non configurata) |
+| `affitti` | solo il Quadro, per avere la voce nel menu |
+| `bim/sedi`, `bim/modelli` | sedi con il numero dei modelli; modelli della sede, `?stato=nuovo` (dialogo Nuovo modello) |
+| `bim/visualizzatore` | classi e modello (`pag_bim.js`: assonometria in SVG); `?stato=proprieta`, `?stato=sezione` |
+| `bim/esplora`, `bim/verifica` | ricerca con le quantità; interferenze con gli stati |
+| `bim/cantiere/<segnalazioni\|giornale>` | segnalazioni BCF; giornale dei lavori |
+| `bim/acdat/<collegamenti\|progetti\|documenti\|segnalazioni\|registro>` | ACDat esterni; `documenti?stato=invio` apre l'anteprima dell'invio |
+| `bim/configurazione/<installazione\|aggiornamenti\|ontologia>` | configurazione (le altre sottoschede mostrano Installazione) |
 | `contratti/<tipi\|codici\|tipi_ruolo\|classificazioni\|categorie>` | tabelle di riferimento |
 | `contratti/contratti/<diretti\|accordi_quadro\|contratti_applicativi\|gare\|global>` | elenco dei contratti con filtri; `?sel=<riga>`, `?fase=esecuzione`, `?lettere=L,S`, `?stato=menu_fase` |
 | `…?stato=scheda&riga=<codice>&tab=<dati\|cig\|ordini\|ruoli\|cronologia\|documenti\|storico\|applicativi>` | scheda del contratto (es. `contratti/contratti/contratti_applicativi?stato=scheda&riga=AQ03CA04&tab=ordini`; `applicativi` per gli accordi quadro come `AQ03`) |
@@ -105,6 +112,7 @@ Nelle scene si scrivono `ui:<nome>` (vedi `../screenshot.py`).
 - Accesso: `pagina-accesso`, `accedi-keycloak`, `modo-accesso`, `campo-utente`, `campo-password`, `accedi`, `campo-codice`, `verifica-codice`.
 - Patrimonio: `strumenti-mappa`, `mappa`, `modo-mappa`, `scelta-ambito`, `menu-ambito`, `scelta-nomi`, `scelta-codici`, `pannello-livelli`, `riquadro-sede`, `mappa-identifica`, `sede-da-correggere`, `carica-particelle`, `pannello-identifica`, `anteprima-conferma`, `dialogo-anteprima`, `conferma-identifica`, `barra-sessione-visure`, `canale-visure`, `apri-accesso`, `schermata-remota`, `elenco-sedi-visure`, `documenti-visure`, `avvia-scarico`.
 - Nuovi affidamenti: `elenco-affidamenti`, `nuovo-affidamento`, `scheda-affidamento`, `sez-prestazione`, `sez-oggetto`, `sez-date`, `sez-sicurezza`, `sez-importi`, `sez-preventivi`, `sez-operatore`, `scelta-categoria`, `scelta-posa`, `scelta-natura`, `campo-dl`, `campo-cse`, `menu-persone`, `scelta-soa`, `dialogo-soa`, `controllo-importi`, `dialogo-da-completare`, `salva-affidamento`, `invia-affidamento`, `sez-attivazione`, `titolo-affidamento`, `titoli-simili`, `conferma-titolo`, `campo-cpv`, `scegli-cpv`, `cpv-secondari`, `aggiungi-cpv-secondario`, `campo-ccnl`, `crea-contratto`, `dialogo-cpv`, `cpv-evidenziato`, `cpv-non-selezionabile`, `dialogo-ccnl`, `ccnl-non-applicabile`, `destinatari-email`, `dialogo-destinatari`, `riquadro-ccnl`, `riquadro-cpv`, `controlla-cpv`.
+- BIM: `barra-sede`, `barra-modelli`, `segnala`, `barra-vista`, `vista-<classi\|sezioni\|…>`, `modello-3d`, `pannello-vista`, `proprieta-elemento`, `solo-con-modelli`, `nuovo-modello`, `apri-insieme`, `dialogo-modello`, `esplora-esporta`, `riquadro-verifiche`, `esito-scelto`, `crea-segnalazione`, `elenco-segnalazioni`, `apri-nel-modello`, `pagina-oggi`, `legenda-coppia`, `acdat-nuovo`, `acdat-collega`, `acdat-matrice`, `acdat-invia-modelli`, `acdat-conferma`, `acdat-conflitto`, `controlla-ora`.
 - Contratti: `filtro-categoria`, `filtro-anno`, `filtro-fase`, `menu-fase`, `filtro-operatore`, `crea-atto`, `campo-fase`, `campo-rup`, `riepilogo-ordini`, `nuovo-ordine`.
 - Atti: `cerca-atti`, `filtro-contratto`, `elenco-atti`, `nuovo-atto` (pulsante), `dialogo-nuovo-atto`, `tipo-atto`, `scelta-contratto`, `scelta-fase`, `scelta-modello`, `crea`, `barra-editor`, `pannello-compila`, `pannello-atto`, `comandi-atto`, `verifica-checklist`, `scarica-atto`, `foglio-atto`, `campo-operatore`, `fasi`.
 - Assistente: `chat`, `opzioni-assistente`, `argomenti-assistente`, `argomento-generale`, `argomento-<codice>` (`ambiente`, `edilizia`, `lavori_pubblici`, `antincendio`, `energia`, `sicurezza`, `impianti`, `sanita`), `regione-assistente`, `integra-rag`, `integra-internet`, `domanda`, `risposta`, `citazione`, `fonti-usate`, `campo-messaggio`, `invia`, `pannello-documenti`, `carica-documenti`, `dialogo-citazione`.

@@ -14,6 +14,7 @@ c'è una release** (o per installare il codice del proprio clone) si costruiscon
 | worker, converter, converter-consumatore | verifiche, trasparenza, conversione dei documenti |
 | mysql, rabbitmq | database e code, solo all'interno |
 | normattiva-sync | aggiornamento delle norme ogni notte alle 03:30 |
+| bim | facoltativo (profilo `bim`): conversione dei modelli IFC e visualizzatore 3D |
 | visure | facoltativo (profilo `visure`): visure catastali assistite con SPID o CIE (visure-sister) |
 | mcp-specialistica, mcp-rag, mcp-normattiva-adellorto | facoltativi (profilo `mcp`): server MCP dell'assistente (fonti ufficiali, archivi del RAG, Normattiva) |
 | phpmyadmin | solo su richiesta (profilo `strumenti`), sulla porta 8081 del server |
@@ -162,6 +163,18 @@ docker compose up -d api worker                  # rileggono VISURA_API_KEY
 
 Il servizio deve poter uscire verso `*.agenziaentrate.gov.it` e i siti dei gestori SPID e della
 CIE. Le visure scaricate finiscono nella sottocartella `VISURE` della cartella CONTRATTI.
+
+**Modelli BIM** (profilo `bim`, progettazione/aura_bim.md). Nel `.env` `BIM_URL=http://bim:8080` e una chiave casuale in
+`BIM_API_KEY` (`openssl rand -hex 32`), poi:
+
+```bash
+docker compose --profile bim up -d bim          # con AURA_VERSIONE=locale prima: --profile bim build bim
+docker compose up -d api worker frontend        # leggono BIM_URL e la chiave
+```
+
+Una conversione usa molta memoria (limite predefinito del contenitore 4 GB): su un server piccolo conviene mettere il solo servizio
+altrove, con `compose.bim.yml` (istruzioni in testa al file), la stessa chiave e `BIM_URL=http://NOME:8090`. La libreria si
+aggiorna a mano con `bim/aggiorna.sh`.
 
 **Server MCP** (profilo `mcp`): `docker compose --profile mcp up -d` avvia `mcp-specialistica`
 (fonti ufficiali dell'assistente specialistico, dal database di AURA) e

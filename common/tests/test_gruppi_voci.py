@@ -28,14 +28,14 @@ SCHEDE_DOPO_0080 = {"amministrazione.stato_servizi", "amministrazione.riservatez
                     # 22/12/2026: Trasparenza → Obblighi e Contratti pubblicati
                     "trasparenza.obblighi", "trasparenza.contratti",
                     # 23/12/2026: Energia con le schede
-                    *(k for k, _, p in G.VOCI_MENU if p in ("energia", "affitti", "contabilita", "procedimento"))}  # e Contabilità, Procedimento
+                    *(k for k, _, p in G.VOCI_MENU if p in ("energia", "affitti", "contabilita", "procedimento", "bim"))}  # e Contabilità, Procedimento
 # voci della 0080 che oggi sono principali con schede (le schede prendono il loro permesso)
 DIVENTATE_PRINCIPALI = {"manutenzione", "energia"}
 
 
 class VociMenu(unittest.TestCase):
     def test_principali_nell_ordine_del_menu(self):
-        self.assertEqual(list(G.PRINCIPALI), ["home", "patrimonio", "contratti", "contabilita", "atti", "procedimento", "affitti", "manutenzione",
+        self.assertEqual(list(G.PRINCIPALI), ["home", "patrimonio", "bim", "contratti", "contabilita", "atti", "procedimento", "affitti", "manutenzione",
                                               "prevenzione_incendi", "energia",
                                               "archivi", "trasparenza", "strumenti", "amministrazione"])  # fmt: skip
 
@@ -88,6 +88,20 @@ class VociMenu(unittest.TestCase):
         self.assertEqual(G.voci_precedenti("contratti.assistenti"), ("contratti.contratti", "contratti"))
         self.assertEqual(G.foglie_di("home"), ["home"])
         self.assertEqual(G.foglie_di("contratti"), G.SECONDARIE["contratti"])
+
+    def test_bim(self):
+        """24/12/2026: le schede nascono con il permesso di Patrimonio → Sedi; ACDat e Configurazione solo per Admin."""
+        self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["bim"]],
+                         ["Sedi", "Modelli", "Visualizzatore", "Esplora", "Verifica progetto", "Cantiere e BCF", "ACDat", "Configurazione"])
+        for k in G.SECONDARIE["bim"]:
+            with self.subTest(k):
+                if k in ("bim.acdat", "bim.configurazione"):
+                    self.assertNotIn("patrimonio", G.voci_precedenti(k)[0])
+                    self.assertEqual(G.permesso_iniziale("TECNICI", k), G.INATTIVO)
+                else:
+                    self.assertEqual(G.voci_precedenti(k), ("patrimonio.sedi",))
+                    self.assertEqual(G.permesso_iniziale("TECNICI", k), G.MOSTRA)
+                self.assertEqual(G.permesso_iniziale(G.ADMIN, k), G.USA)
 
     def test_rup_passata_ad_amministrazione(self):
         """23/12/2026: «Usa» resta «Usa» anche fra i permessi personali; chi consultava soltanto non vede Amministrazione."""

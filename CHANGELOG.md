@@ -42,6 +42,34 @@ tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principal
 - Pacchetto `pacchetto/aura_certificati`: certificato di regolare esecuzione e di collaudo, con i dati di Procedimento già scritti.
 - Istruzioni: `deploy/datitec/aggiornamenti/2026-12-24_procedimento.md`.
 
+## 24/12/2026 – BIM: modelli IFC, visualizzatore, verifiche, segnalazioni BCF, giornale dei lavori
+
+- **Voce BIM** (`frontend/src/lib/ui/bim/`, dopo Patrimonio) con otto schede: Sedi, Modelli, Visualizzatore, Esplora, Verifica progetto, Cantiere e
+  BCF, ACDat, Configurazione. Permesso iniziale come Patrimonio → Sedi; ACDat e Configurazione solo Admin. Piano e contratto fra i componenti:
+  `progettazione/aura_bim.md`.
+- **Servizio `bim`** (`bim/`, Node 22, senza stato né database): IFC → Fragments, indice degli elementi, interferenze, confronto fra versioni e
+  visualizzatore in `/bim3d/`. Libreria aperta di **That Open** (MIT) e **web-ifc** (MPL-2.0) come pacchetti npm con versione esatta, mai
+  copiati né modificati. Profilo `bim` di docker compose, oppure un altro server con `deploy/docker/compose.bim.yml` (porta 8090): si
+  sceglie con `BIM_URL`; chiave `BIM_API_KEY`.
+- **nginx**: `/bim3d/` in sola lettura verso `BIM_URL`, senza cookie, con policy propria; nome risolto a ogni richiesta. Senza servizio il
+  frontend parte lo stesso (503 «non configurato», 502 «non risponde»).
+- **Aggiornamenti della libreria** (0212, `common/bim/aggiornamenti.py`, `worker/src/bim_aggiornamenti.py`): confronto notturno con il registro npm,
+  compatibilità fra i pacchetti, e-mail il lunedì dalle 7 ai destinatari «Aggiornamenti della libreria BIM» solo per una versione non ancora
+  segnalata. `BIM_AGGIORNAMENTI_ORA`, `BIM_AGGIORNAMENTI_EMAIL`. L'aggiornamento è manuale: `bim/aggiorna.sh` prova le versioni su una copia e
+  cambia l'installazione solo se tutto riesce; `--ripristina` torna indietro.
+- **Ontologia dell'ente e classi openBIM** (0211): IFC4 e IFC4X3, bSDD, file; esportazione in Turtle, JSON e IDS. Server MCP **`mcp-bim`** (profilo `mcp`,
+  sola lettura, tutti i modelli dell'ente), disattivato.
+- **Stato dei servizi**: «Servizio BIM» (risposta, posizione, chiave). Schede in arancio finché mancano servizio o cartella CONTRATTI.
+- **Riconoscimenti** a That Open Company e a web-ifc in fondo ad Amministrazione, in Informazioni, NOTICE, README e sito.
+- **ACDat esterni** (BIM → ACDat, 0213, `common/acdat/`, `worker/src/acdat.py`): collegamenti con gli ambienti di condivisione dei dati di altri enti secondo
+  **OpenCDE** (Foundation 1.0/1.1, Documents 1.0, BCF 2.1/3.0), nessuna dipendenza da un prodotto. Le capacità di ogni servizio si verificano con sole
+  letture all'avvio, al salvataggio, a richiesta e ogni giorno; AURA usa solo quelle disponibili e dice perché mancano le altre.
+  Accesso OAuth2 con PKCE e account di ogni persona (oppure client credentials, token, nome e password); segreti cifrati con `CHIAVE_CIFRATURA`.
+  Dall'ACDat: segnalazioni per GUID e documenti scelti (gli IFC diventano versioni BIM), anche periodico; i conflitti si mostrano, mai sovrascritti.
+  Verso l'ACDat: solo con anteprima e conferma, registro e controllo delle uscite. Indirizzi controllati (SSRF): https, host ammessi, niente metadati.
+  Server MCP **`mcp-acdat`** (profilo `mcp`, sola lettura dal database di AURA, senza segreti), disattivato. `ACDAT_CA_FILE` per una CA interna.
+- Migrazioni 0210-0213. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-24_bim.md`.
+
 ## 24/12/2026 – Affitti: documenti già compilati, indice FOI dall'ISTAT, gruppo Patrimonio
 
 - **Documenti** (scheda nuova di Affitti e pulsante «Crea documento» su contratti, aste e offerte): 20 modelli nel pacchetto

@@ -37,6 +37,10 @@ spec:
               valueFrom: { configMapKeyRef: { name: atti-pa-config, key: API_URL } }
             - name: LOG_LEVEL
               valueFrom: { configMapKeyRef: { name: atti-pa-config, key: LOG_LEVEL } }
+            # servizio BIM facoltativo (nome completo, es. http://bim.attipa.svc.cluster.local:8080: nginx non usa i
+            # domini di ricerca); assente = /bim3d/ risponde «non configurato»
+            - name: BIM_URL
+              valueFrom: { configMapKeyRef: { name: atti-pa-config, key: BIM_URL, optional: true } }
           readinessProbe:
             httpGet: { path: /healthz, port: http }
           livenessProbe:

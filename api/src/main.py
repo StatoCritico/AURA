@@ -63,6 +63,9 @@ from routers import corrispondenza  # AURA: corrispondenza dei contratti e proto
 from routers import anac  # AURA: contratti pubblici da ANAC (server MCP mcp-anac)
 from routers import siseps  # AURA: dati ospedalieri SISEPS (server MCP mcp-siseps)
 from routers import cpv  # AURA: vocabolario CPV e assistenza nella scelta del codice
+from routers import bim  # AURA: BIM (modelli IFC, segnalazioni BCF, verifiche, giornale dei lavori)
+from routers import acdat  # AURA: BIM, collegamenti con ACDat esterni (OpenCDE)
+from routers import bim_ontologia  # AURA: BIM, classi openBIM e ontologia dell\'ente
 from web import AttiFlask, ErroreApi
 from common.config import Settings, get_settings
 from common.db import crea_engine, crea_sessionmaker
@@ -289,6 +292,9 @@ def create_app(
     for area in (contabilita_comune, contabilita_computi, contabilita_prezzari, contabilita_fonti, contabilita_fatture, contabilita_liquidazione, contabilita_revisione, contabilita_firmati, contabilita_collegamento, procedimento_prezzi):
         app.register_blueprint(area.bp)  # AURA: Contabilità (common/contabilita)
     app.register_blueprint(prevenzione_incendi.bp)  # AURA: Prev. incendi (common/prevenzione_incendi)
+    app.register_blueprint(bim.bp)  # AURA: BIM (common/bim)
+    app.register_blueprint(bim_ontologia.bp)  # AURA: BIM (common/bim/ontologia.py)
+    app.register_blueprint(acdat.bp)  # AURA: BIM → ACDat (common/acdat)
 
     log.info(
         "API avviata: LLM %s (%s), documenti %s, log %s",

@@ -144,6 +144,14 @@ services:
   phpmyadmin:
     profiles: [mai]  # sul MySQL di NocoBase non serve: si usa il client mysql del contenitore
 
+  # BIM (profilo bim, facoltativo): solo se il servizio sta su questo server (BIM_URL=http://bim:8080). Immagine, chiave,
+  # memoria e sola lettura: docker-compose.yml e .env. Se sta su un altro server questo contenitore non si avvia e
+  # BIM_URL porta il suo indirizzo (deploy/docker/compose.bim.yml). Percorsi a confronto:
+  # deploy/datitec/aggiornamenti/2026-12-24_bim.md
+  bim:
+    container_name: aura-bim
+    ports: !reset []
+
   # Server MCP dell'assistente specialistico (profilo mcp): database `aura` come l'API, nessuna porta
   #   docker compose --profile mcp build mcp-specialistica && docker compose --profile mcp up -d mcp-specialistica
   mcp-specialistica:
@@ -221,6 +229,34 @@ services:
       CHIAVE_CIFRATURA: ${CHIAVE_CIFRATURA:?manca CHIAVE_CIFRATURA}
     depends_on: !reset []
     mem_limit: 512m
+
+  # Server MCP dei modelli BIM (profilo mcp): database `aura` come l'API e cartella CONTRATTI in sola lettura (indici degli
+  # elementi in BIM); nessuna porta
+  #   docker compose --profile mcp build mcp-bim && docker compose --profile mcp up -d mcp-bim
+  mcp-bim:
+    <<: *host
+    container_name: aura-mcp-bim
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL di NocoBase su datitec)}
+      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # sedi e contratti; vuoto = lo stesso database
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      AURA_ARCHIVIO_CONTRATTI: ${AURA_ARCHIVIO_CONTRATTI:-/mnt/contratti}
+    volumes:
+      - ${AURA_CONTRATTI_HOST:-/mnt/contratti}:/mnt/contratti:ro
+    depends_on: !reset []
+    mem_limit: 384m
+
+  # Server MCP dei collegamenti con ACDat esterni (profilo mcp): database `aura` come l'API; nessuna porta, nessun segreto
+  #   docker compose --profile mcp build mcp-acdat && docker compose --profile mcp up -d mcp-acdat
+  mcp-acdat:
+    <<: *host
+    container_name: aura-mcp-acdat
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?manca DATABASE_URL (database aura nel MySQL di NocoBase su datitec)}
+      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # nomi delle sedi; vuoto = lo stesso database
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+    depends_on: !reset []
+    mem_limit: 256m
 
   # Server MCP del RAG degli archivi (profilo mcp): database `aura` come l'API (Collegamento al RAG
   # dell'ente, chiave decifrata con la stessa CHIAVE_CIFRATURA), nessuna porta

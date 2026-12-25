@@ -7,6 +7,7 @@ import 'comuni.dart';
 const _descrizioni = {
   'Patrimonio': 'Immobili dell\'azienda: edifici, dati catastali e documenti.',
   'Affitti': 'Locazioni attive e passive, spese condominiali, immobili da reddito e aste, con scadenze e controlli.',
+  'BIM': 'Modelli IFC delle sedi: visualizzatore, ricerche, verifiche del progetto, segnalazioni BCF e giornale dei lavori.',
   'Contratti': 'Affidamenti diretti, accordi quadro e gare.',
   'Contabilità': 'SAL e certificati dai file di PriMus, prezzari, fatture e quadro economico.',
   'Manutenzione': 'Manutenzione degli immobili e degli impianti (disponibile successivamente).',

@@ -310,12 +310,30 @@ class Settings(BaseSettings):
     protocollo_mcp_ente: str = ""
     protocollo_mcp_chiave: str = ""
     protocollo_mcp_intestazione: str = "Authorization"
+    # Server MCP dei modelli BIM (mcp-bim/, common/bim/strumenti.py): ente servito (vuoto = l'unico attivo) e chiave
+    bim_mcp_ente: str = ""
+    bim_mcp_chiave: str = ""
+    bim_mcp_intestazione: str = "Authorization"
+    # ACDat esterni (common/acdat/): CA interna con cui è firmato il certificato dell'ACDat, in aggiunta a quelle pubbliche;
+    # server MCP mcp-acdat: ente servito (vuoto = l'unico attivo) e chiave
+    acdat_ca_file: str = ""
+    acdat_mcp_ente: str = ""
+    acdat_mcp_chiave: str = ""
+    acdat_mcp_intestazione: str = "Authorization"
     # Energia (progettazione/aura_energia_collegamenti.md): host della rete interna ammessi per i collegamenti a Elyx ed
     # Ento (nomi esatti separati da virgole; gli altri devono essere siti pubblici in https) e servizio mcp-energia
     energia_host_interni: str = ""
     energia_mcp_ente: str = ""
     energia_mcp_chiave: str = ""
     energia_mcp_intestazione: str = "Authorization"
+    # BIM (common/bim/, progettazione/aura_bim.md): servizio di conversione degli IFC, clash e confronto (cartella
+    # bim/). Vuoto = servizio non installato: i caricamenti restano in coda. La chiave va in X-API-Key.
+    bim_url: str = ""
+    bim_api_key: str = ""
+    # attesa massima di una conversione o di una verifica: deve superare BIM_TEMPO_MAX_S del servizio
+    bim_timeout: float = 3900.0
+    # indici degli elementi tenuti in memoria da ogni processo dell'API (MB di JSON; in memoria occupano circa 6 volte)
+    bim_cache_mb: int = 48
     # Contabilità (progettazione/aura_contabilita.md): collegamento in sola lettura al gestionale contabile. Host della rete
     # interna ammessi (nomi esatti separati da virgole; gli altri devono essere siti pubblici in https), certificato client
     # facoltativo e autorità interna (percorsi di file PEM montati nel contenitore), giro periodico nel worker

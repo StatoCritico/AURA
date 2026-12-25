@@ -47,6 +47,15 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("patrimonio.catasto", "Catasto", "patrimonio"),
     ("patrimonio.visure", "Visure", "patrimonio"),
     ("patrimonio.rendicontazioni", "Rendicontazioni", "patrimonio"),
+    ("bim", "BIM", None),  # 24/12/2026: modelli IFC delle sedi (common/bim)
+    ("bim.sedi", "Sedi", "bim"),
+    ("bim.modelli", "Modelli", "bim"),
+    ("bim.visualizzatore", "Visualizzatore", "bim"),
+    ("bim.esplora", "Esplora", "bim"),
+    ("bim.verifica", "Verifica progetto", "bim"),
+    ("bim.cantiere", "Cantiere e BCF", "bim"),
+    ("bim.acdat", "ACDat", "bim"),  # collegamenti con ACDat esterni (common/acdat)
+    ("bim.configurazione", "Configurazione", "bim"),
     ("contratti", "Contratti", None),
     ("contratti.contratti", "Contratti", "contratti"),
     ("contratti.proposte", "Nuovi affidamenti", "contratti"),
@@ -207,6 +216,9 @@ _PRECEDENTI = {
     **{f"contabilita.{k}": "contratti.contratti" for k in ("fatture", "liquidazione", "computi", "certificati", "revisione", "prezzari")},
     # RUP (23/12/2026) è passata da Contratti ad Amministrazione → Organizzazione: vedi [_ereditato]
     "amministrazione.rup": "contratti.rup",
+    # BIM (24/12/2026) nasce con il permesso di Patrimonio → Sedi del gruppo; Configurazione no (PREDEFINITI_SCHEDE)
+    **{k: "patrimonio.sedi" for k in ("bim.sedi", "bim.modelli", "bim.visualizzatore", "bim.esplora", "bim.verifica",
+                                      "bim.cantiere")},
 }
 # voci che hanno cambiato chiave: i permessi personali passano alla nuova (quelli dei gruppi: _PRECEDENTI)
 RINOMINATE = {"contratti.rup": "amministrazione.rup", "procedimento.economico": "procedimento.riepilogo", "contabilita.quadro": "contabilita.riepilogo"}
@@ -308,6 +320,8 @@ PREDEFINITI_VOCI_GRUPPO: dict[str, dict[str, str]] = {"PATRIMONIO": {"affitti": 
 PREDEFINITI_SCHEDE: dict[str, dict[str | None, str]] = {
     "contratti.proposte": {"RUP": USA, "AMMINISTRATIVI": USA, None: INATTIVO},  # scheda «Nuovi affidamenti»
     "contratti.presa_in_carico": {"AMMINISTRATIVI": USA, None: INATTIVO},  # solo permesso, senza scheda
+    "bim.acdat": {None: INATTIVO},  # come Configurazione: da qui i dati escono verso altri enti
+    "bim.configurazione": {None: INATTIVO},  # solo Admin, finché non lo si concede (24/12/2026)
     "contabilita.collegamento": {None: INATTIVO},  # indirizzo e credenziali del gestionale: solo Admin
 }
 

@@ -12,7 +12,7 @@ CONTRATTI montata nel container). I contratti seguono la struttura delle regole 
 
 e la cartella di ciascuno è `contratti.percorso_cartella` di NocoBase: la chiave "contratti" è
 quindi la radice stessa (sottocartella "."). Catasto (visure), energia, normativa (archivio degli
-atti dell'assistente specialistico) e visure (SISTER e Consultazione personale, per ambito e sede) hanno una sottocartella
+atti dell'assistente specialistico), visure (SISTER e Consultazione personale, per ambito e sede) e bim (modelli IFC) hanno una sottocartella
 configurabile per ente in Amministrazione -> Configurazione -> Percorsi (tabella `percorsi`); senza configurazione
 valgono le variabili `AURA_SOTTOCARTELLA_<CHIAVE>` e poi i nomi predefiniti.
 
@@ -44,6 +44,8 @@ SOTTOCARTELLE: dict[str, tuple[str, str]] = {
     # visure e mappe scaricate da SISTER o dalla Consultazione personale (common/patrimonio/cartelle_visure.py,
     # progettazione/aura_visure_sister.md, 19/12/2026): <ambito>\<sede>\aggiornata|storica|mappe
     "visure": ("Visure (per ambito e sede: aggiornata, storica, mappe)", "VISURE"),
+    # modelli IFC, indici, allegati del giornale dei lavori (common/bim/archivio.py, 24/12/2026)
+    "bim": ("BIM (modelli IFC per sede, giornale dei lavori)", "BIM"),
     # Contabilità → Liquidazione (common/contabilita/liquidazione.py, 23/12/2026)
     "fatture": ("Fatture in arrivo (Contabilità → Liquidazione le legge da qui e non le modifica)", "FATTURE"),
 }

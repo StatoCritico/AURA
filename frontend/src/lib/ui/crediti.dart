@@ -87,6 +87,21 @@ const componentiEsterni = <String, ComponenteEsterno>{
       uso: 'mappa 2D e 3D del patrimonio (versione 5.24.0, inclusa in web/mappa3d)'),
   'pmtiles': ComponenteEsterno('PMTiles', 'Protomaps', 'BSD-3-Clause', 'https://github.com/protomaps/PMTiles',
       uso: 'lettura degli archivi degli edifici 3D (versione 4.4.1, inclusa in web/mappa3d)'),
+  // BIM (24/12/2026): pacchetti npm del servizio `bim`, usati senza modifiche
+  'thatopen': ComponenteEsterno('That Open Engine e Fragments', 'That Open Company', 'MIT', 'https://github.com/ThatOpen',
+      uso: 'modelli BIM: conversione degli IFC in Fragments, visualizzatore 3D, BCF, IDS, sezioni e misure (servizio '
+          'bim). Progetto indipendente: AURA non è un prodotto di That Open Company né è approvata da loro'),
+  'web-ifc': ComponenteEsterno('web-ifc', 'That Open Company e contributori', 'MPL-2.0',
+      'https://github.com/ThatOpen/engine_web-ifc', uso: 'lettura dei file IFC nel servizio bim (WebAssembly, non modificato)'),
+  'three': ComponenteEsterno('three.js', 'Autori di three.js', 'MIT', 'https://github.com/mrdoob/three.js',
+      uso: 'grafica 3D del visualizzatore BIM'),
+  'three-mesh-bvh': ComponenteEsterno('three-mesh-bvh', 'Garrett Johnson', 'MIT', 'https://github.com/gkjohnson/three-mesh-bvh',
+      uso: 'ricerca delle interferenze fra i modelli BIM'),
+  'ifc': ComponenteEsterno('IFC, BCF e IDS', 'buildingSMART International', 'CC BY-ND 4.0 (documentazione degli standard)',
+      'https://technical.buildingsmart.org/standards/', uso: 'nomi delle classi e delle proprietà openBIM e formati di scambio della voce BIM'),
+  'bsdd': ComponenteEsterno('bSDD – buildingSMART Data Dictionary', 'buildingSMART International ed editori dei dizionari',
+      'licenza indicata da ogni dizionario', 'https://www.buildingsmart.org/users/services/buildingsmart-data-dictionary/',
+      uso: 'classi e proprietà da importare in BIM → Configurazione → Classi openBIM'),
 };
 
 /// Riga dei crediti in fondo a una pagina: «Componenti esterni: X (autore, licenza) · Y ...» con i

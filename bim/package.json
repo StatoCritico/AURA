@@ -1,0 +1,34 @@
+{
+  "name": "aura-bim",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AURA - servizio e visualizzatore BIM: conversione IFC in Fragments, clash detection, confronto fra versioni",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server/index.js",
+    "test": "node --test \"tests/*.test.js\"",
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@thatopen/fragments": "3.6.2",
+    "busboy": "1.6.0",
+    "three": "0.184.0",
+    "three-mesh-bvh": "0.9.9",
+    "web-ifc": "0.0.81",
+    "yauzl": "3.4.0",
+    "yazl": "3.3.1"
+  },
+  "devDependencies": {
+    "@thatopen/components": "3.6.1",
+    "@thatopen/components-front": "3.6.2",
+    "@types/three": "0.184.1",
+    "camera-controls": "3.1.2",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}

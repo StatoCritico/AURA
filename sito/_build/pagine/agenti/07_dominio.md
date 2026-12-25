@@ -191,6 +191,24 @@ gestisce, e quindi può eliminare, gli atti della fase: **Amministrativi** (di q
 - **Censito nel gestionale tecnico** (casella della sede): la sede è registrata nel software di gestione tecnica
   dell'ufficio; con `PATRIMONIO_NOME_GESTIONALE` diventa «Censito in <nome>».
 
+### BIM
+
+- La **sede** scelta vale per tutta la voce. Un **modello** = file IFC con titolo, disciplina (architettonico, strutturale, meccanico,
+  elettrico, antincendio, idrico, coordinato, altro) e fase (stato di fatto, progetto, as built); padiglione e contratto facoltativi.
+  Ogni caricamento è una **versione**; stati: in coda, conversione in corso, pronto, conversione non riuscita. L'originale non si
+  modifica. @/guida/bim.html#modelli
+- **Interferenze**: compenetrazione oltre una tolleranza, distanza minima, doppioni, fra due gruppi scelti per modello e classe; stati
+  degli esiti: nuovo, accettato, risolto, ignorato. **IDS**: superata, non superata, **non eseguita** (mai data per superata).
+  **Confronto** per GUID IFC. @/guida/bim.html#verifica
+- **Segnalazioni** in BCF 2.1 e 3.0. **Giornale dei lavori**: uno per contratto; una pagina chiusa non si cambia, si aggiunge una
+  rettifica; la chiusura non è una firma digitale. @/guida/bim.html#cantiere
+- **ACDat** (ambiente di condivisione dei dati; CDE in inglese, è la stessa cosa): l'archivio dove enti, progettisti e imprese si
+  scambiano i documenti di un'opera. AURA **non è** un ACDat: si collega a quelli che offrono **OpenCDE**, anche più di uno, e usa solo le
+  funzioni verificate. Dall'ACDat: documenti scelti e segnalazioni; se una cambia da due parti si mostra il conflitto. Verso l'ACDat: solo
+  IFC di versioni BIM e segnalazioni, con anteprima, conferma e registro. Segnalazioni provate solo con un servizio simulato.
+  @/guida/bim.html#acdat
+- I valori mancanti restano vuoti: AURA non li stima. Le verifiche non sostituiscono la verifica del progetto.
+
 ### Visure catastali
 
 - Patrimonio → Visure (@/guida/patrimonio.html#visure), quattro schede: **Accedi**, **Scarica**,

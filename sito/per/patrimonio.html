@@ -11,9 +11,9 @@
 <link rel="canonical" href="https://aura.statocritico.it/per/patrimonio.html">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../assets/fonts/Roboto-Regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="../assets/style.css?v=20261225">
-<script src="../assets/avvio.js?v=20261225"></script>
-<script src="../assets/main.js?v=20261225" defer></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261224">
+<script src="../assets/avvio.js?v=20261224"></script>
+<script src="../assets/main.js?v=20261224" defer></script>
 </head>
 <body class="interna sez-per">
 <a class="salta" href="#contenuto">Vai al contenuto principale</a>
@@ -53,13 +53,14 @@
 <article class="articolo">
 <h1><span class="h1-icona"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 11V5l-3-3-3 3v2H3v14h18V11h-6zm-8 8H5v-2h2v2zm0-4H5v-2h2v2zm0-4H5V9h2v2zm6 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V9h2v2zm0-4h-2V5h2v2zm6 12h-2v-2h2v2zm0-4h-2v-2h2v2z"/></svg></span><span>AURA per il patrimonio</span></h1>
 
-<nav class="barra-schede" aria-label="In questa pagina"><ul><li><a href="#in-breve">In breve</a></li><li><a href="#per-patrimonio-sede">Trovare e capire una sede</a></li><li><a href="#per-patrimonio-catasto">Particelle e catasto</a></li><li><a href="#per-patrimonio-visure">Visure</a></li><li><a href="#per-patrimonio-banche-dati">Dati dalle banche dati pubbliche</a></li><li><a href="#vedi-anche">Vedi anche</a></li></ul></nav>
+<nav class="barra-schede" aria-label="In questa pagina"><ul><li><a href="#in-breve">In breve</a></li><li><a href="#per-patrimonio-sede">Trovare e capire una sede</a></li><li><a href="#per-patrimonio-catasto">Particelle e catasto</a></li><li><a href="#per-patrimonio-visure">Visure</a></li><li><a href="#per-patrimonio-banche-dati">Dati dalle banche dati pubbliche</a></li><li><a href="#per-patrimonio-bim">I modelli degli edifici</a></li><li><a href="#vedi-anche">Vedi anche</a></li></ul></nav>
 <!--inizio-contenuto-->
 <h2 id="in-breve">In breve</h2>
 <p>Chi cura il patrimonio trova in AURA un archivio unico delle sedi, legato alla mappa e al catasto. Le particelle si scelgono sulla mappa, le visure si scaricano per molte sedi insieme e il catasto si aggiorna dalle visure, sempre dopo un'anteprima.</p>
 <ul>
 <li>Un solo dato, visto da tutti: mappa, griglie e schede leggono le stesse sedi.</li>
 <li>Catasto allineato: dalle particelle al contorno della sede, dalle visure alle righe del catasto.</li>
+<li>Modelli accanto alle sedi: gli IFC di ogni edificio, con tutte le versioni, si aprono nel browser.</li>
 <li>Nessun dato perso: le righe non si cancellano, si chiudono, e lo storico resta.</li>
 </ul>
 <p class="chi">Gruppo tipico: <strong>Tecnici</strong> o un gruppo dedicato con <span class="perm usa">Usa</span> su Patrimonio; per le visure serve <span class="perm usa">Usa</span> sulla scheda Visure, per le banche dati il permesso su Archivi.</p>
@@ -136,11 +137,28 @@
 <div class="car-punti" role="group" aria-label="Scegli la diapositiva"></div>
 </div>
 </section>
+<section class="car-sez car-vetrina" aria-labelledby="per-patrimonio-bim">
+<h2 id="per-patrimonio-bim" class="car-titolo"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4c0-.55.45-1 1-1h2V1H4C2.34 1 1 2.34 1 4v2h2V4zm0 16v-2H1v2c0 1.66 1.34 3 3 3h2v-2H4c-.55 0-1-.45-1-1zM20 1h-2v2h2c.55 0 1 .45 1 1v2h2V4c0-1.66-1.34-3-3-3zm1 19c0 .55-.45 1-1 1h-2v2h2c1.66 0 3-1.34 3-3v-2h-2v2zm-2-5.13V9.13c0-.72-.38-1.38-1-1.73l-5-2.88c-.31-.18-.65-.27-1-.27s-.69.09-1 .27L6 7.39c-.62.36-1 1.02-1 1.74v5.74c0 .72.38 1.38 1 1.73l5 2.88c.31.18.65.27 1 .27s.69-.09 1-.27l5-2.88c.62-.35 1-1.01 1-1.73zm-8 2.3-4-2.3v-4.63l4 2.33v4.6zm1-6.33L8.04 8.53 12 6.25l3.96 2.28L12 10.84zm5 4.03-4 2.3v-4.6l4-2.33v4.63z"/></svg></span>I modelli degli edifici</h2>
+<p class="car-intro">I modelli IFC stanno accanto alle sedi, con tutte le loro versioni.</p>
+<div class="carosello" role="region" aria-roledescription="carosello" aria-label="I modelli degli edifici">
+<div class="car-comandi">
+<button type="button" class="btn-icona car-prec" aria-label="Diapositiva precedente"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12l4.58-4.59z"/></svg></button>
+<span class="car-stato" aria-hidden="true"></span>
+<button type="button" class="btn-icona car-succ" aria-label="Diapositiva successiva"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6-6-6z"/></svg></button>
+</div>
+<ol class="car-binario">
+<li class="car-diap" id="per-patrimonio-bim-1" role="group" aria-roledescription="diapositiva" aria-label="1 di 3: Un archivio dei modelli"><div class="car-fig"><a class="zoom " href="../assets/img/home/bim-modelli.webp" aria-label="Ingrandisci l'immagine: Modelli di una sede con disciplina, fase, versione e stato"><img src="../assets/img/home/bim-modelli.webp" alt="Modelli di una sede con disciplina, fase, versione e stato" width="1440" height="900" loading="lazy" decoding="async"></a></div><div class="car-testo"><h3 id="un-archivio-dei-modelli">Un archivio dei modelli</h3><p>Stato di fatto, progetto e as built di ogni sede, con l'originale sempre scaricabile.</p><p class="car-azione"><a class="btn btn-tonale" href="../guida/bim.html#modelli">Nella Guida<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 4-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8-8-8z"/></svg></a></p></div></li>
+<li class="car-diap" id="per-patrimonio-bim-2" role="group" aria-roledescription="diapositiva" aria-label="2 di 3: Quante porte, quanti metri quadrati"><div class="car-fig"><a class="zoom " href="../assets/img/home/bim-esplora.webp" aria-label="Ingrandisci l'immagine: Ricerca di elementi con quantità ed evidenza nel modello"><img src="../assets/img/home/bim-esplora.webp" alt="Ricerca di elementi con quantità ed evidenza nel modello" width="1440" height="900" loading="lazy" decoding="async"></a></div><div class="car-testo"><h3 id="quante-porte-quanti-metri-quadrati">Quante porte, quanti metri quadrati</h3><p>Le ricerche contano elementi e quantità scritte nel modello e si esportano in Excel.</p><p class="car-azione"><a class="btn btn-tonale" href="../guida/bim.html#esplora">Nella Guida<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 4-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8-8-8z"/></svg></a></p></div></li>
+<li class="car-diap" id="per-patrimonio-bim-3" role="group" aria-roledescription="diapositiva" aria-label="3 di 3: Chiedi i dati che ti servono"><div class="car-fig"><a class="zoom " href="../assets/img/home/bim-ontologia.webp" aria-label="Ingrandisci l'immagine: Classi dell&#x27;ente con le proprietà attese"><img src="../assets/img/home/bim-ontologia.webp" alt="Classi dell&#x27;ente con le proprietà attese" width="1440" height="900" loading="lazy" decoding="async"></a></div><div class="car-testo"><h3 id="chiedi-i-dati-che-ti-servono">Chiedi i dati che ti servono</h3><p>L'ontologia dell'ente dice quali proprietà deve avere ogni elemento e diventa un IDS per il capitolato.</p><p class="car-azione"><a class="btn btn-tonale" href="../guida/bim.html#configurazione-ontologia">Nella Guida<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 4-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8-8-8z"/></svg></a></p></div></li>
+</ol>
+<div class="car-punti" role="group" aria-label="Scegli la diapositiva"></div>
+</div>
+</section>
 <h2 id="vedi-anche">Vedi anche</h2>
 <ul>
 <li><a href="../manuale/patrimonio-sedi.html">Manuale: gestire il patrimonio di sedi</a></li>
 <li><a href="../manuale/visure-catasto.html">Manuale: visure e catasto</a></li>
-<li><a href="../guida/patrimonio.html">Guida: Patrimonio</a> · <a href="../guida/archivi.html#popola">Guida: Popola da banche dati</a></li>
+<li><a href="../guida/patrimonio.html">Guida: Patrimonio</a> · <a href="../guida/archivi.html#popola">Guida: Popola da banche dati</a> · <a href="../guida/bim.html">Guida: BIM</a></li>
 </ul>
 
 <!--fine-contenuto-->

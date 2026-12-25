@@ -1,0 +1,73 @@
+# classe IFC	nome italiano	fonte (AURA = nome corrente nella pratica tecnica; bSDD = nome italiano pubblicato nel dizionario IFC 4.3 di bSDD)
+IfcProject	Progetto	AURA
+IfcSite	Sito	AURA
+IfcBuilding	Edificio	AURA
+IfcBuildingStorey	Piano	AURA
+IfcSpace	Locale	AURA
+IfcZone	Zona	AURA
+IfcSystem	Sistema	AURA
+IfcGroup	Gruppo	AURA
+IfcGrid	Griglia	AURA
+IfcWall	Muro	AURA
+IfcDoor	Porta	AURA
+IfcWindow	Finestra	AURA
+IfcSlab	Solaio	AURA
+IfcRoof	Copertura	AURA
+IfcBeam	Trave	AURA
+IfcColumn	Pilastro	AURA
+IfcFooting	Fondazione	AURA
+IfcPile	Palo di fondazione	AURA
+IfcStair	Scala	AURA
+IfcStairFlight	Rampa di scala	AURA
+IfcRamp	Rampa	AURA
+IfcRailing	Parapetto	AURA
+IfcCurtainWall	Facciata continua	AURA
+IfcCovering	Rivestimento	AURA
+IfcPlate	Piastra	AURA
+IfcChimney	Camino	AURA
+IfcOpeningElement	Apertura	AURA
+IfcReinforcingBar	Barra d'armatura	AURA
+IfcReinforcingMesh	Rete d'armatura	AURA
+IfcFurniture	Arredo	AURA
+IfcPump	Pompa	AURA
+IfcBoiler	Caldaia	AURA
+IfcBurner	Bruciatore	AURA
+IfcChiller	Gruppo frigorifero	AURA
+IfcCoolingTower	Torre di raffreddamento	AURA
+IfcCompressor	Compressore	AURA
+IfcCondenser	Condensatore	AURA
+IfcEvaporator	Evaporatore	AURA
+IfcFan	Ventilatore	AURA
+IfcFilter	Filtro	AURA
+IfcHeatExchanger	Scambiatore di calore	AURA
+IfcHumidifier	Umidificatore	AURA
+IfcDamper	Serranda	AURA
+IfcValve	Valvola	AURA
+IfcTank	Serbatoio	AURA
+IfcSpaceHeater	Corpo scaldante	AURA
+IfcSanitaryTerminal	Apparecchio sanitario	AURA
+IfcPipeSegment	Tratto di tubazione	AURA
+IfcPipeFitting	Raccordo di tubazione	AURA
+IfcDuctSegment	Tratto di canale d'aria	AURA
+IfcDuctFitting	Raccordo di canale d'aria	AURA
+IfcDuctSilencer	Silenziatore di canale d'aria	AURA
+IfcCableSegment	Tratto di cavo	AURA
+IfcTransformer	Trasformatore	AURA
+IfcElectricMotor	Motore elettrico	AURA
+IfcElectricGenerator	Generatore elettrico	AURA
+IfcElectricDistributionBoard	Quadro elettrico	AURA
+IfcElectricAppliance	Apparecchio elettrico	AURA
+IfcLamp	Lampada	AURA
+IfcLightFixture	Apparecchio di illuminazione	AURA
+IfcOutlet	Presa	AURA
+IfcSensor	Sensore	AURA
+IfcActuator	Attuatore	AURA
+IfcController	Controllore	AURA
+IfcAlarm	Allarme	AURA
+IfcFlowMeter	Misuratore di portata	AURA
+IfcRoad	Strada	AURA
+IfcBridge	Ponte	AURA
+IfcRail	Rotaia	bSDD
+IfcRailway	Ferrovia	bSDD
+IfcRailwayPart	Parte di una ferrovia	bSDD
+IfcTrackElement	Componente dell'armamento	bSDD

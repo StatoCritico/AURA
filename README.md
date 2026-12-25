@@ -38,7 +38,7 @@ Informazioni e licenza) e indicazione che si tratta di una versione modificata.
 (interfaccia, database e funzioni) e ne usa la libreria [pa-common](https://github.com/francesco74/pa-common)
 dall'originale, senza fork. Il riconoscimento è anche nell'interfaccia: in fondo alla pagina Amministrazione e in
 menu utente → Informazioni e licenza, con il link al progetto originale, insieme a quelli a BetterCallClaude Italia,
-a MikeOSS (open-legal-products), a visura-api (zornade), a SearXNG e a istat_mcp_server (onData). Componenti di terzi:
+a MikeOSS (open-legal-products), a visura-api (zornade), a SearXNG, a istat_mcp_server (onData) e a That Open Company. Componenti di terzi:
 
 | Componente | Licenza | Uso in AURA |
 |---|---|---|
@@ -65,6 +65,10 @@ a MikeOSS (open-legal-products), a visura-api (zornade), a SearXNG e a istat_mcp
 | [ISTAT – Confini delle unità amministrative](https://www.istat.it/) (generalizzati, via Gramscii) | CC BY 4.0 | confini di regioni, province e comuni sulla mappa (file di EuGEnio) |
 | [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) 5.24.0 | BSD-3-Clause | mappa 2D e 3D del patrimonio (inclusa in `web/mappa3d/lib`, niente CDN) |
 | [PMTiles](https://github.com/protomaps/PMTiles) 4.4.1 | BSD-3-Clause | lettura degli archivi degli edifici 3D (inclusa in `web/mappa3d/lib`) |
+| [That Open Engine e Fragments](https://github.com/ThatOpen) (That Open Company, [thatopen.com](https://thatopen.com)) | MIT | voce BIM: conversione degli IFC in Fragments, visualizzatore 3D, BCF, IDS, sezioni, misure; pacchetti npm del servizio `bim`, profilo `bim`, non modificati. AURA è un progetto indipendente, non un prodotto di That Open Company né approvato da loro |
+| [web-ifc](https://github.com/ThatOpen/engine_web-ifc) (That Open Company e contributori) | MPL-2.0 | lettura dei file IFC nel servizio `bim` (non modificato) |
+| [three.js](https://github.com/mrdoob/three.js) e [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) (Garrett Johnson) | MIT | grafica 3D del visualizzatore e ricerca delle interferenze |
+| [IFC, BCF, IDS](https://technical.buildingsmart.org/standards/) e [bSDD](https://www.buildingsmart.org/users/services/buildingsmart-data-dictionary/) (buildingSMART International) | CC BY-ND 4.0 la documentazione degli standard; per bSDD la licenza di ogni dizionario | nomi di classi e proprietà openBIM (solo gli identificatori), formati di scambio, classi importate da bSDD |
 | [BetterCallClaude Italia](https://github.com/fedec65/bettercallclaude_italia) (Federico Cesconi, [bettercallclaude.it](https://bettercallclaude.it/)) | AGPL-3.0 | logica del controllo delle uscite di dati (modalità, discriminanti) ripresa da `scripts/privacy-check.js`; idee riprese senza codice per stato dei servizi, calcoli con avvertenza, monitoraggio normativo e cronologia dei contratti |
 | [MikeOSS](https://github.com/open-legal-products/mike) (open-legal-products, [mikeoss.com](https://mikeoss.com)) | AGPL-3.0 | idee riprese senza copiare codice: citazioni verificate sul testo, ricerca nel testo dei documenti con copertura, cronologia delle versioni con impronta, approvazione delle scritture dei connettori e validazione delle chiamate, registro delle attività, secondo fattore, scansione dei segreti (`.gitleaks.toml`, `SECURITY.md`) |
 | [EUR-Lex](https://eur-lex.europa.eu) (CELLAR, Ufficio delle pubblicazioni dell'UE) | riuso con citazione della fonte (Decisione 2011/833/UE) | strumenti MCP `eurlex_atto` ed `eurlex_cerca` |

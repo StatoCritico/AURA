@@ -1,0 +1,138 @@
+<!--meta
+titolo: BIM
+descrizione: Guida di BIM: modelli IFC delle sedi, visualizzatore 3D con classi e sezioni, ricerche e quantità, interferenze, IDS, confronto fra versioni, segnalazioni BCF, giornale dei lavori, scambio con ACDat esterni, ontologia.
+lead: I modelli IFC delle sedi si aprono nel browser, si interrogano, si verificano e si usano in cantiere, senza altri programmi.
+-->
+<h2 id="panoramica">A cosa serve</h2>
+<p class="chi">Chi la vede: il permesso è scheda per scheda. All'arrivo della voce ogni gruppo ha su BIM il permesso che ha su <span class="percorso">Patrimonio → Sedi</span>; ACDat e Configurazione le vede solo Admin finché non le concede. Si cambia in <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Organizzazione → Gruppi</a>. Con <span class="perm mostra">Mostra</span> si guarda e si scarica; per caricare, verificare e scrivere serve <span class="perm usa">Usa</span>.</p>
+<p>BIM raccoglie i modelli informativi degli edifici in formato <strong>IFC</strong>, lo standard aperto che tutti i programmi di progettazione sanno esportare. AURA li converte da sola in un formato leggero e li mostra nel browser, insieme a proprietà, quantità, verifiche e segnalazioni.</p>
+<ol class="passi">
+<li><strong>Scegli la sede</strong> in <a href="#sedi">Sedi</a>: resta scritta in alto e vale per tutta la voce. Si cambia da ogni scheda con <span class="tasto">Cambia</span>.</li>
+<li><strong>Carica i modelli</strong> in <a href="#modelli">Modelli</a>, uno per disciplina.</li>
+<li><strong>Aprili insieme</strong> nel <a href="#visualizzatore">Visualizzatore</a>, cercali in <a href="#esplora">Esplora</a>, controllali in <a href="#verifica">Verifica progetto</a>.</li>
+<li><strong>Segui il cantiere</strong> con le segnalazioni e il giornale dei lavori in <a href="#cantiere">Cantiere e BCF</a>.</li>
+<li><strong>Scambia con altri enti e progettisti</strong>, se serve, con un <a href="#acdat">ACDat</a> esterno.</li>
+</ol>
+<div class="nota"><p><strong>Nota.</strong> Il visualizzatore e la conversione usano le librerie aperte <a href="https://github.com/ThatOpen">That Open Engine e Fragments</a> e <a href="https://github.com/ThatOpen/engine_web-ifc">web-ifc</a>, installate sui server dell'ente: per aprire e convertire un modello non esce niente. Esce solo ciò che una persona sceglie di <a href="#acdat-documenti">inviare a un ACDat</a>. AURA è un progetto indipendente, non un prodotto di That Open Company né approvato da loro. La loro piattaforma a pagamento non serve.</p></div>
+
+<h2 id="sedi">Sedi</h2>
+<p>L'elenco delle sedi, con la ricerca per codice, nome o comune, il filtro per ambito e <span class="tasto">Solo con modelli</span>. Accanto a ogni sede c'è il numero dei suoi modelli. Un clic la sceglie; l'icona a destra apre direttamente i suoi modelli.</p>
+<!-- figura: guida-a/bim-sedi.webp | Elenco delle sedi con il numero dei modelli e la sede scelta evidenziata | Sedi: quella scelta vale per tutta la voce -->
+
+<h2 id="modelli">Modelli</h2>
+<p>Un modello è un file IFC con un titolo, una <strong>disciplina</strong> (architettonico, strutturale, meccanico, elettrico, antincendio, idrico, coordinato, altro) e una <strong>fase</strong> (stato di fatto, progetto, as built). Può riferirsi a un padiglione e a un contratto.</p>
+<!-- figura: guida-a/bim-modelli.webp | Modelli di una sede con disciplina, fase, versione e stato della conversione | I modelli della sede: le caselle scelgono quelli da aprire insieme -->
+<h3 id="modelli-carica">Caricare un modello</h3>
+<p><span class="tasto">Nuovo modello</span>: scrivi i dati e scegli il file (<code>.ifc</code> o <code>.ifczip</code>) <span class="tasto">Dal computer</span> o <span class="tasto">Prendi dall'archivio</span>, se è già nella cartella dei contratti. I file grandi si caricano a pezzi. Poi lo stato passa da «In coda» a «Conversione in corso» a <strong>Pronto</strong>, senza dover restare sulla pagina.</p>
+<!-- figura: guida-a/bim-nuovo-modello.webp | Dialogo Nuovo modello con titolo, disciplina, fase, padiglione, contratto e file IFC | Nuovo modello -->
+<p>Se la conversione non riesce il motivo è scritto sotto la versione: per esempio un file danneggiato, o troppo grande per la memoria data al servizio. Risolto il problema si riprova con <span class="tasto">Riconverti</span>.</p>
+<h3 id="modelli-versioni">Versioni</h3>
+<p>Dal menu del modello si aggiunge una <strong>nuova versione</strong>: le precedenti restano, si riaprono e si possono confrontare. L'originale IFC non si modifica mai e si scarica con <span class="tasto">IFC</span>; <span class="tasto">FRAG</span> scarica il formato leggero. Eliminando un modello i file restano nell'archivio.</p>
+
+<h2 id="visualizzatore">Visualizzatore</h2>
+<p>Apre insieme i modelli scelti, per esempio architettonico, strutture e impianti. <span class="tasto">Modelli</span> aggiunge o toglie un modello; <span class="tasto">Segnala</span> crea una segnalazione con la vista di quel momento.</p>
+<!-- figura: guida-a/bim-visualizzatore.webp | Visualizzatore con l'albero delle classi a sinistra, l'edificio con gli impianti al centro e le proprietà dell'elemento scelto a destra | Classi, modello e proprietà -->
+<h3 id="visualizzatore-classi">Classi</h3>
+<p>L'albero delle classi, raggruppate per modello, con il nome in italiano, quello IFC e il numero di elementi. Una casella accende o spegne un intero modello, una classe (muri, porte, canali d'aria…) o un tipo; <span class="tasto">Solo questa</span> lascia visibile soltanto la riga scelta.</p>
+<h3 id="visualizzatore-elementi">Elementi e proprietà</h3>
+<p>Un clic su un elemento ne mostra classe, nome, codice, piano, materiali, gruppi di proprietà e quantità. L'elemento scelto si può isolare, nascondere, inquadrare, o si può rendere trasparente tutto il resto. <strong>Struttura</strong> mostra l'edificio per piani.</p>
+<h3 id="visualizzatore-sezioni">Sezioni e misure</h3>
+<p>I tagli sono orizzontali, verticali, paralleli a una faccia o a scatola, e si spostano con il cursore. Le <strong>misure</strong> sono lunghezza, spigolo, area, faccia, angolo e volume; il segno si aggancia a spigoli e vertici.</p>
+<!-- figura: guida-a/bim-sezione.webp | Taglio orizzontale del secondo piano con una misura di 24 metri | Un taglio orizzontale e una misura -->
+<h3 id="visualizzatore-viste">Viste e colori</h3>
+<p>Una vista salvata ricorda inquadratura, classi accese e sezioni. <strong>Colora</strong> dà un colore a ogni valore di una proprietà, con la legenda: per esempio la classe di resistenza al fuoco o lo stato.</p>
+<h3 id="visualizzatore-tavole">Piante e tavole</h3>
+<p>Da ogni piano si ricava la pianta all'altezza di taglio che vuoi, dai quattro lati i prospetti. La tavola ha titolo, scala, formato e quote e si scarica in <strong>DXF</strong>, <strong>PDF</strong> o immagine. Si disegnano solo gli elementi visibili.</p>
+<div class="attenzione"><p><strong>Attenzione.</strong> Misure e tavole sono precise quanto il modello. Per un'opera esistente controlla sul posto prima di usarle.</p></div>
+
+<h2 id="esplora">Esplora</h2>
+<p>Cerca gli elementi per classe, nome, piano, materiale, proprietà o quantità, con uno o più filtri che valgono tutti insieme o uno per volta. Il risultato è una tabella con i totali; si evidenzia o si isola nel modello, si raggruppa e si esporta in <strong>CSV</strong>, <strong>Excel</strong> o <strong>JSON</strong>. Le ricerche utili si salvano.</p>
+<!-- figura: guida-a/bim-esplora.webp | Ricerca dei canali d'aria del secondo piano con quantità ed elementi evidenziati nel modello | I canali d'aria del secondo piano, con lunghezze e superfici -->
+<p>Un valore vuoto vuol dire che il modello non lo contiene: AURA non lo stima.</p>
+
+<h2 id="verifica">Verifica progetto</h2>
+<p>A sinistra il modello, a destra le verifiche della sede. <span class="tasto">Nuova verifica</span> propone le interferenze, il confronto fra due versioni e il controllo dell'ontologia; gli IDS si caricano dal riquadro del modello. Il lavoro lo fa il server: puoi chiudere la pagina e tornare dopo.</p>
+<h3 id="verifica-interferenze">Interferenze (clash detection)</h3>
+<p>Si scelgono due gruppi di elementi, per modello e per classe, e che cosa cercare: elementi che <strong>si compenetrano</strong> (oltre una tolleranza in millimetri), elementi <strong>troppo vicini</strong> (sotto una distanza minima) oppure elementi <strong>doppi</strong>. Ogni esito dice la misura in parole, per esempio «si compenetrano di 100 mm». Un clic porta in <strong>primo piano la coppia</strong>: un elemento in rosso, l'altro in blu, il resto in trasparenza, così si vede anche dietro i muri. <span class="tasto">Torna alla vista normale</span> riporta il modello com'era.</p>
+<!-- figura: guida-a/bim-verifica.webp | Trave in rosso e diramazione d'aria in blu in primo piano, il resto in trasparenza, con l'elenco degli esiti e i loro stati | Una coppia in primo piano: trave e canale si compenetrano di 120 mm -->
+<p>Ogni esito ha uno stato: nuovo, accettato, risolto, ignorato, con una nota. Ripetendo la verifica sulle versioni nuove gli stati già dati restano. Gli esiti scelti diventano segnalazioni con <span class="tasto">Crea segnalazione BCF</span>.</p>
+<h3 id="verifica-ids">IDS</h3>
+<p>Un file <strong>IDS</strong> (Information Delivery Specification) dice quali informazioni il modello deve contenere, per esempio «ogni porta ha la classe REI». AURA lo esegue sul modello e per ogni specifica dice se è superata, non superata o non eseguita, con gli elementi da correggere. Un controllo non eseguito non è mai dato per superato.</p>
+<h3 id="verifica-confronto">Confronto fra versioni</h3>
+<p>Elementi aggiunti, tolti e modificati fra due versioni dello stesso modello, con le proprietà cambiate. Gli elementi si riconoscono dal codice univoco IFC (GUID): se il programma di origine lo rigenera a ogni esportazione, tutto risulta tolto e aggiunto.</p>
+<h3 id="verifica-ontologia">Controllo dell'ontologia</h3>
+<p>Confronta il modello con le <a href="#configurazione-ontologia">classi dell'ente</a>: elementi che nessuna classe descrive e proprietà obbligatorie mancanti.</p>
+<div class="attenzione"><p><strong>Attenzione.</strong> Le verifiche aiutano a trovare i problemi, non sostituiscono la verifica del progetto né la responsabilità di chi la firma.</p></div>
+
+<h2 id="cantiere">Cantiere e BCF</h2>
+<h3 id="cantiere-segnalazioni">Segnalazioni</h3>
+<p>Una segnalazione ha titolo, descrizione, tipo, priorità, stato, persona assegnata, scadenza, commenti e una o più viste del modello. <span class="tasto">Apri nel modello</span> riporta all'inquadratura salvata. Con <span class="tasto">Importa BCF</span> e <span class="tasto">Esporta BCF</span> (versioni 2.1 e 3.0) si scambiano con i programmi dei progettisti e delle imprese.</p>
+<!-- figura: guida-a/bim-segnalazioni.webp | Elenco delle segnalazioni e dettaglio con la vista del modello e i commenti | Una segnalazione con la sua vista -->
+<h3 id="cantiere-giornale">Giornale dei lavori</h3>
+<p>Uno per contratto, una pagina per giorno: tempo e temperature, imprese e operai, mezzi, lavorazioni (anche collegate agli elementi del modello), forniture, disposizioni, osservazioni, foto e allegati. <span class="tasto">Pagina di oggi</span> apre il giorno, <span class="tasto">Copia dal giorno prima</span> riprende operai e mezzi, <span class="tasto">PDF o DOCX</span> scarica il periodo che scegli.</p>
+<!-- figura: guida-a/bim-giornale.webp | Calendario del giornale dei lavori con le pagine chiuse e la pagina del giorno in bozza | Il giornale di un contratto -->
+<p>Con <span class="tasto">Chiudi</span> la pagina non si può più cambiare: per correggerla si aggiunge una <strong>rettifica</strong> con il motivo. La chiusura in AURA non è una firma digitale.</p>
+
+<h2 id="acdat">ACDat</h2>
+<p class="chi">Nasce visibile solo per <strong>Admin</strong>. È facoltativa: senza collegamenti il resto di BIM funziona lo stesso.</p>
+<h3 id="acdat-che-cose">Che cos'è un ACDat</h3>
+<p>È l'<strong>ambiente di condivisione dei dati</strong>: un archivio in rete dove l'ente, i progettisti e le imprese di un'opera si scambiano modelli, tavole e segnalazioni. Di ogni documento si sa qual è la versione buona, a che punto è (in lavorazione, condiviso, pubblicato, archiviato) e chi l'ha caricato. <strong>CDE</strong> (common data environment) è il nome inglese della stessa cosa: ACDat lo usano le norme italiane, CDE la norma internazionale ISO 19650.</p>
+<table class="tabella">
+<thead><tr><th></th><th>AURA</th><th>ACDat</th></tr></thead>
+<tbody>
+<tr><td>Chi ci entra</td><td>Il personale dell'ente</td><td>Anche progettisti, imprese e altri enti</td></tr>
+<tr><td>A che cosa serve</td><td>Il lavoro dell'ufficio: sedi, contratti, atti, verifiche sui modelli, giornale</td><td>Consegnare e condividere i documenti di un'opera, con stati e approvazioni</td></tr>
+<tr><td>Chi lo gestisce</td><td>L'ente</td><td>L'ente, la Regione, un'altra stazione appaltante o un progettista</td></tr>
+</tbody>
+</table>
+<p><strong>AURA non è un ACDat e non lo sostituisce</strong>: ci si collega. Prende i documenti e le segnalazioni che ti servono e manda quelli che scegli. Gli esterni entrano nell'ACDat, mai in AURA. Se l'ente ne deve avere uno proprio lo dice l'<a href="https://www.codiceappalti.it/DLGS_36_2023/Allegato_I_9_Metodi_e_strumenti_di_gestione_informativa_digitale_delle_costruzioni_/12885">Allegato I.9</a> del codice dei contratti.</p>
+<p>AURA parla <strong>OpenCDE</strong>, lo standard aperto di buildingSMART per questi scambi: funziona con gli ACDat che lo usano, di qualunque produttore.</p>
+<h3 id="acdat-collegamenti">Collegamenti</h3>
+<p>Gli ACDat a cui l'ente si collega, anche più di uno. Li crea un amministratore con <span class="tasto">Nuovo collegamento</span>: nome, indirizzo e modo di accesso. In alto c'è l'<strong>indirizzo di ritorno</strong> da far registrare a chi gestisce l'ACDat.</p>
+<!-- figura: guida-a/bim-acdat.webp | Due ACDat collegati: uno funziona, dell'altro la tabella dice quali funzioni offre e quali no | Ogni ACDat offre cose diverse: AURA usa solo quelle verificate -->
+<p>Ogni ACDat offre parti diverse dello standard. AURA le <strong>verifica</strong> all'avvio, quando si salva il collegamento e con <span class="tasto">Verifica</span>: la tabella dice sì, no con il motivo, oppure «da provare» per le funzioni che scrivono, che si confermano al primo uso di una persona. Quelle che mancano restano spente. Un ACDat fermo non blocca AURA né gli altri collegamenti.</p>
+<p>Con <span class="tasto">Collega il mio account</span> ognuno accede nelle pagine dell'ACDat: AURA non vede la password e può fare solo quello che puoi fare tu.</p>
+<h3 id="acdat-progetti">Progetti</h3>
+<p><span class="tasto">Associa un progetto</span> dice a quale sede e a quale contratto vanno i documenti e le segnalazioni. <span class="tasto">Aggiorna dall'ACDat</span> legge subito le novità; l'aggiornamento può anche essere periodico, da ogni 15 minuti a ogni giorno.</p>
+<h3 id="acdat-documenti">Documenti</h3>
+<ul>
+<li><strong>Prendere</strong>: <span class="tasto">Scegli nell'ACDat</span> apre le sue pagine, dove si scelgono i file; poi in AURA confermi quali prendere. Gli IFC diventano versioni di un modello, gli altri vanno in archivio. Dei documenti seguiti AURA propone le versioni nuove.</li>
+<li><strong>Inviare</strong>: <span class="tasto">Invia modelli</span> mostra prima un'anteprima con destinazione, account e file. Non parte niente finché non premi <span class="tasto">Conferma e invia</span> e non indichi, nelle pagine dell'ACDat, dove metterlo.</li>
+</ul>
+<!-- figura: guida-a/bim-acdat-invio.webp | Anteprima dell'invio di un modello IFC con destinazione, account, file e conferma | L'anteprima: che cosa parte e verso dove -->
+<h3 id="acdat-segnalazioni">Segnalazioni</h3>
+<p>Confronta le segnalazioni BCF di AURA con quelle dell'ACDat. Se una è cambiata da tutte e due le parti AURA non tocca niente e mostra il <strong>conflitto</strong>: scegli <span class="tasto">Tieni AURA</span> o <span class="tasto">Prendi l'ACDat</span>. Anche qui l'invio passa dall'anteprima.</p>
+<!-- figura: guida-a/bim-acdat-segnalazioni.webp | Segnalazioni confrontate con l'ACDat e un conflitto sulla scadenza da risolvere | Un conflitto da risolvere -->
+<h3 id="acdat-registro">Registro</h3>
+<p>Chi ha scambiato che cosa, quando, con quale ACDat e con quale esito.</p>
+<div class="attenzione"><p><strong>Limiti di oggi.</strong></p>
+<ul>
+<li>In uscita vanno <strong>solo gli IFC</strong> delle versioni caricate in BIM: non tavole, PDF o altri file.</li>
+<li>Lo scambio delle <strong>segnalazioni</strong> con un ACDat è stato provato <strong>solo con un servizio simulato</strong>: l'ACDat vero usato per le prove (SiteKeep Community 1.0.1) offre i documenti ma non ancora le segnalazioni. Prima di contarci fai una prova con il tuo. In alternativa ci sono i file <a href="#cantiere-segnalazioni">BCF</a>.</li>
+<li>Lo standard non prevede un elenco né una ricerca dei documenti: si scelgono sempre nelle pagine dell'ACDat.</li>
+</ul></div>
+
+<h2 id="configurazione">Configurazione</h2>
+<p class="chi">Nasce visibile solo per <strong>Admin</strong>.</p>
+<h3 id="configurazione-installazione">Installazione</h3>
+<p>Dice se il servizio è raggiungibile, dove sta, se la cartella è scrivibile e quante conversioni sono riuscite o in coda. Vedi <a href="@/installazione.html#bim">Installazione</a>.</p>
+<h3 id="configurazione-aggiornamenti">Aggiornamenti</h3>
+<p>Le versioni installate della libreria e quelle nuove, con le note di rilascio e gli avvisi di incompatibilità. AURA controlla ogni notte; il <strong>lunedì mattina</strong> manda un'e-mail ai destinatari «Aggiornamenti della libreria BIM» <strong>solo se è uscita una versione nuova</strong> (<a href="@/guida/amministrazione.html#gruppi-destinatari-email">Destinatari delle e-mail</a>; senza scelte, al gruppo Admin). L'aggiornamento non è automatico: lo fa chi gestisce il server.</p>
+<!-- figura: guida-a/bim-aggiornamenti.webp | Versioni installate dei componenti con una versione nuova disponibile e l'avviso del lunedì attivo | Aggiornamenti della libreria -->
+<h3 id="configurazione-server-mcp">Server MCP</h3>
+<p>Lo stato del server che fa leggere i modelli all'assistente. Si attiva in <a href="@/guida/archivi.html#server-mcp">Archivi → Server MCP</a>. <strong>Vede tutti i modelli dell'ente</strong>, senza i permessi del singolo utente. Vedi <a href="@/assistente-ai.html#mcp-bim">Assistente AI</a>.</p>
+<h3 id="configurazione-cartelle">Cartelle</h3>
+<p>Dove stanno i modelli, quanto spazio resta, la grandezza massima di un file e quante conversioni fare insieme.</p>
+<h3 id="configurazione-classi">Classi openBIM</h3>
+<p>Le classi di IFC4 e IFC4X3, incluse in AURA, e i dizionari importati da <strong>bSDD</strong>, il catalogo pubblico di buildingSMART, o da un file JSON o CSV. A bSDD arrivano solo l'indirizzo o le parole cercate.</p>
+<h3 id="configurazione-ontologia">Ontologia</h3>
+<p>Le classi con cui l'ente descrive edifici e impianti, ciascuna collegata a una classe IFC e alle proprietà che ci si aspetta di trovare: obbligatorie o no, con unità e valori ammessi. Si importa e si esporta in Turtle, JSON e IDS: l'IDS esportato si può allegare al capitolato informativo.</p>
+<!-- figura: guida-a/bim-ontologia.webp | Albero delle classi dell'ente e proprietà attese per le unità di trattamento aria | Una classe dell'ente con le proprietà attese -->
+
+<h2 id="vedi-anche">Vedi anche</h2>
+<ul>
+<li><a href="@/guida/patrimonio.html#sedi">Patrimonio → Sedi</a> e <a href="@/guida/contratti.html">Contratti</a>: a cui si collegano i modelli.</li>
+<li><a href="@/installazione.html#bim">Installazione del servizio BIM</a>, sullo stesso server di AURA o su un altro.</li>
+<li><a href="@/installazione.html#acdat">Collegare un ACDat</a>: che cosa serve sul server e in rete.</li>
+<li><a href="@/licenza.html#terze-parti">Licenze dei componenti</a>.</li>
+</ul>

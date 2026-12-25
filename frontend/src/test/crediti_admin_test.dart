@@ -11,7 +11,7 @@ import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 
 /// In fondo ad Amministrazione i riconoscimenti ad atti-pa, a BetterCallClaude Italia, a MikeOSS, a visura-api
-/// e a SearXNG, con i link.
+/// a SearXNG e a That Open (libreria BIM), con i link.
 void main() {
   Future<void> apri(WidgetTester tester, Size schermo) async {
     tester.view.physicalSize = schermo;
@@ -49,7 +49,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
   }
 
-  testWidgets('Amministrazione: riconoscimenti ad atti-pa, BetterCallClaude Italia, MikeOSS, visura-api e SearXNG', (tester) async {
+  testWidgets('Amministrazione: riconoscimenti ad atti-pa, BetterCallClaude Italia, MikeOSS, visura-api, SearXNG e That Open', (tester) async {
     await apri(tester, const Size(2400, 1200));
     expect(find.textContaining('atti-pa – Francesco Bertozzi'), findsOneWidget);
     expect(find.textContaining('BetterCallClaude Italia – Federico Cesconi'), findsOneWidget);
@@ -65,6 +65,11 @@ void main() {
     expect(find.textContaining('SearXNG'), findsOneWidget);
     expect(find.textContaining('istat_mcp_server – Vincenzo Patruno'), findsOneWidget);
     expect(find.byTooltip(urlSearxng), findsOneWidget);
+    expect(find.textContaining('That Open Engine e Fragments – That Open Company» (MIT)'), findsOneWidget);
+    expect(find.textContaining('MPL-2.0'), findsOneWidget);
+    for (final u in [urlThatOpen, urlThatOpenGitHub, urlWebIfc]) {
+      expect(find.byTooltip(u), findsOneWidget);
+    }
   });
 
   testWidgets('Amministrazione sul telefono: atti-pa per esteso, gli altri riconoscimenti in una riga', (tester) async {
@@ -77,5 +82,8 @@ void main() {
     expect(find.byTooltip(urlVisuraApi), findsOneWidget);
     expect(find.byTooltip(urlSearxng), findsOneWidget);
     expect(find.byTooltip(urlBetterCallClaudeGitHub), findsOneWidget);
+    expect(find.text('That Open'), findsOneWidget);
+    expect(find.byTooltip(urlThatOpenGitHub), findsOneWidget);
+    expect(find.byTooltip(urlWebIfc), findsOneWidget);
   });
 }

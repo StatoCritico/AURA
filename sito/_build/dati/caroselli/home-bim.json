@@ -1,0 +1,34 @@
+{
+  "titolo": "BIM",
+  "icona": "view_in_ar",
+  "tipo": "vetrina",
+  "intro": "I modelli IFC delle sedi nel browser: si guardano, si interrogano, si verificano e si portano in cantiere.",
+  "diapositive": [
+    {
+      "img": "home/bim-visualizzatore.webp",
+      "alt": "Visualizzatore con l'albero delle classi, l'edificio con gli impianti e le proprietà dell'elemento scelto",
+      "titolo": "Apri il modello, accendi ciò che serve",
+      "testo": "Architettonico, strutture e impianti insieme: ogni classe si accende e si spegne con una casella."
+    },
+    {
+      "img": "home/bim-verifica.webp",
+      "alt": "Interferenza fra una trave e una diramazione d'aria evidenziata nel modello, con l'elenco degli esiti",
+      "titolo": "Trova le interferenze prima del cantiere",
+      "testo": "Elementi che si compenetrano, troppo vicini o doppi: ogni esito si accetta, si risolve o diventa una segnalazione."
+    },
+    {
+      "img": "home/bim-segnalazioni.webp",
+      "alt": "Segnalazione BCF con la vista del modello e i commenti",
+      "titolo": "Parla con progettisti e imprese",
+      "testo": "Le segnalazioni si scambiano in formato BCF con gli altri programmi, con la vista esatta del problema."
+    },
+    {
+      "img": "home/bim-giornale.webp",
+      "alt": "Giornale dei lavori con il calendario e la pagina del giorno",
+      "titolo": "Tieni il giornale dei lavori",
+      "testo": "Una pagina al giorno, con foto ed elementi del modello; in PDF o Word quando serve.",
+      "link": "@/guida/bim.html",
+      "etichetta_link": "BIM nella Guida"
+    }
+  ]
+}

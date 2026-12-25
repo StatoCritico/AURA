@@ -12,6 +12,12 @@
 | Ambito | raggruppamento territoriale delle sedi dell'ente |
 | Sede | immobile o terreno dell'ente; può essere divisa in padiglioni |
 | Padiglione | parte di una sede (edificio o corpo) |
+| IFC | formato aperto dei modelli BIM (buildingSMART), letto da AURA |
+| BCF | formato di scambio delle segnalazioni sui modelli |
+| ACDat, CDE | ambiente di condivisione dei dati di un'opera fra ente, progettisti e imprese; AURA ci si collega, non lo è |
+| OpenCDE | standard aperto di buildingSMART con cui AURA scambia dati con gli ACDat |
+| IDS | file che dice quali informazioni un modello deve contenere |
+| bSDD | dizionario pubblico delle classi e proprietà di buildingSMART |
 | Unità catastale | riga del catasto (foglio, particella, subalterno) collegata a una sede |
 | Identifica | correzione delle particelle di una sede sulla mappa catastale |
 | SISTER | servizio dell'Agenzia delle Entrate per le visure catastali; in AURA con SPID o CIE dell'utente |

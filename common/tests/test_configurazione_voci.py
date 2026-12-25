@@ -32,7 +32,7 @@ def impostazioni(**k):
 def tutto_configurato() -> CV.Contesto:
     return CV.Contesto(
         impostazioni=impostazioni(),
-        ambiente={"VISURA_API_URL": "http://visure.prova:8000"},
+        ambiente={"VISURA_API_URL": "http://visure.prova:8000", "BIM_URL": "http://bim.prova:8080", "BIM_API_KEY": "chiave"},
         rag={"url": "http://rag.prova", "chiave_cifrata": "xxx"},
         smtp=SMTP,
         server_mcp=[{"codice": "zornade", "attivo": True, "url": True, "chiave": True}],
@@ -72,6 +72,7 @@ class Registro(unittest.TestCase):
         non_configurate = {k for k, s in stati.items() if not s.configurata}
         self.assertEqual(non_configurate, {
             "patrimonio.visure", "atti.controllo", "atti.assistente", "archivi.monitor_convenzioni",
+            "bim.modelli", "bim.visualizzatore", "bim.esplora", "bim.verifica",
             "archivi.server_mcp", "archivi.webhook", "archivi.ricerca_web", "trasparenza.verifiche_anac", "amministrazione.rag", "amministrazione.posta",
             "procedimento.corrispondenza", "procedimento.protocollo",
         })  # fmt: skip

@@ -1,0 +1,32 @@
+{
+  "titolo": "Gli impianti nel modello",
+  "icona": "view_in_ar",
+  "tipo": "vetrina",
+  "intro": "Dove passa un canale, di che tipo è una macchina, che cosa c'è dietro un controsoffitto.",
+  "diapositive": [
+    {
+      "img": "home/bim-visualizzatore.webp",
+      "alt": "Visualizzatore con i canali d'aria e le proprietà dell'elemento scelto",
+      "titolo": "Guarda dentro l'edificio",
+      "testo": "Spegni muri e controsoffitti e segui gli impianti piano per piano.",
+      "link": "@/guida/bim.html#visualizzatore-classi",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "home/bim-esplora.webp",
+      "alt": "Canali d'aria del secondo piano con lunghezze e superfici",
+      "titolo": "Conta e misura",
+      "testo": "Lunghezze, superfici e numero di elementi per piano, tipo o materiale.",
+      "link": "@/guida/bim.html#esplora",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "home/bim-segnalazioni.webp",
+      "alt": "Segnalazione con la vista del modello",
+      "titolo": "Lascia una segnalazione",
+      "testo": "La vista del modello dice esattamente dove intervenire.",
+      "link": "@/guida/bim.html#cantiere-segnalazioni",
+      "etichetta_link": "Nella Guida"
+    }
+  ]
+}

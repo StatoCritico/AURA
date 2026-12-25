@@ -11,9 +11,9 @@
 <link rel="canonical" href="https://aura.statocritico.it/per/servizi-it.html">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../assets/fonts/Roboto-Regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="../assets/style.css?v=20261225">
-<script src="../assets/avvio.js?v=20261225"></script>
-<script src="../assets/main.js?v=20261225" defer></script>
+<link rel="stylesheet" href="../assets/style.css?v=20261224">
+<script src="../assets/avvio.js?v=20261224"></script>
+<script src="../assets/main.js?v=20261224" defer></script>
 </head>
 <body class="interna sez-per">
 <a class="salta" href="#contenuto">Vai al contenuto principale</a>
@@ -140,6 +140,8 @@
 <tr><td>Audit</td><td>Registro delle attività per modifiche, visure (anche rifiutate) e cambi di modalità; storico dei contratti campo per campo.</td><td><a href="../guida/contratti.html#contratti-scheda-contratto-storico">Storico</a></td></tr>
 <tr><td>Intestazioni e CSP</td><td>L'app web invia <code>Content-Security-Policy</code> restrittiva (solo risorse dello stesso sito), <code>X-Frame-Options</code>, <code>X-Content-Type-Options: nosniff</code> e <code>Referrer-Policy</code>; il proxy HTTPS aggiunge <code>Strict-Transport-Security</code>.</td><td>—</td></tr>
 <tr><td>Contenitori</td><td>In produzione i servizi girano con un utente senza privilegi e il file system in sola lettura; database e code non escono dalla rete Docker; lo strumento di consultazione del database parte solo su richiesta.</td><td><a href="../installazione.html#docker-compose">Docker Compose</a></td></tr>
+<tr><td>Modelli BIM</td><td>Il servizio che converte i modelli (facoltativo) non ha database né cartelle: riceve un file, restituisce il risultato e lo dimentica. Chiede una chiave, gira con il file system in sola lettura e un limite di memoria. Il browser lo raggiunge solo attraverso AURA e solo in lettura.</td><td><a href="../installazione.html#bim">Servizio BIM</a></td></tr>
+<tr><td>ACDat esterni</td><td>AURA va solo agli indirizzi scritti nel collegamento, in https; quelli privati solo con un'eccezione esplicita. Ognuno accede con il proprio account, senza dare la password ad AURA; credenziali e accessi sono cifrati. In uscita va solo ciò che una persona conferma nell'anteprima, con il registro.</td><td><a href="../installazione.html#acdat">ACDat esterni</a></td></tr>
 <tr><td>Dipendenze e verifiche</td><td>A ogni modifica l'integrazione continua compila e prova tutti i componenti e costruisce le immagini; a ogni versione rilasciata le immagini si pubblicano su GitHub Container Registry, senza password né chiavi (stanno solo nel <code>.env</code> del server). Un test automatico impedisce che nel codice rientrino riferimenti a un ente specifico (server, persone, codici).</td><td><a rel="noopener" href="https://github.com/StatoCritico/AURA">Repository</a></td></tr>
 </tbody>
 </table></div>
@@ -173,6 +175,7 @@
 <tr><td>Verso la rete interna</td><td>443</td><td>Keycloak, gateway del modello di IA interno, archivio documentale (RAG), se sono su altri server.</td></tr>
 <tr><td>Verso la rete interna</td><td>porta SMTP (es. 587)</td><td>Server di posta in uscita dell'ente.</td></tr>
 <tr><td>Verso la rete interna</td><td>condivisione di rete</td><td>Cartella CONTRATTI montata sul server di AURA.</td></tr>
+<tr><td>Verso la rete interna</td><td>8090</td><td>Solo se il <a href="../installazione.html#bim">servizio BIM</a> è su un altro server: da AURA a quel server, e da nessun altro.</td></tr>
 <tr><td>Verso la rete interna</td><td>3306</td><td>Solo se il database MySQL è su un server dell'ente invece che nel contenitore.</td></tr>
 </tbody>
 </table></div>
@@ -188,6 +191,8 @@
 <tr><td>Contratti pubblici</td><td><code>dati.anticorruzione.it</code> (worker), <code>api.anticorruzione.it</code> (mcp-anac)</td></tr>
 <tr><td>Vocabolari dei contratti (dal worker)</td><td><code>raw.githubusercontent.com</code> (controllo mensile del vocabolario CPV nel repository di AURA, o l'indirizzo di <code>CPV_REPOSITORY_URL</code>) e <code>www.cnel.it</code> (contratti collettivi, ogni settimana). Senza queste uscite le proposte usano i vocabolari inclusi e i file si caricano a mano in Archivi → Aggiornamenti → Fonti.</td></tr>
 <tr><td>Patrimonio e catasto</td><td><code>www.istat.it</code>, <code>anncsu.open.agenziaentrate.gov.it</code>, <code>wms.cartografia.agenziaentrate.gov.it</code>, <code>wfs.cartografia.agenziaentrate.gov.it</code>, <code>www.de.mef.gov.it</code>, <code>mcp.zornade.com</code></td></tr>
+<tr><td>BIM</td><td><code>registry.npmjs.org</code> (controllo notturno delle versioni della libreria), <code>api.bsdd.buildingsmart.org</code> (solo quando si importano classi da bSDD). I modelli escono solo se qualcuno li invia a un ACDat.</td></tr>
+<tr><td>ACDat esterni, se collegati</td><td>gli indirizzi scritti in BIM → ACDat → Collegamenti, dai contenitori <code>api</code> e <code>worker</code></td></tr>
 <tr><td>Visure</td><td><code>*.agenziaentrate.gov.it</code> e le pagine dei gestori SPID e della CIE</td></tr>
 <tr><td>Dati ospedalieri SISEPS</td><td>il portale regionale dei dati (ReportER: <code>reporter.regione.emilia-romagna.it</code>)</td></tr>
 <tr><td>Motore di ricerca SearXNG (profilo <code>ricerca</code>), se avviato</td><td>i motori di ricerca pubblici (Google, Bing, DuckDuckGo, Brave, Qwant), dal contenitore <code>searxng</code></td></tr>

@@ -1,0 +1,32 @@
+{
+  "titolo": "I modelli degli edifici",
+  "icona": "view_in_ar",
+  "tipo": "vetrina",
+  "intro": "I modelli IFC stanno accanto alle sedi, con tutte le loro versioni.",
+  "diapositive": [
+    {
+      "img": "home/bim-modelli.webp",
+      "alt": "Modelli di una sede con disciplina, fase, versione e stato",
+      "titolo": "Un archivio dei modelli",
+      "testo": "Stato di fatto, progetto e as built di ogni sede, con l'originale sempre scaricabile.",
+      "link": "@/guida/bim.html#modelli",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "home/bim-esplora.webp",
+      "alt": "Ricerca di elementi con quantità ed evidenza nel modello",
+      "titolo": "Quante porte, quanti metri quadrati",
+      "testo": "Le ricerche contano elementi e quantità scritte nel modello e si esportano in Excel.",
+      "link": "@/guida/bim.html#esplora",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "home/bim-ontologia.webp",
+      "alt": "Classi dell'ente con le proprietà attese",
+      "titolo": "Chiedi i dati che ti servono",
+      "testo": "L'ontologia dell'ente dice quali proprietà deve avere ogni elemento e diventa un IDS per il capitolato.",
+      "link": "@/guida/bim.html#configurazione-ontologia",
+      "etichetta_link": "Nella Guida"
+    }
+  ]
+}

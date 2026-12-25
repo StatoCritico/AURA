@@ -393,6 +393,112 @@
    ]
   },
   {
+   "chiave": "bim",
+   "titolo": "BIM e openBIM",
+   "descrizione": "Librerie aperte, standard e dizionari usati dalla voce BIM.",
+   "voci": [
+    {
+     "nome": "That Open Engine e Fragments",
+     "url": "https://github.com/ThatOpen",
+     "descrizione": "Librerie aperte (MIT) di That Open Company per convertire e mostrare i modelli IFC. AURA è un progetto indipendente, non un loro prodotto.",
+     "usato_in": "BIM; servizio bim",
+     "verificato": "2026-12-24",
+     "verifica": "git ls-remote dei repository",
+     "fonte": "crediti.dart; bim/package.json"
+    },
+    {
+     "nome": "That Open Company",
+     "url": "https://thatopen.com",
+     "descrizione": "Sito dell'azienda che pubblica le librerie; la sua piattaforma a pagamento non serve ad AURA.",
+     "usato_in": "BIM",
+     "verificato": "2026-12-24",
+     "verifica": "pagina aperta",
+     "fonte": "crediti.dart; bim/package.json"
+    },
+    {
+     "nome": "Documentazione di That Open",
+     "url": "https://docs.thatopen.com",
+     "descrizione": "Guide ed esempi delle librerie, per chi sviluppa.",
+     "usato_in": "Sviluppo della voce BIM",
+     "verificato": "2026-12-24",
+     "verifica": "pagina aperta",
+     "fonte": "crediti.dart; bim/package.json"
+    },
+    {
+     "nome": "web-ifc",
+     "url": "https://github.com/ThatOpen/engine_web-ifc",
+     "descrizione": "Lettura dei file IFC in WebAssembly (MPL-2.0).",
+     "usato_in": "BIM → Modelli",
+     "verificato": "2026-12-24",
+     "verifica": "git ls-remote del repository",
+     "fonte": "crediti.dart; bim/package.json"
+    },
+    {
+     "nome": "three.js",
+     "url": "https://github.com/mrdoob/three.js",
+     "descrizione": "Grafica 3D nel browser (MIT).",
+     "usato_in": "BIM → Visualizzatore",
+     "verificato": "2026-12-24",
+     "verifica": "git ls-remote del repository",
+     "fonte": "crediti.dart; bim/package.json"
+    },
+    {
+     "nome": "three-mesh-bvh",
+     "url": "https://github.com/gkjohnson/three-mesh-bvh",
+     "descrizione": "Ricerca veloce delle interferenze fra geometrie (MIT).",
+     "usato_in": "BIM → Verifica progetto",
+     "verificato": "2026-12-24",
+     "verifica": "git ls-remote del repository",
+     "fonte": "crediti.dart; bim/package.json"
+    },
+    {
+     "nome": "buildingSMART – standard IFC, BCF, IDS",
+     "url": "https://technical.buildingsmart.org/standards/",
+     "descrizione": "Documentazione ufficiale dei formati aperti del BIM.",
+     "usato_in": "BIM",
+     "verificato": "2026-12-24",
+     "verifica": "non raggiungibile dal server di sviluppo (blocca i programmi): indirizzo confermato con una ricerca web",
+     "fonte": "crediti.dart; bim/package.json"
+    },
+    {
+     "nome": "bSDD – buildingSMART Data Dictionary",
+     "url": "https://www.buildingsmart.org/users/services/buildingsmart-data-dictionary/",
+     "descrizione": "Dizionari pubblici di classi e proprietà, da importare in AURA.",
+     "usato_in": "BIM → Configurazione → Classi openBIM",
+     "verificato": "2026-12-24",
+     "verifica": "non raggiungibile dal server di sviluppo (blocca i programmi): indirizzo confermato con una ricerca web",
+     "fonte": "crediti.dart; bim/package.json"
+    },
+    {
+     "nome": "buildingSMART – OpenCDE Foundation API",
+     "url": "https://github.com/buildingSMART/foundation-API",
+     "descrizione": "La base comune dello standard per collegarsi agli ACDat (CDE).",
+     "usato_in": "BIM → ACDat",
+     "verificato": "2026-12-24",
+     "verifica": "git ls-remote del repository",
+     "fonte": "progettazione/aura_acdat.md; common/acdat"
+    },
+    {
+     "nome": "buildingSMART – OpenCDE Documents API",
+     "url": "https://github.com/buildingSMART/documents-API",
+     "descrizione": "Come si prendono e si inviano i documenti di un ACDat.",
+     "usato_in": "BIM → ACDat",
+     "verificato": "2026-12-24",
+     "verifica": "git ls-remote del repository",
+     "fonte": "progettazione/aura_acdat.md; common/acdat"
+    },
+    {
+     "nome": "buildingSMART – BCF API",
+     "url": "https://github.com/buildingSMART/BCF-API",
+     "descrizione": "Come si scambiano le segnalazioni con un ACDat.",
+     "usato_in": "BIM → ACDat",
+     "verificato": "2026-12-24",
+     "verifica": "git ls-remote del repository",
+     "fonte": "progettazione/aura_acdat.md; common/acdat"
+    }
+   ]
+  },
+  {
    "chiave": "sanita",
    "titolo": "Sanità",
    "descrizione": "Dati sanitari regionali usati dal server MCP «Dati ospedalieri SISEPS» e dall'argomento Sanità.",

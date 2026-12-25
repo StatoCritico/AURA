@@ -9,6 +9,10 @@
 **Limiti e comportamenti da conoscere**:
 
 - **Manutenzione** oggi mostra l'elenco degli edifici con la mappa 2D/3D; le funzioni specifiche sono in arrivo.
+- **BIM**: si aprono solo file IFC (non i formati proprietari); misure, tavole e verifiche valgono quanto il modello; i modelli molto
+  grandi dipendono dalla memoria data al servizio; il server MCP non applica i permessi del singolo utente.
+- **ACDat**: in uscita solo gli IFC delle versioni BIM; segnalazioni BCF verso un ACDat provate solo con un servizio simulato; i documenti
+  si scelgono nelle pagine dell'ACDat, perché lo standard non ha elenco né ricerca.
 - **Energia**: Elyx ed Ento non si leggono ancora (mancano le API); la produzione degli impianti si importa da CSV; AURA non compila i moduli delle agevolazioni di IVA e accise; la comunicazione annuale alla
   Regione è solo un registro.
 - **Performance** (Trasparenza) e **Ricerche e feedback** (Strumenti) oggi sono attive solo per gli

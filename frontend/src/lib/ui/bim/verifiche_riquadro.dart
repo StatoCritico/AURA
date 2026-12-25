@@ -1,0 +1,617 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:pointer_interceptor/pointer_interceptor.dart';
+import 'package:provider/provider.dart';
+
+import '../comuni.dart';
+import '../permessi.dart';
+import 'comuni_bim.dart';
+import 'modulo_verifiche.dart';
+import 'stato_bim.dart';
+import 'vista_bim.dart';
+
+const tipiVerifica = <String, String>{
+  'clash': 'Interferenze',
+  'ids': 'IDS',
+  'confronto': 'Confronto fra versioni',
+  'dati': 'Controllo dei dati',
+};
+
+const statiEsito = <String, String>{
+  'nuovo': 'Nuovo',
+  'accettato': 'Accettato',
+  'risolto': 'Risolto',
+  'ignorato': 'Ignorato',
+};
+
+IconData _icona(Object? tipo) => switch (tipo) {
+      'clash' => Icons.join_inner,
+      'ids' => Icons.fact_check_outlined,
+      'confronto' => Icons.compare_outlined,
+      _ => Icons.account_tree_outlined,
+    };
+
+/// Il riquadro delle verifiche: l'elenco della sede e, scelta una verifica, i suoi esiti.
+class RiquadroVerifiche extends StatefulWidget {
+  const RiquadroVerifiche({super.key, required this.controllo, this.suMostra});
+
+  final ControlloVistaBim controllo;
+
+  /// Un elemento è stato evidenziato nel modello.
+  final VoidCallback? suMostra;
+
+  @override
+  State<RiquadroVerifiche> createState() => RiquadroVerificheState();
+}
+
+class RiquadroVerificheState extends State<RiquadroVerifiche> {
+  String? _sede;
+  List<Riga>? _verifiche;
+  Object? _errore;
+  String? _tipo;
+  String? _aperta;
+  Timer? _timer;
+  Timer? _attesaNuova;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final sede = context.watch<StatoBim>().sedeId;
+    if (sede != _sede) {
+      _sede = sede;
+      _verifiche = null;
+      _aperta = null;
+      ricarica();
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _attesaNuova?.cancel();
+    super.dispose();
+  }
+
+  /// Dopo un IDS eseguito nel modello: chi lo ha fatto può salvarlo da lì. Si guarda ogni 5 secondi, per due minuti.
+  void aspettaNuova() {
+    _attesaNuova?.cancel();
+    final prima = _verifiche?.length ?? 0;
+    _attesaNuova = Timer.periodic(const Duration(seconds: 5), (t) {
+      if (t.tick > 24 || (_verifiche?.length ?? 0) > prima) return t.cancel();
+      ricarica();
+    });
+  }
+
+  Future<void> ricarica() async {
+    _timer?.cancel();
+    final sede = _sede;
+    if (sede == null) return;
+    try {
+      final r = elencoDi(await apiDi(context).get('$percorsoBim/verifiche', query: {'sede_id': sede}), 'verifiche');
+      if (!mounted || sede != _sede) return;
+      setState(() {
+        _verifiche = r;
+        _errore = null;
+      });
+      // solo se il worker sta lavorando
+      if (r.any(inLavorazioneVerifica)) _timer = Timer(const Duration(seconds: 4), ricarica);
+    } catch (e) {
+      if (mounted && sede == _sede) setState(() => _errore = e);
+    }
+  }
+
+  Future<void> _nuova(String tipo) async {
+    final apri = switch (tipo) {
+      'clash' => apriNuovoClash,
+      'confronto' => apriNuovoConfronto,
+      _ => apriControlloDati,
+    };
+    final fatto = await apri(context);
+    if (fatto && mounted) {
+      mostraMessaggio(context, tipo == 'dati' ? 'Controllo salvato fra le verifiche' : 'Verifica avviata');
+      ricarica();
+    }
+  }
+
+  Future<void> _ripeti(Riga v) async {
+    try {
+      final fatta = await ripetiVerifica(context, v);
+      if (fatta && mounted) {
+        mostraMessaggio(context, 'Verifica avviata');
+        ricarica();
+      }
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    }
+  }
+
+  Future<void> _elimina(Riga v) async {
+    if (!await conferma(context, 'Eliminare «${v['titolo']}»?', 'Si perdono gli esiti; le segnalazioni già create restano.')) {
+      return;
+    }
+    if (!mounted) return;
+    try {
+      await apiDi(context).delete('$percorsoBim/verifiche/${v['id']}');
+      ricarica();
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_aperta != null) {
+      return EsitiVerifica(
+        key: ValueKey('esiti-$_aperta'),
+        id: _aperta!,
+        controllo: widget.controllo,
+        suMostra: widget.suMostra,
+        indietro: () => setState(() => _aperta = null),
+      );
+    }
+    final tema = Theme.of(context);
+    final v = _verifiche;
+    final visibili = [for (final x in v ?? const <Riga>[]) if (_tipo == null || x['tipo'] == _tipo) x];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 8, 4),
+        child: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          AzioneModifica(
+            child: _Menu(
+              key: const ValueKey('verifica-nuova'),
+              testo: 'Nuova verifica',
+              icona: Icons.add,
+              voci: const {
+                'clash': 'Interferenze fra elementi',
+                'confronto': 'Confronto fra due versioni',
+                'dati': 'Controllo dell\'ontologia',
+              },
+              onScelta: _nuova,
+            ),
+          ),
+          _Menu(
+            key: const ValueKey('verifica-tipo'),
+            testo: _tipo == null ? 'Tutti i tipi' : tipiVerifica[_tipo]!,
+            icona: Icons.filter_list,
+            voci: const {'': 'Tutti i tipi', ...tipiVerifica},
+            onScelta: (t) => setState(() => _tipo = t.isEmpty ? null : t),
+          ),
+          IconButton(tooltip: 'Aggiorna', icon: const Icon(Icons.refresh, size: 20), onPressed: ricarica),
+        ]),
+      ),
+      Expanded(
+        child: _errore != null && v == null
+            ? Center(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Padding(padding: const EdgeInsets.all(12), child: Text('$_errore', textAlign: TextAlign.center)),
+                  TextButton.icon(onPressed: ricarica, icon: const Icon(Icons.refresh), label: const Text('Riprova')),
+                ]),
+              )
+            : v == null
+                ? const Center(child: CircularProgressIndicator(semanticsLabel: 'Caricamento in corso'))
+                : ListView(children: [
+                    if (visibili.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Text('Nessuna verifica eseguita su questa sede. Gli IDS si caricano e si eseguono dal '
+                            'riquadro «IDS» del modello.', textAlign: TextAlign.center),
+                      ),
+                    for (final x in visibili) _riga(tema, x),
+                  ]),
+      ),
+    ]);
+  }
+
+  Widget _riga(ThemeData tema, Riga v) {
+    final inCorso = inLavorazioneVerifica(v);
+    final errore = v['stato'] == 'errore';
+    return ListTile(
+      key: ValueKey('verifica-${v['id']}'),
+      leading: inCorso
+          ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2, semanticsLabel: 'In corso'))
+          : Icon(errore ? Icons.error_outline : _icona(v['tipo']), color: errore ? tema.colorScheme.error : null),
+      title: Text(testoDi(v['titolo'])),
+      subtitle: Text([
+        tipiVerifica[v['tipo']] ?? testoDi(v['tipo']),
+        if (inCorso) v['stato'] == 'in_coda' ? 'in coda' : 'in corso' else if (errore) testoDi(v['errore']) else riepilogoVerifica(v),
+        dataOra(v['creato_il']),
+      ].where((x) => x.isNotEmpty).join(' · ')),
+      trailing: AzioneModifica(
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (v['stato'] == 'pronto' && v['tipo'] == 'clash')
+            IconButton(
+              tooltip: 'Ripeti sulle ultime versioni, tenendo gli stati già dati',
+              icon: const Icon(Icons.replay, size: 20),
+              onPressed: () => _ripeti(v),
+            ),
+          IconButton(tooltip: 'Elimina la verifica', icon: const IconaElimina(size: 20), onPressed: () => _elimina(v)),
+        ]),
+      ),
+      onTap: inCorso || errore ? null : () => setState(() => _aperta = '${v['id']}'),
+    );
+  }
+}
+
+bool inLavorazioneVerifica(Riga v) => const {'in_coda', 'in_corso'}.contains(v['stato']);
+
+/// Gli esiti di una verifica in una frase, coi numeri che dà il server.
+String riepilogoVerifica(Riga v) {
+  final r = oggettoDi(v['riepilogo']);
+  num? n(String k) => r[k] is num ? r[k] as num : null;
+  final parti = switch (v['tipo']) {
+    'clash' => [
+        if (n('trovati') != null) '${n('trovati')} interferenze',
+        if (n('coppie_provate') != null) '${n('coppie_provate')} coppie provate',
+        if (r['troncato'] == true) 'elenco troncato: restringi le classi',
+        if (n('nuovi') != null) '${n('nuovi')} nuove rispetto a prima',
+        if (n('spariti') != null) '${n('spariti')} non ci sono più',
+      ],
+    'ids' => [
+        if (n('superate') != null) '${n('superate')} specifiche superate',
+        if (n('non_superate') != null) '${n('non_superate')} non superate',
+        if (n('elementi_falliti') != null) '${n('elementi_falliti')} elementi da correggere',
+      ],
+    'confronto' => [
+        for (final k in const ['aggiunti', 'tolti', 'modificati']) if (n(k) != null) '${n(k)} $k',
+      ],
+    _ => [
+        if (n('elementi') != null) '${n('elementi')} elementi',
+        if (n('non_coperti') != null) '${n('non_coperti')} non descritti',
+        if (n('mancanze') != null) '${n('mancanze')} proprietà da correggere',
+      ],
+  };
+  return parti.join(', ');
+}
+
+/// Un menu compatto sopra il modello: le voci stanno in un PointerInterceptor, altrimenti l'iframe prenderebbe i clic.
+class _Menu extends StatelessWidget {
+  const _Menu({super.key, required this.testo, required this.icona, required this.voci, required this.onScelta});
+
+  final String testo;
+  final IconData icona;
+  final Map<String, String> voci;
+  final ValueChanged<String> onScelta;
+
+  @override
+  Widget build(BuildContext context) => PopupMenuButton<String>(
+        tooltip: testo,
+        onSelected: onScelta,
+        itemBuilder: (_) => [
+          for (final v in voci.entries)
+            PopupMenuItem(
+              value: v.key,
+              padding: EdgeInsets.zero,
+              child: PointerInterceptor(child: ListTile(dense: true, title: Text(v.value))),
+            ),
+        ],
+        child: IgnorePointer(
+          child: OutlinedButton.icon(onPressed: () {}, icon: Icon(icona, size: 18), label: Text(testo)),
+        ),
+      );
+}
+
+/// La misura di un'interferenza in parole (le stesse di common/bim/verifiche.py): negativa = quanto si compenetrano.
+String misuraClash(Riga e) {
+  if (e['tipo'] == 'duplicati') return 'sono uno sull\'altro';
+  final d = e['distanza_mm'];
+  if (d is! num) return '';
+  final n = '${e['approssimata'] == true ? 'circa ' : ''}'
+      '${d.abs().toStringAsFixed(1).replaceAll('.', ',').replaceFirst(RegExp(r',0$'), '')}';
+  if (n == '0' || n == 'circa 0') return 'si toccano';
+  return d < 0 ? 'si compenetrano di $n mm' : 'a $n mm';
+}
+
+/// Un esito in parole: titolo, dettaglio ed elementi da evidenziare nel modello.
+typedef EsitoLeggibile = ({String titolo, String dettaglio, List<Map<String, Object?>> elementi});
+
+EsitoLeggibile leggiEsito(Riga e, List<Object?> versioni) {
+  String nome(Riga x) => [testoDi(x['classe']), testoDi(x['nome'])].where((s) => s.isNotEmpty).join(' ');
+  Map<String, Object?>? elemento(Riga x) {
+    final guid = testoDi(x['guid'] ?? x['ifc_guid']);
+    if (guid.isEmpty) return null;
+    final m = x['versione'] ?? x['versione_id'] ?? x['modello'];
+    // il servizio numera i modelli nell'ordine delle versioni della verifica
+    final versione = m is num && m.toInt() < versioni.length ? versioni[m.toInt()] : (m ?? versioni.lastOrNull);
+    return {'versione': '$versione', 'guid': guid};
+  }
+
+  if (e['a'] is Map || e['b'] is Map) {
+    final a = oggettoDi(e['a']), b = oggettoDi(e['b']);
+    return (
+      titolo: '${nome(a)} – ${nome(b)}',
+      dettaglio: misuraClash(e),
+      elementi: [?elemento(a), ?elemento(b)],
+    );
+  }
+  final motivi = testoDi(e['motivo']).isNotEmpty ? testoDi(e['motivo']) : vociDi(e['motivi']).join('; ');
+  final cambi = vociDi(e['campi']);
+  final campi = {
+    for (final c in cambi.take(4))
+      if (c is Map)
+        // posizione e forma sono numeri che da soli non dicono niente: si vedono nel modello
+        c['campo'] == 'box' || '${c['campo']}'.startsWith('geometria')
+            ? 'posizione o forma'
+            : '${'${c['campo']}'.replaceFirst('pset.', '').replaceFirst('quantita.', '')}: ${c['prima'] ?? '–'} → ${c['dopo'] ?? '–'}',
+    if (cambi.length > 4) 'altri ${cambi.length - 4} campi',
+  }.join('; ');
+  return (
+    titolo: nome(e).isEmpty ? testoDi(e['titolo'] ?? e['chiave']) : nome(e),
+    dettaglio: [
+      testoDi(e['tipo']).replaceAll('_', ' '),
+      testoDi(e['specifica']),
+      [testoDi(e['pset']), testoDi(e['proprieta'])].where((x) => x.isNotEmpty).join('.'),
+      motivi,
+      campi,
+    ].where((x) => x.isNotEmpty).join(' · '),
+    elementi: [?elemento(e)],
+  );
+}
+
+/// Gli esiti di una verifica: filtri, vai al modello, accetta/ignora/risolto con nota, segnalazioni BCF.
+class EsitiVerifica extends StatefulWidget {
+  const EsitiVerifica({super.key, required this.id, required this.controllo, required this.indietro, this.suMostra});
+
+  final String id;
+  final ControlloVistaBim controllo;
+  final VoidCallback indietro;
+  final VoidCallback? suMostra;
+
+  @override
+  State<EsitiVerifica> createState() => _EsitiVerificaState();
+}
+
+class _EsitiVerificaState extends State<EsitiVerifica> {
+  Riga? _verifica;
+  List<Riga> _esiti = const [];
+  Object? _errore;
+  String? _stato = 'nuovo';
+  final _q = TextEditingController();
+  final Set<String> _scelti = {};
+  String? _inVista;
+  bool _inCorso = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _carica(primo: true);
+  }
+
+  @override
+  void dispose() {
+    _q.dispose();
+    super.dispose();
+  }
+
+  Future<void> _carica({bool primo = false}) async {
+    try {
+      final v = oggettoDi(await apiDi(context).get('$percorsoBim/verifiche/${widget.id}'));
+      if (!mounted) return;
+      setState(() {
+        _verifica = v;
+        // gli IDS mandano anche gli elementi a posto: qui servono quelli da guardare
+        _esiti = [for (final e in elencoDi(v['esiti'], 'esiti')) if (e['superato'] != true) e];
+        _errore = null;
+        // se sono già stati guardati tutti, l'elenco non nasce vuoto
+        if (primo && !_esiti.any((e) => _statoDi(e) == 'nuovo')) _stato = null;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _errore = e);
+    }
+  }
+
+  static String _statoDi(Riga e) => '${e['stato'] ?? 'nuovo'}';
+
+  Future<void> _segna(List<Riga> esiti, String stato) async {
+    final nota = TextEditingController(text: esiti.length == 1 ? testoDi(esiti.first['nota']) : '');
+    final api = apiDi(context);
+    final ok = await apriModulo(
+      context,
+      titolo: esiti.length == 1 ? 'Segna come ${statiEsito[stato]!.toLowerCase()}' : '${esiti.length} esiti: ${statiEsito[stato]!.toLowerCase()}',
+      larghezza: 460,
+      contenuto: (context, _) => LiberaAllaFine([nota],
+          child: TextField(
+            key: const ValueKey('esito-nota'),
+            controller: nota,
+            minLines: 2,
+            maxLines: 5,
+            decoration: const InputDecoration(labelText: 'Nota (facoltativa)'),
+          )),
+      salva: () async {
+        for (final e in esiti) {
+          await api.put('$percorsoBim/verifiche/${widget.id}/esiti/${Uri.encodeComponent('${e['chiave']}')}',
+              {'stato': stato, 'nota': nota.text.trim().isEmpty ? null : nota.text.trim()});
+        }
+      },
+    );
+    if (ok && mounted) {
+      _scelti.clear();
+      _carica();
+    }
+  }
+
+  Future<void> _segnala(List<Riga> esiti) async {
+    setState(() => _inCorso = true);
+    try {
+      await apiDi(context).post('$percorsoBim/verifiche/${widget.id}/segnalazioni', {
+        'chiavi': [for (final e in esiti) '${e['chiave']}'],
+      });
+      if (!mounted) return;
+      mostraMessaggio(context, esiti.length == 1 ? 'Segnalazione creata: è in Cantiere e BCF' : '${esiti.length} segnalazioni create');
+      _scelti.clear();
+      await _carica();
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    } finally {
+      if (mounted) setState(() => _inCorso = false);
+    }
+  }
+
+  void _mostra(Riga e, List<Object?> versioni) {
+    final elementi = leggiEsito(e, versioni).elementi;
+    setState(() => _inVista = '${e['chiave']}');
+    if (elementi.isEmpty) return;
+    final aperti = {for (final m in context.read<StatoBim>().aperti) m.versione};
+    if (!elementi.any((x) => aperti.contains(x['versione']))) {
+      mostraMessaggio(context, 'Apri con «Modelli» i modelli di questa verifica per vedere gli elementi.');
+      return;
+    }
+    widget.controllo.invia({'tipo': 'evidenzia', 'elementi': elementi, 'zoom': true});
+    widget.suMostra?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final v = _verifica;
+    final intestazione = Row(children: [
+      IconButton(tooltip: 'Torna alle verifiche', icon: const Icon(Icons.arrow_back), onPressed: widget.indietro),
+      Expanded(child: Text(testoDi(v?['titolo']), style: tema.textTheme.titleSmall, maxLines: 2, overflow: TextOverflow.ellipsis)),
+    ]);
+    if (v == null) {
+      return Column(children: [
+        intestazione,
+        Expanded(
+          child: Center(
+            child: _errore == null
+                ? const CircularProgressIndicator(semanticsLabel: 'Caricamento in corso')
+                : Column(mainAxisSize: MainAxisSize.min, children: [
+                    Text('$_errore', textAlign: TextAlign.center),
+                    TextButton.icon(onPressed: _carica, icon: const Icon(Icons.refresh), label: const Text('Riprova')),
+                  ]),
+          ),
+        ),
+      ]);
+    }
+    final versioni = vociDi(v['versioni']);
+    final cerca = _q.text.trim().toLowerCase();
+    final visibili = [
+      for (final e in _esiti)
+        if (_stato == null || _statoDi(e) == _stato)
+          if (cerca.isEmpty || '${leggiEsito(e, versioni).titolo} ${leggiEsito(e, versioni).dettaglio}'.toLowerCase().contains(cerca)) e,
+    ];
+    final scelti = [for (final e in visibili) if (_scelti.contains('${e['chiave']}')) e];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      intestazione,
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+        child: Text(riepilogoVerifica(v), style: tema.textTheme.bodySmall),
+      ),
+      if (oggettoDi(v['riepilogo'])['incerte'] case final num n when n > 0)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+          child: Text(
+            n == 1
+                ? '1 contatto complesso esaminato a campione: controllalo a mano'
+                : '$n contatti complessi esaminati a campione: controllali a mano',
+            key: const ValueKey('esiti-incerte'),
+            style: tema.textTheme.bodySmall?.copyWith(color: Colors.orange.shade900),
+          ),
+        ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+        child: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          SizedBox(
+            width: 170,
+            child: TextField(
+              controller: _q,
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(labelText: 'Filtra', isDense: true, prefixIcon: Icon(Icons.search, size: 18)),
+            ),
+          ),
+          _Menu(
+            key: const ValueKey('esiti-stato'),
+            testo: _stato == null ? 'Tutti gli stati' : statiEsito[_stato]!,
+            icona: Icons.filter_list,
+            voci: const {'': 'Tutti gli stati', ...statiEsito},
+            onScelta: (s) => setState(() {
+              _stato = s.isEmpty ? null : s;
+              _scelti.clear();
+            }),
+          ),
+          Text('${visibili.length} di ${_esiti.length}', style: tema.textTheme.bodySmall),
+        ]),
+      ),
+      if (scelti.isNotEmpty)
+        Material(
+          color: tema.colorScheme.primaryContainer,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Text('${scelti.length} scelti'),
+              for (final (s, t) in const [('accettato', 'Accetta'), ('ignorato', 'Ignora'), ('risolto', 'Risolto')])
+                AzioneModifica(child: TextButton(onPressed: _inCorso ? null : () => _segna(scelti, s), child: Text(t))),
+              AzioneModifica(
+                child: TextButton.icon(
+                  key: const ValueKey('esiti-segnala'),
+                  onPressed: _inCorso ? null : () => _segnala(scelti),
+                  icon: const Icon(Icons.add_comment_outlined, size: 18),
+                  label: const Text('Crea segnalazione BCF'),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      Expanded(
+        child: visibili.isEmpty
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(_esiti.isEmpty ? 'Nessun problema trovato da questa verifica.' : 'Nessun esito con questi filtri.',
+                      textAlign: TextAlign.center),
+                ),
+              )
+            : ListView.builder(
+                itemCount: visibili.length,
+                itemBuilder: (context, i) => _riga(tema, visibili[i], versioni),
+              ),
+      ),
+    ]);
+  }
+
+  Widget _riga(ThemeData tema, Riga e, List<Object?> versioni) {
+    final chiave = '${e['chiave']}';
+    final l = leggiEsito(e, versioni);
+    final stato = _statoDi(e);
+    return ListTile(
+      key: ValueKey('esito-$chiave'),
+      dense: true,
+      selected: _inVista == chiave,
+      selectedTileColor: tema.colorScheme.primaryContainer.withValues(alpha: 0.5),
+      leading: Checkbox(
+        semanticLabel: 'Scegli ${l.titolo}',
+        value: _scelti.contains(chiave),
+        onChanged: (v) => setState(() => v == true ? _scelti.add(chiave) : _scelti.remove(chiave)),
+      ),
+      title: Text(l.titolo),
+      subtitle: Text([
+        l.dettaglio,
+        if (stato != 'nuovo') statiEsito[stato] ?? stato,
+        testoDi(e['nota']),
+        if (testoDi(e['segnalazione_id']).isNotEmpty) 'segnalazione creata',
+      ].where((x) => x.isNotEmpty).join(' · ')),
+      trailing: AzioneModifica(
+        child: PopupMenuButton<String>(
+          tooltip: 'Azioni sull\'esito',
+          onSelected: (v) => v == 'bcf' ? _segnala([e]) : _segna([e], v),
+          itemBuilder: (_) => [
+            for (final (valore, testo) in const [
+              ('accettato', 'Accetta'),
+              ('ignorato', 'Ignora'),
+              ('risolto', 'Risolto'),
+              ('nuovo', 'Riporta a nuovo'),
+              ('bcf', 'Crea segnalazione BCF'),
+            ])
+              if (valore != stato)
+                PopupMenuItem(
+                  value: valore,
+                  padding: EdgeInsets.zero,
+                  child: PointerInterceptor(child: ListTile(dense: true, title: Text(testo))),
+                ),
+          ],
+        ),
+      ),
+      onTap: () => _mostra(e, versioni),
+    );
+  }
+}

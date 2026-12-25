@@ -78,7 +78,7 @@ class AdminPage extends StatelessWidget {
         ),
         Expanded(child: TabBarView(children: [for (final s in tutte) s.$2])),
         // riconoscimento all'originale (NOTICE di atti-pa), a BetterCallClaude Italia, a MikeOSS, a
-        // visura-api, a SearXNG e a istat_mcp_server: sempre visibili in fondo (sul telefono quelli dopo atti-pa in una riga sola)
+        // visura-api, a SearXNG, a istat_mcp_server e a That Open: sempre visibili in fondo (sul telefono quelli dopo atti-pa in una riga sola)
         const Divider(height: 1),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
@@ -93,6 +93,7 @@ class AdminPage extends StatelessWidget {
                     CreditiVisuraApi(),
                     CreditiSearxng(),
                     CreditiIstatMcp(),
+                    CreditiThatOpen(),
                   ],
           ),
         ),

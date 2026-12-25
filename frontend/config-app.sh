@@ -6,6 +6,8 @@
 #   LOG_LEVEL  log nella console del browser: DEBUG, INFO, WARNING, ERROR
 #   SORGENTE_URL  repository del codice sorgente mostrato nell'app (licenza AGPL); vuoto =
 #                 quello del progetto. Da impostare se si installa una versione modificata.
+#   BIM_URL    servizio `bim` (visualizzatore 3D sotto /bim3d/): http://bim:8080 sullo stesso server,
+#              http://NOME-O-IP:8090 su un altro; vuoto = /bim3d/ risponde 503 con un messaggio
 # Logo dell'installazione (facoltativo): se esiste /etc/atti-pa/marchio/logo.png (volume o
 # ConfigMap montato), l'app lo usa al posto del martelletto e da lì si generano l'icona del
 # browser (favicon.svg) e quelle dell'app installata (icons/), servite da nginx al posto delle
@@ -69,3 +71,28 @@ cat > /tmp/atti-pa/config.json <<FINE
 }
 FINE
 echo "atti-pa: config.json generato (API_URL='${API_URL:-}', LOG_LEVEL='${LOG_LEVEL:-INFO}')"
+
+# --- servizio BIM: /tmp/atti-pa/bim.conf, incluso da nginx nella location /bim3d/ --------------------------
+# Solo schema, nome o IPv4 e porta: il valore finisce nella configurazione di nginx, il resto si rifiuta.
+rm -f /tmp/atti-pa/bim.conf
+BIM="${BIM_URL:-}"
+BIM="${BIM%/}"
+if [ -z "$BIM" ]; then
+  echo "atti-pa: servizio BIM non configurato (BIM_URL vuota): /bim3d/ risponde 503"
+elif [ "$(printf '%s' "$BIM" | wc -l)" -ne 0 ] || ! printf '%s' "$BIM" | grep -Eq '^https?://[A-Za-z0-9._-]+(:[0-9]{1,5})?$'; then
+  echo "atti-pa: BIM_URL non valida (serve http://nome:porta, senza percorso): /bim3d/ risponde 503" >&2
+else
+  # DNS del contenitore: in una rete di Docker è 127.0.0.11, che conosce i nomi dei servizi e inoltra gli altri
+  DNS=$(awk '$1 == "nameserver" { print ($2 ~ /:/ ? "[" $2 "]" : $2) }' /etc/resolv.conf | tr '\n' ' ')
+  # nginx non legge /etc/hosts (es. host.docker.internal): il nome che sta lì si sostituisce con il suo indirizzo
+  NOME=$(printf '%s' "$BIM" | sed -E 's#^https?://##; s#:[0-9]+$##')
+  IP=$(awk -v n="$NOME" '$1 ~ /^[0-9.]+$/ { for (i = 2; i <= NF; i++) if ($i == n) { print $1; exit } }' /etc/hosts)
+  if [ -n "$IP" ]; then
+    BIM=$(printf '%s' "$BIM" | sed -E "s#^(https?://)[^:]+#\\1$IP#")
+  fi
+  {
+    if [ -n "$DNS" ]; then echo "resolver ${DNS}valid=10s ipv6=off;"; fi
+    echo "set \$bim_url $BIM;"
+  } > /tmp/atti-pa/bim.conf
+  echo "atti-pa: visualizzatore BIM da $BIM"
+fi

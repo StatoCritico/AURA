@@ -113,6 +113,18 @@ class ApiClient {
     return _decodifica(r);
   }
 
+  Future<dynamic> patch(String percorso, Object corpo) async {
+    final r = await _http.patch(uri(percorso), headers: _intestazioni(), body: jsonEncode(corpo));
+    return _decodifica(r);
+  }
+
+  /// PUT di byte grezzi (i pezzi dei modelli IFC: BIM → Modelli).
+  Future<dynamic> putBytes(String percorso, Uint8List byte) async {
+    final r = await _http.put(uri(percorso),
+        headers: {..._intestazioni(json: false), 'Content-Type': 'application/octet-stream'}, body: byte);
+    return _decodifica(r);
+  }
+
   /// [corpo] facoltativo (es. la nota di un'eliminazione, che resta nello storico).
   Future<void> delete(String percorso, [Object? corpo, Map<String, String>? intestazioni]) async {
     final r = await _http.delete(uri(percorso),

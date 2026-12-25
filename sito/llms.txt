@@ -17,7 +17,7 @@ https://aura.statocritico.it/AURA_PER_AGENTI.md (generato il 25/12/2026).
 
 ## Documentazione
 
-- [AURA – Azienda USL Risorse e Automazione](https://aura.statocritico.it/): AURA è il software libero che automatizza il lavoro dell'ufficio tecnico dell'azienda sanitaria: patrimonio, contratti, atti, manutenzione ed energia, con un assistente AI.
+- [AURA – Azienda USL Risorse e Automazione](https://aura.statocritico.it/): AURA è il software libero che automatizza il lavoro dell'ufficio tecnico dell'azienda sanitaria: patrimonio, modelli BIM, contratti, atti, manutenzione ed energia, con un assistente AI.
 - [Avvio rapido](https://aura.statocritico.it/avvio-rapido.html): AURA in sette tappe: prerequisiti, installazione, configurazione, Assistente, Mappa, primo atto e cosa fare dopo.
 - [Assistente AI](https://aura.statocritico.it/assistente-ai.html): Come funziona l'assistente AI di AURA: chat, documenti, assistente specialistico sulle norme vigenti, citazioni verificate, riservatezza, IA interna ed esterna, MCP.
 - [Formazione](https://aura.statocritico.it/formazione.html): Deck di slide in PDF per imparare AURA: guide di riferimento sulle funzioni e guide all'uso sui percorsi di lavoro, da proiettare o stampare.
@@ -50,6 +50,7 @@ https://aura.statocritico.it/AURA_PER_AGENTI.md (generato il 25/12/2026).
 - [Guida](https://aura.statocritico.it/guida/index.html): La guida di riferimento di AURA: tutte le voci del menu, le schede e le sotto-schede, i permessi Usa, Mostra e Inattivo, la modalità guida e la ricerca.
 - [AURA-Home](https://aura.statocritico.it/guida/home.html): Guida di AURA-Home: cose da fare, messaggio dell'ente, moduli, menu dell'utente, accesso, permessi Usa e Mostra, guida in linea.
 - [Patrimonio](https://aura.statocritico.it/guida/patrimonio.html): Guida di Patrimonio: mappa, sedi e superfici, Identifica, ambiti, comuni, padiglioni, catasto, visure SISTER con SPID o CIE, rendicontazioni.
+- [BIM](https://aura.statocritico.it/guida/bim.html): Guida di BIM: modelli IFC delle sedi, visualizzatore 3D con classi e sezioni, ricerche e quantità, interferenze, IDS, confronto fra versioni, segnalazioni BCF, giornale dei lavori, scambio con ACDat esterni, ontologia.
 - [Contratti](https://aura.statocritico.it/guida/contratti.html): Guida di Contratti: nuovi affidamenti dal modulo del RUP, CPV e CCNL, codici, famiglie, scheda del contratto, ordini di lavoro, ruoli, operatori, RUP.
 - [Contabilità](https://aura.statocritico.it/guida/contabilita.html): Guida di Contabilità: file XPWE di PriMus, SAL, certificati di pagamento, revisione prezzi, prezzari, fatture elettroniche, liquidazione, riepilogo con i limiti di spesa e collegamento al gestionale contabile.
 - [Atti](https://aura.statocritico.it/guida/atti.html): Guida di Atti: i miei atti, nuovo atto, redazione e versioni, assistente con citazioni verificate, fasi 00-99, libreria normativa, controllo atti, modelli e checklist.
@@ -65,6 +66,6 @@ https://aura.statocritico.it/AURA_PER_AGENTI.md (generato il 25/12/2026).
 
 ## Optional
 
-- [Novità](https://aura.statocritico.it/novita.html): Le novità di AURA mese per mese: obblighi di trasparenza e contratti pubblicati, catasto dell'ente e Identifica, prevenzione incendi, permessi per singolo utente, dichiarazioni di conflitto di interessi, Aggiungi contratto, Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
+- [Novità](https://aura.statocritico.it/novita.html): Le novità di AURA mese per mese: modelli BIM, obblighi di trasparenza e contratti pubblicati, catasto dell'ente e Identifica, prevenzione incendi, permessi per singolo utente, dichiarazioni di conflitto di interessi, Aggiungi contratto, Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
 - [Licenza](https://aura.statocritico.it/licenza.html): AURA è software libero con licenza GNU AGPL v3 o successiva, con i termini aggiuntivi di attribuzione di atti-pa.
 - [Privacy](https://aura.statocritico.it/privacy.html): Informativa privacy del sito di AURA: nessun cookie, nessun tracciamento.

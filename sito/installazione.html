@@ -11,9 +11,9 @@
 <link rel="canonical" href="https://aura.statocritico.it/installazione.html">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Roboto-Regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=20261225">
-<script src="assets/avvio.js?v=20261225"></script>
-<script src="assets/main.js?v=20261225" defer></script>
+<link rel="stylesheet" href="assets/style.css?v=20261224">
+<script src="assets/avvio.js?v=20261224"></script>
+<script src="assets/main.js?v=20261224" defer></script>
 </head>
 <body class="interna">
 <a class="salta" href="#contenuto">Vai al contenuto principale</a>
@@ -74,6 +74,7 @@ cd /opt/aura &amp;&amp; git checkout v1</code></pre>
 <tr><td>Server dell'ente</td><td>4-8 vCPU</td><td>16 GB (minimo 8)</td><td>100 GB SSD, più lo spazio dei file</td></tr>
 <tr><td>Con visure e server MCP</td><td>+2 vCPU</td><td>+3 GB</td><td>—</td></tr>
 <tr><td>Con il motore di ricerca SearXNG</td><td>—</td><td>+0,5 GB</td><td>—</td></tr>
+<tr><td>Con il servizio BIM</td><td>+1-2 vCPU</td><td>da +2,5 a +4 GB, secondo i modelli</td><td>+2 GB, più lo spazio dei modelli</td></tr>
 <tr><td>IA interna (server a parte)</td><td>8+ core</td><td>32-64 GB</td><td>100+ GB per i modelli</td></tr>
 </tbody>
 </table></div>
@@ -105,7 +106,7 @@ cd /opt/aura &amp;&amp; git checkout v1</code></pre>
 <tr><td><code>converter</code>, <code>converter-consumatore</code></td><td>Conversione dei documenti con LibreOffice (PDF, PDF/A, DOCX, testo).</td></tr>
 <tr><td><code>mysql</code>, <code>rabbitmq</code></td><td>Database e code dei lavori, raggiungibili solo dall'interno.</td></tr>
 <tr><td><code>normattiva-sync</code></td><td>Aggiornamento dei testi delle norme ogni notte alle 03:30.</td></tr>
-<tr><td><code>visure</code>, <code>mcp-normattiva-adellorto</code>, <code>mcp-specialistica</code>, <code>mcp-siseps</code>, <code>mcp-anac</code>, <code>mcp-energia</code>, <code>mcp-contabilita</code>, <code>mcp-istat</code>, <code>portali-energia</code>, <code>searxng</code></td><td>Facoltativi, con i <a href="#profili">profili</a>: visure catastali, server MCP di Normattiva, dell'assistente specialistico, dei dati ospedalieri SISEPS e dei contratti pubblici ANAC, motore di ricerca SearXNG per le ricerche su internet dell'assistente.</td></tr>
+<tr><td><code>visure</code>, <code>mcp-normattiva-adellorto</code>, <code>mcp-specialistica</code>, <code>mcp-siseps</code>, <code>mcp-anac</code>, <code>mcp-energia</code>, <code>mcp-contabilita</code>, <code>mcp-istat</code>, <code>portali-energia</code>, <code>bim</code>, <code>mcp-bim</code>, <code>mcp-acdat</code>, <code>searxng</code></td><td>Facoltativi, con i <a href="#profili">profili</a>: visure catastali, server MCP di Normattiva, dell'assistente specialistico, dei dati ospedalieri SISEPS e dei contratti pubblici ANAC, conversione e visualizzatore dei <a href="#bim">modelli BIM</a>, motore di ricerca SearXNG per le ricerche su internet dell'assistente.</td></tr>
 </tbody>
 </table></div>
 
@@ -131,6 +132,9 @@ cd /opt/aura &amp;&amp; git checkout v1</code></pre>
 <tr><td><code>dati.anticorruzione.it</code>, <code>www.istat.it</code>, <code>www.de.mef.gov.it</code>, ANNCSU</td><td>Archivi → Popola da banche dati, Censimento MEF</td></tr>
 <tr><td><code>wms.cartografia.agenziaentrate.gov.it</code>, <code>wfs.cartografia.agenziaentrate.gov.it</code></td><td>Cartografia catastale e contorni delle sedi</td></tr>
 <tr><td><code>*.agenziaentrate.gov.it</code> e i siti dei gestori SPID e della CIE</td><td>Servizio delle visure (profilo <code>visure</code>)</td></tr>
+<tr><td><code>registry.npmjs.org</code></td><td>Controllo notturno delle versioni della libreria BIM, dal worker</td></tr>
+<tr><td><code>api.bsdd.buildingsmart.org</code></td><td>Importazione di classi da bSDD, solo quando la chiedi</td></tr>
+<tr><td>Indirizzi degli ACDat collegati</td><td>Solo se ne colleghi: verifiche, segnalazioni e documenti (<a href="#acdat">ACDat esterni</a>), da API e worker</td></tr>
 <tr><td>Motori di ricerca pubblici (Google, Bing, DuckDuckGo, Brave, Qwant)</td><td>Motore di ricerca SearXNG (profilo <code>ricerca</code>)</td></tr>
 <tr><td>Fornitore del modello esterno e del motore di ricerca web</td><td>Solo se li configuri (per esempio <code>api.openai.com</code>, <code>generativelanguage.googleapis.com</code>, <code>api.anthropic.com</code>, <code>api.search.brave.com</code>, <code>api.tavily.com</code>)</td></tr>
 <tr><td>Registri di immagini e pacchetti (Docker Hub, <code>ghcr.io</code>, PyPI, pub.dev, npm)</td><td>Solo quando costruisci o aggiorni le immagini</td></tr>
@@ -157,7 +161,7 @@ LLM_BASE_URL=http://host.docker.internal:11434/v1</code></pre>
 <p>L'installazione di produzione usa i file di <code>deploy/docker/</code>: Caddy davanti a tutto, password e chiavi solo nel file <code>.env</code>, contenitori con utente non privilegiato e file system in sola lettura, servizi facoltativi a <a href="#profili">profili</a>. Il file di Compose è pronto così com'è: non serve scriverne un altro. Serve Docker Compose 2.24 o successivo; il progetto Docker si chiama <code>aura</code> (prefisso di contenitori e volumi).</p>
 
 <h3 id="immagini">Le immagini</h3>
-<p>Il file di Compose usa le immagini di AURA <code>ghcr.io/statocritico/aura-&lt;componente&gt;</code> (<code>aura-api</code>, <code>aura-worker</code>, <code>aura-converter</code>, <code>aura-frontend</code>, <code>aura-normattiva-sync</code> e, per i servizi facoltativi, <code>aura-visure-sister</code>, <code>aura-mcp-specialistica</code>, <code>aura-mcp-siseps</code>, <code>aura-mcp-anac</code>, <code>aura-mcp-normattiva-adellorto</code>). Registro e versione si scelgono nel <code>.env</code> con <code>AURA_REGISTRY</code> e <code>AURA_VERSIONE</code>. Ogni servizio ha anche le istruzioni per costruire la sua immagine dal codice, quindi hai due strade:</p>
+<p>Il file di Compose usa le immagini di AURA <code>ghcr.io/statocritico/aura-&lt;componente&gt;</code> (<code>aura-api</code>, <code>aura-worker</code>, <code>aura-converter</code>, <code>aura-frontend</code>, <code>aura-normattiva-sync</code> e, per i servizi facoltativi, <code>aura-visure-sister</code>, <code>aura-mcp-specialistica</code>, <code>aura-mcp-siseps</code>, <code>aura-mcp-anac</code>, <code>aura-bim</code>, <code>aura-mcp-bim</code>, <code>aura-mcp-acdat</code>, <code>aura-mcp-normattiva-adellorto</code>). Registro e versione si scelgono nel <code>.env</code> con <code>AURA_REGISTRY</code> e <code>AURA_VERSIONE</code>. Ogni servizio ha anche le istruzioni per costruire la sua immagine dal codice, quindi hai due strade:</p>
 <ul>
 <li><strong>Immagini pubblicate</strong>: a ogni versione rilasciata (tag <code>v*</code> del repository, per esempio <code>v1.0.0</code>) le immagini vengono pubblicate su GitHub Container Registry con le etichette <code>1.0.0</code>, <code>1.0</code> e <code>latest</code>. Scrivi la versione in <code>AURA_VERSIONE</code> e scaricale con <code>docker compose pull</code>.</li>
 <li><strong>Immagini costruite dal clone</strong>: finché non c'è una release, o per installare il codice del tuo clone, scrivi <code>AURA_VERSIONE=locale</code> (un'etichetta mai pubblicata: <code>docker compose pull</code> non le sostituisce) e costruiscile sul server con <code>docker compose build</code>.</li>
@@ -283,6 +287,14 @@ Gli altri comandi (<code>mostra</code>, <code>domini</code>, <code>disattiva</co
 <tr><td><code>VISURA_URL</code></td><td>Indirizzo del servizio delle visure nella rete interna (predefinito <code>http://visure:8000</code>, già impostato dal compose); senza, la voce Patrimonio → Visure resta «da configurare».</td></tr>
 <tr><td><code>VISURA_API_KEY</code></td><td>Chiave condivisa tra AURA e il servizio delle visure; vuota = servizio spento.</td></tr>
 <tr><td><code>VISURE_SESSIONI_MASSIME</code>, <code>VISURE_INATTIVITA_MINUTI</code>, <code>VISURE_CONSERVA_ORE</code></td><td>Sessioni contemporanee, chiusura per inattività, conservazione dei file temporanei delle visure.</td></tr>
+<tr><td><code>BIM_URL</code></td><td>Indirizzo del <a href="#bim">servizio BIM</a>: <code>http://bim:8080</code> sullo stesso server, <code>http://NOME:8090</code> su un altro. Vuota: la voce BIM resta «da configurare».</td></tr>
+<tr><td><code>BIM_API_KEY</code></td><td>Chiave condivisa tra AURA e il servizio BIM, casuale: <code>openssl rand -hex 32</code>. Vuota = il servizio rifiuta i lavori.</td></tr>
+<tr><td><code>BIM_MEM_LIMIT</code>, <code>BIM_MEMORIA_MB</code></td><td>Memoria del contenitore (4 GB) e di una singola conversione (3072 MB). Una conversione usa circa 350 MB più 5-6 MB per ogni MB di IFC; per i modelli complessi conta 10 MB.</td></tr>
+<tr><td><code>BIM_MASSIMO_MB</code>, <code>BIM_TMP_MB</code>, <code>BIM_TEMPO_MAX_S</code>, <code>BIM_PARALLELE</code></td><td>IFC più grande accettato (300 MB), spazio per i file in lavorazione (1024 MB, circa tre volte l'IFC, compresi nella memoria), durata massima di una conversione (3600 secondi), conversioni insieme (1).</td></tr>
+<tr><td><code>BIM_AGGIORNAMENTI_ORA</code>, <code>BIM_AGGIORNAMENTI_EMAIL</code></td><td>Ora del controllo notturno delle versioni della libreria (3; -1 = mai) ed e-mail del lunedì, solo se c'è una versione nuova (1; 0 = spenta).</td></tr>
+<tr><td><code>BIM_MCP_ENTE</code>, <code>BIM_MCP_CHIAVE</code></td><td>Ente servito e chiave facoltativa del server MCP dei modelli BIM.</td></tr>
+<tr><td><code>ACDAT_CA_FILE</code></td><td>Solo se un <a href="#acdat">ACDat</a> ha un certificato firmato da una CA interna: percorso del file della CA nei contenitori <code>api</code> e <code>worker</code>.</td></tr>
+<tr><td><code>ACDAT_MCP_ENTE</code>, <code>ACDAT_MCP_CHIAVE</code></td><td>Ente servito e chiave facoltativa del server MCP dei collegamenti con gli ACDat.</td></tr>
 <tr><td><code>SEARXNG_SECRET</code></td><td>Chiave segreta del motore di ricerca SearXNG (profilo <code>ricerca</code>), casuale: <code>openssl rand -hex 32</code>. Vuota = SearXNG non parte. Non va scritta nell'app: in <a href="guida/archivi.html#ricerca-web">Archivi → Ricerca web</a> serve solo l'indirizzo <code>http://searxng:8080</code>.</td></tr>
 <tr><td><code>SEARXNG_CONTACT_URL</code></td><td>Facoltativa: pagina o indirizzo email di contatto dell'installazione, che Wikipedia e Wikidata chiedono; senza, SearXNG non usa quei due motori.</td></tr>
 <tr><td><code>SPECIALISTICA_MCP_ENTE</code>, <code>SPECIALISTICA_MCP_CHIAVE</code></td><td>Ente servito e chiave facoltativa del server MCP dell'assistente specialistico.</td></tr>
@@ -341,12 +353,40 @@ Gli altri comandi (<code>mostra</code>, <code>domini</code>, <code>disattiva</co
 <tbody>
 <tr><td><code>visure</code></td><td>Visure catastali con l'accesso SPID o CIE di ogni utente (Patrimonio → Visure). Serve una chiave casuale in <code>VISURA_API_KEY</code>; poi riavvia API e worker perché la leggano. Deve poter uscire verso <code>*.agenziaentrate.gov.it</code> e i siti dei gestori SPID e della CIE; le visure finiscono nella sottocartella <code>VISURE</code> della cartella CONTRATTI.</td><td><code>docker compose --profile visure up -d visure</code><br><code>docker compose up -d api worker</code></td></tr>
 <tr><td><code>portali-energia</code></td><td>e-distribuzione e Portale Consumi con l'accesso di ogni utente (Energia → Curve di carico). Serve una chiave casuale in <code>PORTALI_ENERGIA_API_KEY</code>; poi riavvia API e worker. Deve poter uscire verso <code>*.e-distribuzione.it</code>, <code>*.consumienergia.it</code> e i gestori SPID e CIE.</td><td><code>docker compose --profile portali-energia up -d portali-energia</code><br><code>docker compose up -d api worker</code></td></tr>
-<tr><td><code>mcp</code></td><td>Server MCP dell'assistente specialistico (<code>mcp-specialistica</code>, fonti ufficiali dal database di AURA), dei dati ospedalieri SISEPS (<code>mcp-siseps</code>, posti letto e degenze dalla copia nel database; solo enti dell'Emilia-Romagna), dei contratti pubblici ANAC (<code>mcp-anac</code>, dalla copia nel database), dell'energia (<code>mcp-energia</code>, sola lettura), della contabilità dei contratti (<code>mcp-contabilita</code>), di Normattiva (<code>mcp-normattiva-adellorto</code>) e dell'ISTAT (<code>mcp-istat</code>, indice FOI dei canoni).</td><td><code>docker compose --profile mcp up -d</code></td></tr>
+<tr><td><code>bim</code></td><td>Conversione dei modelli IFC e visualizzatore 3D: vedi <a href="#bim">Servizio BIM</a>.</td><td><code>docker compose --profile bim up -d bim</code><br><code>docker compose up -d api worker frontend</code></td></tr>
+<tr><td><code>mcp</code></td><td>Server MCP dell'assistente specialistico (<code>mcp-specialistica</code>, fonti ufficiali dal database di AURA), dei dati ospedalieri SISEPS (<code>mcp-siseps</code>, posti letto e degenze dalla copia nel database; solo enti dell'Emilia-Romagna), dei contratti pubblici ANAC (<code>mcp-anac</code>, dalla copia nel database), dell'energia (<code>mcp-energia</code>, sola lettura), della contabilità dei contratti (<code>mcp-contabilita</code>), dei modelli BIM (<code>mcp-bim</code>, sola lettura), dei collegamenti con gli ACDat (<code>mcp-acdat</code>, sola lettura), di Normattiva (<code>mcp-normattiva-adellorto</code>) e dell'ISTAT (<code>mcp-istat</code>, indice FOI dei canoni).</td><td><code>docker compose --profile mcp up -d</code></td></tr>
 <tr><td><code>ricerca</code></td><td>Motore di ricerca <a rel="noopener" href="https://github.com/searxng/searxng">SearXNG</a> (AGPL-3.0, immagine ufficiale con la versione fissata) per «Integra con ricerche su internet» dell'assistente: gratuito, senza chiave di un servizio esterno. Serve una chiave casuale in <code>SEARXNG_SECRET</code>; la configurazione è <code>deploy/searxng/settings.yml</code> (formato json attivo, nessun limite alle richieste, italiano). Deve poter uscire verso i motori di ricerca pubblici. Poi in <a href="guida/archivi.html#ricerca-web">Archivi → Ricerca web</a> scegli SearXNG con l'indirizzo <code>http://searxng:8080</code>, <span class="tasto">Salva</span> e <span class="tasto">Prova</span>.</td><td><code>docker compose --profile ricerca up -d searxng</code></td></tr>
 <tr><td><code>strumenti</code></td><td>phpMyAdmin per consultare il database (porta 8081, in chiaro, solo quando serve: fermalo subito dopo con <code>docker compose stop phpmyadmin</code>).</td><td><code>docker compose --profile strumenti up -d phpmyadmin</code></td></tr>
 </tbody>
 </table></div>
 <p>Un profilo da tenere sempre attivo si scrive nel <code>.env</code>: <code>COMPOSE_PROFILES=visure,mcp,ricerca</code>. Il worker non è facoltativo: parte sempre con gli altri servizi. Dopo l'avvio dei server MCP, registrali in <a href="guida/archivi.html#server-mcp">Archivi → Server MCP</a> con gli indirizzi <code>http://mcp-specialistica:8000/mcp</code> e <code>http://mcp-normattiva-adellorto:8000/mcp</code>, poi attivali e provali.</p>
+<h3 id="bim">Servizio BIM</h3>
+<p>Serve alla voce <a href="guida/bim.html">BIM</a>. Riceve un IFC, lo converte e restituisce il risultato: non ha database, non legge le cartelle dell'ente e non conserva niente. Per questo può stare sul server di AURA o su un altro: i modelli e i dati restano sempre in AURA, cambia solo <code>BIM_URL</code>.</p>
+<p><strong>Sullo stesso server.</strong> Nel <code>.env</code> scrivi <code>BIM_URL=http://bim:8080</code> e una chiave casuale in <code>BIM_API_KEY</code>, poi:</p>
+<pre class="cmd"><code>docker compose --profile bim up -d bim
+docker compose up -d api worker frontend</code></pre>
+<p><strong>Su un altro server.</strong> Conviene se il server di AURA ha poca memoria libera: una conversione ne usa molta per pochi minuti. Sull'altro server basta la cartella del repository; accanto a <code>compose.bim.yml</code> crea un <code>.env</code> con la <strong>stessa</strong> <code>BIM_API_KEY</code>:</p>
+<pre class="cmd"><code>cd deploy/docker
+docker compose -f compose.bim.yml build
+docker compose -f compose.bim.yml up -d</code></pre>
+<p>Nel <code>.env</code> di AURA scrivi <code>BIM_URL=http://NOME-DEL-SERVER:8090</code> e riavvia <code>api</code>, <code>worker</code> e <code>frontend</code>. Il traffico tra i due server è in http, protetto dalla chiave ma non cifrato: apri la porta 8090 solo al server di AURA, su una rete interna.</p>
+<p>Controlla in <span class="percorso">Amministrazione → Configurazione → Stato dei servizi</span>: «Servizio BIM» dice se risponde, dove sta e se la chiave è giusta.</p>
+<p><strong>Aggiornare la libreria.</strong> AURA avvisa quando esce una versione nuova, ma non si aggiorna da sola. Sul server del servizio:</p>
+<pre class="cmd"><code>bim/aggiorna.sh            # confronta le versioni, non cambia nulla
+bim/aggiorna.sh --tutto    # prova le versioni nuove e costruisce l'immagine
+bim/aggiorna.sh --ripristina   # torna alla versione di prima</code></pre>
+<p>Se una prova non riesce restano la libreria e l'immagine di prima.</p>
+<h3 id="acdat">ACDat esterni</h3>
+<p>Serve solo per scambiare documenti e segnalazioni con l'<a href="guida/bim.html#acdat">ACDat</a> di un altro ente o di un progettista. Non c'è un servizio in più da avviare: lo fanno <code>api</code> e <code>worker</code>, con le tabelle dell'aggiornamento del database <code>0213</code>.</p>
+<ol class="passi">
+<li><strong>Controlla <code>CHIAVE_CIFRATURA</code></strong> nel <code>.env</code>: senza, le credenziali degli ACDat non si possono salvare.</li>
+<li><strong>Chiedi a chi gestisce l'ACDat</strong> se offre OpenCDE, l'indirizzo e la registrazione di AURA come applicazione, con l'indirizzo di ritorno scritto in <span class="percorso">BIM → ACDat → Collegamenti</span>, uguale lettera per lettera.</li>
+<li><strong>Apri l'uscita</strong> in https da AURA verso quell'indirizzo. AURA va solo agli indirizzi scritti nel collegamento; per un ACDat nella rete interna c'è la voce <span class="tasto">Rete interna</span>.</li>
+<li><strong>Crea il collegamento</strong> con <span class="tasto">Nuovo collegamento</span> e <span class="tasto">Salva e verifica</span>: la tabella dice che cosa quell'ACDat offre davvero.</li>
+</ol>
+<p>Il server MCP per l'assistente è facoltativo e in sola lettura. Legge il database di AURA, non l'ACDat, e non ha segreti:</p>
+<pre class="cmd"><code>docker compose --profile mcp up -d mcp-acdat</code></pre>
+<p>Poi si attiva in <a href="guida/archivi.html#server-mcp">Archivi → Server MCP → ACDat</a> (<code>http://mcp-acdat:8000/mcp</code>).</p>
 <p><strong>RAG sullo stesso server.</strong> Se installi il RAG dell'ente sullo stesso server (con la sua installazione Docker, che crea la rete <code>rag</code>), nel <code>.env</code> togli il commento a</p>
 <pre class="cmd"><code>COMPOSE_FILE=docker-compose.yml:docker-compose.rag.yml</code></pre>
 <p>e riavvia con <code>docker compose up -d</code>: API e worker entrano nella rete del RAG. Il RAG va avviato prima di AURA (senza la rete <code>rag</code> AURA non parte). Poi collega il RAG in <a href="guida/amministrazione.html#rag">Amministrazione → Configurazione → Collegamento al RAG</a> con l'indirizzo <code>http://rag-gateway:8080/api</code> e la chiave. Con il RAG su un altro server non serve <code>COMPOSE_FILE</code>: basta indicarne l'indirizzo.</p>

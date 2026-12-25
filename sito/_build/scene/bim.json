@@ -1,0 +1,259 @@
+[
+ {
+  "id": "bim-sedi",
+  "pagina": "guida-a",
+  "url": "bim/sedi",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Elenco delle sedi con il numero dei modelli e la sede scelta evidenziata",
+  "evidenzia": [
+   "ui:solo-con-modelli"
+  ]
+ },
+ {
+  "id": "bim-modelli",
+  "pagina": "guida-a",
+  "url": "bim/modelli",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Modelli di una sede con disciplina, fase, versione e stato della conversione",
+  "evidenzia": [
+   "ui:nuovo-modello",
+   "ui:apri-insieme"
+  ]
+ },
+ {
+  "id": "bim-nuovo-modello",
+  "pagina": "guida-a",
+  "url": "bim/modelli?stato=nuovo",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Dialogo Nuovo modello con titolo, disciplina, fase, padiglione, contratto e file IFC"
+ },
+ {
+  "id": "bim-visualizzatore",
+  "pagina": "guida-a",
+  "url": "bim/visualizzatore?stato=proprieta",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Visualizzatore con l'albero delle classi, l'edificio con gli impianti e le proprietà dell'elemento scelto",
+  "evidenzia": [
+   "ui:vista-classi"
+  ]
+ },
+ {
+  "id": "bim-sezione",
+  "pagina": "guida-a",
+  "url": "bim/visualizzatore?stato=sezione",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Taglio orizzontale del secondo piano con una misura di 24 metri",
+  "evidenzia": [
+   "ui:vista-sezioni"
+  ]
+ },
+ {
+  "id": "bim-esplora",
+  "pagina": "guida-a",
+  "url": "bim/esplora",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Ricerca dei canali d'aria del secondo piano con quantità ed elementi evidenziati nel modello",
+  "evidenzia": [
+   "ui:esplora-esporta"
+  ]
+ },
+ {
+  "id": "bim-verifica",
+  "pagina": "guida-a",
+  "url": "bim/verifica",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Interferenza fra una trave e una diramazione d'aria evidenziata nel modello, con l'elenco degli esiti",
+  "evidenzia": [
+   "ui:crea-segnalazione"
+  ]
+ },
+ {
+  "id": "bim-segnalazioni",
+  "pagina": "guida-a",
+  "url": "bim/cantiere/segnalazioni",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Elenco delle segnalazioni e dettaglio con la vista del modello e i commenti",
+  "evidenzia": [
+   "ui:apri-nel-modello"
+  ]
+ },
+ {
+  "id": "bim-giornale",
+  "pagina": "guida-a",
+  "url": "bim/cantiere/giornale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Calendario del giornale dei lavori con le pagine chiuse e la pagina del giorno in bozza",
+  "evidenzia": [
+   "ui:pagina-oggi"
+  ]
+ },
+ {
+  "id": "bim-acdat",
+  "pagina": "guida-a",
+  "url": "bim/acdat/collegamenti",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Due ACDat collegati: uno funziona, dell'altro la tabella dice quali funzioni offre e quali no",
+  "evidenzia": [
+   "ui:acdat-matrice"
+  ]
+ },
+ {
+  "id": "bim-acdat-invio",
+  "pagina": "guida-a",
+  "url": "bim/acdat/documenti?stato=invio",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Anteprima dell'invio di un modello IFC con destinazione, account, file e conferma",
+  "evidenzia": [
+   "ui:acdat-conferma"
+  ]
+ },
+ {
+  "id": "bim-acdat-segnalazioni",
+  "pagina": "guida-a",
+  "url": "bim/acdat/segnalazioni",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Segnalazioni confrontate con l'ACDat e un conflitto sulla scadenza da risolvere",
+  "evidenzia": [
+   "ui:acdat-conflitto"
+  ]
+ },
+ {
+  "id": "bim-aggiornamenti",
+  "pagina": "guida-a",
+  "url": "bim/configurazione/aggiornamenti",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Versioni installate dei componenti con una versione nuova disponibile e l'avviso del lunedì attivo",
+  "evidenzia": [
+   "ui:controlla-ora"
+  ]
+ },
+ {
+  "id": "bim-ontologia",
+  "pagina": "guida-a",
+  "url": "bim/configurazione/ontologia",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Albero delle classi dell'ente e proprietà attese per le unità di trattamento aria"
+ },
+ {
+  "id": "bim-modelli",
+  "pagina": "home",
+  "url": "bim/modelli",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Modelli di una sede con disciplina, fase, versione e stato della conversione"
+ },
+ {
+  "id": "bim-visualizzatore",
+  "pagina": "home",
+  "url": "bim/visualizzatore?stato=proprieta",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Visualizzatore con l'albero delle classi, l'edificio con gli impianti e le proprietà dell'elemento scelto"
+ },
+ {
+  "id": "bim-esplora",
+  "pagina": "home",
+  "url": "bim/esplora",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Ricerca dei canali d'aria del secondo piano con quantità ed elementi evidenziati nel modello"
+ },
+ {
+  "id": "bim-verifica",
+  "pagina": "home",
+  "url": "bim/verifica",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Interferenza fra una trave e una diramazione d'aria evidenziata nel modello, con l'elenco degli esiti"
+ },
+ {
+  "id": "bim-segnalazioni",
+  "pagina": "home",
+  "url": "bim/cantiere/segnalazioni",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Elenco delle segnalazioni e dettaglio con la vista del modello e i commenti"
+ },
+ {
+  "id": "bim-giornale",
+  "pagina": "home",
+  "url": "bim/cantiere/giornale",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Calendario del giornale dei lavori con le pagine chiuse e la pagina del giorno in bozza"
+ },
+ {
+  "id": "bim-ontologia",
+  "pagina": "home",
+  "url": "bim/configurazione/ontologia",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Albero delle classi dell'ente e proprietà attese per le unità di trattamento aria"
+ },
+ {
+  "id": "bim-acdat-documenti",
+  "pagina": "home",
+  "url": "bim/acdat/documenti",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Documenti scambiati con l'ACDat: una versione nuova da decidere e due già in AURA"
+ }
+]

@@ -1,0 +1,4 @@
+# Dipendenze dell'immagine mcp-bim (server MCP dei modelli BIM), con le versioni testate.
+# Il codice viene da mcp-bim/src e common (vedi mcp-bim/Dockerfile).
+-r ../common/requirements.txt
+uvicorn==0.58.0  # server ASGI dell'applicazione minima (src/servizio.py), nessun framework

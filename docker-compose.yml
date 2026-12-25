@@ -80,6 +80,15 @@ x-comune: &comune
     # portali dell'energia con l'accesso dell'utente (profilo "portali-energia"): stessa chiave nel servizio
     PORTALI_ENERGIA_URL: ${PORTALI_ENERGIA_URL:-http://portali-energia:8000}
     PORTALI_ENERGIA_API_KEY: ${PORTALI_ENERGIA_API_KEY:-}
+    # BIM (24/12/2026, progettazione/aura_bim.md): servizio di conversione e visualizzatore. Vuoto = non installato;
+    # http://bim:8080 = profilo «bim» qui sotto; http://NOME:8090 = su un altro server (deploy/docker/compose.bim.yml)
+    BIM_URL: ${BIM_URL:-}
+    BIM_API_KEY: ${BIM_API_KEY:-}
+    BIM_TIMEOUT: ${BIM_TIMEOUT:-3900}  # attesa massima di una conversione (secondi): più di BIM_TEMPO_MAX_S
+    BIM_AGGIORNAMENTI_ORA: ${BIM_AGGIORNAMENTI_ORA:-3}  # controllo notturno delle versioni della libreria (-1 = mai)
+    BIM_AGGIORNAMENTI_EMAIL: ${BIM_AGGIORNAMENTI_EMAIL:-1}  # e-mail del lunedì, solo se c'è una versione nuova (0 = spenta)
+    # CA interna che firma il certificato di un ACDat (BIM → ACDat): percorso nel contenitore, vuoto = solo CA pubbliche
+    ACDAT_CA_FILE: ${ACDAT_CA_FILE:-}
   extra_hosts:
     - "host.docker.internal:host-gateway"
 
@@ -189,6 +198,7 @@ services:
     ports: ["8080:8080"]
     environment:
       API_URL: ""  # vuoto: stessa origine, /api passa dal proxy di nginx
+      BIM_URL: ${BIM_URL:-}  # visualizzatore BIM sotto /bim3d/ (vuoto: messaggio «non configurato»)
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     volumes:
       - ./frontend/nginx-locale.conf:/etc/nginx/conf.d/default.conf:ro
@@ -247,6 +257,34 @@ services:
       - portali-energia-dati:/dati
     shm_size: 1gb
     restart: unless-stopped
+
+  # BIM (facoltativo, 24/12/2026, progettazione/aura_bim.md): converte gli IFC in Fragments, cerca le interferenze,
+  # confronta le versioni e serve il visualizzatore. Senza stato e senza database: riceve un file, restituisce il
+  # risultato. Libreria aperta di That Open (MIT) e web-ifc (MPL-2.0), presa da npm; si aggiorna con bim/aggiorna.sh.
+  # Nel .env: BIM_URL=http://bim:8080 e BIM_API_KEY (openssl rand -hex 32); senza chiave il servizio rifiuta i lavori.
+  #   docker compose --profile bim build bim && docker compose --profile bim up -d bim && docker compose up -d
+  # Nessuna porta sull'host e nessuna rete esterna. Su un altro server: deploy/docker/compose.bim.yml.
+  bim:
+    container_name: aura-bim
+    image: ${BIM_IMMAGINE:-aura-bim:latest}  # bim/aggiorna.sh costruisce un'etichetta nuova e la scrive qui
+    build: { context: ./bim }
+    profiles: [bim]
+    restart: unless-stopped
+    environment:
+      BIM_API_KEY: ${BIM_API_KEY:-}
+      BIM_MEMORIA_MB: ${BIM_MEMORIA_MB:-3072}  # memoria di una conversione; il contenitore deve averne di più
+      BIM_TEMPO_MAX_S: ${BIM_TEMPO_MAX_S:-3600}
+      BIM_PARALLELE: ${BIM_PARALLELE:-1}
+      BIM_MASSIMO_MB: ${BIM_MASSIMO_MB:-300}  # IFC più grande accettato (memoria: 350 MB + 10 per ogni MB di IFC)
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    read_only: true
+    tmpfs: ["/tmp:size=${BIM_TMP_MB:-1024}m"]  # file in lavorazione: circa 3 volte l'IFC, contano nella memoria
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: ${BIM_MEM_LIMIT:-4g}
+    memswap_limit: ${BIM_MEM_LIMIT:-4g}  # niente swap: un modello troppo grande fallisce, non rallenta il server
+    init: true  # raccoglie i processi figli delle conversioni
+    cpu_shares: 512  # a server carico cede il passo ad API e database
 
   # Server MCP normattiva-mcp (adellorto, MIT; Archivi → Server MCP → Normattiva): nessuna porta
   # sull'host, lo raggiungono API e worker sulla rete interna (http://mcp-normattiva-adellorto:8000/mcp)
@@ -433,6 +471,44 @@ services:
       CONTABILITA_MCP_INTESTAZIONE: ${CONTABILITA_MCP_INTESTAZIONE:-Authorization}
     volumes:
       - archivio:/var/lib/atti-pa/archivio:ro
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  # Server MCP dei modelli BIM (AURA, mcp-bim/; Archivi → Server MCP → «BIM»): sola lettura su modelli, elementi,
+  # proprietà, segnalazioni e ontologia. Nessuna porta sull'host, nessuna rete esterna: http://mcp-bim:8000/mcp
+  #   docker compose --profile mcp build mcp-bim && docker compose --profile mcp up -d mcp-bim
+  mcp-bim:
+    container_name: aura-mcp-bim
+    build: { context: ., dockerfile: mcp-bim/Dockerfile }
+    profiles: [mcp]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: mysql+aiomysql://atti_pa:password@mysql:3306/atti_pa
+      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # sedi e contratti; vuoto = lo stesso database
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      BIM_MCP_ENTE: ${BIM_MCP_ENTE:-}
+      BIM_MCP_CHIAVE: ${BIM_MCP_CHIAVE:-}
+      BIM_MCP_INTESTAZIONE: ${BIM_MCP_INTESTAZIONE:-Authorization}
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  # Server MCP dei collegamenti con ACDat esterni (AURA, mcp-acdat/; Archivi → Server MCP → «ACDat»): sola lettura dal
+  # database di AURA. Non si collega agli ACDat e non ha segreti: niente CHIAVE_CIFRATURA qui. http://mcp-acdat:8000/mcp
+  #   docker compose --profile mcp build mcp-acdat && docker compose --profile mcp up -d mcp-acdat
+  mcp-acdat:
+    container_name: aura-mcp-acdat
+    build: { context: ., dockerfile: mcp-acdat/Dockerfile }
+    profiles: [mcp]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: mysql+aiomysql://atti_pa:password@mysql:3306/atti_pa
+      NOCOBASE_DATABASE_URL: ${NOCOBASE_DATABASE_URL:-}  # nomi delle sedi; vuoto = lo stesso database
+      NOCOBASE_ENTE: ${NOCOBASE_ENTE:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ACDAT_MCP_ENTE: ${ACDAT_MCP_ENTE:-}
+      ACDAT_MCP_CHIAVE: ${ACDAT_MCP_CHIAVE:-}
+      ACDAT_MCP_INTESTAZIONE: ${ACDAT_MCP_INTESTAZIONE:-Authorization}
     depends_on:
       mysql: { condition: service_healthy }
 

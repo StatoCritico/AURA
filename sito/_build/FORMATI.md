@@ -32,7 +32,7 @@ laterale) sono fissi nel generatore secondo la SPEC; ecco le pagine esistenti:
 | Avvio rapido | `avvio-rapido.html`: introduzione + 7 caroselli `avvio-prerequisiti`, `avvio-installare`, `avvio-configurare`, `avvio-assistente`, `avvio-mappa`, `avvio-primo-atto`, `avvio-e-ora` (tipo `passi`); **ogni diapositiva** ha `link` + `etichetta_link` verso la pagina dettagliata (es. «Approfondisci», «Requisiti nell'Installazione») |
 | Manuale | `manuale/index.html`, `manuale/contratto.html`, `manuale/ricerca-assistente.html`, `manuale/patrimonio-sedi.html`, `manuale/atto-da-modello.html`, `manuale/visure-catasto.html` |
 | AURA per… | `per/index.html`, `per/rup.html`, `per/patrimonio.html`, `per/amministrativi.html`, `per/manutenzione-energia.html`, `per/direzione.html`, `per/ente-trasparenza.html`, `per/servizi-it.html` |
-| Guida | `guida/index.html` (il pannello «Menu» è generato da menu.json: il corpo è solo l'introduzione), `guida/home.html`, `guida/patrimonio.html`, `guida/contratti.html`, `guida/atti.html`, `guida/manutenzione.html`, `guida/energia.html`, `guida/archivi.html`, `guida/trasparenza.html`, `guida/strumenti.html`, `guida/amministrazione.html` |
+| Guida | `guida/index.html` (il pannello «Menu» è generato da menu.json: il corpo è solo l'introduzione), `guida/home.html`, `guida/patrimonio.html`, `guida/bim.html`, `guida/contratti.html`, `guida/atti.html`, `guida/manutenzione.html`, `guida/energia.html`, `guida/archivi.html`, `guida/trasparenza.html`, `guida/strumenti.html`, `guida/amministrazione.html` |
 | Pagine singole | `assistente-ai.html`, `installazione.html`, `link.html` (l'elenco è generato da link.json: il corpo è l'introduzione), `formazione.html` (l'elenco dei deck è generato da formazione.json, scritto da `genera_deck.py`: il corpo è l'introduzione), `contatti.html`, `per-gli-llm.html` (pagina della voce «Per gli LLM»), `novita.html`, `licenza.html`, `privacy.html`, `404.html` |
 | File per gli assistenti AI | `agenti/00_testa.md`, `agenti/NN_*.md` (sezioni di `AURA_PER_AGENTI.md`, in Markdown, collegamenti `@/`), `agenti/llms.txt`: li legge `genera_agenti.py` (vedi AGGIORNARE_IL_SITO.md) |
 
@@ -197,9 +197,9 @@ d'indice. Se manca, il generatore usa `menu.esempio.json` (avviso).
 }
 ```
 
-- **Ordine delle voci** = ordine del menu verticale di AURA: `home, patrimonio, contratti, atti,
+- **Ordine delle voci** = ordine del menu verticale di AURA: `home, patrimonio, bim, contratti, atti,
   manutenzione, energia, archivi, trasparenza, strumenti, amministrazione`. La pagina della Guida di
-  ciascuna è `guida/<chiave>.html` (le 10 chiavi devono essere esattamente queste).
+  ciascuna è `guida/<chiave>.html` (le chiavi devono essere esattamente queste).
 - `icona`: nome dell'icona Material (§5) come in `home_shell.dart`.
 - `schede` ([] se la voce non ha schede, es. Manutenzione, Energia), nell'ordine della barra.
 - Scheda: `chiave` breve in minuscolo-con-trattini (diventa l'**ancora** `#<chiave>` nella pagina della

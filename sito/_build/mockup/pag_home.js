@@ -5,6 +5,8 @@ const DESCR_MODULI = {
   'Contratti': 'Affidamenti diretti, accordi quadro e gare.',
   'Manutenzione': 'Manutenzione degli immobili e degli impianti (disponibile successivamente).',
   'Energia': 'Consumi, forniture e contratti dell\'energia (disponibile successivamente).',
+  'Affitti': 'Locazioni attive e passive, spese condominiali, immobili da reddito e aste, con scadenze e controlli.',
+  'BIM': 'Modelli IFC delle sedi: visualizzatore, ricerche, verifiche del progetto, segnalazioni BCF e giornale dei lavori.',
   'Archivi': 'Archivi dei documenti e aggiornamenti delle norme da Normattiva.',
   'Atti': 'Redazione degli atti guidata dai modelli, controllo successivo di regolarità, libreria normativa, modelli e checklist dell\'ente e l\'assistente, che scrive e rivede testi e risponde sui documenti.',
   'Trasparenza': 'Verifiche ANAC dei dati pubblicati in Amministrazione Trasparente, anticorruzione (mappatura dei processi, rischi e misure) e performance (obiettivi del PIAO).',

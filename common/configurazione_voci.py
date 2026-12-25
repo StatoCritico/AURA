@@ -183,6 +183,14 @@ def server_mcp_attivo(c: Contesto) -> Requisito | None:
     return Requisito("Almeno un server MCP attivo", "Archivi → Server MCP: aggiungi e attiva un server")
 
 
+def servizio_bim(c: Contesto) -> Requisito | None:
+    """Servizio `bim` (24/12/2026): converte gli IFC e serve il visualizzatore. L'API lo chiama con la chiave."""
+    if (c.ambiente.get("BIM_URL") or "").strip() and (c.ambiente.get("BIM_API_KEY") or "").strip():
+        return None
+    return Requisito("Servizio BIM (conversione degli IFC e visualizzatore)",
+                     f"{ENV}: BIM_URL e BIM_API_KEY (profilo «bim» di docker compose, o un altro server)")
+
+
 # --- il registro ----------------------------------------------------------------------------
 
 # chiave di VOCI_MENU -> requisiti. Le voci assenti non dipendono da nulla da configurare.
@@ -214,6 +222,14 @@ REGISTRO: dict[str, Voce] = {
     "trasparenza.verifiche_anac": Voce(essenziali=(modello_linguistico,)),
     "trasparenza.anticorruzione": Voce(limitazioni=(modello_linguistico,)),
     "strumenti.da_pdf": Voce(limitazioni=(rag,)),  # i PDF scansionati li legge il RAG
+    # BIM (24/12/2026): i modelli si caricano nella cartella CONTRATTI e li converte il servizio bim. Restano utilizzabili
+    # senza il servizio le schede che leggono solo il database (sedi, segnalazioni, giornale, configurazione)
+    "bim.modelli": Voce(essenziali=(servizio_bim, cartella_contratti)),
+    "bim.visualizzatore": Voce(essenziali=(servizio_bim, cartella_contratti)),
+    "bim.esplora": Voce(essenziali=(cartella_contratti,), limitazioni=(servizio_bim,)),
+    "bim.verifica": Voce(essenziali=(servizio_bim, cartella_contratti)),
+    "bim.cantiere": Voce(limitazioni=(servizio_bim, cartella_contratti)),
+    "bim.configurazione": Voce(limitazioni=(servizio_bim, posta_in_uscita)),  # e-mail degli aggiornamenti
     "amministrazione.dati_atti": Voce(essenziali=(dati_per_atti,)),
     "amministrazione.rag": Voce(essenziali=(rag,)),
     "amministrazione.posta": Voce(essenziali=(posta_in_uscita,)),

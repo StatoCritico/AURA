@@ -55,6 +55,21 @@ AGPL-3.0. In AURA: l'immagine ufficiale searxng/searxng nel servizio facoltativo
 docker compose (profilo «ricerca», configurazione deploy/searxng/settings.yml), motore della
 ricerca web gratuita dell'assistente (Archivi -> Ricerca web).
 
+Libreria BIM usata senza modifiche, non inclusa nel repository (pacchetti npm con versione esatta in bim/package.json,
+presenti nell'immagine Docker del servizio facoltativo `bim`):
+- «That Open Engine» (@thatopen/components, components-front) e «Fragments» (@thatopen/fragments),
+  Copyright (c) That Open Company, licenza MIT, https://github.com/ThatOpen, https://thatopen.com;
+- «web-ifc», That Open Company e contributori, Mozilla Public License 2.0, codice sorgente in
+  https://github.com/ThatOpen/engine_web-ifc;
+- «three.js», Copyright (c) three.js authors, licenza MIT, https://github.com/mrdoob/three.js;
+- «three-mesh-bvh», Copyright (c) Garrett Johnson, licenza MIT, https://github.com/gkjohnson/three-mesh-bvh.
+AURA e' un progetto indipendente: non e' un prodotto di That Open Company, non ne e' approvata ne' sostenuta, e non usa la
+sua piattaforma commerciale. La ricerca delle interferenze e il server MCP dei modelli sono scritti per AURA.
+
+IFC, BCF, IDS e bSDD sono standard e servizi di buildingSMART International (documentazione CC BY-ND 4.0,
+https://technical.buildingsmart.org): AURA ne usa solo gli identificatori (nomi di classi e proprieta') e i formati.
+Le classi importate da bSDD restano nel database dell'installazione con la licenza del loro dizionario.
+
 istat_mcp_server usato come servizio separato, non incluso: «istat_mcp_server (https://github.com/ondata/istat_mcp_server)»,
 Copyright (c) 2026 Vincenzo Patruno, autori Vincenzo Patruno e Andrea Borruso (onData), licenza MIT. In AURA: scaricato alla
 costruzione dell'immagine del servizio facoltativo `mcp-istat` di docker compose (profilo «mcp», deploy/mcp/istat-mcp), da cui

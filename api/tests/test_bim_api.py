@@ -1,0 +1,515 @@
+"""BIM via HTTP: sedi, modelli, caricamento a pezzi, IFC dall'archivio, file con ETag, viste e ricerche, Esplora, BCF,
+verifiche, giornale dei lavori, configurazione, permessi e isolamento fra enti. SQLite; il servizio `bim` è finto e la coda la
+fa girare il worker vero (worker/src/bim.py), come in produzione.
+    cd api/tests && python test_bim_api.py
+Su un MySQL di prova con le migrazioni eseguite, una sede e due contratti: BIM_TEST_DB=mysql+aiomysql://... python test_bim_api.py
+"""
+
+from __future__ import annotations
+
+import asyncio
+import gzip
+import hashlib
+import importlib.util
+import io
+import json
+import os
+import re
+import sys
+import tempfile
+import unittest
+import uuid
+from datetime import date, timedelta
+from pathlib import Path
+from unittest import mock
+
+RADICE = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(RADICE), str(RADICE / "api" / "src"), str(RADICE / "api" / "tests"), str(RADICE / "common" / "tests")]
+
+from bim_finto import IFC, MURO, PORTA, ServizioFinto  # noqa: E402
+from sqlalchemy import select, text  # noqa: E402
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine  # noqa: E402
+
+import common.bim.modelli  # noqa: E402,F401 - tabelle in Base.metadata
+from auth import password as pw  # noqa: E402
+from common.config import Settings  # noqa: E402
+from common.models import Base, Ente, EnteDominio, Ruolo, User  # noqa: E402
+from common.nocobase import prova  # noqa: E402
+
+# il modulo del worker ha lo stesso nome del router: si carica dal percorso
+_spec = importlib.util.spec_from_file_location("bim_worker", RADICE / "worker" / "src" / "bim.py")
+W = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(W)
+
+PASSWORD = "Password-di-prova-1"
+B = "/api/v1/bim"
+URL_ESTERNO = os.environ.get("BIM_TEST_DB")
+SUFFISSO = uuid.uuid4().hex[:6]
+ENTE, ALTRO = f"http://bim{SUFFISSO}.example.it", f"http://altro{SUFFISSO}.example.it"
+
+
+class _Documenti:
+    """Converter finto: conserva l'HTML."""
+
+    def __init__(self):
+        self.html = ""
+
+    async def converti(self, contenuto, nome, formato):
+        self.html = contenuto.decode()
+        return b"%PDF-finto" if formato == "pdf" else b"PK-finto"
+
+    async def close(self):
+        pass
+
+
+async def _prepara(url: str) -> None:
+    from aiuti_gruppi import abilita_tecnici
+
+    from common import gruppi as G
+    from common.models import GruppoVoce
+
+    motore = create_async_engine(url)
+    if not URL_ESTERNO:
+        async with motore.begin() as c:
+            await c.run_sync(Base.metadata.create_all)
+        await prova.prepara(motore)
+    async with AsyncSession(motore) as db:
+        for codice, dominio in (("e" + SUFFISSO, ENTE), ("a" + SUFFISSO, ALTRO)):
+            ente = Ente(codice=codice, nome=codice, dati_json={}, moduli_json=[])
+            db.add(ente)
+            await db.flush()
+            db.add(EnteDominio(dominio=dominio[7:], ente_id=ente.id))
+            for utente in ("tecnico", "collega", "lettore"):
+                db.add(User(ente_id=ente.id, username=utente, origine="LOCALE", password_hash=pw.calcola(PASSWORD), ruoli=[Ruolo.REDATTORE]))
+        await db.commit()
+    async with AsyncSession(motore) as db:
+        await abilita_tecnici(db, ("bim",))
+        for u in (await db.scalars(select(User).where(User.username == "lettore"))).all():  # solo «Mostra»
+            gruppi = await G.assicura_gruppi(db, u.ente_id)
+            for voce in G.foglie_di("bim"):
+                (await db.get(GruppoVoce, (gruppi["VISITATORI"].id, voce))).permesso = G.MOSTRA
+            G.assegna(u, gruppi["VISITATORI"])
+        await db.commit()
+    await motore.dispose()
+
+
+class BimApi(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import main
+
+        cls.t = tempfile.TemporaryDirectory()
+        cls.radice = Path(cls.t.name) / "archivio"
+        cls.radice.mkdir()
+        cls.url = URL_ESTERNO or f"sqlite+aiosqlite:///{cls.t.name}/prova.db"
+        asyncio.run(_prepara(cls.url))
+        cls.env = mock.patch.dict(os.environ, {"AURA_ARCHIVIO_CONTRATTI": str(cls.radice), "AURA_SOTTOCARTELLA_BIM": "BIM"})
+        cls.env.start()
+        cls.settings = Settings(_env_file=None, database_url=cls.url, jwt_secret="x" * 40, cookie_secure=False, nocobase_ente="e" + SUFFISSO,
+                                llm_provider="ollama", llm_model="prova", archivio_dir=cls.t.name, upload_max_mb=5)  # fmt: skip
+        cls.app = main.create_app(cls.settings)
+        cls.documenti = cls.app.state.documenti = _Documenti()
+        cls.servizio = ServizioFinto()
+        c = cls._client()
+        cls.sede = c.get(B + "/sedi", base_url=ENTE).get_json()[0]
+        cls.contratto = cls._sql("SELECT id FROM contratti WHERE valido_al IS NULL ORDER BY id LIMIT 2")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.env.stop()
+        cls.t.cleanup()
+
+    @classmethod
+    def _sql(cls, sql: str) -> list:
+        async def leggi():
+            motore = create_async_engine(cls.url)
+            async with motore.begin() as c:
+                r = await c.execute(text(sql))
+                righe = [x[0] for x in r.all()] if r.returns_rows else []
+            await motore.dispose()
+            return righe
+
+        return asyncio.run(leggi())
+
+    @classmethod
+    def _client(cls, utente="tecnico", base=ENTE):
+        c = cls.app.test_client()
+        r = c.post("/api/v1/auth/login", base_url=base, json={"username": utente, "password": PASSWORD})
+        assert r.status_code == 200, r.get_data(as_text=True)
+        return c
+
+    def _ok(self, r, stato=200):
+        self.assertEqual(r.status_code, stato, r.get_data(as_text=True)[:2000])
+        return r.get_json()
+
+    def _no(self, r, stato, parola=""):
+        self.assertEqual(r.status_code, stato, r.get_data(as_text=True)[:2000])
+        self.assertIn(parola, str(r.get_json()["detail"]))
+
+    def _coda(self) -> None:
+        """Il worker esegue quello che è in coda."""
+
+        async def giro():
+            motore = create_async_engine(self.url)
+            lavori = W.LavoriBim(async_sessionmaker(motore, expire_on_commit=False), self.settings, self.servizio.cliente())
+            while await lavori.giro():
+                await lavori.attendi()
+            await motore.dispose()
+
+        asyncio.run(giro())
+
+    def _carica(self, c, modello: str, dati: bytes, nome="Mio modello.ifc", **k) -> object:
+        r = self._ok(c.post(B + "/caricamenti", base_url=ENTE, json={"nome": nome, "dimensione": len(dati), **k}), 201)
+        for n in range(r["pezzi"]):
+            self._ok(c.put(f"{B}/caricamenti/{r['id']}/{n}", base_url=ENTE, data=dati[n * r["pezzo"] : (n + 1) * r["pezzo"]]))
+        return c.post(f"{B}/modelli/{modello}/versioni", base_url=ENTE, json={"caricamento_id": r["id"]})
+
+    def _pronta(self, c, titolo="M", coda=b"") -> tuple[str, str]:
+        m = self._ok(c.post(B + "/modelli", base_url=ENTE, json={"titolo": titolo, "sede_id": self.sede["id"], "disciplina": "strutturale"}), 201)
+        v = self._ok(self._carica(c, m["id"], IFC + coda), 201)
+        self._coda()
+        self.assertEqual(self._ok(c.get(f"{B}/versioni/{v['id']}", base_url=ENTE))["stato"], "pronto")
+        return m["id"], v["id"]
+
+    # --- modelli e file -------------------------------------------------------------------------------
+
+    def test_modelli_versioni_e_file(self):
+        c = self._client()
+        self._no(c.post(B + "/modelli", base_url=ENTE, json={"titolo": "X", "sede_id": 999999}), 422, "Sede")
+        self._no(c.post(B + "/modelli", base_url=ENTE, json={"titolo": "X", "disciplina": "boh"}), 422)
+        m = self._ok(c.post(B + "/modelli", base_url=ENTE, json={"titolo": "Struttura", "sede_id": self.sede["id"], "contratto_id": self.contratto[0]}), 201)
+        self.assertTrue(m["contratto"] and m["sede"].startswith(self.sede["codice"]))
+        dati = IFC + os.urandom(11 * 1024 * 1024)  # tre pezzi da 5 MB (UPLOAD_MAX_MB)
+        self._no(self._carica(c, m["id"], dati, sha256="0" * 64), 409, "SHA-256")
+        v = self._ok(self._carica(c, m["id"], dati, nome="C:\\x\\Mio modello.IFC", sha256=hashlib.sha256(dati).hexdigest()), 201)
+        self.assertEqual((v["numero"], v["stato"], v["nome_file"], v["dimensione"]), (1, "in_coda", "Mio modello.ifc", len(dati)))
+        self._no(self._carica(c, m["id"], dati), 409, "versione 1")
+        cartella = self.radice / "BIM" / self.sede["codice"] / m["id"]
+        self.assertEqual([p.name for p in cartella.iterdir()], ["v01"])  # il doppione non lascia cartelle
+        self._no(c.get(f"{B}/versioni/{v['id']}/frag", base_url=ENTE), 409)
+        self._no(c.post(B + "/esplora", base_url=ENTE, json={"versioni": [v["id"]]}), 409)
+        self._coda()
+        d = self._ok(c.get(f"{B}/modelli?sede_id={self.sede['id']}", base_url=ENTE))
+        u = next(x for x in d if x["id"] == m["id"])["ultima_versione"]
+        self.assertEqual((u["stato"], u["schema_ifc"], u["statistiche"]["elementi"], u["componenti"]), ("pronto", "IFC4", 3, {"web-ifc": "0.0.81"}))
+        r = c.get(f"{B}/versioni/{v['id']}/frag", base_url=ENTE)
+        self.assertTrue(r.data.startswith(b"FRAGISO"))
+        self.assertIn("private", r.headers["Cache-Control"])
+        self.assertEqual(c.get(f"{B}/versioni/{v['id']}/frag", base_url=ENTE, headers={"If-None-Match": r.headers["ETag"]}).status_code, 304)
+        r = c.get(f"{B}/versioni/{v['id']}/ifc", base_url=ENTE, headers={"Range": "bytes=0-11"})
+        self.assertEqual((r.status_code, r.data), (206, b"ISO-10303-21"))
+        r = c.get(f"{B}/versioni/{v['id']}/indice", base_url=ENTE, headers={"Accept-Encoding": "gzip"})
+        self.assertEqual((r.headers["Content-Encoding"], len(json.loads(gzip.decompress(r.data))["elementi"])), ("gzip", 3))
+        self.assertEqual(len(json.loads(c.get(f"{B}/versioni/{v['id']}/indice", base_url=ENTE).data)["elementi"]), 3)
+        # il lettore vede ma non scarica l'IFC né modifica
+        let = self._client("lettore")
+        self.assertEqual(let.get(f"{B}/versioni/{v['id']}/frag", base_url=ENTE).status_code, 200)
+        self._no(let.get(f"{B}/versioni/{v['id']}/ifc", base_url=ENTE), 403, "Mostra")
+        self._no(let.patch(f"{B}/modelli/{m['id']}", base_url=ENTE, json={"titolo": "Y"}), 403)
+        self._no(let.post(B + "/caricamenti", base_url=ENTE, json={"nome": "a.ifc", "dimensione": 1}), 403)
+        self.assertEqual(self._ok(c.patch(f"{B}/modelli/{m['id']}", base_url=ENTE, json={"note": "n"}))["titolo"], "Struttura")
+        self.assertEqual(self._ok(c.post(f"{B}/versioni/{v['id']}/riconverti", base_url=ENTE))["stato"], "in_coda")
+        self.assertEqual(self._ok(c.get(f"{B}/sedi?con_modelli=1", base_url=ENTE))[0]["codice"], self.sede["codice"])
+        # eliminazione logica: i file restano
+        self.assertEqual(c.delete(f"{B}/modelli/{m['id']}", base_url=ENTE).status_code, 204)
+        self._no(c.get(f"{B}/versioni/{v['id']}", base_url=ENTE), 404)
+        self.assertTrue((cartella / "v01" / "originale.ifc").is_file())
+        self.assertEqual(self._sql(f"SELECT COUNT(*) FROM bim_modelli WHERE id='{m['id']}'"), [1])
+
+    def test_sedi(self):
+        c = self._client()
+        tutte = self._ok(c.get(B + "/sedi", base_url=ENTE))
+        self.assertEqual(set(tutte[0]), {"id", "codice", "nome", "comune", "ambito", "ambito_id", "modelli"})
+        for q in ({"q": tutte[0]["codice"]}, {"ambito": tutte[0]["ambito"]}, {"ambito": str(tutte[0]["ambito_id"])}, {"q": tutte[0]["nome"].split()[0].lower()}):
+            self.assertIn(tutte[0]["id"], [s["id"] for s in self._ok(c.get(B + "/sedi", base_url=ENTE, query_string=q))], q)
+        self.assertEqual(self._ok(c.get(B + "/sedi?q=%25%25zz", base_url=ENTE)), [])
+
+    def test_caricamenti(self):
+        c, altro = self._client(), self._client("collega")
+        for corpo, stato in (({"nome": "a.pdf", "dimensione": 5}, 422), ({"nome": "a.ifc", "dimensione": 0}, 422), ({"nome": "a.ifc", "dimensione": 10**13}, 413)):
+            self._no(c.post(B + "/caricamenti", base_url=ENTE, json=corpo), stato)
+        r = self._ok(c.post(B + "/caricamenti", base_url=ENTE, json={"nome": "a.ifc", "dimensione": 10}), 201)
+        p = f"{B}/caricamenti/{r['id']}"
+        self._no(altro.put(p + "/0", base_url=ENTE, data=b"x" * 10), 404)
+        self._no(c.put(p + "/0", base_url=ENTE, data=b"x" * 9), 422, "incompleto")
+        self._no(c.put(p + "/1", base_url=ENTE, data=b"x"), 422)
+        self.assertEqual(self._ok(c.get(p, base_url=ENTE))["ricevuti"], [])
+        m = self._ok(c.post(B + "/modelli", base_url=ENTE, json={"titolo": "C"}), 201)
+        self._no(c.post(f"{B}/modelli/{m['id']}/versioni", base_url=ENTE, json={"caricamento_id": r["id"]}), 409, "mancano 1")
+        self._ok(c.put(p + "/0", base_url=ENTE, data=b"x" * 10))
+        for _ in range(2):  # non è un IFC: si può riprovare o annullare, non resta «in uso»
+            self._no(c.post(f"{B}/modelli/{m['id']}/versioni", base_url=ENTE, json={"caricamento_id": r["id"]}), 422, "STEP")
+        self.assertEqual(self._ok(c.get(f"{B}/modelli/{m['id']}", base_url=ENTE))["versioni"], [])
+        self.assertEqual(c.delete(p, base_url=ENTE).status_code, 204)
+        self.assertFalse((self.radice / "BIM/.caricamenti" / r["id"]).exists())
+        # abbandonati: il worker li toglie
+        r = self._ok(c.post(B + "/caricamenti", base_url=ENTE, json={"nome": "a.ifc", "dimensione": 10}), 201)
+        self._sql(f"UPDATE bim_caricamenti SET attivita_il='2020-01-01 00:00:00' WHERE id='{r['id']}'")
+        self._coda()
+        self._no(c.get(f"{B}/caricamenti/{r['id']}", base_url=ENTE), 404)
+        self.assertFalse((self.radice / "BIM/.caricamenti" / r["id"]).exists())
+
+    def test_archivio(self):
+        c = self._client()
+        cartella = self.radice / "26" / "progetto"
+        cartella.mkdir(parents=True, exist_ok=True)
+        (cartella / "Impianti.ifc").write_bytes(IFC)
+        (cartella / "nota.docx").write_bytes(b"x")
+        self.assertIn("26", self._ok(c.get(B + "/archivio", base_url=ENTE))["cartelle"])
+        d = self._ok(c.get(B + "/archivio?cartella=26/progetto", base_url=ENTE))
+        self.assertEqual([f["nome"] for f in d["file"]], ["Impianti.ifc"])
+        self._no(c.get(B + "/archivio?cartella=../..", base_url=ENTE), 422)
+        m = self._ok(c.post(B + "/modelli", base_url=ENTE, json={"titolo": "Da archivio"}), 201)
+        p = f"{B}/modelli/{m['id']}/versioni"
+        for cattivo, stato in (("../../etc/passwd", 422), ("26/progetto/nota.docx", 404), ("26/progetto/no.ifc", 404)):
+            self._no(c.post(p, base_url=ENTE, json={"percorso": cattivo}), stato)
+        self._no(c.post(p, base_url=ENTE, json={}), 422)
+        self.assertEqual(self._ok(c.post(p, base_url=ENTE, json={"percorso": "26/progetto/Impianti.ifc"}), 201)["nome_file"], "Impianti.ifc")
+        self.assertTrue((cartella / "Impianti.ifc").is_file())
+        self.assertTrue((self.radice / "BIM/_senza_sede" / m["id"] / "v01/originale.ifc").is_file())
+        with mock.patch.dict(os.environ, {"AURA_ARCHIVIO_CONTRATTI": str(self.radice / "smontata")}):
+            self._no(c.post(B + "/caricamenti", base_url=ENTE, json={"nome": "a.ifc", "dimensione": 10}), 503, "montata")
+            self.assertIn("montata", self._ok(c.get(B + "/configurazione", base_url=ENTE))["percorsi"]["messaggio"])
+
+    def test_isolamento_fra_enti(self):
+        c, altro = self._client(), self._client(base=ALTRO)
+        m, v = self._pronta(c, "Riservato")
+        s = self._ok(c.post(B + "/segnalazioni", base_url=ENTE, json={"titolo": "S", "versioni": [v]}), 201)
+        p = self._ok(c.post(B + "/giornale", base_url=ENTE, json={"contratto_id": self.contratto[0], "data": "2026-01-05"}), 201)
+        ve = self._ok(c.post(B + "/verifiche", base_url=ENTE, json={"tipo": "ids", "titolo": "V", "versioni": [v], "riepilogo": {}, "esiti": []}), 201)
+        for x in (f"/modelli/{m}", f"/versioni/{v}", f"/versioni/{v}/frag", f"/versioni/{v}/ifc", f"/versioni/{v}/indice", f"/versioni/{v}/campi",
+                  f"/segnalazioni/{s['id']}", f"/giornale/{p['id']}", f"/verifiche/{ve['id']}", "/archivio"):  # fmt: skip
+            self.assertEqual(altro.get(B + x, base_url=ALTRO).status_code, 404, x)
+        for x in ("/modelli", "/segnalazioni", "/giornale", "/verifiche", "/sedi"):
+            self.assertEqual(self._ok(altro.get(B + x, base_url=ALTRO)), [], x)
+        self._no(altro.post(B + "/esplora", base_url=ALTRO, json={"versioni": [v]}), 404)
+        self._no(altro.post(B + "/segnalazioni", base_url=ALTRO, json={"titolo": "S", "versioni": [v]}), 422)
+        self._no(altro.post(B + "/verifiche", base_url=ALTRO, json={"tipo": "clash", "titolo": "V", "versioni": [v]}), 404)
+        self._no(altro.post(B + "/giornale", base_url=ALTRO, json={"contratto_id": self.contratto[0], "data": "2026-01-05"}), 404)
+        self.assertEqual(self.app.test_client().get(B + "/modelli", base_url=ENTE).status_code, 401)
+
+    # --- viste, ricerche, esplora ------------------------------------------------------------------------
+
+    def test_viste_ricerche_esplora(self):
+        c, collega = self._client(), self._client("collega")
+        for percorso in ("/viste", "/ricerche"):
+            mia = self._ok(c.post(B + percorso, base_url=ENTE, json={"titolo": "Mia", "dati": {"a": 1}}), 201)
+            comune = self._ok(c.post(B + percorso, base_url=ENTE, json={"titolo": "Comune", "dati": {}, "condivisa": True}), 201)
+            self.assertEqual([x["titolo"] for x in self._ok(collega.get(B + percorso, base_url=ENTE))], ["Comune"])
+            self._no(collega.delete(f"{B}{percorso}/{mia['id']}", base_url=ENTE), 404)
+            self._no(collega.delete(f"{B}{percorso}/{comune['id']}", base_url=ENTE), 403)
+            for x in (mia, comune):
+                self.assertEqual(c.delete(f"{B}{percorso}/{x['id']}", base_url=ENTE).status_code, 204)
+            self.assertEqual(self._ok(c.get(B + percorso, base_url=ENTE)), [])
+        _, v = self._pronta(c, "=Esplora")
+        q = {"versioni": [v], "filtri": [{"campo": "pset.*.FireRating", "op": "esiste"}], "raggruppa": "classe"}
+        r = self._ok(c.post(B + "/esplora", base_url=ENTE, json=q))
+        self.assertEqual((r["totale"], len(r["gruppi"]), r["righe"][0]["versione"]), (2, 2, v))
+        self._no(c.post(B + "/esplora", base_url=ENTE, json={**q, "raggruppa": "boh"}), 422, "sconosciuto")
+        self.assertIn("IFCWALL", self._ok(c.get(f"{B}/versioni/{v}/campi", base_url=ENTE))["classi"])
+        for formato, inizio in (("csv", b"\xef\xbb\xbfmodello;guid"), ("xlsx", b"PK"), ("json", b"{")):
+            r = c.post(f"{B}/esplora/esporta?formato={formato}", base_url=ENTE, json=q)
+            self.assertEqual(r.status_code, 200)
+            self.assertTrue(r.data.startswith(inizio), formato)
+        self._no(c.post(B + "/esplora/esporta?formato=pdf", base_url=ENTE, json=q), 422)
+        self._no(self._client("lettore").post(B + "/esplora/esporta", base_url=ENTE, json=q), 403)
+
+    # --- segnalazioni ---------------------------------------------------------------------------------------
+
+    def test_segnalazioni_e_bcf(self):
+        c = self._client()
+        vista = {"guid": str(uuid.uuid4()), "clipping_planes": [{"location": {"x": 1, "y": 2, "z": 3}, "direction": {"x": 0, "y": 0, "z": 1}}],
+                 "perspective_camera": {"camera_view_point": {"x": 1, "y": 2, "z": 3}, "camera_direction": {"x": 0, "y": 1, "z": 0},
+                                        "camera_up_vector": {"x": 0, "y": 0, "z": 1}, "field_of_view": 60}}  # fmt: skip
+        corpo = {"titolo": " Trave ", "sede_id": self.sede["id"], "contratto_id": self.contratto[0], "scadenza": "2027-02-01", "etichette": ["a"], "viste": [vista]}
+        s = self._ok(c.post(B + "/segnalazioni", base_url=ENTE, json=corpo), 201)
+        self.assertEqual((s["titolo"], s["stato"], s["tipo"], s["viste"][0]["format_version"]), ("Trave", "Aperta", "Problema", 2))
+        self._no(c.post(B + "/segnalazioni", base_url=ENTE, json={**corpo, "viste": [{"lines": 3}]}), 422)
+        due = self._ok(c.post(B + "/segnalazioni", base_url=ENTE, json={"titolo": "Due"}), 201)
+        self.assertEqual(due["numero"], s["numero"] + 1)
+        p = f"{B}/segnalazioni/{s['id']}"
+        self._no(c.post(p + "/commenti", base_url=ENTE, json={"testo": "x", "vista_guid": str(uuid.uuid4())}), 422)
+        self._ok(c.post(p + "/commenti", base_url=ENTE, json={"testo": "Visto", "vista_guid": vista["guid"]}), 201)
+        self.assertEqual(self._ok(c.patch(p, base_url=ENTE, json={"stato": "In corso"}))["titolo"], "Trave")
+        elenco = self._ok(c.get(f"{B}/segnalazioni?sede_id={self.sede['id']}&stato=In corso", base_url=ENTE))
+        riga = next(x for x in elenco if x["id"] == s["id"])
+        self.assertEqual((riga["commenti"], "viste" in riga), (1, False))
+        for versione in ("2.1", "3.0"):
+            r = c.get(f"{B}/segnalazioni/esporta?versione={versione}&id={s['id']}", base_url=ENTE)
+            self.assertEqual(r.status_code, 200)
+
+            def importa(contenuto, r=r):
+                return c.post(B + "/segnalazioni/importa", base_url=ENTE, data={"file": (io.BytesIO(contenuto), "x.bcfzip")})
+
+            esito = self._ok(importa(r.data))
+            self.assertEqual((esito["create"], esito["aggiornate"], esito["invariate"], esito["avvisi"]), (0, 0, 1, []))
+            # un altro GUID: segnalazione nuova con commenti e viste
+            from common.bim import bcf
+
+            t = bcf.leggi(r.data)["topic"][0]
+            t.update(guid=str(uuid.uuid4()), titolo="Arrivata")
+            esito = self._ok(importa(bcf.scrivi([t], versione)))
+            self.assertEqual(esito["create"], 1)
+            n = self._ok(c.get(f"{B}/segnalazioni/{esito['segnalazioni'][0]}", base_url=ENTE))
+            self.assertEqual((n["origine"], n["commenti"][0]["testo"], n["viste"][0]["clipping_planes"], n["scadenza"]),
+                             ("bcf", "Visto", s["viste"][0]["clipping_planes"], "2027-02-01"))  # fmt: skip
+            t["modificato_il"] = t["creato_il"] + timedelta(days=400)
+            t["stato"] = "Chiusa"
+            self.assertEqual(self._ok(importa(bcf.scrivi([t], versione)))["aggiornate"], 1)
+            self.assertEqual(self._ok(c.get(f"{B}/segnalazioni/{n['id']}", base_url=ENTE))["stato"], "Chiusa")
+        self._no(importa(b"non zip"), 422, "bcfzip")
+        self._no(c.get(B + "/segnalazioni/esporta?versione=1.0", base_url=ENTE), 422)
+        self.assertEqual(c.delete(p, base_url=ENTE).status_code, 204)
+        self._no(c.get(p, base_url=ENTE), 404)
+
+    # --- verifiche ---------------------------------------------------------------------------------------------
+
+    def test_clash_confronto_ids(self):
+        c = self._client()
+        (_, a), (_, b) = self._pronta(c, "A"), self._pronta(c, "B", b"\n")
+        corpo = {"tipo": "clash", "titolo": "Muri e porte", "versioni": [a, b], "sede_id": self.sede["id"],
+                 "parametri": {"gruppi": {"a": {"modelli": [0], "filtro": {"classi": ["IFCWALL"]}}, "b": {"modelli": [1], "filtro": {"classi": []}}},
+                               "tipo": "rigido", "tolleranza_mm": 5}}  # fmt: skip
+        v = self._ok(c.post(B + "/verifiche", base_url=ENTE, json=corpo), 201)
+        self.assertEqual(v["stato"], "in_coda")
+        self._coda()
+        p = f"{B}/verifiche/{v['id']}"
+        d = self._ok(c.get(p, base_url=ENTE))
+        self.assertEqual((d["stato"], d["riepilogo"]["trovati"], d["conteggi"], d["totale"]), ("pronto", 1, {"nuovo": 1}, 1))
+        e = d["esiti"][0]
+        self.assertEqual((e["chiave"], e["a"]["versione"], e["b"]["versione"], e["stato"]), ("ab12", a, b, "nuovo"))
+        self.assertIn(b'"tolleranza_mm": 5.0', self.servizio.richieste[-1][1])
+        self.assertEqual(self._ok(c.put(p + "/esiti/ab12", base_url=ENTE, json={"stato": "accettato", "nota": "ok"}))["nota"], "ok")
+        self._no(c.put(p + "/esiti/zz", base_url=ENTE, json={"stato": "accettato"}), 404)
+        r = self._ok(c.post(p + "/segnalazioni", base_url=ENTE, json={"chiavi": ["ab12"]}), 201)
+        self.assertEqual(len(r["create"]), 1)
+        self.assertEqual(self._ok(c.post(p + "/segnalazioni", base_url=ENTE, json={"chiavi": ["ab12"]}), 201)["create"], [])
+        s = self._ok(c.get(f"{B}/segnalazioni/{r['create'][0]['id']}", base_url=ENTE))
+        self.assertEqual((s["origine"], s["versioni"]), ("clash", [a, b]))
+        self.assertEqual([x["ifc_guid"] for x in s["viste"][0]["components"]["selection"]], [MURO, PORTA])
+        # la verifica ripetuta riprende gli stati
+        n = self._ok(c.post(B + "/verifiche", base_url=ENTE, json={**corpo, "riprende": v["id"]}), 201)
+        self._coda()
+        d = self._ok(c.get(f"{B}/verifiche/{n['id']}", base_url=ENTE))
+        self.assertEqual((d["esiti"][0]["stato"], d["esiti"][0]["segnalazione_id"], d["riepilogo"]["confermati"]), ("accettato", s["id"], 1))
+        # confronto
+        self._no(c.post(B + "/verifiche", base_url=ENTE, json={"tipo": "confronto", "titolo": "C", "versioni": [a]}), 422, "due versioni")
+        n = self._ok(c.post(B + "/verifiche", base_url=ENTE, json={"tipo": "confronto", "titolo": "C", "versioni": [a, b]}), 201)
+        self._coda()
+        d = self._ok(c.get(f"{B}/verifiche/{n['id']}", base_url=ENTE))
+        self.assertEqual([(x["tipo"], x["versione"]) for x in d["esiti"]], [("aggiunto", b), ("tolto", a), ("modificato", b)])
+        self.assertEqual(d["esiti"][2]["campi"][0]["dopo"], "b")
+        # IDS eseguito nel browser; GUID che differiscono solo per le maiuscole restano distinti
+        ids = {"tipo": "ids", "titolo": "I", "versioni": [a], "riepilogo": {"superate": 1}, "esiti": [{"chiave": g, "guid": g} for g in (MURO, PORTA)]}
+        n = self._ok(c.post(B + "/verifiche", base_url=ENTE, json=ids), 201)
+        self.assertEqual(n["stato"], "pronto")
+        for g, stato in ((MURO, "risolto"), (PORTA, "ignorato")):
+            self._ok(c.put(f"{B}/verifiche/{n['id']}/esiti/{g}", base_url=ENTE, json={"stato": stato}))
+        d = self._ok(c.get(f"{B}/verifiche/{n['id']}?pagina=1&per_pagina=1", base_url=ENTE))
+        self.assertEqual((d["conteggi"], len(d["esiti"]), d["totale"]), ({"risolto": 1, "ignorato": 1}, 1, 2))
+        self._no(c.post(B + "/verifiche", base_url=ENTE, json={"tipo": "ids", "titolo": "I", "versioni": [a]}), 422, "non eseguita")
+        self.assertEqual(c.delete(p, base_url=ENTE).status_code, 204)
+        self._no(c.get(p, base_url=ENTE), 404)
+
+    # --- giornale ------------------------------------------------------------------------------------------------
+
+    def test_giornale(self):
+        c, (contratto, altro) = self._client(), self.contratto
+        g = B + "/giornale"
+        ieri, oggi = str(date.today() - timedelta(days=1)), str(date.today())
+        self._no(c.post(g, base_url=ENTE, json={"contratto_id": contratto, "data": str(date.today() + timedelta(days=1))}), 422, "futura")
+        self._no(c.post(g, base_url=ENTE, json={"contratto_id": 999999, "data": oggi}), 422, "Contratto")
+        a = self._ok(c.post(g, base_url=ENTE, json={
+            "contratto_id": altro, "data": ieri, "meteo": "Sereno", "temperatura_min": 2, "temperatura_max": 9.5,
+            "operai": [{"impresa": "Edil", "qualifica": "Muratore", "n": 3}], "mezzi": [{"descrizione": "Gru"}],
+            "lavorazioni": [{"testo": "Muri P1", "elementi": [{"guid": MURO}, PORTA]}], "annotazioni": {"infortuni": "Nessuno", "varianti": ""}}), 201)  # fmt: skip
+        self.assertEqual((a["progressivo"], a["operai"][0]["numero"], a["annotazioni"], a["temperatura_max"]), (1, 3, {"infortuni": "Nessuno"}, 9.5))
+        self._no(c.post(g, base_url=ENTE, json={"contratto_id": altro, "data": ieri}), 409, "già la pagina")
+        # il giorno dopo propone operai e mezzi, non le lavorazioni
+        prop = self._ok(c.get(f"{g}/proposta?contratto_id={altro}&data={oggi}", base_url=ENTE))
+        self.assertEqual((prop["da_pagina"], prop["operai"], prop["mezzi"][0]), (1, a["operai"], {"impresa": None, "descrizione": "Gru", "numero": 1}))
+        self.assertIsNone(self._ok(c.get(f"{g}/proposta?contratto_id={altro}&data={ieri}", base_url=ENTE))["da_pagina"])
+        b = self._ok(c.post(g, base_url=ENTE, json={"contratto_id": altro, "data": oggi, "copia_precedente": True}), 201)
+        self.assertEqual((b["progressivo"], b["operai"], b["lavorazioni"]), (2, a["operai"], []))
+        self._no(c.patch(f"{g}/{b['id']}", base_url=ENTE, json={"data": ieri}), 409)
+        # allegati
+        def manda(id_, nome, contenuto):
+            return c.post(f"{g}/{id_}/allegati", base_url=ENTE, data={"file": (io.BytesIO(contenuto), nome)})
+
+        foto = self._ok(manda(a["id"], "../foto è.JPG", b"\xff\xd8\xffx"), 201)
+        self.assertEqual((foto["nome"], foto["tipo"]), ("foto è.JPG", "image/jpeg"))
+        self._no(manda(a["id"], "x.html", b"x"), 415)
+        self._no(manda(a["id"], "x.pdf", b""), 422)
+        r = c.get(f"{g}/{a['id']}/allegati/{foto['id']}", base_url=ENTE)
+        self.assertEqual((r.data, r.mimetype), (b"\xff\xd8\xffx", "image/jpeg"))
+        # chiusura
+        self._no(c.post(f"{g}/{a['id']}/chiudi", base_url=ENTE), 422, "chi tiene il giornale")
+        self._ok(c.patch(f"{g}/{a['id']}", base_url=ENTE, json={"compilato_da": "Rossi", "ruolo_compilatore": "ispettore_cantiere"}))
+        self._no(self._client("lettore").post(f"{g}/{a['id']}/chiudi", base_url=ENTE), 403)
+        chiusa = self._ok(c.post(f"{g}/{a['id']}/chiudi", base_url=ENTE))
+        self.assertEqual((chiusa["stato"], chiusa["chiuso_da"], chiusa["integra"], chiusa["da_verificare_dl"]), ("chiuso", "tecnico", True, True))
+        for r in (c.patch(f"{g}/{a['id']}", base_url=ENTE, json={"meteo": "Pioggia"}), c.post(f"{g}/{a['id']}/chiudi", base_url=ENTE),
+                  manda(a["id"], "y.pdf", b"y"), c.delete(f"{g}/{a['id']}/allegati/{foto['id']}", base_url=ENTE)):  # fmt: skip
+            self._no(r, 409, "chiusa")
+        self.assertTrue(self._ok(c.get(f"{g}/{a['id']}", base_url=ENTE))["integra"])
+        # verifica del direttore dei lavori (art. 12, c. 4): una volta, senza toccare il contenuto
+        self._ok(c.post(f"{g}/{a['id']}/verifica-dl", base_url=ENTE, json={"nome": "Ing. Verdi", "osservazioni": "Ok"}))
+        self._no(c.post(f"{g}/{a['id']}/verifica-dl", base_url=ENTE, json={"nome": "Ing. Verdi"}), 409)
+        self.assertTrue(self._ok(c.get(f"{g}/{a['id']}", base_url=ENTE))["integra"])
+        # rettifica
+        self._no(c.post(f"{g}/{b['id']}/rettifica", base_url=ENTE, json={"motivo": "Errore"}), 409, "bozza")
+        self._no(c.post(f"{g}/{a['id']}/rettifica", base_url=ENTE, json={}), 422)
+        ret = self._ok(c.post(f"{g}/{a['id']}/rettifica", base_url=ENTE, json={"motivo": "Operai: 4 e non 3"}), 201)
+        self.assertEqual((ret["progressivo"], ret["rettifica_di"], ret["data"], ret["allegati"]), (3, a["id"], ieri, []))
+        self._no(c.post(f"{g}/{a['id']}/rettifica", base_url=ENTE, json={"motivo": "Ancora"}), 409, "già una rettifica")
+        self._no(c.patch(f"{g}/{ret['id']}", base_url=ENTE, json={"data": oggi}), 422)
+        self._ok(c.patch(f"{g}/{ret['id']}", base_url=ENTE, json={"operai": [{"qualifica": "Muratore", "numero": 4}]}))
+        self._ok(c.post(f"{g}/{ret['id']}/chiudi", base_url=ENTE))
+        originale = self._ok(c.get(f"{g}/{a['id']}", base_url=ENTE))
+        self.assertEqual((originale["operai"][0]["numero"], originale["rettifiche"][0]["progressivo"]), (3, 3))
+        # numerazione per contratto, filtri, stampa
+        self.assertEqual(self._ok(c.post(g, base_url=ENTE, json={"contratto_id": contratto, "data": oggi}), 201)["progressivo"], 1)
+        self.assertEqual(len(self._ok(c.get(f"{g}?contratto_id={altro}&dal={oggi}", base_url=ENTE))), 1)
+        self._no(c.get(f"{g}?dal=ieri", base_url=ENTE), 422)
+        r = c.get(f"{g}/esporta?formato=pdf&contratto_id={altro}&dal=&al=", base_url=ENTE)
+        self.assertEqual((r.status_code, r.data), (200, b"%PDF-finto"))
+        titoli = re.findall(r"<h2>Pagina n\. (\d)", self.documenti.html)
+        self.assertEqual(titoli, ["1", "2", "3"])
+        for testo in ("BOZZA", "Rettifica della pagina n. 1", "Ing. Verdi", "allegato II.14, art. 12", chiusa["impronta"][:16]):
+            self.assertIn(testo, self.documenti.html)
+        self._no(c.get(f"{g}/esporta?formato=pdf", base_url=ENTE), 422)
+        self._no(c.get(f"{g}/esporta?formato=pdf&contratto_id={altro}&al=2001-01-01", base_url=ENTE), 404)
+        # una pagina alterata nel database si riconosce
+        self._sql(f"UPDATE bim_giornale SET meteo='Neve' WHERE id='{a['id']}'")
+        self.assertFalse(self._ok(c.get(f"{g}/{a['id']}", base_url=ENTE))["integra"])
+
+    # --- configurazione ---------------------------------------------------------------------------------------------
+
+    def test_configurazione(self):
+        c = self._client()
+        d = self._ok(c.get(B + "/configurazione", base_url=ENTE))
+        self.assertEqual((d["servizio"]["configurato"], d["impostazioni"]["dimensione_massima_mb"]), (False, 2048))
+        self._no(c.put(B + "/configurazione", base_url=ENTE, json={"conversioni_parallele": 99}), 422)
+        self.assertEqual(self._ok(c.put(B + "/configurazione", base_url=ENTE, json={"conversioni_parallele": 2}))["impostazioni"]["conversioni_parallele"], 2)
+        self._no(self._client("lettore").put(B + "/configurazione", base_url=ENTE, json={}), 403)
+        import types
+
+        import routers.bim as R
+
+        with mock.patch.object(R, "crea_cliente", lambda _s: self.servizio.cliente()):
+            s = self._ok(c.get(B + "/configurazione", base_url=ENTE))["servizio"]
+            self.assertEqual((s["raggiungibile"], s["componenti"]), (True, {"web-ifc": "0.0.81"}))
+        with mock.patch.object(R, "_aggiornamenti", lambda: None):
+            self.assertFalse(self._ok(c.get(B + "/configurazione/aggiornamenti", base_url=ENTE))["disponibile"])
+            self._no(c.post(B + "/configurazione/aggiornamenti/controlla", base_url=ENTE), 503)
+
+        async def finto(_db):
+            return {"componenti": []}
+
+        with mock.patch.object(R, "_aggiornamenti", lambda: types.SimpleNamespace(stato=finto, controlla=finto)):
+            self.assertEqual(self._ok(c.get(B + "/configurazione/aggiornamenti", base_url=ENTE)), {"componenti": []})
+            self._ok(c.post(B + "/configurazione/aggiornamenti/controlla", base_url=ENTE))
+
+
+if __name__ == "__main__":
+    unittest.main()

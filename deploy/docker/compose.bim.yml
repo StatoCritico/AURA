@@ -1,0 +1,47 @@
+# AURA – il solo servizio BIM su un ALTRO server (24/12/2026, progettazione/aura_bim.md). Autonomo: nessun database, nessuna
+# cartella condivisa, nessun altro contenitore di AURA. Riceve un IFC da AURA, restituisce il risultato e non conserva
+# niente; serve anche il visualizzatore (sola lettura, /bim3d/), che il browser raggiunge sempre passando da AURA.
+#
+#   1. su questo server, nella cartella con questo file, un .env (permessi 600) con
+#        BIM_API_KEY=            la stessa chiave del .env di AURA (openssl rand -hex 32)
+#        BIM_ASCOLTA=            indirizzo di QUESTO server su cui rispondere (vuoto = tutti)
+#   2. docker compose -f compose.bim.yml build     (serve la cartella bim/ del repository)
+#      oppure l'immagine già pronta: docker load < aura-bim.tar.gz e BIM_IMMAGINE=aura-bim:ETICHETTA
+#   3. docker compose -f compose.bim.yml up -d
+#   4. nel .env di AURA: BIM_URL=http://NOME-DI-QUESTO-SERVER:8090, poi docker compose up -d api worker frontend
+#
+# Senza chiave il file si ferma con un messaggio. Il traffico tra i due server è http: la porta va aperta nel firewall
+# SOLO al server di AURA (con Docker le regole vanno nella catena DOCKER-USER: ufw non filtra le porte pubblicate).
+
+name: aura-bim
+
+services:
+  bim:
+    container_name: aura-bim
+    image: ${BIM_IMMAGINE:-aura-bim:latest}
+    build: { context: ../../bim }
+    restart: unless-stopped
+    ports: ["${BIM_ASCOLTA:-0.0.0.0}:${BIM_PORTA_HOST:-8090}:8080"]
+    environment:
+      BIM_API_KEY: ${BIM_API_KEY:?manca BIM_API_KEY, la stessa chiave del .env di AURA}
+      BIM_MEMORIA_MB: ${BIM_MEMORIA_MB:-3072}  # memoria di una conversione; il contenitore deve averne di più
+      BIM_TEMPO_MAX_S: ${BIM_TEMPO_MAX_S:-3600}
+      BIM_PARALLELE: ${BIM_PARALLELE:-1}
+      BIM_MASSIMO_MB: ${BIM_MASSIMO_MB:-300}  # IFC più grande accettato (memoria: 350 MB + 10 per ogni MB di IFC)
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    read_only: true
+    tmpfs: ["/tmp:size=${BIM_TMP_MB:-1024}m"]  # file in lavorazione: circa 3 volte l'IFC, contano nella memoria
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: ${BIM_MEM_LIMIT:-4g}
+    memswap_limit: ${BIM_MEM_LIMIT:-4g}  # niente swap: un modello troppo grande fallisce, non rallenta il server
+    init: true  # raccoglie i processi figli delle conversioni
+    cpu_shares: 512
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 60s
+      start_period: 20s
+      retries: 3
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }

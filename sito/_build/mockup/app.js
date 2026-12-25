@@ -6,6 +6,8 @@ window.PAGINE = window.PAGINE || {};
 const VOCI = [
   { chiave: 'home', etichetta: 'AURA-Home', icona: 'home_outlined' },
   { chiave: 'patrimonio', etichetta: 'Patrimonio', icona: 'location_city_outlined' },
+  { chiave: 'affitti', etichetta: 'Affitti', icona: 'real_estate_agent_outlined' },
+  { chiave: 'bim', etichetta: 'BIM', icona: 'view_in_ar_outlined' },
   { chiave: 'contratti', etichetta: 'Contratti', icona: 'handshake_outlined' },
   { chiave: 'atti', etichetta: 'Atti', icona: 'description_outlined' },
   { chiave: 'manutenzione', etichetta: 'Manutenzione', icona: 'engineering_outlined' },
@@ -21,6 +23,10 @@ const SCHEDE = {
   patrimonio: [['mappa', 'map_outlined', 'Mappa'], ['sedi', 'apartment_outlined', 'Sedi'], ['identifica', 'edit_location_alt_outlined', 'Identifica'],
     ['ambiti', 'share_location_outlined', 'Ambiti'], ['comuni', 'location_city_outlined', 'Comuni'], ['padiglioni', 'domain_outlined', 'Padiglioni'],
     ['catasto', 'grid_on_outlined', 'Catasto'], ['visure', 'description_outlined', 'Visure'], ['rendicontazioni', 'request_quote_outlined', 'Rendicontazioni', 'nc']],
+  affitti: [['quadro', 'dashboard_outlined', 'Quadro'], ['attive', 'key_outlined', 'Locazioni attive'], ['passive', 'meeting_room_outlined', 'Locazioni passive'], ['condomini', 'apartment_outlined', 'Spese condominiali'], ['reddito', 'real_estate_agent_outlined', 'Immobili da reddito'],
+    ['aste', 'gavel_outlined', 'Aste'], ['scadenze', 'event_outlined', 'Scadenze'], ['indagini', 'manage_search_outlined', 'Indagini'], ['documenti', 'description_outlined', 'Documenti'], ['indici', 'percent_outlined', 'Indici']],
+  bim: [['sedi', 'apartment_outlined', 'Sedi'], ['modelli', 'view_in_ar_outlined', 'Modelli'], ['visualizzatore', '3d_rotation', 'Visualizzatore'], ['esplora', 'manage_search', 'Esplora'],
+    ['verifica', 'rule_outlined', 'Verifica progetto'], ['cantiere', 'construction_outlined', 'Cantiere e BCF'], ['acdat', 'hub_outlined', 'ACDat'], ['configurazione', 'settings_outlined', 'Configurazione']],
   contratti: [['contratti', 'handshake_outlined', 'Contratti'], ['proposte', 'edit_note_outlined', 'Nuovi affidamenti'], ['tipi', 'category_outlined', 'Tipi di contratto'], ['codici', 'gavel_outlined', 'Codici'],
     ['tipi_ruolo', 'badge_outlined', 'Tipi di ruolo'], ['classificazioni', 'label_outline', 'Classificazioni'], ['categorie', 'view_list_outlined', 'Categorie'],
     ['operatori', 'business_outlined', 'Operatori'], ['assistenti', 'supervisor_account_outlined', 'Assistenti']],
@@ -47,6 +53,7 @@ Object.assign(window.SUGGERIMENTI, {
   'Stato dei servizi': 'Servizi da cui dipende AURA: che cosa funziona e che cosa fare se manca',
   'Riservatezza': 'Controllo delle uscite verso modelli e servizi esterni, pseudonimizzazione e registro',
   'Registro IA': 'Registro delle attività con l\'intelligenza artificiale (solo metadati)',
+  'BIM': 'Modelli IFC delle sedi: visualizzatore, ricerche, verifiche, segnalazioni BCF e giornale dei lavori',
   'Manutenzione': 'Edifici con la mappa 2D e 3D', 'Energia': 'Edifici con la mappa 2D e 3D',
 });
 const schedeDi = voce => (SCHEDE[voce] || []).map(([chiave, icona, testo, stato]) => ({ chiave, icona, testo, stato }));
@@ -110,6 +117,7 @@ function render() {
       `<div class="centrale"><div class="barra-voce" data-ui="barra-voce">${ic(voce.icona)}<span class="t-tm">${esc(voce.etichetta)}</span><span class="ente">${esc(D.ente.nome)}</span></div>` +
       `<div class="hdiv"></div>${contenuto}</div>`;
   }
+  document.querySelector('.voce-rail.sel')?.scrollIntoView({ block: 'nearest' }); // con le finestre basse il menu scorre
   const strati = [...(r.sopra || [])];
   if (st.p.stato === 'menu_utente' || st.p.menu === 'utente') strati.push(menuUtente());
   if (st.p.stato === 'cassetto') strati.push({ html: cassetto(voce.chiave) });

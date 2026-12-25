@@ -25,6 +25,9 @@ verifica. Ogni minuto il worker:
 - esegue i giri dei webhook rimasti in coda (Archivi → Webhook, webhook.py);
 - di notte prepara i contorni catastali delle sedi per la mappa del Patrimonio (contorni.py);
 - ogni 7 giorni aggiorna i codici Belfiore dei comuni dall'elenco dell'ISTAT (belfiore.py);
+- tiene accesa la coda del BIM: conversioni degli IFC, clash e confronti (bim.py) e ogni notte confronta le versioni
+  della libreria con il registro npm (bim_aggiornamenti.py, e-mail il lunedì solo se ce n'è una nuova);
+- verifica i collegamenti con gli ACDat esterni all'avvio e ogni giorno, prende segnalazioni e documenti (acdat.py);
 - copia i contratti dell'ente dagli open data di ANAC (anac.py, server MCP mcp-anac);
 - ricostruisce la corrispondenza dei contratti e la incrocia con il protocollo (corrispondenza.py, server MCP mcp-protocollo);
 - ogni notte controlla se i dati SISEPS (posti letto, degenze) sono variati e li scarica se variati e
@@ -94,8 +97,11 @@ from trasparenza_sito import LavoriTrasparenzaSito  # Trasparenza → Obblighi (
 from modello_ia import ControlloModello  # avviso se il modello interno è fermo (22/12/2026)
 from affitti import LavoriAffitti  # Affitti (23/12/2026)
 from prevenzione_incendi import LavoriPrevenzioneIncendi  # Prev. incendi (21/12/2026)
+from bim_aggiornamenti import LavoriAggiornamentiBim  # versioni della libreria BIM (24/12/2026)
 from cpv import LavoriCpv
 from contorni import LavoriContorni
+from bim import LavoriBim  # conversioni IFC, clash e confronti (24/12/2026)
+from acdat import LavoriAcdat  # collegamenti con ACDat esterni (24/12/2026)
 from specialistica import LavoriSpecialistica
 from common.embedding import crea_embedding
 from assistente import LavoriAssistente
@@ -188,10 +194,16 @@ class Worker:
         self.trasparenza_sito = LavoriTrasparenzaSito(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
         # Modello di IA interno (22/12/2026): e-mail agli amministratori se non risponde da più di 60 minuti
         self.modello_ia = ControlloModello(sessionmaker, llm, settings)
+        # BIM (24/12/2026): ogni notte le versioni della libreria, e-mail il lunedì se ce n'è una nuova
+        self.bim_aggiornamenti = LavoriAggiornamentiBim(sessionmaker)
         # Contratti → affidamenti (20/12/2026): CCNL dall'Archivio del CNEL
         self.ccnl = LavoriCcnl(sessionmaker)
         # vocabolario CPV (20/12/2026): seme, «Aggiorna ora», controllo mensile dall'Ufficio delle pubblicazioni UE
         self.cpv = LavoriCpv(sessionmaker)
+        # BIM (24/12/2026): conversioni degli IFC, clash e confronti con il servizio `bim`
+        self.bim = LavoriBim(sessionmaker, settings)
+        # ACDat esterni (24/12/2026): verifica delle capacità all'avvio e ogni giorno, allineamento, documenti
+        self.acdat = LavoriAcdat(sessionmaker, settings, getattr(self.contorni, "sessionmaker_nocobase", None))
         # Assistente specialistico (AURA): giro notturno e «Aggiorna ora»
         try:
             embedding = crea_embedding(settings)
@@ -635,6 +647,7 @@ class Worker:
             log.exception("Errore nella manutenzione della coda")
         await self.controlla_monitor()
         self.modello_ia.manutenzione()
+        self.bim_aggiornamenti.manutenzione()
         await self.webhook.manutenzione()
         try:
             await self.prevenzione.controlla()
@@ -663,6 +676,8 @@ class Worker:
             self.siseps.controlla()
         except Exception:
             log.exception("Errore nell'avvio del giro dei dati SISEPS")
+        self.bim.controlla()
+        self.acdat.controlla()
         try:
             self.anac.controlla()
         except Exception:
@@ -825,6 +840,9 @@ class Worker:
         await self.belfiore.ferma()
         await self.trasparenza_sito.ferma()
         await self.modello_ia.ferma()
+        await self.bim_aggiornamenti.ferma()
+        await self.bim.ferma()
+        await self.acdat.ferma()
         await self.siseps.ferma()
         await self.anac.ferma()
         await self.contabilita.ferma()

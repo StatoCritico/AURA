@@ -1164,6 +1164,8 @@ void mostraInformazioni(BuildContext context) {
       const CreditiSearxng(),
       const SizedBox(height: 4),
       const CreditiIstatMcp(),
+      const SizedBox(height: 4),
+      const CreditiThatOpen(),
       const SizedBox(height: 12),
       const ElencoComponentiEsterni(),
     ],
@@ -1342,9 +1344,42 @@ class CreditiIstatMcp extends StatelessWidget {
   }
 }
 
+/// Sito e repository di That Open Company (That Open Engine e Fragments, MIT) e di web-ifc (MPL-2.0): la libreria aperta
+/// con cui il servizio `bim` converte e mostra i modelli IFC (24/12/2026, crediti.dart).
+const urlThatOpen = 'https://thatopen.com';
+const urlThatOpenGitHub = 'https://github.com/ThatOpen';
+const urlWebIfc = 'https://github.com/ThatOpen/engine_web-ifc';
+
+/// Riconoscimento a That Open Company: una riga sotto quella di istat_mcp_server, in fondo alla pagina Amministrazione e nelle
+/// informazioni. Dice che la libreria è usata, non che AURA sia un loro prodotto.
+class CreditiThatOpen extends StatelessWidget {
+  const CreditiThatOpen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final stile = Theme.of(context).textTheme.bodySmall;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Tooltip(
+          message: 'AURA usa queste librerie senza modificarle; non è un prodotto di That Open Company né è approvata da loro',
+          child: Text('Modelli BIM con le librerie aperte «That Open Engine e Fragments – That Open Company» (MIT) e '
+              '«web-ifc» (MPL-2.0). ', style: stile),
+        ),
+        const _LinkCrediti('thatopen.com', urlThatOpen),
+        Text(' · ', style: stile),
+        const _LinkCrediti('Repository su GitHub', urlThatOpenGitHub),
+        Text(' · ', style: stile),
+        const _LinkCrediti('web-ifc', urlWebIfc),
+      ],
+    );
+  }
+}
+
 /// Su schermi stretti (telefono) i riconoscimenti dopo quello di atti-pa stanno in una riga sola,
 /// con gli stessi nomi e link di CreditiBetterCallClaude, CreditiMikeOss, CreditiVisuraApi,
-/// CreditiSearxng e CreditiIstatMcp.
+/// CreditiSearxng, CreditiIstatMcp e CreditiThatOpen.
 class CreditiTerziCompatti extends StatelessWidget {
   const CreditiTerziCompatti({super.key});
 
@@ -1356,7 +1391,7 @@ class CreditiTerziCompatti extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text('Riconoscimenti: ', style: stile),
-        const _LinkCrediti('BetterCallClaude Italia – Federico Cesconi', urlBetterCallClaudeGitHub),
+        const _LinkCrediti('BetterCallClaude Italia', urlBetterCallClaudeGitHub),
         Text(' · ', style: stile),
         const _LinkCrediti('MikeOSS', urlMikeOssGitHub),
         Text(' · ', style: stile),
@@ -1365,7 +1400,11 @@ class CreditiTerziCompatti extends StatelessWidget {
         const _LinkCrediti('SearXNG', urlSearxng),
         Text(' (AGPL-3.0) · ', style: stile),
         const _LinkCrediti('ISTAT MCP', urlIstatMcp),
-        Text(' (MIT)', style: stile),
+        Text(' (MIT) · ', style: stile),
+        const _LinkCrediti('That Open', urlThatOpenGitHub),
+        Text(' (MIT) · ', style: stile),
+        const _LinkCrediti('web-ifc', urlWebIfc),
+        Text(' (MPL-2.0)', style: stile),
       ],
     );
   }

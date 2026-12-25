@@ -25,7 +25,10 @@ import 'webhook.dart';
 /// delle cartelle dell'archivio; per l'assistente specialistico gli elenchi delle fonti per
 /// argomento (argomenti.dart) e il motore di ricerca su internet (ricerca_web.dart).
 class ArchiviPage extends StatelessWidget {
-  const ArchiviPage({super.key});
+  const ArchiviPage({super.key, this.scheda});
+
+  /// Scheda da aprire (NavigazioneAura, es. «Server MCP» da BIM → Configurazione).
+  final String? scheda;
 
   @override
   Widget build(BuildContext context) {
@@ -53,8 +56,10 @@ class ArchiviPage extends StatelessWidget {
     // AURA (Gruppi): le schede «Inattivo» per il gruppo dell'utente non ci sono
     final visibili = schedeVisibili(context, 'archivi', schede, (s) => s.$1.testo);
     if (visibili.isEmpty) return const Center(child: Text('Nessuna scheda di Archivi per il tuo gruppo.'));
+    final iniziale = visibili.indexWhere((s) => s.$1.testo == scheda);
     return DefaultTabController(
       length: visibili.length,
+      initialIndex: iniziale < 0 ? 0 : iniziale,
       child: Column(children: [
         BarraSchede(schede: [for (final s in visibili) s.$1]),
         Expanded(child: TabBarView(children: [

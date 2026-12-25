@@ -1,7 +1,7 @@
 ## Utenti, gruppi e permessi
 
-- **Menu**: a sinistra le **voci** (in quest'ordine: AURA-Home, Patrimonio, Contratti, Atti, Manutenzione,
-  Energia, Archivi, Trasparenza, Strumenti, Amministrazione); in alto la barra delle **schede** della voce;
+- **Menu**: a sinistra le **voci** (in quest'ordine: AURA-Home, Patrimonio, BIM, Contratti, Atti, Manutenzione,
+  Prev. incendi, Energia, Archivi, Trasparenza, Strumenti, Amministrazione); in alto la barra delle **schede** della voce;
   dentro alcune schede una seconda riga con sotto-voci, filtri ed «Elenco / Scheda singola». In basso a
   sinistra il **menu utente** (avatar).
 - **Gruppi**: ogni utente appartiene a **un** gruppo. Gruppi predefiniti: **Admin**, **Amministrativi**,
@@ -18,7 +18,8 @@
   diversi. Un pulsante **arancio** («non configurata») indica una funzione a cui manca configurazione:
   l'amministratore vede che cosa manca e dove si configura.
 - **Permessi iniziali** dei gruppi diversi da Admin: Strumenti «Usa» per tutti (Visitatori compresi),
-  Archivi e Amministrazione «Inattivo», Affitti «Usa» per Patrimonio e «Inattivo» per gli altri, tutto il resto «Mostra».
+  Archivi e Amministrazione «Inattivo», Affitti «Usa» per Patrimonio e «Inattivo» per gli altri, tutto il resto «Mostra». Le schede di BIM partono dal permesso che il gruppo ha su
+  Patrimonio → Sedi; BIM → ACDat e BIM → Configurazione solo Admin.
 - **Ruoli interni** derivati dal gruppo (decidono alcune schede di Atti e Trasparenza):
   Amministrativi = redattore, trasparenza, referente anticorruzione, responsabile performance;
   RUP = redattore, controllore, referente anticorruzione; Tecnici, Energia e Patrimonio = redattore;

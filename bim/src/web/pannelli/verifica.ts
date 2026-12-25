@@ -1,0 +1,431 @@
+import { api } from "../api";
+import type { SpecificaIds } from "../adattatore/ids";
+import { nomeClasse } from "../dati/classi_it";
+import { aggiungi, type Insieme, quanti } from "../dati/modello";
+import { nomeCampo } from "../dati/valori";
+import { COPPIA, type VoceLegenda } from "../dati/scena";
+import { invia } from "../messaggi";
+import type { EsitoClash, EsitoIds, RiepilogoIds, RiepilogoSpecifica, Verifica } from "../tipi";
+import { h, messaggioErrore, numero, plurale, sostituisci } from "../ui/dom";
+import { icona } from "../ui/icone";
+import { ListaVirtuale } from "../ui/lista";
+import { avviso, pulsante } from "../ui/comuni";
+import { legenda } from "./colora";
+import type { Contesto, Pannello } from "./contesto";
+
+const BENE = "#008a17";
+const MALE = "#d03238";
+const CONFRONTO = { aggiunto: "#008a17", tolto: "#d03238", modificato: "#f2a600" } as const;
+type Cambio = keyof typeof CONFRONTO;
+const NOMI_CAMBIO: Record<Cambio, string> = { aggiunto: "Aggiunti", tolto: "Tolti", modificato: "Modificati" };
+const STATI: Record<string, string> = { nuovo: "nuovo", accettato: "accettato", risolto: "risolto", ignorato: "ignorato" };
+const ESITI: Record<RiepilogoSpecifica["esito"], string> = {
+  superata: "Superata", non_superata: "Non superata", non_applicabile: "Nessun elemento interessato", non_eseguita: "Non eseguita",
+};
+type Scheda = "ids" | "clash" | "confronto";
+
+/** «Verifica»: IDS eseguiti qui, interferenze e confronti fra versioni eseguiti dal server. */
+export class PannelloVerifica implements Pannello {
+  readonly id = "verifica";
+  readonly titolo = "Verifica";
+  readonly largo = true;
+  readonly elemento: HTMLElement;
+  #schede: Record<Scheda, HTMLElement> = { ids: h("div", { class: "colonna" }), clash: h("div", { class: "colonna" }), confronto: h("div", { class: "colonna" }) };
+  #bottoni = new Map<Scheda, HTMLButtonElement>();
+  #scheda: Scheda = "ids";
+  #verifiche: Verifica[] | null = null;
+
+  // IDS
+  #file = "";
+  #specifiche: SpecificaIds[] = [];
+  #riepilogo: RiepilogoIds | null = null;
+  #esiti: EsitoIds[] = [];
+  /** controllati e senza errori in nessuna specifica */
+  #aPosto: Insieme = new Map();
+  #aperta = -1;
+  #inCorso = "";
+  #fermato = false;
+
+  constructor(private readonly c: Contesto) {
+    const nomi: Record<Scheda, string> = { ids: "IDS", clash: "Interferenze", confronto: "Confronto versioni" };
+    this.elemento = h("div", { class: "pannello-corpo colonna" },
+      h("div", { class: "schede", role: "tablist", "aria-label": "Tipo di verifica" },
+        (Object.keys(nomi) as Scheda[]).map((s) => {
+          const b = h("button", { type: "button", role: "tab", "aria-selected": s === this.#scheda, onclick: () => this.apriScheda(s) }, nomi[s]);
+          this.#bottoni.set(s, b);
+          return b;
+        })),
+      Object.values(this.#schede));
+    c.scena.su("modelli", () => {
+      // esiti di prima non valgono per modelli diversi
+      if (this.#riepilogo && this.#riepilogo.versioni.some((v) => !c.scena.modelli.has(v))) {
+        this.#riepilogo = null;
+        this.#esiti = [];
+        this.#disegnaIds();
+      }
+    });
+    this.#disegnaIds();
+    this.apriScheda("ids");
+  }
+  mostra(): void {
+    this.apriScheda(this.#scheda);
+  }
+  nascondi(): void {
+    // riaprendo il pannello si riparte dagli IDS: gli altri esiti si aprono di solito dal riquadro di AURA
+    this.#scheda = "ids";
+  }
+  apriScheda(s: Scheda): void {
+    this.#scheda = s;
+    for (const [k, e] of Object.entries(this.#schede)) {
+      e.hidden = k !== s;
+      this.#bottoni.get(k as Scheda)!.setAttribute("aria-selected", String(k === s));
+    }
+    if (s !== "ids") void this.#elenco(s);
+    else this.#disegnaIds();
+  }
+
+  // ---- IDS --------------------------------------------------------------------------------------
+  #disegnaIds(): void {
+    const e = this.#schede.ids;
+    const scegli = h("input", { type: "file", accept: ".ids,.xml", class: "nascosto", tabindex: "-1", "aria-hidden": "true",
+      onchange: () => { const f = scegli.files?.[0]; if (f) void this.#leggi(f); } });
+    const r = this.#riepilogo;
+    const falliti = this.#aperta >= 0 ? this.#esiti.filter((x) => x.chiave.startsWith(`s${this.#aperta}.`)) : [];
+    sostituisci(e, scegli,
+      h("div", { class: "azioni" },
+        pulsante({ testo: this.#file ? "Altro file IDS" : "Carica un file IDS", icona: "carica", tipo: this.#file ? "contorno" : "pieno", su: () => scegli.click() }),
+        this.#specifiche.length > 0 && !this.#inCorso && pulsante({ testo: r ? "Ripeti" : "Esegui", tipo: r ? "contorno" : "pieno", su: () => void this.#esegui() }),
+        this.#inCorso && pulsante({ testo: "Ferma", tipo: "contorno", su: () => (this.#fermato = true) }),
+        r && pulsante({ testo: "Colora", icona: "colora", tipo: "tonale", su: () => this.#coloraIds() }),
+        r && this.c.puoScrivere() && pulsante({ testo: "Salva gli esiti", icona: "salva", tipo: "tonale", su: () => void this.#salvaIds() })),
+      !this.#file && h("p", { class: "vuoto" }, "Un file .ids elenca i requisiti informativi: si controllano sui modelli aperti e gli esiti restano nel browser finché non li salvi."),
+      this.#file && h("p", { class: "nota" }, this.c.ids.titolo ? `${this.c.ids.titolo} · ${this.#file}` : this.#file),
+      this.#inCorso && h("p", { class: "nota", role: "status" }, this.#inCorso),
+      this.#specifiche.length > 0 && h("ul", { class: "specifiche" }, this.#specifiche.map((s, i) => {
+        const x = r?.specifiche[i];
+        const stato = x?.esito ?? "non_eseguita";
+        return h("li", { class: `specifica ${stato}` },
+          h("button", { type: "button", "aria-expanded": this.#aperta === i, disabled: !x?.falliti, onclick: () => {
+            this.#aperta = this.#aperta === i ? -1 : i;
+            this.#disegnaIds();
+          } },
+          h("span", { class: "segno" }, stato === "superata" ? icona("ok", 18) : stato === "non_superata" ? icona("attenzione", 18) : icona("altro", 18)),
+          h("span", { class: "specifica-nome" }, s.nome,
+            h("span", { class: "nota" }, x ? `${ESITI[stato]}${x.applicabili ? ` · ${numero(x.superati)} su ${plurale(x.applicabili, "elemento", "elementi")}` : ""}` : ESITI.non_eseguita),
+            (s.descrizione || s.requisiti) && h("span", { class: "nota" }, s.descrizione || s.requisiti)),
+          x?.falliti ? h("span", { class: "conta" }, numero(x.falliti)) : null),
+          x?.nota ? h("p", { class: "nota" }, x.nota) : null);
+      })),
+      falliti.length > 0 && this.#listaElementi(falliti));
+  }
+  #listaElementi(falliti: EsitoIds[]): HTMLElement {
+    const l: ListaVirtuale<EsitoIds> = new ListaVirtuale<EsitoIds>({
+      altezza: 52, ruolo: "listbox", etichetta: "Elementi che non superano la specifica",
+      riga: (x, i, attiva) => h("div", { class: "riga-esito", role: "option", "aria-selected": attiva, onclick: () => l.attivaRiga(i, false) },
+        h("span", { class: "forte" }, x.nome, h("span", { class: "nota" }, ` ${nomeClasse(x.classe)}`)),
+        h("span", { class: "nota", title: x.motivo }, x.motivo)),
+      suAttiva: (x) => {
+        if (!x) return;
+        const s = this.c.scena.daRiferimenti([x]);
+        this.c.scena.seleziona(s);
+        void this.c.inquadra(s);
+      },
+    });
+    l.imposta(falliti);
+    return h("div", { class: "colonna riempi" },
+      h("div", { class: "azioni" }, h("strong", null, plurale(falliti.length, "elemento da correggere", "elementi da correggere")),
+        pulsante({ testo: "Isola", tipo: "testo", su: () => {
+          const s = this.c.scena.daRiferimenti(falliti);
+          this.c.scena.isola(s);
+          void this.c.inquadra(s);
+        } })), l.elemento);
+  }
+  async #leggi(f: File): Promise<void> {
+    try {
+      if (f.size > 20_000_000) throw new Error("il file supera 20 MB.");
+      this.#specifiche = this.c.ids.carica(await f.text());
+      this.#file = f.name;
+      this.#riepilogo = null;
+      this.#esiti = [];
+      this.#aperta = -1;
+      this.#disegnaIds();
+      if (this.c.scena.modelli.size) await this.#esegui();
+    } catch (e) {
+      this.#file = "";
+      this.#specifiche = [];
+      this.#disegnaIds();
+      avviso(`IDS non letto: ${messaggioErrore(e)}`, "errore");
+    }
+  }
+  async #esegui(): Promise<void> {
+    const { scena, ids } = this.c;
+    const versioni = [...scena.modelli.keys()];
+    if (!versioni.length) return avviso("Apri prima un modello.", "errore");
+    this.#fermato = false;
+    this.#aperta = -1;
+    const specifiche: RiepilogoSpecifica[] = [];
+    const esiti: EsitoIds[] = [];
+    const controllati: Insieme = new Map();
+    for (const s of this.#specifiche) {
+      const base = { nome: s.nome, descrizione: s.descrizione, requisiti: s.requisiti, applicabili: 0, superati: 0, falliti: 0 };
+      if (this.#fermato) {
+        specifiche.push({ ...base, esito: "non_eseguita", nota: "Verifica fermata prima di questa specifica." });
+        continue;
+      }
+      this.#inCorso = `Controllo ${s.indice + 1} di ${this.#specifiche.length}: ${s.nome}`;
+      this.#disegnaIds();
+      // lascia respirare l'interfaccia fra una specifica e l'altra
+      await new Promise((r) => setTimeout(r, 0));
+      // una specifica vale per le sue versioni di IFC: le altre non si controllano
+      const adatte = versioni.filter((v) => {
+        const schema = scena.modelli.get(v)!.schema.toUpperCase();
+        return !schema || !s.versioniIfc.length || s.versioniIfc.some((x) => schemaUguale(x, schema));
+      });
+      if (!adatte.length) {
+        specifiche.push({ ...base, esito: "non_eseguita", nota: `Vale per ${s.versioniIfc.join(", ")}: i modelli aperti hanno uno schema diverso.` });
+        continue;
+      }
+      try {
+        const x = await ids.esegui(s.indice, adatte);
+        let falliti = 0;
+        for (const e of x.elementi) {
+          const m = scena.modelli.get(e.versione)!;
+          const i = m.posizione(e.id);
+          if (i !== undefined) aggiungi(controllati, e.versione, i);
+          if (e.superato) continue;
+          falliti++;
+          const el = i === undefined ? null : m.elementi[i];
+          esiti.push({
+            chiave: `s${s.indice}.${el?.guid || e.id}`, specifica: s.nome, versione: e.versione, id: e.id, guid: el?.guid ?? "",
+            classe: el?.classe ?? "", nome: i === undefined ? `#${e.id}` : m.nome(i), superato: false, motivi: e.motivi,
+            motivo: e.motivi.join("; ") || "Requisito non rispettato",
+          });
+        }
+        specifiche.push({
+          ...base, applicabili: x.applicabili, falliti, superati: x.elementi.length - falliti,
+          esito: x.superata ? (x.applicabili ? "superata" : "non_applicabile") : "non_superata",
+          nota: !x.superata && !falliti ? (x.applicabili ? "Sono presenti elementi che la specifica vieta." : "La specifica richiede almeno un elemento, ma nel modello non ce n'è.") : undefined,
+        });
+      } catch (e) {
+        specifiche.push({ ...base, esito: "non_eseguita", nota: `Controllo non riuscito: ${messaggioErrore(e)}` });
+      }
+    }
+    this.#inCorso = "";
+    this.#esiti = esiti;
+    for (const [id, s] of scena.daRiferimenti(esiti)) for (const i of s) controllati.get(id)?.delete(i);
+    this.#aPosto = controllati;
+    this.#riepilogo = {
+      file: this.#file, titolo: ids.titolo || this.#file, versioni, specifiche,
+      superate: specifiche.filter((s) => s.esito === "superata").length,
+      non_superate: specifiche.filter((s) => s.esito === "non_superata").length,
+      elementi_falliti: new Set(esiti.map((e) => `${e.versione}/${e.id}`)).size,
+    };
+    this.#aperta = specifiche.findIndex((s) => s.falliti > 0);
+    this.#disegnaIds();
+    invia({ tipo: "ids", riepilogo: this.#riepilogo, esiti });
+    this.#coloraIds();
+  }
+  #coloraIds(): void {
+    if (!this.#riepilogo) return;
+    const male = this.c.scena.daRiferimenti(this.#esiti);
+    // gli elementi che nessuna specifica riguarda tengono il loro aspetto
+    const voci: VoceLegenda[] = [
+      { etichetta: "Requisiti rispettati", colore: BENE, elementi: this.#aPosto, quanti: quanti(this.#aPosto) },
+      { etichetta: "Requisiti non rispettati", colore: MALE, elementi: male, quanti: quanti(male) },
+    ];
+    this.c.scena.colora({ origine: "ids", titolo: "esiti IDS", voci });
+  }
+  async #salvaIds(): Promise<void> {
+    if (!this.#riepilogo) return;
+    try {
+      await api.salvaVerifica({ tipo: "ids", titolo: this.#riepilogo.titolo, versioni: this.#riepilogo.versioni, sede_id: this.c.sede,
+        riepilogo: this.#riepilogo, esiti: this.#esiti });
+      avviso("Esiti salvati fra le verifiche.");
+    } catch (e) {
+      avviso(`Esiti non salvati: ${messaggioErrore(e)}`, "errore");
+    }
+  }
+
+  // ---- interferenze e confronti -------------------------------------------------------------------
+  async #elenco(tipo: "clash" | "confronto"): Promise<void> {
+    const e = this.#schede[tipo];
+    if (e.dataset.aperta) return;
+    if (!this.#verifiche) sostituisci(e, h("p", { class: "nota" }, "Leggo le verifiche…"));
+    try {
+      this.#verifiche = await api.verifiche(this.c.sede);
+    } catch (x) {
+      sostituisci(e, h("p", { class: "errore-riga", role: "alert" }, `Verifiche non lette: ${messaggioErrore(x)}`));
+      return;
+    }
+    const aperte = this.#verifiche.filter((v) => v.tipo === tipo);
+    sostituisci(e, aperte.length
+      ? h("ul", { class: "elenco" }, aperte.map((v) => h("li", null,
+          h("button", { type: "button", class: "voce", onclick: () => void this.apriVerifica(v.id) }, v.titolo,
+            h("span", { class: "nota" }, [v.creato_il ? new Date(v.creato_il).toLocaleDateString("it-IT") : "", descriviStato(v)].filter(Boolean).join(" · "))))))
+      : h("p", { class: "vuoto" }, tipo === "clash"
+        ? "Nessuna ricerca di interferenze. Si avvia dalla scheda «Verifica progetto» di AURA; qui se ne vedono gli esiti."
+        : "Nessun confronto fra versioni. Si avvia dalla scheda «Verifica progetto» di AURA; qui se ne vedono gli esiti."));
+  }
+  async apriVerifica(id: string): Promise<void> {
+    try {
+      const v = await api.verifica(id);
+      if (v.tipo === "ids" || v.tipo === "dati") return avviso("Gli esiti di questa verifica si vedono nella scheda «Verifica progetto».");
+      this.#schede[v.tipo].dataset.aperta = v.id;
+      this.apriScheda(v.tipo);
+      if (v.tipo === "clash") this.#mostraClash(v);
+      else this.#mostraConfronto(v);
+    } catch (e) {
+      avviso(`Verifica non aperta: ${messaggioErrore(e)}`, "errore");
+    }
+  }
+  #testa(v: Verifica, tipo: "clash" | "confronto"): HTMLElement[] {
+    const mancano = (v.versioni ?? []).filter((x) => !this.c.scena.modelli.has(x)).length;
+    return [
+      h("div", { class: "azioni" }, pulsante({ testo: "Tutte le verifiche", tipo: "testo", su: () => {
+        delete this.#schede[tipo].dataset.aperta;
+        this.c.scena.vistaNormale();
+        this.c.scena.fantasma(null);
+        this.c.scena.colora(null);
+        void this.#elenco(tipo);
+      } })),
+      h("h3", null, v.titolo),
+      ...(mancano ? [h("p", { class: "errore-riga", role: "alert" },
+        `${plurale(mancano, "modello di questa verifica non è aperto", "modelli di questa verifica non sono aperti")}: alcuni elementi non si possono mostrare.`)] : []),
+    ];
+  }
+  #versione(v: Verifica, x: { modello?: string | number; versione?: string }): string {
+    if (x.versione) return x.versione;
+    return typeof x.modello === "number" ? v.versioni?.[x.modello] ?? "" : String(x.modello ?? "");
+  }
+  #mostraClash(v: Verifica): void {
+    const esiti = (Array.isArray(v.esiti) ? v.esiti : []) as EsitoClash[];
+    const incerte = Number(v.riepilogo?.incerte) || 0;
+    const l: ListaVirtuale<EsitoClash> = new ListaVirtuale<EsitoClash>({
+      altezza: 72, ruolo: "listbox", etichetta: "Interferenze trovate", vuoto: "Nessuna interferenza trovata.",
+      riga: (x, i, attiva) => h("div", { class: "riga-esito", role: "option", "aria-selected": attiva, onclick: () => l.attivaRiga(i, false) },
+        h("span", null, h("i", { class: "tinta", style: `background:${COPPIA[0]}` }), etichetta(x.a)),
+        h("span", null, h("i", { class: "tinta", style: `background:${COPPIA[1]}` }), etichetta(x.b)),
+        h("span", { class: "nota" }, descriviClash(x),
+          x.stato && x.stato !== "nuovo" ? h("span", { class: "etichetta" }, STATI[x.stato] ?? x.stato) : null)),
+      suAttiva: (x) => x && this.#vaiCoppia(v, x),
+    });
+    l.imposta(esiti);
+    sostituisci(this.#schede.clash, this.#testa(v, "clash"),
+      h("div", { class: "azioni" }, h("strong", null, plurale(esiti.length, "interferenza", "interferenze")),
+        pulsante({ testo: "Precedente", tipo: "contorno", su: () => l.attivaRiga(Math.max(0, l.attiva - 1)) }),
+        pulsante({ testo: "Successiva", tipo: "contorno", su: () => l.attivaRiga(Math.min(esiti.length - 1, l.attiva + 1)) }),
+        pulsante({ testo: "Vista normale", tipo: "testo", su: () => this.c.scena.vistaNormale() })),
+      incerte > 0 && h("p", { class: "errore-riga", role: "note" }, icona("attenzione", 18),
+        h("span", null, incerte === 1 ? "1 contatto complesso esaminato a campione: controllalo a mano" : `${numero(incerte)} contatti complessi esaminati a campione: controllali a mano`)),
+      l.elemento);
+  }
+  #vaiCoppia(v: Verifica, x: EsitoClash): void {
+    const { scena } = this.c;
+    const a = scena.daRiferimenti([{ versione: this.#versione(v, x.a), guid: x.a.guid }]);
+    const b = scena.daRiferimenti([{ versione: this.#versione(v, x.b), guid: x.b.guid }]);
+    if (!quanti(a) && !quanti(b)) return avviso("Gli elementi di questa interferenza non sono nei modelli aperti.");
+    void this.c.primoPiano([a, b]);
+  }
+  #mostraConfronto(v: Verifica): void {
+    const { scena } = this.c;
+    const cambi = leggiCambi(v.esiti);
+    const [prima, dopo] = v.versioni ?? [];
+    const insiemi: Record<Cambio, Insieme> = { aggiunto: new Map(), tolto: new Map(), modificato: new Map() };
+    for (const x of cambi) {
+      const dove = x.cambio === "tolto" ? prima : dopo;
+      for (const [id, s] of scena.daRiferimenti([{ versione: dove, guid: x.guid }])) for (const i of s) aggiungi(insiemi[x.cambio], id, i);
+    }
+    const voci = (Object.keys(CONFRONTO) as Cambio[]).map((k) => {
+      const s = scena.espandi(insiemi[k]);
+      return { etichetta: NOMI_CAMBIO[k], colore: CONFRONTO[k], elementi: s, quanti: cambi.filter((x) => x.cambio === k).length };
+    });
+    const colora = () => {
+      scena.colora({ origine: "confronto", titolo: "confronto fra versioni", voci });
+      // della versione vecchia si guardano solo gli elementi tolti: il resto coprirebbe la nuova
+      const fuoco: Insieme = new Map();
+      for (const x of voci) for (const [id, s] of x.elementi) for (const i of s) aggiungi(fuoco, id, i);
+      scena.fantasma(fuoco);
+    };
+    const l: ListaVirtuale<(typeof cambi)[number]> = new ListaVirtuale({
+      altezza: 52, ruolo: "listbox", etichetta: "Elementi cambiati", vuoto: "Le due versioni hanno gli stessi elementi.",
+      riga: (x, i, attiva) => h("div", { class: "riga-esito", role: "option", "aria-selected": attiva, onclick: () => l.attivaRiga(i, false) },
+        h("span", null, h("i", { class: "tinta", style: `background:${CONFRONTO[x.cambio]}` }), x.nome || x.guid,
+          h("span", { class: "nota" }, ` ${nomeClasse(x.classe)}`)),
+        h("span", { class: "nota", title: x.dettaglio }, x.dettaglio || NOMI_CAMBIO[x.cambio].slice(0, -1) + "o")),
+      suAttiva: (x) => {
+        if (!x) return;
+        const s = scena.daRiferimenti([{ versione: x.cambio === "tolto" ? prima : dopo, guid: x.guid }]);
+        if (!quanti(s)) return avviso("L'elemento non è nei modelli aperti.");
+        scena.seleziona(s);
+        void this.c.inquadra(s);
+      },
+    });
+    l.imposta(cambi);
+    sostituisci(this.#schede.confronto, this.#testa(v, "confronto"), legenda(this.c, voci),
+      h("div", { class: "azioni" }, pulsante({ testo: "Mostra i colori", tipo: "tonale", su: colora }),
+        pulsante({ testo: "Vista normale", tipo: "testo", su: () => { scena.fantasma(null); scena.colora(null); } })), l.elemento);
+    colora();
+  }
+}
+
+function descriviClash(x: EsitoClash): string {
+  if (x.tipo === "duplicati") return "stesso posto e stessa forma: probabile doppione";
+  if (x.distanza_mm == null) return "";
+  const mm = `${numero(Math.abs(x.distanza_mm), 1)} mm`;
+  if (x.tipo === "distanza" && x.distanza_mm > 0) return `distano ${mm}`;
+  return x.distanza_mm === 0 ? "si toccano" : `si compenetrano di ${mm}`;
+}
+const schemaUguale = (ids: string, schema: string): boolean => {
+  const a = ids.toUpperCase();
+  if (a.startsWith("IFC4X3")) return schema.startsWith("IFC4X3");
+  if (a === "IFC4") return schema === "IFC4" || schema.startsWith("IFC4_") || schema.startsWith("IFC4X1") || schema.startsWith("IFC4X2");
+  return schema.startsWith(a);
+};
+const etichetta = (x: { nome?: string; classe?: string; guid: string }) =>
+  `${x.nome || x.guid}${x.classe ? ` (${nomeClasse(x.classe)})` : ""}`;
+function descriviStato(v: Verifica): string {
+  if (v.stato === "in_coda") return "in coda";
+  if (v.stato === "in_corso") return "in corso";
+  if (v.stato === "errore") return "non riuscita";
+  const n = (v.riepilogo ?? {}) as Record<string, unknown>;
+  if (typeof n.trovati === "number") return plurale(n.trovati, "interferenza", "interferenze");
+  return "";
+}
+/** Gli esiti di un confronto: elenco con il tipo di cambiamento, oppure tre elenchi separati. */
+function leggiCambi(esiti: unknown): { cambio: Cambio; guid: string; nome: string; classe: string; dettaglio: string }[] {
+  const r: ReturnType<typeof leggiCambi> = [];
+  const metti = (cambio: Cambio, x: Record<string, unknown>) => {
+    const el = (typeof x.elemento === "object" && x.elemento ? x.elemento : x) as Record<string, unknown>;
+    const c = x.campi ?? x.modifiche ?? x.cambiamenti ?? x.proprieta ?? x.differenze;
+    const nomi = Array.isArray(c)
+      ? c.map((k) => (typeof k === "string" ? k : descriviCambio(k as Record<string, unknown>)))
+      : c && typeof c === "object" ? Object.keys(c) : [];
+    r.push({ cambio, guid: String(el.guid ?? x.guid ?? ""), nome: String(el.nome ?? ""), classe: String(el.classe ?? ""), dettaglio: nomi.join("; ") });
+  };
+  const quale = (s: unknown): Cambio | null => {
+    const t = String(s ?? "").toLowerCase();
+    return t.startsWith("aggiunt") ? "aggiunto" : t.startsWith("tolt") || t.startsWith("elimin") ? "tolto" : t.startsWith("modific") ? "modificato" : null;
+  };
+  if (Array.isArray(esiti)) {
+    for (const x of esiti as Record<string, unknown>[]) {
+      const c = quale(x.tipo) ?? quale(x.cambio) ?? quale(x.esito) ?? quale(x.stato);
+      if (c) metti(c, x);
+    }
+  } else if (esiti && typeof esiti === "object") {
+    for (const [k, l] of Object.entries(esiti)) {
+      const c = quale(k);
+      if (c && Array.isArray(l)) for (const x of l) metti(c, typeof x === "string" ? { guid: x } : x);
+    }
+  }
+  return r;
+}
+function descriviCambio(k: Record<string, unknown>): string {
+  const campo = String(k.campo ?? k.nome ?? k.proprieta ?? "");
+  if (campo === "box") return "Posizione o ingombro";
+  if (campo.startsWith("geometria.")) return `Forma (${campo.slice(10)})`;
+  const nome = nomeCampo(campo);
+  const a = k.prima ?? k.da;
+  const b = k.dopo ?? k.a;
+  const t = (v: unknown) => (v == null || v === "" ? "vuoto" : typeof v === "object" ? "…" : String(v));
+  return a === undefined && b === undefined ? nome : `${nome}: ${t(a)} → ${t(b)}`;
+}

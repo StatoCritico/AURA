@@ -33,7 +33,9 @@ Procedura completa con i comandi: @/installazione.html · Percorso breve dai req
    (visure-sister, chiave `VISURA_API_KEY`), `mcp` (mcp-specialistica, mcp-normattiva-adellorto, da registrare in
    Archivi → Server MCP), `ricerca` (motore di ricerca SearXNG per le ricerche su internet dell'assistente,
    gratuito: chiave casuale `SEARXNG_SECRET`, configurazione `deploy/searxng/settings.yml`, poi Archivi → Ricerca
-   web → SearXNG con l'indirizzo `http://searxng:8080`), `strumenti` (phpMyAdmin sulla porta 8081, solo quando
+   web → SearXNG con l'indirizzo `http://searxng:8080`), `bim` (conversione degli IFC e visualizzatore: `BIM_URL` e
+   `BIM_API_KEY`; può stare su un altro server con `deploy/docker/compose.bim.yml`, porta 8090; la libreria si aggiorna a mano con
+   `bim/aggiorna.sh`; @/installazione.html#bim), `strumenti` (phpMyAdmin sulla porta 8081, solo quando
    serve); sempre attivi con `COMPOSE_PROFILES=visure,mcp,ricerca`.
 8. **Verifica**: `/api/v1/ready` e Amministrazione → Configurazione → Stato dei servizi. **Copie di sicurezza**: lo script di
    backup nel cron ogni notte (@/installazione.html#copie-di-sicurezza). **Aggiornamenti**: nuova versione
@@ -53,3 +55,6 @@ raw.githubusercontent.com), `CCNL_AGGIORNA_GIORNI` (7; 0 = mai);
 `raw.githubusercontent.com` e `www.cnel.it`. Migrazioni dei Nuovi affidamenti: 0120, 0121, 0122, 0125, 0130. Rete in uscita: AURA oggi **non supporta un proxy HTTP in
 uscita** (la protezione contro gli indirizzi interni rifiuterebbe le richieste): le uscite si consentono dal
 firewall. @/installazione.html#rete-uscita
+
+**ACDat esterni** (facoltativi): nessun servizio in più, migrazione `0213`, serve `CHIAVE_CIFRATURA`; `ACDAT_CA_FILE` per una CA interna,
+`mcp-acdat` nel profilo `mcp`. @/installazione.html#acdat

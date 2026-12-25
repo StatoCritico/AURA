@@ -93,3 +93,6 @@ backup*.sql
 /dati_locali/
 /esportazioni/
 /backup/
+
+# versione precedente tenuta da bim/aggiorna.sh
+bim/.precedente/

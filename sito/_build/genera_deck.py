@@ -236,6 +236,7 @@ def contenuto(titolo, punti, img=None, alt="", eyebrow="", chi="", link=None, ic
 # --- Guide di riferimento -------------------------------------------------------------------
 RIFERIMENTO = [  # nome, voci di menu.json, titolo (None = etichetta della voce)
     ("patrimonio", ["patrimonio"], None),
+    ("bim", ["bim"], None),
     ("contratti", ["contratti"], None),
     ("contabilita", ["contabilita"], None),
     ("atti", ["atti"], "Atti e Assistente"),
@@ -541,7 +542,7 @@ CSS_DECK = r"""
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: #fff; }
 body { font-family: var(--font); color: var(--on-surface); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-code { font-family: var(--mono); font-size: .88em; background: var(--surface-container); padding: .05em .3em; border-radius: 4px; }
+code { overflow-wrap: anywhere; font-family: var(--mono); font-size: .88em; background: var(--surface-container); padding: .05em .3em; border-radius: 4px; }
 .perm, .in-arrivo { font-size: .8em; line-height: 1.5; }
 .tasto { font-size: .9em; }
 svg.i { width: 1em; height: 1em; fill: currentColor; flex: none; }

@@ -64,6 +64,12 @@ TIPI_EMAIL: dict[str, TipoEmail] = {
         "Ricevono un avviso quando il modello di IA interno non risponde da più di 60 minuti, una volta al giorno finché "
         "il guasto dura, e quando torna a rispondere.",
         ripiego_gruppo="ADMIN"),
+    # 24/12/2026: versioni nuove della libreria di That Open (worker/src/bim_aggiornamenti.py, ogni lunedì)
+    "aggiornamenti_bim": TipoEmail(
+        "aggiornamenti_bim", "Aggiornamenti della libreria BIM",
+        "Ricevono il lunedì un avviso, solo se per la libreria della voce BIM c'è una versione più nuova di quella "
+        "installata (BIM → Configurazione → Aggiornamenti). L'aggiornamento non è automatico.",
+        ripiego_gruppo="ADMIN"),
     # 23/12/2026: Contabilità → Liquidazione, invio delle fatture firmate dal RUP
     "liquidazioni": TipoEmail(
         "liquidazioni", "Liquidazioni",

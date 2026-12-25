@@ -11,6 +11,7 @@ import 'archivi/archivi_page.dart';
 import 'archivi/temi_sorvegliati.dart' show AvvisiNormativiPanel;
 import 'mcp/chiavi_mcp.dart';
 import 'mcp/richiesta_approvazione.dart'; // A5: richieste di scrittura MCP da approvare
+import 'bim/bim_page.dart';
 import 'contratti/contratti_page.dart';
 import 'navigazione.dart';
 import 'permessi.dart';
@@ -202,7 +203,7 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
-  /// Le macrovoci del menu, nell'ordine di AURA: Home (AURA-Home), Patrimonio, Contratti, Contabilità, Atti
+  /// Le macrovoci del menu, nell'ordine di AURA: Home (AURA-Home), Patrimonio, BIM, Contratti, Contabilità, Atti
   /// (con l'Assistente come ultima scheda), Procedimento, Affitti, Manutenzione, Prev. incendi, Energia, Archivi, Trasparenza (Verifiche
   /// ANAC, Anticorruzione, Performance), Strumenti (con Ricerche e feedback), Amministrazione.
   ///
@@ -225,6 +226,8 @@ class _HomeShellState extends State<HomeShell> {
       // AURA: le voci dell'Ufficio tecnico, per tutti gli utenti (secondo i Gruppi)
       if (u.vedeVoce('patrimonio'))
         const _Voce('patrimonio', 'Patrimonio', Icons.location_city_outlined, PatrimonioPage()),
+      // BIM (24/12/2026): modelli IFC delle sedi, visualizzatore, verifiche, cantiere
+      if (u.vedeVoce('bim')) _Voce('bim', 'BIM', Icons.view_in_ar_outlined, BimPage(scheda: _scheda)),
       if (u.vedeVoce('contratti'))
         _Voce('contratti', 'Contratti', Icons.handshake_outlined, ContrattiPage(scheda: _scheda)),
       // Contabilità (23/12/2026): documenti dai file XPWE, fatture, quadro economico
@@ -250,7 +253,7 @@ class _HomeShellState extends State<HomeShell> {
         const _Voce('prevenzione_incendi', 'Prev. incendi', Icons.local_fire_department_outlined, PrevenzioneIncendiPage()),
       if (u.vedeVoce('energia'))
         const _Voce('energia', 'Energia', Icons.bolt_outlined, EnergiaPage()),
-      if (u.vedeVoce('archivi')) const _Voce('archivi', 'Archivi', Icons.folder_copy_outlined, ArchiviPage()),
+      if (u.vedeVoce('archivi')) _Voce('archivi', 'Archivi', Icons.folder_copy_outlined, ArchiviPage(scheda: _scheda)),
       // attiva se almeno una scheda lo è (Performance: solo per gli amministratori)
       if (trasparenza.isNotEmpty)
         _Voce('trasparenza', 'Trasparenza', Icons.visibility_outlined,
@@ -619,7 +622,8 @@ class _HomeShellState extends State<HomeShell> {
         // iframe), che altrimenti riceverebbe i clic
         child: PointerInterceptor(
           child: Builder(
-            builder: (context) => ListView(padding: EdgeInsets.zero, children: [
+            // colonna intera e non elenco pigro: con 15 voci l'ultima è fuori dallo schermo del telefono e deve esistere lo stesso
+            builder: (context) => SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               SafeArea(
                 bottom: false,
                 child: Padding(
@@ -644,7 +648,7 @@ class _HomeShellState extends State<HomeShell> {
                     _seleziona(i);
                   },
                 ),
-            ]),
+            ])),
           ),
         ),
       );

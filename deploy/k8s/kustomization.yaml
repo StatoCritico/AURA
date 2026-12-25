@@ -126,6 +126,10 @@ configMapGenerator:
       - sql/0177_prezzari_fonti.sql
       - sql/0178_quadro_e_prezzario.sql
       - sql/0200_affitti.sql
+      - sql/0210_bim.sql
+      - sql/0211_bim_ontologia.sql
+      - sql/0212_bim_versioni_libreria.sql
+      - sql/0213_acdat.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL
 

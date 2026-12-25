@@ -362,6 +362,39 @@ async def _visure() -> Esito:
     return Esito(OK, dettaglio + "; autenticato su SISTER")
 
 
+async def _bim() -> Esito:
+    """Servizio `bim`: risponde, dichiara le versioni e accetta la chiave di AURA (una richiesta vuota, che il
+    servizio respinge per il contenuto: solo 401 e 403 dicono che la chiave è un'altra)."""
+    url = (os.environ.get("BIM_URL") or "").strip().rstrip("/")
+    if not url:
+        raise NonConfigurato("Servizio BIM non attivo (BIM_URL vuota)")
+    # servizio della rete interna: niente proxy aziendale
+    async with httpx.AsyncClient(timeout=TEMPO_MASSIMO, transport=_TRASPORTO, trust_env=False) as http:
+        r = await http.get(f"{url}/healthz")
+        if r.status_code >= 400:
+            raise RuntimeError(f"Il servizio BIM ha risposto HTTP {r.status_code} ({_indirizzo(url)})")
+        r = await http.get(f"{url}/versione")
+        r.raise_for_status()
+        dati = r.json()
+        chiave = (os.environ.get("BIM_API_KEY") or "").strip()
+        rifiutata = chiave and (await http.post(f"{url}/api/confronta", json={}, headers={"X-API-Key": chiave})
+                                ).status_code in (401, 403)
+    versione = (dati.get("componenti") or {}).get("@thatopen/fragments")
+    dettaglio = f"Il servizio risponde ({_indirizzo(url)}, {url_dove(url)}" + (f", Fragments {versione})" if versione else ")")
+    if rifiutata:
+        return Esito(ERRORE, dettaglio + "; ma rifiuta la chiave di AURA",
+                     "BIM_API_KEY dev'essere uguale nel file .env di AURA e in quello del servizio; poi riavvia entrambi.")
+    if not chiave:
+        return Esito(AVVISO, dettaglio + "; manca la chiave: i modelli non si convertono",
+                     "Imposta BIM_API_KEY nel file .env, la stessa del servizio, e riavvia api e worker.")
+    return Esito(OK, dettaglio)
+
+
+def url_dove(url: str) -> str:
+    """Il nome del servizio di compose («bim») sta su questo server, il resto su un altro."""
+    return "su questo server" if httpx.URL(url).host == "bim" else "su un altro server"
+
+
 async def _wfs() -> str:
     url = contorni.wfs()
     if not url:
@@ -511,6 +544,12 @@ def controlli(dati: dict[str, Any]) -> list[Controllo]:
                   "Controlla che il container delle visure sia acceso e che VISURA_URL sia corretta.", _visure,
                   come_attivare="Facoltativo: per le visure automatiche avvia il servizio visure e imposta "
                                 "VISURA_URL."),
+        Controllo("bim", "Servizio BIM", PATRIMONIO,
+                  "Senza il servizio BIM i modelli caricati restano in coda, il visualizzatore non si apre e non si "
+                  "cercano le interferenze; segnalazioni e giornale dei lavori funzionano.",
+                  "Controlla che il contenitore del servizio sia acceso (docker compose --profile bim ps, sul server in cui "
+                  "sta), che la porta sia raggiungibile e che BIM_URL sia corretta.", _bim,
+                  come_attivare="Facoltativo: avvia il servizio bim e imposta BIM_URL e BIM_API_KEY nel file .env."),
         Controllo("wfs", "Contorni catastali (WFS)", PATRIMONIO,
                   "Senza WFS la mappa non mostra i contorni delle particelle delle sedi.",
                   "Controlla che il server raggiunga il WFS dell'Agenzia delle Entrate e che "

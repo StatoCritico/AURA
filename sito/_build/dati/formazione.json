@@ -20,14 +20,31 @@
    "icona": "location_city",
    "file": "formazione/riferimento-patrimonio.pdf",
    "slide": 21,
-   "byte": 1913148,
+   "byte": 1914185,
    "dimensione": "1,8 MB",
    "anteprima": "formazione/patrimonio.webp",
    "pagine": [
     "guida/patrimonio.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "a74c1c9c2fe6151b7d83"
+   "data": "2026-12-24",
+   "impronta": "490dcbf982bb3bacf6e3"
+  },
+  {
+   "nome": "bim",
+   "gruppo": "riferimento",
+   "titolo": "BIM",
+   "descrizione": "Modelli IFC delle sedi nel browser: visualizzatore 3D con le classi da accendere e spegnere, ricerche e quantità, interferenze, IDS, confronto fra versioni, segnalazioni BCF, giornale dei lavori, scambio con ACDat esterni, ontologia dell'ente.",
+   "icona": "view_in_ar",
+   "file": "formazione/riferimento-bim.pdf",
+   "slide": 23,
+   "byte": 2270531,
+   "dimensione": "2,2 MB",
+   "anteprima": "formazione/bim.webp",
+   "pagine": [
+    "guida/bim.html"
+   ],
+   "data": "2026-12-24",
+   "impronta": "45857f224c738964105a"
   },
   {
    "nome": "contratti",
@@ -37,14 +54,14 @@
    "icona": "handshake",
    "file": "formazione/riferimento-contratti.pdf",
    "slide": 17,
-   "byte": 2100870,
+   "byte": 2112578,
    "dimensione": "2,0 MB",
    "anteprima": "formazione/contratti.webp",
    "pagine": [
     "guida/contratti.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "254642244aa8147fd215"
+   "data": "2026-12-24",
+   "impronta": "2650a03890e90bc0f679"
   },
   {
    "nome": "atti",
@@ -54,14 +71,14 @@
    "icona": "description",
    "file": "formazione/riferimento-atti.pdf",
    "slide": 24,
-   "byte": 2046109,
+   "byte": 2047742,
    "dimensione": "2,0 MB",
    "anteprima": "formazione/atti.webp",
    "pagine": [
     "guida/atti.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "10223df558619431a79c"
+   "data": "2026-12-24",
+   "impronta": "eb493a038519d7641f87"
   },
   {
    "nome": "manutenzione-energia",
@@ -70,17 +87,17 @@
    "descrizione": "Le voci Manutenzione ed Energia: elenco degli edifici con ricerca e filtro per ambito e, a fianco, la mappa che vola sull'edificio scelto, in 2D, 3D o Modello (tetti e finestre).",
    "icona": "engineering",
    "file": "formazione/riferimento-manutenzione-energia.pdf",
-   "slide": 42,
-   "byte": 800909,
-   "dimensione": "782 kB",
+   "slide": 48,
+   "byte": 845530,
+   "dimensione": "826 kB",
    "anteprima": "formazione/manutenzione-energia.webp",
    "pagine": [
     "guida/manutenzione.html",
     "guida/prevenzione_incendi.html",
     "guida/energia.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "52f4871cc00a0eb5c9fb"
+   "data": "2026-12-24",
+   "impronta": "1397a953d7aa5c7b21a1"
   },
   {
    "nome": "archivi",
@@ -90,14 +107,14 @@
    "icona": "folder_copy",
    "file": "formazione/riferimento-archivi.pdf",
    "slide": 21,
-   "byte": 2468792,
+   "byte": 2476663,
    "dimensione": "2,4 MB",
    "anteprima": "formazione/archivi.webp",
    "pagine": [
     "guida/archivi.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "92f9583ed56d74160464"
+   "data": "2026-12-24",
+   "impronta": "942a4d78ddc4d86b3bca"
   },
   {
    "nome": "trasparenza",
@@ -107,14 +124,14 @@
    "icona": "visibility",
    "file": "formazione/riferimento-trasparenza.pdf",
    "slide": 17,
-   "byte": 824640,
-   "dimensione": "805 kB",
+   "byte": 825166,
+   "dimensione": "806 kB",
    "anteprima": "formazione/trasparenza.webp",
    "pagine": [
     "guida/trasparenza.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "b26d9fa5f7c391cc9127"
+   "data": "2026-12-24",
+   "impronta": "a322148dd46f9d79ecb0"
   },
   {
    "nome": "strumenti",
@@ -124,14 +141,14 @@
    "icona": "build",
    "file": "formazione/riferimento-strumenti.pdf",
    "slide": 8,
-   "byte": 291907,
+   "byte": 292114,
    "dimensione": "285 kB",
    "anteprima": "formazione/strumenti.webp",
    "pagine": [
     "guida/strumenti.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "9f3b6d17974ddd09370e"
+   "data": "2026-12-24",
+   "impronta": "8759d84e777ab587648a"
   },
   {
    "nome": "amministrazione",
@@ -141,14 +158,14 @@
    "icona": "admin_panel_settings",
    "file": "formazione/riferimento-amministrazione.pdf",
    "slide": 18,
-   "byte": 1721322,
-   "dimensione": "1,6 MB",
+   "byte": 1731830,
+   "dimensione": "1,7 MB",
    "anteprima": "formazione/amministrazione.webp",
    "pagine": [
     "guida/amministrazione.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "89f44546eacfa7e6c7e8"
+   "data": "2026-12-24",
+   "impronta": "988773d9fa824723f7b4"
   },
   {
    "nome": "home",
@@ -158,14 +175,14 @@
    "icona": "home",
    "file": "formazione/riferimento-home.pdf",
    "slide": 18,
-   "byte": 1079943,
+   "byte": 1083376,
    "dimensione": "1,0 MB",
    "anteprima": "formazione/home.webp",
    "pagine": [
     "guida/home.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "ffc9ab0806164a9cb789"
+   "data": "2026-12-24",
+   "impronta": "ecdcbd2f3dca556c9062"
   },
   {
    "nome": "contratto",
@@ -175,14 +192,14 @@
    "icona": "handshake",
    "file": "formazione/uso-contratto.pdf",
    "slide": 32,
-   "byte": 2348831,
+   "byte": 2349324,
    "dimensione": "2,2 MB",
    "anteprima": "formazione/contratto.webp",
    "pagine": [
     "manuale/contratto.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "f82db83206da1920bdef"
+   "data": "2026-12-24",
+   "impronta": "29a847c85ef02a599da4"
   },
   {
    "nome": "ricerca-assistente",
@@ -192,14 +209,14 @@
    "icona": "chat",
    "file": "formazione/uso-ricerca-assistente.pdf",
    "slide": 23,
-   "byte": 1700184,
+   "byte": 1701575,
    "dimensione": "1,6 MB",
    "anteprima": "formazione/ricerca-assistente.webp",
    "pagine": [
     "manuale/ricerca-assistente.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "5c1fb1a630d273f5c8c3"
+   "data": "2026-12-24",
+   "impronta": "6f76f30b6c0951ad9ef8"
   },
   {
    "nome": "patrimonio-sedi",
@@ -209,14 +226,14 @@
    "icona": "location_city",
    "file": "formazione/uso-patrimonio-sedi.pdf",
    "slide": 23,
-   "byte": 1927975,
+   "byte": 1932881,
    "dimensione": "1,8 MB",
    "anteprima": "formazione/patrimonio-sedi.webp",
    "pagine": [
     "manuale/patrimonio-sedi.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "bf56d447e6108d902abf"
+   "data": "2026-12-24",
+   "impronta": "f505e5b78f099f36c84a"
   },
   {
    "nome": "atto-da-modello",
@@ -226,14 +243,14 @@
    "icona": "description",
    "file": "formazione/uso-atto-da-modello.pdf",
    "slide": 23,
-   "byte": 1756233,
+   "byte": 1757557,
    "dimensione": "1,7 MB",
    "anteprima": "formazione/atto-da-modello.webp",
    "pagine": [
     "manuale/atto-da-modello.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "f2d84f19241f64f20e66"
+   "data": "2026-12-24",
+   "impronta": "b27e433e3a3049947927"
   },
   {
    "nome": "visure-catasto",
@@ -243,14 +260,14 @@
    "icona": "map",
    "file": "formazione/uso-visure-catasto.pdf",
    "slide": 20,
-   "byte": 1280772,
+   "byte": 1282135,
    "dimensione": "1,2 MB",
    "anteprima": "formazione/visure-catasto.webp",
    "pagine": [
     "manuale/visure-catasto.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "1e497d2e1e4b58131b38"
+   "data": "2026-12-24",
+   "impronta": "d5a83445aeb489552569"
   },
   {
    "nome": "avvio-rapido",
@@ -260,14 +277,14 @@
    "icona": "rocket_launch",
    "file": "formazione/uso-avvio-rapido.pdf",
    "slide": 52,
-   "byte": 5574061,
+   "byte": 5595932,
    "dimensione": "5,3 MB",
    "anteprima": "formazione/avvio-rapido.webp",
    "pagine": [
     "avvio-rapido.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "af11724fa39c4add75c1"
+   "data": "2026-12-24",
+   "impronta": "34e6a378ec28c4b078e9"
   },
   {
    "nome": "per-rup",
@@ -276,15 +293,15 @@
    "descrizione": "Modulo degli affidamenti, contratti, ordini di lavoro, assistente al RUP, atti dai modelli, norme con le fonti.",
    "icona": "person",
    "file": "formazione/uso-per-rup.pdf",
-   "slide": 36,
-   "byte": 3773495,
-   "dimensione": "3,6 MB",
+   "slide": 42,
+   "byte": 4506031,
+   "dimensione": "4,3 MB",
    "anteprima": "formazione/per-rup.webp",
    "pagine": [
     "per/rup.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "3dd435b6cefc1fc08d38"
+   "data": "2026-12-24",
+   "impronta": "a3ff483fe7eca439141a"
   },
   {
    "nome": "per-patrimonio",
@@ -293,15 +310,15 @@
    "descrizione": "Mappa, sedi e padiglioni, particelle e catasto, visure con SPID o CIE, banche dati pubbliche.",
    "icona": "location_city",
    "file": "formazione/uso-per-patrimonio.pdf",
-   "slide": 25,
-   "byte": 2456646,
-   "dimensione": "2,3 MB",
+   "slide": 29,
+   "byte": 2940818,
+   "dimensione": "2,8 MB",
    "anteprima": "formazione/per-patrimonio.webp",
    "pagine": [
     "per/patrimonio.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "e3950ea9cbfdf0c75e28"
+   "data": "2026-12-24",
+   "impronta": "f58c4f2ed64e2662e0fb"
   },
   {
    "nome": "per-amministrativi",
@@ -311,14 +328,14 @@
    "icona": "receipt_long",
    "file": "formazione/uso-per-amministrativi.pdf",
    "slide": 28,
-   "byte": 2972149,
+   "byte": 2960174,
    "dimensione": "2,8 MB",
    "anteprima": "formazione/per-amministrativi.webp",
    "pagine": [
     "per/amministrativi.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "3c8c522ef828482585e7"
+   "data": "2026-12-24",
+   "impronta": "15cc0c9744e433c99e01"
   },
   {
    "nome": "per-manutenzione-energia",
@@ -327,15 +344,15 @@
    "descrizione": "Edifici in 3D, padiglioni e superfici, global service e ordini di lavoro, norme tecniche.",
    "icona": "engineering",
    "file": "formazione/uso-per-manutenzione-energia.pdf",
-   "slide": 20,
-   "byte": 1842412,
-   "dimensione": "1,8 MB",
+   "slide": 24,
+   "byte": 2432187,
+   "dimensione": "2,3 MB",
    "anteprima": "formazione/per-manutenzione-energia.webp",
    "pagine": [
     "per/manutenzione-energia.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "200d743ee6296949703e"
+   "data": "2026-12-24",
+   "impronta": "9ee4d8e01714df971bc5"
   },
   {
    "nome": "per-direzione",
@@ -345,14 +362,14 @@
    "icona": "account_balance",
    "file": "formazione/uso-per-direzione.pdf",
    "slide": 17,
-   "byte": 1664349,
+   "byte": 1678406,
    "dimensione": "1,6 MB",
    "anteprima": "formazione/per-direzione.webp",
    "pagine": [
     "per/direzione.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "48dca9fdc8485a1f56f6"
+   "data": "2026-12-24",
+   "impronta": "481f28496c2e17a05dc1"
   },
   {
    "nome": "per-ente-trasparenza",
@@ -362,14 +379,14 @@
    "icona": "visibility",
    "file": "formazione/uso-per-ente-trasparenza.pdf",
    "slide": 18,
-   "byte": 864212,
-   "dimensione": "844 kB",
+   "byte": 870011,
+   "dimensione": "850 kB",
    "anteprima": "formazione/per-ente-trasparenza.webp",
    "pagine": [
     "per/ente-trasparenza.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "cc76250896550007df36"
+   "data": "2026-12-24",
+   "impronta": "e0ba8df236e61f4f172a"
   },
   {
    "nome": "per-servizi-it",
@@ -379,14 +396,14 @@
    "icona": "dns",
    "file": "formazione/uso-per-servizi-it.pdf",
    "slide": 31,
-   "byte": 2447077,
+   "byte": 2461209,
    "dimensione": "2,3 MB",
    "anteprima": "formazione/per-servizi-it.webp",
    "pagine": [
     "per/servizi-it.html"
    ],
-   "data": "2026-12-23",
-   "impronta": "49e9a06fa403789040e7"
+   "data": "2026-12-24",
+   "impronta": "87dc02a8cb58ea51743d"
   }
  ]
 }

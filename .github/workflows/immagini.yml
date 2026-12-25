@@ -38,6 +38,9 @@ jobs:
           - { nome: mcp-energia, context: ., file: mcp-energia/Dockerfile, licenza: AGPL-3.0-or-later }
           - { nome: mcp-contabilita, context: ., file: mcp-contabilita/Dockerfile, licenza: AGPL-3.0-or-later }
           - { nome: mcp-rag, context: ., file: mcp-rag/Dockerfile, licenza: AGPL-3.0-or-later }
+          - { nome: mcp-bim, context: ., file: mcp-bim/Dockerfile, licenza: AGPL-3.0-or-later }
+          - { nome: mcp-acdat, context: ., file: mcp-acdat/Dockerfile, licenza: AGPL-3.0-or-later }
+          - { nome: bim, context: bim, file: bim/Dockerfile, licenza: AGPL-3.0-or-later }
           - { nome: visure-sister, context: visure-sister, file: visure-sister/Dockerfile, licenza: AGPL-3.0-only }
           - { nome: portali-energia, context: portali-energia, file: portali-energia/Dockerfile, licenza: AGPL-3.0-only }
           - { nome: mcp-normattiva-adellorto, context: deploy/mcp/normattiva-mcp, file: deploy/mcp/normattiva-mcp/Dockerfile, licenza: MIT }

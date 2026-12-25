@@ -39,7 +39,7 @@ CHIAVE_RAG = "rag-segretissima"
 CHIAVE_MCP = "mcp-segretissima"
 PASSWORD_CODA = "coda-segretissima"
 AMBIENTE = ("VISURA_URL", "VISURA_API_URL", "PATRIMONIO_CATASTO_WFS", "AURA_ARCHIVIO_CONTRATTI", "LLM_ESTERNO_PROVIDER",
-            "LLM_ESTERNO_MODEL", "LLM_ESTERNO_API_KEY")  # fmt: skip
+            "LLM_ESTERNO_MODEL", "LLM_ESTERNO_API_KEY", "BIM_URL", "BIM_API_KEY")  # fmt: skip
 
 
 class LlmFinto:
@@ -69,6 +69,10 @@ async def servizi_finti(req: httpx.Request) -> httpx.Response:
     if host == "visure.prova":
         await asyncio.sleep(3)  # oltre il tempo massimo del test
         return httpx.Response(200, json={"status": "ok", "authenticated": True})
+    if host == "bim.prova":
+        if percorso == "/api/confronta":
+            return httpx.Response(400 if req.headers.get("x-api-key") == "chiave-bim" else 401, json={"errore": "x"})
+        return httpx.Response(200, json={"servizio": "0.1.0", "componenti": {"@thatopen/fragments": "3.6.2"}})
     if host == "wfs.prova":
         return httpx.Response(200, text="<wfs:WFS_Capabilities/>")
     if host == "mcp.prova":
@@ -163,6 +167,28 @@ class StatoServiziApi(unittest.TestCase):
         r = c.get(P + ("?forza=1" if forza else ""), base_url=ENTE)
         self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
         return r.get_json()
+
+    def test_servizio_bim(self):
+        async def prova(url, chiave):
+            os.environ.update({"BIM_URL": url, "BIM_API_KEY": chiave})
+            return await self.r._bim()
+
+        prima = self.r._TRASPORTO
+        self.r._TRASPORTO = httpx.MockTransport(servizi_finti)
+        try:
+            e = asyncio.run(prova("http://bim.prova:8090", "chiave-bim"))
+            self.assertEqual(e.stato, "ok")
+            self.assertIn("su un altro server, Fragments 3.6.2", e.dettaglio)
+            e = asyncio.run(prova("http://bim.prova:8090", "sbagliata"))
+            self.assertEqual((e.stato, "rifiuta la chiave" in e.dettaglio), ("errore", True))
+            self.assertNotIn("sbagliata", e.dettaglio)
+            self.assertEqual(asyncio.run(prova("http://bim.prova:8090", "")).stato, "avviso")
+            with self.assertRaises(self.r.NonConfigurato):
+                asyncio.run(prova("", ""))
+        finally:
+            self.r._TRASPORTO = prima
+            for k in ("BIM_URL", "BIM_API_KEY"):
+                os.environ.pop(k, None)
 
     def test_1_esiti_dei_servizi_finti(self):
         dati = self._stato(self._client())
