@@ -30,7 +30,7 @@ from common.contabilita import prezzari_documenti as D
 from common.contabilita import prezzari_lettura as L
 from common.contabilita import prezzari_xpwe as E
 from common.contabilita import xpwe as X
-from common.contabilita.modelli import Adeguamento, FileXpwe, Prezzario, VocePrezzario
+from common.contabilita.modelli import Adeguamento, BozzaComputo, FileXpwe, Prezzario, VocePrezzario
 from common.contabilita.numeri import d, testo
 from common.dati_ente.db import ha_colonna
 from common.dati_ente.modelli import Contratto
@@ -70,6 +70,10 @@ async def _usato(p: Prezzario) -> str | None:
         codici = [c or "?" for c in (await s.scalars(select(Contratto.codice).where(Contratto.prezzario_id == p.id, Contratto.valido_al.is_(None)).limit(6))).all()]
     if codici:
         return "È il prezzario dei contratti " + ", ".join(codici[:5]) + (" e altri" if len(codici) > 5 else "")
+    bozza = (await db().scalars(select(BozzaComputo.titolo).where(
+        BozzaComputo.ente_id == ente_id(), BozzaComputo.prezzario_id == p.id, BozzaComputo.eliminato_il.is_(None)).limit(1))).first()  # fmt: skip
+    if bozza:
+        return f"È il prezzario del computo in preparazione «{bozza}»"
     dati = (await db().scalars(select(Adeguamento.dati).where(Adeguamento.ente_id == ente_id(), Adeguamento.eliminato_il.is_(None)))).all()
     return "È usato in un adeguamento dei prezzi" if any((x or {}).get("prezzario_id") == p.id for x in dati) else None
 

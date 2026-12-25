@@ -7,6 +7,7 @@ import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import '../permessi.dart';
 import '../scarica_tabella.dart';
+import 'bozza.dart';
 import 'computi_carica.dart';
 import 'computi_confronto.dart';
 import 'computi_file.dart';
@@ -44,6 +45,7 @@ class _Lavori extends StatefulWidget {
 
 class _LavoriState extends State<_Lavori> {
   Map<String, dynamic>? _dati;
+  List<Map<String, dynamic>> _bozze = const [];
   Object? _errore;
 
   ApiClient get _api => context.read<ApiClient>();
@@ -59,8 +61,10 @@ class _LavoriState extends State<_Lavori> {
   Future<void> _carica() async {
     try {
       final r = await _api.get('$baseContabilita/lavori', query: _ambito) as Map<String, dynamic>;
+      final b = await _api.get(baseBozze, query: _ambito) as Map<String, dynamic>;
       if (mounted) {
         setState(() {
+          _bozze = elencoDi(b['bozze']);
           _dati = r;
           _errore = null;
         });
@@ -90,6 +94,33 @@ class _LavoriState extends State<_Lavori> {
     if (cambiato == true && mounted) await _carica();
   }
 
+  Future<void> _apriBozza(Map<String, dynamic> b) async {
+    try {
+      final intera = await _api.get('$baseBozze/${b['id']}') as Map<String, dynamic>;
+      if (mounted) await _finestra(FinestraBozza(api: _api, bozza: intera));
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    }
+  }
+
+  Future<void> _nuovaBozza() async {
+    final b = await showDialog<Map<String, dynamic>>(context: context, builder: (_) => FinestraNuovaBozza(api: _api, ambito: _ambito));
+    if (b == null || !mounted) return;
+    await showDialog<bool>(context: context, builder: (_) => FinestraBozza(api: _api, bozza: b));
+    if (mounted) await _carica();
+  }
+
+  Future<void> _copiaBozza(Map<String, dynamic> b) async {
+    try {
+      await _api.post(baseBozze, {
+        'titolo': '${b['titolo']} (copia)', 'da': b['id'], 'contratto_id': widget.contratto, 'ordine_id': widget.ordine, //
+      });
+      if (mounted) await _carica();
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    }
+  }
+
   Future<void> _elimina(String titolo, String testo, String percorso) async {
     if (!await conferma(context, titolo, testo) || !mounted) return;
     try {
@@ -114,6 +145,16 @@ class _LavoriState extends State<_Lavori> {
       if (_errore != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text('$_errore', style: TextStyle(color: Theme.of(context).colorScheme.error))),
       if (_dati == null && _errore == null) const Padding(padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator()),
       if (_dati != null) ...[
+        _titolo('Computi in preparazione', [
+          AzioneModifica(
+            child: FilledButton.icon(key: const ValueKey('nuova-bozza'), onPressed: _nuovaBozza, icon: const Icon(Icons.add), label: const Text('Nuovo computo')),
+          ),
+          ScaricaTabella.mappe(titolo: 'Computi in preparazione', elenco: _bozze, colonne: {
+            'Titolo': 'titolo', 'Oggetto': 'oggetto', 'Prezzario': 'prezzario', 'Voci': 'numero_voci', 'Totale €': (b) => numero(b['totale']),
+          }),
+        ]),
+        if (_bozze.isEmpty) const Text('Nessuno. Un computo nuovo prende le voci da un prezzario; finito, si archivia fra i file.'),
+        for (final b in _bozze) _schedaBozza(b),
         _titolo('File', [
           AzioneModifica(child: FilledButton.icon(onPressed: _nuovi, icon: const Icon(Icons.upload_file_outlined), label: const Text('Carica XPWE'))),
           if (file.length > 1)
@@ -158,6 +199,22 @@ class _LavoriState extends State<_Lavori> {
           Text(t, style: Theme.of(context).textTheme.titleMedium),
           ...azioni,
         ]),
+      );
+
+  Widget _schedaBozza(Map<String, dynamic> b) => Card(
+        child: ListTile(
+          leading: const Icon(Icons.edit_note_outlined),
+          title: Text('${b['titolo']}'),
+          subtitle: Text(['${b['prezzario'] ?? 'prezzario tolto'}', '${b['numero_voci']} voci', '${euro(b['totale'])} € lordi'].join(' · ')),
+          onTap: () => _apriBozza(b),
+          trailing: AzioneModifica(
+            child: PopupMenuButton<String>(
+              tooltip: 'Altre azioni',
+              onSelected: (v) => v == 'copia' ? _copiaBozza(b) : _elimina('Elimina il computo', 'Togliere «${b['titolo']}» da AURA?', 'bozze/${b['id']}'),
+              itemBuilder: (_) => const [PopupMenuItem(value: 'copia', child: Text('Duplica')), PopupMenuItem(value: 'elimina', child: Text('Elimina'))],
+            ),
+          ),
+        ),
       );
 
   Widget _schedaFile(Map<String, dynamic> f) {

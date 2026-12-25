@@ -29,7 +29,7 @@ contabile (NFS di Dedalus, web service SOAP di cui mancano ancora i riferimenti)
 
 ## Migrazioni
 0170 computi, SAL, certificati · 0171 prezzari · 0172 fatture e quadro economico · 0173 gestionale contabile e voce in
-`server_mcp` · 0174 revisione prezzi · 0175 liquidazione · 0177 fonti dei prezzari · 0176 adeguamenti e indici TOL (Procedimento) · 0178 quadro senza contratto, incarichi del quadro, `contratti.prezzario_id`. Libera 0179.
+`server_mcp` · 0174 revisione prezzi · 0175 liquidazione · 0177 fonti dei prezzari · 0176 adeguamenti e indici TOL (Procedimento) · 0178 quadro senza contratto, incarichi del quadro, `contratti.prezzario_id`. Libera 0179 · 0221 computi in preparazione.
 
 ## Prezzari ad albero, adeguamento e revisione (23/12, 17:29; posizione decisa il 24/12)
 Richiesta dell'utente: nel menu Procedimento i prezzari regionali ad albero e una pagina Prezzi con adeguamento e revisione secondo le regole del 2026, partendo da un file di contabilità
@@ -54,6 +54,19 @@ il parere MIT 3312/2025 (3%, 90%) e l'art. 16 dell'allegato non coincidono: AURA
 - **Gestionale**: `gestionale/` (soap, wsdl, mappatura, adattatore, sincronizza). Funzioni neutre di AURA abbinate alle operazioni del fornitore dalla scheda. AURA non
   scrive mai nel gestionale: la liquidazione in NFS la fanno a mano gli Amministrativi (decisione del 24/12/2026).
 - **Server MCP** `mcp-contabilita`: sola lettura; niente IBAN né codici fiscali di persone.
+
+## Computo in preparazione e pianta DXF (25/12/2026)
+Richiesta dell'utente: funzioni di computo dal prezzario e da una planimetria. Sviluppo indipendente: norme di misurazione dall'Elenco prezzi 2026 dell'Emilia-Romagna, formato DXF pubblico,
+elenco delle funzioni da pagine pubbliche di programmi i cui termini non lo vietano. Decisione: la documentazione, i risultati e gli accessi di computometrico.ai non si usano (art. 6 dei suoi termini).
+- `computo_bozza.py` (puro): bozza JSON → `DocumentoXpwe`, quindi conti, controlli, prospetti ed esportazione sono quelli dei file di PriMus. `contab_bozze.versione` evita le sovrascritture (409).
+- Un computo usa un prezzario solo; un prezzario usato in una bozza non si toglie né si riscrive. Le voci del prezzario si copiano nella bozza a ogni salvataggio.
+- Abbinamento: indice delle parole in memoria (un solo prezzario per processo, circa 3 s per 24.000 voci), pesate per rarità; penalità se una voce è demolizione, sovrapprezzo o riparazione e la
+  lavorazione no. «Probabile» da 0,75 con la stessa unità. Sono sempre proposte.
+- `planimetria.py`: regole fisse, nessun modello. Ruolo dei layer dal nome, modificabile. Il locale dalle due parti di una porta e lo spessore del muro si trovano lungo la perpendicolare al muro.
+  Muri fino a 15 cm: si detraggono tutti i vani; oltre: solo quelli oltre 4 mq (A08, A20). Pavimenti: si detraggono i pilastri oltre 0,50 mq (A15). Rivestimenti: superficie effettiva (A16).
+- Prova: `common/tests/planimetria_prova.py` disegna un poliambulatorio inventato su due piani e dà le quantità attese dalle misure di disegno, non dal lettore.
+- Limiti: servono i contorni chiusi dei locali (AURA non li ricostruisce dalle linee dei muri); una sola altezza per i muri demoliti e nuovi; vani porta interrotti nel disegno non contati; niente DWG.
+- Non fatti: importazione di un computo in PDF, bozza di capitolato, documenti in Word.
 
 ## Limiti noti
 - Nessun XPWE di contabilità scritto da PriMus è stato letto e nessun XPWE di AURA è stato aperto in PriMus: da provare.

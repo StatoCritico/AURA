@@ -81,6 +81,7 @@ CATALOGO: dict[str, Voce] = {
                     nascoste=("percorso", "chiave", "identificativo_sdi", "riferimento_esterno", "nome_file", "origine")),
     "fatture_quote": Voce(cm.QuotaFattura, "Quote delle fatture per contratto", ("contabilita.fatture",), padre=("fattura_id", "fatture")),
     "contab_sal": Voce(cm.Sal, "Stati di avanzamento (SAL)", ("contabilita.computi",)),
+    "contab_bozze": Voce(cm.BozzaComputo, "Computi in preparazione", ("contabilita.computi",), "titolo, oggetto, totale; le voci no", nascoste=("dati", "versione")),
     "contab_certificati": Voce(cm.Certificato, "Certificati di pagamento", ("contabilita.certificati",)),
     "quadri_economici": Voce(cm.QuadroEconomico, "Quadri economici", ("procedimento.quadro", *_RIEPILOGO)),
     "quadri_voci": Voce(cm.VoceQuadro, "Voci dei quadri economici", ("procedimento.quadro", *_RIEPILOGO),

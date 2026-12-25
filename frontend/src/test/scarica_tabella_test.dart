@@ -17,6 +17,7 @@ import 'package:provider/provider.dart';
 /// Tabelle ed elenchi senza «Scarica», con il motivo. Si aggiunge una riga solo se non è una tabella di dati (modulo da
 /// compilare, scelta di una voce, anteprima di un file importato, navigazione) o se è una pagina pubblica senza accesso.
 const eccezioni = {
+  'ui/contabilita/bozza_proposte.dart': 'proposte da spuntare (il computo si scarica nella sua finestra)',
   'ui/contabilita/certificati_finestra.dart': 'modulo: i dati e le verifiche di un certificato',
   'ui/contabilita/collegamento_mappatura.dart': 'modulo: abbinamento delle operazioni del gestionale contabile',
   'ui/contabilita/fatture_quote.dart': 'modulo: i contratti di una fattura',

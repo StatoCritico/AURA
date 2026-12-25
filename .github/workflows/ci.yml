@@ -80,6 +80,7 @@ jobs:
           python test_energia_cer_api.py
           python test_contabilita_computi_api.py
           python test_contabilita_prezzari_api.py
+          python test_contabilita_bozze_api.py
           python test_contabilita_fonti_api.py
           python test_contabilita_fatture_api.py
           python test_contabilita_liquidazione_api.py

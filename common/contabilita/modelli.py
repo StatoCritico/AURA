@@ -106,6 +106,23 @@ class Sal(_Comune, Base):
 BOZZA, EMESSO, ANNULLATO = "bozza", "emesso", "annullato"
 
 
+class BozzaComputo(_Comune, Base):
+    """Computo in preparazione (0221): voci scelte da UN prezzario con le misure. `dati`: {"voci": [...]}, vedi computo_bozza.py. Finito, si
+    archivia come FileXpwe. `versione` cresce a ogni salvataggio: due persone non si sovrascrivono."""
+
+    __tablename__ = "contab_bozze"
+
+    ente_id: Mapped[str] = _ente()
+    contratto_id: Mapped[int | None] = mapped_column(IdLungo, index=True)
+    ordine_id: Mapped[str | None] = mapped_column(String(36))
+    prezzario_id: Mapped[str] = mapped_column(String(36), index=True)  # prezzari.id
+    titolo: Mapped[str] = mapped_column(String(255))
+    oggetto: Mapped[str | None] = mapped_column(String(1000))
+    dati: Mapped[dict] = mapped_column(JSON, default=dict)
+    totale: Mapped[Decimal | None] = mapped_column(Importo)
+    versione: Mapped[int] = mapped_column(Integer, default=1)
+
+
 class Certificato(_Comune, Base):
     """Certificato di pagamento. `dati`: valori scelti dall'utente; `calcolo`: tutti i passaggi del conto, con le
     formule in parole, fissati all'emissione. Un certificato emesso non si modifica: si annulla."""

@@ -3,6 +3,17 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 26/12/2026 – Contabilità: computo dal prezzario e dalla pianta DXF
+
+- **Computi e SAL → Computi in preparazione**: un computo nuovo prende le voci da **un solo prezzario**, con righe di misura (anche formule e detrazioni), categorie,
+  nuovi prezzi segnati a parte e controlli. Codice, testo e prezzo li rilegge sempre l'API dal prezzario. Si esporta in XPWE, Excel e PDF; finito, **si archivia fra i
+  file** del contratto, dove si confronta con le altre versioni.
+- **Da un elenco Excel**: ogni riga (xlsx, xls, ods, csv) arriva con le voci candidate del prezzario. Si aggiunge solo ciò che si spunta.
+- **Descrivi un intervento**: il modello linguistico propone le lavorazioni, mai codici, prezzi o quantità; le voci le cerca AURA nel prezzario.
+- **Da una pianta DXF**: locali, porte, finestre, muri da demolire e da costruire, con ruoli dei layer e correzioni; quantità con regole fisse, dalle avvertenze
+  dell'Elenco prezzi 2026 dell'Emilia-Romagna. Il file non si conserva. I DWG vanno salvati in DXF.
+- Migrazione **0221**, dipendenza nuova `ezdxf` (MIT). Progetto: `progettazione/aura_contabilita.md`. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-26_computo.md`.
+
 ## 25/12/2026 – NocoBase tolto da AURA; BIM: filtri, interferenze dal modello e finestra a pieno schermo, contesto 3D; sottomenu su due righe
 
 - **NocoBase non c'è più in AURA**: tolti la voce in Stato dei servizi, il collegamento a un secondo database (`NOCOBASE_DATABASE_URL`), gli script della

@@ -52,6 +52,8 @@ senza toccare il codice: le modifiche valgono al riavvio di API e worker.
 | `motivazione_utente.md` | messaggio con dati del modulo, appunti del RUP e testo dei preventivi, tra `<<<` e `>>>` | `dati`, `appunti`, `preventivo` |
 | `fattura_sistema.md` | AURA: prompt di sistema della lettura di una fattura in PDF (common/contabilita/fattura_pdf.py): solo valori scritti nel testo, che AURA ricontrolla; solo con il modello interno | — |
 | `fattura_utente.md` | messaggio con il testo del PDF, IBAN mascherati, tra `<<<` e `>>>` | `testo` |
+| `computo_sistema.md` | AURA: prompt di sistema della scomposizione di un intervento nelle lavorazioni da cercare nel prezzario (common/contabilita/computo_bozza.py): mai codici, prezzi o quantità | — |
+| `computo_utente.md` | AURA: messaggio con l'intervento descritto dal tecnico, tra `<<<` e `>>>` | `massimo`, `intervento` |
 
 ## Testo esterno e istruzioni ostili
 
@@ -66,7 +68,7 @@ precedenti...", prompt injection). Per questo (06/12/2026, `progettazione/aura_s
   `riconoscimento_utente.testo_atto`, `dati_personali_utente.testo_atto`,
   `azione_riassunto_parte.testo`, `azione_riassunto.contenuto`, `azione_unisci.parziali`,
   `azione_scheda.testo`, `azione_confronto.schede`, `azione_estrai_parte.testo`,
-  `azione_estrai.elementi`, `importazione_obiettivi.testo`, `ccnl_utente.testo` e `.preventivo`, `cpv_utente.testo`, `.preventivo` e `.candidati`, `motivazione_utente.dati`, `.appunti` e `.preventivo`. I loro valori non possono chiudere il
+  `azione_estrai.elementi`, `importazione_obiettivi.testo`, `ccnl_utente.testo` e `.preventivo`, `cpv_utente.testo`, `.preventivo` e `.candidati`, `motivazione_utente.dati`, `.appunti` e `.preventivo`, `computo_utente.intervento`. I loro valori non possono chiudere il
   blocco: `<<<` e `>>>` al loro interno diventano `‹‹‹` e `›››`. I passaggi di
   `assistente_documenti` sono racchiusi dal codice (`<<< documento, parte n >>>` … `<<< fine >>>`);
 - i prompt elencati in `PROMPT_CON_REGOLA` (`verifica_sistema`, `coerenza_sistema`,

@@ -19,6 +19,7 @@ from common.contabilita.xpwe import DocumentoXpwe, VoceComputo
 
 AVVERTENZA = ("Prospetto ricavato da AURA dal file XPWE: non sostituisce il documento contabile tenuto dal direttore dei lavori e firmato "
               "secondo l'art. 12 dell'allegato II.14 al D.Lgs. 36/2023.")  # fmt: skip
+AVVERTENZA_BOZZA = "Computo preparato in AURA con i prezzi del prezzario indicato: bozza da verificare e firmare a cura del progettista."
 TITOLI = {
     "sal": "Stato di avanzamento dei lavori", "libretto": "Libretto delle misure", "registro": "Registro di contabilità",
     "sommario": "Sommario del registro di contabilità", "elenco_prezzi": "Elenco dei prezzi", "computo": "Computo metrico estimativo",
@@ -125,6 +126,23 @@ def computo(c: Contesto) -> Documento:
             tabelle.append(Tabella([("N.", "intero"), ("Voci", "intero"), ("", "testo"), ("Gruppo", "testo"), ("", "testo"), ("%", "percento"), ("", "testo"), ("Importo", "importo")],
                                    [[i, g["voci"], "", g["nome"] or "Senza gruppo", "", g["percentuale"], "", g["importo"]] for i, g in enumerate(gruppi, 1)], nome))  # fmt: skip
     return _base(c, "computo", [], orizzontale=True, tabelle=tabelle)
+
+
+def computo_con_misure(c: Contesto) -> Documento:
+    """Il computo con le righe di misura sotto ogni voce, prezzo e importo sulla riga del totale."""
+    lib = libretto(c).tabelle[0]
+    voci, righe = iter(c.voci), [[*r, None, None] for r in lib.righe]
+    # la riga del totale è l'ultima di ogni voce: subito prima della voce dopo, o in fondo
+    inizi = [i for i, r in enumerate(righe) if r[0] is not None] + [len(righe)]
+    for i in inizi[1:]:
+        v = next(voci)
+        e = c.elenco(v)
+        righe[i - 1][10:12] = [e.prezzo if e else None, c.importo(v)]
+    totale = [None, None, "", "Totale", "", "", "", "", None, None, None, c.doc.totale(c.voci)]
+    d_ = _base(c, "computo", [], orizzontale=True, tabelle=[Tabella([*MISURE, ("Prezzo", "quantita"), ("Importo", "importo")], righe, totali=[totale],
+                                                                    larghezze=[6, 11, 16, 54, 9, 9, 9, 9, 12, 12, 11, 14])])  # fmt: skip
+    d_.titolo = "Computo metrico estimativo con le misure"
+    return d_
 
 
 def _articoli(c: Contesto) -> list[F.Riga]:

@@ -394,5 +394,6 @@ async def raffronto_documento():
     return allegato(await L.converti(P.raffronto(righe, na, nb, dati, L.intestazione()), formato), D.FORMATI[formato], f"Quadro di raffronto.{formato}")
 
 
+import routers.contabilita_bozze  # noqa: E402,F401
 import routers.contabilita_certificati  # noqa: E402,F401 - aggiungono le loro rotte a questo blueprint
 import routers.contabilita_sal  # noqa: E402,F401
