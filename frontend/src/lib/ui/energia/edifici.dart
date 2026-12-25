@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../api/api_client.dart';
 import '../comuni.dart';
 import '../patrimonio/navigazione.dart';
+import '../scarica_tabella.dart';
 import 'scheda_sede.dart';
 import 'tabella_energia.dart';
 
@@ -139,7 +140,7 @@ class _CoperturaSediState extends State<CoperturaSedi> {
                 s,
           ];
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Padding(padding: const EdgeInsets.all(12), child: _filtri(d, stati, conteggi, sedi.length)),
+            Padding(padding: const EdgeInsets.all(12), child: _filtri(d, stati, conteggi, sedi)),
             const Divider(height: 1),
             Expanded(
               child: sedi.isEmpty
@@ -150,7 +151,7 @@ class _CoperturaSediState extends State<CoperturaSedi> {
         },
       );
 
-  Widget _filtri(Map<String, dynamic> d, Map<String, dynamic> stati, Map<String, dynamic> conteggi, int quante) =>
+  Widget _filtri(Map<String, dynamic> d, Map<String, dynamic> stati, Map<String, dynamic> conteggi, List<Map<String, dynamic>> sedi) =>
       Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
         SizedBox(
           width: 220,
@@ -177,7 +178,12 @@ class _CoperturaSediState extends State<CoperturaSedi> {
           ],
           onChanged: (v) => setState(() => _stato = v ?? ''),
         ),
-        Text('$quante sedi e padiglioni autonomi · obbligo da ${d['soglia_mq']} m² di superficie interna (o lorda, se manca)${widget.tipo == 'diagnosi' ? ' · la diagnosi non scade: si segnalano quelle di oltre 10 anni' : ''}'),
+        ScaricaTabella.mappe(titolo: 'Copertura ${widget.tipo}', elenco: sedi, colonne: {
+          'Codice': 'codice', 'Padiglione': (s) => s['padiglione_id'] != null ? 'sì' : '', 'Denominazione': 'denominazione', 'Superficie m²': 'superficie_mq', 'Tipo di superficie': 'superficie_tipo',
+          'Obbligo': (s) => _obblighi['${s['obbligo']}'] ?? s['obbligo'], 'Situazione': (s) => stati['${s['stato']}'] ?? s['stato'],
+          'Redazione': 'data_redazione', 'Scadenza': 'data_scadenza', 'Altri da aggiornare': 'altri_da_aggiornare',
+        }),
+        Text('${sedi.length} sedi e padiglioni autonomi · obbligo da ${d['soglia_mq']} m² di superficie interna (o lorda, se manca)${widget.tipo == 'diagnosi' ? ' · la diagnosi non scade: si segnalano quelle di oltre 10 anni' : ''}'),
       ]);
 
   Widget _riga(BuildContext context, Map<String, dynamic> stati, Map<String, dynamic> s) {

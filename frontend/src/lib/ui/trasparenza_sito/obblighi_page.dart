@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../api/api_client.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 
 const percorsoTrasparenzaSito = '/api/v1/trasparenza-sito';
 
@@ -108,6 +109,21 @@ class _ObblighiPageState extends State<ObblighiPage> {
                     icon: const Icon(Icons.add),
                     label: const Text('Aggiungi obbligo'),
                   ),
+                ),
+                ScaricaTabella(
+                  titolo: 'Obblighi di pubblicazione',
+                  intestazioni: const [
+                    'Codice', 'Titolo', 'Norma', 'Stato', 'Frequenza', 'Responsabile', 'Ultima pubblicazione', 'Scadenza', 'Giorni alla scadenza',
+                    'Elementi', 'Esito del controllo', 'Pagina dei dati', 'Portale di pubblicazione', 'Attivo', 'Note',
+                  ],
+                  righe: () => [
+                    for (final o in righe)
+                      [
+                        o['codice'], o['titolo'], o['norma'], statoObbligo(context, '${o['stato']}').$1, frequenze[o['frequenza']] ?? o['frequenza'],
+                        o['responsabile'], o['ultima'], o['scadenza'], o['giorni'], (o['controllo'] as Map?)?['elementi'],
+                        (o['controllo'] as Map?)?['messaggio'], o['url'], o['url_portale'], o['attivo'], o['note'],
+                      ],
+                  ],
                 ),
                 FilterChip(
                   label: const Text('Anche non attivi'),

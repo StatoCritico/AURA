@@ -12,6 +12,7 @@ import '../comuni.dart';
 import '../patrimonio/visure_sessione.dart' show altezzaRemota, azioneTastiera, IgnoraTastiera, IncollaTastiera,
     InoltraTastiera, larghezzaRemota, oraDa, puntoRemoto, tastiRemoti;
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'curve_grafico.dart' show numeroIt;
 import 'scheda_sede.dart' show percorsoEnergia;
 
@@ -691,6 +692,10 @@ class _ScaricaPortaliState extends State<ScaricaPortali> {
           Row(children: [
             Expanded(child: Text('${stati[l['stato']] ?? l['stato']}: ${l['fatti']} di $totale mesi · $ok archiviati · '
                 '${altri.length} non ottenuti', style: tema.textTheme.titleSmall)),
+            ScaricaTabella.mappe(titolo: 'Esiti dello scarico delle curve', compatto: true, elenco: risultati, colonne: {
+              'POD': 'pod', 'Grandezza': (r) => nomi[r['grandezza']] ?? r['grandezza'], 'Mese': 'mese', 'Esito': 'esito', 'Intervalli': 'presenti',
+              'Intervalli attesi': 'attesi', 'Messaggio': 'messaggio',
+            }),
             if (s.inPausa) TextButton(onPressed: _lavoro ? null : () => _fai(s.riprendi), child: const Text('Riprendi')),
             if (s.lavoroInCorso) TextButton(onPressed: _lavoro ? null : () => _fai(s.ferma), child: const Text('Ferma')),
           ]),

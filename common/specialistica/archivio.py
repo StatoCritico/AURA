@@ -51,6 +51,7 @@ from common.normattiva import Urn
 from common.specialistica import cartella as documenti_ente
 from common.specialistica import modelli as M
 from common.specialistica.estremi import riconosci
+from common.specialistica.indicizza import libera
 
 log = logging.getLogger("common.specialistica.archivio")
 
@@ -329,7 +330,8 @@ class Archivio:
         return r.contenuto
 
     async def aggiorna(self, db: AsyncSession, ente_id: str) -> dict:
-        """Allinea la cartella alle fonti dell'ente (senza commit: le schede stanno in dettagli)."""
+        """Allinea la cartella alle fonti dell'ente; le schede stanno in dettagli. Salva atto per atto: nessuna transazione
+        resta aperta durante gli scarichi (indicizza.libera)."""
         esito = Esito()
         radice = await self.radice(db, ente_id)
         if radice is None:
@@ -344,8 +346,13 @@ class Archivio:
         documenti: dict = {}
         self.avanza(totale=await db.scalar(select(func.count()).select_from(M.SpecFonte).where(
             M.SpecFonte.ente_id == ente_id, M.SpecFonte.argomento_id.in_([a.id for a in argomenti] or [""]))))  # fmt: skip
+        await libera(db)
         fatti = 0
-        for a in argomenti:
+        for argomento_id in [a.id for a in argomenti]:
+            a = await db.get(M.SpecArgomento, argomento_id, populate_existing=True)
+            if a is None:
+                continue
+            nome, codice = a.nome, a.codice
             cartella_a = self._cartella_argomento(radice, a)
             if self.indicizzatore is not None and a.attivo and cartella_a.is_dir():
                 # documenti messi dall'utente nella cartella dell'argomento, per «Integra con il RAG»
@@ -354,25 +361,35 @@ class Archivio:
                 except Exception as e:  # noqa: BLE001 - i documenti dell'ente non fermano l'archivio
                     log.warning("Documenti della cartella %s non letti: %s", cartella_a, e)
                     r = {"errori": 1, "errori_dettaglio": [f"{cartella_a.name}: {e or type(e).__name__}"]}
+                    await db.rollback()
+                    a = await db.get(M.SpecArgomento, argomento_id, populate_existing=True)
                 for k, v in r.items():
                     if k == "errori_dettaglio":
                         esito.errori += [f"documenti {x}" for x in v]
                     else:
                         documenti[k] = documenti.get(k, 0) + v
-            fonti = (await db.scalars(select(M.SpecFonte).where(
-                M.SpecFonte.ente_id == ente_id, M.SpecFonte.argomento_id == a.id)
+            fonti = (await db.scalars(select(M.SpecFonte.id).where(
+                M.SpecFonte.ente_id == ente_id, M.SpecFonte.argomento_id == argomento_id)
                 .order_by(M.SpecFonte.regione, M.SpecFonte.chiave))).all()  # fmt: skip
             usati: dict[str, set[str]] = {}
             indice: list[dict] = []
-            for i, f in enumerate(fonti, 1):
-                self.fase(f"archivio dei file: {a.nome} {i}/{len(fonti)}")
-                self.avanza(f"{a.nome}: {f.estremi or f.chiave}", fatti=fatti)
+            for i, fonte_id in enumerate(fonti, 1):
+                # riletta adesso: nel frattempo può essere stata corretta o tolta dall'interfaccia
+                f = await db.get(M.SpecFonte, fonte_id, populate_existing=True)
                 fatti += 1
+                if f is None:
+                    continue
+                chiave = f.chiave
+                self.fase(f"archivio dei file: {nome} {i}/{len(fonti)}")
+                self.avanza(f"{nome}: {f.estremi or chiave}", fatti=fatti - 1)
                 try:
                     voce = await self._fonte(db, f, a, cartella_a, regioni, usati, adesso, esito)
+                    await libera(db)
                 except Exception as e:  # noqa: BLE001 - una fonte non ferma l'archivio
-                    log.warning("Archivio: fonte %s non archiviata: %s", f.chiave, e)
-                    esito.errori.append(f"{a.codice}/{f.chiave}: {e or type(e).__name__}")
+                    log.warning("Archivio: fonte %s non archiviata: %s", chiave, e)
+                    esito.errori.append(f"{codice}/{chiave}: {e or type(e).__name__}")
+                    await db.rollback()
+                    a = await db.get(M.SpecArgomento, argomento_id, populate_existing=True)
                     continue
                 if voce is not None:
                     indice.append(voce)
@@ -458,6 +475,7 @@ class Archivio:
         if con_testo:
             scrivi(cartella / f"{base}.md", testo_markdown(f, passaggi, a.nome))
         if est_originale:
+            await libera(db)
             try:
                 contenuto = await self._originale(f.url)
                 if contenuto:

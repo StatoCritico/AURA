@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../api/api_client.dart';
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 
 /// Sigla dell'operatore interno per i contratti (2-4 lettere maiuscole): va nel codice e nella cartella dei contratti
 /// assegnati all'attivatore. Chiede la sigla dell'utente [u] e la salva; restituisce true se è cambiata, con il
@@ -109,6 +110,11 @@ class _SigleMancantiDialogState extends State<SigleMancantiDialog> {
             Text('Si cambia anche in Amministrazione → Organizzazione → Destinatari delle e-mail.', style: Theme.of(context).textTheme.bodySmall),
           ])),
         ),
-        actions: [TextButton(key: const Key('chiudi-sigle'), onPressed: () => Navigator.pop(context), child: const Text('Chiudi'))],
+        actions: [
+          ScaricaTabella.mappe(titolo: 'Amministrativi senza sigla', voce: 'amministrazione.gruppi', elenco: widget.utenti, colonne: {
+            'Nome': (u) => u['nome_completo'] ?? u['username'], 'E-mail': 'email', 'Sigla assegnata': (u) => _assegnate['${u['id']}'],
+          }),
+          TextButton(key: const Key('chiudi-sigle'), onPressed: () => Navigator.pop(context), child: const Text('Chiudi')),
+        ],
       );
 }

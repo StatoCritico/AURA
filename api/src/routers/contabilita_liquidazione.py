@@ -20,7 +20,7 @@ from sqlalchemy import select
 
 from auth.gruppi import richiede_voce
 from deps import amministratore_ente, audit, db, db_nocobase, ente, ente_id, impostazioni, richiede_ente_nocobase, utente
-from web import ErroreApi, allegato, corpo, nessun_contenuto
+from web import ErroreApi, allegato, corpo, limite_righe, nessun_contenuto
 from common import archivio, percorsi
 from common import atti_aura as aa
 from common.contabilita import fatture as F
@@ -481,7 +481,7 @@ async def trasmissioni():
     q = select(Trasmissione).where(Trasmissione.ente_id == ente_id())
     if g.ambito.contratti is not None:
         q = q.where(Trasmissione.utente == g.username)
-    return {"trasmissioni": [LI.vista(t) for t in (await db().scalars(q.order_by(Trasmissione.created_at.desc()).limit(200))).all()]}
+    return {"trasmissioni": [LI.vista(t) for t in (await db().scalars(q.order_by(Trasmissione.created_at.desc()).limit(limite_righe(200)))).all()]}
 
 
 class EsitoIn(BaseModel):

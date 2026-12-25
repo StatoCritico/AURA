@@ -369,43 +369,47 @@ class Giro:
                 tutte = await fonti_da_indicizzare(db, ente_id, a.id)
                 da_fare = [f for f in tutte if da_rileggere(f, self.oggi or date.today(), giorni)]
                 elenchi[a.id] = ([f.id for f in da_fare], len(tutte) - len(da_fare))
+            nomi = [(a.id, a.codice, a.nome) for a in argomenti]
+            await db.commit()  # da qui una transazione breve per fonte, mai aperta durante uno scarico (indicizza.libera)
             self.passo(2, sum(len(ids) for ids, _ in elenchi.values()))
             fatti = 0
             totali = {"aggiornate": 0, "invariate": 0, "errori": 0}
-            for a in argomenti:
+            for argomento_id, codice, nome in nomi:
                 conti = {"fonti": 0, "aggiornate": 0, "invariate": 0, "errori": 0, "chiamate": 0}
-                ids, conti["rimandate"] = elenchi[a.id]  # rimandate = lette di recente: tocca a un'altra notte
-                per_id = {f.id: f for f in await fonti_da_indicizzare(db, ente_id, a.id)}
-                da_fare = [per_id[i] for i in ids if i in per_id]
-                fatti += len(ids) - len(da_fare)  # tolte dall'elenco nel frattempo
-                for f in da_fare:
-                    self.avanza(f"{a.nome}: {f.estremi or f.chiave}", fatti=fatti, **totali)
+                ids, conti["rimandate"] = elenchi[argomento_id]  # rimandate = lette di recente: tocca a un'altra notte
+                for fonte_id in ids:
+                    f = await db.get(M.SpecFonte, fonte_id, populate_existing=True)
                     fatti += 1
+                    if f is None or f.valido_al is not None:
+                        continue  # tolta dall'elenco nel frattempo
+                    chiave = f.chiave
+                    self.avanza(f"{nome}: {f.estremi or chiave}", fatti=fatti - 1, **totali)
                     conti["fonti"] += 1
-                    self.fase(f"testi delle fonti: {a.nome} {conti['fonti']}/{len(da_fare)}")
+                    self.fase(f"testi delle fonti: {nome} {conti['fonti']}/{len(ids)}")
                     try:
                         e = await indicizzatore.indicizza(db, f)
                         await db.commit()
                     except Exception as ex:  # noqa: BLE001 - una fonte non ferma il giro
                         await db.rollback()
-                        log.exception("Fonte %s non indicizzata", f.chiave)
+                        log.exception("Fonte %s non indicizzata", chiave)
                         conti["errori"] += 1
                         totali["errori"] += 1
-                        dettagli["errori"].append(f"{a.codice}/{f.chiave}: {ex or type(ex).__name__}")
+                        dettagli["errori"].append(f"{codice}/{chiave}: {ex or type(ex).__name__}")
                         continue
                     conti["chiamate"] += e.chiamate
                     if e.stato == "errore":
                         conti["errori"] += 1
                         totali["errori"] += 1
-                        dettagli["errori"].append(f"{a.codice}/{f.chiave}: {e.messaggio}")
+                        dettagli["errori"].append(f"{codice}/{chiave}: {e.messaggio}")
                     else:
                         esito = "aggiornate" if e.stato == "aggiornata" else "invariate"
                         conti[esito] += 1
                         totali[esito] += 1
                 if conti["aggiornate"]:
-                    a.aggiornato_il = _ora()
+                    if (a := await db.get(M.SpecArgomento, argomento_id, populate_existing=True)) is not None:
+                        a.aggiornato_il = _ora()
                     await db.commit()
-                dettagli["argomenti"][a.codice] = conti
+                dettagli["argomenti"][codice] = conti
 
     async def _novita(self, ente_id: str, http, dettagli: dict) -> None:
         registro = self.raccoglitori or R.registro()
@@ -499,6 +503,7 @@ class Giro:
                             destinazione = M.NESSUNA_REGIONE  # atto dello Stato o UE da una pagina regionale: elenco nazionale
                         esito = await self._aggiungi(db, ente_id, argomento_id, n, indicizzatore,
                                                      destinazione, solo_aggiorna=not corrisponde)  # fmt: skip
+                        await db.commit()
                         if esito == "nuova":
                             voce["novita"] += 1
                             trovate += 1
@@ -568,11 +573,14 @@ class Giro:
             f.scadenza, f.apertura, f.destinatari = _giorno(n.scadenza), _giorno(n.apertura), list(n.destinatari)
             f.stato_bando, f.programma, f.dotazione = n.stato_bando, n.programma, n.dotazione
         db.add(f)
-        await db.flush()
+        await db.commit()
+        fonte_id = f.id
         try:
             await indicizzatore.indicizza(db, f)  # per poterla valutare prima di confermarla
         except Exception as e:  # noqa: BLE001
-            f.errore = str(e)[:2000]
+            await db.rollback()  # la fonte è già salvata: resta in elenco con il suo errore
+            if (f := await db.get(M.SpecFonte, fonte_id, populate_existing=True)) is not None:
+                f.errore = str(e)[:2000]
         return "nuova"
 
     async def _archivio(self, ente_id: str, http, dettagli: dict) -> None:
@@ -601,6 +609,7 @@ class Giro:
             imp = await M.impostazioni(db, ente_id)
             if imp is None or not imp.server_url:
                 return
+            await db.commit()  # nessuna transazione aperta mentre si aspetta il server
             async with httpx.AsyncClient(timeout=server.TIMEOUT) as client:  # server dell'ente: senza SSRF
                 stato = await server.controlla(self.http or client, imp)
             await db.commit()

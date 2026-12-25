@@ -41,7 +41,7 @@ from deps import (
 from flask import Blueprint, current_app, request
 from routers import patrimonio as P
 from sqlalchemy import select
-from web import ErroreApi, allegato, nessun_contenuto
+from web import ErroreApi, allegato, allegato_foglio, formato_foglio, nessun_contenuto
 
 from common import percorsi
 from common.nocobase import scrittura
@@ -49,6 +49,7 @@ from common.nocobase.db import colonne_presenti
 from common.nocobase.modelli import Ambito, Catasto, Comune, Padiglione, Sede
 from common.patrimonio import belfiore
 from common.patrimonio import elenco_ente as EE
+from common.patrimonio import fogli
 from common.patrimonio import visura_soggetto as VS
 from common.patrimonio.allinea import cf_ente
 from common.patrimonio import cartelle_visure as CV
@@ -67,6 +68,7 @@ try:  # matrice dei permessi per gruppo (agente amministrazione)
     from auth.gruppi import (
         richiede_voce as _richiede_voce,  # type: ignore[import-not-found]
     )
+    from auth.gruppi import verifica_voce
 except ImportError:  # pragma: no cover - modulo sempre presente dopo l'unione delle aree
     _richiede_voce = None
 
@@ -945,6 +947,11 @@ async def archivio_file():
     if not parti or not p.is_file():
         raise ErroreApi(HTTPStatus.NOT_FOUND, "File non trovato")
     contenuto = await asyncio.to_thread(p.read_bytes)
+    if p.suffix.lower() == ".csv" and request.args.get("formato"):  # una tabella (il confronto del catasto) nei tre formati
+        formato = formato_foglio()
+        await verifica_voce("patrimonio.visure", "usa")
+        titoli, righe = fogli.leggi(contenuto, p.name)
+        return allegato_foglio(titoli, righe, p.stem.replace('"', "_"), formato)
     mime = _MIME.get(p.suffix.lower()) or mimetypes.guess_type(p.name)[0] or "application/octet-stream"
     return allegato(contenuto, mime, p.name.replace('"', "_"), in_linea=request.args.get("in_linea") == "1")
 

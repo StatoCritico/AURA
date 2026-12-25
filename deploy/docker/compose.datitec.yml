@@ -76,6 +76,8 @@ x-host: &host
 x-contratti: &contratti
   # condivisione CONTRATTI montata sull'host (CIFS, uid/gid 10001): stessa cartella nei contenitori
   - ${AURA_CONTRATTI_HOST:-/mnt/contratti}:/mnt/contratti
+  # condivisioni della manutenzione degli ambiti, una sottocartella per ognuna (AURA_ARCHIVI_RETE dice quale è quale)
+  - ${AURA_ARCHIVI_HOST:-/mnt/archivi}:/mnt/archivi
 
 services:
   mysql:

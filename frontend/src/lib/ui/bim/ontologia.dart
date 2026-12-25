@@ -4,6 +4,7 @@ import '../../util/download.dart';
 import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'comuni_bim.dart';
 
 const _radice = '$percorsoBim/ontologia';
@@ -303,6 +304,9 @@ class _OntologiaBimState extends State<OntologiaBim> {
                   voci: const {'json': 'JSON di AURA', 'ttl': 'Turtle (OWL)', 'ids': 'IDS (requisiti informativi)'},
                   onScelta: (f) => salvaFile(apiDi(context), '$_radice/esporta', 'ontologia_bim.$f', query: {'formato': f}),
                 ),
+                ScaricaTabella.mappe(titolo: 'Classi dell\'ente', elenco: _trovate(classi), colonne: const {
+                  'Codice': 'codice', 'Nome': 'nome', 'Sotto': 'padre', 'Classe IFC': 'classe_ifc_effettiva', 'Categoria': 'codice_categoria', //
+                }),
                 SizedBox(
                   width: 220,
                   child: TextField(
@@ -357,6 +361,15 @@ class _OntologiaBimState extends State<OntologiaBim> {
         },
       );
 
+  /// Le classi che corrispondono a «Cerca» (tutte, se è vuoto).
+  List<Riga> _trovate(List<Riga> classi) {
+    final cerca = _q.text.trim().toLowerCase();
+    return [
+      for (final c in classi)
+        if ('${c['codice']} ${c['nome']} ${c['classe_ifc'] ?? ''} ${c['codice_categoria'] ?? ''}'.toLowerCase().contains(cerca)) c,
+    ];
+  }
+
   List<Widget> _albero(List<Riga> classi) {
     final cerca = _q.text.trim().toLowerCase();
     Widget voce(Riga c, int livello, bool conFiglie) {
@@ -388,9 +401,7 @@ class _OntologiaBimState extends State<OntologiaBim> {
 
     if (cerca.isNotEmpty) {
       return [
-        for (final c in classi)
-          if ('${c['codice']} ${c['nome']} ${c['classe_ifc'] ?? ''} ${c['codice_categoria'] ?? ''}'.toLowerCase().contains(cerca))
-            voce(c, 0, false),
+        for (final c in _trovate(classi)) voce(c, 0, false),
       ];
     }
     final figlie = <String?, List<Riga>>{};

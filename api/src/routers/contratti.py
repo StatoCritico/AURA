@@ -123,7 +123,7 @@ from deps import (
     richiede_ente_nocobase,
     utente,
 )
-from web import ErroreApi, allegato, corpo, file_caricato, nessun_contenuto
+from web import ErroreApi, allegato, allegato_foglio, corpo, file_caricato, limite_righe, nessun_contenuto
 
 try:  # matrice dei permessi per voce del menu (agente amministrazione)
     from auth.gruppi import richiede_voce as _richiede_voce
@@ -633,27 +633,32 @@ async def autocompleta_operatori():
 @bp.get("/operatori/csv")
 @scrittura_  # un'esportazione: con «Mostra» (sola consultazione) no
 async def esporta_operatori():
-    """CSV degli operatori (UTF-8 con BOM, separatore ;). Con `modello=1`, o senza operatori,
+    """Gli operatori in `formato` csv (predefinito), xlsx o ods, con i filtri `q` e `tipo` dell'elenco. Con `modello=1`, o senza operatori,
     il modello vuoto con le sole intestazioni, da compilare e importare."""
     if request.args.get("modello") in ("1", "true", "si"):
         operatori = []
     else:
         s = _nb()
-        operatori = list(await s.scalars((await scrittura.seleziona(s, Operatore)).order_by(Operatore.denominazione)))
-    nome = "operatori.csv" if operatori else "modello_operatori.csv"
-    return allegato(imp.csv_operatori(operatori), "text/csv; charset=utf-8", nome)
+        q = await scrittura.seleziona(s, Operatore)
+        if testo := (request.args.get("q") or "").strip():
+            q = q.where(_filtro_testo(testo))
+        if tipi := [t.strip().lower() for t in (request.args.get("tipo") or "").split(",") if t.strip()]:
+            q = q.where(Operatore.tipo.in_(tipi))
+        operatori = list(await s.scalars(q.order_by(Operatore.denominazione)))
+    righe = [[getattr(o, c) for c in imp.COLONNE_OPERATORI] for o in operatori]
+    return allegato_foglio(list(imp.COLONNE_OPERATORI), righe, "operatori" if operatori else "modello_operatori", foglio="Operatori")
 
 
 @bp.post("/operatori/importa")
 @scrittura_
 async def importa_operatori():
-    """Importa gli operatori da un CSV (campo "file"; separatore ; , o tab; anche xlsx) nella
+    """Importa gli operatori da un CSV (campo "file"; separatore ; , o tab; anche xlsx e ods) nella
     tabella di NocoBase: crea i nuovi e aggiorna quelli riconosciuti da partita IVA, codice
     fiscale o denominazione. Le righe sbagliate si scartano con il motivo."""
     file = file_caricato()
     nome = file.filename or "operatori.csv"
-    if not nome.lower().endswith((".csv", ".txt", ".xlsx")):
-        raise ErroreApi(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "Formato non supportato: CSV o xlsx")
+    if not nome.lower().endswith((".csv", ".txt", ".xlsx", ".ods")):
+        raise ErroreApi(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "Formato non supportato: CSV, xlsx o ods")
     contenuto = file.read(10 * 1024 * 1024 + 1)
     if len(contenuto) > 10 * 1024 * 1024:
         raise ErroreApi(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "File troppo grande (massimo 10 MB)")
@@ -2038,7 +2043,7 @@ async def storico(contratto_id: int):
     return {"storico": [
         {"id": x.id, "campo": x.campo, "prima": x.valore_prima, "dopo": x.valore_dopo, "utente": x.modificato_da_utente,
          "il": x.creato_il.isoformat(timespec="seconds") if x.creato_il else None}
-        for x in await s.scalars(q.order_by(ContrattoStorico.id.desc()).limit(500))
+        for x in await s.scalars(q.order_by(ContrattoStorico.id.desc()).limit(limite_righe(500)))
     ]}  # fmt: skip
 
 
@@ -2942,7 +2947,7 @@ async def cronologia(contratto_id: int):
     """Cronologia del contratto calcolata al volo (nessuna tabella): eventi dai dati strutturati
     (fonte = tabella e campo) e dai documenti delle cartelle di fase (fonte = percorso del file),
     con precisione delle date, conflitti, lacune oltre `soglia_lacune` giorni (predefinita 90) e
-    scadenze indicative. Con «Mostra» si consulta; `formato=csv|docx` (esportazione) chiede «Usa»."""
+    scadenze indicative. Con «Mostra» si consulta; `formato=csv|xlsx|ods|docx` (esportazione) chiede «Usa»."""
     import asyncio
 
     from common.contratti import cronologia as cr
@@ -2954,8 +2959,8 @@ async def cronologia(contratto_id: int):
     if not 7 <= soglia <= 3650:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "La soglia delle lacune va da 7 a 3650 giorni")
     formato = (request.args.get("formato") or "json").lower()
-    if formato not in ("json", "csv", "docx"):
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Formato non ammesso: json, csv o docx")
+    if formato not in ("json", "csv", "xlsx", "ods", "docx"):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Formato non ammesso: json, csv, xlsx, ods o docx")
     if formato != "json":
         await _usa_contratti()
     candidati = await candidati_contratto(_nb(), db(), ente_id(), c)
@@ -2972,8 +2977,8 @@ async def cronologia(contratto_id: int):
         "cartella": info, "avvisi": avvisi,
     })  # fmt: skip
     nome = f"cronologia_{c.codice or c.id}"
-    if formato == "csv":
-        return allegato(cr.csv_cronologia(risultato), "text/csv; charset=utf-8", f"{nome}.csv")
+    if formato in ("csv", "xlsx", "ods"):
+        return allegato_foglio(cr.INTESTAZIONI, cr.righe_esportazione(risultato), nome, formato, "Cronologia")
     if formato == "docx":
         return allegato(await _docx_cronologia(risultato), MIME_DOCX, f"{nome}.docx")
     return risultato

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'albero.dart' show campiAdattabili;
 import 'art35.dart';
 import 'catalogo.dart' show controllaSimili;
@@ -215,8 +216,17 @@ class _ElencoProcedimentiState extends State<ElencoProcedimenti> {
               child: Center(child: Text(_cerca.text.trim().isEmpty ? 'Nessun procedimento.' : 'Nessun procedimento trovato.')),
             )
           else ...[
-            Text(procedimenti.length == 1 ? '1 procedimento' : '${procedimenti.length} procedimenti',
-                style: Theme.of(context).textTheme.titleSmall),
+            Row(children: [
+              Flexible(
+                child: Text(procedimenti.length == 1 ? '1 procedimento' : '${procedimenti.length} procedimenti',
+                    style: Theme.of(context).textTheme.titleSmall),
+              ),
+              ScaricaTabella.mappe(titolo: 'Procedimenti', elenco: procedimenti, colonne: {
+                'Codice': 'codice', 'Procedimento': 'denominazione', 'Struttura': (p) => _struttura(strutture, p['struttura_id'] as String?),
+                'Termine': 'termine_conclusione', 'Usi nella mappatura': 'usi',
+                'Dati mancanti (art. 35)': (p) => (p['art35_mancanti'] as List? ?? const []).join(', '),
+              }),
+            ]),
             for (final p in procedimenti)
               RigaVoce(
                 icona: Icons.assignment_outlined,
@@ -399,6 +409,13 @@ class _ProcedimentoPageState extends State<ProcedimentoPage> {
               if (widget.api == apiProcedimentiAc)
                 Sezione(
                   titolo: attivita.isEmpty ? 'Non è un\'attività della mappatura' : 'Attività della mappatura (${attivita.length})',
+                  azioni: [
+                    if (attivita.isNotEmpty)
+                      ScaricaTabella.mappe(titolo: 'Attività del procedimento', elenco: attivita, colonne: {
+                        'Codice': 'codice', 'Attività': 'descrizione', 'Processo': (a) => a['processo']['codice'],
+                        'Denominazione del processo': (a) => a['processo']['denominazione'],
+                      }),
+                  ],
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     if (attivita.isEmpty)
                       Text('Nei processi un\'attività può essere questo procedimento: si sceglie aggiungendo l\'attività.',

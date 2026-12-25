@@ -1,12 +1,12 @@
 """Amministrazione → Registro IA (S2, progettazione/mikeoss_registro.md): le attività svolte con l'IA
 nell'ente, SOLO per l'amministratore (ruolo ADMIN, gruppo Admin). Idea presa da MikeOSS (modulo
-audit e lib/auditExport.ts: filtri, pagine da 50, esportazione CSV con le formule neutralizzate).
+audit e lib/auditExport.ts: filtri, pagine da 50, esportazione con le formule neutralizzate).
 
 - `GET  /api/v1/registro-ia`: elenco dal più recente, 50 righe per pagina, con i filtri (utente,
   funzione, destinazione, esito, oggetto, oggetto_id, periodo `dal`/`al` in AAAA-MM-GG, predefinito
   gli ultimi 30 giorni); ogni riga collegata al controllo delle uscite porta esito, categorie e
   motivo della riga di `riservatezza_uscite` (una sola vista, nessun doppione);
-- `GET  /api/v1/registro-ia/esporta`: le stesse righe in CSV con «;» (al massimo 10.000);
+- `GET  /api/v1/registro-ia/esporta`: le stesse righe in xlsx, ods o csv (`formato`, predefinito csv; al massimo 10.000);
 - `GET  /api/v1/registro-ia/riepilogo`: conteggi per funzione, utente, destinazione ed esito nel
   periodo, caratteri inviati e ricevuti;
 - `GET/PUT /api/v1/registro-ia/conservazione`: giorni di conservazione dell'ente (predefiniti 90,
@@ -17,8 +17,6 @@ Il registro contiene solo metadati: mai il contenuto dei testi né dati personal
 
 from __future__ import annotations
 
-import csv
-import io
 from collections import Counter
 from datetime import date, datetime, timedelta
 from typing import Literal
@@ -28,7 +26,7 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import func, select
 
 from deps import amministratore_ente, audit, db, ente_id, utente
-from web import allegato, corpo, parametri
+from web import allegato_foglio, corpo, parametri
 from common import registro_ia as RI
 from common.models import RegistroIa, RegistroIaEnte
 from common.riservatezza.modelli import UscitaRegistrata
@@ -124,12 +122,6 @@ async def elenco():
     }  # fmt: skip
 
 
-def _cella(valore) -> str:
-    """Testo di una cella del CSV: le formule (= + - @ all'inizio) diventano testo, come in MikeOSS."""
-    s = "" if valore is None else str(valore)
-    return f"'{s}" if s[:1] in ("=", "+", "-", "@", "\t", "\r") else s
-
-
 @bp.get("/esporta")
 @amministratore_ente
 async def esporta():
@@ -141,20 +133,18 @@ async def esporta():
     intestazioni = ["Data e ora", "Utente", "Funzione", "Compito", "Oggetto", "Id oggetto", "Modello", "Provider",
                     "Destinazione", "Livello", "Pseudonimizzato", "Caratteri inviati", "Caratteri ricevuti",
                     "Durata (ms)", "Esito", "Controllo delle uscite", "Motivo del controllo", "Segnalazioni"]  # fmt: skip
-    uscita = io.StringIO()
-    w = csv.writer(uscita, delimiter=";", lineterminator="\r\n")
-    w.writerow(intestazioni)
+    dati = []
     for r in righe:
         u = uscite.get(r.uscita_id)
         segnalazioni = ", ".join(f"{k}={v}" for k, v in (r.segnalazioni or {}).items())
-        w.writerow([_cella(x) for x in (
-            r.creato_il.strftime("%d/%m/%Y %H:%M:%S") if r.creato_il else "", r.utente, RI.FUNZIONI.get(r.funzione, r.funzione),
+        dati.append([
+            r.creato_il, r.utente, RI.FUNZIONI.get(r.funzione, r.funzione),
             r.compito, r.oggetto, r.oggetto_id, r.modello, r.provider, r.destinazione, r.livello,
             "sì" if r.pseudonimizzato else "no", r.caratteri_inviati or 0, r.caratteri_ricevuti or 0, r.durata_ms or 0,
             RI.DESCRIZIONE_ESITI.get(r.esito, r.esito), u.esito if u else "", u.motivo if u else "", segnalazioni,
-        )])  # fmt: skip
-    nome = f"registro-ia-{date.today().isoformat()}.csv"
-    return allegato(("﻿" + uscita.getvalue()).encode("utf-8"), "text/csv; charset=utf-8", nome)
+        ])  # fmt: skip
+    nome = f"registro-ia-{date.today().isoformat()}"
+    return allegato_foglio(intestazioni, dati, nome, foglio="Registro IA")
 
 
 @bp.get("/riepilogo")

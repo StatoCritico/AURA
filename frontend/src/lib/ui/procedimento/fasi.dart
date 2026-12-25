@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../atti/gruppi_fasi.dart';
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import '../permessi.dart';
 import 'procedimento_api.dart';
 
@@ -98,6 +99,10 @@ class _FasiProcedimentoState extends State<FasiProcedimento> {
               selected: _nonNecessarie,
               onSelected: (v) => setState(() => _nonNecessarie = v),
             ),
+            ScaricaTabella.mappe(titolo: 'Fasi del procedimento', elenco: visibili, colonne: {
+              'Codice': 'codice', 'Fase': 'nome', 'Serve': 'necessita', 'Motivo': (f) => (f['regola'] as Map?)?['motivo'],
+              'Cartella creata': 'cartella_creata', 'Documenti': 'documenti', 'Atti': 'atti', 'Stato': 'stato',
+            }),
           ]),
         ),
         Expanded(

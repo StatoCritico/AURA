@@ -212,7 +212,7 @@ class ImportazioneOperatori(unittest.TestCase):
                                                                                      "Architetti di Rimini"))  # fmt: skip
         self.assertEqual(operatori["Edilcostruzioni Romagna"].pec, "nuova@pec.it")
         self.assertEqual(operatori["Edilcostruzioni Romagna"].modificato_da, "mario")
-        self.assertEqual(imp.csv_operatori([]).decode("utf-8-sig").split(";")[0], "denominazione")
+        self.assertEqual(imp.COLONNE_OPERATORI[0], "denominazione")
 
 
 if __name__ == "__main__":

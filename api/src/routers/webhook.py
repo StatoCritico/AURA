@@ -35,7 +35,7 @@ from common.webhook import giri as G
 from common.webhook import modelli as M
 
 from deps import audit, db, ente_id, impostazioni, notifica, richiede_ente_nocobase, utente
-from web import ErroreApi, corpo, nessun_contenuto
+from web import ErroreApi, corpo, limite_righe, nessun_contenuto
 
 log = logging.getLogger("atti_api.webhook")
 
@@ -329,7 +329,7 @@ async def avvia_giro(webhook_id: str):
 async def registro(webhook_id: str):
     w = await _webhook(webhook_id)
     righe = await db().scalars(select(M.GiroWebhook).where(M.GiroWebhook.webhook_id == w.id)
-                               .order_by(M.GiroWebhook.created_at.desc()).limit(50))  # fmt: skip
+                               .order_by(M.GiroWebhook.created_at.desc()).limit(limite_righe(50)))  # fmt: skip
     return {"giri": [_vista_giro(g) for g in righe]}
 
 

@@ -6,6 +6,7 @@ import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import '../contabilita/prezzari_comune.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart' hide numero;
 import 'file_lavori.dart';
 
 /// «2026-09» → «09/2026».
@@ -76,6 +77,14 @@ class _IndiciTolState extends State<IndiciTol> {
       Wrap(spacing: 12, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
         AzioneModifica(child: FilledButton.icon(onPressed: _importa, icon: const Icon(Icons.upload_file_outlined), label: const Text('Importa dal file ISTAT'))),
         AzioneModifica(child: OutlinedButton.icon(onPressed: _scrivi, icon: const Icon(Icons.edit_outlined), label: const Text('Scrivi un indice'))),
+        ScaricaTabella(
+          titolo: 'Indici TOL',
+          intestazioni: ['Tipologia', for (final m in visti) meseIt(m)],
+          righe: () => [
+            for (final t in (d['tol'] as List).cast<Dati>())
+              [t['nome'], for (final m in visti) num.tryParse('${(valori['${t['n']}'] as Map)[m]}')],
+          ],
+        ),
         for (final a in anni) ChoiceChip(label: Text(a), selected: a == _anno, onSelected: (_) => setState(() => _anno = a)),
       ]),
       const SizedBox(height: 8),

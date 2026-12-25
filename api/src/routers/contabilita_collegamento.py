@@ -22,7 +22,7 @@ from sqlalchemy import select
 from auth.gruppi import permesso, richiede_voce
 from deps import audit, db, db_nocobase, ente_id, impostazioni, richiede_ente_nocobase, utente
 from routers.contabilita_comune import contratto
-from web import ErroreApi, allegato, corpo
+from web import ErroreApi, allegato, corpo, limite_righe
 from common import gruppi as G
 from common.cifratura import ErroreCifratura
 from common.contabilita.gestionale import adattatore as A
@@ -353,6 +353,6 @@ async def sincronizza():
 @bp.get("/collegamento/sincronizzazioni")
 @richiede_voce(VOCE, "mostra")
 async def registro():
-    righe = (await db().scalars(select(Sincronizzazione).where(Sincronizzazione.ente_id == ente_id()).order_by(Sincronizzazione.avviata_il.desc()).limit(50))).all()
+    righe = (await db().scalars(select(Sincronizzazione).where(Sincronizzazione.ente_id == ente_id()).order_by(Sincronizzazione.avviata_il.desc()).limit(limite_righe(50)))).all()
     return {"giri": [SI.vista_giro(r) for r in righe]}
 

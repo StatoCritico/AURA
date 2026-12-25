@@ -9,6 +9,7 @@ import '../../util/download.dart';
 import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'liquidazione_comuni.dart';
 
 /// Che cosa si firma e, per l'attestazione, le frasi che il RUP conferma una per una. Crea il lotto e ne prepara i file.
@@ -322,6 +323,9 @@ class _PassoFirmaState extends State<PassoFirma> {
             tilePadding: EdgeInsets.zero,
             title: Text('Documenti', style: tema.textTheme.bodyMedium),
             children: [
+              ScaricaTabella.mappe(titolo: 'Documenti del lotto', elenco: righe(l['documenti']), colonne: {
+                'Documento': 'nome', 'Firmato': (d) => d['firmato'] != null, 'File firmato': 'firmato', 'Firmatari': (d) => d['firmato'] == null ? null : firmatari(d['verifica']),
+              }),
               for (final d in righe(l['documenti']).take(500))
                 ListTile(
                   dense: true,

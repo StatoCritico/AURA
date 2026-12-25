@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../util/download.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'api_bim.dart';
 import 'comuni_bim.dart';
 import 'giornale_pagina.dart';
@@ -207,6 +208,15 @@ class _GiornaleBimState extends State<GiornaleBim> {
                   label: const Text('PDF o DOCX'),
                 ),
               ),
+              ScaricaTabella.mappe(titolo: 'Giornale dei lavori', elenco: pagine, colonne: {
+                'Pagina': 'progressivo',
+                'Data': 'data',
+                'Stato': (p) => p['stato'] == 'chiuso' ? 'chiusa' : 'bozza',
+                'Rettifica': (p) => testoDi(p['rettifica_di']).isEmpty ? '' : 'sì',
+                'Meteo': 'meteo',
+                'Operai': (p) => _operai(p),
+                'Lavorazioni': (p) => _lavori(p),
+              }),
             ]),
             const SizedBox(height: 8),
             if (_calendario) _griglia(pagine) else ...[
@@ -220,10 +230,14 @@ class _GiornaleBimState extends State<GiornaleBim> {
     ]);
   }
 
+  static num _operai(Map p) => vociDi(p['operai']).fold<num>(0, (t, o) => t + (o is Map && o['numero'] is num ? o['numero'] as num : 0));
+
+  static String _lavori(Map p) => [for (final l in vociDi(p['lavorazioni'])) l is Map ? testoDi(l['testo']) : '$l'].join('; ');
+
   Widget _riga(Riga p) {
     final chiusa = p['stato'] == 'chiuso';
-    final operai = vociDi(p['operai']).fold<num>(0, (t, o) => t + (o is Map && o['numero'] is num ? o['numero'] as num : 0));
-    final lavori = [for (final l in vociDi(p['lavorazioni'])) l is Map ? testoDi(l['testo']) : '$l'].join('; ');
+    final operai = _operai(p);
+    final lavori = _lavori(p);
     return Card(
       child: ListTile(
         key: ValueKey('pagina-${p['id']}'),

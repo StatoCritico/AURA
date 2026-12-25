@@ -116,6 +116,15 @@ configMapGenerator:
       - sql/0151_unita_operative_documenti.sql
       - sql/0152_padiglioni_energia.sql
       - sql/0153_procedimento.sql
+      - sql/0160_autorizzazioni.sql
+      - sql/0161_inail.sql
+      - sql/0162_criter_fgas_cabine.sql
+      - sql/0163_aua_scarichi.sql
+      - sql/0164_locali_medici_acqua.sql
+      - sql/0165_documenti_nuovi_impianti.sql
+      - sql/0166_ambiti_struttura.sql
+      - sql/0167_impianti_tecnici.sql
+      - sql/0168_registro_eventi_referenti.sql
       - sql/0170_contabilita_computi.sql
       - sql/0171_contabilita_prezzari.sql
       - sql/0172_fatture_quadro_economico.sql

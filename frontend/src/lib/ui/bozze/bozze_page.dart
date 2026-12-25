@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../atti/filtro_rup.dart';
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'bozza_editor_page.dart';
 import 'nuovo_atto.dart';
 import '../permessi.dart';
@@ -197,7 +198,22 @@ class _BozzePageState extends State<BozzePage> {
               decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Cerca per oggetto'),
               onSubmitted: (_) => _carica(),
             );
-            final aggiorna = IconButton(tooltip: 'Aggiorna', onPressed: _carica, icon: const Icon(Icons.refresh));
+            final aggiorna = Row(mainAxisSize: MainAxisSize.min, children: [
+              IconButton(tooltip: 'Aggiorna', onPressed: _carica, icon: const Icon(Icons.refresh)),
+              ScaricaTabella(
+                titolo: 'Atti',
+                compatto: true,
+                intestazioni: const ['Oggetto', 'Contratto', 'Fase', 'Codice', 'Modello', 'Avanzamento', 'Autore', 'Adozione prevista', 'Modificato il'],
+                righe: () async => [
+                  for (final b in (await _bozze).cast<Map<String, dynamic>>())
+                    [
+                      b['oggetto'], b['contratto'] ?? (b['contratto_id'] != null ? 'contratto ${b['contratto_id']}' : 'atto libero'),
+                      if (b['fase'] case final Map f) '${f['codice']} ${f['nome']}' else null,
+                      b['codice'], b['modello'], avanzamentoBozza(b), b['autore'], b['data_adozione_prevista'], b['updated_at'],
+                    ],
+                ],
+              ),
+            ]);
             final conRup = _configRup != null;
             if (vincoli.maxWidth < 900) {
               return Column(children: [

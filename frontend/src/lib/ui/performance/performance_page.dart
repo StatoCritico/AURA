@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'comune.dart';
 import 'obiettivi.dart';
 import 'proposte.dart';
@@ -173,7 +174,18 @@ class _RiepilogoTabState extends State<RiepilogoTab> {
         riprova: _carica,
         builder: (context, righe) => righe.isEmpty
             ? const Center(child: Text('Nessun obiettivo.'))
-            : SingleChildScrollView(
+            : Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                ScaricaTabella(
+                  titolo: 'Cruscotto degli obiettivi',
+                  intestazioni: const ['Anno', 'Struttura', 'Obiettivi', 'Impegno %', 'Completamento %', 'Da completare', 'In ritardo',
+                      'Senza indicatori', 'Proposte da approvare'], // fmt: skip
+                  righe: () => [
+                    for (final r in righe)
+                      [r['anno'], r['struttura'], r['obiettivi'], r['impegno_totale'], r['completamento'], r['obiettivi_incompleti'],
+                        r['ritardi'], r['senza_indicatori'] ?? 0, r['proposte'] ?? 0],
+                  ],
+                ),
+                SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: DataTable(columns: const [
                   DataColumn(label: Text('Anno')),
@@ -200,7 +212,8 @@ class _RiepilogoTabState extends State<RiepilogoTab> {
                       DataCell(Text('${r['proposte'] ?? 0}')),
                     ]),
                 ]),
-              ),
+                ),
+              ]),
       ),
     ]);
   }
@@ -309,6 +322,21 @@ class _RadiciTabState extends State<RadiciTab> {
           final azioni = voci.where((v) => v['tipo'] != 'MISURA').toList(), misure = voci.where((v) => v['tipo'] == 'MISURA').toList();
           final titolo = Theme.of(context).textTheme.titleSmall;
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Align(
+              alignment: Alignment.centerRight,
+              child: ScaricaTabella(
+                titolo: 'Radici degli obiettivi',
+                attivo: azioni.isNotEmpty || misure.isNotEmpty,
+                intestazioni: const ['Tipo', 'Codice', 'Voce del catalogo', 'Obiettivo', 'Struttura', 'Anno', 'Impegno %', 'Completamento %'],
+                righe: () => [
+                  for (final v in [...azioni, ...misure])
+                    for (final o in (v['obiettivi'] as List).cast<Map>())
+                      [v['tipo'] == 'MISURA' ? 'Misura' : 'Azione', v['codice'], v['descrizione'],
+                        o['codice'] == null ? o['titolo'] : '${o['codice']} - ${o['titolo']}', dati.struttura(o['struttura_id']), o['anno'],
+                        o['impegno'], o['completamento']],
+                ],
+              ),
+            ),
             if (azioni.isNotEmpty) Text('Azioni (${azioni.length})', style: titolo),
             for (final v in azioni) _voce(dati, v),
             if (misure.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: Text('Misure (${misure.length})', style: titolo)),
@@ -442,7 +470,9 @@ class _PiaoTabState extends State<PiaoTab> {
           height: 480,
           child: Caricamento<List<Map<String, dynamic>>>(
             future: voci,
-            builder: (context, v) => SingleChildScrollView(child: Storico(v)),
+            builder: (context, v) => SingleChildScrollView(
+                child: Storico(v,
+                    limite: 1000, tutte: () async => (await apiDi(context).get('$apiPerformance/piao/${p['id']}/storico', query: {'righe': 'tutte'}) as List).cast<Map>())),
           ),
         ),
         actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Chiudi'))],
@@ -454,10 +484,18 @@ class _PiaoTabState extends State<PiaoTab> {
   Widget build(BuildContext context) {
     final dati = context.watch<DatiPerformance>();
     return ListView(padding: const EdgeInsets.all(16), children: [
-      Align(
-        alignment: Alignment.centerLeft,
-        child: AzioneModifica(child: FilledButton.icon(onPressed: _nuovo, icon: const Icon(Icons.add), label: const Text('Nuovo PIAO'))),
-      ),
+      Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        AzioneModifica(child: FilledButton.icon(onPressed: _nuovo, icon: const Icon(Icons.add), label: const Text('Nuovo PIAO'))),
+        if (dati.piao.isNotEmpty)
+          ScaricaTabella(
+            titolo: 'PIAO',
+            intestazioni: const ['Titolo', 'Primo anno', 'Ultimo anno', 'Atto', 'Stato'],
+            righe: () => [
+              for (final p in dati.piao)
+                [p['titolo'], p['anno_inizio'], (p['anno_inizio'] as int) + 2, p['atto'], p['stato'] == 'APERTO' ? 'aperto' : 'chiuso'],
+            ],
+          ),
+      ]),
       const SizedBox(height: 16),
       if (dati.piao.isEmpty) const Text('Nessun PIAO.'),
       for (final p in dati.piao)

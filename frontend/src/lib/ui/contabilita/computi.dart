@@ -6,6 +6,7 @@ import '../../util/download.dart';
 import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'computi_carica.dart';
 import 'computi_confronto.dart';
 import 'computi_file.dart';
@@ -121,6 +122,10 @@ class _LavoriState extends State<_Lavori> {
               icon: const Icon(Icons.compare_arrows_outlined),
               label: const Text('Confronta'),
             ),
+          ScaricaTabella.mappe(titolo: 'File di contabilità', elenco: file, colonne: {
+            'Titolo': (f) => f['titolo'] ?? f['nome_file'], 'Tipo': (f) => nomiTipoFile[f['tipo']] ?? f['tipo'], 'Data': 'data_documento', 'Voci': 'numero_voci',
+            'Totale lordo €': (f) => numero(f['totale']), 'File': 'nome_file',
+          }),
         ]),
         if (file.isEmpty)
           Text(widget.contratto == null ? 'Scegli un contratto, o carica un file senza contratto.' : 'Nessun file: carica il computo e la contabilità del contratto.'),
@@ -135,6 +140,10 @@ class _LavoriState extends State<_Lavori> {
                 label: const Text('Nuovo SAL'),
               ),
             ),
+            ScaricaTabella.mappe(titolo: 'Stati di avanzamento', elenco: sal, colonne: {
+              'SAL n.': 'numero', 'A tutto il': 'data', 'Totale €': (s) => numero(s['totale']), 'Criterio': 'descrizione_criterio',
+              'Certificato n.': (s) => (s['certificato'] as Map?)?['numero'],
+            }),
           ]),
           if (sal.isEmpty) const Text('Nessun SAL registrato. Se il file manca puoi scrivere gli importi a mano.'),
           for (final s in sal) _schedaSal(s),

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'comuni_bim.dart';
 import 'modulo_verifiche.dart';
 import 'stato_bim.dart';
@@ -178,6 +179,13 @@ class RiquadroVerificheState extends State<RiquadroVerifiche> {
             onScelta: (t) => setState(() => _tipo = t.isEmpty ? null : t),
           ),
           IconButton(tooltip: 'Aggiorna', icon: const Icon(Icons.refresh, size: 20), onPressed: ricarica),
+          ScaricaTabella.mappe(titolo: 'Verifiche dei modelli', compatto: true, elenco: visibili, colonne: {
+            'Verifica': 'titolo',
+            'Tipo': (x) => tipiVerifica[x['tipo']] ?? x['tipo'],
+            'Stato': (x) => testoDi(x['stato']).replaceAll('_', ' '),
+            'Esito': (x) => x['stato'] == 'errore' ? x['errore'] : riepilogoVerifica(oggettoDi(x)),
+            'Data': (x) => dataOra(x['creato_il']),
+          }),
         ]),
       ),
       Expanded(
@@ -530,6 +538,14 @@ class _EsitiVerificaState extends State<EsitiVerifica> {
             }),
           ),
           Text('${visibili.length} di ${_esiti.length}', style: tema.textTheme.bodySmall),
+          ScaricaTabella.mappe(titolo: 'Esiti ${testoDi(v['titolo'])}', compatto: true, elenco: visibili, colonne: {
+            'Esito': (e) => leggiEsito(oggettoDi(e), versioni).titolo,
+            'Dettaglio': (e) => leggiEsito(oggettoDi(e), versioni).dettaglio,
+            'Elementi': (e) => [for (final x in leggiEsito(oggettoDi(e), versioni).elementi) x['guid']],
+            'Stato': (e) => statiEsito[_statoDi(oggettoDi(e))] ?? _statoDi(oggettoDi(e)),
+            'Nota': 'nota',
+            'Segnalazione': (e) => testoDi(e['segnalazione_id']).isEmpty ? '' : 'creata',
+          }),
         ]),
       ),
       if (scelti.isNotEmpty)

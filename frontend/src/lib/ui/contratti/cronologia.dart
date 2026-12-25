@@ -4,6 +4,7 @@ import '../../util/download.dart';
 import '../comuni.dart';
 import '../permessi.dart';
 import '../navigazione.dart';
+import '../scarica_tabella.dart';
 import 'contratti_api.dart';
 
 /// Icona per tipo di evento della cronologia (chiavi di TIPI_EVENTO in
@@ -68,6 +69,22 @@ List<(String, Map<String, dynamic>)> righeCronologia(Map<String, dynamic> dati, 
   return righe;
 }
 
+/// Le [righe] a video (con il filtro dei tipi) per il foglio di calcolo, con le stesse colonne del DOCX.
+List<List<Object?>> foglioCronologia(List<(String, Map<String, dynamic>)> righe) => [
+      for (final (tipo, r) in righe)
+        if (tipo == 'lacuna')
+          [null, null, 'LACUNA', 'Nessun evento documentato dal ${_giorno(r['dal'])} '
+              '${r['fino_a_oggi'] == true ? 'a oggi' : 'al ${_giorno(r['al'])}'} (${r['giorni']} giorni)', null, null, null, null]
+        else if (tipo == 'evento')
+          [
+            r['data_testo'], r['precisione'], r['tipo_etichetta'], r['descrizione'],
+            [for (final f in r['fonti'] as List? ?? const []) (f as Map)['etichetta']].join('; '),
+            r['affidabilita'],
+            [for (final v in r['conflitto'] as List? ?? const []) (v as Map)['data_testo']].join(' / '),
+            r['indicativa'] == true ? 'indicativa: verificare' : null,
+          ],
+    ];
+
 /// gg/mm/aaaa da una data ISO completa (le date delle lacune sono sempre al giorno).
 String _giorno(Object? iso) {
   final d = DateTime.tryParse('$iso');
@@ -79,7 +96,7 @@ String _giorno(Object? iso) {
 /// Scheda «Cronologia» del singolo contratto (D2, progettazione/aura_cronologia.md): eventi dai
 /// dati di NocoBase e di AURA e dai documenti delle cartelle di fase, raggruppati per anno, con
 /// icona per tipo, fonte cliccabile (apre il documento o gli atti del contratto), evidenza di
-/// conflitti tra le fonti e lacune, filtro per tipo, esportazione CSV e DOCX. Nessuna azione
+/// conflitti tra le fonti e lacune, filtro per tipo, «Scarica» (Excel, LibreOffice, CSV) ed esportazione DOCX. Nessuna azione
 /// modifica dati; con «Mostra» (sola consultazione) si consulta tutto, ma esportazioni e apertura
 /// dei documenti (scaricamenti) restano visibili e disattivate, come nel resto dell'app.
 class CronologiaContratto extends StatefulWidget {
@@ -156,13 +173,11 @@ class _CronologiaContrattoState extends State<CronologiaContratto> {
                     _ricarica();
                   },
                 ),
-                AzioneModifica(
+                ScaricaTabella(
+                  titolo: 'Cronologia del contratto ${(dati['contratto'] as Map?)?['codice'] ?? ''}'.trim(),
                   consultazione: widget.solaLettura ? true : null,
-                  child: OutlinedButton.icon(
-                    onPressed: () => _esporta('csv'),
-                    icon: const Icon(Icons.table_view_outlined),
-                    label: const Text('Esporta CSV'),
-                  ),
+                  intestazioni: const ['Data', 'Precisione', 'Tipo', 'Descrizione', 'Fonte', 'Affidabilità', 'Conflitto', 'Note'],
+                  righe: () => foglioCronologia(righe),
                 ),
                 AzioneModifica(
                   consultazione: widget.solaLettura ? true : null,

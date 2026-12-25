@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+from common.models import Struttura
 from common.nocobase import scrittura
 from common.nocobase.db import colonne_presenti, messaggio_errore
 from common.nocobase.modelli import Catasto, Comune, Sede
@@ -66,6 +67,9 @@ from common.patrimonio.visura_client import (
     configurato,
     unita_da_risposta,
 )
+from common.manutenzione.base import RegolaViolata as RegolaRegistro
+from common.manutenzione import documenti as documenti_mt
+from common.manutenzione.registri import REGISTRI as REGISTRI_MT
 from common.affitti import registro as AF
 from common.energia import registro as EN
 from common.prevenzione_incendi import attivita as PIA
@@ -114,6 +118,8 @@ PROVINCE = _province.PROVINCE
 # Prevenzione incendi (21/12/2026): le sue tabelle si scrivono con «Usa» sulle schede di Prev. incendi
 _SCHEDE_PI = {"sedi_attivita_pi": "prevenzione_incendi.attivita", "pi_pratiche": "prevenzione_incendi.attivita",
               "pi_attivita": "prevenzione_incendi.elenco", "pi_fasi_2015": "prevenzione_incendi.elenco"}  # fmt: skip
+# Manutenzione (23/12/2026): ogni registro si scrive con «Usa» sulla sua scheda (common/manutenzione/registri.py)
+_SCHEDE_MT = {t.nome: t.scheda for t in REGISTRI_MT.values()}
 # Energia (23/12/2026): scheda di Energia che modifica ogni sua tabella
 _SCHEDE_ENERGIA = {nome: f"energia.{t.scheda}" for nome, t in ENERGIA.items()}
 # Affitti (23/12/2026): scheda di Affitti che modifica ogni sua tabella
@@ -132,6 +138,8 @@ def _scheda_della_richiesta(kwargs: dict) -> str | None:
     if tabella := kwargs.get("tabella"):
         if tabella in _SCHEDE_PI:
             return _SCHEDE_PI[tabella]
+        if tabella in _SCHEDE_MT:
+            return _SCHEDE_MT[tabella]
         if tabella in _SCHEDE_ENERGIA:
             return _SCHEDE_ENERGIA[tabella]
         if tabella in _SCHEDE_AFFITTI:
@@ -146,6 +154,8 @@ def _voci_lettura(kwargs: dict) -> tuple[str, ...] | None:
     tabella = kwargs.get("tabella")
     if tabella in _SCHEDE_PI:
         return ("prevenzione_incendi", "patrimonio")
+    if tabella in _SCHEDE_MT:
+        return (_SCHEDE_MT[tabella].split(".", 1)[0], "patrimonio")
     if tabella in _SCHEDE_ENERGIA and request.path.rstrip("/").endswith("/voci"):
         return ("energia",)  # selettori (id e nome) fra le schede di Energia: es. l'impianto di una convenzione GSE
     if tabella in _SCHEDE_ENERGIA:  # ogni dato segue il permesso della sua scheda
@@ -203,6 +213,9 @@ async def _presenti(tabella: str) -> set[str] | None:
     if not di_nocobase(tabella):
         return None
     richiede_ente_nocobase()
+    if "strutture" in tabelle.elenchi_di(tabella):
+        righe = (await db().scalars(select(Struttura).where(Struttura.ente_id == ente_id()).order_by(Struttura.ordine, Struttura.codice))).all()
+        tabelle.ELENCHI.set({"strutture": {s.id: f"{s.codice} – {s.descrizione}" + ("" if s.attiva else " (non attiva)") for s in righe}})
     return set(await colonne_presenti(db_nocobase(), MODELLI[tabella]))
 
 
@@ -1472,11 +1485,33 @@ async def _regole_pi(tabella: str, valori: dict[str, Any], o) -> dict[str, Any]:
             return await PIA.prepara_attivita_sede(db_nocobase(), valori, o)
         if tabella == "pi_pratiche" and o is None:
             return await PIA.prepara_pratica(db_nocobase(), valori)
+        if tabella in REGISTRI_MT and REGISTRI_MT[tabella].prepara is not None:
+            return await REGISTRI_MT[tabella].prepara(db_nocobase(), valori, o)
         if tabella in REGISTRI:
             return await _registro(tabella).prepara(db_nocobase(), tabella, valori, o)
-    except (PIA.RegolaViolata, EN.RegolaViolata) as e:
+    except (PIA.RegolaViolata, RegolaRegistro, EN.RegolaViolata) as e:
         raise ErroreApi(HTTPStatus.CONFLICT, str(e)) from e
     return valori
+
+
+async def _dopo_registro(tabella: str, id_: int, eliminata: Any = None) -> None:
+    """Registri della manutenzione: dopo il salvataggio (o l'eliminazione) aggiorna la riga padre, es. la prossima
+    verifica dell'impianto (Tabella.dopo, Tabella.dopo_elimina)."""
+    t = REGISTRI_MT.get(tabella)
+    if t is None:
+        return
+    await db_nocobase().flush()
+    try:
+        if eliminata is not None:
+            if t.dopo_elimina is not None:
+                await t.dopo_elimina(db_nocobase(), eliminata)
+        else:
+            if t.dopo is not None:
+                await t.dopo(db_nocobase(), await _oggetto(tabella, id_))
+            if t.attesi:
+                await documenti_mt.aggiorna_documenti(db_nocobase(), t, await _oggetto(tabella, id_))
+    except RegolaRegistro as e:
+        raise ErroreApi(HTTPStatus.CONFLICT, str(e)) from e
 
 
 async def _crea_con_regole(tabella: str, valori: dict[str, Any]) -> int:
@@ -1615,6 +1650,7 @@ async def crea(tabella: str):
         nuovo_id = await _crea(tabella, valori)
         if tabella == "pi_pratiche":
             await PIA.dopo_pratica(db_nocobase(), valori)
+        await _dopo_registro(tabella, nuovo_id)
         if tabella in REGISTRI:
             await _registro(tabella).dopo(db_nocobase(), tabella, await _oggetto(tabella, nuovo_id))
     except DBAPIError as e:
@@ -1640,6 +1676,7 @@ async def modifica(tabella: str, id_: int):
     if tabella == "pi_pratiche":
         await PIA.dopo_pratica(db_nocobase(), {"sede_attivita_id": o.sede_attivita_id, "tipo": o.tipo, "data": o.data,
                                                "riferimenti": o.riferimenti})  # fmt: skip
+    await _dopo_registro(tabella, id_)
     if tabella in REGISTRI:
         await _registro(tabella).dopo(db_nocobase(), tabella, o)
     await _commit(_sessione(tabella))
@@ -1651,7 +1688,9 @@ async def modifica(tabella: str, id_: int):
 async def elimina(tabella: str, id_: int):
     """Nelle tabelle di NocoBase la riga non si cancella: si chiude la validità (valido_al)."""
     _non_modificabile(tabella)
-    await _elimina(tabella, await _oggetto(tabella, id_))
+    o = await _oggetto(tabella, id_)
+    await _elimina(tabella, o)
+    await _dopo_registro(tabella, id_, eliminata=o)
     await _commit(_sessione(tabella))
     return nessun_contenuto()
 
@@ -1688,16 +1727,22 @@ async def blocco(tabella: str):
     create = []
     try:
         for o, valori in da_modificare:
-            if tabella in REGISTRI:
+            if tabella in REGISTRI or tabella in REGISTRI_MT:
                 valori = await _regole_pi(tabella, valori, o)
             _modifica(tabella, o, valori)
             if tabella in REGISTRI:
                 await _registro(tabella).dopo(sessione, tabella, o)
         await sessione.flush()
         for valori in nuove:
+            if tabella in REGISTRI_MT:
+                valori = await _regole_pi(tabella, valori, None)
             create.append(await _crea_con_regole(tabella, valori) if tabella in REGISTRI else await _crea(tabella, valori))
         for o in da_eliminare:
             await _elimina(tabella, o)
+        for id_ in [o.id for o, _ in da_modificare] + create:
+            await _dopo_registro(tabella, id_)
+        for o in da_eliminare:
+            await _dopo_registro(tabella, o.id, eliminata=o)
     except DBAPIError as e:
         await sessione.rollback()
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database ha rifiutato le modifiche: {messaggio_errore(e)}") from e
@@ -1738,7 +1783,7 @@ async def esporta(tabella: str):
     for o in oggetti:
         r = []
         for c in colonne:
-            v = tabelle.serializza(getattr(o, c["campo"]))
+            v = tabelle.leggibile(tabella, c["campo"], getattr(o, c["campo"]))
             r.append(v)
             if c["tipo"] == "rif":
                 r.append(etichette[c["campo"]].get(str(v)) if v is not None else None)
@@ -1791,7 +1836,10 @@ async def importa(tabella: str):
             rif = c["rif"]
             q = (await scrittura.seleziona(db_nocobase(), MODELLI[rif])) if di_nocobase(rif) else \
                 select(MODELLI[rif]).where(MODELLI[rif].ente_id == ente_id())
-            nomi[c["campo"]] = {tabelle.etichetta(rif, x).lower(): x.id for x in (await _sessione(rif).scalars(q)).all()}
+            oggetti = (await _sessione(rif).scalars(q)).all()
+            nomi[c["campo"]] = {tabelle.etichetta(rif, x).lower(): x.id for x in oggetti}
+            if rif in ("sedi", "padiglioni"):  # basta anche il solo codice
+                nomi[c["campo"]] |= {x.codice.lower(): x.id for x in oggetti if x.codice}
     errori: list[dict] = []
     nuove, modificate, invariate = [], [], 0
     da_creare: list[dict[str, Any]] = []
@@ -1819,8 +1867,8 @@ async def importa(tabella: str):
             # le colonne fisse dalla creazione si possono rileggere uguali, non cambiare
             valori = {k: v for k, v in valori.items() if k not in fissi or str(v or "") != str(prima.get(k) or "")}
             convertiti = await _valida(tabella, valori, errori, {"riga": n}, presenti, nuova=False)
-            diff = {k: [prima.get(k), tabelle.serializza(v)] for k, v in convertiti.items()
-                    if tabelle.serializza(v) != prima.get(k)}  # fmt: skip
+            diff = {k: [prima.get(k), tabelle.leggibile(tabella, k, v)] for k, v in convertiti.items()
+                    if tabelle.leggibile(tabella, k, v) != prima.get(k)}  # fmt: skip
             if diff:
                 modificate.append({"riga": n, "id": o.id, "etichetta": tabelle.etichetta(tabella, o), "differenze": diff})
                 da_modificare.append((o, {k: convertiti[k] for k in diff}))
@@ -1839,14 +1887,20 @@ async def importa(tabella: str):
         return anteprima
     sessione = _sessione(tabella)
     try:
+        toccate = []
         for o, valori in da_modificare:
-            if tabella in REGISTRI:
+            if tabella in REGISTRI or tabella in REGISTRI_MT:
                 valori = await _regole_pi(tabella, valori, o)
             _modifica(tabella, o, valori)
+            toccate.append(o.id)
             if tabella in REGISTRI:
                 await _registro(tabella).dopo(sessione, tabella, o)
         for valori in da_creare:
-            await (_crea_con_regole(tabella, valori) if tabella in REGISTRI else _crea(tabella, valori))
+            if tabella in REGISTRI_MT:
+                valori = await _regole_pi(tabella, valori, None)
+            toccate.append(await (_crea_con_regole(tabella, valori) if tabella in REGISTRI else _crea(tabella, valori)))
+        for id_ in toccate:
+            await _dopo_registro(tabella, id_)
     except DBAPIError as e:
         await sessione.rollback()
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database ha rifiutato le modifiche: {messaggio_errore(e)}") from e

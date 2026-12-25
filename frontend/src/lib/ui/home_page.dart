@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../stato/auth_state.dart';
 import 'comuni.dart';
+import 'scarica_tabella.dart';
 
 /// A cosa serve ogni voce del menu (per le schede "I tuoi moduli").
 const _descrizioni = {
@@ -9,8 +10,9 @@ const _descrizioni = {
   'Affitti': 'Locazioni attive e passive, spese condominiali, immobili da reddito e aste, con scadenze e controlli.',
   'BIM': 'Modelli IFC delle sedi: visualizzatore, ricerche, verifiche del progetto, segnalazioni BCF e giornale dei lavori.',
   'Contratti': 'Affidamenti diretti, accordi quadro e gare.',
+  'Manutenzione': 'Scadenze, autorizzazioni, impianti e documenti di ogni sede.',
+  'Prev. incendi': 'Attività soggette, pratiche e scadenze dei Vigili del fuoco, squadra antincendio.',
   'Contabilità': 'SAL e certificati dai file di PriMus, prezzari, fatture e quadro economico.',
-  'Manutenzione': 'Manutenzione degli immobili e degli impianti (disponibile successivamente).',
   'Energia': 'APE e diagnosi, autoproduzione, contatori e curve, convenzioni, CER, GSE e ARERA.',
   'Archivi': 'Archivi dei documenti e aggiornamenti delle norme da Normattiva.',
   'Atti': 'Redazione degli atti guidata dai modelli, controllo successivo di regolarità, libreria normativa, '
@@ -89,6 +91,10 @@ class _HomePageState extends State<HomePage> {
                 ),
               Sezione(
                 titolo: 'Da fare',
+                azioni: [
+                  if (daFare.isNotEmpty)
+                    ScaricaTabella.mappe(titolo: 'Da fare', elenco: daFare, colonne: const {'Cosa': 'testo', 'Voce': 'voce', 'Scheda': 'dove'}),
+                ],
                 child: daFare.isEmpty
                     ? const Text('Niente in sospeso.')
                     : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

@@ -232,7 +232,7 @@ class AuraAmministrazione(unittest.TestCase):
         self.assertEqual(len(risposta["voci"]), len(G.VOCI_MENU))
         self.assertEqual(risposta["voci"][0]["chiave"], "home")
         self.assertEqual([k for k, v in voci.items() if v["principale"] is None],
-                         ["home", "patrimonio", "bim", "contratti", "contabilita", "atti", "procedimento", "affitti", "manutenzione", "prevenzione_incendi", "energia", "archivi",
+                         ["home", "patrimonio", "contratti", "atti", "procedimento", "contabilita", "bim", "affitti", "manutenzione", "prevenzione_incendi", "energia", "archivi",
                           "trasparenza", "strumenti", "amministrazione"])  # fmt: skip
         self.assertEqual((voci["patrimonio.sedi"]["principale"], voci["patrimonio.sedi"]["etichetta"]), ("patrimonio", "Sedi"))
         self.assertFalse(any("guida" in k or v["etichetta"] == "Guida" for k, v in voci.items()))

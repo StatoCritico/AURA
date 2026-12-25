@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../api/api_client.dart';
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'catalogo.dart' show scegliVoce;
 import 'comune.dart';
 import '../permessi.dart';
@@ -744,6 +745,23 @@ class AlberoProcesso extends StatelessWidget {
     final ops = operazioni;
     final attivita = _lista(albero['attivita']);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // una riga per misura (o per rischio e attività che non ne hanno)
+      if (attivita.isNotEmpty)
+        Align(
+          alignment: Alignment.centerRight,
+          child: ScaricaTabella(
+            titolo: 'Processo ${albero['codice'] ?? 'nuovo'}',
+            intestazioni: const ['Attività', 'Descrizione', 'Rischio', 'Evento rischioso', 'Probabilità', 'Impatto', 'Livello', 'Misura',
+                'Descrizione della misura', 'Fasi', 'Tempi', 'Indicatore', 'Target'], // fmt: skip
+            righe: () => [
+              for (final a in attivita)
+                for (final r in _lista(a['rischi']).isEmpty ? const [<String, dynamic>{}] : _lista(a['rischi']))
+                  for (final m in _lista(r['misure']).isEmpty ? const [<String, dynamic>{}] : _lista(r['misure']))
+                    [a['codice'], a['descrizione'], r['codice'], r['evento'], r['probabilita'], r['impatto'], r['livello'], m['codice'],
+                      m['descrizione'], m['fasi'], m['tempi'], m['indicatore'], m['target']],
+            ],
+          ),
+        ),
       for (final a in attivita)
         Card(
           child: ExpansionTile(
@@ -1012,6 +1030,13 @@ class ValoriIndicatori extends StatelessWidget {
   }
 }
 
+/// «Scarica» degli obiettivi della performance collegati a un processo o a una voce del catalogo.
+Widget scaricaObiettivi(DatiAnticorruzione dati, List<Map<String, dynamic>> obiettivi) =>
+    ScaricaTabella.mappe(titolo: 'Obiettivi di performance', elenco: obiettivi, colonne: {
+      'Codice': 'codice', 'Titolo': 'titolo', 'PIAO': 'piao', 'Anno': 'anno', 'Struttura': (o) => dati.struttura(o['struttura_id']),
+      'Completamento %': 'completamento',
+    });
+
 /// Obiettivi della performance collegati al processo: hanno come radici le voci delle sue
 /// attività o delle sue misure. Sola lettura; niente se non ce ne sono.
 class ObiettiviPerformance extends StatelessWidget {
@@ -1028,6 +1053,7 @@ class ObiettiviPerformance extends StatelessWidget {
     final piccolo = Theme.of(context).textTheme.bodySmall;
     return Sezione(
       titolo: 'Obiettivi di performance',
+      azioni: [scaricaObiettivi(dati, obiettivi)],
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         for (final o in obiettivi)
           ListTile(

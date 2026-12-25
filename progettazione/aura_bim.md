@@ -28,7 +28,7 @@ Base: v1 7a15c07, ramo `aura/bim`. Migrazioni riservate **0210-0219**. Niente pu
 | ACDat | `deploy/k8s/sql/0213_acdat.sql`, `common/acdat/**`, `api/src/routers/acdat.py`, `worker/src/acdat.py`, `mcp-acdat/**`, `frontend/src/lib/ui/bim/acdat*.dart` (scheda `bim.acdat`, la collega il coordinatore) |
 | installazione | `docker-compose.yml`, `deploy/docker/**`, `deploy/datitec/**`, `frontend/nginx*.conf`, `frontend/config-app.sh`, `.github/**`, `common/bim/aggiornamenti.py`, `worker/src/bim_aggiornamenti.py`, `common/destinatari_email.py`, `common/configurazione_voci.py`, stato_servizi, crediti, NOTICE, README, CHANGELOG, `sito/**` |
 
-## Menu: voce `bim` «BIM», dopo Patrimonio e prima di Contratti
+## Menu: voce `bim` «BIM», dopo Contabilità e prima di Affitti (dal 25/12/2026; prima era dopo Patrimonio)
 | Scheda (chiave) | Contenuto |
 |---|---|
 | `bim.sedi` Sedi | ricerca per ambito/comune/nome/codice, solo con modelli, numero di modelli; la sede scelta vale per tutta la voce |

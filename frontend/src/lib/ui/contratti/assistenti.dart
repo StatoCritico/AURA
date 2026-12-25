@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../api/api_client.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 
 /// Chiamate di Contratti → Assistenti (api/src/routers/assistenti_rup.py): le associazioni
 /// contratto-assistente al RUP (decisione dell'utente del 19/12/2026).
@@ -131,21 +132,33 @@ class _AssistentiPageState extends State<AssistentiPage> {
           const SizedBox(height: 16),
           if (contratti.isNotEmpty) _nuova(contratti, rup),
           const SizedBox(height: 16),
-          Text(admin ? 'Associazioni di tutti i contratti' : 'Associazioni dei tuoi contratti',
-              style: Theme.of(context).textTheme.titleMedium),
+          _titolo(admin ? 'Associazioni di tutti i contratti' : 'Associazioni dei tuoi contratti', associazioni),
           const SizedBox(height: 8),
           if (associazioni.isEmpty)
             const Text('Nessun assistente associato.')
           else
             _tabella(associazioni, modificabile: true),
           const SizedBox(height: 24),
-          Text('Contratti di cui sei assistente al RUP', style: Theme.of(context).textTheme.titleMedium),
+          _titolo('Contratti di cui sei assistente al RUP', come),
           const SizedBox(height: 8),
           if (come.isEmpty) const Text('Nessuno.') else _tabella(come, modificabile: false),
         ]);
       },
     );
   }
+
+  Widget _titolo(String titolo, List<Map<String, dynamic>> righe) => Row(children: [
+        Flexible(child: Text(titolo, style: Theme.of(context).textTheme.titleMedium)),
+        if (righe.isNotEmpty)
+          ScaricaTabella(
+            titolo: titolo,
+            consultazione: widget.solaLettura ? true : null,
+            intestazioni: const ['Codice', 'Titolo', 'RUP', 'Assistente al RUP', 'Segnalazioni'],
+            righe: () => [
+              for (final r in righe) [r['codice'], r['titolo'], r['rup'], r['assistente'], (r['avvisi'] as List? ?? const []).join('; ')],
+            ],
+          ),
+      ]);
 
   Widget _nuova(List<Map<String, dynamic>> contratti, List<Map<String, dynamic>> rup) {
     String etichettaContratto(Map<String, dynamic> c) =>

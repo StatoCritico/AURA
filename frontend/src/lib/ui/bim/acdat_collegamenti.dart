@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'acdat.dart';
 import 'comuni_bim.dart';
 
@@ -90,7 +91,21 @@ class _CollegamentiAcdatState extends State<CollegamentiAcdat> {
                     style: TextStyle(color: Theme.of(context).colorScheme.error)),
               _Ritorno(testoDi(d['ritorno'])),
             ],
-            if (collegamenti.isEmpty) const NessunCollegamento(),
+            if (collegamenti.isEmpty)
+              const NessunCollegamento()
+            else
+              Align(
+                alignment: Alignment.centerRight,
+                child: ScaricaTabella.mappe(titolo: 'Collegamenti ACDat', elenco: collegamenti, colonne: {
+                  'Nome': 'nome',
+                  'Indirizzo': 'url_base',
+                  'Accesso': (c) => _accessi[c['tipo_accesso']] ?? c['tipo_accesso'],
+                  'Attivo': 'attivo',
+                  'Stato': (c) => statiCollegamento[c['stato']]?.$1 ?? c['stato'],
+                  'Esito': 'esito',
+                  'Verificato il': (c) => dataOra(c['verificato_il']),
+                }),
+              ),
             for (final c in collegamenti) _scheda(c, admin),
           ]);
         },

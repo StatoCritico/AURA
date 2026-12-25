@@ -1,6 +1,6 @@
 """Importazione ed esportazione degli operatori economici (tabella `operatori` di NocoBase):
-CSV o xlsx dal pulsante "Importa operatori" dell'app, esportazione in CSV anche come modello
-vuoto con le sole intestazioni.
+CSV, xlsx o ods dal pulsante "Importa operatori" dell'app; l'esportazione (routers/contratti.py)
+ha le stesse colonne.
 
 Le reimportazioni non duplicano: gli operatori si riconoscono da partita IVA, codice fiscale o
 denominazione. Le righe nuove hanno origine "aura"; i campi vuoti non cancellano quelli presenti;
@@ -13,7 +13,7 @@ import csv
 import io
 import re
 import unicodedata
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
@@ -25,6 +25,7 @@ from common.contratti import codice_vigente
 from common.nocobase.modelli import CodiceAppalti
 from common.nocobase import scrittura
 from common.nocobase.modelli import TIPI_OPERATORE, Operatore
+from common.patrimonio import fogli
 
 # --- Lettura dei file ------------------------------------------------------------------------
 
@@ -53,7 +54,7 @@ def leggi_csv(contenuto: bytes) -> list[dict[str, str]]:
     prima = testo.splitlines()[0]
     separatore = max((";", ",", "\t"), key=prima.count)
     lettore = csv.DictReader(io.StringIO(testo), delimiter=separatore)
-    return [{(k or "").strip(): (v or "").strip() for k, v in r.items() if k is not None} for r in lettore]
+    return [{(k or "").strip(): fogli.senza_apostrofo(v or "").strip() for k, v in r.items() if k is not None} for r in lettore]
 
 
 def leggi_xlsx(contenuto: bytes, foglio: str | None = None) -> list[dict[str, str]]:
@@ -62,7 +63,11 @@ def leggi_xlsx(contenuto: bytes, foglio: str | None = None) -> list[dict[str, st
 
     libro = load_workbook(io.BytesIO(contenuto), read_only=True, data_only=True)
     ws = libro[foglio] if foglio else libro.worksheets[0]
-    righe = ws.iter_rows(values_only=True)
+    return _dizionari(ws.iter_rows(values_only=True))
+
+
+def _dizionari(righe: Iterator[Iterable]) -> list[dict[str, str]]:
+    """Righe di un foglio (la prima con le intestazioni) come dizionari di testi."""
     try:
         intestazioni = [str(x).strip() if x is not None else "" for x in next(righe)]
     except StopIteration:
@@ -87,6 +92,9 @@ def leggi_xlsx(contenuto: bytes, foglio: str | None = None) -> list[dict[str, st
 def leggi_tabella(contenuto: bytes, nome_file: str, foglio: str | None = None) -> list[dict[str, str]]:
     if nome_file.lower().endswith((".xlsx", ".xlsm")):
         return leggi_xlsx(contenuto, foglio)
+    if nome_file.lower().endswith(".ods"):
+        titoli, righe = fogli.leggi(contenuto, nome_file, foglio)
+        return _dizionari(iter([titoli, *righe]))
     return leggi_csv(contenuto)
 
 
@@ -281,17 +289,6 @@ async def importa_operatori(db: AsyncSession, utente: str | None, righe: Iterabl
             aggiornati += 1
         await db.flush()
     return {"creati": creati, "aggiornati": aggiornati, "scartati": scarti}
-
-
-def csv_operatori(operatori: Iterable[Operatore]) -> bytes:
-    """CSV per Excel (UTF-8 con BOM, separatore ;) con le colonne di COLONNE_OPERATORI; senza
-    operatori è il modello vuoto da compilare."""
-    uscita = io.StringIO()
-    w = csv.writer(uscita, delimiter=";", lineterminator="\r\n")
-    w.writerow(COLONNE_OPERATORI)
-    for o in operatori:
-        w.writerow(["" if getattr(o, c) is None else getattr(o, c) for c in COLONNE_OPERATORI])
-    return ("\ufeff" + uscita.getvalue()).encode("utf-8")
 
 
 # --- Codice degli appalti ---------------------------------------------------------------------

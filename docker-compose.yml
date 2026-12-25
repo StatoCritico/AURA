@@ -48,6 +48,8 @@ x-comune: &comune
     TRASPARENZA_ORA_CONTROLLO: ${TRASPARENZA_ORA_CONTROLLO:-4}  # Trasparenza → Obblighi: ora del controllo notturno del sito (-1 = spento)
     MODELLO_AVVISO_MINUTI: ${MODELLO_AVVISO_MINUTI:-60}  # e-mail agli amministratori se il modello interno non risponde da più di N minuti (0 = spenta)
     TRASPARENZA_EMAIL: ${TRASPARENZA_EMAIL:-1}  # e-mail del lunedì con le scadenze della trasparenza (0 = spenta)
+    AURA_ARCHIVI_RETE: ${AURA_ARCHIVI_RETE:-}  # Manutenzione: \\server\condivisione=/mnt/x;... se i percorsi degli ambiti sono di rete
+    AURA_FASCICOLO_MAX_MB: ${AURA_FASCICOLO_MAX_MB:-500}  # Manutenzione → Fascicolo: dimensione massima dei file nello ZIP
     PI_SCADENZE_GIORNI: ${PI_SCADENZE_GIORNI:-180}  # Prev. incendi: e-mail del lunedì con i rinnovi entro N giorni (0 = spenta)
     ANAC_ORA: ${ANAC_ORA:-4}  # copia dei contratti ANAC: controllo di notte dopo quest'ora (-1 = spento)
     CORRISPONDENZA_MINUTI: ${CORRISPONDENZA_MINUTI:-10}  # corrispondenza dei contratti e protocollo: giro ogni tanti minuti (0 = spento)

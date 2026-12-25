@@ -24,18 +24,18 @@ SCHEDE_DOPO_0080 = {"amministrazione.stato_servizi", "amministrazione.riservatez
                     # 21/12/2026: Manutenzione con le schede, Prev. incendi
                     "manutenzione.sedi", "manutenzione.padiglioni", "prevenzione_incendi.sedi",
                     "prevenzione_incendi.attivita", "prevenzione_incendi.scadenze", "prevenzione_incendi.squadra",
-                    "prevenzione_incendi.elenco",
+                    "prevenzione_incendi.elenco", "prevenzione_incendi.documenti",
                     # 22/12/2026: Trasparenza → Obblighi e Contratti pubblicati
                     "trasparenza.obblighi", "trasparenza.contratti",
-                    # 23/12/2026: Energia con le schede
-                    *(k for k, _, p in G.VOCI_MENU if p in ("energia", "affitti", "contabilita", "procedimento", "bim"))}  # e Contabilità, Procedimento
+                    # 23/12/2026: registri di Manutenzione, Energia con le schede
+                    *(k for k, _, p in G.VOCI_MENU if p in ("manutenzione", "energia", "affitti", "procedimento", "contabilita", "bim"))}
 # voci della 0080 che oggi sono principali con schede (le schede prendono il loro permesso)
 DIVENTATE_PRINCIPALI = {"manutenzione", "energia"}
 
 
 class VociMenu(unittest.TestCase):
     def test_principali_nell_ordine_del_menu(self):
-        self.assertEqual(list(G.PRINCIPALI), ["home", "patrimonio", "bim", "contratti", "contabilita", "atti", "procedimento", "affitti", "manutenzione",
+        self.assertEqual(list(G.PRINCIPALI), ["home", "patrimonio", "contratti", "atti", "procedimento", "contabilita", "bim", "affitti", "manutenzione",
                                               "prevenzione_incendi", "energia",
                                               "archivi", "trasparenza", "strumenti", "amministrazione"])  # fmt: skip
 
@@ -58,9 +58,10 @@ class VociMenu(unittest.TestCase):
         # si memorizzano le schede e le principali senza schede
         self.assertEqual(set(G.FOGLIE), {k for k, _, p in G.VOCI_MENU if p} | {"home"})
         # 21/12/2026: Manutenzione con Sedi e Padiglioni, Prev. incendi fra Manutenzione ed Energia
-        self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["manutenzione"]], ["Sedi", "Padiglioni"])
+        self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["manutenzione"]][:5],
+                         ["Sedi", "Padiglioni", "Fascicolo", "Nuovi impianti", "Autorizzazioni"])
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["prevenzione_incendi"]],
-                         ["Sedi", "Attività soggette", "Scadenze", "Squadra antincendio", "Elenco DPR 151"])
+                         ["Sedi", "Attività soggette", "Scadenze", "Documenti VVF", "Squadra antincendio", "Elenco DPR 151"])
         # 23/12/2026: Procedimento nasce con i permessi di Contratti e di «I miei atti»
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["procedimento"]],
                          ["Quadro economico", "Fasi", "Attività", "Corrispondenza", "Protocollo", "Riepilogo", "CRE e collaudo", "Collegamenti",

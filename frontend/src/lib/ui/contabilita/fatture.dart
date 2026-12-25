@@ -9,6 +9,7 @@ import '../../util/download.dart';
 import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'comune.dart';
 import 'fatture_comuni.dart';
 import 'fatture_dati.dart';
@@ -259,6 +260,21 @@ class _FatturePaginaState extends State<FatturePagina> {
               padding: EdgeInsets.all(12),
               child: Text('Nessuna fattura. Carica i file XML, .p7m o zip che arrivano dal Sistema di Interscambio, oppure i PDF.'),
             ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: ScaricaTabella.mappe(
+              titolo: 'Fatture',
+              elenco: righe,
+              totale: _r!['totale'] as int,
+              tutte: () => ScaricaTabella.tutteLePagine(_r!['totale'] as int, (lette) async =>
+                  (await context.read<ApiClient>().get(percorsoFatture, query: {..._query, 'per_pagina': '200', 'pagina': '${lette ~/ 200 + 1}'}) as Map)['fatture'] as List),
+              colonne: {
+                'Numero': 'numero', 'Data': 'data', 'Fornitore': 'fornitore', 'Imponibile €': (f) => numero(f['imponibile']), 'IVA €': (f) => numero(f['iva']),
+                'Scadenza': 'data_scadenza', 'Stato': (f) => nomiStati[f['stato']] ?? f['stato'],
+                'Contratti': (f) => [for (final c in (f['contratti'] as List? ?? const [])) (c as Map)['codice']],
+              },
+            ),
+          ),
           for (final f in righe) RigaFattura(f, apri: () => _apri('${f['id']}')),
           _Pagine(pagina: _pagina, totale: _r!['totale'] as int, perPagina: _r!['per_pagina'] as int, vai: (p) => _carica(pagina: p)),
         ],

@@ -5,6 +5,7 @@ import '../../util/download.dart';
 import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'affidamenti_api.dart';
 import 'affidamenti_comune.dart';
 import 'ccnl_scelta.dart';
@@ -1528,6 +1529,22 @@ class _NuoviAffidamentiPageState extends State<NuoviAffidamentiPage> {
         )
       else
         Padding(padding: const EdgeInsets.all(8), child: Text('${_rif?['messaggio'] ?? messaggioNonRup}')),
+      if (_elenco.isNotEmpty)
+        Align(
+          alignment: Alignment.centerRight,
+          child: ScaricaTabella(
+            titolo: 'Nuovi affidamenti',
+            consultazione: widget.solaLettura ? true : null,
+            intestazioni: const ['Oggetto', 'Stato', 'RUP', 'Contratto', 'Importo contrattuale', 'Motivo del rinvio'],
+            righe: () => [
+              for (final p in _elenco)
+                [
+                  p['oggetto_esteso'] ?? p['oggetto_rup'], etichetteStatiProposta[p['stato']] ?? p['stato'],
+                  p['rup_nome'] ?? p['rup_email'], p['contratto_codice'], numero(p['importo_contrattuale']), p['motivo_respinta'],
+                ],
+            ],
+          ),
+        ),
       const Divider(height: 1),
       Expanded(
         child: _elenco.isEmpty

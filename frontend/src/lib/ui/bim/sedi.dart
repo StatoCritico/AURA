@@ -3,6 +3,7 @@ import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:provider/provider.dart';
 
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'api_bim.dart';
 import 'comuni_bim.dart';
 import 'stato_bim.dart';
@@ -91,6 +92,16 @@ class _ElencoSediState extends State<ElencoSedi> {
         });
       });
 
+  Widget _conScarica(List<Riga> sedi, Widget elenco) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Align(
+          alignment: Alignment.centerRight,
+          child: ScaricaTabella.mappe(titolo: 'Sedi con i modelli', elenco: sedi, colonne: const {
+            'Codice': 'codice', 'Sede': 'nome', 'Comune': 'comune', 'Ambito': 'ambito', 'Modelli': 'modelli', //
+          }),
+        ),
+        Expanded(child: elenco),
+      ]);
+
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
@@ -148,7 +159,7 @@ class _ElencoSediState extends State<ElencoSedi> {
                   child: Text(_conModelli
                       ? 'Nessuna sede con modelli per questa ricerca: caricali dalla scheda Modelli.'
                       : 'Nessuna sede per questa ricerca.', textAlign: TextAlign.center))
-              : ListView.builder(
+              : _conScarica(sedi, ListView.builder(
                   itemCount: sedi.length,
                   itemBuilder: (context, i) {
                     final s = sedi[i];
@@ -175,7 +186,7 @@ class _ElencoSediState extends State<ElencoSedi> {
                       onTap: () => widget.onScelta(s),
                     );
                   },
-                ),
+                )),
         ),
       ),
     ]);

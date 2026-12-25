@@ -4,13 +4,11 @@
   autenticato, per gli ambiti dei moduli attivi. Quella dei cittadini è in routers/pubblico.py.
 - Consultazione: chi ha il ruolo ANALISI_RICERCHE (o l'amministratore dell'ente). Le ricerche
   senza risposta sono raggruppate per chiave, i feedback sono elencati; ricerche e feedback si
-  segnano gestiti con una nota; riepilogo per mese ed esportazione CSV.
+  segnano gestiti con una nota; riepilogo per mese ed esportazione (xlsx, ods, csv).
 """
 
 from __future__ import annotations
 
-import csv
-import io
 from collections import Counter
 from datetime import date, datetime, timedelta
 from http import HTTPStatus
@@ -21,7 +19,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select, update
 
 from deps import autenticato, db, ente, ente_id, utente
-from web import ErroreApi, allegato, corpo, parametri
+from web import ErroreApi, allegato_foglio, corpo, parametri
 from common import registro_ricerche as reg
 from common.models import RicercaFeedback, RicercaRegistrata, Ruolo
 
@@ -286,14 +284,6 @@ async def riepilogo():
     }
 
 
-def _csv(intestazioni: list[str], righe: list[list]) -> bytes:
-    uscita = io.StringIO()
-    w = csv.writer(uscita, delimiter=";")
-    w.writerow(intestazioni)
-    w.writerows(righe)
-    return ("﻿" + uscita.getvalue()).encode()  # BOM: Excel riconosce l'UTF-8
-
-
 @bp.get("/esporta/senza-risposta")
 @analista
 @esportazione
@@ -302,7 +292,7 @@ async def esporta_senza_risposta():
     righe = [[g["ambito"], g["testo"], " | ".join(g["varianti"]), g["volte"], g["da_gestire"], g["pubbliche"],
               g["ultima"], g["nota"] or ""] for g in gruppi]  # fmt: skip
     intestazioni = ["Ambito", "Domanda", "Varianti", "Volte", "Da gestire", "Dai cittadini", "Ultima", "Nota"]
-    return allegato(_csv(intestazioni, righe), "text/csv; charset=utf-8", "ricerche-senza-risposta.csv")
+    return allegato_foglio(intestazioni, righe, "ricerche-senza-risposta")
 
 
 @bp.get("/esporta/feedback")
@@ -314,4 +304,4 @@ async def esporta_feedback():
               "sì" if x.utile else "no", x.commento or "", x.contatto or "", _data(x.created_at), x.nota or ""]
              for x in elenco]  # fmt: skip
     intestazioni = ["Ambito", "Da", "Su", "Ricerca o pagina", "Utile", "Commento", "Contatto", "Quando", "Nota"]
-    return allegato(_csv(intestazioni, righe), "text/csv; charset=utf-8", "feedback.csv")
+    return allegato_foglio(intestazioni, righe, "feedback")

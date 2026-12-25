@@ -17,7 +17,7 @@ from pathlib import Path
 from unittest import mock
 
 import httpx
-from sqlalchemy import select
+from sqlalchemy import event, select, text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from common import rete
@@ -25,7 +25,7 @@ from common.config import Settings
 from common.models import Base, Ente
 from common.pacchetti import analizza, importa, leggi_pacchetto
 from common.specialistica import archivio as A
-from common.specialistica import formato, giro, recupero
+from common.specialistica import formato, giro, indicizza, recupero
 from common.specialistica import modelli as M
 from common.specialistica import raccoglitori as R
 from common.specialistica.estremi import estremi, riconosci
@@ -389,6 +389,63 @@ class GiroEArchivio(unittest.IsolatedAsyncioTestCase):
         with open(cartella / A.INDICE, encoding="utf-8-sig") as f:
             riga = next(r for r in csv.DictReader(f, delimiter=";") if r["urn"] == URN_192)
         self.assertEqual(riga["file"], f"05_Energia/2_Nazionale/{A.ABROGATE}/{md.name}")
+
+    async def test_nessuna_transazione_durante_gli_scarichi(self):
+        """Mentre si aspetta un sito, Normattiva o i vettori il database è libero (25/12/2026: restava occupato per ore)."""
+        aperte: set[int] = set()
+        attese: dict[str, int] = {}
+        for evento in ("begin", "commit", "rollback"):
+            event.listen(self.motore.sync_engine, evento,
+                         lambda c, e=evento: aperte.add(id(c)) if e == "begin" else aperte.discard(id(c)))  # fmt: skip
+
+        def controllata(nome, funzione):
+            async def chiama(*a, **k):
+                self.assertFalse(aperte, f"transazione aperta durante {nome}")
+                attese[nome] = attese.get(nome, 0) + 1
+                return await funzione(*a, **k)
+
+            return chiama
+
+        class Vettori:
+            modello = "prova"
+
+            async def vettori(self, testi):
+                return [[1.0, 0.0] for _ in testi]
+
+        class Normattiva(NormattivaFinta):
+            pass
+
+        nota = self.radice / "NORMATIVA" / "05_Energia" / "nota.md"
+        nota.parent.mkdir(parents=True)
+        nota.write_text("# Nota\n\nIl pozzetto va controllato ogni anno.", encoding="utf-8")
+        normattiva, vettori = Normattiva(), Vettori()
+        vettori.vettori = controllata("vettori", vettori.vettori)
+        with (mock.patch.object(rete, "scarica", controllata("scarico", rete.scarica)),
+              mock.patch.object(indicizza, "scarica_testo", controllata("normattiva", indicizza.scarica_testo)),
+              mock.patch.object(giro.Giro, "_indicizzatore", lambda g, http: indicizza.Indicizzatore(
+                  g.normattiva, http, vettori, oggi=g.oggi))):  # fmt: skip
+            dettagli = await self._giro(normattiva, datetime(2026, 12, 18, 4, 0))
+        self.assertEqual(set(attese), {"scarico", "normattiva", "vettori"})
+        self.assertFalse(aperte)
+        self.assertFalse([e for e in dettagli["errori"] if "transazione" in e], dettagli["errori"])
+        self.assertEqual(dettagli["archivio"]["errori"], 0)
+        self.assertGreater(dettagli["archivio"]["originali"], 0)
+        self.assertEqual(dettagli["archivio"]["documenti_ente"]["letti"], 1)
+
+    async def test_una_fonte_guasta_non_ferma_l_archivio(self):
+        """Un errore del database su una fonte: le altre si archiviano lo stesso."""
+        vera, volte = A.Archivio._fonte, []
+
+        async def guasta(archivio, db, f, *a):
+            volte.append(f.chiave)
+            if len(volte) == 1:
+                await db.execute(text("SELECT * FROM tabella_che_non_esiste"))
+            return await vera(archivio, db, f, *a)
+
+        with mock.patch.object(A.Archivio, "_fonte", guasta):
+            dettagli = await self._giro(NormattivaFinta(), datetime(2026, 12, 18, 4, 0))
+        self.assertEqual(dettagli["archivio"]["errori"], 1, dettagli["errori"])
+        self.assertGreater(dettagli["archivio"]["scritti"], 1)
 
     async def test_senza_cartella_montata(self):
         with mock.patch.dict(os.environ, {"AURA_ARCHIVIO_CONTRATTI": str(self.radice / "non-montata")}):

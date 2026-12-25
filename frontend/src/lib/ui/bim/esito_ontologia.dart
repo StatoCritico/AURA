@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../scarica_tabella.dart';
 import 'comuni_bim.dart';
 
 String _percento(Object? v) => v is num ? '${'$v'.replaceAll('.', ',')}%' : 'non calcolabile';
@@ -68,6 +69,12 @@ class EsitoOntologia extends StatelessWidget {
         ),
       if (mancanze.isNotEmpty) ...[
         titolo('Primi elementi da correggere${r['mancanze'] is num ? ' (${r['mancanze']} in tutto)' : ''}'),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: ScaricaTabella.mappe(titolo: 'Elementi da correggere', elenco: mancanze, colonne: const {
+            'Classe': 'classe', 'Nome': 'nome', 'Pset': 'pset', 'Proprietà': 'proprieta', 'Motivo': 'motivo', 'Valore': 'valore', //
+          }),
+        ),
         for (final m in mancanze.take(50))
           ListTile(
             dense: true,

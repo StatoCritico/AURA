@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'comune.dart';
 import 'prezzari_comune.dart';
 
@@ -248,6 +249,11 @@ class _VerificaXpweState extends State<VerificaXpwe> {
           AzioneModifica(child: OutlinedButton(onPressed: _lavoro ? null : () => _scarica('rapporto', 'verifica_$_nome.$f', query: {'formato': f}), child: Text(t))),
         if (n['assente'] != 0)
           AzioneModifica(child: OutlinedButton(key: const ValueKey('salva-nuovi'), onPressed: _lavoro ? null : _salvaNuovi, child: const Text('Metti fra i nuovi prezzi'))),
+        ScaricaTabella.mappe(titolo: 'Verifica $_nome', elenco: visibili, colonne: {
+          'Codice': 'codice', 'Descrizione': 'descrizione', 'U.M.': 'um', 'Esito': (x) => _filtri[x['stato']] ?? x['stato'],
+          'Differenza €': (x) => num.tryParse('${x['differenza']}'), 'Prezzo del prezzario €': (x) => num.tryParse('${(x['prezzario'] as Map?)?['prezzo']}'),
+          'Prezzo nel file €': (x) => num.tryParse('${x['prezzo']}'),
+        }),
       ]),
       const SizedBox(height: 8),
       if (visibili.isEmpty) const Padding(padding: EdgeInsets.all(12), child: Text('Nessuna voce in questo elenco.')),

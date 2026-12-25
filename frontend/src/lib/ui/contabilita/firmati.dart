@@ -5,6 +5,7 @@ import '../../util/download.dart';
 import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'comune.dart';
 import 'liquidazione_comuni.dart';
 import 'liquidazione_firma.dart' show firmatari;
@@ -83,6 +84,10 @@ class _FinestraFirmatiState extends State<FinestraFirmati> {
             if (_lavoro) const LinearProgressIndicator(),
             const Text('Scarica il PDF dal menu dei documenti, fallo firmare a tutti e carica qui il file firmato (PDF firmato o p7m).'),
             if (_r != null && elenco.isEmpty) const Text('Nessuna copia firmata.'),
+            if (elenco.isNotEmpty)
+              ScaricaTabella.mappe(titolo: 'Copie firmate', elenco: elenco, colonne: {
+                'File': 'nome', 'Firmatari': firmatari, 'Caricato il': 'caricato_il', 'Caricato da': 'caricato_da',
+              }),
             for (final x in elenco)
               ListTile(
                 contentPadding: EdgeInsets.zero,

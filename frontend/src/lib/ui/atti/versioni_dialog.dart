@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'versioni_api.dart';
 
 /// R2 (MikeOSS): finestra «Versioni» di un documento di un atto (bozza, atto caricato, verbale).
@@ -199,7 +200,18 @@ class _FinestraVersioniState extends State<_FinestraVersioni> {
       return null;
     }
 
-    return SingleChildScrollView(
+    return Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+      ScaricaTabella(
+        titolo: 'Versioni del documento',
+        consultazione: widget.consultazione ? true : null,
+        intestazioni: const ['N.', 'Data', 'File', 'Autore', 'Origine', 'Impronta SHA-256', 'Dimensione (byte)', 'Formati', 'Nota', 'Cancellata il'],
+        righe: () => [
+          for (final v in versioni)
+            [v['numero'], v['created_at'], v['nome_file'], v['autore'], _origini[v['origine']] ?? v['origine'], v['sha256'], v['dimensione'],
+              (v['formati'] as List? ?? const []).join(', '), v['nota'], v['cancellata_il']],
+        ],
+      ),
+      SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: DataTable(
         columnSpacing: 16,
@@ -268,7 +280,8 @@ class _FinestraVersioniState extends State<_FinestraVersioni> {
             ]),
         ],
       ),
-    );
+      ),
+    ]);
   }
 
   @override

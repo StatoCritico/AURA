@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 
 /// Archivi → Server MCP → «Dati ospedalieri SISEPS» (AURA, 19/12/2026, progettazione/aura_siseps.md):
 /// stato della copia locale dei dati di SISEPS (ReportER, Regione Emilia-Romagna), azienda dell'ente,
@@ -96,6 +97,15 @@ class _SisepsPanelState extends State<SisepsPanel> {
     return Sezione(
       titolo: 'Copia dei dati SISEPS',
       azioni: [
+        ScaricaTabella(
+          titolo: 'Copia dei dati SISEPS',
+          intestazioni: const ['Fonte', 'Esito', 'Aggiornata il', 'Scaricata il', 'Anni', 'Righe', 'Messaggio'],
+          righe: () => [
+            for (final e in _fonti.entries)
+              if (fonti[e.key] case final Map? f)
+                [e.value, f?['esito'], f?['data_aggiornamento'], f?['scaricato_il'], f?['anni'], f?['righe'], f?['messaggio']],
+          ],
+        ),
         Tooltip(
           message: s['attivo'] == true ? 'Controllo notturno attivo' : 'Disattivato',
           child: AzioneModifica(child: Switch(
@@ -198,6 +208,17 @@ class _SisepsPanelState extends State<SisepsPanel> {
     return Sezione(
       titolo: 'Stabilimenti e sedi di AURA',
       azioni: [
+        ScaricaTabella(
+          titolo: 'Stabilimenti SISEPS e sedi',
+          attivo: _strutture.isNotEmpty,
+          intestazioni: const ['Livello', 'Nome', 'Presidio', 'Comune', 'Distretto', 'Pubblica', 'Presente', 'Codice sede', 'Sede', 'Confermato'],
+          righe: () => [
+            for (final s in _strutture)
+              for (final a in (s['sedi'] as List? ?? const []).isEmpty ? const [<String, dynamic>{}] : (s['sedi'] as List).cast<Map>())
+                [s['livello'], s['nome'], s['presidio'], s['comune'], s['distretto'], s['pubblica'], s['attiva'], a['codice'],
+                  a['denominazione'], a['confermato']],
+          ],
+        ),
         AzioneModifica(child: TextButton.icon(
           onPressed: _occupato
               ? null

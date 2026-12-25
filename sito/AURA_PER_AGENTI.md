@@ -1,7 +1,7 @@
 # AURA per gli assistenti e gli agenti AI
 
 > **File generato il 25/12/2026** dal sito di documentazione https://aura.statocritico.it/ · Versione di AURA documentata:
-> ramo `v1`, novità fino al 23/12/2026 (https://aura.statocritico.it/novita.html) · Indirizzo stabile di questo file: https://aura.statocritico.it/AURA_PER_AGENTI.md · Indice breve:
+> ramo `v1`, novità fino al 25/12/2026 (https://aura.statocritico.it/novita.html) · Indirizzo stabile di questo file: https://aura.statocritico.it/AURA_PER_AGENTI.md · Indice breve:
 > https://aura.statocritico.it/llms.txt
 >
 > Il file si rigenera a ogni aggiornamento del sito, dalle stesse fonti delle pagine (elenco del menu, pagine
@@ -189,7 +189,7 @@ Rete, porte e domini in uscita da consentire: https://aura.statocritico.it/insta
 
 ## 5. Utenti, gruppi e permessi
 
-- **Menu**: a sinistra le **voci** (in quest'ordine: AURA-Home, Patrimonio, BIM, Contratti, Atti, Manutenzione,
+- **Menu**: a sinistra le **voci** (in quest'ordine: AURA-Home, Patrimonio, Contratti, Atti, Procedimento, Contabilità, BIM, Affitti, Manutenzione,
   Prev. incendi, Energia, Archivi, Trasparenza, Strumenti, Amministrazione); in alto la barra delle **schede** della voce;
   dentro alcune schede una seconda riga con sotto-voci, filtri ed «Elenco / Scheda singola». In basso a
   sinistra il **menu utente** (avatar).
@@ -282,7 +282,7 @@ Le sedi dell'ente su mappa e in tabella, la correzione delle particelle, ambiti,
 
 - A cosa serve: Gli ambiti territoriali in cui l'ente divide le sedi, con i loro dati.
 - Permesso: `patrimonio.ambiti`
-- Comandi: Elenco / Scheda singola · Vai a scheda · Riga (nuova) · Filtri per colonna · Apri in LibreOffice / Esporta per Excel / Esporta CSV / Reimporta il foglio modificato
+- Comandi: Elenco / Scheda singola · Vai a scheda · Riga (nuova) · Filtri per colonna · Scarica (Excel, LibreOffice, CSV) / Reimporta il foglio modificato
 - Guida: https://aura.statocritico.it/guida/patrimonio.html#ambiti
 
 #### Patrimonio → Comuni
@@ -303,7 +303,7 @@ Le sedi dell'ente su mappa e in tabella, la correzione delle particelle, ambiti,
 
 - A cosa serve: Unità catastali delle sedi: foglio, particella, subalterno, categoria, rendita e superficie catastale.
 - Permesso: `patrimonio.catasto`
-- Comandi: Filtro Sede · Elenco / Scheda singola · Riga (nuova) · Apri in LibreOffice
+- Comandi: Filtro Sede · Elenco / Scheda singola · Riga (nuova) · Scarica (Excel, LibreOffice, CSV)
 - Guida: https://aura.statocritico.it/guida/patrimonio.html#catasto
 
 #### Patrimonio → Visure
@@ -324,102 +324,6 @@ Le sedi dell'ente su mappa e in tabella, la correzione delle particelle, ambiti,
 - A cosa serve: Rendicontazioni del patrimonio.
 - Permesso: `patrimonio.rendicontazioni`
 - Guida: https://aura.statocritico.it/guida/patrimonio.html#rendicontazioni
-
-### BIM
-
-Modelli IFC delle sedi nel browser: visualizzatore 3D con le classi da accendere e spegnere, ricerche e quantità, interferenze, IDS, confronto fra versioni, segnalazioni BCF, giornale dei lavori, scambio con ACDat esterni, ontologia dell'ente.
-
-- Guida: https://aura.statocritico.it/guida/bim.html
-- Schede (8): Sedi, Modelli, Visualizzatore, Esplora, Verifica progetto, Cantiere e BCF, ACDat, Configurazione
-
-#### BIM → Sedi
-
-- A cosa serve: Le sedi con il numero dei loro modelli: quella scelta vale per tutta la voce.
-- Permesso: `bim.sedi`
-- Comandi: Codice, nome o comune · Ambito · Solo con modelli · Apri i modelli della sede
-- Guida: https://aura.statocritico.it/guida/bim.html#sedi
-
-#### BIM → Modelli
-
-- A cosa serve: I modelli IFC della sede: caricamento, disciplina, fase, versioni e conversione.
-- Permesso: `bim.modelli`
-- Comandi: Nuovo modello · Dal computer / Prendi dall'archivio · Apri insieme · Apri · IFC · FRAG · Riconverti · Nuova versione
-- Guida: https://aura.statocritico.it/guida/bim.html#modelli
-- Sotto-schede:
-  - **Caricare un modello**: File .ifc o .ifczip dal computer o dall'archivio; la conversione parte da sola. → https://aura.statocritico.it/guida/bim.html#modelli-carica
-  - **Versioni**: Ogni versione resta: si riapre, si scarica e si confronta. → https://aura.statocritico.it/guida/bim.html#modelli-versioni
-
-#### BIM → Visualizzatore
-
-- A cosa serve: Più modelli insieme nel browser: classi, piani, proprietà, sezioni, misure, viste, colori, piante e tavole.
-- Permesso: `bim.visualizzatore`
-- Comandi: Modelli · Segnala · Classi · Struttura · Sezioni · Misure · Viste · Colora · Tavole
-- Guida: https://aura.statocritico.it/guida/bim.html#visualizzatore
-- Sotto-schede:
-  - **Classi**: Albero delle classi IFC con i nomi in italiano: si accendono e si spengono modelli, classi e tipi. → https://aura.statocritico.it/guida/bim.html#visualizzatore-classi
-  - **Elementi e proprietà**: Proprietà, quantità e materiali dell'elemento scelto; isola, nascondi, trasparenza, struttura per piani. → https://aura.statocritico.it/guida/bim.html#visualizzatore-elementi
-  - **Sezioni e misure**: Tagli orizzontali, verticali, su una faccia o a scatola; lunghezze, aree, angoli e volumi. → https://aura.statocritico.it/guida/bim.html#visualizzatore-sezioni
-  - **Viste e colori**: Viste salvate e colori per valore di una proprietà. → https://aura.statocritico.it/guida/bim.html#visualizzatore-viste
-  - **Piante e tavole**: Piante e prospetti in scala con quote, in DXF, PDF e immagine. → https://aura.statocritico.it/guida/bim.html#visualizzatore-tavole
-
-#### BIM → Esplora
-
-- A cosa serve: Ricerche negli elementi per classe, proprietà, piano, materiale e quantità, con i totali e l'esportazione.
-- Permesso: `bim.esplora`
-- Comandi: Aggiungi filtro · Cerca · Evidenzia · Isola · Raggruppa · Salva la ricerca · Esporta (CSV, Excel, JSON)
-- Guida: https://aura.statocritico.it/guida/bim.html#esplora
-
-#### BIM → Verifica progetto
-
-- A cosa serve: Interferenze, IDS, confronto fra versioni e controllo dell'ontologia; gli esiti diventano segnalazioni.
-- Permesso: `bim.verifica`
-- Comandi: Nuova verifica · Tutti i tipi / Tutti gli stati · Accetta / Ignora / Riporta a nuovo · Ripeti sulle ultime versioni · Crea segnalazione BCF · Torna alla vista normale
-- Guida: https://aura.statocritico.it/guida/bim.html#verifica
-- Sotto-schede:
-  - **Interferenze (clash detection)**: Elementi che si compenetrano, troppo vicini o doppi, fra due gruppi scelti per modello e classe. → https://aura.statocritico.it/guida/bim.html#verifica-interferenze
-  - **IDS**: Controllo delle informazioni richieste da un file IDS, specifica per specifica. → https://aura.statocritico.it/guida/bim.html#verifica-ids
-  - **Confronto fra versioni**: Elementi aggiunti, tolti e modificati fra due versioni. → https://aura.statocritico.it/guida/bim.html#verifica-confronto
-  - **Controllo dell'ontologia**: Elementi non descritti e proprietà mancanti rispetto alle classi dell'ente. → https://aura.statocritico.it/guida/bim.html#verifica-ontologia
-
-#### BIM → Cantiere e BCF
-
-- A cosa serve: Segnalazioni da scambiare in BCF e giornale dei lavori di ogni contratto.
-- Permesso: `bim.cantiere`
-- Comandi: Nuova · Importa BCF · Esporta BCF · Apri nel modello · Pagina di oggi · Copia dal giorno prima · Chiudi · Rettifica · PDF o DOCX
-- Guida: https://aura.statocritico.it/guida/bim.html#cantiere
-- Sotto-schede:
-  - **Segnalazioni**: Titolo, tipo, priorità, stato, scadenza, commenti e viste del modello; BCF 2.1 e 3.0. → https://aura.statocritico.it/guida/bim.html#cantiere-segnalazioni
-  - **Giornale dei lavori**: Una pagina al giorno per contratto; chiusa non si cambia, si aggiunge una rettifica. → https://aura.statocritico.it/guida/bim.html#cantiere-giornale
-
-#### BIM → ACDat
-
-- A cosa serve: Collegamenti con gli ambienti di condivisione dei dati (ACDat, in inglese CDE) di altri enti e progettisti, con lo standard aperto OpenCDE: documenti e segnalazioni.
-- Permesso: `bim.acdat`
-- Chi la vede: All'inizio solo Admin; poi i gruppi a cui la concede. I collegamenti li crea un amministratore.
-- Comandi: Nuovo collegamento · Verifica · Collega il mio account · Associa un progetto · Aggiorna dall'ACDat · Scegli nell'ACDat · Invia modelli · Conferma e invia · Tieni AURA / Prendi l'ACDat
-- Guida: https://aura.statocritico.it/guida/bim.html#acdat
-- Sotto-schede:
-  - **Che cos'è un ACDat**: L'ambiente dove enti, progettisti e imprese si scambiano i documenti di un'opera, e che differenza c'è con AURA. → https://aura.statocritico.it/guida/bim.html#acdat-che-cose
-  - **Collegamenti**: Gli ACDat dell'ente, che cosa offrono davvero e l'account di chi li usa. → https://aura.statocritico.it/guida/bim.html#acdat-collegamenti
-  - **Progetti**: Progetti dell'ACDat associati a una sede e a un contratto. → https://aura.statocritico.it/guida/bim.html#acdat-progetti
-  - **Documenti**: Documenti da prendere e modelli IFC da inviare, con l'anteprima. → https://aura.statocritico.it/guida/bim.html#acdat-documenti
-  - **Segnalazioni**: Segnalazioni BCF scambiate e conflitti; provate finora solo con un servizio simulato. → https://aura.statocritico.it/guida/bim.html#acdat-segnalazioni
-  - **Registro**: Chi ha scambiato che cosa, con chi e con che esito. → https://aura.statocritico.it/guida/bim.html#acdat-registro
-
-#### BIM → Configurazione
-
-- A cosa serve: Stato del servizio, aggiornamenti della libreria, server MCP, cartelle, classi openBIM e ontologia dell'ente.
-- Permesso: `bim.configurazione`
-- Chi la vede: All'inizio solo Admin; poi i gruppi a cui la concede.
-- Comandi: Controlla di nuovo · Controlla ora · Avviso del lunedì · Importa · Nuova classe · Esporta
-- Guida: https://aura.statocritico.it/guida/bim.html#configurazione
-- Sotto-schede:
-  - **Installazione**: Servizio raggiungibile, versioni, conversioni. → https://aura.statocritico.it/guida/bim.html#configurazione-installazione
-  - **Aggiornamenti**: Versioni installate e nuove della libreria; e-mail del lunedì solo se ce n'è una nuova. → https://aura.statocritico.it/guida/bim.html#configurazione-aggiornamenti
-  - **Server MCP**: Il server che fa leggere i modelli all'assistente. → https://aura.statocritico.it/guida/bim.html#configurazione-server-mcp
-  - **Cartelle**: Cartella dei modelli, spazio e limiti. → https://aura.statocritico.it/guida/bim.html#configurazione-cartelle
-  - **Classi openBIM**: IFC4, IFC4X3, dizionari di bSDD e file importati. → https://aura.statocritico.it/guida/bim.html#configurazione-classi
-  - **Ontologia**: Classi dell'ente, proprietà attese e relazioni; Turtle, JSON e IDS. → https://aura.statocritico.it/guida/bim.html#configurazione-ontologia
 
 ### Contratti
 
@@ -511,70 +415,6 @@ Contratti dell'ente (diretti, accordi quadro, applicativi, gare, global service)
 - Chi la vede: Il RUP del contratto per i propri contratti e gli amministratori per tutti; la scheda nasce con lo stesso permesso del gruppo su Contratti. In sola lettura i contratti di cui sei assistente.
 - Comandi: caselle a discesa ricercabili Contratto e Assistente · Conferma · Cambia · Togli
 - Guida: https://aura.statocritico.it/guida/contratti.html#assistenti
-
-### Contabilità
-
-Riepilogo economico dei contratti, documenti dai file XPWE di PriMus, certificati di pagamento, fatture, revisione dei prezzi e prezzari. AURA non tiene la contabilità dei lavori: la legge.
-
-- Guida: https://aura.statocritico.it/guida/contabilita.html
-- Schede (8): Riepilogo, Fatture, Liquidazione, Computi e SAL, Certificati di pagamento, Revisione prezzi, Prezzari, Gestionale contabile
-
-#### Contabilità → Riepilogo
-
-- A cosa serve: Le fatture di un contratto, e degli incarichi collegati, classificate nelle voci del quadro economico; i limiti verificati separatamente per lavori e somme a disposizione; avanzamento, residui e quadratura. Senza un contratto scelto, tutti i contratti con il semaforo.
-- Permesso: `contabilita.riepilogo`
-- Comandi: Cambia la voce · Aggiungi un contratto · Tutte le verifiche · Scarica
-- Guida: https://aura.statocritico.it/guida/contabilita.html#riepilogo
-
-#### Contabilità → Fatture
-
-- A cosa serve: Fatture elettroniche (XML, .p7m, zip) e PDF letti, controllati e abbinati ai contratti dal CIG, con quote, stati, mandati e scadenzario.
-- Permesso: `contabilita.fatture`
-- Comandi: Carica fatture · Conferma · Scadenzario · Esporta
-- Guida: https://aura.statocritico.it/guida/contabilita.html#fatture
-
-#### Contabilità → Liquidazione
-
-- A cosa serve: Dalla fattura da esaminare alla liquidazione: scarico in blocco per la firma digitale, ricarico dei firmati riconosciuti da soli, assegnazione al contratto e invio agli amministrativi.
-- Permesso: `contabilita.liquidazione`
-- Comandi: Preleva le fatture · Scarica per la firma · Ricarica i firmati · Trasmetti
-- Guida: https://aura.statocritico.it/guida/contabilita.html#liquidazione
-
-#### Contabilità → Computi e SAL
-
-- A cosa serve: I file XPWE di PriMus del contratto: controlli, voci e misure, SAL, confronti e prospetti.
-- Permesso: `contabilita.computi`
-- Comandi: Carica un file XPWE · Nuovo SAL · Confronta · Esporta
-- Guida: https://aura.statocritico.it/guida/contabilita.html#computi
-
-#### Contabilità → Certificati di pagamento
-
-- A cosa serve: Il certificato di pagamento dal SAL, con ogni passaggio del conto, le verifiche, l'emissione e il documento.
-- Permesso: `contabilita.certificati`
-- Comandi: Nuovo certificato · Emetti · Annulla · Documento
-- Guida: https://aura.statocritico.it/guida/contabilita.html#certificati
-
-#### Contabilità → Revisione prezzi
-
-- A cosa serve: Adeguamento straordinario, revisione dei prezzi e indici TOL secondo le regole del 2026, dal file di contabilità in Excel, CSV, OpenOffice o XPWE. È la stessa scheda di Procedimento.
-- Permesso: `contabilita.revisione`
-- Comandi: Nuovo adeguamento · Nuova revisione · Importa dal file ISTAT · Prospetto
-- Guida: https://aura.statocritico.it/guida/contabilita.html#revisione
-
-#### Contabilità → Prezzari
-
-- A cosa serve: Tutti i prezzari regionali, anche superati, come albero di categorie; controllo settimanale dei siti delle Regioni, importazione, ricerca, confronto fra edizioni, XPWE per PriMus, verifica di un computo, analisi dei nuovi prezzi.
-- Permesso: `contabilita.prezzari`
-- Comandi: Importa un prezzario · Filtra le categorie · Accendi tutte le Regioni · Cerca voci · Confronta · Verifica XPWE · Nuovi prezzi
-- Guida: https://aura.statocritico.it/guida/contabilita.html#prezzari
-
-#### Contabilità → Gestionale contabile
-
-- A cosa serve: Da dove AURA prende le fatture: una cartella dell'archivio o il web service del gestionale contabile.
-- Permesso: `contabilita.collegamento`
-- Chi la vede: Admin; gli altri gruppi solo se l'amministratore dà il permesso.
-- Comandi: Salva · Prova · Sincronizza
-- Guida: https://aura.statocritico.it/guida/contabilita.html#collegamento
 
 ### Atti
 
@@ -726,6 +566,166 @@ Lo stato di un contratto: quadro economico prima dell'appalto, fasi fatte, salta
 - Comandi: Nuovo adeguamento · Nuova revisione · Importa dal file ISTAT · Prospetto
 - Guida: https://aura.statocritico.it/guida/procedimento.html#revisione
 
+### Contabilità
+
+Riepilogo economico dei contratti, documenti dai file XPWE di PriMus, certificati di pagamento, fatture, revisione dei prezzi e prezzari. AURA non tiene la contabilità dei lavori: la legge.
+
+- Guida: https://aura.statocritico.it/guida/contabilita.html
+- Schede (8): Riepilogo, Fatture, Liquidazione, Computi e SAL, Certificati di pagamento, Revisione prezzi, Prezzari, Gestionale contabile
+
+#### Contabilità → Riepilogo
+
+- A cosa serve: Le fatture di un contratto, e degli incarichi collegati, classificate nelle voci del quadro economico; i limiti verificati separatamente per lavori e somme a disposizione; avanzamento, residui e quadratura. Senza un contratto scelto, tutti i contratti con il semaforo.
+- Permesso: `contabilita.riepilogo`
+- Comandi: Cambia la voce · Aggiungi un contratto · Tutte le verifiche · Scarica
+- Guida: https://aura.statocritico.it/guida/contabilita.html#riepilogo
+
+#### Contabilità → Fatture
+
+- A cosa serve: Fatture elettroniche (XML, .p7m, zip) e PDF letti, controllati e abbinati ai contratti dal CIG, con quote, stati, mandati e scadenzario.
+- Permesso: `contabilita.fatture`
+- Comandi: Carica fatture · Conferma · Scadenzario · Esporta
+- Guida: https://aura.statocritico.it/guida/contabilita.html#fatture
+
+#### Contabilità → Liquidazione
+
+- A cosa serve: Dalla fattura da esaminare alla liquidazione: scarico in blocco per la firma digitale, ricarico dei firmati riconosciuti da soli, assegnazione al contratto e invio agli amministrativi.
+- Permesso: `contabilita.liquidazione`
+- Comandi: Preleva le fatture · Scarica per la firma · Ricarica i firmati · Trasmetti
+- Guida: https://aura.statocritico.it/guida/contabilita.html#liquidazione
+
+#### Contabilità → Computi e SAL
+
+- A cosa serve: I file XPWE di PriMus del contratto: controlli, voci e misure, SAL, confronti e prospetti.
+- Permesso: `contabilita.computi`
+- Comandi: Carica un file XPWE · Nuovo SAL · Confronta · Esporta
+- Guida: https://aura.statocritico.it/guida/contabilita.html#computi
+
+#### Contabilità → Certificati di pagamento
+
+- A cosa serve: Il certificato di pagamento dal SAL, con ogni passaggio del conto, le verifiche, l'emissione e il documento.
+- Permesso: `contabilita.certificati`
+- Comandi: Nuovo certificato · Emetti · Annulla · Documento
+- Guida: https://aura.statocritico.it/guida/contabilita.html#certificati
+
+#### Contabilità → Revisione prezzi
+
+- A cosa serve: Adeguamento straordinario, revisione dei prezzi e indici TOL secondo le regole del 2026, dal file di contabilità in Excel, CSV, OpenOffice o XPWE. È la stessa scheda di Procedimento.
+- Permesso: `contabilita.revisione`
+- Comandi: Nuovo adeguamento · Nuova revisione · Importa dal file ISTAT · Prospetto
+- Guida: https://aura.statocritico.it/guida/contabilita.html#revisione
+
+#### Contabilità → Prezzari
+
+- A cosa serve: Tutti i prezzari regionali, anche superati, come albero di categorie; controllo settimanale dei siti delle Regioni, importazione, ricerca, confronto fra edizioni, XPWE per PriMus, verifica di un computo, analisi dei nuovi prezzi.
+- Permesso: `contabilita.prezzari`
+- Comandi: Importa un prezzario · Filtra le categorie · Accendi tutte le Regioni · Cerca voci · Confronta · Verifica XPWE · Nuovi prezzi
+- Guida: https://aura.statocritico.it/guida/contabilita.html#prezzari
+
+#### Contabilità → Gestionale contabile
+
+- A cosa serve: Da dove AURA prende le fatture: una cartella dell'archivio o il web service del gestionale contabile.
+- Permesso: `contabilita.collegamento`
+- Chi la vede: Admin; gli altri gruppi solo se l'amministratore dà il permesso.
+- Comandi: Salva · Prova · Sincronizza
+- Guida: https://aura.statocritico.it/guida/contabilita.html#collegamento
+
+### BIM
+
+Modelli IFC delle sedi nel browser: visualizzatore 3D con le classi da accendere e spegnere, ricerche e quantità, interferenze, IDS, confronto fra versioni, segnalazioni BCF, giornale dei lavori, scambio con ACDat esterni, ontologia dell'ente.
+
+- Guida: https://aura.statocritico.it/guida/bim.html
+- Schede (8): Sedi, Modelli, Visualizzatore, Esplora, Verifica progetto, Cantiere e BCF, ACDat, Configurazione
+
+#### BIM → Sedi
+
+- A cosa serve: Le sedi con il numero dei loro modelli: quella scelta vale per tutta la voce.
+- Permesso: `bim.sedi`
+- Comandi: Codice, nome o comune · Ambito · Solo con modelli · Apri i modelli della sede
+- Guida: https://aura.statocritico.it/guida/bim.html#sedi
+
+#### BIM → Modelli
+
+- A cosa serve: I modelli IFC della sede: caricamento, disciplina, fase, versioni e conversione.
+- Permesso: `bim.modelli`
+- Comandi: Nuovo modello · Dal computer / Prendi dall'archivio · Apri insieme · Apri · IFC · FRAG · Riconverti · Nuova versione
+- Guida: https://aura.statocritico.it/guida/bim.html#modelli
+- Sotto-schede:
+  - **Caricare un modello**: File .ifc o .ifczip dal computer o dall'archivio; la conversione parte da sola. → https://aura.statocritico.it/guida/bim.html#modelli-carica
+  - **Versioni**: Ogni versione resta: si riapre, si scarica e si confronta. → https://aura.statocritico.it/guida/bim.html#modelli-versioni
+
+#### BIM → Visualizzatore
+
+- A cosa serve: Più modelli insieme nel browser: classi, piani, proprietà, sezioni, misure, viste, colori, piante e tavole.
+- Permesso: `bim.visualizzatore`
+- Comandi: Modelli · Segnala · Classi · Struttura · Sezioni · Misure · Viste · Colora · Tavole
+- Guida: https://aura.statocritico.it/guida/bim.html#visualizzatore
+- Sotto-schede:
+  - **Classi**: Albero delle classi IFC con i nomi in italiano: si accendono e si spengono modelli, classi e tipi. → https://aura.statocritico.it/guida/bim.html#visualizzatore-classi
+  - **Elementi e proprietà**: Proprietà, quantità e materiali dell'elemento scelto; isola, nascondi, trasparenza, struttura per piani. → https://aura.statocritico.it/guida/bim.html#visualizzatore-elementi
+  - **Sezioni e misure**: Tagli orizzontali, verticali, su una faccia o a scatola; lunghezze, aree, angoli e volumi. → https://aura.statocritico.it/guida/bim.html#visualizzatore-sezioni
+  - **Viste e colori**: Viste salvate e colori per valore di una proprietà. → https://aura.statocritico.it/guida/bim.html#visualizzatore-viste
+  - **Piante e tavole**: Piante e prospetti in scala con quote, in DXF, PDF e immagine. → https://aura.statocritico.it/guida/bim.html#visualizzatore-tavole
+
+#### BIM → Esplora
+
+- A cosa serve: Ricerche negli elementi per classe, proprietà, piano, materiale e quantità, con i totali e l'esportazione.
+- Permesso: `bim.esplora`
+- Comandi: Aggiungi filtro · Cerca · Evidenzia · Isola · Raggruppa · Salva la ricerca · Esporta (CSV, Excel, JSON)
+- Guida: https://aura.statocritico.it/guida/bim.html#esplora
+
+#### BIM → Verifica progetto
+
+- A cosa serve: Interferenze, IDS, confronto fra versioni e controllo dell'ontologia; gli esiti diventano segnalazioni.
+- Permesso: `bim.verifica`
+- Comandi: Nuova verifica · Tutti i tipi / Tutti gli stati · Accetta / Ignora / Riporta a nuovo · Ripeti sulle ultime versioni · Crea segnalazione BCF · Torna alla vista normale
+- Guida: https://aura.statocritico.it/guida/bim.html#verifica
+- Sotto-schede:
+  - **Interferenze (clash detection)**: Elementi che si compenetrano, troppo vicini o doppi, fra due gruppi scelti per modello e classe. → https://aura.statocritico.it/guida/bim.html#verifica-interferenze
+  - **IDS**: Controllo delle informazioni richieste da un file IDS, specifica per specifica. → https://aura.statocritico.it/guida/bim.html#verifica-ids
+  - **Confronto fra versioni**: Elementi aggiunti, tolti e modificati fra due versioni. → https://aura.statocritico.it/guida/bim.html#verifica-confronto
+  - **Controllo dell'ontologia**: Elementi non descritti e proprietà mancanti rispetto alle classi dell'ente. → https://aura.statocritico.it/guida/bim.html#verifica-ontologia
+
+#### BIM → Cantiere e BCF
+
+- A cosa serve: Segnalazioni da scambiare in BCF e giornale dei lavori di ogni contratto.
+- Permesso: `bim.cantiere`
+- Comandi: Nuova · Importa BCF · Esporta BCF · Apri nel modello · Pagina di oggi · Copia dal giorno prima · Chiudi · Rettifica · PDF o DOCX
+- Guida: https://aura.statocritico.it/guida/bim.html#cantiere
+- Sotto-schede:
+  - **Segnalazioni**: Titolo, tipo, priorità, stato, scadenza, commenti e viste del modello; BCF 2.1 e 3.0. → https://aura.statocritico.it/guida/bim.html#cantiere-segnalazioni
+  - **Giornale dei lavori**: Una pagina al giorno per contratto; chiusa non si cambia, si aggiunge una rettifica. → https://aura.statocritico.it/guida/bim.html#cantiere-giornale
+
+#### BIM → ACDat
+
+- A cosa serve: Collegamenti con gli ambienti di condivisione dei dati (ACDat, in inglese CDE) di altri enti e progettisti, con lo standard aperto OpenCDE: documenti e segnalazioni.
+- Permesso: `bim.acdat`
+- Chi la vede: All'inizio solo Admin; poi i gruppi a cui la concede. I collegamenti li crea un amministratore.
+- Comandi: Nuovo collegamento · Verifica · Collega il mio account · Associa un progetto · Aggiorna dall'ACDat · Scegli nell'ACDat · Invia modelli · Conferma e invia · Tieni AURA / Prendi l'ACDat
+- Guida: https://aura.statocritico.it/guida/bim.html#acdat
+- Sotto-schede:
+  - **Che cos'è un ACDat**: L'ambiente dove enti, progettisti e imprese si scambiano i documenti di un'opera, e che differenza c'è con AURA. → https://aura.statocritico.it/guida/bim.html#acdat-che-cose
+  - **Collegamenti**: Gli ACDat dell'ente, che cosa offrono davvero e l'account di chi li usa. → https://aura.statocritico.it/guida/bim.html#acdat-collegamenti
+  - **Progetti**: Progetti dell'ACDat associati a una sede e a un contratto. → https://aura.statocritico.it/guida/bim.html#acdat-progetti
+  - **Documenti**: Documenti da prendere e modelli IFC da inviare, con l'anteprima. → https://aura.statocritico.it/guida/bim.html#acdat-documenti
+  - **Segnalazioni**: Segnalazioni BCF scambiate e conflitti; provate finora solo con un servizio simulato. → https://aura.statocritico.it/guida/bim.html#acdat-segnalazioni
+  - **Registro**: Chi ha scambiato che cosa, con chi e con che esito. → https://aura.statocritico.it/guida/bim.html#acdat-registro
+
+#### BIM → Configurazione
+
+- A cosa serve: Stato del servizio, aggiornamenti della libreria, server MCP, cartelle, classi openBIM e ontologia dell'ente.
+- Permesso: `bim.configurazione`
+- Chi la vede: All'inizio solo Admin; poi i gruppi a cui la concede.
+- Comandi: Controlla di nuovo · Controlla ora · Avviso del lunedì · Importa · Nuova classe · Esporta
+- Guida: https://aura.statocritico.it/guida/bim.html#configurazione
+- Sotto-schede:
+  - **Installazione**: Servizio raggiungibile, versioni, conversioni. → https://aura.statocritico.it/guida/bim.html#configurazione-installazione
+  - **Aggiornamenti**: Versioni installate e nuove della libreria; e-mail del lunedì solo se ce n'è una nuova. → https://aura.statocritico.it/guida/bim.html#configurazione-aggiornamenti
+  - **Server MCP**: Il server che fa leggere i modelli all'assistente. → https://aura.statocritico.it/guida/bim.html#configurazione-server-mcp
+  - **Cartelle**: Cartella dei modelli, spazio e limiti. → https://aura.statocritico.it/guida/bim.html#configurazione-cartelle
+  - **Classi openBIM**: IFC4, IFC4X3, dizionari di bSDD e file importati. → https://aura.statocritico.it/guida/bim.html#configurazione-classi
+  - **Ontologia**: Classi dell'ente, proprietà attese e relazioni; Turtle, JSON e IDS. → https://aura.statocritico.it/guida/bim.html#configurazione-ontologia
+
 ### Affitti
 
 Locazioni attive e passive con rate e aggiornamento ISTAT, spese condominiali, immobili da reddito, aste, scadenze, controlli e documenti già compilati.
@@ -842,16 +842,16 @@ Locazioni attive e passive con rate e aggiornamento ISTAT, spese condominiali, i
 
 ### Manutenzione
 
-Elenco degli edifici con la mappa 2D/3D che vola sull'edificio scelto e, nella scheda Padiglioni, le sedi divise in più padiglioni con i loro padiglioni.
+Elenco degli edifici con la mappa e lo stato delle scadenze, padiglioni, autorizzazioni e registri degli impianti (INAIL, ascensori, CRITER, F-gas, AUA, scarichi, locali medici, acqua, illuminazione di emergenza, rivelazione incendi, quadri, scariche atmosferiche, UPS e gruppi elettrogeni, UTA), nuovi impianti e fascicolo per i controlli.
 
 - Guida: https://aura.statocritico.it/guida/manutenzione.html
-- Schede (2): Sedi, Padiglioni
+- Schede (24): Sedi, Padiglioni, Fascicolo, Nuovi impianti, Autorizzazioni, Ascensori, Impianti di terra, ATEX, Illuminazione di emergenza, Rivelazione incendi (IRAI), Quadri elettrici, Scariche atmosferiche, UPS e gruppi elettrogeni, INAIL, PED, Apparecchi di sollevamento, CRITER, F-gas, UTA, Locali medici, Acque a uso umano, Registro eventi, Accreditamento, Referenti
 
 #### Manutenzione → Sedi
 
 - A cosa serve: Elenco degli edifici con ricerca e filtro per ambito e, a fianco, la mappa che vola sull'edificio scelto, in 2D, 3D o Modello (tetti e finestre).
 - Permesso: `manutenzione.sedi`
-- Comandi: Cerca per codice, comune, indirizzo o denominazione · Anche dismessi · Filtra per ambito · Torna all'edificio · 2D / 3D / Modello
+- Comandi: Cerca per codice, comune, indirizzo o denominazione · Anche dismessi · Filtra per ambito · Torna all'edificio · 2D / 3D / Modello · Scadenze (filtro per stato)
 - Guida: https://aura.statocritico.it/guida/manutenzione.html#sedi
 
 #### Manutenzione → Padiglioni
@@ -861,12 +861,144 @@ Elenco degli edifici con la mappa 2D/3D che vola sull'edificio scelto e, nella s
 - Comandi: clic su una sede a sinistra · righe nuove già nella sede scelta
 - Guida: https://aura.statocritico.it/guida/manutenzione.html#padiglioni
 
+#### Manutenzione → Fascicolo
+
+- A cosa serve: Tutte le scadenze di tutte le sedi; scelta una sede o un padiglione, il suo fascicolo con ciò che manca e lo ZIP per i controlli.
+- Permesso: `manutenzione.fascicolo`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#fascicolo
+
+#### Manutenzione → Nuovi impianti
+
+- A cosa serve: A fine lavori si indica la sede, il tipo di impianto, se è stato installato, sostituito o dismesso, le date e le caratteristiche richieste.
+- Permesso: `manutenzione.nuovi_impianti`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#nuovi-impianti
+
+#### Manutenzione → Autorizzazioni
+
+- A cosa serve: I titoli ambientali di ogni sede: AUA ed emissioni; scarichi, fosse e pozzi.
+- Permesso: `manutenzione.autorizzazioni`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#autorizzazioni
+
+#### Manutenzione → Ascensori
+
+- A cosa serve: Ascensori, montacarichi, piattaforme e servoscala, con i loro documenti.
+- Permesso: `manutenzione.ascensori`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#ascensori
+
+#### Manutenzione → Impianti di terra
+
+- A cosa serve: Impianti di messa a terra, con i loro documenti.
+- Permesso: `manutenzione.terra`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#terra
+
+#### Manutenzione → ATEX
+
+- A cosa serve: Luoghi con pericolo di esplosione e i loro impianti elettrici, con i documenti.
+- Permesso: `manutenzione.atex`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#atex
+
+#### Manutenzione → Illuminazione di emergenza
+
+- A cosa serve: Gli impianti di illuminazione di emergenza di ogni sede (apparecchi, autonomia, tipo di prove).
+- Permesso: `manutenzione.illum`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#illum
+
+#### Manutenzione → Rivelazione incendi (IRAI)
+
+- A cosa serve: Gli impianti di rivelazione e allarme incendio: tipo, numero di rivelatori e pulsanti, luogo presidiato.
+- Permesso: `manutenzione.irai`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#irai
+
+#### Manutenzione → Quadri elettrici
+
+- A cosa serve: I quadri elettrici con sigla, tipo, quadro a monte, alimentazione, corrente e data dello schema.
+- Permesso: `manutenzione.quadri`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#quadri
+
+#### Manutenzione → Scariche atmosferiche
+
+- A cosa serve: Valutazioni del rischio da fulmine e impianti di protezione.
+- Permesso: `manutenzione.scariche_atm`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#scariche-atm
+
+#### Manutenzione → UPS e gruppi elettrogeni
+
+- A cosa serve: UPS, gruppi elettrogeni e soccorritori con potenza, servizi alimentati e batterie.
+- Permesso: `manutenzione.ups_ge`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#ups-ge
+
+#### Manutenzione → INAIL
+
+- A cosa serve: Pratiche presentate con il portale CIVA per ogni sede o padiglione, con stato e termine.
+- Permesso: `manutenzione.inail`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#inail
+
+#### Manutenzione → PED
+
+- A cosa serve: Attrezzature a pressione, con i loro documenti.
+- Permesso: `manutenzione.ped`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#ped
+
+#### Manutenzione → Apparecchi di sollevamento
+
+- A cosa serve: Paranchi, gru, piattaforme aeree e carrelli, con i loro documenti.
+- Permesso: `manutenzione.sollevamento`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#sollevamento
+
+#### Manutenzione → CRITER
+
+- A cosa serve: Tiene gli impianti termici registrati nel catasto regionale.
+- Permesso: `manutenzione.criter`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#criter
+
+#### Manutenzione → F-gas
+
+- A cosa serve: Apparecchiature con gas fluorurati: CO2 equivalente, controlli dovuti, divieti di ricarica, documenti e dichiarazioni annuali.
+- Permesso: `manutenzione.fgas`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#fgas
+
+#### Manutenzione → UTA
+
+- A cosa serve: Le unità di trattamento aria con locali serviti, portate, filtri e umidificazione.
+- Permesso: `manutenzione.uta`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#uta
+
+#### Manutenzione → Locali medici
+
+- A cosa serve: Planimetrie con i gruppi dei locali e verbali delle verifiche.
+- Permesso: `manutenzione.locali_medici`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#locali-medici
+
+#### Manutenzione → Acque a uso umano
+
+- A cosa serve: Impianti idrici, valutazioni del rischio, campionamenti e misure, legionella compresa.
+- Permesso: `manutenzione.acqua`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#acqua
+
+#### Manutenzione → Registro eventi
+
+- A cosa serve: Eventi della legionella con interventi ed esiti; il registro si scarica e si importa in Excel.
+- Permesso: `manutenzione.registro_eventi`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#registro-eventi
+
+#### Manutenzione → Accreditamento **[In arrivo]**
+
+- A cosa serve: Requisiti tecnici e documenti per l'autorizzazione all'esercizio e l'accreditamento.
+- Permesso: `manutenzione.sanitaria`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#sanitaria
+
+#### Manutenzione → Referenti
+
+- A cosa serve: Chi firma per ogni sede, con le richieste di sottoscrizione dei locali medici per e-mail.
+- Permesso: `manutenzione.referenti`
+- Guida: https://aura.statocritico.it/guida/manutenzione.html#referenti
+
 ### Prev. incendi
 
 Prevenzione incendi delle sedi: edifici con la mappa, attività soggette del D.P.R. 151/2011 con SCIA, CPI e rinnovi, scadenze, squadra antincendio delle strutture sanitarie ed elenco dell'Allegato I.
 
 - Guida: https://aura.statocritico.it/guida/prevenzione_incendi.html
-- Schede (5): Sedi, Attività soggette, Scadenze, Squadra antincendio, Elenco DPR 151
+- Schede (6): Sedi, Attività soggette, Scadenze, Documenti VVF, Squadra antincendio, Elenco DPR 151
 
 #### Prev. incendi → Sedi
 
@@ -892,6 +1024,13 @@ Prevenzione incendi delle sedi: edifici con la mappa, attività soggette del D.P
 - Comandi: Periodo (3 mesi, 6 mesi, 1 anno, 2 anni, tutti)
 - Guida: https://aura.statocritico.it/guida/prevenzione_incendi.html#scadenze
 
+#### Prev. incendi → Documenti VVF
+
+- A cosa serve: I PDF e le planimetrie della cartella VVF di ogni ambito, sede per sede.
+- Permesso: `prevenzione_incendi.documenti`
+- Comandi: Cerca una sede · Apri / Scarica
+- Guida: https://aura.statocritico.it/guida/prevenzione_incendi.html#documenti
+
 #### Prev. incendi → Squadra antincendio
 
 - A cosa serve: Calcolo dei componenti aggiuntivi della squadra (D.M. 19/3/2015, Titolo V), classi della RTV V.11, posti letto da SISEPS, attività della sede e scadenze del piano di adeguamento.
@@ -911,7 +1050,7 @@ Prevenzione incendi delle sedi: edifici con la mappa, attività soggette del D.P
 Energia delle sedi: edifici con la mappa e la scheda di ogni sede, APE e diagnosi, interventi di efficientamento, impianti di produzione disegnati sul 3D, contatori e consumi, curve di carico, convenzioni, CER, GSE, ARERA.
 
 - Guida: https://aura.statocritico.it/guida/energia.html
-- Schede (15): Sedi, APE, Diagnosi, Interventi, Autoproduzione, Officine, Clienti nascosti, Contatori, Curve di carico, Utenze, CER, GSE, ARERA, Rendicontazioni, Collegamenti
+- Schede (16): Sedi, APE, Diagnosi, Interventi, Autoproduzione, Officine, Clienti nascosti, Contatori, Curve di carico, Utenze, Cabine e depositi, CER, GSE, ARERA, Rendicontazioni, Collegamenti
 
 #### Energia → Sedi
 
@@ -1014,6 +1153,12 @@ Energia delle sedi: edifici con la mappa e la scheda di ogni sede, APE e diagnos
 - Sotto-schede:
   - **Punti**: Contatori di ogni convenzione. → https://aura.statocritico.it/guida/energia.html#utenze-punti
   - **Moduli di adesione**: Compila il modulo Excel della centrale di committenza con i punti scelti. → https://aura.statocritico.it/guida/energia.html#utenze-moduli
+
+#### Energia → Cabine e depositi
+
+- A cosa serve: Cabine di media tensione con le verifiche delle protezioni; depositi di carburante con i serbatoi e gli adempimenti verso le dogane.
+- Permesso: `energia.cabine_depositi`
+- Guida: https://aura.statocritico.it/guida/energia.html#cabine-depositi
 
 #### Energia → CER
 
@@ -1325,7 +1470,7 @@ Configurazione dell'ente: accesso, organizzazione (profilo, strutture, gruppi, u
 - A cosa serve: Ogni richiesta ai modelli di IA (chi, quando, funzione, modello, interno o esterno, esito, durata), mai i testi; filtri, riepilogo, CSV, conservazione.
 - Permesso: `amministrazione.registro_ia`
 - Chi la vede: Solo amministratori (anche se un gruppo avesse la scheda).
-- Comandi: Esporta CSV · Conservazione del registro IA
+- Comandi: Scarica (Excel, LibreOffice, CSV) · Conservazione del registro IA
 - Guida: https://aura.statocritico.it/guida/amministrazione.html#registro-ia
 
 #### Amministrazione → Pacchetti
@@ -1847,6 +1992,7 @@ firewall. https://aura.statocritico.it/installazione.html#rete-uscita
 **Funzioni segnate «In arrivo»** nel menu (non ancora disponibili):
 
 - Patrimonio → Rendicontazioni: Rendicontazioni del patrimonio. → https://aura.statocritico.it/guida/patrimonio.html#rendicontazioni
+- Manutenzione → Accreditamento: Requisiti tecnici e documenti per l'autorizzazione all'esercizio e l'accreditamento. → https://aura.statocritico.it/guida/manutenzione.html#sanitaria
 - Manutenzione: le funzioni specifiche (per esempio interventi programmati); oggi la voce mostra l'elenco degli
   edifici con la mappa. → https://aura.statocritico.it/per/manutenzione-energia.html#in-breve
 
@@ -2033,27 +2179,27 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 - **Patrimonio** — https://aura.statocritico.it/guida/patrimonio.html  
   Guida di Patrimonio: mappa, sedi e superfici, Identifica, ambiti, comuni, padiglioni, catasto, visure SISTER con SPID o CIE, rendicontazioni.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Vedi anche `#vedi-anche`
-- **BIM** — https://aura.statocritico.it/guida/bim.html  
-  Guida di BIM: modelli IFC delle sedi, visualizzatore 3D con classi e sezioni, ricerche e quantità, interferenze, IDS, confronto fra versioni, segnalazioni BCF, giornale dei lavori, scambio con ACDat esterni, ontologia.
-  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
 - **Contratti** — https://aura.statocritico.it/guida/contratti.html  
   Guida di Contratti: nuovi affidamenti dal modulo del RUP, CPV e CCNL, codici, famiglie, scheda del contratto, ordini di lavoro, ruoli, operatori, RUP.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più I codici dei contratti `#codici-contratto` · Vedi anche `#vedi-anche`
-- **Contabilità** — https://aura.statocritico.it/guida/contabilita.html  
-  Guida di Contabilità: file XPWE di PriMus, SAL, certificati di pagamento, revisione prezzi, prezzari, fatture elettroniche, liquidazione, riepilogo con i limiti di spesa e collegamento al gestionale contabile.
-  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
 - **Atti** — https://aura.statocritico.it/guida/atti.html  
   Guida di Atti: i miei atti, nuovo atto, redazione e versioni, assistente con citazioni verificate, fasi 00-99, libreria normativa, controllo atti, modelli e checklist.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Vedi anche `#vedi-anche`
 - **Procedimento** — https://aura.statocritico.it/guida/procedimento.html  
   Guida di Procedimento: quadro economico prima dell'appalto, fasi del contratto fatte e saltate, attività, corrispondenza e protocollo, riepilogo con i limiti di spesa, CRE e collaudo, incarichi collegati, adeguamento e revisione dei prezzi.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica`
+- **Contabilità** — https://aura.statocritico.it/guida/contabilita.html  
+  Guida di Contabilità: file XPWE di PriMus, SAL, certificati di pagamento, revisione prezzi, prezzari, fatture elettroniche, liquidazione, riepilogo con i limiti di spesa e collegamento al gestionale contabile.
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
+- **BIM** — https://aura.statocritico.it/guida/bim.html  
+  Guida di BIM: modelli IFC delle sedi, visualizzatore 3D con classi e sezioni, ricerche e quantità, interferenze, IDS, confronto fra versioni, segnalazioni BCF, giornale dei lavori, scambio con ACDat esterni, ontologia.
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
 - **Affitti** — https://aura.statocritico.it/guida/affitti.html  
   Guida di Affitti: locazioni attive e passive, rate, arretrati, aggiornamento ISTAT, spese condominiali, resa degli immobili da reddito, aste, scadenze, indagini e documenti già compilati.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica`
 - **Manutenzione** — https://aura.statocritico.it/guida/manutenzione.html  
-  Guida di Manutenzione: elenco degli edifici con la mappa 2D, 3D e Modello e le sedi divise in padiglioni.
-  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
+  Guida di Manutenzione: edifici con la mappa e lo stato delle scadenze, fascicolo, autorizzazioni e impianti con i loro documenti.
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Impianti censiti: come funzionano `#impianti-tecnici` · Vedi anche `#vedi-anche`
 - **Prev. incendi** — https://aura.statocritico.it/guida/prevenzione_incendi.html  
   Guida di Prev. incendi: attività soggette delle sedi (D.P.R. 151/2011), SCIA e rinnovi, scadenze, squadra antincendio delle strutture sanitarie, elenco dell'Allegato I.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
@@ -2092,7 +2238,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 Questo file è **generato** dal generatore del sito (`sito/_build/genera.py` con `sito/_build/genera_agenti.py`,
 nel repository https://github.com/StatoCritico/AURA) a ogni rigenerazione del sito, dalle stesse fonti delle pagine:
 
-- `sito/_build/dati/menu.json`: 15 voci, 104 schede, 173 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
+- `sito/_build/dati/menu.json`: 15 voci, 128 schede, 173 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
 - le 41 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
 - i testi fissi in `sito/_build/pagine/agenti/*.md` (identità, regole di dominio, assistente, installazione, limiti, glossario, regole per rispondere), scritti dalle schede tecniche delle funzioni (`sito/_build/dati/funzioni.md`) e dalle pagine del sito;
 - `CHANGELOG.md` (codice di AURA): data delle ultime novità;

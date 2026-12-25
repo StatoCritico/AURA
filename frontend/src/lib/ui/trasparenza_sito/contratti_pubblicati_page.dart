@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
-import '../../util/download.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'obblighi_page.dart' show apriSito, percorsoTrasparenzaSito;
 
 /// Trasparenza → Contratti pubblicati (22/12/2026): confronto dei CIG dei contratti di AURA con gli elenchi del sito
@@ -108,17 +108,24 @@ class _ContrattiPubblicatiPageState extends State<ContrattiPubblicatiPage> {
                   ),
                 OutlinedButton.icon(onPressed: _ricarica, icon: const Icon(Icons.refresh), label: const Text('Aggiorna')),
                 if (_vista == 'da_verificare')
-                  AzioneModifica(
-                    child: OutlinedButton.icon(
+                  // le colonne del portale di pubblicazione, una riga per CIG
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Text('Per il portale:'),
+                    ScaricaTabella.server(
                       key: const Key('esporta'),
-                      onPressed: consentito(
-                          context,
-                          () => salvaFile(_api, '$percorsoTrasparenzaSito/contratti/da-pubblicare.xlsx', 'contratti_da_pubblicare.xlsx',
-                              query: {'anno_dal': '$_annoDal'})),
-                      icon: const Icon(Icons.download),
-                      label: const Text('Excel per il portale'),
+                      titolo: 'Contratti da pubblicare',
+                      percorso: '$percorsoTrasparenzaSito/contratti/da-pubblicare.xlsx',
+                      query: () => {'anno_dal': '$_annoDal'},
                     ),
-                  ),
+                  ]),
+                if (_vista == 'sito')
+                  ScaricaTabella.server(
+                    titolo: 'Righe pubblicate sul sito',
+                    percorso: '$percorsoTrasparenzaSito/contratti/sito',
+                    query: () => {'q': _cerca.text.trim()},
+                  )
+                else if ((d[_vista] as List).isNotEmpty)
+                  _scarica(vista.$2, [for (final r in d[_vista] as List) r as Map<String, dynamic>]),
               ]),
             ),
             Padding(
@@ -154,6 +161,29 @@ class _ContrattiPubblicatiPageState extends State<ContrattiPubblicatiPage> {
           ]);
         },
       );
+
+  Widget _scarica(String titolo, List<Map<String, dynamic>> righe) => _vista == 'righe_da_controllare'
+      ? ScaricaTabella(
+          titolo: titolo,
+          intestazioni: const ['CIG', 'Oggetto', 'Elenco', 'Data', 'Segnalazioni', 'Collegamento'],
+          righe: () => [
+            for (final r in righe)
+              [r['cig'], r['oggetto'], r['elenco'], r['data'], (r['segnalazioni'] as List? ?? const []).join('; '),
+                r['link_dettaglio'] ?? r['link_documento'] ?? r['link_bdncp']],
+          ],
+        )
+      : ScaricaTabella(
+          titolo: titolo,
+          intestazioni: const ['Codice', 'Oggetto', 'CIG', 'Categoria', 'Operatore', 'Determina', 'RUP', 'Sul sito', 'Segnalazioni', 'Motivo'],
+          righe: () => [
+            for (final r in righe)
+              [
+                r['codice'], r['oggetto'], (r['cig'] as List).join(', '), r['categoria_nome'], r['operatore'], r['determina'], r['rup'],
+                [for (final s in r['sito'] as List? ?? const []) '${s['elenco']}${s['data'] == null ? '' : ', ${formatData(s['data'])}'}'].join('; '),
+                (r['segnalazioni'] as List? ?? const []).join('; '), r['motivo'],
+              ],
+          ],
+        );
 
   Widget _elenco(List<Map<String, dynamic>> righe) => righe.isEmpty
       ? const Center(child: Text('Nessuna riga'))

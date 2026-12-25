@@ -107,7 +107,8 @@ def file_documenti(cartella_argomento: Path, di_aura: set[str], radice: Path) ->
 
 async def aggiorna(db: AsyncSession, ente_id: str, radice: Path, cartelle: dict[str, Path], indicizzatore,
                    fase=None) -> dict:  # fmt: skip
-    """Allinea le fonti `cartella` di ogni argomento (id → cartella) ai file dell'utente (senza commit)."""
+    """Allinea le fonti `cartella` di ogni argomento (id → cartella) ai file dell'utente. Salva documento per documento:
+    nessuna transazione resta aperta mentre si legge un file o si aspettano i vettori (indicizza.libera)."""
     fase = fase or (lambda _t: None)
     esito = EsitoCartella()
     # file scritti da AURA per le schede dell'archivio (anche quelli di altre fonti)
@@ -144,6 +145,7 @@ async def aggiorna(db: AsyncSession, ente_id: str, radice: Path, cartelle: dict[
                 continue
             da_leggere += 1
             fase(f"documenti della cartella: {cartella.name} {i}/{len(file)}")
+            await db.commit()
             try:
                 testo = await estrai_testo(p.read_bytes(), p.suffix.lower())
             except (OSError, ValueError) as e:
@@ -169,6 +171,7 @@ async def aggiorna(db: AsyncSession, ente_id: str, radice: Path, cartelle: dict[
             f.impronta_testo = T.impronta(passaggi)
             f.testo_aggiornato_il = M.adesso()
             f.errore = None if passaggi else "nessun testo estratto (scansione senza OCR?)"
+            await db.commit()
             esito.letti += 1
         # file tolti, spostati o rinominati
         for k, f in esistenti.items():

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'acdat.dart';
 import 'api_bim.dart';
 import 'comuni_bim.dart';
@@ -89,6 +90,16 @@ class _ProgettiAcdatState extends State<ProgettiAcdat> {
                   label: const Text('Associa un progetto'),
                 ),
               ),
+              ScaricaTabella.mappe(titolo: 'Progetti ACDat', elenco: progetti, colonne: {
+                'Progetto': 'nome',
+                'ACDat': 'collegamento',
+                'Sede': 'sede',
+                'Contratto': 'contratto',
+                'Aggiornamento': (p) => _ogni['${p['ogni_minuti']}'] ?? 'ogni ${p['ogni_minuti']} minuti',
+                'Ultimo riuscito': (p) => dataOra(p['allineato_il']),
+                'Conflitti': (p) => oggettoDi(p['segnalazioni'])['conflitto'],
+                'Esito': 'esito',
+              }),
             ]),
             const SizedBox(height: 12),
             if (progetti.isEmpty)

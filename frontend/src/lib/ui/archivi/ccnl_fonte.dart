@@ -6,6 +6,7 @@ import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import '../contratti/ccnl_api.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 
 /// Riquadro «Contratti collettivi (CNEL)» di Archivi → Aggiornamenti → Fonti (20/12/2026): elenco dei
 /// CCNL dell'Archivio nazionale del CNEL usato dalle proposte di AURA per gli affidamenti. Il worker lo
@@ -154,7 +155,13 @@ class _RiquadroCcnlState extends State<RiquadroCcnl> {
             if (s['pagina_cnel'] case final String pagina) SelectableText(pagina),
             if (storico.isNotEmpty) ...[
               const SizedBox(height: 8),
-              Text('Ultimi aggiornamenti', style: Theme.of(context).textTheme.titleSmall),
+              Row(children: [
+                Flexible(child: Text('Ultimi aggiornamenti', style: Theme.of(context).textTheme.titleSmall)),
+                ScaricaTabella.mappe(titolo: 'Aggiornamenti dei CCNL', elenco: storico, colonne: const {
+                  'Data': 'creato_il', 'Conclusa il': 'concluso_il', 'Fonte': 'fonte', 'File': 'file_nome', 'Stato': 'stato', 'Versione': 'versione',
+                  'CCNL validi': 'contratti', 'Aggiunti': 'aggiunti', 'Modificati': 'modificati', 'Ritirati': 'ritirati', 'Messaggio': 'messaggio',
+                }),
+              ]),
               for (final r in storico.take(5)) ...[
                 Text(_riga(r), style: TextStyle(color: r['stato'] == 'errore' ? Theme.of(context).colorScheme.error : null)),
                 if ((r['messaggio'] as String?)?.isNotEmpty ?? false)

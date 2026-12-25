@@ -23,10 +23,11 @@ from auth.ldap import ConfigLdap
 from auth.oidc import ClienteOidc, ConfigKeycloakIn, ConfigOidc, ErroreOidc
 from deps import amministratore_ente, audit, autenticato, db, ente, risorse, utente
 from schemas import UtenteOut
-from web import ErroreApi, allegato, corpo, file_caricato, nessun_contenuto
+from web import ErroreApi, allegato, allegato_foglio, corpo, file_caricato, nessun_contenuto
 from common.models import Ente, Gruppo, OrigineUtente, Ruolo, Struttura, User
 from common import gruppi as G
 from common import posta
+from common.patrimonio import fogli
 from common.cifratura import ErroreCifratura
 from common.cifratura import cifra as cifra_segreto
 from common.rag import RagClient, RagError, cifra
@@ -623,7 +624,7 @@ COLONNE_CSV = ("codice", "descrizione", "padre", *_RECAPITI)
 @bp.get("/strutture/esporta")
 @amministratore_ente
 async def esporta_strutture():
-    """Modello CSV per l'importazione (separatore ";", UTF-8 con BOM per Excel): le strutture
+    """Foglio per l'importazione (`formato` csv, predefinito, xlsx o ods): le strutture
     presenti in ordine di albero o, se non ce ne sono, solo l'intestazione."""
     strutture = await _strutture(db())
     codici = {s.id: s.codice for s in strutture}
@@ -638,17 +639,12 @@ async def esporta_strutture():
             visita(s.id)
 
     visita(None)
-    testo = io.StringIO()
-    scrittore = csv.writer(testo, delimiter=";", lineterminator="\r\n")
-    scrittore.writerow(COLONNE_CSV)
-    for s in ordinate:
-        scrittore.writerow([s.codice, s.descrizione, codici.get(s.padre_id, ""),
-                            *[getattr(s, k) or "" for k in _RECAPITI]])  # fmt: skip
-    return allegato(("\ufeff" + testo.getvalue()).encode("utf-8"), "text/csv", "strutture.csv")
+    righe = [[s.codice, s.descrizione, codici.get(s.padre_id, ""), *[getattr(s, k) or "" for k in _RECAPITI]] for s in ordinate]
+    return allegato_foglio(list(COLONNE_CSV), righe, "strutture", foglio="Strutture")
 
 
 def _righe_importazione(contenuto: bytes, nome: str) -> list[dict[str, str]]:
-    """Righe di un file Excel (.xlsx) o CSV con le colonne codice, descrizione e padre
+    """Righe di un file Excel (.xlsx), LibreOffice (.ods) o CSV con le colonne codice, descrizione e padre
     (codice della struttura superiore, facoltativo); la prima riga è l'intestazione."""
     if nome.lower().endswith(".xlsx"):
         import openpyxl
@@ -658,9 +654,12 @@ def _righe_importazione(contenuto: bytes, nome: str) -> list[dict[str, str]]:
     elif nome.lower().endswith(".csv"):
         testo = contenuto.decode("utf-8-sig", errors="replace")
         dialetto = csv.Sniffer().sniff(testo.split("\n", 1)[0], delimiters=";,\t")
-        tabella = [[v.strip() for v in r] for r in csv.reader(io.StringIO(testo), dialetto)]
+        tabella = [[fogli.senza_apostrofo(v).strip() for v in r] for r in csv.reader(io.StringIO(testo), dialetto)]
+    elif nome.lower().endswith(".ods"):
+        titoli, dati = fogli.leggi(contenuto, nome)
+        tabella = [["" if v is None else str(v).strip() for v in r] for r in (titoli, *dati)]
     else:
-        raise ErroreApi(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "Formato non ammesso: usa un file .xlsx o .csv")
+        raise ErroreApi(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "Formato non ammesso: usa un file .xlsx, .ods o .csv")
     if not tabella:
         return []
     intestazione = [c.lower() for c in tabella[0]]

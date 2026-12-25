@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../comuni.dart';
 import '../crediti.dart';
+import '../scarica_tabella.dart';
 
 /// AURA come server MCP (progettazione/aura_mcp.md): chiavi personali con cui un client esterno
 /// (LibreChat, Claude...) usa gli strumenti di AURA con i permessi dell'utente della chiave.
@@ -236,7 +237,13 @@ class _ChiaviMcpDialogState extends State<ChiaviMcpDialog> {
             ),
           if (info != null) ...[
             const SizedBox(height: 12),
-            Text('Strumenti che puoi usare (${strumenti.length})', style: tema.textTheme.titleSmall),
+            Row(children: [
+              Flexible(child: Text('Strumenti che puoi usare (${strumenti.length})', style: tema.textTheme.titleSmall)),
+              // le chiavi non si scaricano (nemmeno il prefisso): solo l'elenco degli strumenti
+              ScaricaTabella.mappe(titolo: 'Strumenti MCP', voce: 'home', elenco: strumenti, colonne: const {
+                'Strumento': 'nome', 'Titolo': 'titolo', 'Descrizione': 'descrizione', 'Esterno': 'esterno',
+              }),
+            ]),
             const SizedBox(height: 4),
             Text('Al massimo ${(info['limite'] as Map?)?['chiamate']} chiamate ogni '
                 '${(info['limite'] as Map?)?['minuti']} minuti per chiave. I calcoli sono di supporto e vanno '

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'acdat.dart';
 import 'acdat_invio.dart';
 import 'comuni_bim.dart';
@@ -144,7 +145,19 @@ class _SegnalazioniAcdatState extends State<SegnalazioniAcdat> {
                 riprova: _carica,
                 builder: (context, righe) => righe.isEmpty
                     ? const Center(child: Text('Nessuna segnalazione: usa «Aggiorna dall\'ACDat» nella scheda Progetti.'))
-                    : ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 16), children: [for (final s in righe) _riga(s)]),
+                    : ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 16), children: [
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: ScaricaTabella.mappe(titolo: 'Segnalazioni ACDat', elenco: righe, colonne: {
+                            'Numero': 'numero',
+                            'Titolo': 'titolo',
+                            'Confronto': (s) => _stati[s['stato']]?.$1 ?? s['stato'],
+                            'Stato': 'stato_bcf',
+                            'Numero nell\'ACDat': 'id_server',
+                          }),
+                        ),
+                        for (final s in righe) _riga(s),
+                      ]),
               ),
             ),
           ]);

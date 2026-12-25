@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../stato/auth_state.dart';
 import '../../util/download.dart';
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import '../visualizzatore_pdf.dart';
 import 'libreria_page.dart' show ConsultaArticolo;
 import '../../util/scelta_file.dart';
@@ -151,6 +152,20 @@ class _NormeManualiState extends State<NormeManuali> {
                 ),
               )
             : ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 88), children: [
+                // una riga per testo (una norma può averne più d'uno, con vigenze diverse)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: ScaricaTabella(
+                    titolo: 'Norme inserite',
+                    intestazioni: const ['Norma', 'Tipo', 'Numero', 'Data', 'Titolo', 'Abrogata dal', 'In vigore dal', 'File', 'Stato del testo'],
+                    righe: () => [
+                      for (final n in lista.cast<Map<String, dynamic>>())
+                        for (final t in (n['testi'] as List).isEmpty ? const [<String, dynamic>{}] : (n['testi'] as List).cast<Map>())
+                          [n['citazione'], n['tipo_descrizione'], n['numero'], n['data_provvedimento'], n['titolo'], n['abrogata_dal'],
+                            t['vigenza_inizio'], t['file_nome'], t['stato']],
+                    ],
+                  ),
+                ),
                 for (final n in lista.cast<Map<String, dynamic>>())
                   _schedaNorma(n, puoGestire),
               ]),

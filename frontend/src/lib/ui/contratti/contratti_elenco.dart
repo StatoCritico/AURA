@@ -330,6 +330,8 @@ class _ElencoContrattiState extends State<ElencoContratti> {
         builder: (context, anni) => FutureBuilder<List<Map<String, dynamic>>>(
           future: _contratti,
           builder: (context, snap) => TabellaScheda(
+            titolo: 'Contratti',
+            solaConsultazione: widget.solaLettura ? true : null,
             schede: widget.schede,
             controllerSchede: widget.controllerSchede,
             filtri: _filtri(anni.data ?? const []),

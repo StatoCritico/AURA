@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../stato/auth_state.dart';
-import '../../util/download.dart';
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'comune.dart';
 import '../permessi.dart';
 
@@ -194,7 +194,23 @@ class _MonitoraggioTabState extends State<MonitoraggioTab> {
     if (voci.isEmpty) return const Center(child: Text('Nessuna misura da dichiarare per la struttura.'));
     final fatte = voci.where((v) => v['dichiarazione'] != null).length;
     return ListView(padding: const EdgeInsets.all(16), children: [
-      Text('$fatte dichiarate su ${voci.length}'),
+      Row(children: [
+        Expanded(child: Text('$fatte dichiarate su ${voci.length}')),
+        ScaricaTabella(
+          titolo: 'Misure da dichiarare $_anno',
+          intestazioni: const ['Processo', 'Denominazione', 'Attività', 'Rischio', 'Misura', 'Descrizione', 'Trasversale', 'Attuazione', 'Verifica'],
+          righe: () => [
+            for (final v in voci)
+              if (v['contesto'] case final Map c)
+                [
+                  c['processo']['codice'], c['processo']['denominazione'], c['attivita']['codice'], c['rischio']['codice'],
+                  c['misura']['codice'], c['misura']['descrizione'], v['trasversale'] == true,
+                  _attuazione[(v['dichiarazione'] as Map?)?['stato_attuazione']] ?? 'Da dichiarare',
+                  _statiVerifica[(v['dichiarazione'] as Map?)?['stato_verifica']],
+                ],
+          ],
+        ),
+      ]),
       for (final v in voci)
         Card(
           child: ListTile(
@@ -230,12 +246,11 @@ class _MonitoraggioTabState extends State<MonitoraggioTab> {
                 _carica();
               },
             ),
-          AzioneModifica(child: TextButton.icon(
-            icon: const Icon(Icons.download),
-            label: const Text('Excel'),
-            onPressed: () => salvaFile(apiDi(context), '$_base/esporta', 'monitoraggio_$_anno.xlsx',
-                query: {'struttura': ?_struttura, 'stato_verifica': ?_filtroVerifica}),
-          )),
+          ScaricaTabella.server(
+            titolo: 'Monitoraggio $_anno',
+            percorso: '$_base/esporta',
+            query: () => {'struttura': ?_struttura, 'stato_verifica': ?_filtroVerifica},
+          ),
         ]),
       ),
       Expanded(
@@ -282,6 +297,18 @@ class _MonitoraggioTabState extends State<MonitoraggioTab> {
       ),
       Sezione(
         titolo: 'Per struttura',
+        azioni: [
+          ScaricaTabella(
+            titolo: 'Monitoraggio $_anno per struttura',
+            intestazioni: const ['Codice', 'Struttura', 'Attese', 'Dichiarate', 'Attuate', 'Parziali', 'Non attuate', '% attuate',
+                'Verificate', 'Contestate'], // fmt: skip
+            righe: () => [
+              for (final s in (c['strutture'] as List).cast<Map<String, dynamic>>())
+                [s['codice'], s['descrizione'], s['attese'], s['totale'], s['attuate'], s['parziali'], s['non_attuate'],
+                  s['percentuale_attuate'], s['verificate'], s['contestate']],
+            ],
+          ),
+        ],
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: DataTable(columns: const [
@@ -303,6 +330,16 @@ class _MonitoraggioTabState extends State<MonitoraggioTab> {
       ),
       Sezione(
         titolo: 'Confronto tra gli anni',
+        azioni: [
+          ScaricaTabella(
+            titolo: 'Monitoraggio, confronto tra gli anni',
+            intestazioni: const ['Anno', 'Dichiarazioni', '% attuate', 'Verificate', 'Contestate'],
+            righe: () => [
+              for (final a in (c['anni'] as List).cast<Map<String, dynamic>>())
+                [a['anno'], a['totale'], a['percentuale_attuate'], a['verificate'], a['contestate']],
+            ],
+          ),
+        ],
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: DataTable(columns: const [

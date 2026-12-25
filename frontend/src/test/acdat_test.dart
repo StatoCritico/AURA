@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:atti_pa/ui/scarica_tabella.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -189,11 +190,17 @@ void _leggibile(WidgetTester tester) {
 void main() {
   for (final (nome, misura) in [('computer', _computer), ('telefono 360 px', _telefono)]) {
     testWidgets('ogni sottoscheda, la matrice e le finestre ($nome)', (tester) async {
+      final titoli = <String>{};
       for (var i = 0; i < AcdatScheda.schede.length; i++) {
         await _apri(tester, scheda: i, misura: misura);
         expect(tester.takeException(), isNull, reason: '$i');
+        for (final t in tester.widgetList<ScaricaTabella>(find.byType(ScaricaTabella))) {
+          expect((await t.righe!()).first.length, t.intestazioni!.length, reason: t.titolo);
+          titoli.add(t.titolo);
+        }
         if (misura == _telefono) _leggibile(tester);
       }
+      expect(titoli, hasLength(5));
       await _apri(tester, misura: misura);
       await _tocca(tester, find.textContaining('Che cosa offre'));
       expect(tester.takeException(), isNull);

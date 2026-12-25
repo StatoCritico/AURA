@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart' hide numero;
 import 'prezzari_comune.dart';
 
 /// Ricerca delle voci per codice o parole, con capitolo e unità di misura. Con [scegli] un tocco restituisce la voce (analisi di un
@@ -80,6 +81,10 @@ class _RicercaVociState extends State<RicercaVoci> {
     } catch (_) {/* i filtri restano vuoti: la ricerca funziona lo stesso */}
   }
 
+  Map<String, String> get _query => {
+        'q': _testo.text, 'prezzario': ?_prezzario, 'capitolo': ?_capitolo, 'um': ?_um, if (_perPrezzo) 'ordina': 'prezzo', //
+      };
+
   Future<void> _cerca({bool altre = false}) async {
     final giro = ++_giro;
     setState(() {
@@ -88,7 +93,7 @@ class _RicercaVociState extends State<RicercaVoci> {
     });
     try {
       final r = await widget.stato.api.get('$basePrezzari/voci', query: {
-        'q': _testo.text, 'prezzario': ?_prezzario, 'capitolo': ?_capitolo, 'um': ?_um, if (_perPrezzo) 'ordina': 'prezzo', //
+        ..._query, //
         'n': '50', if (altre) 'da': '${_voci.length}', //
       }) as Dati;
       if (!mounted || giro != _giro) return;
@@ -191,7 +196,19 @@ class _RicercaVociState extends State<RicercaVoci> {
             const SizedBox(height: 4),
             if (_lavoro) const LinearProgressIndicator() else const SizedBox(height: 4),
             if (_errore != null) Text('$_errore', style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            if (_totale != null) Text(_totale == 0 ? 'Nessuna voce: prova con meno parole o in tutti i prezzari' : '$_totale voci', style: Theme.of(context).textTheme.bodySmall),
+            if (_totale != null)
+              Row(children: [
+                Expanded(
+                    child: Text(_totale == 0 ? 'Nessuna voce: prova con meno parole o in tutti i prezzari' : '$_totale voci', style: Theme.of(context).textTheme.bodySmall)),
+                ScaricaTabella.mappe(
+                  titolo: 'Voci trovate',
+                  elenco: _voci,
+                  totale: _totale,
+                  tutte: () => ScaricaTabella.tutteLePagine(_totale!,
+                      (lette) async => (await widget.stato.api.get('$basePrezzari/voci', query: {..._query, 'n': '100', 'da': '$lette'}) as Map)['voci'] as List),
+                  colonne: colonneVoci,
+                ),
+              ]),
           ]);
         }
         if (i == _voci.length + 1) {

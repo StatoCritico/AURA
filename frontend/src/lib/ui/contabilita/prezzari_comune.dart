@@ -190,6 +190,12 @@ Future<void> esportaPrezzario(BuildContext context, StatoPrezzari stato, Dati p,
   }
 }
 
+/// Colonne delle voci di un prezzario in «Scarica».
+final colonneVoci = <String, Object>{
+  'Codice': 'codice', 'Descrizione': 'descrizione', 'U.M.': 'um', 'Prezzo €': (Map v) => num.tryParse('${v['prezzo']}'),
+  'Manodopera %': (Map v) => num.tryParse('${v['manodopera']}'), 'Capitolo': 'capitolo', 'Prezzario': 'prezzario', //
+};
+
 const formatiUscita = {'xpwe': 'XPWE per PriMus', 'xlsx': 'Excel', 'csv': 'CSV', 'pdf': 'Elenco prezzi PDF'};
 
 String opzioniJson(Map<String, Object?> o) => jsonEncode(o);

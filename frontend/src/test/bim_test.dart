@@ -16,6 +16,7 @@ import 'package:atti_pa/ui/bim/visualizzatore.dart';
 import 'package:atti_pa/ui/comuni.dart';
 import 'package:atti_pa/ui/navigazione.dart';
 import 'package:atti_pa/ui/permessi.dart';
+import 'package:atti_pa/ui/scarica_tabella.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -267,6 +268,17 @@ Future<void> _tocca(WidgetTester tester, Finder f) async {
 
 Finder _k(String chiave) => find.byKey(ValueKey(chiave));
 
+/// Le tabelle in vista si scaricano: titoli e righe, con le stesse colonne ([titoli] raccoglie quelle non vuote).
+Future<void> scaricabili(WidgetTester tester, Set<String> titoli) async {
+  for (final t in tester.widgetList<ScaricaTabella>(find.byType(ScaricaTabella))) {
+    final righe = await t.righe!();
+    for (final r in righe) {
+      expect(r.length, t.intestazioni!.length, reason: t.titolo);
+    }
+    if (righe.isNotEmpty) titoli.add(t.titolo);
+  }
+}
+
 void main() {
   test('misura di un\'interferenza in parole', () {
     String m(String tipo, num? d, [bool circa = false]) => misuraClash({'tipo': tipo, 'distanza_mm': d, 'approssimata': circa});
@@ -280,18 +292,22 @@ void main() {
 
   for (final (nome, misura) in [('computer', _computer), ('telefono 360 px', _telefono)]) {
     testWidgets('ogni scheda e sottoscheda si apre ($nome)', (tester) async {
+      final titoli = <String>{};
       for (final v in BimPage.voci) {
         await _bim(tester, v.$2, misura: misura);
         expect(tester.takeException(), isNull, reason: v.$2);
+        await scaricabili(tester, titoli);
         if (misura == _telefono) _leggibile(tester);
         final sotto = switch (v.$2) { 'Cantiere e BCF' => 2, 'ACDat' => 5, 'Configurazione' => 6, _ => 0 };
         for (var i = 1; i < sotto; i++) {
           tester.widget<BarraSchede>(find.byType(BarraSchede).last).controller!.animateTo(i);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull, reason: '${v.$2} $i');
+          await scaricabili(tester, titoli);
           if (misura == _telefono) _leggibile(tester);
         }
       }
+      expect(titoli, containsAll(['Sedi con i modelli', 'Modelli BIM', 'Verifiche dei modelli', 'Segnalazioni BCF', 'Classi dell\'ente']));
     });
   }
 
@@ -506,6 +522,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(_k('esito-k1'), findsOneWidget);
       expect(find.text('si compenetrano di 35,5 mm'), findsOneWidget);
+      final titoli = <String>{};
+      await scaricabili(tester, titoli);
+      expect(titoli, {'Esiti Pareti e tubi'});
       expect(find.text('3 contatti complessi esaminati a campione: controllali a mano'), findsOneWidget);
       expect(_k('esito-k2'), findsNothing); // già ignorato: si vedono i nuovi
       await tester.tap(find.text('IfcWall Parete 1 – IfcPipeSegment Tubo 9'));

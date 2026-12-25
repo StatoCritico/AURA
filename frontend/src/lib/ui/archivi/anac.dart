@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 
 /// Archivi → Server MCP → «Contratti pubblici (ANAC)» (AURA, 22/12/2026, progettazione/aura_anac.md): stato della copia
 /// locale dei contratti dell'ente dagli open data di ANAC, codice fiscale, primo anno e «Aggiorna ora». I dati li
@@ -109,6 +110,15 @@ class _AnacPanelState extends State<AnacPanel> {
     return Sezione(
       titolo: 'Copia dei contratti dell\'ente',
       azioni: [
+        if (s['scaricata'] == true)
+          ScaricaTabella(
+            titolo: 'Copia ANAC, conteggi',
+            intestazioni: const ['Dato', 'Voce', 'Numero'],
+            righe: () => [
+              for (final e in anni.entries) ['CIG per anno', e.key, e.value],
+              for (final e in schede.entries) ['Schede', e.key, e.value],
+            ],
+          ),
         Tooltip(
           message: s['attivo'] == true ? 'Aggiornamento automatico attivo' : 'Disattivato',
           child: AzioneModifica(

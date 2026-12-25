@@ -227,6 +227,8 @@ class _RupPageState extends State<RupPage> {
       builder: (context, snap) {
         final riservati = snap.data?['riservati_visibili'] == true;
         return TabellaScheda(
+          titolo: 'RUP',
+          solaConsultazione: widget.solaLettura ? true : null,
           azioni: azioni,
           caricamento: snap.connectionState != ConnectionState.done,
           errore: snap.error,

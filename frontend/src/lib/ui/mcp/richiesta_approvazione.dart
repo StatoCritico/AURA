@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 
 /// Richieste di scrittura dei server MCP da approvare (A5, progettazione/mikeoss_strumenti.md).
 ///
@@ -260,6 +261,14 @@ class _RichiesteMcpDialogState extends State<RichiesteMcpDialog> {
                   : ListView(
                       shrinkWrap: true,
                       children: [
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: ScaricaTabella.mappe(titolo: 'Richieste da approvare', voce: 'home', elenco: richieste, colonne: {
+                            'Server': 'server', 'Strumento': 'strumento', 'Motivo': 'motivo',
+                            'Stato': (r) => _RichiestaApprovazioneState._stati[r['stato']] ?? r['stato'],
+                            'Scade il': 'scade_il',
+                          }),
+                        ),
                         for (final r in richieste) RichiestaApprovazione(key: ValueKey(r['id']), richiesta: r),
                       ],
                     ),

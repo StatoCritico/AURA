@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../api/api_client.dart';
 import '../comuni.dart';
 import '../patrimonio/navigazione.dart';
+import '../scarica_tabella.dart';
 import 'curve_grafico.dart' show numeroIt;
 import 'scheda_sede.dart';
 import 'tabella_energia.dart';
@@ -114,7 +115,15 @@ class _RiepilogoInterventiState extends State<RiepilogoInterventi> {
         },
       );
 
-  Widget _tabella(String prima, List<(String, Map<String, dynamic>, int?)> righe) => SingleChildScrollView(
+  Widget _tabella(String prima, List<(String, Map<String, dynamic>, int?)> righe) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        ScaricaTabella(
+          titolo: 'Interventi per ${prima.toLowerCase()}',
+          intestazioni: [prima, 'Interventi', 'Termico kWh', 'Elettrico kWh', 'tep', '€ all\'anno'],
+          righe: () => [
+            for (final (nome, v, _) in righe) [nome, for (final k in ['numero', 'termico_kwh', 'elettrico_kwh', 'tep', 'euro']) v[k]],
+          ],
+        ),
+        SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: DataTable(
           headingRowHeight: 36,
@@ -137,5 +146,6 @@ class _RiepilogoInterventiState extends State<RiepilogoInterventi> {
               ),
           ],
         ),
-      );
+        ),
+      ]);
 }

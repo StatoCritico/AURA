@@ -4,6 +4,7 @@ import '../permessi.dart';
 import '../comune/ricerca_documenti.dart'; // A2: Cerca nei documenti
 import '../comune/tabella_scheda.dart';
 import '../comuni.dart';
+import '../manutenzione/nuovi_impianti_page.dart';
 import 'cig_contratto.dart';
 import 'contratti_api.dart';
 import 'contratti_elenco.dart';
@@ -17,7 +18,8 @@ import 'tabelle_riferimento.dart';
 /// Interventi, decisione dell'utente: «gli interventi sono superati, diventano OdL per tutti»);
 /// tutti → Ruoli; servizio professionale → i ruoli che il professionista copre sui contratti
 /// serviti; sempre la Cronologia (eventi con fonte, D2: cronologia.dart), i Documenti
-/// (A2: ricerca nel testo dei file della cartella, comune/ricerca_documenti.dart) e lo Storico
+/// (A2: ricerca nel testo dei file della cartella, comune/ricerca_documenti.dart), i Nuovi impianti con i loro
+/// adempimenti (23/12/2026, per chi vede Manutenzione → Nuovi impianti) e lo Storico
 /// delle modifiche (trigger del database). I ruoli erano specchi di Bitrix24: dal 18/12/2026 si
 /// scrivono in AURA (decisione dell'utente: AURA autonoma da Bitrix24).
 class SchedaContratto extends StatelessWidget {
@@ -38,6 +40,7 @@ class SchedaContratto extends StatelessWidget {
   Widget build(BuildContext context) {
     final api = ContrattiApi(apiDi(context));
     final id = contratto['id'] as Object;
+    final nuoviImpianti = vedeScheda(context, 'manutenzione', 'Nuovi impianti');
     final annidate = (contratto['schede'] as List? ?? const []).cast<String>();
     final schede = <(String, IconData, Widget)>[
       (
@@ -50,6 +53,15 @@ class SchedaContratto extends StatelessWidget {
               PulsanteCreaAtto(contratto: contratto, solaLettura: solaLettura),
               if (contratto['ccnn'] != null) Text('${contratto['ccnn']}: ${contratto['codice_appalti'] ?? ''}'),
               Text('${contratto['famiglia'] ?? ''} · fase ${contratto['stato'] ?? '—'}'),
+              if (nuoviImpianti)
+                Builder(
+                  builder: (c) => AdempimentiDelContratto(
+                    key: ValueKey('adempimenti-$id'),
+                    contrattoId: id,
+                    // Nuovi impianti è la penultima scheda (dopo c'è lo Storico)
+                    onApri: () => DefaultTabController.of(c).animateTo(DefaultTabController.of(c).length - 2),
+                  ),
+                ),
             ]),
             const SizedBox(height: 12),
             SchedaCampi(
@@ -85,6 +97,13 @@ class SchedaContratto extends StatelessWidget {
         },
       ('Cronologia', Icons.timeline, CronologiaContratto(contrattoId: id, solaLettura: solaLettura)),
       ('Documenti', Icons.manage_search, CercaNeiDocumenti(contrattoId: id)), // A2: ricerca nel testo dei file
+      if (nuoviImpianti)
+        (
+          'Nuovi impianti',
+          Icons.add_task_outlined,
+          PermessoScheda.di(context, 'manutenzione', 'Nuovi impianti',
+              child: NuoviImpiantiElenco(key: ValueKey('nuovi-impianti-$id'), contratto: {'id': id, 'codice': contratto['codice'], 'titolo': contratto['titolo']})),
+        ),
       ('Storico', Icons.history, _Storico(contrattoId: id)),
     ];
     return DefaultTabController(
@@ -118,6 +137,7 @@ class _ApplicativiState extends State<_Applicativi> {
   Widget build(BuildContext context) => Caricamento<List<Map<String, dynamic>>>(
         future: _figli,
         builder: (context, figli) => TabellaScheda(
+          titolo: 'Contratti applicativi',
           colonne: [
             ...colonneContratti(widget.riferimenti, modificabili: false).take(3),
             const ColonnaTabella('odl', 'OdL', tipo: TipoColonna.intero, larghezza: 70),
@@ -186,6 +206,8 @@ class _OrdiniLavoroState extends State<_OrdiniLavoro> {
           _RiepilogoOrdini(dati: dati),
           Expanded(
               child: TabellaScheda(
+            titolo: 'Ordini di lavoro',
+            solaConsultazione: widget.solaLettura ? true : null,
             colonne: [
               const ColonnaTabella('nome', 'OdL', larghezza: 170),
               ColonnaTabella('stato', 'Stato', tipo: TipoColonna.scelta, larghezza: 120, modificabile: m,
@@ -392,6 +414,8 @@ class _RuoliState extends State<_Ruoli> {
       builder: (context, dati) {
         final righe = ((widget.mappati ? dati['ruoli_mappati'] : dati['ruoli']) as List? ?? const []).cast<Map<String, dynamic>>();
         return TabellaScheda(
+          titolo: widget.mappati ? 'Ruoli nei contratti serviti' : 'Ruoli',
+          solaConsultazione: widget.solaLettura ? true : null,
           colonne: [
             ColonnaTabella('tipo_ruolo', 'Ruolo', tipo: TipoColonna.scelta, larghezza: 260, modificabile: m,
                 scelte: [for (final t in _tipiRuolo(widget.riferimenti)) (t, t)]),
@@ -440,6 +464,7 @@ class _Storico extends StatelessWidget {
   Widget build(BuildContext context) => Caricamento<List<Map<String, dynamic>>>(
         future: ContrattiApi(apiDi(context)).storico(contrattoId),
         builder: (context, righe) => TabellaScheda(
+          titolo: 'Storico del contratto',
           colonne: const [
             ColonnaTabella('il', 'Quando', larghezza: 160),
             ColonnaTabella('campo', 'Colonna', larghezza: 160),

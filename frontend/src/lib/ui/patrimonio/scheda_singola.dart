@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../comune/campi_scheda.dart';
 import '../comuni.dart';
+import '../manutenzione/documenti_riga.dart';
 import '../permessi.dart';
 import 'api_patrimonio.dart';
 import 'navigazione.dart';
@@ -262,6 +263,11 @@ class _SchedaSingolaState extends State<SchedaSingola> {
                 onPressed: () => _apriCollegato(e.key, v['id'] as int),
               ),
           ]),
+        ],
+        // registri della manutenzione (23/12/2026): i documenti della riga, per tutte le tabelle mt_
+        if (widget.tabella.startsWith('mt_') && widget.id != null) ...[
+          const SizedBox(height: 20),
+          DocumentiRiga(tabella: widget.tabella, rigaId: widget.id!),
         ],
       ]);
     }

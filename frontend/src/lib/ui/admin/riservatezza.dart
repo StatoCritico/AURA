@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../comuni.dart';
 import '../crediti.dart';
+import '../scarica_tabella.dart';
 
 /// Amministrazione → Riservatezza (AURA, progettazione/aura_riservatezza.md): modalità del controllo
 /// delle uscite verso l'esterno dell'ente (la cambia solo l'amministratore), stato dei modelli
@@ -56,17 +57,23 @@ class _RiservatezzaPageState extends State<RiservatezzaPage> {
     });
   }
 
+  /// Le uscite con i filtri: le ultime 100 a video, fino a 10.000 da scaricare.
+  Future<List<Map<String, dynamic>>> _leggiUscite({int limite = 100}) => apiDi(context).get('/api/v1/riservatezza/uscite', query: {
+        'giorni': '$_giorni',
+        'esito': ?_esito,
+        'tipo': ?_tipo,
+        'limite': '$limite',
+      }).then((v) => ((v as Map)['uscite'] as List).cast<Map<String, dynamic>>());
+
+  static List<List<Object?>> _foglioUscite(List<Map<String, dynamic>> uscite) => [
+        for (final u in uscite)
+          [u['data'], _esiti[u['esito']] ?? u['esito'], u['destinazione'], u['contesto'], u['utente'] ?? 'lavoro automatico',
+            (u['categorie'] as List).join(', '), u['motivo']],
+      ];
+
   void _caricaUscite() {
-    final parametri = {
-      'giorni': '$_giorni',
-      'esito': ?_esito,
-      'tipo': ?_tipo,
-    };
-    final query = parametri.entries.map((e) => '${e.key}=${Uri.encodeQueryComponent(e.value)}').join('&');
     setState(() {
-      _uscite = apiDi(context)
-          .get('/api/v1/riservatezza/uscite?$query')
-          .then((v) => ((v as Map)['uscite'] as List).cast<Map<String, dynamic>>());
+      _uscite = _leggiUscite();
       // se lo stato non si carica l'elenco non viene mostrato: il suo errore non resta senza gestione
       _uscite.ignore();
     });
@@ -412,7 +419,15 @@ class _RiservatezzaPageState extends State<RiservatezzaPage> {
           riprova: _caricaUscite,
           builder: (context, righe) => righe.isEmpty
               ? const Padding(padding: EdgeInsets.all(8), child: Text('Nessuna uscita nel periodo.'))
-              : SingleChildScrollView(
+              : Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  ScaricaTabella(
+                    titolo: 'Uscite verso l\'esterno',
+                    intestazioni: const ['Data', 'Esito', 'Destinazione', 'Contesto', 'Utente', 'Dati rilevati', 'Motivo'],
+                    righe: () => _foglioUscite(righe),
+                    visibili: righe.length >= 100 ? righe.length : null,
+                    tutte: () async => _foglioUscite(await _leggiUscite(limite: 10000)),
+                  ),
+                  SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: DataTable(
                     columns: const [
@@ -440,7 +455,8 @@ class _RiservatezzaPageState extends State<RiservatezzaPage> {
                         ]),
                     ],
                   ),
-                ),
+                  ),
+                ]),
         ),
       ]),
     );

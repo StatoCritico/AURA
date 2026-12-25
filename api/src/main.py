@@ -45,6 +45,9 @@ from routers import energia_edifici, energia_impianti  # AURA: Energia, copertur
 from routers import contabilita_collegamento, contabilita_comune, contabilita_computi, contabilita_fatture, contabilita_firmati, contabilita_fonti, contabilita_liquidazione, contabilita_prezzari, contabilita_revisione  # AURA: Contabilità
 from routers import procedimento_prezzi  # AURA: Procedimento → Prezzi (adeguamento, revisione, indici TOL)
 from routers import prevenzione_incendi  # AURA: Prev. incendi (attività soggette, squadra, 21/12/2026)
+from routers import manutenzione_legionella  # AURA: Manutenzione, rapporti di prova e registro degli eventi (25/12/2026)
+from routers import manutenzione_ambiente  # AURA: Manutenzione, riepilogo delle emissioni (23/12/2026)
+from routers import manutenzione  # AURA: Manutenzione (documenti, stato, fascicolo, nuovi impianti, 23/12/2026)
 from routers import stato_servizi  # AURA: Amministrazione → Configurazione → Stato dei servizi
 from routers import mcp  # AURA: server MCP (strumenti per i client esterni)
 from routers import monitoraggio  # AURA: monitoraggio normativo (Archivi → Aggiornamenti)
@@ -62,6 +65,7 @@ from routers import procedimento  # AURA: fasi e attività di un affidamento
 from routers import corrispondenza  # AURA: corrispondenza dei contratti e protocollo (server MCP mcp-protocollo)
 from routers import anac  # AURA: contratti pubblici da ANAC (server MCP mcp-anac)
 from routers import siseps  # AURA: dati ospedalieri SISEPS (server MCP mcp-siseps)
+from routers import tabelle  # AURA: scaricamento di ogni tabella in xlsx, ods, csv (23/12/2026)
 from routers import cpv  # AURA: vocabolario CPV e assistenza nella scelta del codice
 from routers import bim  # AURA: BIM (modelli IFC, segnalazioni BCF, verifiche, giornale dei lavori)
 from routers import acdat  # AURA: BIM, collegamenti con ACDat esterni (OpenCDE)
@@ -271,6 +275,7 @@ def create_app(
     app.register_blueprint(secondo_fattore.bp)  # AURA S1: secondo fattore degli amministratori
     app.register_blueprint(patrimonio_visure.bp)  # AURA: Patrimonio → Visure da SISTER
     app.register_blueprint(patrimonio_catasto.bp)  # AURA: Identifica e catasto dell'ente
+    app.register_blueprint(tabelle.bp)  # AURA: scaricamento delle tabelle
     app.register_blueprint(cpv.bp)  # AURA: vocabolario CPV (common/cpv/)
     if not settings.secondo_fattore_amministratori:  # AURA S1
         log.warning("SECONDO_FATTORE_AMMINISTRATORI=false: gli amministratori entrano senza il secondo fattore "
@@ -292,6 +297,9 @@ def create_app(
     for area in (contabilita_comune, contabilita_computi, contabilita_prezzari, contabilita_fonti, contabilita_fatture, contabilita_liquidazione, contabilita_revisione, contabilita_firmati, contabilita_collegamento, procedimento_prezzi):
         app.register_blueprint(area.bp)  # AURA: Contabilità (common/contabilita)
     app.register_blueprint(prevenzione_incendi.bp)  # AURA: Prev. incendi (common/prevenzione_incendi)
+    app.register_blueprint(manutenzione_legionella.bp)  # AURA: legionella
+    app.register_blueprint(manutenzione_ambiente.bp)  # AURA: Manutenzione, riepiloghi per sede
+    app.register_blueprint(manutenzione.bp)  # AURA: Manutenzione (common/manutenzione)
     app.register_blueprint(bim.bp)  # AURA: BIM (common/bim)
     app.register_blueprint(bim_ontologia.bp)  # AURA: BIM (common/bim/ontologia.py)
     app.register_blueprint(acdat.bp)  # AURA: BIM → ACDat (common/acdat)

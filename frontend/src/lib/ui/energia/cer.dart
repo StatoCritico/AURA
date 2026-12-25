@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../api/api_client.dart';
 import '../comuni.dart';
 import '../patrimonio/pagina_tabella.dart';
+import '../scarica_tabella.dart';
 import 'scheda_sede.dart';
 import 'sottoschede.dart';
 
@@ -79,6 +80,10 @@ class QuadroCer extends StatelessWidget {
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               Expanded(child: Text(cer.isEmpty ? 'Nessuna CER registrata: aggiungila in «Comunità»' : '${cer.length} CER')),
+              ScaricaTabella.mappe(titolo: 'Quadro delle CER', elenco: cer, colonne: {
+                'Denominazione': 'denominazione', 'Stato': 'stato', 'Ruoli': 'ruoli', 'Cabine primarie': 'cabine', 'POD': 'pod', 'Impianti kW': 'potenza_kw',
+                'Atto di adesione': 'atto_adesione', 'Cartella': 'cartella_documenti',
+              }),
               aggiorna,
             ]),
             for (final a in (dati['avvisi'] as List).cast<String>())

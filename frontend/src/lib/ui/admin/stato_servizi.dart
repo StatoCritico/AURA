@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 
 /// Amministrazione → Configurazione → Stato dei servizi (AURA): verifica in un colpo solo i servizi da cui dipende
 /// AURA (database, coda, modelli, converter, RAG, Normattiva, server MCP, visure, catasto,
@@ -76,6 +77,15 @@ class _StatoServiziPageState extends State<StatoServiziPage> {
             icon: const Icon(Icons.refresh),
             label: const Text('Controlla di nuovo'),
           ),
+          ScaricaTabella.mappe(titolo: 'Stato dei servizi', elenco: servizi, colonne: {
+            'Gruppo': 'gruppo',
+            'Servizio': 'nome',
+            'Stato': (s) => aspettoStato(s['stato'] as String?).$3,
+            'Impatto': 'impatto',
+            'Cosa fare': 'rimedio',
+            'Dettaglio': 'dettaglio',
+            'Durata (ms)': 'durata_ms',
+          }),
         ],
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const Text('Verifica i servizi da cui dipende AURA e spiega che cosa non funziona se uno manca e '

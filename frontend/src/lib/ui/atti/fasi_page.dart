@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../stato/auth_state.dart';
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'gruppi_fasi.dart';
 
 /// Scheda "Fasi" della voce Atti (AURA): le fasi del contratto 00-99 (v06), che corrispondono alle
@@ -125,7 +126,20 @@ class _FasiPageState extends State<FasiPage> {
                       : null,
                 ),
               ),
-            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerRight,
+              child: ScaricaTabella(
+                titolo: 'Fasi',
+                intestazioni: const ['Codice', 'Nome', 'Gruppo', 'Sottocartella', 'Descrizione', 'Bitrix24 Lavori', 'Bitrix24 Servizi', 'Gestione',
+                    'Attiva', 'Provvisoria'], // fmt: skip
+                righe: () => [
+                  for (final (gruppo, elenco) in fasiPerGruppo(fasi))
+                    for (final f in elenco)
+                      [f['codice'], f['nome'], gruppo?.nome, f['nome_sottocartella'], f['descrizione'], f['bitrix_lavori'], f['bitrix_servizi'],
+                        testoGestione(f), f['attiva'], f['provvisoria']],
+                ],
+              ),
+            ),
             for (final (gruppo, elenco) in fasiPerGruppo(fasi))
               GruppoFasiEspandibile(gruppo: gruppo, fasi: elenco, voce: _voce),
           ]);

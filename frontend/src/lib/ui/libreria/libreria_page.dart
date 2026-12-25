@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../stato/auth_state.dart';
 import '../bozze/scelta_riferimenti.dart' show tipiAtto;
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'norme_manuali.dart';
 import '../permessi.dart';
 
@@ -212,6 +213,14 @@ class _NormeState extends State<_Norme> {
         future: _lista,
         riprova: _carica,
         builder: (context, lista) => ListView(padding: const EdgeInsets.all(16), children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: ScaricaTabella.mappe(
+              titolo: 'Libreria normativa',
+              elenco: lista.cast<Map<String, dynamic>>(),
+              colonne: const {'Norma': 'citazione', 'Titolo': 'titolo', 'URN': 'urn'},
+            ),
+          ),
           for (final n in lista.cast<Map<String, dynamic>>())
             ListTile(
               leading: const Icon(Icons.balance),

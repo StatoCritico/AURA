@@ -6,6 +6,7 @@ import '../../api/api_client.dart';
 import '../../util/download.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'comune.dart';
 import 'lavori_comune.dart';
 
@@ -251,6 +252,17 @@ class _FinestraFileState extends State<FinestraFile> with SingleTickerProviderSt
             ),
           ),
         ),
+        ScaricaTabella.mappe(
+          titolo: 'Voci del file',
+          elenco: voci,
+          totale: totale,
+          tutte: () => ScaricaTabella.tutteLePagine(totale, massimo: 50000, (lette) async =>
+              (await widget.api.get('$_base/voci', query: {..._filtri, 'pagina': '${lette ~/ perPagina + 1}'}) as Map)['voci'] as List),
+          colonne: {
+            'N.': 'numero', 'Codice': 'codice', 'Descrizione': 'descrizione', 'Categoria': 'categoria', 'Data': 'data', 'U.M.': 'um',
+            'Quantità': (v) => numero(v['quantita']), 'Prezzo €': (v) => numero(v['prezzo']), 'Importo €': (v) => numero(v['importo']),
+          },
+        ),
       ]),
       const SizedBox(height: 12),
       if (_errore != null) Text(_errore!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
@@ -328,6 +340,10 @@ class _VoceState extends State<_Voce> {
         if (m != null) ...[
           if ('${m['capitolo']}'.isNotEmpty) Text('Capitolo: ${m['capitolo']}', style: piccolo),
           if (m['manodopera'] != null) Text('Manodopera ${euro(m['manodopera'])}% del prezzo', style: piccolo),
+          ScaricaTabella.mappe(titolo: 'Misure della voce ${v['numero']}', elenco: elencoDi(m['misure']), colonne: {
+            'Misura': 'descrizione', 'Parti': (r) => numero(r['parti']), 'Lunghezza': (r) => numero(r['lunghezza']), 'Larghezza': (r) => numero(r['larghezza']),
+            'Altezza o peso': (r) => numero(r['altezza']), 'Quantità': (r) => numero(r['quantita']),
+          }),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: DataTable(

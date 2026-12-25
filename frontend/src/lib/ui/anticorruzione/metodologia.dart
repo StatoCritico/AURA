@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'comune.dart';
 import '../permessi.dart';
 
@@ -137,6 +138,13 @@ class _MetodologiaPageState extends State<MetodologiaPage> {
     return Sezione(
       titolo: titolo,
       azioni: [
+        if (lista.isNotEmpty)
+          ScaricaTabella(
+            titolo: titolo,
+            compatto: true,
+            intestazioni: const ['N.', 'Nome', 'Descrizione'],
+            righe: () => [for (final i in lista) [i['id'], i['nome'], i['descrizione']]],
+          ),
         IconButton(
           tooltip: 'Aggiungi un indicatore',
           icon: const Icon(Icons.add),
@@ -181,6 +189,14 @@ class _MetodologiaPageState extends State<MetodologiaPage> {
     final livelli = _testi('livelli');
     return Sezione(
       titolo: 'Matrice probabilità × impatto',
+      azioni: [
+        ScaricaTabella(
+          titolo: 'Matrice del rischio',
+          compatto: true,
+          intestazioni: ['Probabilità \\ Impatto', ...scala],
+          righe: () => [for (final p in scala.reversed) [p, for (final i in scala) (_matrice[p] as Map?)?[i]]],
+        ),
+      ],
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: DataTable(columns: [

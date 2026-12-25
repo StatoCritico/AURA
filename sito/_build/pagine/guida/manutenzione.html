@@ -1,11 +1,31 @@
 <!--meta
 titolo: Manutenzione
-descrizione: Guida di Manutenzione: elenco degli edifici con la mappa 2D, 3D e Modello e le sedi divise in padiglioni.
-lead: L'elenco degli edifici dell'ente con la mappa che porta sull'edificio scelto, e i padiglioni delle sedi più grandi.
+descrizione: Guida di Manutenzione: edifici con la mappa e lo stato delle scadenze, fascicolo, autorizzazioni e impianti con i loro documenti.
+lead: Gli edifici dell'ente con la mappa, tutte le scadenze, le autorizzazioni e gli impianti con i loro documenti.
 -->
 <h2 id="panoramica">A cosa serve</h2>
-<p class="chi">Chi la vede: il permesso è scheda per scheda (Sedi, Padiglioni). <span class="perm usa">Usa</span> o <span class="perm mostra">Mostra</span> fanno comparire la scheda, <span class="perm inattivo">Inattivo</span> la nasconde. Si assegna in <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Organizzazione → Gruppi</a>, anche per un singolo utente.</p>
-<p>Manutenzione serve a trovare in fretta un edificio e a vederlo sulla mappa: dove si trova, com'è fatto, che cosa c'è intorno. La voce ha due schede: <strong>Sedi</strong>, l'elenco degli edifici con la mappa, e <strong>Padiglioni</strong>, le sedi divise in più padiglioni. Le funzioni di manutenzione vere e proprie (interventi, impianti) arriveranno in seguito; le scadenze antincendio sono in <a href="@/guida/prevenzione_incendi.html">Prev. incendi</a>.</p>
+<p class="chi">Chi la vede: il permesso è scheda per scheda. <span class="perm usa">Usa</span> o <span class="perm mostra">Mostra</span> fanno comparire la scheda, <span class="perm inattivo">Inattivo</span> la nasconde. Si assegna in <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Gruppi</a>, anche per un singolo utente.</p>
+<p>Manutenzione serve a trovare in fretta un edificio e a vederlo sulla mappa: dove si trova, com'è fatto, che cosa c'è intorno. Le altre schede tengono due cose diverse:</p>
+<ul>
+<li><strong>le pratiche degli edifici</strong> (AUA, scarichi, INAIL, catasto regionale degli impianti termici), con le loro scadenze;</li>
+<li><strong>gli impianti censiti</strong> (ascensori, terra, ATEX, elettrici, a pressione, F-gas, UTA): dove sono e quali documenti hanno, dalla dichiarazione di conformità al libretto.</li>
+</ul>
+<p>Le verifiche periodiche e le manutenzioni degli impianti restano nel gestionale tecnico dell'ente. Le pratiche antincendio sono in <a href="@/guida/prevenzione_incendi.html">Prev. incendi</a>.</p>
+<p>Le periodicità proposte da AURA citano la norma e si possono correggere: la responsabilità dell'adempimento resta all'ente.</p>
+<h3 id="gruppi">I gruppi</h3>
+<table class="tabella">
+<thead><tr><th>Gruppo</th><th>Schede</th></tr></thead>
+<tbody>
+<tr><td>Sedi</td><td>Sedi, Padiglioni</td></tr>
+<tr><td>Fascicolo</td><td>Fascicolo</td></tr>
+<tr><td>Nuovi impianti</td><td>Nuovi impianti</td></tr>
+<tr><td>Autorizzazioni</td><td>AUA ed emissioni; Scarichi, fosse e pozzi</td></tr>
+<tr><td>Impianti elettrici</td><td>Ascensori, Impianti di terra, ATEX, Illuminazione di emergenza, Rivelazione incendi, Quadri elettrici, Scariche atmosferiche, UPS e gruppi elettrogeni</td></tr>
+<tr><td>Impianti meccanici</td><td>INAIL, PED, Apparecchi di sollevamento, CRITER, F-gas, UTA</td></tr>
+<tr><td>Sanità</td><td>Locali medici, Acque a uso umano, Registro eventi, Accreditamento</td></tr>
+<tr><td>Referenti</td><td>Referenti, con le richieste di sottoscrizione</td></tr>
+</tbody>
+</table>
 <p>Gli edifici sono le sedi del <a href="@/guida/patrimonio.html#sedi">Patrimonio</a>: se un edificio manca o ha l'indirizzo sbagliato, si corregge lì.</p>
 <!-- figura: guida-b/manutenzione.webp | Manutenzione: elenco degli edifici a sinistra e mappa dell'edificio scelto a destra | La pagina di Manutenzione: a sinistra l'elenco, a destra la mappa dell'edificio selezionato -->
 
@@ -13,6 +33,7 @@ lead: L'elenco degli edifici dell'ente con la mappa che porta sull'edificio scel
 <p>La scheda Sedi è la stessa pagina di Energia e di Prev. incendi: l'elenco degli edifici a sinistra e la mappa a destra.</p>
 
 <h3 id="elenco-edifici">L'elenco degli edifici</h3>
+<p>Un <strong>doppio clic</strong> su un edificio apre il suo <a href="#fascicolo">fascicolo</a>.</p>
 <p>A sinistra c'è l'elenco degli edifici con quattro colonne: <strong>Codice</strong>, <strong>Comune</strong>, <strong>Indirizzo</strong> e <strong>Denominazione</strong>. Un clic sull'intestazione di una colonna ordina l'elenco.</p>
 <!-- figura: guida-b/manutenzione-elenco.webp | Casella di ricerca degli edifici, filtro per ambito e chip «Anche dismessi» evidenziato | Ricerca, filtro per ambito e «Anche dismessi» -->
 <ul>
@@ -39,8 +60,120 @@ lead: L'elenco degli edifici dell'ente con la mappa che porta sull'edificio scel
 <p>Accanto ai comandi c'è il codice e il nome dell'edificio selezionato. Sotto la mappa sono citate le fonti delle immagini (ortofoto, cartografia catastale, OpenStreetMap).</p>
 <div class="nota"><p><strong>Nota.</strong> La mappa usa le immagini dell'ortofoto e della cartografia catastale: il browser deve poterle raggiungere, oppure le riceve tramite il server di AURA. Vedi <a href="@/per/servizi-it.html#rete-server-sito">AURA per i servizi IT</a>.</p></div>
 
+<h3 id="stato-sedi">Lo stato delle scadenze</h3>
+<p>Accanto a ogni sede un simbolo dice se nei registri ci sono scadenze passate, scadenze entro 180 giorni, tutto a posto, oppure nessun dato, righe senza data o righe da completare: «a posto» compare solo se non manca nulla. Il colore compare anche attorno al segnaposto sulla mappa. Il filtro «Scadenze» mostra solo le sedi di uno stato.</p>
+<p>Un clic sul simbolo apre l'elenco per materia; da lì si apre la scheda della riga da sistemare, con scritto che cosa manca. «A posto» riguarda ciò che è registrato: un impianto non inserito non si vede.</p>
+
 <h2 id="padiglioni">Padiglioni</h2>
-<p>Due tabelle affiancate. A sinistra le <strong>sedi con più di un padiglione</strong>; un clic su una sede riempie la tabella di destra con <strong>i suoi padiglioni</strong>. I padiglioni si correggono come in <a href="@/guida/patrimonio.html#padiglioni">Patrimonio → Padiglioni</a>; una riga nuova nasce già nella sede scelta. Con <span class="perm mostra">Mostra</span> le tabelle sono in sola consultazione.</p>
+<p>Due tabelle affiancate. A sinistra le <strong>sedi con più di un padiglione</strong>; un clic su una sede riempie la tabella di destra con <strong>i suoi padiglioni</strong>. I padiglioni si correggono come in <a href="@/guida/patrimonio.html#padiglioni">Patrimonio → Padiglioni</a>; una riga nuova nasce già nella sede scelta. Un <strong>doppio clic</strong> su una sede o su un padiglione apre il suo <a href="#fascicolo">fascicolo</a>. Con <span class="perm mostra">Mostra</span> le tabelle sono in sola consultazione.</p>
+
+<h2 id="fascicolo">Fascicolo</h2>
+<p>All'apertura mostra <strong>tutte le scadenze</strong> scritte nei registri, di tutte le sedi, dalla più vecchia: autorizzazioni, pratiche INAIL, impianti termici, acqua, adempimenti dei nuovi impianti, cabine e depositi, rinnovi antincendio. Si cerca per sede o per testo, si filtra per materia e per periodo, si scarica. Un clic su una riga la apre; la cartellina apre il fascicolo della sede.</p>
+<p>Scelta una sede, o un suo padiglione, si vedono le sue scadenze e il riepilogo di titoli, impianti e documenti; «Solo ciò che manca» mostra dove intervenire. Per un padiglione valgono anche le righe che riguardano tutta la sede. «Tutte le scadenze» torna all'elenco generale.</p>
+<p>Per preparare un controllo si sceglie anche l'ente: AURA propone le materie, che si possono cambiare. «Scarica il fascicolo» crea un archivio ZIP con l'indice in Excel, il riepilogo da stampare e i file divisi per materia. I file che non sono più sul disco sono segnalati. Tutto comprende solo ciò che l'utente può vedere, e lo dice.</p>
+
+<h2 id="nuovi-impianti">Nuovi impianti</h2>
+<p>A fine lavori si indica la sede, il tipo di impianto, se è stato installato, sostituito o dismesso, le date e le caratteristiche richieste. AURA elenca gli adempimenti con termine e norma; quelli che dipendono da un dato mancante o da una scelta sono segnati «da valutare». Ognuno si chiude con «Fatto» (con la data) o «Non dovuto» (con il motivo).</p>
+<p>«Registra in...» prepara la riga nel registro giusto con i dati già scritti. La stessa pagina è nella scheda del contratto, che ricorda quanti adempimenti restano aperti. Le regole sono fisse e non usano l'intelligenza artificiale.</p>
+
+<h2 id="autorizzazioni">Autorizzazioni</h2>
+<p>I titoli ambientali di ogni sede, in due parti: AUA ed emissioni; scarichi, fosse e pozzi. Per ogni titolo si scrivono ente, numero dell'atto, protocollo, data di rilascio e durata. AURA calcola la scadenza e, con l'anticipo in mesi, la data entro cui chiedere il rinnovo; la scadenza si può correggere. I titoli si importano anche da Excel, indicando la sede con il suo codice.</p>
+<p>Il permesso è uno solo per le due parti, perché uno scarico può stare dentro l'AUA.</p>
+<h3 id="aua">AUA ed emissioni</h3>
+<p>Raccoglie le autorizzazioni uniche ambientali e le adesioni alle autorizzazioni generali, con scadenza e termine per il rinnovo. In «Impianti» si registrano caldaie, cogeneratori e gruppi elettrogeni con la potenza termica in MW e la data di messa in esercizio. AURA dice se è un medio impianto di combustione, se è esistente o nuovo, ed entro quando chiedere l'adeguamento. Per i gruppi di riserva o emergenza da 1 MW in su chiede se si usa l'esenzione delle 500 ore, e lo segnala finché non si risponde.</p>
+<p>In «Analisi» si registrano i controlli alle emissioni: la frequenza è quella dell'autorizzazione e la prossima data si calcola da sola. «Potenza per sede» somma gli impianti e segnala dove l'ente potrebbe considerarli uno solo. L'aggregazione la decide l'autorità competente: AURA la applica solo se si scrive la potenza aggregata.</p>
+
+<h3 id="scarichi">Scarichi, fosse e pozzi</h3>
+<p>Contiene le autorizzazioni allo scarico e le concessioni dei pozzi. Per ogni punto di scarico si indicano il tipo di acque, il recapito e il trattamento; AURA ricorda se serve un'autorizzazione. Gli autocontrolli si registrano con la data e danno la scadenza successiva, secondo la frequenza scritta nel titolo. Gli svuotamenti delle fosse stanno nel gestionale tecnico dell'ente.</p>
+<p>Per i pozzi si registra una riga di prelievi all'anno. Se la concessione chiede di comunicare i volumi, si scrivono giorno e mese: la scadenza riguarda il primo anno non ancora comunicato. Un volume oltre quello concesso viene segnalato. Se non si scrive altro, la comunicazione è proposta per il 31 gennaio.</p>
+
+<h2 id="impianti-tecnici">Impianti censiti: come funzionano</h2>
+<p>Ascensori, impianti di terra, impianti elettrici, attrezzature a pressione, F-gas e UTA funzionano tutti allo stesso modo: l'elenco degli impianti di ogni sede, con padiglione, ubicazione e dati di targa, e i loro documenti. Qui non ci sono scadenze: verifiche periodiche e manutenzioni stanno nel gestionale tecnico dell'ente, e «Codice impianto» collega i due.</p>
+<h3 id="documenti-registri">I documenti</h3>
+<p>In fondo alla scheda singola di ogni riga dei registri ci sono i suoi documenti. «Carica documenti» archivia il file nella cartella dell'ambito della sede (Patrimonio → Ambiti, «Percorso documenti manutenzione»), dentro la cartella della materia (per esempio <code>Ascensori</code> o <code>Quadri</code>) e poi in quella della sede. Se la sede ha più cartelle o sottocartelle si sceglie dove metterlo; se non ne ha, AURA usa il nome che la sede ha già nelle altre cartelle dell'ambito. «Collega un file già in archivio» usa un file che c'è già, senza copiarlo.</p>
+<p>Per ogni documento si indicano tipo, data e, se serve, scadenza. «Togli» scollega il documento e chiede se cancellare anche il file: la risposta proposta è no. Se la cartella manca o il server non la vede, AURA lo dice e non salva altrove. Lo stesso succede per le materie che non hanno ancora una cartella nell'archivio.</p>
+<h3 id="documenti-mancanti">Che cosa manca</h3>
+<p>Per ogni impianto censito AURA sa quali documenti dovrebbe avere, per esempio dichiarazione di conformità e libretto per un ascensore. Al posto della dichiarazione di conformità vale anche quella di rispondenza (DIRI). Le colonne «Documenti presenti» e «Documenti mancanti» si aggiornano da sole quando si carica, si toglie o si cambia tipo a un documento: per vedere che cosa manca basta filtrare la seconda.</p>
+<h3 id="documenti-cartella">La scheda «Documenti»</h3>
+<p>Quasi tutte le schede hanno la sotto-scheda «Documenti»: mostra i PDF e le planimetrie (DWG) che stanno già nella cartella dell'ambito, sede per sede, anche se non sono collegati a nessuna riga. I PDF si aprono nel browser, gli altri file si scaricano; serve <span class="perm usa">Usa</span>.</p>
+<p>AURA riconosce la sede dal codice scritto nel nome, dovunque sia: <code>1ABC città</code>, <code>d_1ABC via Roma</code>, <code>1ABC-UPS0001</code>, anche dentro altre cartelle. Una sede può avere più cartelle e file sparsi. In fondo ci sono le cartelle senza una sede. Un avviso dice quali ambiti non hanno il percorso o la cartella.</p>
+
+<h2 id="ascensori">Ascensori</h2>
+<p>Ascensori, montacarichi, montalettighe, piattaforme elevatrici e servoscala, con matricola del Comune, portata, corsa e fermate.</p>
+
+<h2 id="terra">Impianti di terra</h2>
+<p>Impianti di messa a terra, con l'ambiente, il sistema (TT, TN, IT) e gli edifici serviti. I documenti vanno nella cartella <code>ImpiantiTerra</code> dell'ambito.</p>
+
+<h2 id="atex">ATEX</h2>
+<p>I luoghi con pericolo di esplosione e i loro impianti elettrici: sostanza, zona, classificazione. I documenti vanno nella cartella <code>ATEX</code> dell'ambito, che AURA crea al primo caricamento.</p>
+
+<h2 id="illum">Illuminazione di emergenza</h2>
+<p>Gli impianti di illuminazione di emergenza di ogni sede: tipo, numero di apparecchi, autonomia di progetto, modo in cui si provano.</p>
+
+<h2 id="irai">Rivelazione incendi (IRAI)</h2>
+<p>Gli impianti di rivelazione e allarme incendio: tipo, numero di rivelatori e pulsanti, allarme, luogo presidiato. Le pratiche antincendio restano in Prev. incendi.</p>
+
+<h2 id="quadri">Quadri elettrici</h2>
+<p>I quadri elettrici con sigla, tipo, quadro a monte, alimentazione, corrente e data dello schema: «Schema aggiornato al» fa capire quali disegni sono vecchi.</p>
+
+<h2 id="scariche-atm">Scariche atmosferiche</h2>
+<p>«Valutazioni» tiene le valutazioni del rischio da fulmine di ogni edificio, con l'esito e le misure previste. «Impianti di protezione» è l'elenco degli impianti contro i fulmini, con tipo e livello di protezione.</p>
+
+<h2 id="ups-ge">UPS e gruppi elettrogeni</h2>
+<p>UPS, gruppi elettrogeni, soccorritori, commutatori e raddrizzatori con potenza, servizi alimentati, batterie e serbatoio.</p>
+
+<h2 id="inail">INAIL</h2>
+<p>Il registro delle pratiche presentate all'INAIL con il portale CIVA per una sede o un padiglione: denunce, messe in servizio, richieste di prima verifica, variazioni, cessazioni. Per ognuna si scrivono che cosa riguarda, protocollo, stato e termine; per la richiesta di prima verifica AURA propone 45 giorni. Una pratica chiusa non conta più fra le scadenze.</p>
+<p>I documenti di una pratica vanno nella cartella dell'impianto che riguarda: per esempio la denuncia di un impianto di terra in <code>ImpiantiTerra</code>. AURA non entra nel portale: le pratiche si presentano come sempre.</p>
+
+<h2 id="ped">PED</h2>
+<p>Le attrezzature a pressione: generatori di vapore, recipienti, autoclavi, tubazioni, insiemi, con pressione, volume, fluido, categoria PED e matricola INAIL.</p>
+
+<h2 id="sollevamento">Apparecchi di sollevamento</h2>
+<p>Paranchi, gru a ponte e a bandiera, piattaforme aeree e carrelli, con portata e matricola INAIL. Non comprende gli ascensori e i sollevapazienti. Le pratiche si registrano in <a href="#inail">INAIL</a>.</p>
+
+<h2 id="criter">CRITER</h2>
+<p>Tiene gli impianti termici registrati nel catasto regionale. In «Impianti» c'è una riga per targa, con libretto e responsabile o terzo responsabile. In «Generatori» si scrivono caldaie, gruppi frigoriferi, scambiatori e cogeneratori con la potenza: AURA somma le potenze dell'impianto e calcola ogni quanto serve il controllo di efficienza energetica.</p>
+<p>In «Controlli» si registrano rapporti, bollino, esito e prescrizioni: ogni controllo sposta la scadenza, correggerlo o eliminarlo la ricalcola. «Da sistemare» elenca ciò che manca, per esempio un rapporto da trasmettere. Se la regola della tua regione è diversa, scrivi la cadenza nel generatore. I controlli servono solo sopra i 10 kW per il riscaldamento e sopra i 12 kW per il raffrescamento.</p>
+<p>In ogni generatore si indica il fluido. Con «vapore» AURA prepara la riga in <a href="#ped">PED</a>; con «acqua calda», sopra i 35 kW dell'impianto, prepara in <a href="#inail">INAIL</a> una denuncia «da presentare». Se la togli non torna.</p>
+<p>AURA non accede al catasto regionale.</p>
+
+<h2 id="fgas">F-gas</h2>
+<p>Le apparecchiature con gas fluorurati. Scelto il gas e scritta la carica, AURA calcola le tonnellate di CO2 equivalente, ogni quanto è dovuto il controllo delle perdite (Reg. UE 2024/573) e gli eventuali divieti di ricarica. Controlli e interventi si registrano nel gestionale tecnico dell'ente.</p>
+<p>«Dichiarazioni annuali» tiene una riga per sede e anno, con data di presentazione e protocollo. AURA non propone un termine: se lo scrivi, compare fra le scadenze finché la dichiarazione non è presentata.</p>
+
+<h2 id="uta">UTA</h2>
+<p>Le unità di trattamento aria con locali serviti, portate, filtri e umidificazione.</p>
+
+<h2 id="locali-medici">Locali medici</h2>
+<p>I gruppi dei locali (0, 1 e 2 della norma CEI 64-8) sono tracciati nelle planimetrie DWG: AURA non ha un elenco dei locali, archivia i documenti. In «Planimetrie e verbali» c'è una riga per ogni planimetria o verbale di verifica, con data, reparto, ditta e file. Quando arriva una versione nuova, la vecchia si segna «Superato».</p>
+<p>La firma del responsabile sanitario sulle planimetrie si chiede da <a href="#referenti">Referenti</a>.</p>
+
+<h2 id="acqua">Acque a uso umano</h2>
+<p>Comprende la legionella. Per ogni impianto idrico tiene la classe dell'edificio, il gestore della distribuzione interna e le prossime scadenze: revisione della valutazione, campionamento, valutazione del D.Lgs. 18/2023. In «Campagne» e «Campioni» si inseriscono i risultati in UFC/L. AURA riporta l'indicazione delle linee guida regionali (DGR Emilia-Romagna 828/2017) per reti, reparti a rischio molto elevato e torri di raffreddamento.</p>
+<p>Il campionamento è ogni 6 mesi; ogni 3 nei reparti a rischio molto elevato e per i riuniti odontoiatrici, ogni 2 per le torri. Il team locale legionella può stabilire una frequenza più stretta, anche solo per un periodo: si scrive nell'impianto con la data e il motivo.</p>
+<p>È solo un riferimento: decide il gruppo multidisciplinare (o CIO), e la decisione si scrive nella campagna. Le misure correttive hanno un termine e una data di chiusura. Le sanificazioni non si registrano qui.</p>
+<p>Non si inseriscono dati di pazienti.</p>
+<h3 id="importa-rapporti">Importare i rapporti di prova</h3>
+<ol>
+<li>In «Importa rapporti» scegli l'ambito e apri la cartella di un campionamento.</li>
+<li>Premi <span class="tasto">Leggi</span>: AURA legge i PDF, anche scansionati, e prepara un campione per rapporto. Non salva ancora niente.</li>
+<li>Controlla e correggi i valori. Sotto ogni campione c'è la riga letta dal PDF; i dubbi sono scritti in rosso.</li>
+<li>Scegli la sede e premi <span class="tasto">Importa</span>. AURA crea la campagna con i campioni e, se vuoi, l'evento per i positivi.</li>
+</ol>
+<p>Serve <span class="perm usa">Usa</span>. La lettura cerca le etichette del rapporto e non usa l'intelligenza artificiale.</p>
+
+<h2 id="registro-eventi">Registro eventi</h2>
+<p>Il registro degli eventi della legionella di ogni sede: casi, campioni positivi e altri eventi, con gli interventi e gli esiti che ne seguono. «Registro in Excel» scarica il registro di una sede con le colonne N, Data/Periodo, Tipologia, Descrizione, Ubicazione / Impresa, Documentazione; dallo stesso foglio si importa un registro già tenuto, dopo averne visto l'anteprima.</p>
+<p>AURA segnala le date che non si leggono e i numeri già presenti. Mai nomi o dati di pazienti.</p>
+
+<h2 id="sanitaria">Accreditamento</h2>
+<p>Voce in preparazione: raccoglierà i requisiti tecnici e i documenti per l'autorizzazione all'esercizio e l'accreditamento di ogni struttura.</p>
+
+<h2 id="referenti">Referenti</h2>
+<p>Chi firma o decide per ogni sede o padiglione, con ruolo, reparto ed e-mail. Per chi classifica i locali medici si può programmare la richiesta di sottoscrizione: si scrive «Prossima richiesta il» e, se serve, ogni quanti mesi si ripete.</p>
+<p>Alla data scelta AURA manda un'e-mail con il modulo da firmare e l'elenco delle planimetrie, poi al massimo due solleciti a quindici giorni l'uno dall'altro. Senza la data non parte niente. In «Richieste di sottoscrizione» si vede che cosa è partito; quando arriva il documento firmato si scrivono data e protocollo, e le planimetrie che non sono cambiate dopo l'invio risultano sottoscritte. Le planimetrie in PDF fino a 10 MB partono allegate, se il server le vede; i DWG no.</p>
+<p>Le e-mail partono dalla <a href="@/guida/amministrazione.html">posta dell'ente</a>: se non è impostata, le richieste restano «da inviare».</p>
 
 <h2 id="vedi-anche">Vedi anche</h2>
 <ul>

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 
 /// AURA – Assistente specialistico per argomento (10/12/2026, progettazione/aura_specialistica.md):
 /// gli argomenti (Ambiente, Edilizia, Lavori pubblici, Prevenzione incendi, Energia, Sicurezza, Impianti, Sanità)
@@ -602,7 +603,18 @@ class FontiUsateRisposta extends StatelessWidget {
             style: piccolo?.copyWith(fontWeight: FontWeight.w600),
           ),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
-          children: [for (final f in fonti) _riga(context, f)],
+          children: [
+            ScaricaTabella(
+              titolo: 'Fonti usate nella risposta',
+              compatto: true,
+              intestazioni: const ['Tipo', 'Estremi', 'Riferimento', 'Titolo', 'Regione', 'Collegamento'],
+              righe: () => [
+                for (final f in fonti)
+                  [f.nomeTipo, f.estremi, f.riferimento, f.titolo, f.regionale ? RegioneAssistente.nomeDi(regioni, f.regione) : null, f.url],
+              ],
+            ),
+            for (final f in fonti) _riga(context, f),
+          ],
         ),
       ),
     );

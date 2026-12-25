@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
-import '../../util/download.dart';
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import '../energia/sottoschede.dart' show numeroItaliano;
 import '../permessi.dart';
 
@@ -129,22 +129,9 @@ class _RapportoState extends State<Rapporto> {
                       onPressed: attiva ? () => _esegui(righe) : null,
                     ),
                   ),
-                AzioneModifica(
-                  child: OutlinedButton.icon(
-                    icon: const Icon(Icons.download_outlined),
-                    label: const Text('Excel'),
-                    onPressed: righe.isEmpty
-                        ? null
-                        : () async {
-                            try {
-                              await salvaFile(context.read<ApiClient>(), '$percorsoAffitti/${widget.percorso}',
-                                  'affitti_${widget.percorso.replaceAll('/', '_')}.xlsx', query: {..._filtri, 'formato': 'xlsx'});
-                            } catch (e) {
-                              if (context.mounted) mostraErrore(context, e);
-                            }
-                          },
-                  ),
-                ),
+                ScaricaTabella.mappe(titolo: 'affitti ${widget.percorso.replaceAll('/', ' ')}', elenco: righe, colonne: {
+                  for (final c in colonne) '${c['etichetta']}': '${c['campo']}',
+                }),
                 IconButton(tooltip: 'Aggiorna', icon: const Icon(Icons.refresh, size: 20), onPressed: _ricarica),
               ]),
             ),

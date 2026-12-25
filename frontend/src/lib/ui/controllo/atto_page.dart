@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../util/download.dart';
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import '../verifica/pannello_verifica.dart';
 import '../visualizzatore_pdf.dart';
 import '../../util/formati.dart';
@@ -226,6 +227,13 @@ class _AttoPageState extends State<AttoPage> {
         azioni: [
           if (v['modello_llm'] != null)
             Tooltip(message: 'Proposta del modello ${v['modello_llm']}', child: const Icon(Icons.smart_toy_outlined)),
+          if (proposta.isNotEmpty)
+            ScaricaTabella.mappe(titolo: 'Checklist del controllo', elenco: proposta, colonne: {
+              'Scheda': 'scheda_titolo', 'Elemento': 'titolo', 'Esito proposto': (e) => etichettaEsito(e['esito'] as String?),
+              'Motivazione': 'motivazione', 'Suggerimento': 'suggerimento',
+              'Esito del controllore': (e) => etichettaEsito(_esitoScelto[(e['elemento_id'] ?? e['titolo']).toString()]),
+              'Nota': (e) => _note[(e['elemento_id'] ?? e['titolo']).toString()]?.text,
+            }),
         ],
         child: proposta.isEmpty
             ? const Text('Nessuna checklist applicata a questo atto.')

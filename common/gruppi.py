@@ -47,15 +47,6 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("patrimonio.catasto", "Catasto", "patrimonio"),
     ("patrimonio.visure", "Visure", "patrimonio"),
     ("patrimonio.rendicontazioni", "Rendicontazioni", "patrimonio"),
-    ("bim", "BIM", None),  # 24/12/2026: modelli IFC delle sedi (common/bim)
-    ("bim.sedi", "Sedi", "bim"),
-    ("bim.modelli", "Modelli", "bim"),
-    ("bim.visualizzatore", "Visualizzatore", "bim"),
-    ("bim.esplora", "Esplora", "bim"),
-    ("bim.verifica", "Verifica progetto", "bim"),
-    ("bim.cantiere", "Cantiere e BCF", "bim"),
-    ("bim.acdat", "ACDat", "bim"),  # collegamenti con ACDat esterni (common/acdat)
-    ("bim.configurazione", "Configurazione", "bim"),
     ("contratti", "Contratti", None),
     ("contratti.contratti", "Contratti", "contratti"),
     ("contratti.proposte", "Nuovi affidamenti", "contratti"),
@@ -67,15 +58,6 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("contratti.categorie", "Categorie", "contratti"),
     ("contratti.operatori", "Operatori", "contratti"),
     ("contratti.assistenti", "Assistenti", "contratti"),  # assistenti al RUP (19/12/2026)
-    ("contabilita", "Contabilità", None),  # 23/12/2026: documenti dai file XPWE, fatture, quadro economico (common/contabilita)
-    ("contabilita.riepilogo", "Riepilogo", "contabilita"),  # la stessa scheda di Procedimento → Riepilogo
-    ("contabilita.fatture", "Fatture", "contabilita"),
-    ("contabilita.liquidazione", "Liquidazione", "contabilita"),
-    ("contabilita.computi", "Computi e SAL", "contabilita"),
-    ("contabilita.certificati", "Certificati di pagamento", "contabilita"),
-    ("contabilita.revisione", "Revisione prezzi", "contabilita"),
-    ("contabilita.prezzari", "Prezzari", "contabilita"),
-    ("contabilita.collegamento", "Gestionale contabile", "contabilita"),
     ("atti", "Atti", None),
     ("atti.miei_atti", "I miei atti", "atti"),
     ("atti.assistente", "Assistente", "atti"),
@@ -93,6 +75,24 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("procedimento.certificato", "CRE e collaudo", "procedimento"),
     ("procedimento.collegamenti", "Collegamenti", "procedimento"),
     ("procedimento.revisione", "Revisione prezzi", "procedimento"),  # adeguamento e revisione: la stessa scheda di Contabilità
+    ("contabilita", "Contabilità", None),  # 23/12/2026: documenti dai file XPWE, fatture, quadro economico (common/contabilita)
+    ("contabilita.riepilogo", "Riepilogo", "contabilita"),  # la stessa scheda di Procedimento → Riepilogo
+    ("contabilita.fatture", "Fatture", "contabilita"),
+    ("contabilita.liquidazione", "Liquidazione", "contabilita"),
+    ("contabilita.computi", "Computi e SAL", "contabilita"),
+    ("contabilita.certificati", "Certificati di pagamento", "contabilita"),
+    ("contabilita.revisione", "Revisione prezzi", "contabilita"),
+    ("contabilita.prezzari", "Prezzari", "contabilita"),
+    ("contabilita.collegamento", "Gestionale contabile", "contabilita"),
+    ("bim", "BIM", None),  # 24/12/2026: modelli IFC delle sedi (common/bim)
+    ("bim.sedi", "Sedi", "bim"),
+    ("bim.modelli", "Modelli", "bim"),
+    ("bim.visualizzatore", "Visualizzatore", "bim"),
+    ("bim.esplora", "Esplora", "bim"),
+    ("bim.verifica", "Verifica progetto", "bim"),
+    ("bim.cantiere", "Cantiere e BCF", "bim"),
+    ("bim.acdat", "ACDat", "bim"),  # collegamenti con ACDat esterni (common/acdat)
+    ("bim.configurazione", "Configurazione", "bim"),
     ("affitti", "Affitti", None),  # 23/12/2026: locazioni, condomini, immobili da reddito, aste (common/affitti)
     ("affitti.quadro", "Quadro", "affitti"),
     ("affitti.attive", "Locazioni attive", "affitti"),
@@ -105,12 +105,36 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("affitti.documenti", "Documenti", "affitti"),
     ("affitti.indici", "Indici", "affitti"),
     ("manutenzione", "Manutenzione", None),
-    ("manutenzione.sedi", "Sedi", "manutenzione"),  # 21/12/2026: elenco degli edifici con la mappa 2D/3D
-    ("manutenzione.padiglioni", "Padiglioni", "manutenzione"),  # sedi con più padiglioni e i loro padiglioni
+    # 24/12/2026: nell'ordine dei gruppi della pagina (Sedi, Fascicolo, Autorizzazioni, Impianti elettrici, meccanici, Sanità, Referenti)
+    ("manutenzione.sedi", "Sedi", "manutenzione"),
+    ("manutenzione.padiglioni", "Padiglioni", "manutenzione"),
+    ("manutenzione.fascicolo", "Fascicolo", "manutenzione"),
+    ("manutenzione.nuovi_impianti", "Nuovi impianti", "manutenzione"),
+    ("manutenzione.autorizzazioni", "Autorizzazioni", "manutenzione"),
+    ("manutenzione.ascensori", "Ascensori", "manutenzione"),
+    ("manutenzione.terra", "Impianti di terra", "manutenzione"),
+    ("manutenzione.atex", "ATEX", "manutenzione"),  # 25/12/2026
+    ("manutenzione.illum", "Illuminazione di emergenza", "manutenzione"),
+    ("manutenzione.irai", "Rivelazione incendi (IRAI)", "manutenzione"),
+    ("manutenzione.quadri", "Quadri elettrici", "manutenzione"),
+    ("manutenzione.scariche_atm", "Scariche atmosferiche", "manutenzione"),
+    ("manutenzione.ups_ge", "UPS e gruppi elettrogeni", "manutenzione"),
+    ("manutenzione.inail", "INAIL", "manutenzione"),
+    ("manutenzione.ped", "PED", "manutenzione"),
+    ("manutenzione.sollevamento", "Apparecchi di sollevamento", "manutenzione"),  # 25/12/2026
+    ("manutenzione.criter", "CRITER", "manutenzione"),
+    ("manutenzione.fgas", "F-gas", "manutenzione"),
+    ("manutenzione.uta", "UTA", "manutenzione"),
+    ("manutenzione.locali_medici", "Locali medici", "manutenzione"),
+    ("manutenzione.acqua", "Acque a uso umano", "manutenzione"),
+    ("manutenzione.registro_eventi", "Registro eventi", "manutenzione"),  # 25/12/2026: legionella
+    ("manutenzione.sanitaria", "Accreditamento", "manutenzione"),
+    ("manutenzione.referenti", "Referenti", "manutenzione"),  # 25/12/2026: chi firma e le richieste di sottoscrizione
     ("prevenzione_incendi", "Prev. incendi", None),  # 21/12/2026: prevenzione incendi (common/prevenzione_incendi)
     ("prevenzione_incendi.sedi", "Sedi", "prevenzione_incendi"),
     ("prevenzione_incendi.attivita", "Attività soggette", "prevenzione_incendi"),
     ("prevenzione_incendi.scadenze", "Scadenze", "prevenzione_incendi"),
+    ("prevenzione_incendi.documenti", "Documenti VVF", "prevenzione_incendi"),  # 23/12/2026: cartella VVF dell'ambito
     ("prevenzione_incendi.squadra", "Squadra antincendio", "prevenzione_incendi"),
     ("prevenzione_incendi.elenco", "Elenco DPR 151", "prevenzione_incendi"),
     ("energia", "Energia", None),  # schede dal 23/12/2026 (common/energia)
@@ -124,6 +148,7 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("energia.contatori", "Contatori", "energia"),
     ("energia.curve", "Curve di carico", "energia"),
     ("energia.utenze", "Utenze", "energia"),
+    ("energia.cabine_depositi", "Cabine e depositi", "energia"),  # 23/12/2026 (common/manutenzione/cabine_depositi.py)
     ("energia.cer", "CER", "energia"),
     ("energia.gse", "GSE", "energia"),
     ("energia.arera", "ARERA", "energia"),
@@ -194,6 +219,7 @@ _PRECEDENTI = {
     "prevenzione_incendi.sedi": "manutenzione",
     "prevenzione_incendi.attivita": "manutenzione",
     "prevenzione_incendi.scadenze": "manutenzione",
+    "prevenzione_incendi.documenti": "manutenzione",
     "prevenzione_incendi.squadra": "manutenzione",
     "prevenzione_incendi.elenco": "manutenzione",
     # Obblighi e Contratti pubblicati (22/12/2026) nascono con il permesso della scheda Contratti (stessi uffici)
@@ -237,9 +263,14 @@ _PRECEDENTI_ALTERNATIVE = {"contratti.assistenti": ("contratti",),
                            "trasparenza.obblighi": ("contratti",), "trasparenza.contratti": ("contratti",),
                            **{f"contabilita.{k}": ("contratti",) for k in ("fatture", "liquidazione", "computi", "certificati", "revisione", "prezzari")},
                            # dopo le schede di Manutenzione la vecchia riga «manutenzione» non c'è più
+                           "prevenzione_incendi.documenti": ("prevenzione_incendi.attivita", "manutenzione.sedi"),
                            **{k: ("manutenzione.sedi",) for k in ("prevenzione_incendi.sedi", "prevenzione_incendi.attivita",
                                                                   "prevenzione_incendi.scadenze", "prevenzione_incendi.squadra",
-                                                                  "prevenzione_incendi.elenco")}}  # fmt: skip
+                                                                  "prevenzione_incendi.elenco")},
+                           # 23/12/2026: le schede nuove di Manutenzione nascono con il permesso della scheda Sedi del gruppo
+                           **{f"manutenzione.{k}": ("manutenzione.sedi",) for k in (
+                               "fascicolo", "nuovi_impianti", "autorizzazioni", "ascensori", "terra", "atex", "illum", "irai", "quadri", "scariche_atm", "ups_ge",
+                               "inail", "ped", "sollevamento", "criter", "fgas", "uta", "locali_medici", "acqua", "registro_eventi", "sanitaria", "referenti")}}  # fmt: skip
 
 
 def voci_precedenti(chiave: str) -> tuple[str, ...]:

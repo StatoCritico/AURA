@@ -8,6 +8,7 @@ import '../comuni.dart';
 import '../permessi.dart';
 import '../contabilita/comune.dart';
 import '../contabilita/fatture_comuni.dart';
+import '../scarica_tabella.dart';
 
 class _Voce {
   _Voce(Map<String, dynamic> v)
@@ -201,6 +202,13 @@ class _VersioneQuadroState extends State<VersioneQuadro> {
         ('Atto', _q['atto'] as String?),
         ('Totale scritto nell\'atto', _q['importo_atto'] == null ? null : '${euro(_q['importo_atto'])} €'),
       ]),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: ScaricaTabella.mappe(titolo: 'Quadro economico ${_q['nome']}', elenco: voci.cast<Map>(), colonne: {
+          'Sezione': 'sezione', 'Codice': 'codice', 'Voce': 'descrizione', 'Importo €': (v) => num.tryParse('${v['importo']}'), 'IVA %': (v) => num.tryParse('${v['aliquota_iva']}'),
+          'IVA €': (v) => num.tryParse('${v['iva']}'), 'Fonte': 'fonte',
+        }),
+      ),
       for (final s in sezioni.entries) ...[
         const SizedBox(height: 12),
         Text(s.key == 'A' ? (_q['tipo'] == 'lavori' ? 'A. Lavori' : 'A. Prestazioni o forniture') : s.key == 'B' ? 'B. Somme a disposizione' : 'Sezione ${s.key}', style: Theme.of(context).textTheme.titleSmall),

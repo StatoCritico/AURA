@@ -264,6 +264,8 @@ class _TabellaRiferimentoState extends State<TabellaRiferimento> {
   Widget build(BuildContext context) => FutureBuilder<List<Map<String, dynamic>>>(
         future: _voci,
         builder: (context, snap) => TabellaScheda(
+          titolo: widget.titolo,
+          solaConsultazione: widget.solaLettura ? true : null,
           caricamento: snap.connectionState != ConnectionState.done,
           errore: snap.error,
           riprova: _ricarica,

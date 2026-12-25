@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import '../permessi.dart';
 import 'procedimento_api.dart';
 
@@ -56,6 +57,7 @@ class _CollegamentiProcedimentoState extends State<CollegamentiProcedimento> {
     return ListView(padding: const EdgeInsets.all(12), children: [
       Sezione(
         titolo: 'Lavori collegati a questo incarico',
+        azioni: [ScaricaTabella.mappe(titolo: 'Lavori collegati', elenco: serviti, colonne: const {'Contratto': 'contratto', 'Oggetto': 'oggetto', 'Ruolo': 'tipo_ruolo'})],
         child: serviti.isEmpty
             ? const Text('Questo contratto non è di lavori e non è collegato a un lavoro. Il collegamento si fa dal contratto dei lavori, in questa stessa scheda.')
             : Column(children: [
@@ -89,6 +91,16 @@ class _CollegamentiProcedimentoState extends State<CollegamentiProcedimento> {
             selected: _scelti.contains(r['nome']),
             onSelected: (v) => setState(() => v ? _scelti.add('${r['nome']}') : _scelti.remove(r['nome'])),
           ),
+        ScaricaTabella(
+          titolo: 'Ruoli e incarichi',
+          intestazioni: const ['Ruolo', 'Serve', 'Motivo', 'Scritto nel contratto', 'Incaricato', 'Contratto', 'Compenso', 'Dal', 'Al'],
+          righe: () => [
+            for (final r in visti)
+              for (final i in (r['incarichi'] as List).isEmpty ? const [<String, dynamic>{}] : (r['incarichi'] as List).cast<Map>())
+                [r['nome'], (r['regola'] as Map)['esito'], (r['regola'] as Map)['motivo'], r['nel_contratto'], i['nome'], i['contratto'], i['compenso'],
+                  i['data_inizio'], i['data_fine']],
+          ],
+        ),
         if (_scelti.isNotEmpty) TextButton(onPressed: () => setState(_scelti.clear), child: const Text('Tutti')),
         if (modificabile)
           AzioneModifica(

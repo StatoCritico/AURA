@@ -1,6 +1,6 @@
 ## Utenti, gruppi e permessi
 
-- **Menu**: a sinistra le **voci** (in quest'ordine: AURA-Home, Patrimonio, BIM, Contratti, Atti, Manutenzione,
+- **Menu**: a sinistra le **voci** (in quest'ordine: AURA-Home, Patrimonio, Contratti, Atti, Procedimento, Contabilità, BIM, Affitti, Manutenzione,
   Prev. incendi, Energia, Archivi, Trasparenza, Strumenti, Amministrazione); in alto la barra delle **schede** della voce;
   dentro alcune schede una seconda riga con sotto-voci, filtri ed «Elenco / Scheda singola». In basso a
   sinistra il **menu utente** (avatar).

@@ -21,6 +21,7 @@ from typing import Any
 from sqlalchemy import JSON, BigInteger, Boolean, Date, DateTime, Double, ForeignKey, Integer, SmallInteger, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
+from common.manutenzione.registri import REGISTRI
 from common.models import Base
 from common.nocobase import modelli as nb
 from common.affitti import registro as _affitti
@@ -311,6 +312,8 @@ MODELLI: dict[str, type] = {
     "sedi_attivita_pi": pi.SedeAttivitaPI,
     "pi_pratiche": pi.PraticaPI,
     "pi_fasi_2015": pi.Fase2015,
+    # manutenzione: autorizzazioni e registri (23/12/2026, migrazioni 0160-0169, common/manutenzione)
+    **{t.nome: t.modello for t in REGISTRI.values()},
 }
 # Energia (23/12/2026): le tabelle di ogni area (common/energia/registro.py)
 ENERGIA = _energia.tabelle()

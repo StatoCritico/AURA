@@ -530,6 +530,7 @@ async def controlla_server():
     imp = await M.impostazioni(sessione, ente_id(), crea=True)
     if not imp.server_url:
         raise ErroreApi(HTTPStatus.CONFLICT, "Indirizzo del server di distribuzione non impostato")
+    await sessione.commit()  # nessuna transazione aperta mentre si aspetta il server
     async with httpx.AsyncClient(timeout=server.TIMEOUT) as http:
         esito = await server.controlla(http, imp)
     await sessione.commit()
@@ -542,6 +543,7 @@ async def applica_server():
     """Scarica lo zip della versione disponibile e lo importa come pacchetto (azioni proposte)."""
     sessione = db()
     imp = await M.impostazioni(sessione, ente_id(), crea=True)
+    await sessione.commit()  # lo scarico può durare minuti: nessuna transazione aperta
     try:
         async with httpx.AsyncClient(timeout=server.TIMEOUT) as http:
             contenuto = await server.scarica_zip(http, imp)

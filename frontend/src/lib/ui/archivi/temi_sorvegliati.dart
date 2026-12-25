@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 
 /// Monitoraggio normativo nella scheda Archivi → Aggiornamenti (progettazione/aura_monitoraggio.md):
 /// sottoschede «Fonti» (il pannello esistente), «Temi sorvegliati» e «I miei avvisi normativi».
@@ -214,6 +215,11 @@ class _TemiSorvegliatiPanelState extends State<TemiSorvegliatiPanel> {
                 IconButton(tooltip: 'Ricarica', onPressed: _carica, icon: const Icon(Icons.refresh)),
                 AzioneModifica(child: FilledButton.tonalIcon(
                     onPressed: () => _modulo(), icon: const Icon(Icons.add), label: const Text('Nuovo tema'))),
+                ScaricaTabella.mappe(titolo: 'Temi sorvegliati', elenco: temi, colonne: {
+                  'Tema': 'nome', 'Descrizione': 'descrizione', 'Attivo': 'attivo', 'Frequenza (giorni)': 'frequenza_giorni',
+                  'Parole chiave': 'parole_chiave', 'Norme collegate': (t) => [for (final n in t['norme'] as List) n['citazione']].join('; '),
+                  'Ultimo giro': 'ultimo_giro', 'Esito': 'ultimo_esito', 'Iscritti': 'iscritti',
+                }),
               ],
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Per ogni tema AURA controlla, con la frequenza scelta (dalle ${dati['ora_giro'] ?? '05:00'}), '
@@ -396,6 +402,13 @@ class _NovitaDialogState extends State<_NovitaDialog> {
               final novita = (dati['novita'] as List).cast<Map<String, dynamic>>();
               if (novita.isEmpty) return const Center(child: Text('Nessuna novità registrata.'));
               return ListView(children: [
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: ScaricaTabella.mappe(titolo: 'Novità ${widget.tema['nome']}', elenco: novita, colonne: {
+                    'Tipo': 'tipo_testo', 'Titolo': 'titolo', 'Data': 'data', 'Classificazione': (n) => _classificazione(context, n.cast()).$1,
+                    'Classificata da': 'classificata_da', 'Motivazione': 'motivazione', 'URN': 'urn', 'Dettaglio': 'dettaglio',
+                  }),
+                ),
                 for (final n in novita)
                   _RigaNovita(
                     novita: n,
@@ -461,6 +474,10 @@ class _AvvisiNormativiPanelState extends State<AvvisiNormativiPanel> {
             Sezione(
               titolo: 'I miei avvisi normativi',
               azioni: [
+                // finestra del menu dell'utente: vale il permesso sulla Home
+                ScaricaTabella.mappe(titolo: 'I miei avvisi normativi', voce: 'home', elenco: avvisi, colonne: const {
+                  'Data': 'created_at', 'Oggetto': 'oggetto', 'Tipo': 'tipo', 'Letto il': 'letto_il', 'Testo': 'testo',
+                }, limite: 50, tutte: () async => ((await api.get('$_base/avvisi', query: {'righe': 'tutte'}) as Map)['avvisi'] as List).cast<Map>()),
                 IconButton(tooltip: 'Ricarica', onPressed: _carica, icon: const Icon(Icons.refresh)),
                 TextButton.icon(
                   onPressed: (dati['da_leggere'] as int? ?? 0) == 0

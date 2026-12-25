@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../comuni.dart';
 import '../crediti.dart';
+import '../scarica_tabella.dart';
 import 'archivi_page.dart' show CensimentoMefPanel;
 import '../permessi.dart';
 
@@ -434,6 +435,21 @@ class RisultatoAnteprima extends StatelessWidget {
     final uguali = (anteprima['uguali'] as List).cast<Map<String, dynamic>>();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Semantics(liveRegion: true, child: Text(anteprima['messaggio'] as String? ?? '')),
+      ScaricaTabella(
+        titolo: 'Confronto con la banca dati',
+        intestazioni: const ['Esito', 'Voce', 'In archivio', 'Differenze'],
+        righe: () => [
+          for (final (esito, voci) in [('nuovo', nuovi), ('dati mancanti', mancanti ?? const []), ('diverso', diversi), ('uguale', uguali)])
+            for (final v in voci)
+              [
+                esito, v['descrizione'] ?? v['chiave'], v['presente'],
+                [
+                  for (final e in (v['differenze'] as Map? ?? const {}).entries)
+                    '${e.key}: ${_valore((e.value as List).first)} → ${_valore((e.value as List).last)}',
+                ].join('; '),
+              ],
+        ],
+      ),
       if (mancanti != null)
         _gruppo(context, 'Dati che mancano in archivio (si aggiungono, nulla si sovrascrive)', mancanti, sceltiDiversi,
             differenze),
@@ -858,9 +874,20 @@ class _PosizioniAnncsuPanelState extends State<PosizioniAnncsuPanel> with _Stato
     final visibili = voci.where(_sceglibile).map((v) => v['chiave'] as String).toList();
     final tutte = visibili.isNotEmpty && visibili.every(_scelte.contains);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
+      Wrap(spacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
         Text('${voci.length} sedi mostrate, ${_scelte.length} spuntate'),
-        const SizedBox(width: 12),
+        ScaricaTabella(
+          titolo: 'Posizioni delle sedi da ANNCSU',
+          intestazioni: const [
+            'Codice', 'Sede', 'Indirizzo', 'Comune', 'Indirizzo ANNCSU', 'Abbinamento', 'Latitudine proposta', 'Longitudine proposta',
+            'Latitudine attuale', 'Longitudine attuale', 'Distanza (m)', 'Avviso', 'Nota',
+          ],
+          righe: () => [
+            for (final v in voci)
+              [v['codice'], v['denominazione'], v['indirizzo'], v['comune'], v['anncsu'], _abbinamento(v), v['lat'], v['lon'],
+                v['lat_attuale'], v['lon_attuale'], v['distanza_m'], v['avviso'], v['nota']],
+          ],
+        ),
         TextButton(
           onPressed: visibili.isEmpty
               ? null

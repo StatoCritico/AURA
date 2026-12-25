@@ -557,6 +557,8 @@ void main() {
     await tester.tap(find.byIcon(Icons.send));
     await tester.pumpAndSettle();
     final seconda = richieste.lastWhere((r) => r.url.path.endsWith('/messaggi'));
+    tester.view.physicalSize = const Size(1200, 1000); // le due domande e le fonti aperte insieme
+    await tester.pumpAndSettle();
     expect(jsonDecode(seconda.body)['regione'], 'lombardia');
     expect(find.text('Energia · Lombardia'), findsOneWidget);
     // la prima domanda resta con la sua regione

@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../comune/tabella_scheda.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 
 /// Archivi → Argomenti (AURA, 10/12/2026, progettazione/aura_specialistica.md): gli elenchi delle
 /// norme e dei documenti (sentenze, pareri, regole tecniche) di ogni argomento dell'assistente
@@ -394,6 +395,18 @@ class _FontiArgomentiPanelState extends State<FontiArgomentiPanel> {
     final tema = Theme.of(context);
     return ListView(
       children: [
+        Align(
+          alignment: Alignment.centerRight,
+          child: ScaricaTabella.mappe(titolo: 'Argomenti', elenco: argomenti, colonne: {
+            'Codice': 'codice',
+            'Argomento': 'nome',
+            for (final (k, t) in const [
+              ('vigenti', 'Vigenti'), ('abrogate', 'Abrogate'), ('documenti', 'Documenti'), ('regionali', 'Regionali'),
+              ('bandi_aperti', 'Bandi aperti'), ('passaggi', 'Passaggi'), ('da_verificare', 'Da verificare'),
+            ])
+              t: (a) => (a['conteggi'] as Map?)?[k] ?? 0,
+          }),
+        ),
         for (final a in argomenti)
           ListTile(
             dense: true,
@@ -508,6 +521,7 @@ class _FontiArgomentiPanelState extends State<FontiArgomentiPanel> {
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: _fonti,
       builder: (context, snap) => TabellaScheda(
+        titolo: 'Fonti per argomento',
         // una tabella per argomento: selezione e ordinamento ripartono
         key: ValueKey(_scelto),
         caricamento: _fonti == null || snap.connectionState != ConnectionState.done,

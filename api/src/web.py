@@ -14,6 +14,7 @@ from pydantic import BaseModel, TypeAdapter, ValidationError
 from werkzeug.datastructures import FileStorage
 
 from ciclo import CicloAsync
+from common.patrimonio import fogli
 
 M = TypeVar("M", bound=BaseModel)
 
@@ -106,6 +107,27 @@ def out(schema: type[BaseModel], oggetto: Any) -> Any:
 
 def nessun_contenuto() -> tuple[str, int]:
     return "", HTTPStatus.NO_CONTENT
+
+
+def formato_foglio(predefinito: str = "csv") -> str:
+    """Il parametro `formato` (xlsx, ods o csv) delle esportazioni di una tabella."""
+    formato = request.args.get("formato") or predefinito
+    if formato not in fogli.FORMATI:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Formato: xlsx, ods o csv")
+    return formato
+
+
+def allegato_foglio(titoli: list[str], righe: list[list[Any]], nome: str, formato: str | None = None, foglio: str = "Dati"):
+    """Una tabella da scaricare in Excel, LibreOffice o CSV, con le formule nei testi neutralizzate (fogli.py).
+    [nome] è senza estensione; [formato] None: dal parametro della richiesta (predefinito csv)."""
+    formato = formato or formato_foglio()
+    return allegato(fogli.scrivi(formato, titoli, righe, foglio), fogli.FORMATI[formato], f"{nome}.{formato}")
+
+
+def limite_righe(visibili: int) -> int:
+    """Righe di un elenco che a video si ferma alle ultime [visibili]: con `?righe=tutte` (scelta di chi scarica) tutte, fino al
+    massimo di un foglio."""
+    return fogli.MAX_RIGHE if request.args.get("righe") == "tutte" else visibili
 
 
 def allegato(contenuto: bytes | str, mime: str, nome: str, in_linea: bool = False):

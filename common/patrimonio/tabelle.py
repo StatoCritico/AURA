@@ -11,6 +11,7 @@ lettura; le colonne facoltative (common/nocobase/modelli.py) solo se esistono ne
 from __future__ import annotations
 
 import re
+from contextvars import ContextVar
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
@@ -18,6 +19,7 @@ from typing import Any
 from sqlalchemy import Boolean, Date, DateTime, Double, Float, Integer, Numeric, String, Text, exists, false, func, or_, select
 from sqlalchemy.sql import Select
 
+from common.manutenzione.registri import REGISTRI as REGISTRI_MT
 from common.nocobase.modelli import Padiglione, Sede
 from common.patrimonio.modelli import MODELLI, REGISTRI, TABELLE_SOLA_LETTURA
 
@@ -39,6 +41,26 @@ def modello(tabella: str):
         return MODELLI[tabella]
     except KeyError:
         raise KeyError(tabella) from None
+
+
+# Elenchi del database per le colonne `scelta` con info `elenco` (es. le U.O. degli ambiti): nome -> {id: etichetta}. Nel
+# database c'è l'id, nella griglia e nei fogli l'etichetta. Li carica chi legge la tabella (routers/patrimonio.py).
+ELENCHI: ContextVar[dict[str, dict[str, str]]] = ContextVar("elenchi_patrimonio", default={})
+
+
+def elenchi_di(tabella: str) -> set[str]:
+    return {_info(c)["elenco"] for c in modello(tabella).__table__.columns if _info(c).get("elenco")}
+
+
+def _elenco(col) -> dict[str, str] | None:
+    nome = _info(col).get("elenco")
+    return None if nome is None else ELENCHI.get().get(nome, {})
+
+
+def leggibile(tabella: str, campo: str, valore: Any) -> Any:
+    """Valore pronto per il JSON e per i fogli: per le colonne con `elenco`, l'etichetta al posto dell'id."""
+    e = _elenco(modello(tabella).__table__.columns[campo])
+    return serializza(valore) if e is None or valore is None else e.get(str(valore), str(valore))
 
 
 def _info(col) -> dict[str, Any]:
@@ -109,7 +131,8 @@ def descrivi(tabella: str, presenti: set[str] | None = None) -> list[dict[str, A
         if info.get("aiuto"):
             d["aiuto"] = info["aiuto"]
         if tipo == "scelta":
-            d["opzioni"] = list(info.get("opzioni", []))
+            e = _elenco(c)
+            d["opzioni"] = list(info.get("opzioni", [])) if e is None else list(e.values())
         if tipo == "rif":
             d["rif"] = info["rif"]
         uscita.append(d)
@@ -218,8 +241,14 @@ def converti(tabella: str, campo: str, valore: Any) -> Any:
                 return valore
             return datetime.fromisoformat(str(valore))
         if tipo == "scelta":
-            opzioni = info.get("opzioni", [])
             t = str(valore).strip()
+            e = _elenco(col)
+            if e is not None:
+                for k, nome in e.items():  # id, etichetta intera o solo il codice
+                    if t == k or t.lower() in (nome.lower(), nome.split(" – ")[0].lower()):
+                        return k
+                raise ValoreNonValido(f"«{valore}» non è nell'elenco")
+            opzioni = info.get("opzioni", [])
             for o in opzioni:  # anche maiuscole/minuscole
                 if t.lower() == o.lower():
                     return o
@@ -256,7 +285,7 @@ def nome_tabella(oggetto) -> str:
 def riga(oggetto, presenti: set[str] | None = None) -> dict[str, Any]:
     """Tutte le colonne visibili di un oggetto, pronte per il JSON."""
     tabella = nome_tabella(oggetto)
-    return {c.name: serializza(getattr(oggetto, c.name)) for c in colonne_tabella(tabella, presenti)}
+    return {c.name: leggibile(tabella, c.name, getattr(oggetto, c.name)) for c in colonne_tabella(tabella, presenti)}
 
 
 def etichetta(tabella: str, o) -> str:
@@ -289,6 +318,8 @@ def etichetta(tabella: str, o) -> str:
         return f"{o.articolo} lett. {o.fase}"
     if tabella in REGISTRI:
         return REGISTRI[tabella].etichetta(o)
+    if tabella in REGISTRI_MT:
+        return REGISTRI_MT[tabella].etichetta(o) or str(o.id)
     return str(o.id)
 
 
@@ -297,6 +328,7 @@ ORDINE_PREDEFINITO = {
     "ambiti": "numero", "comuni": "denominazione", "sedi": "codice", "padiglioni": "codice",
     "catasto": "foglio", "visure": "id", "catasto_visure": "id",
     "pi_attivita": "numero", "sedi_attivita_pi": "numero", "pi_pratiche": "data", "pi_fasi_2015": "scadenza",
+    **{t.nome: t.ordine for t in REGISTRI_MT.values()},
 }  # fmt: skip
 ORDINE_PREDEFINITO.update({nome: t.ordine for nome, t in REGISTRI.items()})
 
@@ -366,6 +398,8 @@ def ordina(query: Select, tabella: str, campo: str | None, verso: str | None, pr
         return query.order_by(m.numero, m.sottoclasse, m.id)
     if tabella == "pi_pratiche" and not campo:  # le più recenti in cima
         return query.order_by(m.data.desc(), m.id.desc())
+    if tabella in REGISTRI_MT and not campo and REGISTRI_MT[tabella].decrescente:
+        return query.order_by(col.desc(), m.id.desc())
     return query.order_by(col.desc() if (verso or "").lower() == "desc" else col.asc(), m.id)
 
 

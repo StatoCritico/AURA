@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 
 /// Monitor convenzioni (Archivi, AURA 29/11/2026): pagine web da sorvegliare (listini, convenzioni,
 /// indici mensili). Ogni notte AURA ne confronta il testo con quello del controllo precedente e, se
@@ -141,6 +142,11 @@ class _MonitorConvenzioniPanelState extends State<MonitorConvenzioniPanel> {
               titolo: 'Pagine sorvegliate',
               azioni: [
                 IconButton(tooltip: 'Ricarica', onPressed: _carica, icon: const Icon(Icons.refresh)),
+                ScaricaTabella.mappe(titolo: 'Pagine sorvegliate', elenco: pagine, colonne: const {
+                  'Titolo': 'titolo', 'Indirizzo': 'url', 'Confronto da': 'filtro', 'Avvisa': 'destinatari', 'Attiva': 'attiva',
+                  'Ultimo controllo': 'ultimo_controllo', 'Esito': 'ultimo_esito', 'Ultima modifica': 'ultima_modifica', 'Modifiche': 'modifiche',
+                  'Errore': 'ultimo_errore', 'Note': 'note',
+                }),
                 AzioneModifica(child: FilledButton.tonalIcon(
                     onPressed: () => _modulo(), icon: const Icon(Icons.add), label: const Text('Aggiungi pagina'))),
               ],

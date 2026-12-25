@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'acdat_collegamenti.dart';
 import 'acdat_documenti.dart';
 import 'acdat_progetti.dart';
@@ -253,8 +254,21 @@ class _RegistroAcdatState extends State<_RegistroAcdat> {
   late Future<void> _caricamento = _altre();
   bool _finito = false;
 
+  Future<List<Riga>> _pagina(List<Riga> lette) async =>
+      elencoDi(await apiDi(context).get('$percorsoAcdat/registro', query: {if (lette.isNotEmpty) 'prima_di': '${lette.last['id']}'}));
+
+  Future<List<Riga>> _tutte() async {
+    final lette = [..._righe];
+    while (mounted) {
+      final r = await _pagina(lette);
+      lette.addAll(r);
+      if (r.length < 100) break;
+    }
+    return lette;
+  }
+
   Future<void> _altre() async {
-    final r = elencoDi(await apiDi(context).get('$percorsoAcdat/registro', query: {if (_righe.isNotEmpty) 'prima_di': '${_righe.last['id']}'}));
+    final r = await _pagina(_righe);
     _righe.addAll(r);
     _finito = r.length < 100;
   }
@@ -279,6 +293,20 @@ class _RegistroAcdatState extends State<_RegistroAcdat> {
         builder: (context, _) => _righe.isEmpty
             ? const Center(child: Text('Niente ancora: qui resta chi ha scambiato che cosa e con chi.'))
             : ListView(padding: const EdgeInsets.all(16), children: [
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: ScaricaTabella.mappe(titolo: 'Registro degli scambi ACDat', elenco: _righe, limite: _finito ? null : 1, tutte: _tutte, colonne: {
+                    'Data': (r) => dataOra(r['creato_il']),
+                    'Azione': (r) => _azioni[r['azione']] ?? r['azione'],
+                    'Direzione': 'direzione',
+                    'Esito': 'esito',
+                    'Oggetto': 'oggetto',
+                    'Dettagli': (r) => _dettagli(oggettoDi(r)),
+                    'Utente': (r) => testoDi(r['utente']).isEmpty ? 'automatico' : r['utente'],
+                    'ACDat': 'collegamento',
+                    'Destinazione': 'destinazione',
+                  }),
+                ),
                 for (final r in _righe)
                   ListTile(
                     contentPadding: EdgeInsets.zero,

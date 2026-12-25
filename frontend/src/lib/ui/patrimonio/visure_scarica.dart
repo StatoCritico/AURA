@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'api_patrimonio.dart';
 import 'visure_elenco_ente.dart';
 import 'visure_sessione.dart';
@@ -177,6 +178,12 @@ class _ScaricaVisureState extends State<ScaricaVisure> with AutomaticKeepAliveCl
     return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: espandi ? MainAxisSize.max : MainAxisSize.min, children: [
         Row(children: [
           Expanded(child: Text('${_scelte.length} di ${_sedi.length} sedi scelte')),
+          ScaricaTabella.mappe(titolo: 'Sedi e visure', compatto: true, elenco: _sedi, colonne: {
+            'Sede': 'etichetta', 'Comune': 'comune', 'Ambito': 'ambito', 'Righe del catasto': (s) => s['righe_catasto'] ?? s['righe'],
+            'Particelle': (s) => (s['particelle'] as List? ?? const []).join(', '), 'Ultima visura': 'ultima_visura',
+            for (final d in documentiVisure.entries) 'Ultimo: ${d.value}': (s) => s['ultimi_documenti'] is Map ? s['ultimi_documenti'][d.key] : null,
+            'Dismessa': 'dismessa',
+          }),
           TextButton(
             key: const ValueKey('tutte-sedi'),
             onPressed: () => setState(() => _scelte.length == _sedi.length
@@ -309,7 +316,15 @@ class _ScaricaVisureState extends State<ScaricaVisure> with AutomaticKeepAliveCl
       const SizedBox(height: 6),
       LinearProgressIndicator(value: totale > 0 ? (fatti / totale).clamp(0.0, 1.0) : (_sessione.lavoroInCorso ? null : 0)),
       const SizedBox(height: 6),
-      Text('ok $ok · non disponibili $nonDisponibili · errori $errori', key: const ValueKey('conteggi-scarico')),
+      Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        Text('ok $ok · non disponibili $nonDisponibili · errori $errori', key: const ValueKey('conteggi-scarico')),
+        ScaricaTabella.mappe(titolo: 'Esiti dello scarico', compatto: true, elenco: risultati, colonne: {
+          'Documento': (r) => documentiVisure[r['documento']] ?? r['documento'],
+          for (final k in const ['comune', 'catasto', 'sezione', 'foglio', 'particella', 'subalterno'])
+            '${k[0].toUpperCase()}${k.substring(1)}': (r) => (r['immobile'] as Map?)?[k],
+          'Esito': 'esito', 'Messaggio': 'messaggio', 'File': (r) => (r['file'] as Map?)?['nome'],
+        }),
+      ]),
       if (l['messaggio'] != null) Text('${l['messaggio']}'),
       if (l['errore_interrogazione'] != null)
         Text('${l['errore_interrogazione']}', style: TextStyle(color: tema.colorScheme.error)),

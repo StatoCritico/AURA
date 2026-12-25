@@ -8,6 +8,7 @@ import '../admin/percorsi.dart';
 import '../comuni.dart';
 import '../crediti.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'argomenti.dart';
 import 'ccnl_fonte.dart';
 import 'cpv_vocabolario.dart';
@@ -261,6 +262,17 @@ class _AggiornamentiPanelState extends State<AggiornamentiPanel>
           Sezione(
             titolo: 'Fonti aggiornate',
             azioni: [
+              ScaricaTabella.mappe(titolo: 'Fonti aggiornate', elenco: fonti, colonne: {
+                'Nome': 'nome',
+                'Tipo': (f) => tipi[f['tipo']] ?? f['tipo'],
+                'Indirizzo': 'url',
+                'Pianificazione': 'pianificazione',
+                'Attiva': 'attiva',
+                'Ultima esecuzione': (f) => f['ultima_esecuzione']?['eseguito_il'] ?? f['ultimo_avvio'],
+                'Esito': (f) => _esito((f['ultima_esecuzione']?['esito'] ?? f['ultimo_esito']) as String?),
+                'Atti modificati': (f) => f['ultima_esecuzione']?['atti_modificati'],
+                'Articoli aggiornati': (f) => f['ultima_esecuzione']?['articoli_aggiornati'],
+              }),
               IconButton(tooltip: 'Ricarica', onPressed: _carica, icon: const Icon(Icons.refresh)),
               AzioneModifica(child: TextButton.icon(
                   onPressed: () => _aggiungi(tipi), icon: const Icon(Icons.add), label: const Text('Aggiungi'))),
@@ -458,6 +470,13 @@ class _CensimentoMefPanelState extends State<CensimentoMefPanel>
         return ListView(padding: const EdgeInsets.all(16), children: [
           Sezione(
             titolo: '1. Dati del censimento',
+            azioni: [
+              if (anni.isNotEmpty)
+                ScaricaTabella.mappe(titolo: 'Anni del censimento MEF', elenco: anni, colonne: const {
+                  'Anno': 'anno', 'Righe': 'righe', 'Fabbricati': 'fabbricati', 'Terreni': 'terreni', 'Amministrazione': 'amministrazione',
+                  'Importato il': 'importato_il',
+                }),
+            ],
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('Immobili dichiarati dalle Pubbliche Amministrazioni al MEF (dati al 31/12/${p['anno']}). '
                   'Per le aziende sanitarie il file è ${p['file']}; si tengono solo le righe dell\'ente.'),
@@ -539,6 +558,19 @@ class _CensimentoMefPanelState extends State<CensimentoMefPanel>
           ),
           Sezione(
             titolo: 'Ultime operazioni',
+            azioni: [
+              ScaricaTabella(
+                titolo: 'Operazioni sul censimento MEF',
+                intestazioni: const ['Operazione', 'Stato', 'Data', 'Messaggio', 'Errore'],
+                righe: () async => [
+                  // tutte le operazioni, non solo le ultime 10 a video
+                  for (final l in (await apiDi(context).get('/api/v1/archivi/lavori', query: {'righe': 'tutte'}) as List).cast<Map<String, dynamic>>())
+                    if ('${l['tipo']}'.startsWith('MEF_'))
+                      [_tipiLavoro[l['tipo']] ?? l['tipo'], _statoLavoro(l['stato'] as String?), l['created_at'],
+                        (l['risultato'] as Map?)?['messaggio'], l['errore']],
+                ],
+              ),
+            ],
             child: FutureBuilder<List<dynamic>>(
               future: _lavori,
               builder: (context, snap) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
+import '../scarica_tabella.dart';
 
 const percorsoEnergia = '/api/v1/energia';
 
@@ -101,6 +102,7 @@ class _SchedaSedeEnergiaState extends State<SchedaSedeEnergia> {
             Icon(icona, color: colore, size: 20),
             const SizedBox(width: 8),
             Expanded(child: Text('${z['titolo']}', style: tema.textTheme.titleSmall)),
+            if (righe.isNotEmpty) ScaricaTabella(titolo: '${z['titolo']}', compatto: true, intestazioni: colonne, righe: () => righe),
             if (widget.suApri != null && etichetta != null)
               TextButton(onPressed: () => widget.suApri!('${z['scheda']}'), child: Text('Apri $etichetta')),
           ]),

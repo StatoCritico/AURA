@@ -203,8 +203,8 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
-  /// Le macrovoci del menu, nell'ordine di AURA: Home (AURA-Home), Patrimonio, BIM, Contratti, Contabilità, Atti
-  /// (con l'Assistente come ultima scheda), Procedimento, Affitti, Manutenzione, Prev. incendi, Energia, Archivi, Trasparenza (Verifiche
+  /// Le macrovoci del menu, nell'ordine di AURA: Home (AURA-Home), Patrimonio, Contratti, Atti (con l'Assistente
+  /// come ultima scheda), Procedimento, Contabilità, BIM (dopo Procedimento dal 25/12/2026), Affitti, Manutenzione, Prev. incendi, Energia, Archivi, Trasparenza (Verifiche
   /// ANAC, Anticorruzione, Performance), Strumenti (con Ricerche e feedback), Amministrazione.
   ///
   /// Permessi del gruppo (Amministrazione → Organizzazione → Gruppi, chiavi di [vociMenu]): una voce compare se
@@ -226,13 +226,8 @@ class _HomeShellState extends State<HomeShell> {
       // AURA: le voci dell'Ufficio tecnico, per tutti gli utenti (secondo i Gruppi)
       if (u.vedeVoce('patrimonio'))
         const _Voce('patrimonio', 'Patrimonio', Icons.location_city_outlined, PatrimonioPage()),
-      // BIM (24/12/2026): modelli IFC delle sedi, visualizzatore, verifiche, cantiere
-      if (u.vedeVoce('bim')) _Voce('bim', 'BIM', Icons.view_in_ar_outlined, BimPage(scheda: _scheda)),
       if (u.vedeVoce('contratti'))
         _Voce('contratti', 'Contratti', Icons.handshake_outlined, ContrattiPage(scheda: _scheda)),
-      // Contabilità (23/12/2026): documenti dai file XPWE, fatture, quadro economico
-      if (u.vedeVoce('contabilita'))
-        const _Voce('contabilita', 'Contabilità', Icons.calculate_outlined, ContabilitaPage()),
       // bozze, libreria normativa, controllo e modelli e l'assistente: schede della stessa voce
       if ((redazione && AttiPage.schede(u).isNotEmpty) || assistente)
         _Voce('atti', 'Atti', Icons.description_outlined, AttiPage(
@@ -244,6 +239,11 @@ class _HomeShellState extends State<HomeShell> {
       // Procedimento (23/12/2026): fasi, attività, corrispondenza, conti, certificati e incarichi di un contratto
       if (u.vedeVoce('procedimento'))
         _Voce('procedimento', 'Procedimento', Icons.account_tree_outlined, ProcedimentoPage(scheda: _scheda, contrattoId: _contrattoAtto)),
+      // Contabilità (23/12/2026): documenti dai file XPWE, fatture, quadro economico
+      if (u.vedeVoce('contabilita'))
+        const _Voce('contabilita', 'Contabilità', Icons.calculate_outlined, ContabilitaPage()),
+      // BIM (24/12/2026): modelli IFC delle sedi, visualizzatore, verifiche, cantiere
+      if (u.vedeVoce('bim')) _Voce('bim', 'BIM', Icons.view_in_ar_outlined, BimPage(scheda: _scheda)),
       // Affitti (23/12/2026): locazioni attive e passive, condomini, immobili da reddito, aste
       if (u.vedeVoce('affitti')) const _Voce('affitti', 'Affitti', Icons.real_estate_agent_outlined, AffittiPage()),
       // Manutenzione (21/12/2026: Sedi con la mappa 2D/3D e Padiglioni), Prev. incendi, Energia

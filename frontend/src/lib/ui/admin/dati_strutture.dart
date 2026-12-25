@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'strutture.dart';
 
 /// Una riga visibile dell'albero: la struttura, i rami da disegnare e se si può espandere.
@@ -381,6 +382,10 @@ class _DatiStrutturePageState extends State<DatiStrutturePage> {
                 AzioneModifica(
                   child: OutlinedButton.icon(onPressed: _modifica, icon: const Icon(Icons.add), label: const Text('Nuova struttura')),
                 ),
+                ScaricaTabella.mappe(titolo: 'Dati strutture', elenco: [for (final r in righe) r.struttura], colonne: {
+                  'Struttura': (Map s) => etichettaStruttura(s.cast<String, dynamic>()),
+                  for (final (titolo, _, valore) in colonneStrutture) titolo: (Map s) => valore(s.cast<String, dynamic>()),
+                }),
                 Text(righe.length == _tutte.length ? '${_tutte.length} strutture' : '${righe.length} di ${_tutte.length} strutture'),
               ]),
             ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../comuni.dart';
+import '../energia_impianti/cabine_depositi_page.dart';
 import '../icone_aura.dart';
 import '../patrimonio/edifici_mappa_page.dart';
 import '../patrimonio/navigazione.dart';
@@ -34,6 +35,7 @@ class EnergiaPage extends StatefulWidget {
     (Icons.speed_outlined, 'Contatori'),
     (Icons.show_chart, 'Curve di carico'),
     (Icons.receipt_long_outlined, 'Utenze'),
+    (Icons.electrical_services_outlined, 'Cabine e depositi'),
     (IconeAura.cer, 'CER'),
     (Icons.savings_outlined, 'GSE'),
     (Icons.account_balance_outlined, 'ARERA'),
@@ -70,6 +72,7 @@ class _EnergiaPageState extends State<EnergiaPage> with SingleTickerProviderStat
         'Contatori' => const ContatoriPagina(),
         'Curve di carico' => const CurvePagina(),
         'Utenze' => const UtenzePagina(),
+        'Cabine e depositi' => const CabineDepositiPage(),
         'CER' => const CerPagina(),
         'GSE' => const GsePagina(),
         'ARERA' => const AreraPagina(),

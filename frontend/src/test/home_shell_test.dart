@@ -272,7 +272,7 @@ void main() {
     // amministratore di un ente con tutti i moduli: 10 voci (Assistente in Atti; Verifiche ANAC,
     // Anticorruzione e Performance in Trasparenza; Ricerche e feedback in Strumenti)
     const ordine = [
-      'AURA-Home', 'Patrimonio', 'BIM', 'Contratti', 'Contabilità', 'Atti', 'Procedimento', 'Affitti', 'Manutenzione', 'Prev. incendi', 'Energia', 'Archivi',
+      'AURA-Home', 'Patrimonio', 'Contratti', 'Atti', 'Procedimento', 'Contabilità', 'BIM', 'Affitti', 'Manutenzione', 'Prev. incendi', 'Energia', 'Archivi',
       'Trasparenza', 'Strumenti', 'Amministrazione',
     ];
     const tuttiIModuli = ['redazione', 'trasparenza', 'anticorruzione', 'performance', 'assistente'];

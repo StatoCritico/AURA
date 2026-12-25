@@ -5,6 +5,7 @@ import 'package:pointer_interceptor/pointer_interceptor.dart';
 
 import '../comuni.dart';
 import '../crediti.dart';
+import '../scarica_tabella.dart';
 import 'api_patrimonio.dart';
 import 'scheda_sintetica.dart';
 import 'modo_mappa.dart';
@@ -515,6 +516,10 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> with VistaMappaModo<M
       ),
       SceltaModoMappa(modo: modoMappa, onCambia: scegliModoMappa),
       Text('${visibili.length} sedi sulla mappa', style: tema.textTheme.bodySmall),
+      ScaricaTabella.mappe(titolo: 'Sedi sulla mappa', compatto: true, elenco: visibili, colonne: {
+        'Codice': 'codice', 'Denominazione': 'denominazione', 'Tipo': (s) => _etichette[_tipo(s.cast())], 'Ambito': 'ambito', 'Comune': 'comune',
+        'Indirizzo': 'indirizzo', 'Latitudine': 'lat', 'Longitudine': 'lon', 'Dismessa': (s) => _dismessa(s.cast()),
+      }),
       _sceltaAmbito(),
       _sceltaEtichette('scelta-nomi', 'Nomi delle sedi',
           'Nomi interi delle sedi sulla mappa fino a questa categoria', _nomi, (v) => _cambiaEtichette(nomi: v)),

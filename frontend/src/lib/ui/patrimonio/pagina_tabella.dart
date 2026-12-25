@@ -42,9 +42,17 @@ class PaginaTabella extends StatefulWidget {
     this.azioniScheda,
     this.schede = const [],
     this.controllerSchede,
+    this.valoriNuove = const {},
+    this.filtroObbligatorio,
   });
 
   final String tabella;
+
+  /// Valori iniziali delle righe nuove, oltre a quelli delle caselle in alto (es. la materia di un'autorizzazione).
+  final Map<String, String> valoriNuove;
+
+  /// Casella da scegliere prima di caricare l'elenco (es. "sede_id" per i locali medici, che sono migliaia).
+  final String? filtroObbligatorio;
 
   /// Voci del menu secondario (a sinistra nella riga in alto) e il loro controller.
   final List<Scheda> schede;
@@ -163,7 +171,11 @@ class _PaginaTabellaState extends State<PaginaTabella> with SingleTickerProvider
 
   @override
   Widget build(BuildContext context) {
+    final manca = widget.filtriSuperiori
+        .where((f) => f.campo == widget.filtroObbligatorio && (_scelti[f.campo] ?? '').isEmpty)
+        .firstOrNull;
     final valoriNuove = <String, String>{
+      ...widget.valoriNuove,
       for (final f in widget.filtriSuperiori)
         if ((_scelti[f.campo] ?? '').isNotEmpty)
           f.campo: _voci[f.campo]?.where((v) => '${v.id}' == _scelti[f.campo]).map((v) => v.etichetta).firstOrNull ?? '',
@@ -234,7 +246,9 @@ class _PaginaTabellaState extends State<PaginaTabella> with SingleTickerProvider
       ),
       Expanded(
         child: TabBarView(controller: _schede, physics: const NeverScrollableScrollPhysics(), children: [
-          GrigliaPatrimonio(
+          if (manca != null)
+            Center(child: Text('${manca.etichetta}: scegli una voce in alto per vedere l\'elenco'))
+          else GrigliaPatrimonio(
             tabella: widget.tabella,
             filtri: _filtri,
             valoriNuove: valoriNuove,

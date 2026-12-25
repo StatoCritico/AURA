@@ -100,6 +100,13 @@ def byte_in_vettore(b: bytes) -> list[float]:
     return a.tolist()
 
 
+async def libera(db: AsyncSession) -> None:
+    """Salva e chiude la transazione prima di aspettare un sito (25/12/2026). Una transazione aperta, anche di sola lettura,
+    tiene i blocchi sulle righe scritte e impedisce ad altri di modificare le tabelle per tutta l'attesa: con migliaia di atti
+    il database restava occupato per ore. Gli oggetti restano leggibili (expire_on_commit=False, common/db.py)."""
+    await db.commit()
+
+
 @dataclass
 class Esito:
     stato: str  # aggiornata, invariata, errore
@@ -136,6 +143,7 @@ class Indicizzatore:
         versione = await versione_alla_data(db, urn.atto, articolo, self.oggi)
         if versione is not None:
             return versione, True
+        await libera(db)
         try:
             esito.chiamate += 1
             testo = await scarica_testo(self.normattiva, urn.con_articolo(articolo), self.oggi)
@@ -308,6 +316,7 @@ class Indicizzatore:
                 if not f.url or f.tipo == "norma_tecnica":
                     raise
                 f.dettagli = {**(f.dettagli or {}), "normattiva": "non trovato"}
+                await libera(db)
                 return await self._da_indirizzo(f)
         if f.categoria == M.NORMA and f.celex:
             return await self._norma_eurlex(f, esito)
@@ -316,9 +325,11 @@ class Indicizzatore:
         return []
 
     async def indicizza(self, db: AsyncSession, f: M.SpecFonte) -> Esito:
-        """Aggiorna testo e passaggi della fonte (senza commit). Un errore resta nella fonte."""
+        """Aggiorna testo e passaggi della fonte. Un errore resta nella fonte. Prima di ogni scarico salva e chiude la
+        transazione (libera); l'ultimo commit resta a chi chiama."""
         esito = Esito("invariata")
         f.ultimo_controllo = M.adesso()
+        await libera(db)
         try:
             passaggi = await self.passaggi(db, f, esito)
             f.errore = None
@@ -342,10 +353,10 @@ class Indicizzatore:
         return esito
 
     async def salva(self, db: AsyncSession, f: M.SpecFonte, passaggi: list[T.Passaggio]) -> None:
-        await db.execute(delete(M.SpecPassaggio).where(M.SpecPassaggio.fonte_id == f.id))
         vettori: list[list[float] | None] = [None] * len(passaggi)
         modello = None
         if self.embedding is not None and passaggi:
+            await libera(db)  # anche il servizio dei vettori è una rete: si aspetta prima di cancellare i passaggi vecchi
             try:
                 testi = [f"{f.estremi}, {p.riferimento}\n{p.testo}"[:4000] for p in passaggi]
                 vettori = await self.embedding.vettori(testi)
@@ -353,6 +364,7 @@ class Indicizzatore:
             except Exception as e:  # noqa: BLE001 - senza vettori resta la ricerca per parole
                 log.warning("Vettori dei passaggi di %s non calcolati: %s", f.estremi, e)
                 vettori = [None] * len(passaggi)
+        await db.execute(delete(M.SpecPassaggio).where(M.SpecPassaggio.fonte_id == f.id))
         for i, p in enumerate(passaggi):
             db.add(M.SpecPassaggio(
                 fonte_id=f.id, argomento_id=f.argomento_id, ordine=i, riferimento=p.riferimento[:200], testo=p.testo,

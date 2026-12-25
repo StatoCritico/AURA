@@ -1,3 +1,4 @@
+import '../scarica_tabella.dart';
 import 'package:flutter/material.dart';
 
 /// AURA: elementi comuni delle pagine a tre colonne (Utenti e Strutture): a sinistra gli
@@ -36,6 +37,7 @@ class ElencoSelezionabile extends StatelessWidget {
     required this.onSeleziona,
     this.vuoto = 'Nessun elemento',
     this.intestazione,
+    this.scarica,
   });
 
   final String titolo;
@@ -47,6 +49,9 @@ class ElencoSelezionabile extends StatelessWidget {
   /// Contenuto sopra l'elenco (es. le frecce o i dati del gruppo selezionato).
   final Widget? intestazione;
 
+  /// Lo scaricamento con le colonne vere (es. gli utenti); null: nome e dettagli come a video.
+  final Widget? scarica;
+
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
@@ -57,11 +62,23 @@ class ElencoSelezionabile extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Container(
           color: colori.surfaceContainerHighest,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: Semantics(
-            header: true,
-            child: Text('$titolo (${voci.length})', style: tema.textTheme.titleSmall),
-          ),
+          padding: const EdgeInsets.only(left: 12),
+          child: Row(children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text('$titolo (${voci.length})', style: tema.textTheme.titleSmall),
+              ),
+            ),
+            scarica ??
+                ScaricaTabella(
+                  titolo: titolo,
+                  compatto: true,
+                  attivo: voci.isNotEmpty,
+                  intestazioni: const ['Nome', 'Dettagli'],
+                  righe: () => [for (final v in voci) [v.titolo, v.sottotitolo]],
+                ),
+          ]),
         ),
         if (intestazione != null) intestazione!,
         Expanded(
@@ -170,6 +187,22 @@ class TreColonne extends StatelessWidget {
     });
   }
 }
+
+/// «Scarica» di un elenco di utenti (mai password né codici del secondo fattore).
+Widget scaricaUtenti(String titolo, List<Map<String, dynamic>> utenti) => ScaricaTabella.mappe(
+      titolo: titolo,
+      compatto: true,
+      persone: true,
+      elenco: utenti,
+      colonne: {
+        'Nome': 'nome_completo',
+        'Utente': 'username',
+        'E-mail': 'email',
+        'Ufficio': 'ufficio',
+        'Accesso': (u) => switch (u['origine']) { 'LOCALE' => 'utente dell\'app', 'OIDC' => 'Keycloak', _ => 'Active Directory' },
+        'Attivo': (u) => u['attivo'] != false,
+      },
+    );
 
 /// Nome da mostrare per un utente: nome e cognome (o nome utente) e, sotto, nome utente ed email.
 VoceElenco voceUtente(Map<String, dynamic> u, {List<Widget> azioni = const []}) {

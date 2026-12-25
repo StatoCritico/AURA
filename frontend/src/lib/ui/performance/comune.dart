@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../api/api_client.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 
 const apiPerformance = '/api/v1/performance';
 
@@ -1287,9 +1288,13 @@ Future<String?> confermaConNota(BuildContext context, String titolo, String test
 
 /// Storico delle modifiche: chi, quando, cosa, i campi con il valore prima e dopo, la nota.
 class Storico extends StatelessWidget {
-  const Storico(this.voci, {super.key});
+  const Storico(this.voci, {super.key, this.limite, this.tutte});
 
   final List<Map<String, dynamic>> voci;
+
+  /// Elenco tagliato alle ultime [limite] modifiche: da dove si leggono tutte, per «Scarica».
+  final int? limite;
+  final Future<Iterable<Map>> Function()? tutte;
 
   static const _azioni = {'CREATO': 'creazione', 'MODIFICATO': 'modifica', 'ELIMINATO': 'eliminazione'};
   static const _oggetti = {
@@ -1317,6 +1322,18 @@ class Storico extends StatelessWidget {
     final tema = Theme.of(context);
     if (voci.isEmpty) return const Text('Nessuna modifica.');
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Align(
+        alignment: Alignment.centerRight,
+        child: ScaricaTabella.mappe(titolo: 'Storico', elenco: voci, colonne: {
+          'Quando': 'quando', 'Utente': 'utente', 'Oggetto': (v) => _oggetti[v['oggetto']] ?? v['oggetto'],
+          'Azione': (v) => _azioni[v['azione']] ?? v['azione'], 'Descrizione': 'descrizione',
+          'Modifiche': (v) => v['azione'] != 'MODIFICATO' ? null : [
+                for (final e in (v['campi'] as Map? ?? const {}).entries)
+                  '${_campi[e.key] ?? e.key}: ${_valore('${e.key}', (e.value as List)[0])} → ${_valore('${e.key}', (e.value as List)[1])}',
+              ].join('; '),
+          'Nota': 'nota',
+        }, limite: limite, tutte: tutte),
+      ),
       for (final v in voci)
         Padding(
           padding: const EdgeInsets.only(bottom: 10),

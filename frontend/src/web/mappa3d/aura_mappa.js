@@ -34,6 +34,8 @@
 //  app → pagina  { tipo: "configura", config, tessere, prova, contorni, livelli, etichette, tema }
 //                                                     config = GET /mappa/config, contorni = indirizzo di GET /mappa/contorni
 //                { tipo: "sedi", sedi, inquadra }                                sedi = GET /mappa/sedi (filtrate)
+//                                                     con `stato` (rosso|giallo|verde|grigio) e `stato_testo` facoltativi:
+//                                                     alone sotto al simbolo e riga del riquadro (Manutenzione, 23/12/2026)
 //                { tipo: "etichette", nomi, codici }  livello fino a cui scrivere nomi e codici: 0 nessuno, 1 ospedali,
 //                                                     2 distretto (con gli ospedali), 3 territorio (tutte)
 //                { tipo: "livelli", livelli }   { tipo: "modo", modo: "2d"|"3d"|"modello" }   { tipo: "territorio" }   { tipo: "inquadra" }
@@ -49,6 +51,7 @@
   const invia = (m) => { if (madre) madre.postMessage(m, location.origin); };
 
   // colori e forme di EuGEnio (fase5-sito/sito/fv_cer.js: COLORE_EDIFICI, COLORI_TERRENI)
+  const COLORI_STATO = { rosso: "#c62828", giallo: "#f9a825", verde: "#2e7d32", grigio: "#9e9e9e" };   // scadenze (Manutenzione)
   const BORDO = "#1a1a1a", GRIGIO = "#9a9a9a";
   const STILI = { edificio: ["cerchio", "#1e88e5"], terreno: ["rombo", "#2e9d4f"], altro: ["triangolo", "#f08a00"] };
   const COLORE_EDIFICI = "#b9b2a8";          // corpi 3D del DB topografico (EuGEnio: --serie-6, grigio)
@@ -250,6 +253,11 @@
       m.addLayer({ id: "scelta", type: "circle", source: "scelta", paint: {
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 11, 17, 22], "circle-color": "rgba(0,0,0,0)",
         "circle-stroke-color": "#ff3d00", "circle-stroke-width": 4, "circle-pitch-alignment": "map" } });
+      // (23/12/2026) Manutenzione: alone del colore dello stato delle scadenze sotto al simbolo; senza `stato` non si vede
+      m.addLayer({ id: "sedi-stato", type: "circle", source: "sedi", filter: ["!=", ["get", "stato"], ""], paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, ["*", 11, ["get", "scala"]], 17, ["*", 21, ["get", "scala"]]],
+        "circle-stroke-color": "#ffffff", "circle-stroke-width": 1, "circle-color": ["match", ["get", "stato"], ...Object.entries(COLORI_STATO).flat(), "rgba(0,0,0,0)"],
+        "circle-opacity": 0.9, "circle-pitch-alignment": "map" } });
       m.addLayer({ id: "sedi", type: "symbol", source: "sedi", layout: {
         "icon-image": icona,
         "icon-size": ["interpolate", ["linear"], ["zoom"], 8, ["*", 0.5, ["get", "scala"]], 17, ["*", 1, ["get", "scala"]]],
@@ -267,6 +275,7 @@
       }
       // confini_gl.js li alza sopra a tutto (C.alza): nomi dei comuni e sedi tornano sopra i confini
       for (const id of ["comuni-nomi-grandi", "comuni-nomi-piccoli", "sedi", "sedi-etichette"]) m.moveLayer(id);
+      m.moveLayer("sedi-stato", "sedi");
       m.moveLayer("scelta", "sedi");
       caricaNomiComuni();
       etichette({});
@@ -289,7 +298,7 @@
       const k = stato.contorni.get(Number(p.id)), part = k && k.particelle && k.particelle.length
         ? `particell${k.particelle.length > 1 ? "e" : "a"} ${k.particelle.slice(0, 4).map((x) => `${x.foglio}/${x.numero}`).join(", ")}`
           + `${k.particelle.length > 4 ? " …" : ""}${k.esito === "punto" ? " (quella del punto: nessuna in catasto qui)" : ""}` : "";
-      const righe = [p.indirizzo, p.comune, p.categoria ? `categoria: ${p.categoria}` : "", p.dismessa ? "dismessa" : "",
+      const righe = [p.stato_testo, p.indirizzo, p.comune, p.categoria ? `categoria: ${p.categoria}` : "", p.dismessa ? "dismessa" : "",
         p.invertite ? "latitudine e longitudine scambiate nel database" : "", m.getZoom() >= ZOOM_CONTORNI ? part : ""].filter(Boolean);
       for (const t of righe) { box.appendChild(h("br")); box.append(t); }
       box.appendChild(h("br")); box.appendChild(h("i", null, "clic: apri la scheda della sede"));
@@ -363,6 +372,7 @@
       const t = tipoDi(s), d = dismessa(s), cat = livelloCategoria(s), base = nomeSimbolo(t, cat, d);
       return { type: "Feature", geometry: { type: "Point", coordinates: [numero(s.lon), numero(s.lat)] },
         properties: { id: s.id, codice: s.codice || "", denominazione: s.denominazione || "", tipo: t, dismessa: d,
+          stato: s.stato || "", stato_testo: s.stato_testo || "",
           invertite: s.invertite === true, indirizzo: s.indirizzo || "", comune: s.comune || "",
           livello: cat, categoria: CATEGORIE[cat].nome, scala: CATEGORIE[cat].scala,
           icona: base, icona_vicino: STILI[t][0] === "cerchio" ? `${base}-vicino` : base,
@@ -389,6 +399,7 @@
     if (!m || !m.getLayer("sedi")) return;
     const f = filtroSedi();
     m.setFilter("sedi", f);
+    if (m.getLayer("sedi-stato")) m.setFilter("sedi-stato", ["all", f, ["!=", ["get", "stato"], ""]]);
     m.setFilter("sedi-etichette", f);
     m.setFilter("contorni-retino", ["all", f, ["==", ["get", "retino"], true]]);
     m.setFilter("contorni-bordo", ["all", f, ["==", ["get", "retino"], true]]);

@@ -5,12 +5,17 @@ Prima riga: i titoli delle colonne (etichette o nomi dei campi, si riconoscono t
 Le date sono date vere, i numeri numeri, i sì/no booleani: LibreOffice e Excel li mostrano e
 li ordinano bene. Nessun servizio esterno: openpyxl per .xlsx, odfpy per .ods (già usato da
 pa-common), csv con ";" e BOM per Excel in italiano.
+
+Un testo che comincia come una formula (= + - @ o tabulazione) non si esegue mai: in .xlsx e .ods la cella è
+di tipo testo (in .xlsx con il «prefisso apostrofo» di Excel, che non si vede), nel .csv ha davanti un
+apostrofo, che [leggi] toglie: la reimportazione ritrova il valore di partenza.
 """
 
 from __future__ import annotations
 
 import csv
 import io
+import re
 from datetime import date, datetime
 from typing import Any
 
@@ -22,8 +27,40 @@ FORMATI = {
 MAX_RIGHE = 50_000  # righe lette da un file (oltre: errore, non un troncamento silenzioso)
 
 
+MAX_TESTO = 32_767  # caratteri di una cella di Excel
+_FORMULA = re.compile(r"'*[=+\-@\t\r]")
+_NEGATIVO = re.compile(r"-\d+([.,]\d+)?")
+_NON_AMMESSI = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")  # rifiutati dai formati XML
+
+
 class FoglioNonValido(ValueError):
     pass
+
+
+def e_formula(testo: str) -> bool:
+    """Il testo sarebbe letto come una formula (un numero negativo no)."""
+    return bool(_FORMULA.match(testo)) and not _NEGATIVO.fullmatch(testo)
+
+
+def con_apostrofo(testo: str) -> str:
+    return "'" + testo if e_formula(testo) else testo
+
+
+def senza_apostrofo(testo: str) -> str:
+    """Il contrario di [con_apostrofo], per i .csv esportati e reimportati."""
+    return testo[1:] if testo[:1] == "'" and e_formula(testo) else testo
+
+
+def cella_testo(cella) -> None:
+    """Cella di openpyxl con un testo che sembra una formula: resta testo, anche riscrivendola in Excel."""
+    if isinstance(cella.value, str) and e_formula(cella.value):
+        cella.data_type = "s"
+        cella.quotePrefix = True
+
+
+def _testo_ammesso(v: str) -> str:
+    v = _NON_AMMESSI.sub("", v)
+    return v if len(v) <= MAX_TESTO else v[:MAX_TESTO - 15] + " […] (tagliato)"
 
 
 # --------------------------------------------------------------------------- scrittura
@@ -44,26 +81,34 @@ def _scrivi_xlsx(titoli, righe, nome_foglio) -> bytes:
 
     wb = Workbook()
     ws = wb.active
-    ws.title = nome_foglio[:31]
-    ws.append(titoli)
+    ws.title = _nome_foglio(nome_foglio)
+    ws.append([_testo_ammesso(str(t)) for t in titoli])
     for c in ws[1]:
         c.font = Font(bold=True)
     for r in righe:
         ws.append([_per_excel(v) for v in r])
+    for r in ws.iter_rows():
+        for c in r:
+            cella_testo(c)
     ws.freeze_panes = "B2"
     for i, t in enumerate(titoli, start=1):
-        ws.column_dimensions[ws.cell(row=1, column=i).column_letter].width = max(10, min(40, len(str(t)) + 2))
+        larghezza = max(10, min(60, max([len(str(t)), *(len(str(r[i - 1])) for r in righe[:200] if i <= len(r) and r[i - 1] is not None)]) + 2))
+        ws.column_dimensions[ws.cell(row=1, column=i).column_letter].width = larghezza
     out = io.BytesIO()
     wb.save(out)
     return out.getvalue()
+
+
+def _nome_foglio(nome: str) -> str:
+    return re.sub(r"[\[\]:*?/\\']+", " ", _testo_ammesso(nome)).strip()[:31] or "Dati"
 
 
 def _per_excel(v):
     if isinstance(v, dict | list):
         import json
 
-        return json.dumps(v, ensure_ascii=False)
-    return v
+        v = json.dumps(v, ensure_ascii=False)
+    return _testo_ammesso(v) if isinstance(v, str) else v
 
 
 def _scrivi_ods(titoli, righe, nome_foglio) -> bytes:
@@ -77,7 +122,7 @@ def _scrivi_ods(titoli, righe, nome_foglio) -> bytes:
     grassetto.addElement(TextProperties(fontweight="bold"))
     grassetto.addElement(TableCellProperties(backgroundcolor="#dde4ee"))
     doc.automaticstyles.addElement(grassetto)
-    tabella = Table(name=nome_foglio)
+    tabella = Table(name=_nome_foglio(nome_foglio))
 
     def cella(v, stile=None):
         kw = {"stylename": stile} if stile is not None else {}
@@ -119,7 +164,7 @@ def _scrivi_ods(titoli, righe, nome_foglio) -> bytes:
 def _scrivi_csv(titoli, righe) -> bytes:
     out = io.StringIO()
     w = csv.writer(out, delimiter=";", lineterminator="\r\n")
-    w.writerow(titoli)
+    w.writerow([con_apostrofo(_testo_ammesso(str(t))) for t in titoli])
     for r in righe:
         w.writerow(["" if v is None else _testo_csv(v) for v in r])
     return ("﻿" + out.getvalue()).encode("utf-8")
@@ -131,10 +176,11 @@ def _testo_csv(v) -> str:
     if isinstance(v, float):
         return f"{v}".replace(".", ",")
     if isinstance(v, datetime):
-        return v.strftime("%d/%m/%Y %H:%M")
+        return v.strftime("%d/%m/%Y %H:%M:%S" if v.second else "%d/%m/%Y %H:%M")
     if isinstance(v, date):
         return v.strftime("%d/%m/%Y")
-    return str(_per_excel(v))
+    testo = str(_per_excel(v))
+    return con_apostrofo(testo) if isinstance(v, str) else testo
 
 
 # --------------------------------------------------------------------------- lettura
@@ -242,4 +288,4 @@ def _leggi_csv(contenuto: bytes) -> list[list[Any]]:
     sep = ";" if prima.count(";") >= prima.count(",") else ","
     if prima.count("\t") > max(prima.count(";"), prima.count(",")):
         sep = "\t"
-    return [list(r) for r in csv.reader(io.StringIO(testo), delimiter=sep)]
+    return [[senza_apostrofo(v) for v in r] for r in csv.reader(io.StringIO(testo), delimiter=sep)]

@@ -6,6 +6,7 @@ import '../../util/download.dart';
 import '../comuni.dart';
 import '../patrimonio/pagina_tabella.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'scheda_sede.dart';
 import 'sottoschede.dart';
 
@@ -88,10 +89,23 @@ class RiepilogoArera extends StatelessWidget {
             children: anagrafica ? _anagrafica(context, d) : _scadenze(context, d),
           ),
         ),
+        if (anagrafica)
+          ScaricaTabella.mappe(titolo: 'Variazioni da comunicare ad ARERA', elenco: (d['variazioni'] as List).cast(), colonne: const {
+            'Voce': 'voce', 'Termine': 'termine', 'Giorni': 'giorni',
+          })
+        else
+          ScaricaTabella.mappe(titolo: 'Scadenze ARERA', elenco: _mie(d), colonne: const {
+            'Scadenza': 'scadenza', 'Giorni': 'giorni', 'Tipo': 'tipo', 'Anno': 'anno', 'Stato': 'stato', 'Importo': 'importo',
+          }),
         aggiorna,
       ]),
     );
   }
+
+  List<Map<String, dynamic>> _mie(Map<String, dynamic> d) => [
+        for (final s in (d['scadenze'] as List).cast<Map<String, dynamic>>())
+          if (tipi.contains(s['tipo'])) s,
+      ];
 
   Widget _riga(BuildContext context, int giorni, String testo) =>
       Text(testo, style: giorni < 0 ? TextStyle(color: Theme.of(context).colorScheme.error) : null);
@@ -113,10 +127,7 @@ class RiepilogoArera extends StatelessWidget {
   }
 
   List<Widget> _scadenze(BuildContext context, Map<String, dynamic> d) {
-    final mie = [
-      for (final s in (d['scadenze'] as List).cast<Map<String, dynamic>>())
-        if (tipi.contains(s['tipo'])) s,
-    ];
+    final mie = _mie(d);
     return [
       if (mie.isEmpty) const Text('Nessuna scadenza aperta.'),
       for (final s in mie)
@@ -192,6 +203,15 @@ class _ControlloProduzioniState extends State<ControlloProduzioni> {
                 icon: const Icon(Icons.download_outlined),
                 label: const Text('Esporta in Excel'),
               ),
+            ),
+            ScaricaTabella(
+              titolo: 'Controlli della produzione $_anno',
+              attivo: mancanti.isNotEmpty || daControllare.isNotEmpty,
+              intestazioni: const ['Impianto', 'Da controllare'],
+              righe: () => [
+                for (final m in mancanti) [m, 'senza dati'],
+                for (final r in daControllare) [r['impianto'], (r['controlli'] as List).join('; ')],
+              ],
             ),
             aggiorna,
           ]),

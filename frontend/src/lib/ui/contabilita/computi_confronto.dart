@@ -4,6 +4,7 @@ import '../../api/api_client.dart';
 import '../../util/download.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'comune.dart';
 import 'lavori_comune.dart';
 
@@ -125,6 +126,11 @@ class _FinestraConfrontoState extends State<FinestraConfronto> {
         ],
       ]),
       azioni: [
+        ScaricaTabella.mappe(titolo: 'Quadro di raffronto', elenco: elencoDi(_r?['righe']), colonne: {
+          'Codice': 'codice', 'Descrizione': 'descrizione', 'Categoria': 'categoria', 'U.M.': 'um', 'Esito': (r) => stati[r['stato']] ?? r['stato'],
+          'Quantità A': (r) => numero(r['quantita_a']), 'Quantità B': (r) => numero(r['quantita_b']), 'Prezzo A': (r) => numero(r['prezzo_a']),
+          'Prezzo B': (r) => numero(r['prezzo_b']), 'Differenza €': (r) => numero(r['differenza']),
+        }),
         for (final (f, n) in const [('pdf', 'PDF'), ('xlsx', 'Excel'), ('ods', 'LibreOffice')])
           AzioneModifica(child: OutlinedButton(onPressed: _r == null ? null : () => _scarica(f), child: Text(n))),
       ],

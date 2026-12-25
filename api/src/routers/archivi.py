@@ -51,7 +51,7 @@ from deps import (
     utente,
 )
 from schemas import Schema
-from web import ErroreApi, corpo, file_caricato, modulo, nessun_contenuto, out
+from web import ErroreApi, corpo, file_caricato, limite_righe, modulo, nessun_contenuto, out
 
 try:  # matrice dei permessi per voce di menu (agente amministrazione, api/src/auth/gruppi.py)
     from auth.gruppi import richiede_voce  # type: ignore[import-not-found]
@@ -259,7 +259,7 @@ async def aggiorna_ora(fonte_id: str):
 @puo_vedere
 async def lavori():
     q = (select(LavoroArchivi).where((LavoroArchivi.ente_id == ente_id()) | (LavoroArchivi.ente_id.is_(None)))
-         .order_by(LavoroArchivi.created_at.desc()).limit(50))
+         .order_by(LavoroArchivi.created_at.desc()).limit(limite_righe(50)))
     return out(LavoroOut, (await db().scalars(q)).all())
 
 

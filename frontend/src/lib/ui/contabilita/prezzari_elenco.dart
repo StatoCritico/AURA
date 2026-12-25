@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../util/download.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'comune.dart';
 import 'prezzari_comune.dart';
 import 'prezzari_importa.dart';
@@ -73,6 +74,9 @@ class ElencoPrezzari extends StatelessWidget {
         AzioneModifica(
           child: OutlinedButton.icon(onPressed: () => _daComputi(context), icon: const Icon(Icons.calculate_outlined), label: const Text('Da un file di Computi e SAL')),
         ),
+        ScaricaTabella.mappe(titolo: 'Prezzari', elenco: elenco, colonne: {
+          'Nome': 'nome', 'Tipo': (p) => stato.tipi[p['tipo']] ?? p['tipo'], 'Anno': 'anno', 'Territorio': 'territorio', 'Contratto': 'contratto', 'Voci': 'numero_voci', 'Fonte': 'fonte',
+        }),
       ]),
       const SizedBox(height: 8),
       Text(

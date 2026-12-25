@@ -6,6 +6,7 @@ import 'package:pointer_interceptor/pointer_interceptor.dart';
 import '../comuni.dart';
 import '../crediti.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'api_patrimonio.dart';
 import 'modo_mappa.dart';
 import 'navigazione.dart';
@@ -665,7 +666,13 @@ class IdentificaPatrimonioState extends State<IdentificaPatrimonio> with VistaMa
             ]),
           ],
         ),
-      _titoletto('Particelle della sede (${particelle.length})'),
+      _titoletto(
+        'Particelle della sede (${particelle.length})',
+        coda: ScaricaTabella.mappe(titolo: 'Particelle di ${sede['codice']}', compatto: true, elenco: particelle, colonne: {
+          'Codice catastale': 'belfiore', 'Foglio': 'foglio', 'Particella': 'numero', 'Subalterni': (p) => (p['subalterni'] as List).join(', '),
+          'Fuori dal contorno': (p) => (p['identifica'] as Map?)?['stato'] == 'esclusa',
+        }),
+      ),
       if (particelle.isEmpty) Text('Nessuna particella nella tabella catasto.', style: tema.textTheme.bodySmall),
       for (final p in particelle)
         _rigaParticella(

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../stato/auth_state.dart';
 import '../../util/download.dart';
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'comune.dart';
 import 'metodologia.dart';
 import '../permessi.dart';
@@ -70,6 +71,16 @@ class _RiepilogoTabState extends State<RiepilogoTab> {
 
   Widget _tabella(DatiAnticorruzione dati, String titolo, List<Map<String, dynamic>> righe, List<String> livelli) => Sezione(
         titolo: titolo,
+        azioni: [
+          if (righe.isNotEmpty)
+            ScaricaTabella(
+              titolo: 'Rischi ${titolo.toLowerCase()}',
+              intestazioni: ['Codice', 'Descrizione', 'Rischi', for (final l in livelli) l == 'None' ? 'Non valutati' : l],
+              righe: () => [
+                for (final r in righe) [r['codice'], r['descrizione'], r['rischi'], for (final l in livelli) (r['per_livello'] as Map)[l]],
+              ],
+            ),
+        ],
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: DataTable(columns: [
@@ -112,7 +123,13 @@ class _RiepilogoTabState extends State<RiepilogoTab> {
                 '(${t['rischi_non_valutati']} non valutati), ${t['misure']} misure '
                 '(${t['misure_generali']} generali, ${t['misure_trasparenza']} di trasparenza).'),
           ),
-          Sezione(titolo: 'Rischi per livello', child: _distribuzione(dati, (r['per_livello'] as Map).cast<String, dynamic>(), livelli)),
+          Sezione(titolo: 'Rischi per livello', azioni: [
+            ScaricaTabella(
+              titolo: 'Rischi per livello',
+              intestazioni: const ['Livello', 'Rischi'],
+              righe: () => [for (final l in livelli) [l == 'None' ? 'Non valutati' : l, (r['per_livello'] as Map)[l]]],
+            ),
+          ], child: _distribuzione(dati, (r['per_livello'] as Map).cast<String, dynamic>(), livelli)),
           _tabella(dati, 'Per area di rischio', (r['per_area'] as List).cast<Map<String, dynamic>>(), livelli),
           _tabella(dati, 'Per struttura responsabile', (r['per_struttura'] as List).cast<Map<String, dynamic>>(), livelli),
           Sezione(
@@ -142,7 +159,14 @@ class _RiepilogoTabState extends State<RiepilogoTab> {
               Text('Indicatori di impatto', style: Theme.of(context).textTheme.titleSmall),
               for (final i in dati.indicatoriImpatto) Text('${i['id']}. ${i['nome']}'),
               const SizedBox(height: 8),
-              Text('Matrice (probabilità × impatto)', style: Theme.of(context).textTheme.titleSmall),
+              Row(children: [
+                Flexible(child: Text('Matrice (probabilità × impatto)', style: Theme.of(context).textTheme.titleSmall)),
+                ScaricaTabella(
+                  titolo: 'Matrice del rischio',
+                  intestazioni: ['Probabilità \\ Impatto', ...dati.scala],
+                  righe: () => [for (final p in dati.scala.reversed) [p, for (final i in dati.scala) dati.livelloDa(p, i)]],
+                ),
+              ]),
               DataTable(columns: [
                 const DataColumn(label: Text('P \\ I')),
                 for (final i in dati.scala) DataColumn(label: Text(i)),

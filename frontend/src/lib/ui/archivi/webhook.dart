@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 
 /// Archivi → Webhook (AURA, 08/12/2026, progettazione/aura_bitrix.md): webhook in uscita; per ora
 /// Bitrix24. L'anagrafica dei RUP autorevole è in AURA: AURA scrive il RUP dei contratti in
@@ -469,6 +470,12 @@ class _SchedaWebhookState extends State<_SchedaWebhook> {
         ),
         Sezione(
           titolo: 'Registro',
+          azioni: [
+            ScaricaTabella.mappe(titolo: 'Registro dei webhook', elenco: _registro, colonne: {
+              'Data': 'created_at', 'Modalità': (g) => _modalita(g['modalita']), 'Origine': 'origine',
+              'Utente': (g) => g['utente'] ?? 'automatico', 'Stato': 'stato', 'Messaggio': 'messaggio',
+            }, limite: 50, tutte: () async => ((await apiDi(context).get('$_base/giri', query: {'righe': 'tutte'}) as Map)['giri'] as List).cast<Map>()),
+          ],
           child: _registro.isEmpty
               ? const Text('Nessun giro.')
               : Column(children: [
@@ -542,7 +549,16 @@ class _EsitoGiro extends StatelessWidget {
         for (final e in _etichette.entries)
           if ((conteggi[e.key] as num? ?? 0) > 0) Chip(label: Text('${e.value}: ${conteggi[e.key]}')),
       ]),
-      if (righe.isNotEmpty)
+      if (righe.isNotEmpty) ...[
+        ScaricaTabella(
+          titolo: 'Allineamento con Bitrix24',
+          intestazioni: const ['Contratto', 'Elemento Bitrix24', 'Titolo in Bitrix24', 'RUP (AURA)', 'Utente Bitrix24', 'Esito', 'Campi', 'Note'],
+          righe: () => [
+            for (final r in righe)
+              [r['codice'] ?? r['contratto_id'], r['elemento_id'], r['titolo_bitrix'], r['rup_email'], r['utente_nome'],
+                _etichette[r['stato']] ?? r['stato'], (r['campi'] as List? ?? const []).join(', '), r['messaggio']],
+          ],
+        ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: DataTable(
@@ -566,6 +582,7 @@ class _EsitoGiro extends StatelessWidget {
             ],
           ),
         ),
+      ],
     ]);
   }
 }

@@ -285,7 +285,8 @@ class BarraSchede extends StatelessWidget {
   static ModoSchede modo(double larghezza, List<double> testi, {required bool conIcone, required bool scorrevole}) {
     final necessaria = larghezzaIntera(testi, conIcone: conIcone, scorrevole: scorrevole);
     if (necessaria <= larghezza) return ModoSchede.intera;
-    if (conIcone && testi.length * (_icona + _margineScheda) <= larghezza) return ModoSchede.icone;
+    // oltre 12 le sole icone non si distinguono: meglio l'elenco con i nomi (Manutenzione, 23/12/2026)
+    if (conIcone && testi.length <= 12 && testi.length * (_icona + _margineScheda) <= larghezza) return ModoSchede.icone;
     return ModoSchede.selettore;
   }
 

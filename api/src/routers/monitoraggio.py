@@ -20,7 +20,7 @@ from sqlalchemy import func, select, update
 
 from auth.gruppi import richiede_voce
 from deps import audit, autenticato, db, ente_id, impostazioni, utente
-from web import ErroreApi, corpo, nessun_contenuto
+from web import ErroreApi, corpo, limite_righe, nessun_contenuto
 from common.llm import PROVIDER_ESTERNI
 from common.monitoraggio import temi as T
 from common.monitoraggio.avvisi import citazione, link_normattiva
@@ -66,7 +66,7 @@ async def avvisi():
     """Gli ultimi avvisi dell'utente (50), quanti da leggere e le sue preferenze."""
     u = utente()
     righe = await db().scalars(select(AvvisoNormativo).where(AvvisoNormativo.user_id == u.id)
-                               .order_by(AvvisoNormativo.created_at.desc()).limit(50))  # fmt: skip
+                               .order_by(AvvisoNormativo.created_at.desc()).limit(limite_righe(50)))  # fmt: skip
     da_leggere = await db().scalar(select(func.count()).select_from(AvvisoNormativo).where(
         AvvisoNormativo.user_id == u.id, AvvisoNormativo.letto_il.is_(None)))  # fmt: skip
     return {"avvisi": [_avviso(a) for a in righe], "da_leggere": da_leggere or 0, "preferenze": await _preferenze(u.id)}

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
+import '../scarica_tabella.dart';
 import 'prezzari_comune.dart';
 import 'prezzari_ricerca.dart';
 
@@ -347,7 +348,19 @@ class _VociCategoriaState extends State<VociCategoria> {
             const SizedBox(height: 4),
             if (_lavoro) const LinearProgressIndicator() else const SizedBox(height: 4),
             if (_errore != null) Text('$_errore', style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            if (_totale != null) Text(_totale == 1 ? '1 voce' : '$_totale voci', style: testi.bodySmall),
+            if (_totale != null)
+              Row(children: [
+                Expanded(child: Text(_totale == 1 ? '1 voce' : '$_totale voci', style: testi.bodySmall)),
+                ScaricaTabella.mappe(
+                  titolo: 'Voci ${widget.percorso?.split(' > ').last ?? nomePrezzario(widget.prezzario)}',
+                  elenco: _voci,
+                  totale: _totale,
+                  tutte: () => ScaricaTabella.tutteLePagine(_totale!, (lette) async => (await widget.stato.api.get('$basePrezzari/voci', query: {
+                        'prezzario': '${widget.prezzario['id']}', 'capitolo': ?widget.percorso, 'q': _testo.text, 'n': '100', 'da': '$lette', //
+                      }) as Map)['voci'] as List),
+                  colonne: colonneVoci,
+                ),
+              ]),
           ]);
         }
         if (i == _voci.length + 1) {

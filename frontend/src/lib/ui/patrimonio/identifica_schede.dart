@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../api/api_client.dart' show ApiException;
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import '../trasparenza/browser.dart' show apriFinestra;
 import 'api_patrimonio.dart';
 import 'identifica_page.dart';
@@ -249,6 +250,13 @@ class _IdentificaSchedeState extends State<IdentificaSchede> with SingleTickerPr
             label: const Text('Togli i filtri'),
           ),
         IconButton(tooltip: 'Ricarica', onPressed: _carica ? null : _ricarica, icon: const Icon(Icons.refresh)),
+        // tutte le unità catastali con i filtri, associate e no
+        if (_dati != null)
+          ScaricaTabella.mappe(
+            titolo: 'Unità catastali',
+            elenco: [for (final u in _unita.values) if (_f.unita(u, _sedi[u['sede_id']])) u],
+            colonne: _colonneUnita(),
+          ),
       ]),
     );
   }
@@ -272,6 +280,17 @@ class _IdentificaSchedeState extends State<IdentificaSchede> with SingleTickerPr
         'part ${u['particella']}',
         if ((u['subalterno'] ?? '') != '') 'sub ${u['subalterno']}',
       ].join(' ');
+
+  Map<String, Object> _colonneUnita() => {
+        'Tipo': (u) => u['tipo'] == 'T' ? 'Terreno' : 'Fabbricato',
+        'Comune': 'comune', 'Codice catastale': 'belfiore', 'Sezione': 'sezione', 'Foglio': 'foglio', 'Particella': 'particella',
+        'Subalterno': 'subalterno', 'Categoria': 'categoria', 'Classe': 'classe', 'Qualità': 'qualita', 'Consistenza': 'consistenza',
+        'Superficie (m²)': (u) => numero(u['superficie']) ?? numero(u['superficie_terreno']), 'Rendita (€)': (u) => numero(u['rendita']),
+        'Indirizzo': 'indirizzo', 'Piano': 'piano', 'Associata': (u) => u['associata'] == true,
+        'Sede': (u) => u['sede_id'] == null ? null : _sedeTesto(u['sede_id'] as int?),
+        'Sede proposta': (u) => u['associata'] == true || u['sede_proposta_id'] == null ? null : _sedeTesto(u['sede_proposta_id'] as int?),
+        'Motivo della proposta': 'proposta_motivo',
+      };
 
   String _dettagli(Map<String, dynamic> u) => [
         if (u['categoria'] != null) '${u['categoria']}${u['classe'] != null ? ' cl. ${u['classe']}' : ''}',
@@ -696,6 +715,13 @@ class _TabelleState extends State<_Tabelle> {
           onChanged: (_) => setState(() {}),
         ),
       ),
+      Align(
+        alignment: Alignment.centerRight,
+        child: ScaricaTabella.mappe(titolo: 'Sedi e unità catastali', compatto: true, elenco: sedi, colonne: {
+          'Codice': 'codice', 'Denominazione': 'denominazione', 'Comune': 'comune', 'Indirizzo': 'indirizzo', 'Possesso': 'possesso',
+          'Da reddito': (s) => s['da_reddito'] == true, 'Unità associate': (s) => contaAssociate[s['id']] ?? 0,
+        }),
+      ),
       Expanded(
         child: ListView(children: [
           for (final s in sedi)
@@ -846,6 +872,10 @@ class _ControlliState extends State<_Controlli> {
                 selected: !_spenti.contains(t.key),
                 onSelected: (v) => setState(() => v ? _spenti.remove(t.key) : _spenti.add(t.key)),
               ),
+          ScaricaTabella.mappe(titolo: 'Controlli del catasto', compatto: true, elenco: voci, colonne: {
+            'Tipo': (x) => _Controlli.nomi[x['tipo']] ?? x['tipo'], 'Gravità': 'gravita', 'Comune': 'comune', 'Che cosa': 'testo',
+            'Sede': (x) => widget.sedi[x['sede_id']]?['codice'], 'Latitudine': 'lat', 'Longitudine': 'lon',
+          }),
         ]),
       ),
       Expanded(

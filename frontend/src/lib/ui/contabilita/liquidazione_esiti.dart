@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'liquidazione_comuni.dart';
 import 'liquidazione_trasmetti.dart';
 
@@ -119,6 +120,20 @@ class _RegistroInviiState extends State<RegistroInvii> {
       const SizedBox(height: 12),
       if (invii == null) const LinearProgressIndicator(),
       if (invii != null && invii.isEmpty) const Text('Nessun invio.'),
+      if (invii != null && invii.isNotEmpty)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: ScaricaTabella.mappe(
+            titolo: 'Invii agli amministrativi',
+            elenco: invii,
+            limite: 200,
+            tutte: () async => righe((await context.read<ApiClient>().get('$baseLiquidazione/trasmissioni', query: {'righe': 'tutte'}) as Map)['trasmissioni']),
+            colonne: {
+              'Quando': 'quando', 'Mittente': (t) => t['mittente'] ?? t['utente'], 'Nuovo invio': 'nuovo_invio', 'Incerta': 'incerta',
+              'Allegati': (t) => [for (final m in righe(t['messaggi'])) for (final a in righe(m['allegati'])) a['nome']].join('; '),
+            },
+          ),
+        ),
       for (final t in invii ?? const <Riga>[])
         Card(
           child: Padding(

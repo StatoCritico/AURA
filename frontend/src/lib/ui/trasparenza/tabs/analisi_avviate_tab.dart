@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../comuni.dart';
+import '../../scarica_tabella.dart';
 import '../coda_analisi.dart';
 import '../result_manager.dart';
 import '../../permessi.dart';
@@ -27,7 +28,16 @@ class AnalisiAvviateTab extends StatelessWidget {
     } else {
       contenuto = ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        children: [for (final l in coda.lavori) _VoceAnalisi(l, key: ValueKey(l['id']))],
+        children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: ScaricaTabella.mappe(titolo: 'Analisi avviate', elenco: coda.lavori, colonne: const {
+              'Titolo': 'titolo', 'Fonte': 'fonte', 'Stato': 'stato', 'Avviata il': 'created_at', 'Iniziata il': 'avviato_il',
+              'Completata il': 'completato_il', 'Errore': 'errore',
+            }),
+          ),
+          for (final l in coda.lavori) _VoceAnalisi(l, key: ValueKey(l['id'])),
+        ],
       );
     }
     return Center(

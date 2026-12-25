@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../api/api_client.dart';
 import '../../util/download.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'comune.dart';
 import 'fatture_comuni.dart';
 import 'riepilogo_contratto.dart';
@@ -175,6 +176,15 @@ class _VistaInsiemeState extends State<VistaInsieme> {
         Text('Importi IVA esclusa. Nell\'affidato gli accordi quadro non sono sommati: ci sono i loro contratti applicativi.', style: Theme.of(context).textTheme.bodySmall),
         if ((r['contratti'] as List).isEmpty)
           const Padding(padding: EdgeInsets.all(12), child: Text('Nessun contratto con quadro, SAL o fatture. Scegline uno qui sopra, o togli il filtro.')),
+        if ((r['contratti'] as List).isNotEmpty)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: ScaricaTabella.server(
+              titolo: 'Contratti e avanzamento',
+              percorso: '$baseContabilita/quadri/panoramica/esporta',
+              query: () => _query,
+            ),
+          ),
         for (final c in (r['contratti'] as List).cast<Map<String, dynamic>>()) _RigaContratto(c),
         if ((r['totale'] as int) > (r['per_pagina'] as int))
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [

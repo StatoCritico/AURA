@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 
 /// AURA – percorsi dell'archivio: la cartella CONTRATTI montata sul server
 /// (AURA_ARCHIVIO_CONTRATTI): i contratti stanno nella radice stessa (regole v04; accordi quadro AQNN nella radice) e catasto ed
@@ -89,6 +90,11 @@ class _PercorsiPanelState extends State<PercorsiPanel> {
         final radiceEsiste = d['radice_esiste'] == true;
         return Sezione(
           titolo: 'Percorsi dell\'archivio',
+          azioni: [
+            ScaricaTabella.mappe(titolo: 'Percorsi dell\'archivio', elenco: percorsi, colonne: const {
+              'Funzione': 'etichetta', 'Percorso': 'percorso', 'Predefinita': 'predefinita', 'Personalizzata': 'personalizzata', 'Presente': 'esiste',
+            }),
+          ],
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const Text('I file delle funzioni di AURA si archiviano nella cartella CONTRATTI montata sul '
                 'server, ognuna nella sua sottocartella.'),

@@ -10,6 +10,7 @@ import '../../util/scelta_file.dart';
 import '../comune/ricerca_documenti.dart'; // A2: «Cerca anche in:» e copertura
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'citazioni.dart';
 import 'specialistica.dart';
 
@@ -694,6 +695,7 @@ class _AssistentePageState extends State<AssistentePage> {
       );
     }
     final testo = m['content']!;
+    final tabelle = testo.contains('|') ? tabelleMarkdown(testo) : const <List<List<String>>>[];
     return _riquadro(
       colore: tema.surfaceContainerHighest,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -717,16 +719,25 @@ class _AssistentePageState extends State<AssistentePage> {
           ),
         Align(
           alignment: Alignment.centerRight,
-          child: IconButton(
-            tooltip: 'Copia la risposta',
-            icon: const Icon(Icons.copy, size: 18),
-            onPressed: () async {
-              // formattata (grassetto, elenchi, tabelle) dove si incolla HTML, senza i simboli
-              // del markdown dove si incolla solo testo
-              await copiaFormattato(html: markdownInHtml(testo), testo: markdownInTesto(testo));
-              if (mounted) mostraMessaggio(context, 'Risposta copiata');
-            },
-          ),
+          child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
+            for (final (i, t) in tabelle.indexed)
+              ScaricaTabella(
+                titolo: tabelle.length == 1 ? 'Tabella della risposta' : 'Tabella ${i + 1} della risposta',
+                compatto: true,
+                intestazioni: t.first,
+                righe: () => t.skip(1).toList(),
+              ),
+            IconButton(
+              tooltip: 'Copia la risposta',
+              icon: const Icon(Icons.copy, size: 18),
+              onPressed: () async {
+                // formattata (grassetto, elenchi, tabelle) dove si incolla HTML, senza i simboli
+                // del markdown dove si incolla solo testo
+                await copiaFormattato(html: markdownInHtml(testo), testo: markdownInTesto(testo));
+                if (mounted) mostraMessaggio(context, 'Risposta copiata');
+              },
+            ),
+          ]),
         ),
       ]),
     );

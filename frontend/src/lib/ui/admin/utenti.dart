@@ -290,6 +290,7 @@ class _UtentiEntePageState extends State<UtentiEntePage> {
             child: TreColonne(
               sinistra: ElencoSelezionabile(
                 titolo: 'Visitatori',
+                scarica: scaricaUtenti('Visitatori', daAssegnare),
                 voci: [for (final u in daAssegnare) voceUtente(u, azioni: _azioniUtente(u))],
                 selezionato: _visitatore,
                 onSeleziona: (id) => setState(() => _visitatore = id),
@@ -323,6 +324,7 @@ class _UtentiEntePageState extends State<UtentiEntePage> {
               ),
               destra: ElencoSelezionabile(
                 titolo: scelto == null ? 'Gruppo' : 'Utenti di ${scelto['nome']}',
+                scarica: scaricaUtenti('Utenti di ${scelto?['nome'] ?? 'nessun gruppo'}', membri),
                 intestazione: scelto == null
                     ? null
                     : _IntestazioneGruppo(gruppo: scelto),

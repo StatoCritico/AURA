@@ -6,6 +6,7 @@ import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import '../contratti/cpv_api.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 
 /// Archivi → Aggiornamenti → Fonti: riquadro del vocabolario CPV (common/cpv/aggiornamento.py).
 /// Versione, data della fonte, numero di codici, ultimo aggiornamento e storico; «Carica il file di TED»
@@ -137,6 +138,13 @@ class _VocabolarioCpvPanelState extends State<VocabolarioCpvPanel> {
                 tilePadding: EdgeInsets.zero,
                 title: const Text('Storico'),
                 children: [
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: ScaricaTabella.mappe(titolo: 'Aggiornamenti del vocabolario CPV', elenco: storico, colonne: {
+                      'Data': 'creato_il', 'Fonte': (r) => _fonte(r['fonte'] as String?), 'Stato': 'stato', 'Versione': 'versione', 'Codici': 'codici',
+                      'Aggiunti': 'aggiunti', 'Modificati': 'modificati', 'Ritirati': 'ritirati', 'Richiesto da': 'richiesto_da', 'Messaggio': 'messaggio',
+                    }),
+                  ),
                   for (final r in storico)
                     ListTile(
                       dense: true,

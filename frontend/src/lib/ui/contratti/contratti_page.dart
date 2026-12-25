@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import '../../stato/voci_menu.dart' show chiaveScheda;
 import '../permessi.dart';
 import 'assistenti.dart';
 import 'contratti_api.dart';
@@ -135,7 +136,7 @@ class _ContrattiPageState extends State<ContrattiPage> {
             child: TabBarView(
               physics: const NeverScrollableScrollPhysics(),
               children: [
-                for (final c in contenuti) PermessoScheda(soloConsultazione: ro(c.$2), child: c.$3),
+                for (final c in contenuti) PermessoScheda(soloConsultazione: ro(c.$2), voce: chiaveScheda('contratti', c.$2), child: c.$3),
               ],
             ),
           ),

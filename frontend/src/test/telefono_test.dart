@@ -173,7 +173,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
     final voci = vociDelPannello().evaluate().length;
-    // AURA-Home, Patrimonio, BIM, Contratti, Contabilità, Atti (con l'Assistente), Procedimento, Affitti, Manutenzione, Prev. incendi, Energia, Archivi,
+    // AURA-Home, Patrimonio, Contratti, Atti (con l'Assistente), Procedimento, Contabilità, BIM, Affitti, Manutenzione, Prev. incendi, Energia, Archivi,
     // Trasparenza (Verifiche ANAC, Anticorruzione, Performance), Strumenti (con Ricerche e
     // feedback), Amministrazione
     expect(voci, 15);

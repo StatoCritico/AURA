@@ -9,6 +9,7 @@ import '../contabilita/comune.dart';
 import '../contabilita/prezzari_comune.dart';
 import '../contabilita/prezzari_ricerca.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart' hide numero;
 import 'file_lavori.dart';
 
 const _base = '$basePrezzi/adeguamento';
@@ -95,6 +96,10 @@ class _AdeguamentoPaginaState extends State<AdeguamentoPagina> {
         const SceltaContratto(),
         FilledButton.icon(
             key: const ValueKey('nuovo-adeguamento'), onPressed: () => setState(() => _nuovo = true), icon: const Icon(Icons.add), label: const Text('Nuovo adeguamento')),
+        if (righe.isNotEmpty)
+          ScaricaTabella.mappe(titolo: 'Adeguamenti dei prezzi', elenco: righe, colonne: {
+            'Titolo': 'titolo', 'SAL n.': 'sal_numero', 'Dal': 'periodo_dal', 'Al': 'periodo_al', 'Importo €': (a) => num.tryParse('${a['importo']}'), 'Completo': 'completo',
+          }),
       ]),
       const SizedBox(height: 12),
       Text('Per i lavori con offerte entro il 30/6/2023: AURA confronta le lavorazioni dal 1/1/2026, ai prezzi di contratto, con quelle al prezzario regionale vigente e '

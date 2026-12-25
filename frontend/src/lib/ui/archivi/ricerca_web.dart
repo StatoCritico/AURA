@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../comuni.dart';
 import '../crediti.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 
 /// Archivi → Ricerca web (AURA, 10/12/2026, progettazione/aura_specialistica.md): il motore di
 /// ricerca su internet dell'assistente specialistico («Integra con ricerche su internet»): Brave
@@ -212,7 +213,17 @@ class _RicercaWebPanelState extends State<RicercaWebPanel> {
           ),
         if (mappa['errore'] case final String e when e.isNotEmpty)
           Text(e, style: TextStyle(color: tema.colorScheme.error)),
-        if (elenco.isEmpty) const Text('Nessun risultato.'),
+        if (elenco.isEmpty)
+          const Text('Nessun risultato.')
+        else
+          Align(
+            alignment: Alignment.centerRight,
+            child: ScaricaTabella.mappe(titolo: 'Risultati della ricerca web', elenco: elenco.whereType<Map>(), colonne: {
+              'Titolo': (x) => x['titolo'] ?? x['title'],
+              'Indirizzo': 'url',
+              'Estratto': (x) => x['estratto'] ?? x['snippet'] ?? x['testo'],
+            }),
+          ),
         for (final x in elenco)
           if (x is Map)
             ListTile(

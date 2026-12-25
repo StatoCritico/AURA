@@ -219,7 +219,8 @@ contorno della sede si ricalcola subito.</p>
 <h2 id="ambiti">Ambiti</h2>
 <p class="chi">Permesso <code>patrimonio.ambiti</code>.</p>
 <p>Gli ambiti territoriali in cui l'ente divide le sedi (per esempio Nord, Centro, Est), con numero, nome,
-descrizione, centro di costo, <strong>percorso dei documenti di manutenzione</strong> e note. Il percorso è la cartella
+descrizione, centro di costo, <strong>percorso dei documenti di manutenzione</strong>,
+<strong>U.O. di riferimento</strong> e note. L'unità operativa si sceglie dall'elenco di Amministrazione → Strutture organizzative. Il percorso è la cartella
 in cui salvare i documenti della manutenzione dell'ambito: relativa all'archivio oppure un percorso di rete completo;
 più ambiti possono avere la stessa. Il numero dell'ambito compare nei filtri di tutte le schede e nei
 nomi delle cartelle delle visure.</p>
@@ -230,7 +231,7 @@ sotto-voci (in Sedi), al centro la categoria superiore come filtro e <span class
 a destra <strong>Elenco</strong> e <strong>Scheda singola</strong>. Con una riga selezionata
 <span class="tasto">Vai a scheda</span> apre la sua scheda; senza, chiede quale oggetto aprire, anche di
 un'altra pagina.</p>
-<!-- figura: guida-a/ga-pat-griglia-barra.webp | Barra della griglia con Cerca, Ricarica, Filtri per colonna, Riga, Chiudi, Salva (2) evidenziato, Annulla modifiche e LibreOffice | La barra della griglia con due modifiche da salvare -->
+<!-- figura: guida-a/ga-pat-griglia-barra.webp | Barra della griglia con Cerca, Ricarica, Filtri per colonna, Riga, Chiudi, Salva (2) evidenziato, Annulla modifiche e LibreOffice (oggi «Scarica») | La barra della griglia con due modifiche da salvare -->
 <table class="tabella">
 <thead><tr><th>Comando</th><th>Effetto</th></tr></thead>
 <tbody>
@@ -240,9 +241,12 @@ un'altra pagina.</p>
 <tr><td><span class="tasto">Riga</span></td><td>nuova riga</td></tr>
 <tr><td><span class="tasto">Chiudi</span></td><td>chiude la riga selezionata (resta nello storico: nessuna riga si cancella)</td></tr>
 <tr><td><span class="tasto">Salva (N)</span> · <span class="tasto">Annulla modifiche</span></td><td>salva le N celle cambiate o le scarta</td></tr>
-<tr><td>LibreOffice ▾</td><td>«Apri in LibreOffice (.ods)», «Esporta per Excel (.xlsx)», «Esporta CSV», «Reimporta il foglio modificato…» con anteprima dell'importazione e <span class="tasto">Applica</span></td></tr>
+<tr><td><span class="tasto">Scarica</span></td><td>Excel (.xlsx), LibreOffice / OpenOffice (.ods) o CSV, con le righe che corrispondono ai filtri; «Reimporta il foglio modificato…» con anteprima dell'importazione e <span class="tasto">Applica</span></td></tr>
 </tbody>
 </table>
+<h3 id="scarica-tabella">Scaricare una tabella, in tutta AURA</h3>
+<p>Sopra ogni tabella di AURA, non solo in Patrimonio, c'è <span class="tasto">Scarica</span>: si sceglie Excel, LibreOffice / OpenOffice o CSV. Nel file ci sono le righe che corrispondono ai filtri. Se a video ce n'è solo una parte, AURA chiede se scaricare le righe visibili o tutte.</p>
+<p>Serve il permesso <span class="perm usa">Usa</span>: con <span class="perm mostra">Mostra</span> il pulsante è spento. Negli spazi stretti si vede solo l'icona con la freccia in giù. Gli elenchi di persone (RUP, utenti) li scarica solo l'amministratore. Le chiavi di accesso e i segreti non si scaricano mai.</p>
 
 <h2 id="comuni">Comuni</h2>
 <p class="chi">Permesso <code>patrimonio.comuni</code>.</p>

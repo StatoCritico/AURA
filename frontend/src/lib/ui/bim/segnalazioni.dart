@@ -5,6 +5,7 @@ import '../../util/download.dart';
 import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'api_bim.dart';
 import 'comuni_bim.dart';
 import 'immagine_dati.dart';
@@ -174,6 +175,10 @@ class _SegnalazioniBimState extends State<SegnalazioniBim> {
             onScelta: (v) => salvaFile(apiDi(context), '$percorsoBim/segnalazioni/esporta', 'segnalazioni.bcfzip',
                 query: {'sede_id': _sede!, 'versione': v}),
           ),
+          ScaricaTabella.mappe(titolo: 'Segnalazioni BCF', elenco: visibili, colonne: const {
+            'Numero': 'numero', 'Titolo': 'titolo', 'Stato': 'stato', 'Tipo': 'tipo', 'Priorità': 'priorita', //
+            'Assegnata a': 'assegnato_a', 'Scadenza': 'scadenza', 'Commenti': 'commenti',
+          }),
         ]),
       ),
       Padding(

@@ -6,6 +6,8 @@ from __future__ import annotations
 import io
 from collections.abc import Iterable
 
+from common.patrimonio.fogli import cella_testo
+
 MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 Foglio = tuple[str, list[str], Iterable[list]]  # titolo, intestazioni, righe
@@ -32,6 +34,7 @@ def cartella(fogli: list[Foglio]) -> bytes:
         for riga in f.iter_rows(min_row=2):
             for cella in riga:
                 cella.alignment = Alignment(wrap_text=True, vertical="top")
+                cella_testo(cella)  # mai una formula scritta dagli utenti
         f.freeze_panes = "A2"
     dati = io.BytesIO()
     libro.save(dati)

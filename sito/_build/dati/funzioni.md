@@ -108,7 +108,7 @@ Flusso (ui/patrimonio/identifica_page.dart docstring e testi):
   Padiglioni: «Sede (solo divise in padiglioni)»; Catasto: Sede) (ui/patrimonio/patrimonio_page.dart;
   pagina_tabella.dart).
 - Griglia: «Ricarica», «Filtri per colonna», «Riga» (nuova), «Chiudi» (chiusura logica), «Annulla
-  modifiche», menu «Apri in LibreOffice (.ods)», «Esporta per Excel (.xlsx)», «Esporta CSV», «Reimporta il
+  modifiche», menu «Scarica» in Excel, LibreOffice o CSV, «Reimporta il
   foglio modificato…» con «Anteprima dell'importazione» e «Applica» (ui/patrimonio/griglia.dart).
 - Nessuna riga si cancella: si chiude (validità) (COORDINAMENTO_AGENTI.md; common/nocobase).
 

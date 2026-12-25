@@ -4,6 +4,7 @@ import '../../util/download.dart';
 import '../comuni.dart';
 import '../../util/scelta_file.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 
 /// Pacchetti di modelli, specificità e checklist: il database comanda. Si carica un
 /// pacchetto (zip), si guarda cosa cambia rispetto all'ente oggetto per oggetto, si decide
@@ -215,6 +216,19 @@ class _PacchettiPageState extends State<PacchettiPage> {
             value: _mostraInvariati,
             onChanged: (v) => setState(() => _mostraInvariati = v),
           ),
+          if (mostrate.isNotEmpty)
+            Align(
+              alignment: Alignment.centerRight,
+              child: ScaricaTabella.mappe(titolo: 'Analisi del pacchetto', elenco: mostrate, colonne: {
+                'Tipo': (v) => _tipi[v['tipo']] ?? v['tipo'],
+                'Codice': 'codice',
+                'Titolo': 'titolo',
+                'Stato': (v) => _stati[v['stato']]?.$1 ?? v['stato'],
+                'Versione dell\'ente': 'versione_ente',
+                'Decisione': (v) => _azioni[_decisioni[v['chiave']] ?? v['azione']] ?? v['azione'],
+                'Nota': 'nota',
+              }),
+            ),
           if (mostrate.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
@@ -303,6 +317,13 @@ class _PacchettiPageState extends State<PacchettiPage> {
         future: _pacchetti,
         riprova: _carica,
         builder: (context, lista) => Column(children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: ScaricaTabella.mappe(titolo: 'Pacchetti caricati', elenco: lista.cast<Map<String, dynamic>>(), colonne: {
+              'Nome': 'nome', 'Versione': 'versione', 'Stato': 'stato', 'Importato il': 'importato_il',
+              'Oggetti applicati': (p) => (p['resoconto_json']?['applicati'] as List?)?.length,
+            }),
+          ),
           if (lista.isEmpty) const ListTile(title: Text('Nessun pacchetto.')),
           for (final p in lista.cast<Map<String, dynamic>>())
             ListTile(

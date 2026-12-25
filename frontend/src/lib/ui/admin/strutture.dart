@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../util/codici.dart';
-import '../../util/download.dart';
 import '../../util/scelta_file.dart';
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'tre_colonne.dart';
 
 /// Strutture in ordine di albero (ogni struttura seguita dalle sottostanti) con la
@@ -174,8 +174,12 @@ class _StrutturePageState extends State<StrutturePage> {
     }
   }
 
+  /// Le strutture con le colonne dell'importazione, dal server.
+  Widget _scarica({bool? compatto}) =>
+      ScaricaTabella.server(titolo: 'Strutture', percorso: '/api/v1/ente/strutture/esporta', compatto: compatto);
+
   Future<void> _importa() async {
-    final file = await scegliFile(['xlsx', 'csv']);
+    final file = await scegliFile(['xlsx', 'ods', 'csv']);
     if (file == null || !mounted) return;
     try {
       final r = await apiDi(context).postMultipart(
@@ -231,17 +235,13 @@ class _StrutturePageState extends State<StrutturePage> {
                 OutlinedButton.icon(
                   onPressed: _importa,
                   icon: const Icon(Icons.upload_file),
-                  label: const Text('Importa da Excel o CSV'),
+                  label: const Text('Importa da un file'),
                 ),
-                OutlinedButton.icon(
-                  onPressed: () => salvaFile(apiDi(context), '/api/v1/ente/strutture/esporta', 'strutture.csv'),
-                  icon: const Icon(Icons.download),
-                  label: const Text('Scarica CSV'),
-                ),
+                _scarica(),
               ]),
               const SizedBox(height: 4),
               Text('Il file ha le colonne codice, descrizione, padre (codice della struttura superiore) e i recapiti '
-                  '(telefono, fax, peo, pec, sede, responsabile, qualifica). "Scarica CSV" dà il modello con le strutture '
+                  '(telefono, fax, peo, pec, sede, responsabile, qualifica). «Scarica» dà il modello con le strutture '
                   'presenti. L\'importazione crea o aggiorna le strutture per codice e non sposta gli utenti.',
                   style: TextStyle(color: colori.onSurfaceVariant)),
             ]),
@@ -252,6 +252,7 @@ class _StrutturePageState extends State<StrutturePage> {
               child: TreColonne(
                 sinistra: ElencoSelezionabile(
                   titolo: 'Utenti senza struttura',
+                  scarica: scaricaUtenti('Utenti senza struttura', liberi),
                   voci: [for (final u in liberi) voceUtente(u)],
                   selezionato: _libero,
                   onSeleziona: (id) => setState(() => _libero = id),
@@ -259,6 +260,7 @@ class _StrutturePageState extends State<StrutturePage> {
                 ),
                 centro: ElencoSelezionabile(
                   titolo: 'Strutture',
+                  scarica: _scarica(compatto: true),
                   intestazione: FrecceSpostamento(
                     aggiungi: (_invio || _libero == null || scelta == null)
                         ? null
@@ -304,6 +306,7 @@ class _StrutturePageState extends State<StrutturePage> {
                 ),
                 destra: ElencoSelezionabile(
                   titolo: scelta == null ? 'Struttura' : 'Utenti di ${scelta['codice']}',
+                  scarica: scaricaUtenti('Utenti di ${scelta?['codice'] ?? 'nessuna struttura'}', membri),
                   intestazione: scelta == null ? null : _IntestazioneStruttura(struttura: scelta),
                   voci: [for (final u in membri) voceUtente(u)],
                   selezionato: _membro,

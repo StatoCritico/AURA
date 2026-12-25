@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
-import '../trasparenza/browser.dart' show scaricaBytes;
+import '../scarica_tabella.dart';
 import '../permessi.dart';
 
 const apiRicerche = '/api/v1/ricerche';
@@ -15,8 +15,8 @@ const etichetteEsito = {
 
 /// Ricerche senza risposta e feedback di cittadini e utenti (ruolo "Analisi delle ricerche" o
 /// amministratore): le domande che non trovano nulla, raggruppate per parole, e i giudizi sulle
-/// ricerche e sulle schede, da segnare gestiti con una nota; riepilogo per mese ed esportazione
-/// CSV. Non ci sono nomi né indirizzi di chi ha cercato.
+/// ricerche e sulle schede, da segnare gestiti con una nota; riepilogo per mese e «Scarica»
+/// (Excel, LibreOffice, CSV). Non ci sono nomi né indirizzi di chi ha cercato.
 class RicerchePage extends StatefulWidget {
   const RicerchePage({super.key});
 
@@ -67,15 +67,6 @@ class _RicerchePageState extends State<RicerchePage> {
         f();
         _versione++;
       });
-
-  Future<void> _esporta(String tipo, Map<String, String> filtri) async {
-    try {
-      final bytes = await apiDi(context).getBytes('$apiRicerche/esporta/$tipo', query: filtri);
-      scaricaBytes(bytes, tipo == 'feedback' ? 'feedback.csv' : 'ricerche-senza-risposta.csv');
-    } catch (e) {
-      if (mounted) mostraErrore(context, e);
-    }
-  }
 
   Widget _barraFiltri(List<Map<String, dynamic>> ambiti) => Wrap(
         spacing: 12,
@@ -153,7 +144,6 @@ class _RicerchePageState extends State<RicerchePage> {
                     key: ValueKey('s$_versione'),
                     filtri: _filtri,
                     ambiti: descrizioni,
-                    esporta: () => _esporta('senza-risposta', _filtri),
                     gestita: () => _aggiorna(() {}),
                   ),
                   _Feedback(
@@ -162,7 +152,6 @@ class _RicerchePageState extends State<RicerchePage> {
                     ambiti: descrizioni,
                     utile: _utile,
                     cambiaUtile: (v) => _aggiorna(() => _utile = v),
-                    esporta: () => _esporta('feedback', _filtriFeedback),
                     gestito: () => _aggiorna(() {}),
                   ),
                   _Riepilogo(key: ValueKey('r$_versione'), filtri: _filtri),
@@ -211,11 +200,10 @@ String _data(Object? iso) {
 }
 
 class _SenzaRisposta extends StatefulWidget {
-  const _SenzaRisposta({super.key, required this.filtri, required this.ambiti, required this.esporta, required this.gestita});
+  const _SenzaRisposta({super.key, required this.filtri, required this.ambiti, required this.gestita});
 
   final Map<String, String> filtri;
   final Map<String, String> ambiti;
-  final VoidCallback esporta;
   final VoidCallback gestita;
 
   @override
@@ -243,7 +231,8 @@ class _SenzaRispostaState extends State<_SenzaRisposta> {
         builder: (context, gruppi) => ListView(padding: const EdgeInsets.all(16), children: [
           Row(children: [
             Expanded(child: Text('${gruppi.length} domande, le più frequenti da gestire prima.')),
-            AzioneModifica(child: OutlinedButton.icon(icon: const Icon(Icons.download), label: const Text('CSV'), onPressed: widget.esporta)),
+            ScaricaTabella.server(
+                titolo: 'Ricerche senza risposta', percorso: '$apiRicerche/esporta/senza-risposta', query: () => widget.filtri),
           ]),
           const SizedBox(height: 8),
           if (gruppi.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('Nessuna domanda senza risposta.'))),
@@ -282,7 +271,6 @@ class _Feedback extends StatefulWidget {
     required this.ambiti,
     required this.utile,
     required this.cambiaUtile,
-    required this.esporta,
     required this.gestito,
   });
 
@@ -290,7 +278,6 @@ class _Feedback extends StatefulWidget {
   final Map<String, String> ambiti;
   final bool? utile;
   final ValueChanged<bool?> cambiaUtile;
-  final VoidCallback esporta;
   final VoidCallback gestito;
 
   @override
@@ -326,7 +313,7 @@ class _FeedbackState extends State<_Feedback> {
               onSelectionChanged: (s) => widget.cambiaUtile(s.first),
             ),
             Text('${elenco.length} feedback'),
-            AzioneModifica(child: OutlinedButton.icon(icon: const Icon(Icons.download), label: const Text('CSV'), onPressed: widget.esporta)),
+            ScaricaTabella.server(titolo: 'Feedback', percorso: '$apiRicerche/esporta/feedback', query: () => widget.filtri),
           ]),
           const SizedBox(height: 8),
           if (elenco.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('Nessun feedback.'))),
@@ -385,7 +372,22 @@ class _RiepilogoState extends State<_Riepilogo> {
           return ListView(padding: const EdgeInsets.all(16), children: [
             if (mesi.isEmpty)
               const Center(child: Text('Nessuna ricerca nel periodo.'))
-            else
+            else ...[
+              Align(
+                alignment: Alignment.centerRight,
+                child: ScaricaTabella(
+                  titolo: 'Ricerche per mese',
+                  intestazioni: const ['Mese', 'Ricerche', 'Trovate', 'Senza risposta', '% trovate', 'Feedback utili', 'Non utili'],
+                  righe: () => [
+                    for (final m in mesi)
+                      [
+                        m['mese'], m['ricerche'], m['trovate'], m['senza_risposta'],
+                        m['ricerche'] == 0 ? null : (100 * (m['trovate'] as int) / (m['ricerche'] as int)).round(),
+                        m['utili'], m['non_utili'],
+                      ],
+                  ],
+                ),
+              ),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: DataTable(columns: const [
@@ -409,9 +411,17 @@ class _RiepilogoState extends State<_Riepilogo> {
                     ]),
                 ]),
               ),
+            ],
             if (schede.isNotEmpty) ...[
               const SizedBox(height: 24),
-              Text('Pagine giudicate non utili', style: Theme.of(context).textTheme.titleMedium),
+              Row(children: [
+                Flexible(child: Text('Pagine giudicate non utili', style: Theme.of(context).textTheme.titleMedium)),
+                ScaricaTabella(
+                  titolo: 'Pagine giudicate non utili',
+                  intestazioni: const ['Pagina', 'Volte'],
+                  righe: () => [for (final s in schede) [s['riferimento'], s['volte']]],
+                ),
+              ]),
               for (final s in schede) ListTile(dense: true, title: Text('${s['riferimento']}'), trailing: Text('${s['volte']}')),
             ],
           ]);

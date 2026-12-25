@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 import '../../api/api_client.dart';
 import '../../stato/auth_state.dart';
 import '../comuni.dart';
+import '../scarica_tabella.dart';
+import 'albero.dart';
 import 'comune.dart';
 import 'mappatura.dart' show VistaProcesso;
 import 'procedimenti.dart';
@@ -531,6 +533,13 @@ class _SchedaVocePageState extends State<SchedaVocePage> {
             ),
             Sezione(
               titolo: elementi.isEmpty ? 'Non usata nella mappatura' : 'Usata in ${elementi.length} elementi della mappatura',
+              azioni: [
+                if (elementi.isNotEmpty)
+                  ScaricaTabella.mappe(titolo: 'Usi della voce ${v['codice']}', elenco: elementi, colonne: {
+                    'Codice': 'codice', 'Testo': 'testo', 'Processo': (e) => e['processo']['codice'],
+                    'Denominazione del processo': (e) => e['processo']['denominazione'], 'Testo ritoccato': (e) => e['diverso'] == true,
+                  }),
+              ],
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 for (final e in elementi)
                   RigaVoce(
@@ -547,6 +556,7 @@ class _SchedaVocePageState extends State<SchedaVocePage> {
             if (obiettivi.isNotEmpty)
               Sezione(
                 titolo: 'Radice di ${obiettivi.length == 1 ? '1 obiettivo' : '${obiettivi.length} obiettivi'} di performance',
+                azioni: [scaricaObiettivi(context.read<DatiAnticorruzione>(), obiettivi)],
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   for (final o in obiettivi)
                     ListTile(

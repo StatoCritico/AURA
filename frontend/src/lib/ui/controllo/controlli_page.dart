@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'atto_page.dart';
 import '../../util/scelta_file.dart';
 import '../../util/formati.dart';
@@ -294,6 +295,15 @@ class _ControlliPageState extends State<ControlliPage> {
             : ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: ScaricaTabella.mappe(titolo: 'Controllo atti', elenco: controlli.cast<Map<String, dynamic>>(), colonne: {
+                      'Titolo': 'titolo',
+                      'File': (r) => r['atto']?['file_nome'],
+                      'Adottato il': (r) => r['atto']?['data_adozione'],
+                      'Stato': (r) => statiAtto[r['atto']?['stato']] ?? r['atto']?['stato'],
+                    }),
+                  ),
                   for (final c in controlli.cast<Map<String, dynamic>>())
                     _riga(c),
                 ],

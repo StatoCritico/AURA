@@ -189,6 +189,14 @@ class Fogli(unittest.TestCase):
             self.assertEqual(r[0][1], "Ospedale  Bufalini", formato)
 
     def test_csv_windows_e_virgole(self):
+        # un testo che comincia come una formula non si esegue, e la reimportazione lo ritrova uguale
+        pericolosi = ["=1+1", "+39 0541", "-SUM(A1)", "@x", "\tx", "'=già", "'normale", "a=b"]
+        for formato in fogli.FORMATI:
+            contenuto = fogli.scrivi(formato, ["nome", "importo"], [[v, -5.5] for v in pericolosi])
+            _, r = fogli.leggi(contenuto, f"prova.{formato}")
+            self.assertEqual([x[0] for x in r], pericolosi, formato)
+            if formato == "csv":
+                self.assertIn("'=1+1;-5,5\r\n", contenuto.decode("utf-8-sig"))
         t, r = fogli.leggi("id,nome\n1,Città\n".encode("cp1252"), "x.csv")
         self.assertEqual((t, r), (["id", "nome"], [["1", "Città"]]))
 

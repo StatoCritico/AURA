@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../stato/auth_state.dart';
 import '../comuni.dart';
 import '../ricerca.dart';
+import '../scarica_tabella.dart';
 import 'albero.dart';
 import 'comune.dart';
 import '../permessi.dart';
@@ -149,6 +150,13 @@ class _MappaturaTabState extends State<MappaturaTab> with AutomaticKeepAliveClie
 
   Widget _elencoProcessi(DatiAnticorruzione dati, List<Map<String, dynamic>> processi, [RicercaTesto? ricerca]) =>
       Column(children: [
+        Align(
+          alignment: Alignment.centerRight,
+          child: ScaricaTabella.mappe(titolo: 'Processi', elenco: processi, colonne: {
+            'Codice': 'codice', 'Processo': 'denominazione', 'Area': (p) => dati.area(p['area_id']), 'Struttura': (p) => dati.struttura(p['struttura_id']),
+            'Attività': 'attivita', 'Rischi': 'rischi', 'Misure': 'misure', 'Livello più alto': 'livello_massimo',
+          }),
+        ),
         for (final p in processi)
           RigaVoce(
             icona: Icons.account_tree_outlined,
@@ -209,6 +217,17 @@ class _MappaturaTabState extends State<MappaturaTab> with AutomaticKeepAliveClie
         const Center(child: Text('Nessuna area di rischio. Il RPCT può crearle o importare i processi standard da Amministrazione → Pacchetti.'))
       else
         Column(children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: ScaricaTabella(
+              titolo: 'Aree di rischio',
+              intestazioni: const ['Codice', 'Area', 'Processi'],
+              righe: () => [
+                for (final a in dati.aree) [a['codice'], a['descrizione'], quanti(a['id'])],
+                if (senzaArea > 0) [null, 'Senza area', senzaArea],
+              ],
+            ),
+          ),
           for (final a in dati.aree)
             RigaVoce(
               icona: Icons.folder_outlined,

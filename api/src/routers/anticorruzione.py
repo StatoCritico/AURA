@@ -25,7 +25,7 @@ from sqlalchemy.orm import undefer
 
 import ricerca as servizio_ricerca
 from deps import audit, autenticato, db, ente, ente_id, impostazioni, risorse, utente
-from web import ErroreApi, allegato, corpo, nessun_contenuto, parametri
+from web import ErroreApi, allegato, allegato_foglio, corpo, formato_foglio, nessun_contenuto, parametri
 from common import posta
 from common.ricerca import Documento
 from common.anticorruzione import art35 as dati_art35
@@ -2476,8 +2476,9 @@ ETICHETTE_VERIFICA = {"DA_VERIFICARE": "Da verificare", "VERIFICATA": "Verificat
 @lettore
 @esportazione
 async def esporta_monitoraggio(anno: int):
-    """Le dichiarazioni dell'anno visibili all'utente, in Excel."""
+    """Le dichiarazioni dell'anno visibili all'utente (`formato` xlsx, predefinito, ods o csv)."""
     _anno_valido(anno)
+    formato = formato_foglio("xlsx")
     sessione = db()
     righe = await _dichiarazioni(sessione, anno, parametri(FiltriDichiarazioni))
     nomi = {u.id: u.nome_completo or u.username
@@ -2489,7 +2490,7 @@ async def esporta_monitoraggio(anno: int):
         "Stato della verifica", "Note del RPCT", "Dichiarata da", "Data della dichiarazione",
         "Verificata da", "Data della verifica",
     ]  # fmt: skip
-    contenuto = excel.foglio(f"Monitoraggio {anno}", intestazioni, [
+    righe = [
         [d.anno, c["struttura"]["codice"], c["struttura"]["descrizione"], c["processo"]["codice"],
          c["processo"]["denominazione"], c["attivita"]["codice"], c["attivita"]["descrizione"],
          c["rischio"]["codice"], c["rischio"]["evento"], c["misura"]["codice"], c["misura"]["descrizione"],
@@ -2498,8 +2499,10 @@ async def esporta_monitoraggio(anno: int):
          d.dichiarato_il.strftime("%d/%m/%Y %H:%M") if d.dichiarato_il else None, nomi.get(d.verificato_da),
          d.verificato_il.strftime("%d/%m/%Y %H:%M") if d.verificato_il else None]
         for d in righe for c in [d.contesto]
-    ])  # fmt: skip
-    return allegato(contenuto, excel.MIME, f"monitoraggio_{anno}.xlsx")
+    ]  # fmt: skip
+    if formato != "xlsx":
+        return allegato_foglio(intestazioni, righe, f"monitoraggio_{anno}", formato, f"Monitoraggio {anno}")
+    return allegato(excel.foglio(f"Monitoraggio {anno}", intestazioni, righe), excel.MIME, f"monitoraggio_{anno}.xlsx")
 
 
 # --- riepilogo ed esportazione per il PTPCT -----------------------------------------------

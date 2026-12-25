@@ -135,6 +135,8 @@ class _CigContrattoState extends State<CigContratto> {
           child: FutureBuilder<List<Map<String, dynamic>>>(
             future: _cig,
             builder: (context, snap) => TabellaScheda(
+              titolo: 'CIG del contratto',
+              solaConsultazione: widget.solaLettura ? true : null,
               caricamento: snap.connectionState != ConnectionState.done,
               errore: snap.error,
               riprova: _ricarica,
@@ -468,6 +470,8 @@ class _CupContrattoState extends State<_CupContratto> {
       builder: (context, snap) {
         final righe = snap.data ?? const <Map<String, dynamic>>[];
         return TabellaScheda(
+          titolo: 'CUP del contratto',
+          solaConsultazione: widget.solaLettura ? true : null,
           chiave: righe.isNotEmpty && righe.first['cup_id'] != null ? 'cup_id' : 'id',
           caricamento: snap.connectionState != ConnectionState.done,
           errore: snap.error,

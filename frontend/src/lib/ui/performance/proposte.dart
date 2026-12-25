@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../anticorruzione/comune.dart' show IconaAzione, RigaVoce;
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'comune.dart';
 import '../permessi.dart';
 
@@ -74,6 +75,18 @@ class _ProposteTabState extends State<ProposteTab> {
                   ),
                 )
               : ListView(padding: const EdgeInsets.all(16), children: [
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: ScaricaTabella(
+                      titolo: 'Proposte sugli obiettivi',
+                      intestazioni: const ['Tipo', 'Titolo', 'Struttura', 'Anno', 'Autore', 'Inviata il', 'Decisa il', 'Stato', 'Motivazione'],
+                      righe: () => [
+                        for (final p in proposte)
+                          [etichettaTipoProposta(p['tipo']), p['titolo'], dati.struttura(p['struttura_id']), p['anno'], p['autore'],
+                            p['inviata_il'], p['decisa_il'], p['stato'], p['motivazione']],
+                      ],
+                    ),
+                  ),
                   for (final p in proposte)
                     RigaVoce(
                       icona: iconaProposta(p['tipo']),

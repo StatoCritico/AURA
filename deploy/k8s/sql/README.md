@@ -76,6 +76,15 @@ File SQL da eseguire **in ordine**, una sola volta ciascuno, sul database MySQL 
 | `0151_unita_operative_documenti.sql` | AURA (23/12/2026): `enti.formato_documenti`, `strutture.fax`, `rup_anagrafica.unita_json` e `qualifica`, `proposte_contratto.struttura_id`. Rieseguibile |
 | `0152_padiglioni_energia.sql` | AURA, Energia (23/12/2026): `padiglioni.energia_autonoma`, superfici dei padiglioni, `energia_interventi.padiglione_id`. Rieseguibile |
 | `0153_procedimento.sql` | AURA, voce Procedimento (23/12/2026): `procedimento_fasi`, `procedimento_dati`, `procedimento_voci`, `corrispondenza`, `corrispondenza_documenti`, `protocollo_impostazioni`, `protocollo_registrazioni` e voce «Protocollo» (disattivata) in Archivi → Server MCP. Rieseguibile |
+| `0160_autorizzazioni.sql` | AURA, Manutenzione (24/12/2026): titoli di AUA e scarichi (`mt_autorizzazioni`). Solo tabelle nuove, si può rilanciare |
+| `0161_inail.sql` | AURA, Manutenzione (24/12/2026): pratiche INAIL di ogni sede o padiglione (`mt_inail_pratiche`). Solo tabelle nuove, si può rilanciare |
+| `0162_criter_fgas_cabine.sql` | AURA, Manutenzione (24/12/2026): catasto regionale degli impianti termici, apparecchiature con F-gas e dichiarazioni annuali, cabine e depositi (`mt_criter*`, `mt_fgas*`, `mt_cabine*`, `mt_depositi*`). Solo tabelle nuove, si può rilanciare |
+| `0163_aua_scarichi.sql` | AURA, Manutenzione (23/12/2026): AUA ed emissioni, scarichi e pozzi (`mt_emissioni*`, `mt_scarichi*`, `mt_pozzi*`); richiede la 0160. Solo tabelle nuove, si può rilanciare |
+| `0164_locali_medici_acqua.sql` | AURA, Manutenzione (25/12/2026): documenti dei locali medici, acqua e legionella (`mt_locali_medici*`, `mt_acqua*`). Solo tabelle nuove, si può rilanciare |
+| `0165_documenti_nuovi_impianti.sql` | AURA, Manutenzione (23/12/2026): documenti dei registri, nuovi impianti e adempimenti (`mt_documenti`, `mt_nuovi_impianti`, `mt_adempimenti`). Solo tabelle nuove, si può rilanciare |
+| `0166_ambiti_struttura.sql` | AURA, Patrimonio (23/12/2026): U.O. di riferimento di ogni ambito (`ambiti.struttura_id` verso `strutture`). Si può rilanciare |
+| `0167_impianti_tecnici.sql` | AURA, Manutenzione (24/12/2026): impianti censiti e documenti: ascensori, terra, ATEX, illuminazione di emergenza, rivelazione incendi, quadri, fulmini, UPS e gruppi elettrogeni, PED, apparecchi di sollevamento, UTA (12 tabelle `mt_`). Solo tabelle nuove, si può rilanciare |
+| `0168_registro_eventi_referenti.sql` | AURA, Manutenzione (25/12/2026): registro degli eventi della legionella, referenti delle sedi e richieste di sottoscrizione dei locali medici (4 tabelle `mt_`); richiede la 0164. Solo tabelle nuove, si può rilanciare |
 | `0170_contabilita_computi.sql` | AURA, Contabilità (23/12/2026): file XPWE archiviati, SAL, certificati di pagamento e copie firmate. Rieseguibile |
 | `0171_contabilita_prezzari.sql` | AURA, Contabilità (23/12/2026): prezzari ed elenchi prezzi con le voci. Rieseguibile |
 | `0172_fatture_quadro_economico.sql` | AURA, Contabilità (23/12/2026): fatture, quote, pagamenti, quadri economici e impostazioni. Rieseguibile |

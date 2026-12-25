@@ -162,6 +162,8 @@ x-ambiente: &ambiente
   MODELLO_AVVISO_MINUTI: ${MODELLO_AVVISO_MINUTI:-60}
   TRASPARENZA_EMAIL: ${TRASPARENZA_EMAIL:-1}
   # Prev. incendi: e-mail del lunedì con i rinnovi antincendio entro N giorni (0 = spenta)
+  AURA_ARCHIVI_RETE: ${AURA_ARCHIVI_RETE:-}  # Manutenzione: \\server\condivisione=/mnt/x;... se i percorsi degli ambiti sono di rete
+  AURA_FASCICOLO_MAX_MB: ${AURA_FASCICOLO_MAX_MB:-500}  # Manutenzione → Fascicolo: dimensione massima dei file nello ZIP
   PI_SCADENZE_GIORNI: ${PI_SCADENZE_GIORNI:-180}
   ANAC_ORA: ${ANAC_ORA:-4}  # copia dei contratti ANAC: controllo di notte dopo quest'ora (-1 = spento)
   CORRISPONDENZA_MINUTI: ${CORRISPONDENZA_MINUTI:-10}  # corrispondenza dei contratti e protocollo: giro ogni tanti minuti (0 = spento)
@@ -187,6 +189,8 @@ x-sicuro: &sicuro
 x-cartelle: &cartelle
   - ${AURA_ARCHIVIO_APP:-archivio}:/var/lib/atti-pa/archivio
   - ${AURA_CONTRATTI_HOST:-./archivio/CONTRATTI}:${AURA_ARCHIVIO_CONTRATTI:-/mnt/CONTRATTI}
+  # condivisioni della manutenzione degli ambiti, una sottocartella per ognuna (AURA_ARCHIVI_RETE dice quale è quale)
+  - ${AURA_ARCHIVI_HOST:-./archivio/ARCHIVI}:/mnt/archivi
 
 services:
   caddy:

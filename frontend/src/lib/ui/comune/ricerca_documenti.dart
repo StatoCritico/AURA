@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../api/api_client.dart';
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 
 /// A2 - ricerca testuale nei documenti accessibili (`/api/v1/documenti`, api/src/routers/ricerca_documenti.py).
 /// Il server applica i permessi (le regole di «I miei atti») prima di contare e mostrare: qui si
@@ -217,6 +218,22 @@ class _CercaNeiDocumentiState extends State<CercaNeiDocumenti> {
         Padding(
           padding: const EdgeInsets.only(top: 12),
           child: Text('Nessun documento contiene «$_cercato». ${_copertura?['avviso'] ?? ''}', style: testi.bodyMedium),
+        ),
+      if (_risultati.isNotEmpty)
+        Align(
+          alignment: Alignment.centerRight,
+          child: ScaricaTabella(
+            titolo: 'Risultati della ricerca nei documenti',
+            intestazioni: const ['Documento', 'Dove', 'Pagina', 'Estratto'],
+            // anche i risultati non ancora caricati a video
+            righe: () async {
+              while (_prossimo != null && _errore == null && mounted) {
+                await _cerca(altri: true);
+              }
+              if (_errore != null) throw ApiException(0, _errore!); // mai un elenco incompleto senza dirlo
+              return [for (final r in _risultati) [r['nome'], _dove(r), r['pagina'], r['estratto']]];
+            },
+          ),
         ),
       for (final r in _risultati)
         Card(

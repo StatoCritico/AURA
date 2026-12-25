@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 
 import '../../comuni.dart';
+import '../../scarica_tabella.dart';
 import '../browser.dart';
 import '../result_manager.dart';
 import '../servizio.dart';
@@ -838,6 +839,9 @@ class _ResultTabState extends State<ResultTab>
                   ),
                 ],
               ),
+              ScaricaTabella.mappe(titolo: 'Documenti salvati', compatto: true, elenco: visibili, colonne: const {
+                'Documento': 'descrizione', 'Tipo': 'tipo', 'Esito': 'esito', 'Autore': 'autore', 'Creato il': 'created_at', 'Modificato il': 'updated_at',
+              }),
               IconButton(
                 icon: const Icon(Icons.refresh, size: 20),
                 tooltip: 'Aggiorna',

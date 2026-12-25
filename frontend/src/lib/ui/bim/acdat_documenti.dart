@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../util/download.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'acdat.dart';
 import 'acdat_invio.dart';
 import 'comuni_bim.dart';
@@ -237,6 +238,15 @@ class _DocumentiAcdatState extends State<DocumentiAcdat> {
                 ),
               ),
               IconButton(tooltip: 'Rileggi', icon: const Icon(Icons.refresh), onPressed: _carica),
+              ScaricaTabella.mappe(titolo: 'Documenti ACDat', elenco: _documenti, colonne: {
+                'Titolo': 'titolo',
+                'Versione': 'versione_esterna',
+                'File': 'nome_file',
+                'Dimensione': (d) => dimensioneFile(d['dimensione']),
+                'Stato': (d) => _stati[d['stato']]?.$1 ?? d['stato'],
+                'Errore': 'errore',
+                'Seguito': 'segue',
+              }),
             ]),
             if (c != null)
               for (final (chiave, cosa) in const [('documenti.selezione', 'Prendere'), ('documenti.invio', 'Inviare')])

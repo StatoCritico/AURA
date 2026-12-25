@@ -5,6 +5,7 @@ import '../../api/api_client.dart';
 import '../../util/download.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'comune.dart';
 import 'fatture_comuni.dart';
 import 'fatture_scheda.dart';
@@ -254,6 +255,13 @@ class _RiepilogoContrattoState extends State<RiepilogoContratto> {
                     FilterChip(
                         label: Text('${g.value}: ${conteggi[g.key]}'), selected: _gruppo == g.key, onSelected: (v) => setState(() => _gruppo = v ? g.key : null)),
               ]),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: ScaricaTabella.mappe(titolo: 'Fatture classificate', elenco: scelte, colonne: {
+                  'Numero': 'numero', 'Data': 'data', 'Fornitore': 'fornitore', 'Importo €': (f) => numero(f['importo']), 'Gruppo': (f) => gruppi['${f['gruppo'] ?? 'nessuno'}'],
+                  'Voce': 'voce', 'Contratto': 'contratto', 'Stato': 'stato_nome', 'Da confermare': 'da_confermare',
+                }),
+              ),
               for (final f in scelte)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -299,6 +307,10 @@ class _RiepilogoContrattoState extends State<RiepilogoContratto> {
       azioni: [
         AzioneModifica(
             child: TextButton.icon(key: const ValueKey('aggiungi-collegato'), onPressed: apri, icon: const Icon(Icons.add), label: const Text('Aggiungi un contratto'))),
+        ScaricaTabella.mappe(titolo: 'Incarichi e servizi', elenco: elenco, colonne: {
+          'Codice': 'codice', 'Titolo': 'titolo', 'Ruoli': 'ruoli', 'Operatore': 'operatore', 'Importo €': (c) => numero(c['importo']), 'Voce': 'voce',
+          'Percentuale': (c) => numero(c['percentuale']), 'Escluso': 'escluso',
+        }),
       ],
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(

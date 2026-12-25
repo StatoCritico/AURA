@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../api/api_client.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 
 /// Archivi → Server MCP → sezione «Strumenti» (A5, progettazione/mikeoss_strumenti.md): gli strumenti
 /// del server per l'ente con la classificazione Lettura / Scrittura. Automatica dalle annotazioni del
@@ -89,7 +90,13 @@ class _StrumentiServerMcpState extends State<StrumentiServerMcp> {
           'uno strumento è di scrittura. Controllo degli argomenti: ${dati['validazione'] ?? 'registra'}.',
           style: tema.textTheme.bodySmall,
         ),
-        const SizedBox(height: 8),
+        Align(
+          alignment: Alignment.centerRight,
+          child: ScaricaTabella.mappe(titolo: 'Strumenti MCP', elenco: strumenti, colonne: const {
+            'Strumento': 'nome', 'Descrizione': 'descrizione', 'Attivo': 'attivo', 'Classificazione': 'classificazione',
+            'Automatica': 'classificazione_auto', 'Corretta a mano': 'classificazione_manuale',
+          }),
+        ),
         if (strumenti.isEmpty)
           const Text('Nessuno strumento letto: usa «Aggiorna elenco».')
         else

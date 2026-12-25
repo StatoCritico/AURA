@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'comune.dart';
 
 const baseLiquidazione = '$baseContabilita/liquidazione';
@@ -208,16 +209,20 @@ class ElencoLiquidazioneState extends State<ElencoLiquidazione> {
     super.dispose();
   }
 
-  Future<void> ricarica({bool altre = false}) async {
-    final giro = ++_giro, pagina = altre ? _pagina + 1 : 1;
-    setState(() => _lavoro = true);
-    try {
-      final r = await context.read<ApiClient>().get('$baseLiquidazione/fatture', query: {
+  Map<String, String> get _query => {
         'stato': _stato ?? widget.stati.join(','),
         'q': _cerca.text.trim(),
         'rup': ?_rup,
         'scadenza': ?_scadenza,
         if (_avvisi) 'avvisi': '1',
+      };
+
+  Future<void> ricarica({bool altre = false}) async {
+    final giro = ++_giro, pagina = altre ? _pagina + 1 : 1;
+    setState(() => _lavoro = true);
+    try {
+      final r = await context.read<ApiClient>().get('$baseLiquidazione/fatture', query: {
+        ..._query,
         'pagina': '$pagina',
         'per_pagina': '200',
       }) as Riga;
@@ -314,6 +319,18 @@ class ElencoLiquidazioneState extends State<ElencoLiquidazione> {
                     Expanded(
                         child: Text('${quante(trovate)}, ${euro(_r['totale'])} €${trovate > elenco.length ? ' (qui le prime ${elenco.length})' : ''}',
                             style: tema.textTheme.bodySmall)),
+                    ScaricaTabella.mappe(
+                      titolo: 'Fatture da liquidare',
+                      elenco: elenco,
+                      totale: trovate,
+                      tutte: () => ScaricaTabella.tutteLePagine(trovate, (lette) async => (await context.read<ApiClient>().get('$baseLiquidazione/fatture',
+                          query: {..._query, 'per_pagina': '200', 'pagina': '${lette ~/ 200 + 1}'}) as Map)['fatture'] as List),
+                      colonne: {
+                        'Numero': 'numero', 'Data': 'data', 'Fornitore': 'fornitore', 'Imponibile €': (r) => numero(r['imponibile']), 'IVA €': (r) => numero(r['iva']),
+                        'Netto da pagare €': (r) => numero(r['netto_a_pagare']), 'Scadenza': 'scadenza', 'Stato': 'stato_nome',
+                        'Avvisi': (r) => [for (final a in (r['avvisi'] as List? ?? const [])) (a as Map)['messaggio']].join('; '),
+                      },
+                    ),
                   ]),
                 ),
             ]),

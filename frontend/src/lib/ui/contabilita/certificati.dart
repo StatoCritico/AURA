@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../api/api_client.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'certificati_finestra.dart';
 import 'comune.dart';
 import 'lavori_comune.dart';
@@ -196,6 +197,14 @@ class _CertificatiState extends State<_Certificati> {
                 : 'Il conto parte dagli importi progressivi del SAL e toglie ritenute, anticipazione e certificati precedenti.',
             style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 8),
+        if (certificati.isNotEmpty)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: ScaricaTabella.mappe(titolo: 'Certificati di pagamento', elenco: certificati, colonne: {
+              'N.': 'numero', 'Tipo': 'tipo', 'SAL': (c) => sal.where((s) => s['id'] == c['sal_id']).firstOrNull?['numero'], 'Data': 'data',
+              'Importo €': (c) => numero(c['importo']), 'Stato': 'stato',
+            }),
+          ),
         for (final c in certificati) _scheda(c, sal, colori),
       ],
     ]);

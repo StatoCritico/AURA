@@ -43,7 +43,7 @@ class FiltriUscite(BaseModel):
     esito: Literal["consenti", "chiedi", "blocca", "confermato"] | None = None
     tipo: Literal["LLM", "MCP", "HTTP"] | None = None
     giorni: int = Field(30, ge=1, le=3660)
-    limite: int = Field(100, ge=1, le=1000)
+    limite: int = Field(100, ge=1, le=10_000)
 
 
 class ProvaIn(BaseModel):

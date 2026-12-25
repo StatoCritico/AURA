@@ -4,19 +4,19 @@ import 'package:flutter/material.dart';
 import 'package:trina_grid/trina_grid.dart';
 
 import '../../api/api_client.dart';
-import '../../util/download.dart';
 import '../../util/scelta_file.dart';
 import '../comune/doppio_clic.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'api_patrimonio.dart';
 
 /// Vista "Elenco": griglia tipo foglio di calcolo (trina_grid, licenza MIT) con tutte le colonne
 /// della tabella, scorrimento orizzontale, prima colonna fissa, filtri per colonna, copia e
 /// incolla di celle, modifica di più celle e righe salvate insieme (POST /blocco, tutto o
 /// niente). Doppio clic su una riga: [onApri] (la scheda singola), riconosciuto da AURA
-/// ([DoppioClic]) e non dalla griglia. "Apri in LibreOffice"
-/// esporta il foglio (.ods/.xlsx/.csv) e lo reimporta con l'anteprima delle differenze.
+/// ([DoppioClic]) e non dalla griglia. «Scarica»
+/// ([ScaricaTabella]) esporta il foglio (.xlsx/.ods/.csv) e lo reimporta con l'anteprima delle differenze.
 ///
 /// Le celle sono testi (anche i numeri, scritti all'italiana): la conversione e i controlli li
 /// fa l'API, che risponde con l'elenco degli errori per riga e colonna. Sì/no, scelte e
@@ -321,13 +321,6 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
     }
   }
 
-  Future<void> _esporta(String formato) => salvaFile(
-        apiDi(context),
-        '$percorsoPatrimonio/${widget.tabella}/esporta',
-        'patrimonio_${widget.tabella}.$formato',
-        query: {...ApiPatrimonio.query(widget.filtri, q: _cerca.text.trim()), 'formato': formato},
-      );
-
   Future<void> _reimporta() async {
     final file = await scegliFile(['ods', 'xlsx', 'csv']);
     if (file == null || !mounted) return;
@@ -382,28 +375,13 @@ class _GrigliaPatrimonioState extends State<GrigliaPatrimonio> {
         ),
       ),
       if (_sporca && !solaLettura) TextButton(onPressed: _carica, child: const Text('Annulla modifiche')),
-      AzioneModifica(child: PopupMenuButton<String>(
-        tooltip: 'Apri in LibreOffice',
-        onSelected: (v) => v == 'importa' ? _reimporta() : _esporta(v),
-        itemBuilder: (_) => [
-          const PopupMenuItem(value: 'ods', child: Text('Apri in LibreOffice (.ods)')),
-          const PopupMenuItem(value: 'xlsx', child: Text('Esporta per Excel (.xlsx)')),
-          const PopupMenuItem(value: 'csv', child: Text('Esporta CSV')),
-          if (!solaLettura) ...const [
-            PopupMenuDivider(),
-            PopupMenuItem(value: 'importa', child: Text('Reimporta il foglio modificato…')),
-          ],
-        ],
-        child: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.table_view_outlined),
-            SizedBox(width: 6),
-            Text('LibreOffice'),
-            Icon(Icons.arrow_drop_down),
-          ]),
-        ),
-      )),
+      ScaricaTabella.server(
+        titolo: 'patrimonio_${widget.tabella}',
+        percorso: '$percorsoPatrimonio/${widget.tabella}/esporta',
+        query: () => ApiPatrimonio.query(widget.filtri, q: _cerca.text.trim()),
+        altreVoci: [if (!solaLettura) ('importa', 'Reimporta il foglio modificato…')],
+        suAltra: (_) => _reimporta(),
+      ),
       Text('${_righe.length} righe', style: Theme.of(context).textTheme.bodySmall),
     ]);
     Widget corpo;

@@ -8,6 +8,7 @@ import '../comuni.dart';
 import '../contabilita/comune.dart';
 import '../contabilita/fatture_comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'quadro_versione.dart';
 
 /// Procedimento → Quadro economico, la prima scheda: si crea prima dell'appalto, anche senza un contratto, con tutte le voci
@@ -185,6 +186,13 @@ class _QuadroEconomicoPaginaState extends State<QuadroEconomicoPagina> {
       Text('Quadri da collegare', style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 4),
       if (quadri.isEmpty) const Text('Nessuno.'),
+      if (quadri.isNotEmpty)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: ScaricaTabella.mappe(titolo: 'Quadri da collegare', elenco: quadri, colonne: {
+            'Oggetto': 'oggetto', 'Tipo': (q) => (d['tipi'] as Map)[q['tipo']], 'CUP': 'cup', 'Totale con IVA €': (q) => num.tryParse('${(q['totali'] as Map)['totale']}'),
+          }),
+        ),
       for (final q in quadri)
         Card(
           child: ListTile(

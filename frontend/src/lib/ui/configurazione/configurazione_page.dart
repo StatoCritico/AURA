@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../util/codici.dart';
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'editor_checklist_page.dart';
 import 'editor_comune.dart';
 import 'editor_modello_page.dart';
@@ -172,6 +173,17 @@ class _ConfigurazionePageState extends State<ConfigurazionePage> {
         }),
       )),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 88), children: [
+        Align(
+          alignment: Alignment.centerRight,
+          child: ScaricaTabella.mappe(
+            titolo: switch (tipo) { 'modello' => 'Modelli di atto', 'modulo' => 'Specificità', _ => 'Checklist' },
+            elenco: voci,
+            colonne: {
+              'Codice': 'codice', 'Titolo': 'titolo', 'Versione': 'versione', 'Stato': 'stato', 'Modificato': 'modificato', 'Proposte': 'proposte',
+              if (tipo == 'checklist') 'Si applica a': (o) => sotto(o.cast()),
+            },
+          ),
+        ),
         Row(children: [
           Expanded(
             child: Text(nascosti > 0 ? '$nascosti disattivati nascosti' : '', style: Theme.of(context).textTheme.bodySmall),

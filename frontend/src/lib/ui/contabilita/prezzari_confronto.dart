@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'prezzari_comune.dart';
 import 'prezzari_ricerca.dart';
 
@@ -131,6 +132,18 @@ class _ConfrontoPrezzariState extends State<ConfrontoPrezzari> {
           ),
           AzioneModifica(child: OutlinedButton.icon(onPressed: () => _esporta('xlsx'), icon: const Icon(Icons.table_view_outlined), label: const Text('Excel'))),
           AzioneModifica(child: OutlinedButton.icon(onPressed: () => _esporta('pdf'), icon: const Icon(Icons.picture_as_pdf_outlined), label: const Text('PDF'))),
+          ScaricaTabella.mappe(
+            titolo: 'Confronto dei prezzari',
+            elenco: _righe,
+            totale: _esito!['totale'] as int,
+            tutte: () => ScaricaTabella.tutteLePagine(_esito!['totale'] as int,
+                (lette) async => (await widget.stato.api.get('$basePrezzari/confronto', query: {..._query, 'n': '200', 'da': '$lette'}) as Map)['righe'] as List),
+            colonne: {
+              'Codice': (r) => ((r['dopo'] ?? r['prima']) as Map)['codice'], 'Descrizione': (r) => ((r['dopo'] ?? r['prima']) as Map)['descrizione'],
+              'U.M.': (r) => ((r['dopo'] ?? r['prima']) as Map)['um'], 'Prezzo prima €': (r) => num.tryParse('${(r['prima'] as Map?)?['prezzo']}'),
+              'Prezzo dopo €': (r) => num.tryParse('${(r['dopo'] as Map?)?['prezzo']}'), 'Variazione %': (r) => num.tryParse('${r['variazione']}'),
+            },
+          ),
         ]),
         if (capitoli.length > 1)
           ExpansionTile(tilePadding: EdgeInsets.zero, title: const Text('Variazione media per capitolo'), children: [

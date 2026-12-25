@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import '../trasparenza/browser.dart' show scaricaBytes;
 import 'api_patrimonio.dart';
 import 'visure_scarica.dart' show dimensioneFile;
@@ -160,6 +161,17 @@ class _ArchivioVisureState extends State<ArchivioVisure> with AutomaticKeepAlive
               _archivio = null;
             });
             _leggi();
+          },
+        ),
+        ScaricaTabella.mappe(
+          titolo: 'Documenti catastali archiviati',
+          elenco: [for (final g in gruppi.values) ...g],
+          colonne: {
+            'Cartella': (f) => ArchivioVisure.sottocartelle[f['sottocartella']] ?? f['sottocartella'],
+            'File': (f) => f['nome'] ?? '${f['percorso']}'.split('/').last,
+            'Data': (f) => _data(f.cast()),
+            'Byte': 'byte',
+            'Percorso': 'percorso',
           },
         ),
         IconButton(

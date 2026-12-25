@@ -1,8 +1,13 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 
+import '../comune/doppio_clic.dart';
 import '../comuni.dart';
 import '../crediti.dart';
+import '../manutenzione/comune_manutenzione.dart';
+import '../manutenzione/stato_sedi.dart';
+import '../scarica_tabella.dart';
 import 'api_patrimonio.dart';
 import 'modo_mappa.dart';
 import 'vista_mappa.dart';
@@ -83,6 +88,12 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
   List<String> _avvisi = const [];
   String? _errore;
 
+  /// Manutenzione (23/12/2026): stato delle scadenze dei registri per sede; null: non disponibile, niente colonna.
+  StatoSedi? _stato;
+  String _filtroStato = '';
+  (int, DateTime)? _ultimoClic;
+  bool get _conStato => widget.titolo == 'Manutenzione';
+
   @override
   void initState() {
     super.initState();
@@ -115,9 +126,23 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
         _errore = null;
       });
       if (_vistaPronta) _inviaTutto();
+      if (_conStato) await _caricaStato();
     } catch (e) {
       if (mounted) setState(() => _errore = '$e');
     }
+  }
+
+  /// Lo stato arriva dopo l'elenco e non lo blocca: se manca (permesso, migrazione) la pagina resta com'era.
+  Future<void> _caricaStato() async {
+    final s = await StatoSedi.leggi(_ap.api);
+    if (!mounted || s == null) return;
+    setState(() => _stato = s);
+    if (_vistaPronta) _inviaSedi();
+  }
+
+  Future<void> _apriStato(Map<String, dynamic> s) async {
+    await mostraStatoSede(context, s['id'] as int, '${_testo(s, 'codice')} – ${_testo(s, 'denominazione')}');
+    if (mounted) await _caricaStato(); // una data corretta nella finestra cambia il colore
   }
 
   static double? _numero(Object? v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}'.replaceAll(',', '.'));
@@ -151,6 +176,7 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
       for (final s in _sedi)
         if ((_dismessi || !_dismesso(s)) &&
             (_ambito.isEmpty || _testo(s, 'ambito') == _ambito) &&
+            (_filtroStato.isEmpty || _stato == null || (!_dismesso(s) && _stato!.di(s['id'] as int).colore == _filtroStato)) &&
             parole.every((p) => _piano([for (final c in _colonne) _testo(s, c.$1)].join(' ')).contains(p)))
           s,
     ];
@@ -198,10 +224,23 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
       'etichette': {'nomi': 0, 'codici': 3},
       'tema': Theme.of(context).brightness == Brightness.dark ? 'scuro' : 'chiaro',
     });
-    _vista.invia({'tipo': 'sedi', 'sedi': [for (final s in _sedi) if (_conPosizione(s)) s], 'inquadra': false});
+    _inviaSedi();
     if (modoMappa != ModiMappa.due) _vista.invia({'tipo': 'modo', 'modo': modoMappa});
     if (_scelta != null) _vista.invia({'tipo': 'vai', 'id': _scelta});
   }
+
+  void _inviaSedi() => _vista.invia({
+        'tipo': 'sedi',
+        'sedi': [
+          for (final s in _sedi)
+            if (_conPosizione(s))
+              // alone del colore dello stato sotto il segnaposto e, in parole, nel riquadro al passaggio del mouse
+              _stato == null || _dismesso(s)
+                  ? s
+                  : {...s, 'stato': _stato!.di(s['id'] as int).colore, 'stato_testo': 'scadenze: ${_stato!.di(s['id'] as int).testo}'},
+        ],
+        'inquadra': false,
+      });
 
   void _scegli(int id, {bool dallaMappa = false}) {
     final s = _sedi.where((x) => x['id'] == id).firstOrNull;
@@ -281,6 +320,11 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       child: Row(children: [
         const SizedBox(width: 22),
+        if (_stato != null)
+          SizedBox(
+            width: 34,
+            child: Tooltip(message: StatoSedi.spiegazione(_stato!.preavviso), child: const Icon(Icons.event_available_outlined, size: 18, semanticLabel: 'Scadenze')),
+          ),
         for (final c in _colonne)
           _cella(
             c,
@@ -317,7 +361,17 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
       color: scelta ? tema.colorScheme.primaryContainer : Colors.transparent,
       child: InkWell(
         key: ValueKey('edificio-$id'),
-        onTap: () => _scegli(id),
+        onTap: () {
+          // secondo clic sulla stessa riga entro mezzo secondo: il fascicolo della sede (solo in Manutenzione)
+          final ora = clock.now();
+          final doppio = _ultimoClic?.$1 == id && ora.difference(_ultimoClic!.$2) <= DoppioClic.intervallo;
+          _ultimoClic = doppio ? null : (id, ora);
+          if (doppio) {
+            ApriFascicolo.di(context)?.call(id);
+          } else {
+            _scegli(id);
+          }
+        },
         child: SizedBox(
           height: EdificiMappaPage.altezzaRiga,
           child: Padding(
@@ -332,6 +386,20 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
                         child: Icon(Icons.location_off_outlined, size: 16, color: tema.colorScheme.outline),
                       ),
               ),
+              if (_stato != null)
+                SizedBox(
+                  width: 34,
+                  child: _dismesso(s)
+                      ? null
+                      : InkWell(
+                          key: ValueKey('stato-$id'),
+                          onTap: () {
+                            _scegli(id);
+                            _apriStato(s);
+                          },
+                          child: IconaStato(_stato!.di(id)),
+                        ),
+                ),
               for (final c in _colonne)
                 _cella(
                   c,
@@ -374,6 +442,7 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
           child: Wrap(spacing: 12, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
             _sceltaAmbito(),
+            if (_stato != null) FiltroStato(valore: _filtroStato, onCambia: (v) => setState(() => _filtroStato = v)),
             FilterChip(
               key: const ValueKey('edifici-dismessi'),
               label: const Text('Anche dismessi'),
@@ -384,6 +453,24 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
               '${righe.length} edific${righe.length == 1 ? 'io' : 'i'}${senza > 0 ? ' ($senza senza coordinate)' : ''}',
               key: const ValueKey('edifici-conteggio'),
               style: tema.textTheme.bodySmall,
+            ),
+            ScaricaTabella(
+              titolo: 'Elenco degli edifici',
+              compatto: true,
+              attivo: righe.isNotEmpty,
+              intestazioni: [
+                for (final c in _colonne) c.$2,
+                if (_stato != null) 'Scadenze',
+                'Latitudine', 'Longitudine', 'Dismesso',
+              ],
+              righe: () => [
+                for (final s in righe)
+                  [
+                    for (final c in _colonne) _testo(s, c.$1),
+                    if (_stato != null) _dismesso(s) ? null : _stato!.di(s['id'] as int).testo,
+                    s['lat'], s['lon'], _dismesso(s),
+                  ],
+              ],
             ),
           ]),
         ),
@@ -426,6 +513,13 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
       if (scelta != null)
         Text('${_testo(scelta, 'codice')} · ${_testo(scelta, 'denominazione')}',
             key: const ValueKey('edificio-scelto'), style: tema.textTheme.bodyMedium),
+      if (scelta != null && _stato != null && !_dismesso(scelta))
+        OutlinedButton.icon(
+          key: const ValueKey('stato-sede'),
+          onPressed: () => _apriStato(scelta),
+          icon: IconaStato(_stato!.di(_scelta!), conSuggerimento: false),
+          label: Text('Scadenze: ${_stato!.di(_scelta!).testo}'),
+        ),
     ]);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Expanded(

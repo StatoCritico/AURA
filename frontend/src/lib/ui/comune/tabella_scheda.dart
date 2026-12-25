@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'doppio_clic.dart';
 import 'campi_scheda.dart';
 
@@ -94,6 +95,15 @@ String testoCella(ColonnaTabella c, Map<String, dynamic> riga) {
   }
 }
 
+/// Il valore di [c] nella [riga] per il foglio di calcolo: numeri, date e sì/no veri, il resto come a video.
+Object? valoreCella(ColonnaTabella c, Map<String, dynamic> riga) => c.testo != null
+    ? testoCella(c, riga)
+    : switch (c.tipo) {
+        TipoColonna.importo || TipoColonna.intero => numero(riga[c.campo]) ?? riga[c.campo],
+        TipoColonna.data || TipoColonna.booleano => riga[c.campo],
+        _ => testoCella(c, riga),
+      };
+
 int _confronta(ColonnaTabella c, Map<String, dynamic> a, Map<String, dynamic> b) {
   final va = a[c.campo], vb = b[c.campo];
   if (c.testo == null && va is num && vb is num) return va.compareTo(vb);
@@ -125,7 +135,20 @@ class TabellaScheda extends StatefulWidget {
     this.errore,
     this.riprova,
     this.guida,
+    this.titolo = 'tabella',
+    this.scarica,
+    this.solaConsultazione,
   });
+
+  /// Nome del foglio e del file di «Scarica».
+  final String titolo;
+
+  /// Lo scaricamento quando le righe non sono tutte qui (elenco impaginato) o c'è un'esportazione del server;
+  /// null: si scaricano le [righe], nell'ordine a video, con tutte le colonne.
+  final Widget? scarica;
+
+  /// Sola consultazione decisa da chi chiama (vale per «Scarica»); null: quella della scheda aperta.
+  final bool? solaConsultazione;
 
   final List<ColonnaTabella> colonne;
   final List<Map<String, dynamic>> righe;
@@ -299,6 +322,13 @@ class _TabellaSchedaState extends State<TabellaScheda> {
           if (!widget.caricamento && widget.errore == null)
             Text('${_righe.length} ${_righe.length == 1 ? 'riga' : 'righe'}', style: Theme.of(context).textTheme.bodySmall),
           ...widget.azioni,
+          if (!widget.caricamento && widget.errore == null)
+            widget.scarica ?? ScaricaTabella(
+              titolo: widget.titolo,
+              consultazione: widget.solaConsultazione,
+              intestazioni: [for (final c in widget.colonne) c.titolo],
+              righe: () => [for (final r in _ordinate) [for (final c in widget.colonne) valoreCella(c, r)]],
+            ),
         ],
         viste: BarraSecondaria.visteElencoScheda,
         vista: _scheda && selezionata != null ? 1 : 0,

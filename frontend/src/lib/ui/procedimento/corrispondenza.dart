@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../util/download.dart';
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import '../permessi.dart';
 import 'procedimento_api.dart';
 
@@ -161,11 +162,16 @@ class _CorrispondenzaProcedimentoState extends State<CorrispondenzaProcedimento>
           ),
           if (widget.contrattoId != null && d['protocollo_attivo'] == true)
             OutlinedButton.icon(onPressed: _daCollegare, icon: const Icon(Icons.add_link), label: const Text('Da collegare')),
-          AzioneModifica(
+          ScaricaTabella.mappe(titolo: 'Corrispondenza', elenco: righe, colonne: {
+            'Data': 'data_testo', 'Verso': (r) => versoDi(r['verso']).$1, 'Protocollo': 'protocollo', 'Contratto': 'contratto',
+            'Mittente o destinatario': 'corrispondente', 'Oggetto': 'oggetto', 'In risposta a': (r) => perId[r['in_risposta_a']]?['protocollo'],
+          }),
+          // l'elenco mostra solo le più recenti: il CSV del server le ha tutte
+          if (d['limitato'] == true) AzioneModifica(
             child: OutlinedButton.icon(
               onPressed: () => salvaFile(apiDi(context), ProcedimentoApi.corrispondenza, 'corrispondenza.csv', query: {..._filtri, 'formato': 'csv'}),
               icon: const Icon(Icons.download),
-              label: const Text('CSV'),
+              label: const Text('CSV completo'),
             ),
           ),
         ]),

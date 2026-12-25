@@ -29,7 +29,7 @@ void main() {
       chiamate.add('${r.method} ${r.url.path}${r.url.query.isEmpty ? '' : '?${r.url.query}'}');
       if (r.body.isNotEmpty) corpi['${r.method} ${r.url.path}'] = jsonDecode(r.body);
       Object? corpo = const [];
-      if (r.url.path.endsWith('/elenco/esporta')) return http.Response.bytes([80, 75], 200);
+      if (r.url.path.endsWith('/tabelle/scarica')) return http.Response.bytes([80, 75], 200);
       if (r.url.path.endsWith('/elenco/ricerca')) {
         corpo = {
           'semantica': true,
@@ -177,10 +177,12 @@ void main() {
     expect(find.text('Rotazione dei commissari'), findsOneWidget);
     expect(find.text('Doppia verifica'), findsNothing);
 
-    await tester.tap(find.text('Esporta in Excel'));
+    await tester.tap(find.byTooltip('Scarica la tabella'));
     await tester.pumpAndSettle();
-    final esportato = corpi['POST /api/v1/anticorruzione/elenco/esporta'] as Map;
-    expect(esportato['titolo'], 'Misure');
+    await tester.tap(find.text('Excel (.xlsx)'));
+    await tester.pumpAndSettle();
+    final esportato = corpi['POST /api/v1/tabelle/scarica'] as Map;
+    expect(esportato['titolo'], 'Elenco misure');
     expect((esportato['righe'] as List).length, 1);
     expect(esportato['intestazioni'], contains('Struttura'));
 
@@ -244,9 +246,11 @@ void main() {
     expect(find.text('Colonne (7 di 8)'), findsOneWidget);
 
     // l'Excel ha sempre tutte le colonne
-    await tester.tap(find.text('Esporta in Excel'));
+    await tester.tap(find.byTooltip('Scarica la tabella'));
     await tester.pumpAndSettle();
-    final esportato = corpi['POST /api/v1/anticorruzione/elenco/esporta'] as Map;
+    await tester.tap(find.text('Excel (.xlsx)'));
+    await tester.pumpAndSettle();
+    final esportato = corpi['POST /api/v1/tabelle/scarica'] as Map;
     expect(esportato['intestazioni'], containsAll(['Categoria', 'Struttura']));
 
     // la scelta vale per il livello: tornando ai processi, Area resta nascosta

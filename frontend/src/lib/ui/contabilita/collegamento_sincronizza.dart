@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../api/api_client.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'comune.dart';
 
 const _percorso = '$baseContabilita/collegamento';
@@ -208,9 +209,9 @@ class _RegistroSezioneState extends State<RegistroSezione> {
     _dati = _carica();
   }
 
-  Future<List<Map<String, dynamic>>> _carica() async {
+  Future<List<Map<String, dynamic>>> _carica({bool tutte = false}) async {
     final api = context.read<ApiClient>();
-    final giri = await api.get('$_percorso/sincronizzazioni') as Map<String, dynamic>;
+    final giri = await api.get('$_percorso/sincronizzazioni', query: {if (tutte) 'righe': 'tutte'}) as Map<String, dynamic>;
     return (giri['giri'] as List).cast<Map<String, dynamic>>();
   }
 
@@ -234,6 +235,11 @@ class _RegistroSezioneState extends State<RegistroSezione> {
             final errore = Theme.of(context).colorScheme.error;
             return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (giri.isEmpty) const Text('Nessuna sincronizzazione.'),
+              if (giri.isNotEmpty)
+                ScaricaTabella.mappe(titolo: 'Sincronizzazioni', elenco: giri, limite: 50, tutte: () => _carica(tutte: true), colonne: {
+                  'Avviata il': 'avviata_il', 'Esito': 'esito', 'Riassunto': (g) => _riassunto(g as Map<String, dynamic>), 'Dal': 'dal', 'Al': 'al',
+                  'Errori': (g) => (g['errori'] as List).join('; '),
+                }),
               for (final g in giri)
                 ExpansionTile(
                   key: ValueKey('giro-${g['id']}'),

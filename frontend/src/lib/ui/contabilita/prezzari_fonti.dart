@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../util/download.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'comune.dart';
 import 'prezzari_comune.dart';
 
@@ -121,6 +122,13 @@ class _FontiPrezzariState extends State<FontiPrezzari> {
             child: OutlinedButton.icon(
                 key: const ValueKey('accendi-tutte'), onPressed: () => _accendiTutte(spente), icon: const Icon(Icons.cloud_download_outlined), label: const Text('Accendi tutte le Regioni')),
           ),
+        ),
+      if (fonti.isNotEmpty)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: ScaricaTabella.mappe(titolo: 'Fonti dei prezzari', elenco: fonti, colonne: const {
+            'Territorio': 'territorio', 'Accesa': 'attiva', 'Controllabile': 'controllabile', 'Ultimo controllo': 'ultimo_controllo', 'Esito': 'esito', 'Messaggio': 'messaggio', 'Pagina': 'pagina',
+          }),
         ),
       const SizedBox(height: 8),
       for (final f in accese) _scheda(f),

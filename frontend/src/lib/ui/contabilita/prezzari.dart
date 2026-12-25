@@ -5,6 +5,7 @@ import '../../api/api_client.dart';
 import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import '../trasparenza/browser.dart' show scaricaBytes;
 import 'prezzari_albero.dart';
 import 'prezzari_analisi.dart';
@@ -143,7 +144,10 @@ class _Scelte extends StatelessWidget {
         builder: (context, _) => FinestraLarga(
           titolo: 'Voci scelte (${stato.scelte.length})',
           larghezza: 700,
-          azioni: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Chiudi'))],
+          azioni: [
+            ScaricaTabella.mappe(titolo: 'Voci scelte', elenco: stato.scelte.values, colonne: colonneVoci),
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Chiudi')),
+          ],
           child: Column(children: [
             for (final v in stato.scelte.values)
               ListTile(

@@ -5,11 +5,10 @@ import 'package:provider/provider.dart';
 import '../admin/strutture.dart' show alberoStrutture, etichettaStruttura;
 import '../comuni.dart';
 import '../ricerca.dart';
-import '../trasparenza/browser.dart' show scaricaBytes;
+import '../scarica_tabella.dart';
 import 'albero.dart' show righeAdattamento;
 import 'comune.dart';
 import 'mappatura.dart' show VistaProcesso;
-import '../permessi.dart';
 
 /// Livelli della mappatura che l'elenco mostra, uno alla volta.
 const livelliElenco = {
@@ -431,21 +430,6 @@ class _ElencoTabState extends State<ElencoTab> with AutomaticKeepAliveClientMixi
     if (ok == true && mounted) setState(() => _visibili[_livello] = scelte);
   }
 
-  Future<void> _esporta(List<_Colonna> colonne, List<Map<String, dynamic>> righe) async {
-    try {
-      final bytes = await apiDi(context).postBytes('$apiAnticorruzione/elenco/esporta', {
-        'titolo': livelliElenco[_livello],
-        'intestazioni': [for (final c in colonne) c.titolo],
-        'righe': [
-          for (final x in righe) [for (final c in colonne) c.valore(x)],
-        ],
-      });
-      scaricaBytes(bytes, 'elenco_${livelliElenco[_livello]!.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}.xlsx');
-    } catch (e) {
-      if (mounted) mostraErrore(context, e);
-    }
-  }
-
   Future<void> _apri(MappaturaPiatta m, Map<String, dynamic> x) async {
     _ricerca.aperto(x['id'] as String);
     await apriSchedaElemento(context, m, x);
@@ -593,11 +577,13 @@ class _ElencoTabState extends State<ElencoTab> with AutomaticKeepAliveClientMixi
               label: Text(mostrate.length == colonne.length ? 'Colonne' : 'Colonne (${mostrate.length} di ${colonne.length})'),
             ),
             const SizedBox(width: 8),
-            AzioneModifica(child: OutlinedButton.icon(
-              onPressed: righe.isEmpty ? null : () => _esporta(colonne, righe),
-              icon: const Icon(Icons.table_view_outlined),
-              label: const Text('Esporta in Excel'),
-            )),
+            // le righe filtrate di tutte le pagine, con tutte le colonne
+            ScaricaTabella(
+              titolo: 'Elenco ${livelliElenco[_livello]!.toLowerCase()}',
+              attivo: righe.isNotEmpty,
+              intestazioni: [for (final c in colonne) c.titolo],
+              righe: () => [for (final x in righe) [for (final c in colonne) c.valore(x)]],
+            ),
           ]),
           const SizedBox(height: 8),
           if (righe.isEmpty)
@@ -932,6 +918,18 @@ class SchedaElementoPage extends StatelessWidget {
         if (sotto != null)
           Sezione(
             titolo: '${sotto.$1} (${sotto.$3.length})',
+            azioni: [
+              if (sotto.$3.isNotEmpty)
+                ScaricaTabella(
+                  titolo: '${sotto.$1} di ${elemento['codice']}',
+                  intestazioni: ['Codice', 'Descrizione', if (sotto.$2 == 'RISCHIO') 'Livello', if (sotto.$2 == 'MISURA') 'Tipo'],
+                  righe: () => [
+                    for (final e in sotto.$3)
+                      [e['codice'], _titolo(e), if (sotto.$2 == 'RISCHIO') e['livello'],
+                        if (sotto.$2 == 'MISURA') e['tipo'] == 'GENERALE' ? 'Generale' : 'Specifica'],
+                  ],
+                ),
+            ],
             child: sotto.$3.isEmpty
                 ? Text('Nessun elemento.', style: Theme.of(context).textTheme.bodyMedium)
                 : Column(children: [

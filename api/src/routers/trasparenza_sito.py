@@ -8,7 +8,6 @@ si registra la richiesta. Calcoli in common/trasparenza_sito, nessuna IA. AURA n
 from __future__ import annotations
 
 import asyncio
-import io
 import re
 from datetime import date, datetime
 from http import HTTPStatus
@@ -17,15 +16,16 @@ from typing import Any
 from flask import Blueprint, request
 from sqlalchemy import delete, func, or_, select, update
 
-from auth.gruppi import richiede_voce
+from auth.gruppi import richiede_voce, verifica_voce
 from common import rete
 from common.models import Modulo
 from common.nocobase.modelli import Contratto
+from common.patrimonio.fogli import MAX_RIGHE
 from common.trasparenza_sito import confronto as C
 from common.trasparenza_sito import obblighi as O
 from common.trasparenza_sito.modelli import FREQUENZE, TABELLE_CONTRATTI, Esclusione, Obbligo, Pubblicato
 from deps import audit, db, db_nocobase, ente_id, richiede_ente_nocobase, utente
-from web import ErroreApi, allegato
+from web import ErroreApi, allegato_foglio, formato_foglio
 
 bp = Blueprint("trasparenza_sito", __name__, url_prefix="/api/v1/trasparenza-sito")
 OBBLIGHI, CONTRATTI = "trasparenza.obblighi", "trasparenza.contratti"
@@ -201,6 +201,13 @@ async def cerca_sito():
     for parola in (request.args.get("q") or "").split()[:8]:
         simile = "%" + parola.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
         q = q.where(or_(Pubblicato.oggetto.like(simile, escape="\\"), Pubblicato.cig.like(simile, escape="\\")))
+    if request.args.get("formato"):  # da scaricare: tutte le righe, non le prime 200
+        formato = formato_foglio()
+        await verifica_voce(CONTRATTI, "usa")
+        trovate = (await db().scalars(q.order_by(Pubblicato.data.desc(), Pubblicato.id.desc()).limit(MAX_RIGHE))).all()
+        dati = [[p.cig, p.oggetto, obblighi[p.obbligo_id].titolo, p.data, p.link_dettaglio or p.link_documento or p.link_bdncp]
+                for p in trovate]  # fmt: skip
+        return allegato_foglio(["CIG", "Oggetto", "Elenco", "Data", "Collegamento"], dati, "righe_pubblicate_sul_sito", formato)
     totale = await db().scalar(select(func.count()).select_from(q.subquery()))
     righe = (await db().scalars(q.order_by(Pubblicato.data.desc(), Pubblicato.id.desc()).limit(200))).all()
     return {"totale": totale, "righe": [C.riga_sito(p, obblighi) for p in righe]}
@@ -209,31 +216,13 @@ async def cerca_sito():
 @bp.get("/contratti/da-pubblicare.xlsx")
 @richiede_voce(CONTRATTI, "usa", modulo=Modulo.TRASPARENZA)
 async def esporta():
-    """Contratti da verificare con le colonne del portale di pubblicazione (Excel), una riga per CIG."""
-    import openpyxl
-    from openpyxl.styles import Alignment, Font
-
+    """Contratti da verificare con le colonne del portale di pubblicazione, una riga per CIG
+    (`formato` xlsx, predefinito, ods o csv)."""
+    formato = formato_foglio("xlsx")
     richiede_ente_nocobase()
     esito = await C.leggi(db(), db_nocobase(), ente_id(), _anno_dal())
-    cartella = openpyxl.Workbook()
-    foglio = cartella.active
-    foglio.title = "Da pubblicare"
-    foglio.append(C.COLONNE_PORTALE)
-    for i, riga in enumerate(C.righe_portale(esito["da_verificare"]), 2):
-        for j, valore in enumerate(riga, 1):
-            cella = foglio.cell(i, j, valore or None)
-            cella.alignment = Alignment(wrap_text=True, vertical="top")
-            if valore:
-                cella.data_type = "s"  # testo anche se inizia con «=»
-    for cella in foglio[1]:
-        cella.font = Font(bold=True)
-    for colonna, larghezza in zip("ABCDEF", (24, 80, 14, 34, 40, 60), strict=True):
-        foglio.column_dimensions[colonna].width = larghezza
-    foglio.freeze_panes = "A2"
-    uscita = io.BytesIO()
-    cartella.save(uscita)
-    nome = f"contratti_da_pubblicare_{date.today().isoformat()}.xlsx"
-    return allegato(uscita.getvalue(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", nome)
+    righe = [[v or None for v in riga] for riga in C.righe_portale(esito["da_verificare"])]
+    return allegato_foglio(list(C.COLONNE_PORTALE), righe, f"contratti_da_pubblicare_{date.today().isoformat()}", formato, "Da pubblicare")
 
 
 @bp.put("/contratti/<int:contratto_id>/esclusione")

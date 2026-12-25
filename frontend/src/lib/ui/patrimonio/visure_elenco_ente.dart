@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import '../trasparenza/browser.dart' show scaricaBytes;
+import 'api_patrimonio.dart';
 import 'visure_sessione.dart';
 
 /// Visure → Scarica → «Elenco degli immobili dell'ente» (21/12/2026). Chi entra nell'area riservata come incaricato
@@ -73,7 +75,6 @@ class _ElencoEnteVisureState extends State<ElencoEnteVisure> {
     }
   }
 
-  Future<void> _scaricaCsv() => _scaricaFile('file_csv');
 
   /// 22/12/2026: tutte le unità dell'ultimo elenco nella tabella catasto (le nuove sulla sede di ambito NXXX).
   Future<void> _popolaCatasto() async {
@@ -167,12 +168,16 @@ class _ElencoEnteVisureState extends State<ElencoEnteVisure> {
             style: TextStyle(color: tema.colorScheme.error)),
       const SizedBox(height: 6),
       Wrap(spacing: 8, children: [
-        OutlinedButton.icon(
-          key: const ValueKey('scarica-csv-elenco'),
-          onPressed: e['file_csv'] != null ? _scaricaCsv : null,
-          icon: const Icon(Icons.table_view_outlined),
-          label: const Text('Scarica il confronto (CSV)'),
-        ),
+        Row(mainAxisSize: MainAxisSize.min, children: [
+          const Text('Il confronto completo:'),
+          ScaricaTabella.server(
+            key: const ValueKey('scarica-csv-elenco'),
+            titolo: 'Confronto del catasto',
+            percorso: '$percorsoPatrimonio/visure/archivio/file',
+            query: () => {'percorso': '${e['file_csv']}'},
+            attivo: e['file_csv'] != null,
+          ),
+        ]),
         if (e['file_pdf'] != null)
           OutlinedButton.icon(
             key: const ValueKey('scarica-pdf-visure'),
@@ -221,7 +226,7 @@ class _ElencoEnteVisureState extends State<ElencoEnteVisure> {
                     ? 'Proposta: ${(x['proposta'] as Map)['sede']} (${(x['proposta'] as Map)['motivo']})'
                     : 'Nessuna proposta: va abbinato a mano'),
               ),
-            if (da.length > 300) const ListTile(dense: true, title: Text('… gli altri nel CSV')),
+            if (da.length > 300) const ListTile(dense: true, title: Text('… gli altri nel file del confronto')),
           ],
         ),
       if (solo.isNotEmpty)
@@ -232,7 +237,7 @@ class _ElencoEnteVisureState extends State<ElencoEnteVisure> {
           subtitle: const Text('Non intestate all\'ente, soppresse o con i subalterni cambiati: da verificare'),
           children: [
             for (final x in solo.take(300)) ListTile(dense: true, title: Text('${x['sede']} — ${_immobile(x)}')),
-            if (solo.length > 300) const ListTile(dense: true, title: Text('… le altre nel CSV')),
+            if (solo.length > 300) const ListTile(dense: true, title: Text('… le altre nel file del confronto')),
           ],
         ),
     ]);

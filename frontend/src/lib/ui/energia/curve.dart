@@ -9,6 +9,7 @@ import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import '../patrimonio/pagina_tabella.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'curve_archivio.dart';
 import 'curve_grafico.dart';
 import 'portali.dart';
@@ -474,7 +475,12 @@ class _ConsultaCurveState extends State<ConsultaCurve> with AutomaticKeepAliveCl
       'incompleto': (Icons.warning_amber, 'Incompleto'),
       'mancante': (Icons.remove_circle_outline, 'Mancante'),
     };
-    return SingleChildScrollView(
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      ScaricaTabella.mappe(titolo: 'Curve in archivio $_codice', elenco: [..._mesi.reversed], colonne: {
+        'Mese': 'mese', 'Stato': 'stato', 'Intervalli': 'presenti', 'Intervalli attesi': 'attesi', 'Totale $unita': 'totale', 'F1': 'f1', 'F2': 'f2',
+        'F3': 'f3', 'Punta': 'potenza', 'Fonte': 'fonte',
+      }),
+      SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: DataTable(
         key: const ValueKey('copertura-curve'),
@@ -513,7 +519,8 @@ class _ConsultaCurveState extends State<ConsultaCurve> with AutomaticKeepAliveCl
             ),
         ],
       ),
-    );
+      ),
+    ]);
   }
 }
 

@@ -673,7 +673,7 @@ def _fonti_testo(e: dict) -> str:
 
 
 def righe_esportazione(cronologia: dict) -> list[list[str]]:
-    """Una riga per evento e una per lacuna (nella posizione giusta), per CSV e DOCX."""
+    """Una riga per evento e una per lacuna (nella posizione giusta), per i fogli di calcolo e il DOCX."""
     prima = {l["prima_di"]: l for l in cronologia["lacune"] if l["prima_di"]}
     righe = []
     for e in cronologia["eventi"]:
@@ -689,14 +689,3 @@ def righe_esportazione(cronologia: dict) -> list[list[str]]:
             righe.append(["", "", "LACUNA", f"Nessun evento documentato dal {l['dal']} a oggi ({l['giorni']} giorni)",
                           "", "", "", ""])  # fmt: skip
     return righe
-
-
-def csv_cronologia(cronologia: dict) -> str:
-    import csv
-    import io
-
-    uscita = io.StringIO()
-    w = csv.writer(uscita, delimiter=";")
-    w.writerow(INTESTAZIONI)
-    w.writerows(righe_esportazione(cronologia))
-    return "﻿" + uscita.getvalue()  # BOM: Excel apre l'UTF-8 con gli accenti

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../stato/auth_state.dart';
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'albero.dart';
 import 'art35.dart';
 import 'catalogo.dart' show VociSimiliProposta, modificaVoce;
@@ -112,6 +113,14 @@ class _ProposteTabState extends State<ProposteTab> {
                   child: Text('Nessuna proposta. Si propone dalla mappatura, con i pulsanti "Proponi..." su aree, '
                       'processi, attività, rischi e misure della propria struttura.'))
               : ListView(padding: const EdgeInsets.all(16), children: [
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: ScaricaTabella.mappe(titolo: 'Proposte sulla mappatura', elenco: proposte, colonne: {
+                      'Proposta': (p) => titoloProposta(p.cast()), 'Titolo': 'titolo', 'Dove': (p) => (p['percorso'] as List? ?? const []).join(' › '),
+                      'Autore': 'autore', 'Creata il': 'created_at', 'Inviata il': 'inviata_il', 'Stato': (p) => _etichetteStato[p['stato']] ?? p['stato'],
+                      'Motivazione': 'motivazione',
+                    }),
+                  ),
                   for (final p in proposte)
                     RigaVoce(
                       icona: switch (p['tipo']) {

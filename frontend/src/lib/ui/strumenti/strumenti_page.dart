@@ -8,6 +8,7 @@ import '../comuni.dart';
 import '../lavori_in_corso.dart';
 import '../permessi.dart';
 import '../ricerche/ricerche_page.dart';
+import '../scarica_tabella.dart';
 
 const apiStrumenti = '/api/v1/strumenti';
 
@@ -220,6 +221,11 @@ class _ConvertiPdfState extends State<ConvertiPdf> {
           titolo: 'Le tue conversioni',
           azioni: [
             IconButton(tooltip: 'Aggiorna', onPressed: _aggiorna, icon: const Icon(Icons.refresh)),
+            ScaricaTabella.mappe(titolo: 'Conversioni', elenco: _conversioni, colonne: {
+              'File': 'nome_file', 'Formato': (c) => _etichetteFormato[c['formato']] ?? c['formato'], 'Stato': (c) => _etichetteStato[c['stato']] ?? c['stato'],
+              'Pagine': (c) => (c['risultato'] as Map?)?['pagine'], 'Lette con OCR': (c) => (c['risultato'] as Map?)?['pagine_ocr'],
+              'Immagini': (c) => (c['risultato'] as Map?)?['immagini'], 'Errore': 'errore', 'Avviso': 'avviso',
+            }),
           ],
           child: !_caricato
               ? const Center(child: Padding(

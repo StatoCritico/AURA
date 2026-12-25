@@ -5,6 +5,7 @@ import '../../stato/configurazione_voci.dart';
 import '../../stato/voci_menu.dart';
 import '../colori_voci.dart';
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'ente_accesso.dart' show etichettaRuolo;
 
 /// Permesso di una voce del menu: icona, nome, colore e spiegazione (legenda). I colori sono
@@ -624,6 +625,26 @@ class _GruppiPageState extends State<GruppiPage> {
         final elenco = ListView(padding: const EdgeInsets.all(16), children: [
           Sezione(
             titolo: 'Gruppi e permessi sulle voci del menu',
+            azioni: [
+              ScaricaTabella(
+                titolo: 'Permessi dei gruppi',
+                intestazioni: ['Voce', 'Scheda', for (final g in gruppi) '${g['nome']}'],
+                righe: () {
+                  String nome(Map<String, dynamic> g, VocePermessi v, List<VocePermessi> s) {
+                    final p = _permesso(g, v, s);
+                    return p == 'misto' ? 'Misto' : permessiGruppi[p]?.$2 ?? p;
+                  }
+
+                  return [
+                    ['', 'Utenti', for (final g in gruppi) g['utenti']],
+                    for (final p in principali) ...[
+                      [p.etichetta, '', for (final g in gruppi) nome(g, p, schede(p))],
+                      for (final s in schede(p)) [p.etichetta, s.etichetta, for (final g in gruppi) nome(g, s, const [])],
+                    ],
+                  ];
+                },
+              ),
+            ],
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Ogni utente fa parte di un solo gruppo (Amministrazione → Organizzazione → Utenti). Nelle colonne i '
                   'gruppi, nelle righe le voci del menu verticale: aprile per vedere le schede della loro '

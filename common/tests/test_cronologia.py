@@ -232,12 +232,12 @@ class CartellaDocumenti(unittest.TestCase):
 
 
 class Esportazione(unittest.TestCase):
-    def test_csv(self):
+    def test_righe(self):
         risultato = cr.costruisci([campo("inizio", date(2025, 1, 1)), campo("ultimazione", date(2025, 8, 1), nome="u"),
                                    file_("inizio", date(2025, 1, 9), "41_Consegna/2025-01-09 consegna.pdf")],
                                   oggi=date(2025, 8, 2), soglia_lacune=60)  # fmt: skip
-        testo = cr.csv_cronologia(risultato)
-        self.assertTrue(testo.startswith("﻿Data;Precisione;Tipo"))
+        testo = "\n".join(" ".join(r) for r in cr.righe_esportazione(risultato))
+        self.assertEqual(cr.INTESTAZIONI[:3], ["Data", "Precisione", "Tipo"])
         self.assertIn("LACUNA", testo)
         self.assertIn("01/01/2025 / 09/01/2025", testo)  # conflitto
         self.assertIn("indicativa: verificare", testo)

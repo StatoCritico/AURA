@@ -7,6 +7,7 @@ import '../patrimonio/api_patrimonio.dart';
 import '../patrimonio/modo_mappa.dart';
 import '../patrimonio/vista_mappa.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart' hide numero;
 import 'conferma_disegno.dart';
 import 'fv_calcoli.dart';
 import 'scheda_sede.dart' show percorsoEnergia;
@@ -638,6 +639,10 @@ class _MappaImpiantiPaginaState extends State<MappaImpiantiPagina> with VistaMap
               selected: _soloDaDisegnare,
               onSelected: (v) => _cambiaFiltro(() => _soloDaDisegnare = v),
             ),
+            ScaricaTabella.mappe(titolo: 'Impianti sulla mappa', compatto: true, elenco: _filtrati, colonne: {
+              'Impianto': 'nome', 'Tipo': 'tipo', 'Sede': (i) => (i['sede'] as Map?)?['codice'], 'Stato': 'stato',
+              'Descrizione': (i) => _descrizione(i.cast<String, dynamic>()), 'Disegnato': (i) => i['geometria'] != null,
+            }),
           ]),
         ]),
       );

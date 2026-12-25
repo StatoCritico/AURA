@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import '../permessi.dart';
 import 'procedimento_api.dart';
 
@@ -54,6 +55,9 @@ class _ImportiAManoState extends State<ImportiAMano> {
           return Sezione(
               titolo: 'Varianti, SAL e pagamenti scritti a mano',
               azioni: [
+                ScaricaTabella.mappe(titolo: 'Varianti SAL e pagamenti', elenco: voci, colonne: const {
+                  'Voce': 'etichetta', 'Numero': 'numero', 'Data': 'data', 'Importo': 'importo', 'Descrizione': 'descrizione', 'Già presente come atto': 'doppia',
+                }),
                 if (d['modificabile'] == true)
                   AzioneModifica(
                     child: OutlinedButton.icon(

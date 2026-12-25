@@ -8,6 +8,7 @@ import '../../util/scelta_file.dart';
 import '../comune/tabella_scheda.dart';
 import '../comuni.dart';
 import 'affidamenti_api.dart';
+import '../scarica_tabella.dart';
 import 'contratti_api.dart';
 
 /// Colonne della tabella operatori (tutte; gli id di Bitrix24 sono tecnici, come bitrix_id: si vedono,
@@ -104,7 +105,7 @@ class _OperatoriPageState extends State<OperatoriPage> {
   }
 
   Future<void> _importa() async {
-    final file = await scegliFile(const ['csv', 'txt', 'xlsx']);
+    final file = await scegliFile(const ['csv', 'txt', 'xlsx', 'ods']);
     if (file == null) return;
     try {
       final esito = await _api.importaOperatori(file.name, file.bytes);
@@ -131,13 +132,6 @@ class _OperatoriPageState extends State<OperatoriPage> {
       if (mounted) mostraErrore(context, e);
     }
   }
-
-  Future<void> _scarica({required bool modello}) => salvaFile(
-        _api.api,
-        _api.percorsoCsvOperatori(),
-        modello ? 'modello_operatori.csv' : 'operatori.csv',
-        query: modello ? {'modello': '1'} : null,
-      );
 
   /// Nuovo operatore; con [da] (operatore di un affidamento) i campi sono già compilati, si può scegliere invece uno già
   /// presente e alla fine si collega all'affidamento e al suo contratto.
@@ -271,35 +265,12 @@ class _OperatoriPageState extends State<OperatoriPage> {
       // restano visibili ma disattivati
       TestoGuida(
         titolo: 'Importa operatori',
-        testo: 'Carica un file CSV o Excel di operatori: i nuovi si aggiungono, gli esistenti (stessa partita IVA o '
+        testo: 'Carica un file CSV, Excel o LibreOffice di operatori: i nuovi si aggiungono, gli esistenti (stessa partita IVA o '
             'codice fiscale) si aggiornano; alla fine il riepilogo con gli scartati.',
         child: AzioneModifica(
           consultazione: widget.solaLettura,
           child: OutlinedButton.icon(onPressed: _importa, icon: const Icon(Icons.upload_file), label: const Text('Importa operatori')),
         ),
-      ),
-      TestoGuida(
-        titolo: 'Scarica CSV',
-        testo: 'Scarica gli operatori presenti o il modello vuoto da compilare e reimportare.',
-        child: AzioneModifica(consultazione: widget.solaLettura, child: MenuAnchor(
-          builder: (context, menu, _) => OutlinedButton.icon(
-            onPressed: () => menu.isOpen ? menu.close() : menu.open(),
-            icon: const Icon(Icons.download),
-            label: const Text('Scarica CSV'),
-          ),
-          menuChildren: [
-            MenuItemButton(
-              leadingIcon: const Icon(Icons.table_view),
-              onPressed: () => _scarica(modello: false),
-              child: const Text('Operatori presenti'),
-            ),
-            MenuItemButton(
-              leadingIcon: const Icon(Icons.insert_drive_file_outlined),
-              onPressed: () => _scarica(modello: true),
-              child: const Text('Modello vuoto da compilare'),
-            ),
-          ],
-        )),
       ),
       AzioneModifica(
         consultazione: widget.solaLettura,
@@ -317,6 +288,22 @@ class _OperatoriPageState extends State<OperatoriPage> {
     return FutureBuilder<Map<String, dynamic>>(
       future: _operatori,
       builder: (context, snap) => TabellaScheda(
+        // dal server: le colonne sono quelle dell'importazione, il file si corregge e si reimporta
+        scarica: TestoGuida(
+          titolo: 'Scarica',
+          testo: 'Scarica gli operatori trovati in Excel, LibreOffice o CSV, o il modello vuoto da compilare: il file si '
+              'corregge e si reimporta con «Importa operatori».',
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            ScaricaTabella.server(
+              titolo: 'Operatori',
+              percorso: _api.percorsoCsvOperatori(),
+              query: () => {'q': _ricerca.text.trim(), 'tipo': _tipo},
+              consultazione: widget.solaLettura ? true : null,
+              altreVoci: const [('modello', 'Modello vuoto da compilare (.csv)')],
+              suAltra: (_) => salvaFile(_api.api, _api.percorsoCsvOperatori(), 'modello_operatori.csv', query: {'modello': '1'}),
+            ),
+          ]),
+        ),
         filtri: filtri,
         azioni: azioni,
         caricamento: snap.connectionState != ConnectionState.done,

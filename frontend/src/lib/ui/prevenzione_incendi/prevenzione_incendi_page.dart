@@ -3,11 +3,13 @@ import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
 import '../comuni.dart';
+import '../manutenzione/documenti_cartella.dart';
 import '../patrimonio/api_patrimonio.dart';
 import '../patrimonio/edifici_mappa_page.dart';
 import '../patrimonio/navigazione.dart';
 import '../patrimonio/pagina_tabella.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 
 const percorsoPrevenzione = '/api/v1/prevenzione-incendi';
 
@@ -22,6 +24,7 @@ class PrevenzioneIncendiPage extends StatefulWidget {
     (Icons.apartment_outlined, 'Sedi'),
     (Icons.local_fire_department_outlined, 'Attività soggette'),
     (Icons.event_outlined, 'Scadenze'),
+    (Icons.folder_outlined, 'Documenti VVF'),
     (Icons.groups_outlined, 'Squadra antincendio'),
     (Icons.list_alt_outlined, 'Elenco DPR 151'),
   ];
@@ -42,6 +45,7 @@ class _PrevenzioneIncendiPageState extends State<PrevenzioneIncendiPage> with Si
     EdificiMappaPage(titolo: 'Prev. incendi'),
     AttivitaSoggette(),
     ScadenzeAntincendio(),
+    DocumentiCartella(materia: 'antincendio'),
     SquadraAntincendio(),
     PaginaTabella(tabella: 'pi_attivita'),
   ];
@@ -165,6 +169,15 @@ class _ScadenzeAntincendioState extends State<ScadenzeAntincendio> {
               _carica();
             }),
           ),
+          ScaricaTabella(
+            titolo: 'Scadenze antincendio',
+            intestazioni: const ['Sede', 'Attività', 'Descrizione', 'Permesso', 'Riferimenti', 'Posizione VVF', 'Comando', 'Prossimo rinnovo', 'Giorni'],
+            righe: () async => [
+              for (final r in await _dati ?? const <Map<String, dynamic>>[])
+                [r['sede'], r['codice'], r['descrizione'], r['tipo_permesso'], r['riferimenti'], r['num_pos'], r['comando'],
+                  r['prossimo_rinnovo'], r['giorni']],
+            ],
+          ),
         ]),
       ),
       const Divider(height: 1),
@@ -287,7 +300,12 @@ class _SquadraAntincendioState extends State<SquadraAntincendio> {
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Piano di adeguamento (D.M. 19/3/2015)', style: Theme.of(context).textTheme.titleSmall),
+                Row(children: [
+                  Expanded(child: Text('Piano di adeguamento (D.M. 19/3/2015)', style: Theme.of(context).textTheme.titleSmall)),
+                  ScaricaTabella.mappe(titolo: 'Piano di adeguamento', compatto: true, elenco: fasi.cast<Map<String, dynamic>>(), colonne: const {
+                    'Articolo': 'articolo', 'Fase': 'fase', 'Scadenza': 'scadenza', 'Descrizione': 'descrizione', 'Norma': 'norma',
+                  }),
+                ]),
                 for (final f in fasi.cast<Map<String, dynamic>>())
                   Text('${f['articolo']} fase ${f['fase']}: ${_data(f['scadenza'])} – ${f['descrizione']}'
                       '${f['norma'] != null ? ' (${f['norma']})' : ''}'),
@@ -367,7 +385,14 @@ class _Riepilogo extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Attività soggette', style: tema.textTheme.titleSmall),
+            Row(children: [
+              Expanded(child: Text('Attività soggette', style: tema.textTheme.titleSmall)),
+              ScaricaTabella.mappe(titolo: 'Attività soggette della sede', compatto: true, elenco: attivita, colonne: {
+                'Codice': 'codice', 'Padiglione': 'padiglione', 'Stato': 'stato', 'Permesso': 'tipo_permesso', 'Data SCIA': 'data_scia',
+                'Ultimo rinnovo': 'data_rinnovo', 'Prossimo rinnovo': 'prossimo_rinnovo', 'Ogni (anni)': 'rinnovo_anni',
+                'Pratiche': (a) => (a['pratiche'] as List).length,
+              }),
+            ]),
             if (attivita.isEmpty) const Text('Nessuna attività registrata (Prev. incendi → Attività soggette)'),
             for (final a in attivita)
               Padding(

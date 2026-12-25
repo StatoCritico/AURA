@@ -3,6 +3,40 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 25/12/2026 – Manutenzione: autorizzazioni, impianti e documenti; tabelle da scaricare ovunque
+
+- **Migrazioni 0160-0168**: 0160 titoli di AUA e scarichi; 0161 pratiche INAIL; 0162 CRITER, F-gas, cabine e depositi; 0163 emissioni e scarichi;
+  0164 documenti dei locali medici e acqua; 0165 documenti e nuovi impianti; 0166 `ambiti.struttura_id`; 0167 impianti censiti (ascensori, terra, ATEX, illuminazione,
+  IRAI, quadri, fulmini, UPS e gruppi, PED, sollevamento, UTA); 0168 registro eventi della legionella, referenti, richieste di sottoscrizione. Tabelle nuove e una colonna facoltativa: la versione precedente continua a funzionare.
+- **Motore dei registri** (`common/manutenzione`, progetto in `progettazione/aura_manutenzione.md`): ogni registro è una descrizione di tabella;
+  lettura, scrittura, importazione ed esportazione sono quelle della griglia di Patrimonio. Scadenze ricalcolate dall'intero storico.
+- **Manutenzione in otto gruppi** (25/12/2026): Sedi, Fascicolo, Nuovi impianti, Autorizzazioni, Impianti elettrici (con ascensori, terra e ATEX), Impianti meccanici, Sanità, Referenti. Le schede
+  nuove nascono con il permesso della scheda Sedi. In Energia: Cabine e depositi.
+- **Pratiche degli edifici** con le scadenze (AUA, scarichi, INAIL, CRITER, acque); **impianti censiti** con mappatura e documenti: `Tabella.attesi` dice quali
+  documenti servono, «Documenti mancanti» si aggiorna da sola. Le verifiche periodiche stanno nel gestionale tecnico.
+- **Legionella** secondo la DGR Emilia-Romagna 828/2017: frequenze di 6 mesi (3 a rischio molto elevato, 2 le torri), più strette se lo decide il team locale. **Importa rapporti** (`rapporti_acqua.py`): lettura a etichette dei PDF, senza IA, valori corretti dall'operatore prima di salvare; provata solo su
+  rapporti inventati. **Registro eventi** (`registro_eventi.py`), anche da e verso Excel.
+- **Referenti** (`referenti.py`, `worker/src/sottoscrizioni.py`): richiesta di sottoscrizione delle planimetrie dei locali medici per e-mail alla data programmata, due solleciti al massimo.
+- **Locali medici**: solo planimetrie e verbali, i gruppi sono tracciati nei DWG. **F-gas**: dichiarazioni annuali. La dichiarazione di rispondenza vale come quella di
+  conformità. Sanificazioni, svuotamento delle fosse e verifiche delle cabine non sono in AURA.
+- **CRITER**: controlli solo sopra 10 e 12 kW; il fluido del generatore prepara la riga in PED (vapore) o la denuncia INAIL (acqua calda oltre 35 kW). Serbatoi: tenuta ogni 5
+  anni. Pozzi: comunicazione al 31 gennaio. Emissioni: esenzione delle 500 ore da indicare.
+- **Assistente specialistico, correzione**: il giro degli archivi teneva una transazione aperta per tutto lo scarico dei file. Ora salva atto per atto e la chiude prima
+  di aspettare un sito, Normattiva o i vettori (`indicizza.libera`; test `test_nessuna_transazione_durante_gli_scarichi`).
+- **Menu**: Contabilità e BIM stanno subito dopo Procedimento.
+- **Fascicolo**: `GET /manutenzione/scadenze` riunisce tutte le scadenze, con i rinnovi di Prev. incendi; doppio clic su sede o padiglione.
+- **Documenti nelle cartelle degli ambiti** (`archivio.py`): cartella fissa per materia; la sede si riconosce dal codice scritto nei nomi di
+  cartelle e file, fino a quattro livelli (`indice`); anche DWG e DXF. Impianti di terra, con le loro pratiche,
+  nella cartella dedicata `ImpiantiTerra`. Ogni ambito può avere la sua condivisione. Togliendo un documento si
+  può cancellare anche il file. Sotto-scheda «Documenti» con il contenuto delle cartelle; **Prev. incendi → Documenti VVF** per la cartella `VVF`.
+- **Patrimonio → Ambiti**: «U.O. di riferimento», dalle Strutture organizzative (nel foglio compare il nome, nel database l'id).
+- **Stato per sede** nell'elenco e sulla mappa: verde solo se non manca niente. Fascicolo ZIP per i controlli.
+- **Ogni tabella si scarica** in Excel, OpenDocument e CSV con «Usa»: componente `ScaricaTabella`, rotta `POST /api/v1/tabelle/scarica`, prova
+  automatica che fallisce se una tabella nuova non ce l'ha. Se l'elenco è tagliato chiede «visibili o tutte»
+  (`limite_righe`, `?righe=tutte`). Elenchi di RUP e utenti solo all'amministratore. Vale anche per le pagine del BIM.
+- Variabili facoltative: `AURA_ARCHIVI_RETE` e `AURA_ARCHIVI_HOST` (condivisioni montate, volume `/mnt/archivi`), `AURA_FASCICOLO_MAX_MB` (500).
+- Istruzioni: `deploy/datitec/aggiornamenti/2026-12-23_manutenzione_registri.md`.
+
 ## 23/12/2026 – Contabilità: SAL e certificati dai file XPWE, prezzari, fatture, liquidazione, quadro economico
 
 - **Voce nuova «Contabilità»** (`common/contabilita`, `routers/contabilita_*.py`, `ui/contabilita/`, `progettazione/aura_contabilita.md`), otto schede con permesso proprio. I

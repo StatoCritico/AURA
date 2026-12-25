@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../anticorruzione/comune.dart' show Percorso, IconaAzione;
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'comune.dart';
 import 'importa_obiettivi.dart';
 import 'proposte.dart';
@@ -250,6 +251,16 @@ class _ObiettiviTabState extends State<ObiettiviTab> with AutomaticKeepAliveClie
           ]),
           const SizedBox(height: 16),
           if (obiettivi.isEmpty && proposti.isEmpty) const Center(child: Text('Nessun obiettivo per la struttura in questo anno.')),
+          if (obiettivi.isNotEmpty || proposti.isNotEmpty)
+            Align(
+              alignment: Alignment.centerRight,
+              child: ScaricaTabella.mappe(titolo: 'Obiettivi $_anno', elenco: [...obiettivi, ...proposti], colonne: {
+                'Codice': 'codice', 'Titolo': 'titolo', 'Tipo': (o) => o['tipo'] == null ? 'proposta' : etichettaTipoObiettivo(o['tipo']),
+                'Impegno %': 'impegno', 'Azioni': 'azioni', 'Misure': 'misure', 'Impegni di azioni e misure %': 'impegno_elementi',
+                'Completamento %': 'completamento', 'In ritardo': 'ritardi', 'Avvisi': 'avvisi',
+                'Proposta': (o) => etichetteStatoProposta[o['stato'] ?? (o['proposta'] as Map?)?['stato']],
+              }),
+            ),
           for (final o in obiettivi) _riga(o),
           for (final p in proposti) _rigaProposta(p),
         ]);
@@ -522,6 +533,13 @@ class _VistaObiettivoState extends State<VistaObiettivo> {
           Sezione(
             titolo: 'Azioni e misure',
             azioni: [
+              ScaricaTabella.mappe(titolo: 'Azioni e misure', elenco: elementi, colonne: {
+                'Tipo': (x) => x['tipo'] == 'MISURA' ? 'Misura' : 'Azione', 'Titolo': (x) => titoloElemento(x.cast()), 'Impegno %': 'impegno',
+                'Scadenza': 'scadenza', 'Completamento %': 'completamento', 'In ritardo': 'in_ritardo',
+                'Indicatori': (x) => [
+                      for (final i in x['indicatori'] as List? ?? const []) '${testoIndicatore(i as Map)} · ${rilevatoIndicatore(i)}',
+                    ].join('; '),
+              }),
               if (modificabile && impegnoElementi < 100)
                 AzioneModifica(child: TextButton.icon(icon: const Icon(Icons.add, size: 18), label: const Text('Azione'), onPressed: () => _nuovoElemento(o, 'AZIONE'))),
               // si copia con impegno 0%: anche con le azioni e misure già al 100%

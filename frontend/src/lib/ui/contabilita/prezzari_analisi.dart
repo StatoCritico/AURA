@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart' hide numero;
 import 'comune.dart';
 import 'prezzari_comune.dart';
 import 'prezzari_importa.dart';
@@ -142,6 +143,8 @@ class _NuoviPrezziState extends State<NuoviPrezzi> {
       if (_errore != null) Text('$_errore', style: TextStyle(color: Theme.of(context).colorScheme.error)),
       if (_elenco != null && _voci == null && _errore == null) const LinearProgressIndicator(),
       if (_voci?.isEmpty ?? false) const Text('Nessun nuovo prezzo in questo elenco.'),
+      if (_voci?.isNotEmpty ?? false)
+        Align(alignment: Alignment.centerLeft, child: ScaricaTabella.mappe(titolo: 'Nuovi prezzi', elenco: _voci!, colonne: colonneVoci)),
       for (final v in _voci ?? const <Dati>[])
         Card(
           child: ListTile(

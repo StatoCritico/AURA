@@ -5,6 +5,7 @@ import '../comuni.dart';
 import '../crediti.dart';
 import '../permessi.dart';
 import 'strumenti_server_mcp.dart'; // A5: classificazione degli strumenti (mikeoss/strumenti)
+import '../scarica_tabella.dart';
 import 'anac.dart';
 import 'protocollo.dart';
 import 'siseps.dart';
@@ -314,6 +315,15 @@ class _SchedaServerState extends State<_SchedaServer> {
                 Text(
                   'Ultima prova: ${formatData(s['ultima_prova'])} · ${s['ultimo_messaggio'] ?? ''}',
                   style: TextStyle(color: esito == 'OK' ? Colors.green.shade700 : tema.colorScheme.error),
+                ),
+              if (strumenti.isNotEmpty)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: ScaricaTabella.mappe(
+                    titolo: 'Strumenti di ${s['nome']}',
+                    elenco: strumenti,
+                    colonne: const {'Strumento': 'nome', 'Descrizione': 'descrizione'},
+                  ),
                 ),
               for (final t in strumenti)
                 ListTile(

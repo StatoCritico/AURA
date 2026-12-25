@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import '../trasparenza/browser.dart' show scaricaBytes;
 import '../permessi.dart';
 
@@ -161,7 +162,10 @@ class _RelazioniTabState extends State<RelazioniTab> with AutomaticKeepAliveClie
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('${t['titolo']}', style: const TextStyle(fontWeight: FontWeight.w600)),
+        Row(children: [
+          Flexible(child: Text('${t['titolo']}', style: const TextStyle(fontWeight: FontWeight.w600))),
+          if (righe.isNotEmpty) ScaricaTabella(titolo: '${t['titolo']}', intestazioni: intestazioni, righe: () => righe, compatto: true),
+        ]),
         if (righe.isEmpty)
           const Text('Nessun dato.')
         else

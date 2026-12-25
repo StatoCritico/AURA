@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../util/download.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'api_bim.dart';
 import 'archivio.dart';
 import 'caricamento.dart';
@@ -181,6 +182,24 @@ class _ModelliBimState extends State<ModelliBim> {
             voci: fasiBim,
             onCambia: (v) => setState(() => _fase = v),
           ),
+          ScaricaTabella.mappe(titolo: 'Modelli BIM', elenco: [
+            for (final m in visibili)
+              for (final v in versioniDi(m).isEmpty ? const <Riga>[{}] : versioniDi(m)) {'m': m, 'v': v},
+          ], colonne: {
+            'Modello': (r) => r['m']['titolo'],
+            'Disciplina': (r) => disciplineBim[r['m']['disciplina']] ?? r['m']['disciplina'],
+            'Fase': (r) => fasiBim[r['m']['fase']] ?? r['m']['fase'],
+            'Padiglione': (r) => r['m']['padiglione'] ?? r['m']['padiglione_nome'],
+            'Contratto': (r) => r['m']['contratto'] ?? r['m']['contratto_codice'],
+            'Versione': (r) => r['v']['numero'],
+            'Stato': (r) => testoDi(r['v']['stato']).replaceAll('_', ' '),
+            'File': (r) => r['v']['nome_file'],
+            'Dimensione': (r) => dimensioneFile(r['v']['dimensione']),
+            'Schema IFC': (r) => r['v']['schema_ifc'],
+            'Elementi': (r) => oggettoDi(r['v']['statistiche'])['elementi'],
+            'Caricata il': (r) => dataOra(r['v']['creato_il']),
+            'Note': (r) => r['m']['note'],
+          }),
         ]),
       ),
       Expanded(child: _corpo(visibili)),

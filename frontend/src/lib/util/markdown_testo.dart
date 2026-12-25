@@ -19,6 +19,13 @@ String markdownInTesto(String markdown) {
   return _blocchi(nodi, '').trimRight().replaceAll(RegExp(r'\n{3,}'), '\n\n');
 }
 
+/// Le tabelle del [markdown], ognuna con la riga delle intestazioni per prima.
+List<List<List<String>>> tabelleMarkdown(String markdown) => [
+      for (final n in md.Document(extensionSet: md.ExtensionSet.gitHubFlavored, encodeHtml: false)
+          .parseLines(markdown.replaceAll('\r\n', '\n').split('\n')))
+        if (n is md.Element && n.tag == 'table') _righe(n),
+    ];
+
 const _blocco = {'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'pre', 'blockquote', 'hr', 'table'};
 
 String _blocchi(List<md.Node> nodi, String rientro) {

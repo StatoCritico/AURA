@@ -65,6 +65,11 @@ List<T> schedeVisibili<T>(BuildContext context, String principale, List<T> elenc
 bool soloConsultazione(BuildContext context) =>
     context.getInheritedWidgetOfExactType<_PermessoEreditato>()?.soloConsultazione ?? PermessoScheda._ultimo;
 
+/// La chiave della voce del menu o della scheda corrente (es. 'contratti.operatori'), con la stessa regola di
+/// [soloConsultazione]; null se non si sa (test delle singole pagine, finestre del menu dell'utente).
+String? voceCorrente(BuildContext context) =>
+    context.getInheritedWidgetOfExactType<_PermessoEreditato>()?.voce ?? PermessoScheda._ultimaVoce ?? VoceAttiva.di(context);
+
 /// [azione] se la scheda corrente permette le modifiche, altrimenti null (controllo
 /// disattivato): per `onPressed`, `onTap`, `onChanged`... Il suggerimento lo aggiunge
 /// [AzioneModifica].
@@ -75,28 +80,35 @@ T? consentito<T extends Object>(BuildContext context, T? azione) => soloConsulta
 /// schede, home_shell.dart); [soloConsultazione] lo legge. Un clic dentro [child] lo fa valere
 /// anche per le finestre e le pagine aperte da lì.
 class PermessoScheda extends StatefulWidget {
-  const PermessoScheda({super.key, required this.soloConsultazione, required this.child});
+  const PermessoScheda({super.key, required this.soloConsultazione, this.voce, required this.child});
 
   /// Il permesso dell'utente collegato sulla scheda [etichetta] della voce [principale].
   PermessoScheda.di(BuildContext context, String principale, String etichetta, {super.key, required this.child})
-      : soloConsultazione = solaLetturaScheda(context, principale, etichetta);
+      : soloConsultazione = solaLetturaScheda(context, principale, etichetta),
+        voce = chiaveScheda(principale, etichetta);
 
   /// Il permesso dell'utente collegato sulla voce senza schede [chiave] (es. 'energia').
   PermessoScheda.voce(BuildContext context, String chiave, {super.key, required this.child})
-      : soloConsultazione = solaLetturaVoce(context, chiave);
+      : soloConsultazione = solaLetturaVoce(context, chiave),
+        voce = chiave;
 
   final bool soloConsultazione;
+
+  /// Chiave della voce (vocabolario di voci_menu.dart); null: quella che sta fuori.
+  final String? voce;
   final Widget child;
 
   /// Il permesso dell'ultima scheda in cui si è fatto clic (per le finestre e le pagine aperte
   /// da lì) e chi l'ha registrato.
   static bool _ultimo = false;
+  static String? _ultimaVoce;
   static _PermessoSchedaState? _da;
   static PointerDownEvent? _evento;
 
   /// Torna allo stato iniziale (si usa tutto): cambiando voce del menu e nei test.
   static void azzera() {
     _ultimo = false;
+    _ultimaVoce = null;
     _da = null;
     _evento = null;
   }
@@ -113,26 +125,32 @@ class _PermessoSchedaState extends State<PermessoScheda> {
   }
 
   @override
-  Widget build(BuildContext context) => Listener(
+  Widget build(BuildContext context) {
+    final voce =
+        widget.voce ?? context.getInheritedWidgetOfExactType<_PermessoEreditato>()?.voce ?? VoceAttiva.di(context);
+    return Listener(
         behavior: HitTestBehavior.translucent,
         // il clic arriva prima alla scheda più interna: le esterne non la sovrascrivono
         onPointerDown: (e) {
           if (identical(PermessoScheda._evento, e)) return;
           PermessoScheda._evento = e;
           PermessoScheda._ultimo = widget.soloConsultazione;
+          PermessoScheda._ultimaVoce = voce;
           PermessoScheda._da = this;
         },
-        child: _PermessoEreditato(soloConsultazione: widget.soloConsultazione, child: widget.child),
+        child: _PermessoEreditato(soloConsultazione: widget.soloConsultazione, voce: voce, child: widget.child),
       );
+  }
 }
 
 class _PermessoEreditato extends InheritedWidget {
-  const _PermessoEreditato({required this.soloConsultazione, required super.child});
+  const _PermessoEreditato({required this.soloConsultazione, this.voce, required super.child});
 
   final bool soloConsultazione;
+  final String? voce;
 
   @override
-  bool updateShouldNotify(_PermessoEreditato oldWidget) => soloConsultazione != oldWidget.soloConsultazione;
+  bool updateShouldNotify(_PermessoEreditato oldWidget) => soloConsultazione != oldWidget.soloConsultazione || voce != oldWidget.voce;
 }
 
 /// Un pulsante (o un altro controllo: menu, interruttore, riga cliccabile) che modifica o

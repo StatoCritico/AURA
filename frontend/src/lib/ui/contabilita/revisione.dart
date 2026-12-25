@@ -5,6 +5,7 @@ import '../../api/api_client.dart';
 import '../../util/download.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'comune.dart';
 import '../procedimento/file_lavori.dart' show FinestraImportoDaFile;
 import '../procedimento/indici_tol.dart' show FinestraScegliTol;
@@ -83,6 +84,11 @@ class _RevisionePaginaState extends State<RevisionePagina> {
             child: FilledButton.icon(
                 key: const ValueKey('nuova-revisione'), onPressed: _apri, icon: const Icon(Icons.add), label: const Text('Nuova revisione')),
           ),
+        if (righe.isNotEmpty)
+          ScaricaTabella.mappe(titolo: 'Revisioni dei prezzi', elenco: righe, colonne: {
+            'Titolo': 'titolo', 'SAL n.': 'sal_numero', 'Data': 'data', 'Importo €': (r) => numero(r['importo']),
+            'Variazione %': (r) => switch (numero((r['calcolo'] as Map)['variazione'])) { final v? => v * 100, _ => null },
+          }),
       ]),
       const SizedBox(height: 12),
       Text(

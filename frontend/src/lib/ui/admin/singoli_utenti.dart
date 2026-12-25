@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../stato/voci_menu.dart';
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'gruppi.dart' show permessiGruppi;
+import 'tre_colonne.dart';
 
 /// AURA – Amministrazione → Organizzazione → Gruppi → «Singoli utenti» (21/12/2026): permessi personali voce per voce. Per ogni
 /// utente e ogni scheda del menu c'è «Da gruppo» (predefinito: vale il permesso del suo gruppo) oppure Usa, Mostra,
@@ -87,6 +89,7 @@ class _SingoliUtentiPageState extends State<SingoliUtentiPage> {
                     if (q.isEmpty || '${u['nome_completo'] ?? ''} ${u['username']}'.toLowerCase().contains(q)) u,
                 ];
                 return ListView(children: [
+                  Align(alignment: Alignment.centerRight, child: scaricaUtenti('Utenti', utenti)),
                   for (final u in utenti)
                     ListTile(
                       key: Key('utente-${u['username']}'),
@@ -162,8 +165,25 @@ class _SingoliUtentiPageState extends State<SingoliUtentiPage> {
     }
 
     return ListView(padding: const EdgeInsets.all(16), children: [
-      Text('${(dati['utente'] as Map)['nome_completo'] ?? (dati['utente'] as Map)['username']} – gruppo $gruppo',
-          style: tema.textTheme.titleMedium),
+      Row(children: [
+        Expanded(
+          child: Text('${(dati['utente'] as Map)['nome_completo'] ?? (dati['utente'] as Map)['username']} – gruppo $gruppo',
+              style: tema.textTheme.titleMedium),
+        ),
+        ScaricaTabella(
+          titolo: 'Permessi di ${(dati['utente'] as Map)['username']}',
+          compatto: true,
+          intestazioni: const ['Voce', 'Scheda', 'Permesso personale', 'Permesso del gruppo'],
+          righe: () {
+            String nome(Object? p) => p == null || p == daGruppo ? 'Da gruppo' : permessiGruppi[p]?.$2 ?? '$p';
+            return [
+              for (final p in principali)
+                for (final v in schedeDi(p).isEmpty ? [p] : schedeDi(p))
+                  [p.etichetta, v == p ? null : v.etichetta, nome(voci[v.chiave]), nome(delGruppo[v.chiave] ?? 'mostra')],
+            ];
+          },
+        ),
+      ]),
       const SizedBox(height: 4),
       Text(
         bloccato

@@ -135,6 +135,10 @@ class Ambito(_Sistema, BaseNocobase):
         formato=r'^(?!.*(^|[\\/])\.\.([\\/]|$))[^<>"|?*]+$',
         aiuto="Cartella in cui salvare i documenti della manutenzione dell'ambito (es. MANUTENZIONE\\Nord, relativa "
               "all'archivio, o un percorso di rete completo). Più ambiti possono avere la stessa"))
+    # 23/12/2026: U.O. che segue l'ambito, dalle Strutture organizzative (strutture.id; il database ha il vincolo)
+    struttura_id: Mapped[str | None] = mapped_column(String(36), info=_i(
+        "U.O. di riferimento", tipo="scelta", elenco="strutture", facoltativa="0166_ambiti_struttura",
+        aiuto="Unità operativa che segue l'ambito. L'elenco è quello di Amministrazione → Strutture organizzative"))
     bitrix_id: Mapped[int | None] = mapped_column(Integer, info=_s("ID Bitrix24"))
 
 

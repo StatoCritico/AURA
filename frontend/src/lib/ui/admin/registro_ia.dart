@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../util/download.dart';
 import '../comune/tabella_scheda.dart';
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 
 /// Amministrazione → Registro IA (S2, progettazione/mikeoss_registro.md): le attività svolte con l'IA
 /// nell'ente, solo per l'amministratore. Riepilogo del periodo in alto, filtri in una riga, 50 righe
-/// per pagina, «Esporta CSV» con gli stessi filtri e i giorni di conservazione (predefiniti 184 = sei mesi, 0 = mai).
+/// per pagina, «Scarica» (Excel, LibreOffice, CSV) con gli stessi filtri e i giorni di conservazione (predefiniti 184 = sei mesi, 0 = mai).
 /// Solo metadati: mai il contenuto dei testi. API: /api/v1/registro-ia.
 class RegistroIaPage extends StatefulWidget {
   const RegistroIaPage({super.key});
@@ -98,11 +98,6 @@ class _RegistroIaPageState extends State<RegistroIaPage> {
   void _cambia(VoidCallback modifica) {
     modifica();
     _carica(primaPagina: true);
-  }
-
-  Future<void> _esporta() async {
-    final api = apiDi(context);
-    await salvaFile(api, '/api/v1/registro-ia/esporta', 'registro-ia.csv', query: _filtri(conPagina: false));
   }
 
   Future<void> _modificaConservazione(Map<String, dynamic> attuale) async {
@@ -268,6 +263,13 @@ class _RegistroIaPageState extends State<RegistroIaPage> {
             final dati = snap.data;
             final pagine = (dati?['pagine'] as int?) ?? 1;
             return TabellaScheda(
+              // tutte le pagine, dal server
+              scarica: ScaricaTabella.server(
+                titolo: 'Registro IA',
+                percorso: '/api/v1/registro-ia/esporta',
+                query: () => _filtri(conPagina: false),
+                voce: 'amministrazione.registro_ia',
+              ),
               filtri: _barraFiltri,
               caricamento: snap.connectionState != ConnectionState.done,
               errore: snap.error,
@@ -295,11 +297,6 @@ class _RegistroIaPageState extends State<RegistroIaPage> {
                   icon: const Icon(Icons.chevron_right),
                 ),
                 IconButton(tooltip: 'Aggiorna', onPressed: _carica, icon: const Icon(Icons.refresh)),
-                FilledButton.tonalIcon(
-                  onPressed: _esporta,
-                  icon: const Icon(Icons.download),
-                  label: const Text('Esporta CSV'),
-                ),
               ],
             );
           },

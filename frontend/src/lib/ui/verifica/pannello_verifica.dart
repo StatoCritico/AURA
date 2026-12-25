@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 
 /// Esiti deterministici: riferimenti normativi, segnaposto, dati personali.
 class PannelloRiferimenti extends StatelessWidget {
@@ -28,6 +29,13 @@ class PannelloRiferimenti extends StatelessWidget {
         ),
       Sezione(
         titolo: 'Riferimenti normativi (${riferimenti.length})',
+        azioni: [
+          if (riferimenti.isNotEmpty)
+            ScaricaTabella.mappe(titolo: 'Riferimenti normativi', compatto: true, elenco: riferimenti, colonne: {
+              'Riferimento': (r) => r['citazione'] ?? r['testo'], 'Esito': (r) => etichettaEsito(r['esito'] as String?), 'Titolo': 'titolo_atto',
+              'Vigente dal': 'vigenza_inizio', 'Vigente al': 'vigenza_fine', 'Avvisi': (r) => (r['avvisi'] as List? ?? const []).join('; '),
+            }),
+        ],
         child: riferimenti.isEmpty
             ? const Text('Nessun riferimento normativo riconosciuto nel testo.')
             : Column(children: [
@@ -66,6 +74,12 @@ class PannelloRiferimenti extends StatelessWidget {
       Sezione(
         titolo: 'Dati personali da valutare per la pubblicazione'
             '${statoDati == 'VALUTATI' ? ' (${dati.length})' : ''}',
+        azioni: [
+          if (statoDati == 'VALUTATI' && dati.isNotEmpty)
+            ScaricaTabella.mappe(titolo: 'Dati personali da valutare', compatto: true, persone: true, elenco: dati, colonne: const {
+              'Testo': 'testo', 'Categoria': 'categoria', 'Priorità': 'priorita', 'Motivo': 'motivo',
+            }),
+        ],
         child: statoDati == 'NON_VALUTATI'
             ? const Text('I dati personali sono rilevati dal modello linguistico nella verifica '
                 'completa dell\'atto.')
@@ -144,6 +158,11 @@ class PannelloChecklist extends StatelessWidget {
             message: 'Valutazione proposta dal modello $modello: va confermata da una persona',
             child: const Icon(Icons.smart_toy_outlined, size: 20),
           ),
+        if (esiti.isNotEmpty)
+          ScaricaTabella.mappe(titolo: 'Checklist di qualità', compatto: true, elenco: esiti, colonne: {
+            'Scheda': 'scheda_titolo', 'Elemento': 'titolo', 'Esito': (e) => etichettaEsito(e['esito'] as String?), 'Motivazione': 'motivazione',
+            'Suggerimento': 'suggerimento', 'Norme': (e) => (e['norme_usate'] as List? ?? const []).join('; '),
+          }),
       ],
       child: esiti.isEmpty
           ? const Text('Nessuna checklist applicata a questo atto.')

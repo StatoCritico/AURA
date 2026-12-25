@@ -37,7 +37,7 @@ from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import delete, func, select
 
 from deps import audit, autenticato, db, ente, ente_id, utente
-from web import ErroreApi, corpo, nessun_contenuto, parametri
+from web import ErroreApi, corpo, limite_righe, nessun_contenuto, parametri
 from common import posta
 from common.anticorruzione.metodologia import chiave_naturale
 from common.models import (
@@ -1639,7 +1639,7 @@ async def storico_piao(piao_id: str):
     """Tutte le modifiche del PIAO, comprese quelle agli obiettivi eliminati (le ultime 1000)."""
     p = await _piao_dell_ente(piao_id)
     righe = await db().scalars(select(PfModifica).where(PfModifica.ente_id == ente_id(), PfModifica.piao_id == p.id)
-                               .order_by(PfModifica.created_at.desc(), PfModifica.id.desc()).limit(1000))  # fmt: skip
+                               .order_by(PfModifica.created_at.desc(), PfModifica.id.desc()).limit(limite_righe(1000)))  # fmt: skip
     return [_modifica(m) for m in righe]
 
 

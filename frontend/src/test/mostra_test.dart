@@ -131,14 +131,14 @@ void main() {
       await apri(tester);
       await tester.tap(find.text('Ambiti'));
       await tester.pumpAndSettle();
-      for (final t in ['Riga', 'Chiudi', 'Salva', 'LibreOffice']) {
+      for (final t in ['Riga', 'Chiudi', 'Salva', 'Scarica']) {
         expect(find.text(t), findsOneWidget, reason: '$t resta visibile');
       }
       expect(find.byTooltip(suggerimentoSoloConsultazione), findsNWidgets(4));
       // il menu delle esportazioni non si apre
-      await tester.tap(find.text('LibreOffice'), warnIfMissed: false);
+      await tester.tap(find.text('Scarica'), warnIfMissed: false);
       await tester.pumpAndSettle();
-      expect(find.text('Esporta CSV'), findsNothing);
+      expect(find.text('CSV'), findsNothing);
       // ricerca e cambio di vista funzionano
       await tester.enterText(find.widgetWithText(TextField, 'Cerca'), 'Rav');
       await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -162,9 +162,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Salva'), findsOneWidget);
       expect(find.byTooltip(suggerimentoSoloConsultazione), findsNothing);
-      await tester.tap(find.text('LibreOffice'));
+      await tester.tap(find.text('Scarica'));
       await tester.pumpAndSettle();
-      expect(find.text('Esporta CSV'), findsOneWidget);
+      expect(find.text('CSV'), findsOneWidget);
     });
   });
 
@@ -212,6 +212,6 @@ void main() {
     expect(scelto, isFalse);
     expect(find.text('Conferma'), findsNothing);
     expect(scritture, isEmpty);
-    expect(find.byTooltip(suggerimentoSoloConsultazione), findsNWidgets(3));
+    expect(find.byTooltip(suggerimentoSoloConsultazione), findsNWidgets(4)); // converti, scarica, elimina e «Scarica» della tabella
   });
 }

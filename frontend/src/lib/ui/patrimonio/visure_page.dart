@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../comuni.dart';
 import '../crediti.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'api_patrimonio.dart';
 import 'visure_accesso.dart';
 import 'visure_archivio.dart';
@@ -187,6 +188,11 @@ class _AllineaState extends State<_Allinea> {
                         child: Text('${_titoli[voce]} (${(a['conteggi'] as Map)[voce]})',
                             style: Theme.of(context).textTheme.titleSmall),
                       ),
+                      ScaricaTabella.mappe(titolo: _titoli[voce]!, compatto: true, elenco: (a[voce] as List).cast<Map<String, dynamic>>(), colonne: {
+                        for (final (i, t) in const ['Catasto', 'Codice catastale', 'Sezione', 'Foglio', 'Particella', 'Subalterno'].indexed)
+                          t: (x) => (x['chiave'] as String).split('|')[i],
+                        'Dettagli': (x) => _descrivi(voce, x.cast()).split(' — ').skip(1).join(' — '),
+                      }),
                       TextButton(
                         onPressed: () => setState(() => _scelte[voce]!.isEmpty
                             ? _scelte[voce]!.addAll((a[voce] as List).map((x) => (x as Map)['chiave'] as String))

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../comuni.dart';
+import '../scarica_tabella.dart';
 import 'procedimento_api.dart';
 
 /// Procedimento → Attività: atti, corrispondenza, documenti e date registrate in sequenza; per data oppure per fase, con le
@@ -129,6 +130,10 @@ class _AttivitaProcedimentoState extends State<AttivitaProcedimento> {
                     selected: !_nascosti.contains(t.key),
                     onSelected: (v) => setState(() => v ? _nascosti.remove(t.key) : _nascosti.add(t.key)),
                   ),
+                ScaricaTabella.mappe(titolo: 'Attività del procedimento', elenco: viste, colonne: {
+                  'Data': 'data_testo', 'Data certa': 'certa', 'Tipo': 'etichetta', 'Titolo': 'titolo',
+                  'Fase': (a) => a['fase'] == null ? null : '${a['fase']} ${nomi[a['fase']] ?? ''}'.trim(),
+                }),
               ]),
             ),
             if (saltate.isNotEmpty && !_perFase)
