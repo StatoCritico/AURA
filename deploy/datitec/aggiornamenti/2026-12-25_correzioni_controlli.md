@@ -8,6 +8,7 @@
 - **Procedimento**: fasi facoltative vuote nascoste in partenza; Collegamenti dopo Quadro economico, Revisione prezzi prima di Riepilogo.
 - **Elenco delle sedi con la mappa** (Manutenzione, Prev. incendi, Energia): filtro Comune e pulsanti Ospedali, Distretto, Territorio.
 - **AURA-Home** la vedono tutti gli utenti: non è più fra i permessi.
+- **Ctrl+rotella** ingrandisce e rimpicciolisce la pagina, come negli altri siti.
 
 Nessuna migrazione. Si ricostruiscono **frontend, api e worker**.
 
@@ -86,5 +87,8 @@ sudo git checkout CODICE && sudo docker compose build frontend api worker && sud
 
 **C.5 Amministrazione → Organizzazione → Gruppi**
 - **Esito giusto:** AURA-Home non c'è più nell'elenco; un utente qualunque, uscendo e rientrando, vede AURA-Home con il messaggio di benvenuto.
+
+**C.6 Zoom**: in Chrome tieni premuto Ctrl e gira la rotella; Ctrl+0 torna al 100%.
+- **Esito giusto:** testi, pulsanti e tabelle cambiano dimensione; Chrome ricorda lo zoom per AURA. Sopra una mappa la rotella continua a ingrandire la mappa.
 
 **Cosa mandarmi:** esiti di B.1, B.6 e C.1.

@@ -13,6 +13,7 @@ tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principal
   prima di Riepilogo).
 - **Elenco delle sedi con la mappa** (Manutenzione, Prev. incendi, Energia): filtro per comune e pulsanti Ospedali, Distretto, Territorio.
 - **AURA-Home** la vedono tutti gli utenti, con il messaggio di benvenuto: tolta dai permessi di gruppi e singoli utenti.
+- **Ctrl+rotella** ingrandisce e rimpicciolisce AURA come le altre pagine del browser (`web/zoom.js`).
 - Nessuna migrazione; rebuild frontend, api, worker. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-25_correzioni_controlli.md`.
 
 ## 25/12/2026 – Chat AI: domande sui dati di AURA da ogni pagina
