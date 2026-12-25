@@ -36,6 +36,15 @@ i passaggi delle fonti, poi chiede al modello una risposta che li citi, infine c
   letto e degenze (Emilia-Romagna) c'è il server MCP «Dati ospedalieri SISEPS» (Archivi → Server MCP), per i
   client MCP collegati: l'assistente di AURA non chiama ancora i server MCP.
 
+### Chat AI sui dati di AURA
+
+Pulsante **Chat AI** (walkie-talkie) all'estrema destra di ogni barra delle schede, oltre «Guida»; apre un riquadro a destra sopra la
+pagina. La vede chi ha `atti.assistente` e, nelle singole voci, chi ha «Usa» su almeno una scheda della voce aperta. Risponde sui **dati presenti in AURA**: sedi, contratti, ordini di lavoro, fatture, impianti,
+scadenze, energia, affitti, prevenzione incendi. Solo lettura, solo le tabelle delle schede che il gruppo dell'utente vede; conteggi e
+somme li calcola AURA, non il modello. Sotto la risposta «Dati letti»: tabelle, righe trovate, filtri, collegamento alla pagina.
+Funziona **solo con un modello interno** che sappia chiamare le funzioni. Per testi, documenti e norme si usa Atti → Assistente.
+@/guida/index.html#chat-ai · @/assistente-ai.html#chat-ai
+
 ### Citazioni verificate
 
 Quando cita un documento l'assistente scrive `[Documento, parte N: «frase breve»]`. AURA cerca la frase nel

@@ -714,5 +714,11 @@
    }
   ],
   "alt": "Popola da banche dati, Catasto: comune, fogli e particella, Cerca su Zornade, sede delle particelle nuove e anteprima"
+ },
+ {
+  "id": "guida-chat-ai",
+  "pagina": "guida-b",
+  "url": "contratti/contratti/diretti?chat=1",
+  "alt": "Riquadro della Chat AI aperto a destra sulla pagina Contratti, con una domanda sulle sedi, la risposta in tabella e i dati letti"
  }
 ]

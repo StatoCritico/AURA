@@ -7,4 +7,7 @@ abstract final class IconeAura {
 
   /// Tre punti a triangolo con frecce nei due versi: Energia → CER.
   static const cer = IconData(0xe001, fontFamily: 'IconeAura');
+
+  /// Walkie-talkie: Chat AI.
+  static const walkieTalkie = IconData(0xe002, fontFamily: 'IconeAura');
 }

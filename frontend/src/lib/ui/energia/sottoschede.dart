@@ -43,7 +43,7 @@ class _SottoschedeEnergiaState extends State<SottoschedeEnergia> with SingleTick
 /// Controller delle schede che, se la pagina aperta ha un lavoro non salvato (il disegno di un impianto), prima di
 /// cambiare scheda lo fa chiedere a lei.
 class TabControllerGuardato extends TabController {
-  TabControllerGuardato({required super.length, required super.vsync, super.animationDuration});
+  TabControllerGuardato({required super.length, required super.vsync, super.animationDuration, super.initialIndex});
 
   static ({bool Function() serve, Future<bool> Function() chiedi})? guardia;
 

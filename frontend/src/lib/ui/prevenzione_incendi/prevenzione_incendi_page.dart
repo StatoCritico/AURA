@@ -67,7 +67,7 @@ class _PrevenzioneIncendiPageState extends State<PrevenzioneIncendiPage> with Si
       for (final v in PrevenzioneIncendiPage.voci)
         if (PrevenzioneIncendiPage.permessi(v.testo).any((p) => _vede(context, p))) v,
     ];
-    _schede = TabController(length: _visibili.length, vsync: this);
+    _schede = TabController(length: _visibili.length, vsync: this, initialIndex: VoceAttiva.primaScheda(context, [for (final v in _visibili) v.testo]));
     _navigatore.addListener(_ascolta);
   }
 
@@ -99,26 +99,24 @@ class _PrevenzioneIncendiPageState extends State<PrevenzioneIncendiPage> with Si
   }
 
   Widget _barra(BuildContext context) {
-    final barra = BarraSchede(
+    BarraSchede barra([Widget? azione]) => BarraSchede(
       controller: _schede,
       schede: _visibili,
+      azione: azione,
       guida: Guida('Prev. incendi', [for (final v in _visibili) '${v.testo}: ${v.testoSuggerimento}.']),
     );
-    if (widget.azione == null || (utenteDi(context)?.permessoVoce('prevenzione_incendi') ?? 'usa') != 'usa') return barra;
+    if (widget.azione == null || (utenteDi(context)?.permessoVoce('prevenzione_incendi') ?? 'usa') != 'usa') return barra();
     final azione = widget.azione!(() => setState(() => _letture++));
     return LayoutBuilder(
       builder: (context, spazio) => spazio.maxWidth < 700
           ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              barra,
+              barra(),
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
                 child: Align(alignment: Alignment.centerRight, child: azione),
               ),
             ])
-          : Row(children: [
-              Expanded(child: barra),
-              Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: azione),
-            ]),
+          : barra(azione),
     );
   }
 

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -83,9 +85,15 @@ class _ManutenzionePageState extends State<ManutenzionePage> with TickerProvider
     for (final (icona, nome, voci) in ManutenzionePage.gruppi)
       if ([for (final v in voci) if (vedeScheda(context, 'manutenzione', v.$2)) v] case final viste when viste.isNotEmpty) (icona, nome, viste),
   ];
-  late final TabController _primo = TabController(length: _gruppi.length, vsync: this, animationDuration: Duration.zero);
+  int _chiesta(List<VoceManutenzione> voci) => VoceAttiva.primaScheda(context, [for (final v in voci) v.$2]);
+  late final TabController _primo = TabController(
+    length: _gruppi.length,
+    vsync: this,
+    animationDuration: Duration.zero,
+    initialIndex: math.max(0, _gruppi.indexWhere((g) => _chiesta(g.$3) > 0 || (g.$3.isNotEmpty && g.$3.first.$2 == VoceAttiva.schedaDi(context)))),
+  );
   late final List<TabController> _secondi = [
-    for (final g in _gruppi) TabController(length: g.$3.length, vsync: this, animationDuration: Duration.zero),
+    for (final g in _gruppi) TabController(length: g.$3.length, vsync: this, animationDuration: Duration.zero, initialIndex: _chiesta(g.$3)),
   ];
 
   /// La sede (e il padiglione) che la pagina Fascicolo deve aprire.

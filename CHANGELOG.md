@@ -3,6 +3,17 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 25/12/2026 – Chat AI: domande sui dati di AURA da ogni pagina
+
+- **Pulsante «Chat AI»** con il walkie-talkie in tutti i menu, all'estrema destra oltre il «Guida»: apre un riquadro sopra la pagina, largo circa un
+  quarto dello schermo (tutta la larghezza sul telefono), che resta aperto cambiando voce.
+- **Risponde sui dati presenti in AURA** (109 tabelle: patrimonio, contratti, contabilità, manutenzione, prevenzione incendi, energia, affitti, trasparenza) con
+  strumenti di sola lettura e i permessi del gruppo. Il modello non scrive SQL: filtri e conti li esegue AURA (`common/chat_dati.py`).
+- **Dati letti** sotto ogni risposta: tabella, righe trovate, filtri, clic per aprire la pagina. Le tabelle si scaricano.
+- **Solo con il modello interno**. La vede chi ha Atti → Assistente e, voce per voce, chi ha «Usa» nella voce aperta. Registro IA: «Chat AI (dati di AURA)».
+- Da un dato si apre direttamente la scheda giusta di Patrimonio, Contabilità, Affitti, Manutenzione, Prev. incendi ed Energia (`VoceAttiva.scheda`).
+- Icona nuova in `IconeAura`. Progetto: `progettazione/aura_chat_ai.md`. Nessuna migrazione. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-25_chat_ai.md`.
+
 ## 25/12/2026 – Prev. incendi: adeguamento con l'albero, SGSA, programma e documento di strategia
 
 - **Menu**: Sedi, Adeguamento, Attività soggette (con Pratiche, Scadenze, Elenco DPR 151), Documenti VVF, SGSA (era Squadra antincendio), Programma e risorse,

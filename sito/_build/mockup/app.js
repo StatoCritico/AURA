@@ -126,7 +126,23 @@ function render() {
     const g = window.GUIDE[st.p.guida] || r.guida;
     if (g) strati.push({ html: finestraGuida(g[0], g[1]) });
   }
+  if (st.p.chat) {
+    const btn = document.querySelector('[data-ui="pulsante-chat-ai"]');
+    btn?.classList.add('attivo');
+    strati.push({ html: chatAi(btn ? btn.getBoundingClientRect().bottom : 44) });
+  }
   dopoRender(st, strati);
+}
+
+/** Riquadro della Chat AI (?chat=1) con una domanda e la risposta: dati inventati. */
+function chatAi(alto) {
+  const righe = [['1 – Nord', 41], ['2 – Centro', 36], ['3 – Sud', 27]];
+  return `<div class="chat-ai" data-ui="chat-ai" style="top:${alto}px"><div class="ca-tit">${ICONA_CHAT_AI}<div class="t-tm" style="flex:1">Chat AI</div>${iconBtn('add_comment_outlined', 'Nuova conversazione')}${iconBtn('close', 'Chiudi la Chat AI')}</div>` +
+    `<div class="ca-corpo"><div class="ca-io">Quante sedi ci sono in ogni ambito, senza quelle dismesse?</div>` +
+    `<div class="ca-ai">Le sedi non dismesse sono <strong>104</strong>.<table><tr><th>Ambito</th><th>Sedi</th></tr>${righe.map(r => `<tr><td>${esc(r[0])}</td><td>${r[1]}</td></tr>`).join('')}</table>` +
+    `<div class="ca-dati">Dati letti<br><span class="ca-chip" data-ui="chat-ai-dato">Sedi · 104</span></div></div></div>` +
+    `<div class="ca-campo"><div class="cc">Scrivi una domanda</div><div class="ca-invia">${ic('send')}</div></div>` +
+    `<div class="ca-nota">Risposte di un'intelligenza artificiale: controlla i dati prima di usarli.</div></div>`;
 }
 
 function cassetto(voce) {

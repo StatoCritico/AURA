@@ -1,0 +1,233 @@
+"""Chat AI (25/12/2026, progettazione/aura_chat_ai.md): il riquadro con il walkie-talkie, su ogni pagina di AURA.
+
+- `GET /api/v1/chat-ai?pagina=`: se si può usare (modello interno configurato) e perché no;
+- `POST /api/v1/chat-ai/messaggi` {messaggi, pagina}: la risposta alla conversazione. Il modello sceglie gli strumenti
+  di sola lettura (strumenti_chat.py), AURA li esegue con i permessi dell'utente e gli restituisce i risultati, per
+  al più MAX_PASSI passi e SECONDI_MASSIMI secondi; poi deve rispondere con ciò che ha.
+
+La risposta porta `dati` (tabelle e strumenti usati, con quante righe) perché l'utente possa controllare. Permesso
+(decisione dell'utente del 25/12/2026): «Usa» su Atti → Assistente oppure sulla voce del menu aperta (`pagina`); con
+il solo «Mostra» su Atti → Assistente il riquadro si vede ma non si scrive. I dati letti seguono comunque i permessi
+delle singole schede: `pagina` apre la chat, non i dati. Solo con il modello interno: i dati non escono dall'ente. Le
+conversazioni non si salvano. Prima di aspettare il modello si chiudono le transazioni: una lettura rimasta aperta
+bloccherebbe le migrazioni.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import time
+from datetime import datetime
+from http import HTTPStatus
+from typing import Any, Literal
+
+from flask import Blueprint, g, request
+from pydantic import BaseModel, Field
+
+import istruzioni_ostili
+import strumenti_chat as SC
+from auth.gruppi import verifica_voce
+from common import gruppi as G
+from common import registro_ia
+from common.chat_dati import CATALOGO, descrivi_catalogo
+from common.llm import PROVIDER_ESTERNI, LlmError, neutralizza_delimitatori, testo_prompt
+from common.mcp_server import protocollo as P
+from common.models import Modulo
+from deps import autenticato, db, impostazioni, risorse
+from routers.mcp import _permesso
+from web import ErroreApi, corpo
+
+log = logging.getLogger("atti_api.chat_ai")
+bp = Blueprint("chat_ai", __name__, url_prefix="/api/v1/chat-ai")
+accesso = autenticato(modulo=Modulo.ASSISTENTE)
+VOCE = "atti.assistente"
+
+MAX_PASSI = 8  # richieste al modello con gli strumenti, prima della risposta finale
+SECONDI_MASSIMI = 100  # poi si risponde con i dati già letti: nginx chiude la richiesta a 180 secondi
+MAX_STORIA = 12  # messaggi precedenti mandati al modello
+MAX_CARATTERI_STORIA = 24_000
+MAX_RISULTATO = 16_000  # caratteri di un risultato dato al modello
+GIORNI = ("lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica")
+SENZA_MODELLO = "Il modello linguistico non è configurato"
+SOLO_INTERNO = "La Chat AI legge i dati di AURA e funziona solo con un modello linguistico interno all'ente"
+
+
+class Messaggio(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=40_000)
+
+
+class DomandaIn(BaseModel):
+    messaggi: list[Messaggio] = Field(min_length=1, max_length=200)
+    pagina: str | None = Field(None, max_length=60)  # chiave della voce del menu aperta
+
+
+async def _controlla(pagina: str | None, livello: str) -> None:
+    """403 se l'utente non ha [livello] su Atti → Assistente né «Usa» sulla voce del menu aperta."""
+    if pagina in G.PRINCIPALI and G.basta(await G.permesso_utente(db(), g.utente, pagina), G.USA):
+        return
+    await verifica_voce(VOCE, livello)
+
+
+def _motivo() -> str | None:
+    """Perché la Chat AI non si può usare; None se si può."""
+    llm = risorse().llm
+    if llm is None:
+        return SENZA_MODELLO
+    interno = getattr(llm, "interno", llm)  # ClientInstradato: modello interno ed esterno insieme
+    return SOLO_INTERNO if interno is None or interno.provider in PROVIDER_ESTERNI else None
+
+
+@bp.get("")
+@accesso
+async def informazioni():
+    await _controlla(request.args.get("pagina"), G.MOSTRA)
+    motivo = _motivo()
+    return {"attiva": motivo is None, "motivo": motivo}
+
+
+def _storia(messaggi: list[Messaggio]) -> list[dict[str, Any]]:
+    """Gli ultimi messaggi, dal primo dell'utente: una chat aperta tutto il giorno non diventa troppo lunga."""
+    scelti: list[Messaggio] = []
+    caratteri = 0
+    for m in reversed(messaggi[-MAX_STORIA:]):
+        caratteri += len(m.content)
+        if scelti and caratteri > MAX_CARATTERI_STORIA:
+            break
+        scelti.insert(0, m)
+    while scelti[0].role != "user":
+        scelti.pop(0)
+    uscita: list[dict[str, Any]] = []
+    for m in scelti:  # ruoli alternati: due domande di fila (la prima senza risposta) diventano una
+        if uscita and uscita[-1]["role"] == m.role:
+            uscita[-1]["content"] += "\n\n" + m.content
+        else:
+            uscita.append(m.model_dump())
+    return uscita
+
+
+def _descrittore(s: P.Strumento) -> dict[str, Any]:
+    return {"type": "function", "function": {"name": s.nome, "description": s.descrizione, "parameters": s.schema}}
+
+
+def _elenco(valore: Any, schema: dict[str, Any] | None) -> Any:
+    """Alcuni modelli scrivono un elenco come testo JSON («"[{…}]"»)."""
+    if isinstance(valore, str) and (schema or {}).get("type") == "array" and valore.lstrip().startswith("["):
+        return json.loads(valore)
+    return valore
+
+
+async def _esegui(s: P.Strumento | None, chiamata: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any], bool]:
+    """(argomenti, risultato, riuscito) di una chiamata del modello. Un errore torna al modello, che può correggersi."""
+    funzione = chiamata.get("function") or {}
+    argomenti: Any = funzione.get("arguments") or {}
+    try:
+        if isinstance(argomenti, str):
+            argomenti = json.loads(argomenti)
+        if s is None:
+            raise P.ErroreStrumento(f"Strumento sconosciuto: {funzione.get('name')}")
+        if isinstance(argomenti, dict):
+            argomenti = {k: _elenco(v, s.schema["properties"].get(k)) for k, v in argomenti.items() if v not in (None, "", [])}
+        if problema := P.valida_argomenti(argomenti, s.schema):
+            raise P.ErroreStrumento(problema)
+        return argomenti, await s.esegui(argomenti), True
+    except ValueError as e:
+        if not isinstance(e, json.JSONDecodeError):
+            log.exception("Strumento %s della Chat AI non riuscito", funzione.get("name"))
+        errore = "Argomenti non validi: serve un oggetto JSON"
+    except P.ErroreStrumento as e:
+        errore = str(e)
+    except ErroreApi as e:
+        errore = str(e.detail)
+    except Exception:  # noqa: BLE001 - un errore imprevisto non deve far perdere la conversazione
+        log.exception("Strumento %s della Chat AI non riuscito", funzione.get("name"))
+        await _ripristina()
+        errore = "Errore interno: dato non letto"
+    return argomenti if isinstance(argomenti, dict) else {}, {"errore": errore}, False
+
+
+async def _ripristina() -> None:
+    """Dopo un errore imprevisto: transazioni annullate, utente ed ente ricaricati (il rollback li fa scadere)."""
+    await db().rollback()
+    if g.get("db_nocobase") is not None:
+        await g.db_nocobase.rollback()
+    for oggetto in (g.utente, g.ente):
+        await db().refresh(oggetto)
+
+
+def _usato(s: P.Strumento, argomenti: dict[str, Any], r: dict[str, Any]) -> dict[str, Any] | None:
+    """Che cosa si è letto, per l'utente. La struttura di una tabella non è un dato."""
+    if s.nome == "struttura_dati":
+        return None
+    if s.nome == "interroga_dati":
+        v = CATALOGO[r["tabella"]]
+        filtri = [f"{f.get('campo')} {f.get('operatore')} {f.get('valore') or ''}".strip().replace("_", " ") for f in argomenti.get("filtri") or []]
+        if argomenti.get("testo"):
+            filtri.append(f"testo «{argomenti['testo']}»")
+        return {"titolo": v.titolo, "voci": list(v.voci), "righe": r["righe_trovate"], "filtri": filtri}
+    di_che = argomenti.get("codice") or argomenti.get("contratto") or argomenti.get("estremi") or argomenti.get("testo")
+    righe = r.get("righe_trovate", r.get("documenti_trovati", len(r["atti"]) if "atti" in r else None))
+    return {"titolo": s.titolo, "voci": list(s.voci), "righe": righe, "filtri": [str(di_che)[:80]] if di_che else []}
+
+
+@bp.post("/messaggi")
+@accesso
+async def messaggio():
+    dati = corpo(DomandaIn)
+    await _controlla(dati.pagina, G.USA)
+    if dati.messaggi[-1].role != "user":
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "L'ultimo messaggio deve essere dell'utente")
+    if motivo := _motivo():
+        raise ErroreApi(HTTPStatus.SERVICE_UNAVAILABLE, motivo)
+    llm = risorse().llm
+    c = await SC.contesto()
+    permessi = {s.nome: s for s in SC.STRUMENTI if await _permesso(s) is None}
+    oggi = datetime.now(impostazioni().tz)
+    sistema = testo_prompt(
+        "chat_dati_sistema", tabelle=descrivi_catalogo(c) or "(nessuna: il gruppo dell'utente non vede dati)",
+        oggi=f"{GIORNI[oggi.weekday()]} {oggi:%d/%m/%Y}", pagina=G.VOCI.get(dati.pagina or "", "non indicata"))  # fmt: skip
+    descrittori = [_descrittore(s) for s in permessi.values()]
+    conversazione = _storia(dati.messaggi)
+    usati: list[dict[str, Any]] = []
+    letti: list[dict[str, str]] = []  # risultati, per il controllo delle istruzioni ostili
+    fine = time.monotonic() + SECONDI_MASSIMI
+    errori = passi = 0
+    while True:
+        await c.libera()
+        ultimo = passi >= MAX_PASSI or time.monotonic() > fine
+        try:
+            r = await llm.passo_con_strumenti(sistema, conversazione, descrittori, solo_testo=ultimo)
+        except LlmError as e:
+            raise ErroreApi(HTTPStatus.BAD_GATEWAY, str(e)) from e
+        passi += 1
+        chiamate = [] if ultimo else r.get("tool_calls") or []
+        if not chiamate:
+            testo = _testo(r.get("content"))
+            break
+        conversazione.append({"role": "assistant", "content": r.get("content") or "", "tool_calls": chiamate})
+        for chiamata in chiamate:
+            s = permessi.get((chiamata.get("function") or {}).get("name"))
+            argomenti, risultato, riuscito = await _esegui(s, chiamata)
+            contenuto = json.dumps(risultato, ensure_ascii=False, default=str)
+            if len(contenuto) > MAX_RISULTATO:
+                contenuto = contenuto[:MAX_RISULTATO] + " […] (risultato troncato: restringi la richiesta)"
+            if riuscito and (u := _usato(s, argomenti, risultato)) is not None:
+                letti.append({"file_name": u["titolo"], "content": contenuto})
+                if u not in usati:
+                    usati.append(u)
+            errori += not riuscito
+            conversazione.append({"role": "tool", "tool_call_id": chiamata.get("id"), "name": (chiamata.get("function") or {}).get("name"),
+                                  "content": f"<<<\n{neutralizza_delimitatori(contenuto)}\n>>>"})  # fmt: skip
+    if not testo:
+        raise ErroreApi(HTTPStatus.BAD_GATEWAY, "Il modello non ha restituito alcuna risposta")
+    await registro_ia.segnala(passi=passi, strumenti=len(usati), strumenti_errori=errori)
+    avvisi = await istruzioni_ostili.passaggi(letti)
+    await c.libera()
+    return {"testo": testo, "dati": usati, "avvisi": avvisi}
+
+
+def _testo(contenuto: Any) -> str:
+    if isinstance(contenuto, list):  # alcuni gateway restituiscono parti {"type": "text", "text": ...}
+        contenuto = "".join(str(p.get("text") or "") for p in contenuto if isinstance(p, dict))
+    return (contenuto or "").strip()

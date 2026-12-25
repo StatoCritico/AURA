@@ -38,6 +38,18 @@ lead: L'assistente alla redazione degli atti e alla ricerca: risponde sulle font
 </ul>
 <p>Per un percorso passo per passo vedi il manuale <a href="@/manuale/ricerca-assistente.html">Fare una ricerca con l'assistente</a>.</p>
 
+<h2 id="chat-ai">Chat AI: domande sui dati di AURA</h2>
+<p>Oltre alla scheda Assistente, ogni pagina ha il pulsante <span class="tasto">Chat AI</span> con il walkie-talkie: apre un riquadro a destra per chiedere i dati presenti in AURA (sedi, contratti, fatture, impianti, scadenze). Come si usa: <a href="@/guida/index.html#chat-ai">Guida</a>.</p>
+<ul>
+<li><strong>Il modello non scrive nel database e non vede SQL.</strong> Sceglie una tabella, i filtri e il calcolo; la lettura e i conti li fa AURA. I numeri dei totali quindi non li somma il modello.</li>
+<li><strong>Permessi</strong>: ogni tabella segue la scheda del menu che la mostra. Chi non vede la scheda non riceve i dati, nemmeno attraverso il filtro di un'altra tabella. Atti e corrispondenza seguono le loro regole riga per riga.</li>
+<li><strong>Dati esclusi</strong>: credenziali, codici fiscali, contatti dei conduttori, elenchi di referenti. I moduli dei RUP non ancora attivati non si interrogano.</li>
+<li><strong>Solo con il modello interno</strong>: se l'ente ha soltanto un modello esterno, la Chat AI resta spenta e lo dice. Con tutti e due usa sempre quello interno, qualunque sia la modalità di riservatezza.</li>
+<li><strong>Il modello deve saper chiamare le funzioni</strong> (tool calling). Con vLLM: <code>--enable-auto-tool-choice</code> e il <code>--tool-call-parser</code> del modello.</li>
+<li>Nel Registro IA: «Chat AI (dati di AURA)», senza domande né risposte.</li>
+</ul>
+<div class="attenzione"><p><strong>Controlla i dati letti.</strong> Il modello può scegliere un filtro diverso da quello che intendevi: i filtri usati sono sotto la risposta.</p></div>
+
 <h2 id="documenti">Documenti caricati</h2>
 <p>Con <span class="tasto">Carica</span> aggiungi alla conversazione delibere, determine, capitolati, offerte, leggi (PDF, documenti di Office e OpenDocument, anche scansioni). Le domande usano solo i documenti selezionati nel pannello a destra.</p>
 <ul>

@@ -50,7 +50,11 @@ class _AffittiPageState extends State<AffittiPage> with SingleTickerProviderStat
       for (final (i, v) in AffittiPage.voci.indexed)
         if (vedeScheda(context, 'affitti', v.$2)) i,
     ];
-    _schede = TabController(length: _visibili.length, vsync: this);
+    _schede = TabController(
+      length: _visibili.length,
+      vsync: this,
+      initialIndex: VoceAttiva.primaScheda(context, [for (final v in _visibili) AffittiPage.voci[v].$2]),
+    );
   }
 
   @override

@@ -7,6 +7,7 @@ import '../api/api_client.dart';
 import '../config.dart';
 import '../stato/auth_state.dart';
 import '../stato/configurazione_voci.dart';
+import 'chat_ai.dart' show ChatAi, PulsanteChatAi, StatoChatAi;
 import 'colori_voci.dart';
 import 'crediti.dart';
 import 'guida.dart';
@@ -257,6 +258,9 @@ List<double> larghezzeSchede(BuildContext context, List<Scheda> schede) {
 /// [ModalitaGuida], in cui un clic su una voce (di qualsiasi barra) o su un controllo apre la
 /// sua guida; la guida della sezione è [guida], altrimenti [guidaDi] sulle voci. Le barre
 /// annidate non hanno il pulsante: uno solo per pagina.
+///
+/// Chat AI (25/12/2026): nella barra di primo livello della voce, all'estrema destra oltre il «Guida», c'è il
+/// pulsante con il walkie-talkie ([PulsanteChatAi]), se home_shell.dart lo mette a disposizione ([ChatAi]).
 class BarraSchede extends StatelessWidget {
   const BarraSchede({
     super.key,
@@ -266,6 +270,7 @@ class BarraSchede extends StatelessWidget {
     this.scorrevole = true,
     this.guida,
     this.aiuto,
+    this.azione,
   });
 
   final List<Scheda> schede;
@@ -273,6 +278,10 @@ class BarraSchede extends StatelessWidget {
   final ValueChanged<int>? onTap;
   final bool scorrevole;
   final Guida? guida;
+
+  /// Un pulsante della pagina in fondo alla barra, prima della Chat AI (es. «Importa da Excel»). Si misura prima lui: le
+  /// schede si adattano allo spazio che resta.
+  final Widget? azione;
 
   /// Pulsante «Guida»: null = solo se la barra non è dentro un [TabBarView] (primo livello).
   final bool? aiuto;
@@ -340,19 +349,27 @@ class BarraSchede extends StatelessWidget {
     final testi = larghezzeSchede(context, schede);
     final conIcone = schede.every((s) => s.icona != null);
     final conAiuto = aiuto ?? context.findAncestorWidgetOfExactType<TabBarView>() == null;
-    final larghezzaAiuto = conAiuto ? PulsanteGuida.larghezza(context) : 0.0;
+    // Chat AI: solo nella prima barra della voce, non nelle pagine aperte sopra (lì sta nella barra con il nome)
+    final chat = conAiuto && VoceAttiva.di(context) != null && !dentroScheda(context) && (ModalRoute.of(context)?.isFirst ?? true)
+        ? ChatAi.di(context)
+        : null;
+    final larghezzaGuida = conAiuto ? PulsanteGuida.larghezza(context) : 0.0;
     final linea = BorderSide(color: tema.tabBarTheme.dividerColor ?? tema.colorScheme.outlineVariant);
     return MarcaGuida(
       sezione: true,
       guida: () => _guida,
-      child: LayoutBuilder(
+      child: _conAzione(context, chat, LayoutBuilder(
         builder: (context, vincoli) {
-          final modo = BarraSchede.modo(
-            vincoli.maxWidth - larghezzaAiuto,
-            testi,
-            conIcone: conIcone,
-            scorrevole: scorrevole,
-          );
+          ModoSchede modoCon(double occupata) =>
+              BarraSchede.modo(vincoli.maxWidth - occupata, testi, conIcone: conIcone, scorrevole: scorrevole);
+          // i nomi delle schede contano più della Chat AI: se manca poco spazio il suo pulsante resta con la sola icona e,
+          // se nemmeno così ci stanno, passa nella barra con il nome della voce, sempre all'estrema destra
+          bool nomiCon(double chat) => modoCon(larghezzaGuida + chat) == ModoSchede.intera;
+          final conChat = chat != null && azione == null && !(conIcone && nomiCon(0) && !nomiCon(PulsanteChatAi.larghezzaIcona));
+          final chatSoloIcona = conChat && conIcone && !nomiCon(PulsanteChatAi.larghezza(context));
+          final larghezzaChat = !conChat ? 0.0 : (chatSoloIcona ? PulsanteChatAi.larghezzaIcona : PulsanteChatAi.larghezza(context));
+          final larghezzaAiuto = larghezzaGuida + larghezzaChat;
+          final modo = modoCon(larghezzaAiuto);
           if (modo == ModoSchede.selettore) {
             final selettore = _SelettoreSchede(
               schede: schede,
@@ -369,6 +386,7 @@ class BarraSchede extends StatelessWidget {
                 children: [
                   Expanded(child: selettore),
                   PulsanteGuida(sezione: () => _guida, soloIcona: true),
+                  if (conChat) PulsanteChatAi(stato: chat, soloIcona: true),
                 ],
               ),
             );
@@ -417,13 +435,29 @@ class BarraSchede extends StatelessWidget {
                   senzaIcona: !conIcone,
                 ),
                 const Spacer(),
+                if (conChat)
+                  PulsanteChatAi(
+                    stato: chat,
+                    soloIcona: chatSoloIcona || !conIcone,
+                    senzaIcona: !conIcone,
+                    alto: modo == ModoSchede.intera && conIcone,
+                  ),
               ],
             ),
           );
         },
-      ),
+      )),
     );
   }
+
+  /// La barra con il pulsante [azione] della pagina e poi la Chat AI, che resta all'estrema destra.
+  Widget _conAzione(BuildContext context, StatoChatAi? chat, Widget barra) => azione == null
+      ? barra
+      : Row(children: [
+          Expanded(child: barra),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: azione),
+          if (chat != null) PulsanteChatAi(stato: chat, soloIcona: MediaQuery.sizeOf(context).width < 1700),
+        ]);
 
   /// La scheda [s] con testo e icona del [colore] (null: com'è, con i colori della TabBar).
   static Widget _schedaColorata(Scheda s, Color? colore, {required bool soloIcona}) {

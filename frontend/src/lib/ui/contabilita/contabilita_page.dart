@@ -44,7 +44,7 @@ class _ContabilitaPageState extends State<ContabilitaPage> with SingleTickerProv
   void initState() {
     super.initState();
     _visibili = [for (final v in ContabilitaPage.voci) if (vedeScheda(context, 'contabilita', v.$2)) v];
-    _schede = TabControllerGuardato(length: _visibili.length, vsync: this);
+    _schede = TabControllerGuardato(length: _visibili.length, vsync: this, initialIndex: VoceAttiva.primaScheda(context, [for (final v in _visibili) v.$2]));
   }
 
   @override

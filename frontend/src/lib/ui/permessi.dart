@@ -214,9 +214,21 @@ class _RenderDisattivato extends RenderProxyBox {
 /// home_shell.dart intorno alla pagina. [BarraSchede] la legge per colorare le schede della sua
 /// barra di primo livello secondo permesso e configurazione (colori_voci.dart).
 class VoceAttiva extends InheritedWidget {
-  const VoceAttiva({super.key, required this.chiave, required super.child});
+  const VoceAttiva({super.key, required this.chiave, this.scheda, required super.child});
 
   final String chiave;
+
+  /// Scheda da aprire per prima (es. da un dato letto dalla Chat AI); null: la prima.
+  final String? scheda;
+
+  static String? schedaDi(BuildContext context) => context.getInheritedWidgetOfExactType<VoceAttiva>()?.scheda;
+
+  /// L'indice in [etichette] della scheda chiesta, 0 se non è stata chiesta o non c'è.
+  static int primaScheda(BuildContext context, List<String> etichette) {
+    final chiesta = schedaDi(context);
+    final i = chiesta == null ? -1 : etichette.indexOf(chiesta);
+    return i < 0 ? 0 : i;
+  }
 
   /// La voce aperta; null fuori da home_shell (test delle singole pagine).
   static String? di(BuildContext context) => context.getInheritedWidgetOfExactType<VoceAttiva>()?.chiave;

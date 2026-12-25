@@ -1874,6 +1874,15 @@ i passaggi delle fonti, poi chiede al modello una risposta che li citi, infine c
   letto e degenze (Emilia-Romagna) c'è il server MCP «Dati ospedalieri SISEPS» (Archivi → Server MCP), per i
   client MCP collegati: l'assistente di AURA non chiama ancora i server MCP.
 
+### Chat AI sui dati di AURA
+
+Pulsante **Chat AI** (walkie-talkie) all'estrema destra di ogni barra delle schede, oltre «Guida»; apre un riquadro a destra sopra la
+pagina. La vede chi ha `atti.assistente` e, nelle singole voci, chi ha «Usa» su almeno una scheda della voce aperta. Risponde sui **dati presenti in AURA**: sedi, contratti, ordini di lavoro, fatture, impianti,
+scadenze, energia, affitti, prevenzione incendi. Solo lettura, solo le tabelle delle schede che il gruppo dell'utente vede; conteggi e
+somme li calcola AURA, non il modello. Sotto la risposta «Dati letti»: tabelle, righe trovate, filtri, collegamento alla pagina.
+Funziona **solo con un modello interno** che sappia chiamare le funzioni. Per testi, documenti e norme si usa Atti → Assistente.
+https://aura.statocritico.it/guida/index.html#chat-ai · https://aura.statocritico.it/assistente-ai.html#chat-ai
+
 ### Citazioni verificate
 
 Quando cita un documento l'assistente scrive `[Documento, parte N: «frase breve»]`. AURA cerca la frase nel
@@ -2061,7 +2070,8 @@ firewall. https://aura.statocritico.it/installazione.html#rete-uscita
   Regione è solo un registro.
 - **Performance** (Trasparenza) e **Ricerche e feedback** (Strumenti) oggi sono attive solo per gli
   amministratori; per gli altri risultano «in attesa di verifica».
-- La **chat dell'assistente non ha cronologia salvata**: si perde ricaricando la pagina.
+- La **chat dell'assistente non ha cronologia salvata**: si perde ricaricando la pagina. Vale anche per la Chat AI.
+- La **Chat AI** non modifica dati, non legge i moduli dei RUP non attivati né gli elenchi di referenti e non funziona con il solo modello esterno.
 - Senza **RAG** l'assistente non legge documenti caricati (resta la chat e lo specialistico sulle fonti
   ufficiali). Senza **embedding** la ricerca è solo per parole. Senza **posta in uscita** AURA non manda email né
   avvisi. Senza **motore di ricerca** configurato non c'è l'integrazione con internet.
@@ -2157,7 +2167,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
   Sezioni: 1. Prerequisiti hardware e software `#avvio-prerequisiti` · 2. Installare `#avvio-installare` · 3. Configurare per sommi capi `#avvio-configurare` · 4. Attivare l'Assistente `#avvio-assistente` · 5. Attivare la Mappa `#avvio-mappa` · 6. Generare il primo atto `#avvio-primo-atto` · E ora… `#avvio-e-ora`
 - **Assistente AI** — https://aura.statocritico.it/assistente-ai.html  
   Come funziona l'assistente AI di AURA: chat, documenti, assistente specialistico sulle norme vigenti, citazioni verificate, riservatezza, IA interna ed esterna, MCP.
-  Sezioni: Come funziona `#come-funziona` · Il modello negli affidamenti: CPV, CCNL, importi e motivazione `#contratti` · Chat: scrivere e rivedere testi `#chat` · Documenti caricati `#documenti` · Argomenti e assistente specialistico `#argomenti-specialistico` · Citazioni verificate `#citazioni` · Sicurezza e riservatezza `#sicurezza` · IA interna ed esterna `#ia-interna-esterna` · RAG dell'ente `#rag` · AURA e il protocollo MCP `#mcp` · Configurazione `#configurazione`
+  Sezioni: Come funziona `#come-funziona` · Il modello negli affidamenti: CPV, CCNL, importi e motivazione `#contratti` · Chat: scrivere e rivedere testi `#chat` · Chat AI: domande sui dati di AURA `#chat-ai` · Documenti caricati `#documenti` · Argomenti e assistente specialistico `#argomenti-specialistico` · Citazioni verificate `#citazioni` · Sicurezza e riservatezza `#sicurezza` · IA interna ed esterna `#ia-interna-esterna` · RAG dell'ente `#rag` · AURA e il protocollo MCP `#mcp` · Configurazione `#configurazione`
 - **Formazione** — https://aura.statocritico.it/formazione.html  
   Deck di slide in PDF per imparare AURA: guide di riferimento sulle funzioni e guide all'uso sui percorsi di lavoro, da proiettare o stampare.
   Sezioni: Guide di riferimento `#riferimento` · Guide all'uso `#uso`
@@ -2226,7 +2236,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 
 - **Guida** — https://aura.statocritico.it/guida/index.html  
   La guida di riferimento di AURA: tutte le voci del menu, le schede e le sotto-schede, i permessi Usa, Mostra e Inattivo, la modalità guida e la ricerca.
-  Sezioni: Come è organizzata `#come-e-organizzata` · Permessi e colori dei pulsanti `#permessi-e-colori` · La guida dentro AURA `#modalita-guida` · Come cercare `#come-cercare` · Menu `#menu`
+  Sezioni: Come è organizzata `#come-e-organizzata` · Permessi e colori dei pulsanti `#permessi-e-colori` · La guida dentro AURA `#modalita-guida` · Chat AI: chiedere i dati ad AURA `#chat-ai` · Come cercare `#come-cercare` · Menu `#menu`
 - **AURA-Home** — https://aura.statocritico.it/guida/home.html  
   Guida di AURA-Home: cose da fare, messaggio dell'ente, moduli, menu dell'utente, accesso, permessi Usa e Mostra, guida in linea.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Le parti della pagina `#parti` · Da fare `#da-fare` · I tuoi moduli `#moduli` · Il menu dell'utente `#menu-utente` · Accesso e secondo fattore `#accesso` · Voci, schede e permessi `#permessi` · Guida e suggerimenti `#guida-in-linea` · Elenchi e scheda singola `#elenchi` · Vedi anche `#vedi-anche`
@@ -2276,7 +2286,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 ### Altre pagine (piè di pagina)
 
 - **Novità** — https://aura.statocritico.it/novita.html  
-  Le novità di AURA mese per mese: modelli BIM, obblighi di trasparenza e contratti pubblicati, catasto dell'ente e Identifica, prevenzione incendi, permessi per singolo utente, dichiarazioni di conflitto di interessi, Aggiungi contratto, Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
+  Le novità di AURA mese per mese: Chat AI sui dati, modelli BIM, obblighi di trasparenza e contratti pubblicati, catasto dell'ente e Identifica, prevenzione incendi, permessi per singolo utente, dichiarazioni di conflitto di interessi, Aggiungi contratto, Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
   Sezioni: Dicembre 2026 `#2026-12` · Novembre 2026 `#2026-11`
 - **Licenza** — https://aura.statocritico.it/licenza.html  
   AURA è software libero con licenza GNU AGPL v3 o successiva, con i termini aggiuntivi di attribuzione di atti-pa.

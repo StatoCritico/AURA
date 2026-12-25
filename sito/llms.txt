@@ -66,6 +66,6 @@ https://aura.statocritico.it/AURA_PER_AGENTI.md (generato il 25/12/2026).
 
 ## Optional
 
-- [Novità](https://aura.statocritico.it/novita.html): Le novità di AURA mese per mese: modelli BIM, obblighi di trasparenza e contratti pubblicati, catasto dell'ente e Identifica, prevenzione incendi, permessi per singolo utente, dichiarazioni di conflitto di interessi, Aggiungi contratto, Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
+- [Novità](https://aura.statocritico.it/novita.html): Le novità di AURA mese per mese: Chat AI sui dati, modelli BIM, obblighi di trasparenza e contratti pubblicati, catasto dell'ente e Identifica, prevenzione incendi, permessi per singolo utente, dichiarazioni di conflitto di interessi, Aggiungi contratto, Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
 - [Licenza](https://aura.statocritico.it/licenza.html): AURA è software libero con licenza GNU AGPL v3 o successiva, con i termini aggiuntivi di attribuzione di atti-pa.
 - [Privacy](https://aura.statocritico.it/privacy.html): Informativa privacy del sito di AURA: nessun cookie, nessun tracciamento.

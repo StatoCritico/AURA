@@ -75,6 +75,7 @@ DESTINAZIONI = (INTERNO, ESTERNO)
 # aggiunta qui: l'etichetta mancante si mostra con la chiave.
 FUNZIONI: dict[str, str] = {
     "assistente": "Assistente (messaggi)",
+    "chat_ai": "Chat AI (dati di AURA)",
     "azione": "Assistente (azioni sui documenti)",
     "verifica": "Verifica degli atti",
     "dati_personali": "Dati personali (omissis)",
@@ -103,6 +104,7 @@ FUNZIONE_DEL_PROMPT: dict[str, str] = {
     "riconoscimento_sistema": "verifica",
     "dati_personali_sistema": "dati_personali",
     "assistente_sistema": "assistente",
+    "chat_dati_sistema": "chat_ai",
     "azioni_sistema": "azione",
     "redazione_sistema": "redazione",
     "relazione_sistema": "relazione",
@@ -120,7 +122,7 @@ PROMPT_DI_SERVIZIO = {"verifica_correzione", "pseudonimi_sistema"}
 
 # Rotte dell'API (blueprint) -> funzione, quando il prompt non la dice
 FUNZIONE_DELLA_ROTTA: dict[str, str] = {
-    "assistente": "assistente", "bozze": "redazione", "verifiche": "verifica", "controllo": "verifica",
+    "assistente": "assistente", "chat_ai": "chat_ai", "bozze": "redazione", "verifiche": "verifica", "controllo": "verifica",
     "trasparenza": "trasparenza", "anticorruzione": "anticorruzione", "performance": "performance",
     "relazioni": "relazione", "stato_servizi": "stato_servizi", "mcp": "mcp_server",
     "monitoraggio": "monitoraggio", "cpv": "cpv", "contratti_proposte": "affidamenti",

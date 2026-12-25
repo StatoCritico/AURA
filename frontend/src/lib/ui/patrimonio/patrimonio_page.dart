@@ -43,7 +43,11 @@ class _PatrimonioPageState extends State<PatrimonioPage> with SingleTickerProvid
     for (final (i, v) in PatrimonioPage.voci.indexed)
       if (vedeScheda(context, 'patrimonio', v.$2)) i,
   ];
-  late final TabController _schede = TabController(length: _visibili.length, vsync: this);
+  late final TabController _schede = TabController(
+    length: _visibili.length,
+    vsync: this,
+    initialIndex: VoceAttiva.primaScheda(context, [for (final i in _visibili) PatrimonioPage.voci[i].$2]),
+  );
 
   @override
   void initState() {

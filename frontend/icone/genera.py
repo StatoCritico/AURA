@@ -52,6 +52,13 @@ def fra(a: Punto, b: Punto, margine: float) -> tuple[Punto, Punto]:
     return (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k), (b[0] - (b[0] - a[0]) * k, b[1] - (b[1] - a[1]) * k)
 
 
+def rettangolo(x1: float, y1: float, x2: float, y2: float, smusso: float = 0) -> list[Punto]:
+    """Rettangolo pieno, con gli angoli tagliati di [smusso]."""
+    k = smusso
+    p = [(x1 + k, y1), (x2 - k, y1), (x2, y1 + k), (x2, y2 - k), (x2 - k, y2), (x1 + k, y2), (x1, y2 - k), (x1, y1 + k)]
+    return orario([q for i, q in enumerate(p) if k or i % 2 == 0])
+
+
 ORIGINE = (4.4, 12.0)
 CER = ((12.0, 4.4), (4.0, 18.8), (20.0, 18.8))
 ICONE = {
@@ -60,6 +67,12 @@ ICONE = {
     # Energia → CER: tre punti a triangolo con frecce nei due versi
     "aura_cer": [x for c in CER for x in punto(c, 2.5)]
                 + [x for a, b in ((CER[0], CER[1]), (CER[1], CER[2]), (CER[2], CER[0])) for x in freccia(*fra(a, b, 3.3), doppia=True, spessore=1.6, punta=3.2)],
+    # Chat AI: walkie-talkie con antenna, manopola, schermo e altoparlante
+    "aura_walkie_talkie": [
+        rettangolo(7.4, 1.6, 9.4, 8.4, 0.5), rettangolo(13.4, 5.6, 16.2, 8.4, 0.5),  # antenna e manopola
+        rettangolo(6.0, 7.6, 18.0, 9.4, 0.8), rettangolo(6.0, 20.6, 18.0, 22.4, 0.8), rettangolo(6.0, 8.2, 7.8, 21.8), rettangolo(16.2, 8.2, 18.0, 21.8),
+        rettangolo(9.2, 10.8, 14.8, 13.6, 0.3), *(rettangolo(9.2, y, 14.8, y + 1.1) for y in (15.0, 16.9, 18.8)),
+    ],
 }  # fmt: skip
 
 

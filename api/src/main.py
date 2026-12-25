@@ -59,6 +59,7 @@ from routers import riservatezza  # AURA: Amministrazione → Riservatezza
 from routers import configurazione  # AURA: configurazione delle voci del menu (colori e «?»)
 from routers import webhook  # AURA: Archivi → Webhook (Bitrix24)
 from routers import specialistica  # AURA: assistente specialistico per argomenti
+from routers import chat_ai  # AURA: Chat AI sui dati, su ogni pagina
 from routers import ricerca_documenti  # A2: ricerca nel testo dei documenti
 from routers import versioni  # R2 (MikeOSS): cronologia delle versioni dei documenti
 from routers import strumenti_mcp as strumenti_mcp_esterni  # AURA A5: strumenti MCP e approvazioni
@@ -271,6 +272,7 @@ def create_app(
     app.register_blueprint(configurazione.bp)  # AURA: configurazione delle voci del menu
     app.register_blueprint(webhook.bp)  # AURA: Archivi → Webhook
     app.register_blueprint(specialistica.bp)  # AURA: assistente specialistico per argomenti
+    app.register_blueprint(chat_ai.bp)  # AURA: Chat AI sui dati
     app.register_blueprint(ricerca_documenti.bp)  # A2: ricerca nel testo dei documenti
     app.register_blueprint(versioni.bp)  # R2 (MikeOSS): cronologia delle versioni
     app.register_blueprint(strumenti_mcp_esterni.bp)  # AURA A5: strumenti MCP e approvazioni

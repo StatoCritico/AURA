@@ -53,7 +53,11 @@ class _EnergiaPageState extends State<EnergiaPage> with SingleTickerProviderStat
     for (final (i, v) in EnergiaPage.voci.indexed)
       if (vedeScheda(context, 'energia', v.$2)) i,
   ];
-  late final TabController _schede = TabControllerGuardato(length: _visibili.length, vsync: this);
+  late final TabController _schede = TabControllerGuardato(
+    length: _visibili.length,
+    vsync: this,
+    initialIndex: VoceAttiva.primaScheda(context, [for (final i in _visibili) EnergiaPage.voci[i].$2]),
+  );
 
   void _apri(String chiave) {
     final etichetta = SchedaSedeEnergia.etichette[chiave];

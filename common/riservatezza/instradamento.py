@@ -132,6 +132,12 @@ class ClientInstradato(LlmClient):
         _per_il_registro(client, liv, esterno=client is self.esterno, pseudonimizzato=False)
         return await client._chiama(sistema, messaggi, formato=formato, redazione=redazione, assistente=assistente)
 
+    async def passo_con_strumenti(self, sistema, messaggi, strumenti, *, solo_testo=False) -> dict:
+        """Chat AI: legge i dati di AURA, quindi solo il modello interno, qualunque sia la modalità dell'ente."""
+        if self.interno is None:
+            raise UscitaBloccata("La Chat AI legge i dati di AURA e funziona solo con un modello interno")
+        return await self.interno.passo_con_strumenti(sistema, messaggi, strumenti, solo_testo=solo_testo)
+
     async def _nomi_dal_modello(self, testo: str, redazione: bool) -> list:
         """Nomi e altri dati personali trovati dal modello interno (C4, facoltativo)."""
         from common.dati_personali import DatiPersonaliNonDisponibili, trova_dati_personali

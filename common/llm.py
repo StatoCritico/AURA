@@ -130,6 +130,8 @@ SEGNAPOSTO = {
     "dati_personali_utente": {"parte", "testo_atto"},
     "assistente_sistema": set(),
     "assistente_documenti": {"passaggi", "domanda"},
+    # AURA: Chat AI sui dati (common/chat_dati.py, api/src/routers/chat_ai.py)
+    "chat_dati_sistema": {"tabelle", "oggi", "pagina"},
     "azioni_sistema": set(),
     "azione_riassunto_parte": {"documento", "parti", "testo", "istruzioni"},
     "azione_riassunto": {"documento", "contenuto", "istruzioni"},
@@ -200,7 +202,7 @@ SEGNAPOSTO_ESTERNI = {
 # sistema della chat è uno solo). Un test verifica che i file contengano REGOLA_ISTRUZIONI.
 PROMPT_CON_REGOLA = {
     "verifica_sistema", "coerenza_sistema", "riconoscimento_sistema", "dati_personali_sistema",
-    "assistente_sistema", "assistente_documenti", "azioni_sistema", "importazione_sistema",
+    "assistente_sistema", "assistente_documenti", "chat_dati_sistema", "azioni_sistema", "importazione_sistema",
     "specialistica_sistema", "specialistica_domanda", "ccnl_sistema", "cpv_sistema",
     "motivazione_sistema", "fattura_sistema",
 }
@@ -362,6 +364,13 @@ class LlmClient:
                                                    assistente=assistente)  # fmt: skip
             chiamata.risposta = contenuto
             return contenuto
+
+    async def passo_con_strumenti(self, sistema: str, messaggi: list[dict], strumenti: list[dict], *,
+                                  solo_testo: bool = False) -> dict:  # fmt: skip
+        """Un passo della Chat AI (common/chat_dati.py): il modello risponde o chiede di usare uno strumento.
+        Restituisce il messaggio dell'assistente nella forma dell'API compatibile OpenAI (`content`,
+        `tool_calls`), da rimettere nella conversazione com'è. [solo_testo]: deve rispondere, senza altri strumenti."""
+        raise LlmError(f"Il modello configurato ({self.provider}) non può usare gli strumenti della Chat AI")
 
     async def _chiama_modello(
         self,
@@ -552,16 +561,36 @@ class ClientCompatibileOpenAI(LlmClient):
                 "type": "json_schema",
                 "json_schema": {"name": formato.__name__, "schema": formato.model_json_schema()},
             }
+        messaggio = await self._messaggio(payload, self.timeout_redazione if redazione else self.timeout)
         try:
-            r = await self._http.post(
-                self._url,
-                json=payload,
-                timeout=self.timeout_redazione if redazione else self.timeout,
-            )
+            return messaggio["content"]
+        except KeyError as e:
+            raise LlmError(f"Chiamata al modello fallita: {e}") from e
+
+    async def passo_con_strumenti(self, sistema: str, messaggi: list[dict], strumenti: list[dict], *,
+                                  solo_testo: bool = False) -> dict:  # fmt: skip
+        async with registro_ia.chiamata_llm(self, sistema, messaggi) as chiamata:
+            chiamata.modello_usato(self)
+            payload: dict = {
+                "model": self.modello,
+                "messages": [{"role": "system", "content": sistema}, *messaggi],
+                "tools": strumenti,
+                "tool_choice": "none" if solo_testo else "auto",
+            }
+            if self.temperatura is not None:  # scelta degli strumenti: la temperatura delle valutazioni
+                payload["temperature"] = self.temperatura
+            messaggio = await self._messaggio(payload, self.timeout)
+            chiamata.risposta = messaggio.get("content") or ""
+            return messaggio
+
+    async def _messaggio(self, payload: dict, limite: float) -> dict:
+        """Il messaggio dell'assistente dalla risposta del gateway; ogni problema diventa LlmError."""
+        try:
+            r = await self._http.post(self._url, json=payload, timeout=limite)
             r.raise_for_status()
             dati = r.json()
             log.debug("Token usati: %s", dati.get("usage"))
-            return dati["choices"][0]["message"]["content"]
+            return dati["choices"][0]["message"]
         except httpx.HTTPStatusError as e:
             log.warning(
                 "Chiamata a %s (%s) fallita: HTTP %d %s",
@@ -572,7 +601,6 @@ class ClientCompatibileOpenAI(LlmClient):
             )
             raise LlmError(f"Chiamata al modello fallita: HTTP {e.response.status_code}") from e
         except httpx.TimeoutException as e:
-            limite = self.timeout_redazione if redazione else self.timeout
             log.warning("Chiamata a %s (%s) fallita: nessuna risposta in %.0f s", self.provider, self.modello, limite)
             raise LlmError(f"Il modello non ha risposto entro {limite:.0f} secondi") from e
         except (httpx.HTTPError, KeyError, IndexError, ValueError) as e:

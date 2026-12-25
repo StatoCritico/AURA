@@ -116,6 +116,25 @@ a { color: var(--primary); }
 .guida-btn { height: 72px; padding: 0 16px; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px; color: var(--on-surface-variant); cursor: help; font-size: 14px; font-weight: 500; letter-spacing: .1px; }
 .guida-btn.attivo { color: var(--primary); }
+.chat-btn { margin-left: auto; cursor: pointer; }
+.chat-btn.attivo { color: var(--primary); background: rgba(53, 97, 142, .08); }
+/* riquadro della Chat AI: un quarto dello schermo a destra, sopra la pagina */
+.chat-ai { position: fixed; right: 0; bottom: 0; width: clamp(340px, 25vw, 560px); background: var(--surface); box-shadow: -2px 2px 12px rgba(0, 0, 0, .25);
+  display: flex; flex-direction: column; pointer-events: auto; font-size: 14px; line-height: 20px; }
+.chat-ai .ca-tit { display: flex; align-items: center; gap: 8px; padding: 2px 4px 2px 14px; background: var(--sc-low); border-bottom: 1px solid var(--outline-variant); }
+.chat-ai .ca-tit > .ic { color: var(--primary); width: 20px; height: 20px; }
+.chat-ai .ca-corpo { flex: 1; overflow: auto; padding: 12px; }
+.chat-ai .ca-io { background: var(--primary-container); border-radius: 10px; padding: 10px; margin: 0 0 10px 28px; width: fit-content; margin-left: auto; }
+.chat-ai .ca-ai { background: var(--sc-highest); border-radius: 10px; padding: 10px; }
+.chat-ai table { border-collapse: collapse; width: 100%; font-size: 12px; line-height: 16px; margin: 8px 0; }
+.chat-ai th, .chat-ai td { border: 1px solid var(--outline); padding: 4px 6px; text-align: left; }
+.chat-ai .ca-dati { font-size: 12px; color: var(--on-surface-variant); margin-top: 8px; }
+.chat-ai .ca-chip { display: inline-block; border: 1px solid var(--outline-variant); border-radius: 8px; padding: 4px 10px; margin: 4px 6px 0 0; background: var(--surface); color: var(--on-surface); }
+.chat-ai .ca-campo { display: flex; gap: 8px; align-items: center; padding: 0 8px 4px 12px; }
+.chat-ai .ca-campo .cc { flex: 1; border: 1px solid var(--outline); border-radius: 4px; padding: 10px 12px; color: var(--on-surface-variant); }
+.chat-ai .ca-invia { width: 40px; height: 40px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; }
+.chat-ai .ca-invia .ic { fill: #fff; color: #fff; width: 20px; height: 20px; }
+.chat-ai .ca-nota { font-size: 11px; line-height: 16px; color: var(--on-surface-variant); padding: 0 12px 8px; }
 .guida-btn:hover { background: rgba(66, 71, 78, .08); }
 
 /* riga unica delle tabelle (BarraSecondaria) */

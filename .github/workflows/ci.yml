@@ -58,6 +58,7 @@ jobs:
           python test_archivi_api.py
           python test_stato_servizi_api.py
           python test_mcp_api.py
+          python test_chat_ai_api.py
           python test_monitoraggio_api.py
           python test_riservatezza_api.py
           python test_cronologia_api.py

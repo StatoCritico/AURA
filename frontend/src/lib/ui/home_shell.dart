@@ -27,6 +27,7 @@ import 'procedimento/procedimento_page.dart';
 import 'secondo_fattore.dart' show mostraSecondoFattore; // AURA S1
 import 'assistente/assistente_page.dart';
 import 'atti_page.dart';
+import 'chat_ai.dart';
 import 'colori_voci.dart';
 import 'comuni.dart';
 import 'home_page.dart';
@@ -88,10 +89,13 @@ class _HomeShellState extends State<HomeShell> {
 
   /// Le pagine aperte dalla voce del menu (dettagli, editor): stanno nell'area dei contenuti,
   /// con il menu sempre visibile.
-  _PagineAperte _pagine = _PagineAperte();
+  late _PagineAperte _pagine = _PagineAperte(_chat.pagineAperte);
 
   /// La chat dell'assistente sta qui: resta cambiando voce del menu e si perde all'uscita.
   final _conversazione = ConversazioneAssistente();
+
+  /// Chat AI (25/12/2026): il riquadro con il walkie-talkie e la sua conversazione, su ogni voce.
+  final _chat = StatoChatAi();
 
   @override
   void initState() {
@@ -136,6 +140,7 @@ class _HomeShellState extends State<HomeShell> {
     // la configurazione resta: la rilegge la HomeShell successiva (es. dopo un nuovo accesso)
     ConfigurazioneVoci.istanza.removeListener(_suConfigurazione);
     _conversazione.dispose();
+    _chat.dispose();
     super.dispose();
   }
 
@@ -182,7 +187,8 @@ class _HomeShellState extends State<HomeShell> {
       _sottoscheda = sottoscheda;
       _contrattoAtto = contratto;
       _generazione++;
-      _pagine = _PagineAperte();
+      _pagine = _PagineAperte(_chat.pagineAperte);
+      _chat.pagineAperte(1);
     });
   }
 
@@ -553,7 +559,7 @@ class _HomeShellState extends State<HomeShell> {
     );
 
     // Solo la pagina selezionata, con una chiave nuova a ogni selezione: niente dati vecchi
-    final contenuto = VoceAttiva(chiave: voci[indice].chiave, child: Navigator(
+    final contenuto = VoceAttiva(chiave: voci[indice].chiave, scheda: _scheda, child: Navigator(
       key: ValueKey(_generazione),
       observers: [_pagine],
       // AURA: le voci senza schede (Home, Energia) con il permesso del gruppo sulla
@@ -565,10 +571,12 @@ class _HomeShellState extends State<HomeShell> {
             : voci[indice].pagina,
       ),
     ));
+    _chat.pagina = voci[indice].chiave;
+    final conChat = vedeChatAi(widget.utente, voci[indice].chiave);
     // Il frame centrale: in alto la barra fissa con il nome della macrovoce (sotto, le pagine
     // mettono la loro barra delle schede, anch'essa fissa); scorre solo il contenuto
     final centrale = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _BarraVoce(voce: voci[indice], ente: widget.utente.ente.nome),
+      _BarraVoce(voce: voci[indice], ente: widget.utente.ente.nome, chat: conChat ? _chat : null),
       const Divider(height: 1),
       Expanded(child: contenuto),
     ]);
@@ -586,7 +594,7 @@ class _HomeShellState extends State<HomeShell> {
             voci: [for (final v in voci) _voceMenu(v)],
           ),
           const VerticalDivider(width: 1),
-          Expanded(child: centrale),
+          Expanded(child: _conChat(centrale, conChat, voci[indice].chiave, misura.width)),
         ]),
       );
     }
@@ -594,12 +602,42 @@ class _HomeShellState extends State<HomeShell> {
     return Scaffold(
       appBar: AppBar(
         title: Text(voci[indice].etichetta),
-        actions: [menuUtente],
+        actions: [if (conChat) _chatInAlto(), menuUtente],
       ),
       drawer: _pannelloVoci(voci, indice),
-      body: contenuto,
+      body: _conChat(contenuto, conChat, voci[indice].chiave, misura.width, telefono: true),
     );
   }
+
+  /// L'area della pagina con il riquadro della Chat AI sopra, a destra, quando è aperto: circa un quarto dello
+  /// schermo, tutta la larghezza sul telefono. Lo Stack c'è sempre, così aprendo il riquadro la pagina non si ricrea.
+  Widget _conChat(Widget pagina, bool conChat, String voce, double schermo, {bool telefono = false}) {
+    if (!conChat) return pagina;
+    return LayoutBuilder(
+      builder: (context, vincoli) => Stack(key: _chat.area, fit: StackFit.expand, children: [
+        Positioned.fill(child: ChatAi(stato: _chat, child: pagina)),
+        ListenableBuilder(
+          listenable: _chat,
+          builder: (context, _) => !_chat.aperta
+              ? const SizedBox.shrink()
+              : Positioned(
+                  top: _chat.alto,
+                  right: 0,
+                  bottom: 0,
+                  width: telefono ? vincoli.maxWidth : PannelloChatAi.larghezza(schermo, vincoli.maxWidth),
+                  child: PannelloChatAi(stato: _chat, utente: widget.utente, pagina: voce, chiudiAprendo: telefono),
+                ),
+        ),
+      ]),
+    );
+  }
+
+  /// Sul telefono, il pulsante nella barra in alto quando la pagina non ha una barra delle schede.
+  Widget _chatInAlto() => ListenableBuilder(
+        listenable: _chat,
+        builder: (context, _) =>
+            _chat.inBarra ? const SizedBox.shrink() : PulsanteChatAi(stato: _chat, soloIcona: true, nellaBarra: false),
+      );
 
   /// La voce del menu laterale con il colore del suo stato (colori_voci.dart: Usa blu come
   /// sempre, Mostra verde, non configurata arancio), il puntino arancio se lo è solo qualche
@@ -892,10 +930,14 @@ class _VoceLaterale extends StatelessWidget {
 /// Barra fissa in alto nel frame centrale: icona e nome della macrovoce aperta, a destra il
 /// nome dell'ente. Non scorre con il contenuto.
 class _BarraVoce extends StatelessWidget {
-  const _BarraVoce({required this.voce, required this.ente});
+  const _BarraVoce({required this.voce, required this.ente, this.chat});
 
   final _Voce voce;
   final String ente;
+
+  /// Chat AI: il pulsante sta qui, all'estrema destra, solo quando la pagina non ha una barra delle schede (AURA-Home,
+  /// pagine di dettaglio); altrimenti sta in quella, oltre il «Guida». Null: l'utente non la vede.
+  final StatoChatAi? chat;
 
   @override
   Widget build(BuildContext context) {
@@ -905,8 +947,9 @@ class _BarraVoce extends StatelessWidget {
       child: SizedBox(
         height: 44,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.only(left: 16),
           child: Row(children: [
+            Expanded(child: Row(children: [
             Icon(voce.icona, size: 20, color: tema.colorScheme.primary),
             const SizedBox(width: 10),
             Flexible(
@@ -921,6 +964,15 @@ class _BarraVoce extends StatelessWidget {
                 textAlign: TextAlign.end,
               ),
             ),
+            ])),
+            if (chat case final c?)
+              ListenableBuilder(
+                listenable: c,
+                builder: (context, _) =>
+                    c.inBarra ? const SizedBox(width: 16) : PulsanteChatAi(stato: c, soloIcona: true, nellaBarra: false),
+              )
+            else
+              const SizedBox(width: 16),
           ]),
         ),
       ),
@@ -930,18 +982,38 @@ class _BarraVoce extends StatelessWidget {
 
 /// Tiene l'elenco delle pagine aperte nell'area dei contenuti.
 class _PagineAperte extends NavigatorObserver {
+  _PagineAperte(this.suCambio);
+
+  /// Quante pagine intere ci sono (i menu a comparsa non contano): la Chat AI sceglie dove mettere il pulsante.
+  final ValueChanged<int> suCambio;
+
   final rotte = <Route<dynamic>>[];
 
+  void _avvisa() => suCambio(rotte.whereType<PageRoute<dynamic>>().length);
+
   @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => rotte.add(route);
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    rotte.add(route);
+    _avvisa();
+  }
+
   @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => rotte.remove(route);
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    rotte.remove(route);
+    _avvisa();
+  }
+
   @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => rotte.remove(route);
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    rotte.remove(route);
+    _avvisa();
+  }
+
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
     rotte.remove(oldRoute);
     if (newRoute != null) rotte.add(newRoute);
+    _avvisa();
   }
 }
 

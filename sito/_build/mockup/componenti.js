@@ -79,7 +79,15 @@ function barraSchede(schede, aperta, o = {}) {
   }).join('');
   const guida = o.guida === false ? '' : `<div class="guida-btn ${o.guidaAttiva ? 'attivo' : ''}" data-ui="pulsante-guida" data-tip="Guida: poi fai clic su una voce o su un controllo">` +
     `${soloTesto ? '' : ic('help_outline')}<span>Guida</span></div>`;
-  return `<div class="${cls}"${attr({ 'data-ui': o.ui || 'barra-schede' })}><div class="schede" role="tablist">${voci}</div>${guida}${o.destra || ''}</div>`;
+  return `<div class="${cls}"${attr({ 'data-ui': o.ui || 'barra-schede' })}><div class="schede" role="tablist">${voci}</div>${guida}${o.destra || ''}${o.guida === false ? '' : pulsanteChatAi(soloTesto)}</div>`;
+}
+
+/** Walkie-talkie (IconeAura del frontend, frontend/icone/genera.py). */
+const ICONA_CHAT_AI = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 1.6h1l.5.5v5.5h4V6.1l.5-.5h1.8l.5.5v1.5h1l.8.8v13.2l-.8.8H6.8l-.8-.8V8.4l.8-.8h.6V2.1zM7.8 9.4v11.2h8.4V9.4zM9.5 10.8h5l.3.3v2.2l-.3.3h-5l-.3-.3v-2.2zM9.2 15h5.6v1.1H9.2zm0 1.9h5.6V18H9.2zm0 1.9h5.6v1.1H9.2z" fill-rule="evenodd"/></svg>';
+
+/** Pulsante «Chat AI», all'estrema destra della barra di primo livello, oltre il «Guida». */
+function pulsanteChatAi(soloTesto) {
+  return `<div class="guida-btn chat-btn" data-ui="pulsante-chat-ai" data-tip="Chat AI: fai una domanda sui dati di AURA">${soloTesto ? '' : ICONA_CHAT_AI}<span>Chat AI</span></div>`;
 }
 
 /** Riga unica delle tabelle (BarraSecondaria): sottovoci a sinistra, filtri al centro, Elenco/Scheda singola a destra. */
