@@ -135,7 +135,8 @@ class _ContrattiPubblicatiPageState extends State<ContrattiPubblicatiPage> {
                   '${e['titolo']}: ${switch (e) {
                     {'configurato': false} => 'manca l\'indirizzo',
                     {'controllato_il': null} => 'non ancora letto',
-                    {'controllo': {'esito': 'errore'}} => 'non letto, valgono i dati di prima',
+                    {'controllo': {'esito': 'errore', 'elementi': final int _}} => 'non letto, valgono i dati di prima',
+                    {'controllo': {'esito': 'errore'}} => 'non letto',
                     _ => '${(e['controllo'] as Map?)?['elementi'] ?? 0} righe, lette il ${formatData(e['controllato_il'])}',
                   }}',
               ].join(' · '), style: Theme.of(context).textTheme.bodySmall),
@@ -143,13 +144,14 @@ class _ContrattiPubblicatiPageState extends State<ContrattiPubblicatiPage> {
             Padding(padding: const EdgeInsets.fromLTRB(12, 4, 12, 8), child: Text(vista.$3)),
             const Divider(height: 1),
             Expanded(
-              child: !letti
+              // i contratti senza CIG non dipendono dalla lettura del sito
+              child: !letti && _vista != 'senza_cig'
                   ? const Center(
                       child: Padding(
                         padding: EdgeInsets.all(24),
                         child: Text(
-                          'Nessun elenco del sito è stato ancora letto.\nIn Trasparenza → Obblighi scrivi gli indirizzi degli '
-                          'elenchi dei contratti e premi «Controlla ora il sito».',
+                          'Nessun elenco del sito è stato ancora letto.\nIn Trasparenza → Obblighi controlla gli indirizzi degli '
+                          'elenchi dei contratti e il motivo scritto sotto «Pagina non letta», poi premi «Controlla ora il sito».',
                           textAlign: TextAlign.center,
                         ),
                       ),

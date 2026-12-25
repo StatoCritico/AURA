@@ -739,6 +739,21 @@
      "sottoschede": []
     },
     {
+     "chiave": "collegamenti",
+     "etichetta": "Collegamenti",
+     "permesso": "procedimento.collegamenti",
+     "icona_material": "aura_collegamenti",
+     "descrizione": "I ruoli professionali di un contratto di lavori e gli incarichi e servizi che li coprono.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Scegli i ruoli",
+      "Collega un incarico"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
      "chiave": "fasi",
      "etichetta": "Fasi",
      "permesso": "procedimento.fasi",
@@ -804,6 +819,23 @@
      "sottoschede": []
     },
     {
+     "chiave": "revisione",
+     "etichetta": "Revisione prezzi",
+     "permesso": "procedimento.revisione",
+     "icona_material": "price_change_outlined",
+     "descrizione": "Adeguamento straordinario, revisione dei prezzi e indici TOL secondo le regole del 2026, dal file di contabilità in Excel, CSV, OpenOffice o XPWE. È la stessa scheda di Contabilità.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Nuovo adeguamento",
+      "Nuova revisione",
+      "Importa dal file ISTAT",
+      "Prospetto"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": []
+    },
+    {
      "chiave": "riepilogo",
      "etichetta": "Riepilogo",
      "permesso": "procedimento.riepilogo",
@@ -830,38 +862,6 @@
      "comandi": [
       "CRE / Collaudo",
       "Redigi"
-     ],
-     "stato": "attiva",
-     "in_arrivo": false,
-     "sottoschede": []
-    },
-    {
-     "chiave": "collegamenti",
-     "etichetta": "Collegamenti",
-     "permesso": "procedimento.collegamenti",
-     "icona_material": "aura_collegamenti",
-     "descrizione": "I ruoli professionali di un contratto di lavori e gli incarichi e servizi che li coprono.",
-     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
-     "comandi": [
-      "Scegli i ruoli",
-      "Collega un incarico"
-     ],
-     "stato": "attiva",
-     "in_arrivo": false,
-     "sottoschede": []
-    },
-    {
-     "chiave": "revisione",
-     "etichetta": "Revisione prezzi",
-     "permesso": "procedimento.revisione",
-     "icona_material": "price_change_outlined",
-     "descrizione": "Adeguamento straordinario, revisione dei prezzi e indici TOL secondo le regole del 2026, dal file di contabilità in Excel, CSV, OpenOffice o XPWE. È la stessa scheda di Contabilità.",
-     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
-     "comandi": [
-      "Nuovo adeguamento",
-      "Nuova revisione",
-      "Importa dal file ISTAT",
-      "Prospetto"
      ],
      "stato": "attiva",
      "in_arrivo": false,

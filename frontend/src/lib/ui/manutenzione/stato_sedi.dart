@@ -101,7 +101,7 @@ class FiltroStato extends StatelessWidget {
               PopupMenuItem(
                 value: chiave,
                 padding: EdgeInsets.zero,
-                child: PointerInterceptor(
+                child: VoceSopraIframe(
                   child: ListTile(
                     dense: true,
                     leading: chiave.isEmpty

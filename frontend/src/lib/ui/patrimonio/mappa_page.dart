@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:pointer_interceptor/pointer_interceptor.dart';
 
 import '../comuni.dart';
 import '../crediti.dart';
@@ -432,7 +431,7 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> with VistaMappaModo<M
           PopupMenuItem(
             value: i,
             padding: EdgeInsets.zero,
-            child: PointerInterceptor(child: ListTile(dense: true, title: Text(voci[i]), selected: i == valore)),
+            child: VoceSopraIframe(child: ListTile(dense: true, title: Text(voci[i]), selected: i == valore)),
           ),
       ],
       child: InputDecorator(
@@ -473,7 +472,7 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> with VistaMappaModo<M
           PopupMenuItem(
             value: valore,
             padding: EdgeInsets.zero,
-            child: PointerInterceptor(child: ListTile(dense: true, title: Text(testo), selected: valore == _ambito)),
+            child: VoceSopraIframe(child: ListTile(dense: true, title: Text(testo), selected: valore == _ambito)),
           ),
       ],
       child: InputDecorator(

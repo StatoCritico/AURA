@@ -402,7 +402,7 @@ class PulsanteScarica extends StatelessWidget {
               PopupMenuItem(
                 value: v.key,
                 padding: EdgeInsets.zero,
-                child: PointerInterceptor(child: ListTile(dense: true, title: Text(v.value))),
+                child: VoceSopraIframe(child: ListTile(dense: true, title: Text(v.value))),
               ),
           ],
           child: IgnorePointer(

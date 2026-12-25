@@ -69,8 +69,8 @@ class VociMenu(unittest.TestCase):
                           "Programma e risorse", "Documento di strategia", "Riferimenti"])  # fmt: skip
         # 23/12/2026: Procedimento nasce con i permessi di Contratti e di «I miei atti»
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["procedimento"]],
-                         ["Quadro economico", "Fasi", "Attività", "Corrispondenza", "Protocollo", "Riepilogo", "CRE e collaudo", "Collegamenti",
-                          "Revisione prezzi"])  # fmt: skip
+                         ["Quadro economico", "Collegamenti", "Fasi", "Attività", "Corrispondenza", "Protocollo", "Revisione prezzi", "Riepilogo",
+                          "CRE e collaudo"])  # fmt: skip
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["contabilita"]][0], "Riepilogo")
         self.assertIn("contabilita.prezzari", G.FOGLIE)  # 24/12/2026: i prezzari solo qui
         self.assertEqual(G.voci_precedenti("procedimento.fasi"), ("contratti.contratti", "contratti"))

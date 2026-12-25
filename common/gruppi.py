@@ -67,14 +67,14 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("atti.modelli", "Modelli e checklist", "atti"),
     ("procedimento", "Procedimento", None),  # 23/12/2026: fasi e attività di un affidamento (common/procedimento)
     ("procedimento.quadro", "Quadro economico", "procedimento"),  # si scrive prima dell'appalto
+    ("procedimento.collegamenti", "Collegamenti", "procedimento"),
     ("procedimento.fasi", "Fasi", "procedimento"),
     ("procedimento.attivita", "Attività", "procedimento"),
     ("procedimento.corrispondenza", "Corrispondenza", "procedimento"),
     ("procedimento.protocollo", "Protocollo", "procedimento"),
+    ("procedimento.revisione", "Revisione prezzi", "procedimento"),  # adeguamento e revisione: la stessa scheda di Contabilità
     ("procedimento.riepilogo", "Riepilogo", "procedimento"),  # la stessa scheda di Contabilità → Riepilogo
     ("procedimento.certificato", "CRE e collaudo", "procedimento"),
-    ("procedimento.collegamenti", "Collegamenti", "procedimento"),
-    ("procedimento.revisione", "Revisione prezzi", "procedimento"),  # adeguamento e revisione: la stessa scheda di Contabilità
     ("contabilita", "Contabilità", None),  # 23/12/2026: documenti dai file XPWE, fatture, quadro economico (common/contabilita)
     ("contabilita.riepilogo", "Riepilogo", "contabilita"),  # la stessa scheda di Procedimento → Riepilogo
     ("contabilita.fatture", "Fatture", "contabilita"),
@@ -335,6 +335,11 @@ PREDEFINITI: dict[str, tuple[str, tuple[str, ...]]] = {
 BLOCCATI = (ADMIN, VISITATORI)
 
 
+# voci di tutti gli utenti, fuori dai permessi (utente, 25/12/2026): AURA-Home con il messaggio di benvenuto. «Mostra» e non
+# «Usa»: /tabelle/scarica accetta la voce `home`, e chi ha solo «Mostra» non deve poter scaricare le tabelle passando da lì
+SEMPRE: dict[str, str] = {"home": MOSTRA}
+
+
 def permesso_bloccato(codice: str) -> str | None:
     """Permesso fisso di tutte le voci (None: modificabile): solo Admin, tutto `usa`."""
     return {ADMIN: USA}.get(codice)
@@ -372,7 +377,7 @@ def permesso_iniziale(codice: str, voce: str | None = None) -> str:
     """Permesso con cui nasce una voce (scheda o principale): Admin usa; per le schede di
     [PREDEFINITI_SCHEDE] quello del gruppo; gli altri quello di [PREDEFINITI_VOCI] per la voce
     principale, altrimenti mostra (poi si personalizza)."""
-    if fisso := permesso_bloccato(codice):
+    if fisso := permesso_bloccato(codice) or SEMPRE.get(voce or ""):
         return fisso
     if (scheda := PREDEFINITI_SCHEDE.get(voce or "")) is not None:
         return scheda.get(codice, scheda.get(None, MOSTRA))
@@ -440,7 +445,7 @@ async def voci_gruppo(sessione: AsyncSession, gruppo: Gruppo) -> dict[str, str]:
         return {voce: fisso for voce in FOGLIE}
     righe = {v.voce: v.permesso for v in (await sessione.scalars(
         select(GruppoVoce).where(GruppoVoce.gruppo_id == gruppo.id))).all()}  # fmt: skip
-    return {voce: righe.get(voce) or permesso_iniziale(gruppo.codice, voce) for voce in FOGLIE}
+    return {voce: righe.get(voce) or permesso_iniziale(gruppo.codice, voce) for voce in FOGLIE} | SEMPRE
 
 
 async def gruppo_effettivo(sessione: AsyncSession, user: User) -> Gruppo:
@@ -463,7 +468,7 @@ DA_GRUPPO = "gruppo"  # nella sottoscheda «Singoli utenti»: nessun permesso pe
 async def voci_personali(sessione: AsyncSession, user: User) -> dict[str, str]:
     """Permessi personali dell'utente (21/12/2026): voce -> permesso, solo quelli diversi da «da gruppo»."""
     righe = (await sessione.scalars(select(UtenteVoce).where(UtenteVoce.user_id == user.id))).all()
-    return {r.voce: r.permesso for r in righe if r.voce in FOGLIE and r.permesso in PERMESSI}
+    return {r.voce: r.permesso for r in righe if r.voce in FOGLIE and r.voce not in SEMPRE and r.permesso in PERMESSI}
 
 
 async def voci_utente(sessione: AsyncSession, user: User) -> tuple[Gruppo, dict[str, str]]:

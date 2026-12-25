@@ -923,7 +923,7 @@ class _SelettoreSchede extends StatelessWidget {
                 PopupMenuItem(
                   value: i,
                   padding: EdgeInsets.zero,
-                  child: PointerInterceptor(
+                  child: VoceSopraIframe(
                     child: ListTile(
                       leading: s.icona,
                       title: Text(s.testo),
@@ -974,6 +974,19 @@ class IconaElimina extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Icon(Icons.delete_outline, size: size, color: attiva ? Theme.of(context).colorScheme.error : null);
+}
+
+/// Contenuto di una voce di menu che può aprirsi sopra un iframe (mappa, PDF, editor): i clic arrivano al menu su tutta la
+/// riga. Con il solo PointerInterceptor rispondeva soltanto il testo: nel resto della riga il clic finiva nell'intercettore
+/// (25/12/2026, menu «Scarica»). Nei PopupMenuItem usare questo, con `padding: EdgeInsets.zero`.
+class VoceSopraIframe extends StatelessWidget {
+  const VoceSopraIframe({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      PointerInterceptor(child: Listener(behavior: HitTestBehavior.opaque, child: child));
 }
 
 /// Mostra il risultato di un Future con indicatore di caricamento ed errore riprovabile.

@@ -127,7 +127,7 @@ class _SingoliUtentiPageState extends State<SingoliUtentiPage> {
     final delGruppo = dati['del_gruppo'] as Map;
     final bloccato = dati['bloccato'] == true;
     final gruppo = (dati['gruppo'] as Map)['nome'];
-    final principali = [for (final v in vociMenu) if (v.principale == null) v];
+    final principali = [for (final v in vociMenu) if (v.principale == null && !vociSempre.contains(v.chiave)) v];
     List<VocePermessi> schedeDi(VocePermessi p) => [for (final v in vociMenu) if (v.principale == p.chiave) v];
 
     Widget scelta(List<String> chiavi) {

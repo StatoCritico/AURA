@@ -276,14 +276,13 @@ class _HomeShellState extends State<HomeShell> {
         const _Voce('amministrazione', 'Amministrazione', Icons.admin_panel_settings_outlined, AdminPage()),
     ];
     // la pagina iniziale, aperta dopo l'accesso: da lì si va ai moduli (solo quelli attivi);
-    // senza permesso non c'è, a meno che non resti nessun'altra voce
+    // la vedono tutti, non dipende dai permessi (25/12/2026)
     return [
-      if (u.vedeVoce('home') || moduli.isEmpty)
-        _Voce('home', 'AURA-Home', Icons.home_outlined, HomePage(
-          utente: u,
-          moduli: [for (final m in moduli) if (m.attiva) (m.etichetta, m.icona)],
-          onApri: _apri,
-        )),
+      _Voce('home', 'AURA-Home', Icons.home_outlined, HomePage(
+        utente: u,
+        moduli: [for (final m in moduli) if (m.attiva) (m.etichetta, m.icona)],
+        onApri: _apri,
+      )),
       ...moduli,
     ];
   }

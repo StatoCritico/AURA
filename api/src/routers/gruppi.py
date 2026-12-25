@@ -87,7 +87,7 @@ async def elenco_gruppi():
     conteggi = await _conteggi(sessione, gruppi)
     risposta = {
         "voci": [{"chiave": k, "etichetta": e, "principale": p, "memorizzata": k in G.FOGLIE}
-                 for k, e, p in G.VOCI_MENU],
+                 for k, e, p in G.VOCI_MENU if k not in G.SEMPRE],
         "permessi": list(G.PERMESSI),
         "ruoli": list(Ruolo.TUTTI),
         "gruppi": [await _gruppo_out(sessione, g, conteggi.get(g.id, 0)) for g in gruppi],

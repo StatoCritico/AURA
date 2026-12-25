@@ -9,12 +9,14 @@ Tre forme, riconosciute dalla pagina:
   sequenza;
 - **pagina**: qualunque altra; se ne ricava solo la data («Ultimo aggiornamento: …»).
 
-Tutte le richieste passano da common/rete.py (solo indirizzi pubblici, dimensione massima).
+Tutte le richieste passano da common/rete.py (solo indirizzi pubblici, dimensione massima). Il sito dell'ente che, visto dal
+server, risponde con un indirizzo interno si ammette con TRASPARENZA_HOST_INTERNI (nomi esatti, solo https).
 """
 
 from __future__ import annotations
 
 import asyncio
+import os
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -154,11 +156,21 @@ def _con_parametri(url: str, **parametri: str) -> str:
     return urlunparse(p._replace(query=urlencode([*resto, *parametri.items()]), fragment=""))
 
 
+def host_interni() -> frozenset[str]:
+    return rete.elenco_host(os.environ.get("TRASPARENZA_HOST_INTERNI"))
+
+
+def motivo_rifiuto(url: str) -> str | None:
+    """Come rete.motivo_rifiuto, ma i siti elencati in TRASPARENZA_HOST_INTERNI passano. Bloccante (DNS)."""
+    return None if rete.host_ammesso(url, host_interni()) else rete.motivo_rifiuto(url)
+
+
 async def _scarica(client: httpx.AsyncClient, url: str) -> bytes:
     try:
-        r = await rete.scarica(client, url, timeout=TIMEOUT)
+        r = await rete.scarica(client, url, timeout=TIMEOUT, host_interni=host_interni())
     except rete.UrlNonConsentito as e:
-        raise PaginaNonLetta(str(e)) from e
+        raise PaginaNonLetta(f"{e}. Se è il sito dell'ente, chi gestisce il server controlla che il nome si risolva "
+                             "e lo aggiunge a TRASPARENZA_HOST_INTERNI") from e  # fmt: skip
     except httpx.HTTPError as e:
         raise PaginaNonLetta(f"Il sito non risponde ({type(e).__name__})") from e
     if r.stato >= 400:

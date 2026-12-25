@@ -106,6 +106,26 @@ class Reindirizzamenti(unittest.TestCase):
                 asyncio.run(prova())
             self.assertEqual(chieste, ["https://sito.example/"])  # l'indirizzo interno non è contattato
 
+    def test_host_interno_ammesso_dall_amministratore(self):
+        ammessi = rete.elenco_host(" Sito.Ente.example , ")
+        self.assertTrue(rete.host_ammesso("https://sito.ente.example/x", ammessi))
+        for url in ("http://sito.ente.example/", "https://sito.ente.example:8443/", "https://altro.ente.example/",
+                    "https://sito.ente.example.evil.test/", "https://sito.ente.example:abc/"):  # fmt: skip
+            self.assertFalse(rete.host_ammesso(url, ammessi), url)
+        pagine = {"https://sito.ente.example/": httpx.Response(200, text="ok"),
+                  "https://sito.ente.example/via": httpx.Response(302, headers={"Location": "http://10.0.0.5/"})}  # fmt: skip
+
+        async def prova(url, host):
+            async with self._client(pagine, []) as http:
+                return (await rete.scarica(http, url, host_interni=host)).stato
+
+        with _pubblico("nessuno"), mock.patch.object(rete, "_ip_connesso", return_value="172.28.0.9"):
+            self.assertEqual(asyncio.run(prova("https://sito.ente.example/", ammessi)), 200)
+            with self.assertRaises(rete.UrlNonConsentito):  # senza eccezione resta vietato
+                asyncio.run(prova("https://sito.ente.example/", frozenset()))
+            with self.assertRaises(rete.UrlNonConsentito):  # il reindirizzamento altrove non eredita l'eccezione
+                asyncio.run(prova("https://sito.ente.example/via", ammessi))
+
     def test_flusso_e_troppi_reindirizzamenti(self):
         chieste: list[str] = []
         pagine = {f"https://sito.example/{i}": httpx.Response(302, headers={"Location": f"/{i + 1}"}) for i in range(10)}

@@ -774,7 +774,7 @@ class _ResultTabState extends State<ResultTab>
     return PopupMenuItem<String>(
       value: valore,
       padding: EdgeInsets.zero,
-      child: PointerInterceptor(
+      child: VoceSopraIframe(
         child: Container(
           height: 48,
           padding: const EdgeInsets.symmetric(horizontal: 16),

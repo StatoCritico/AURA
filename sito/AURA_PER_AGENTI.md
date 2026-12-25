@@ -501,7 +501,7 @@ Redazione guidata degli atti dai modelli, l'assistente con l'intelligenza artifi
 Lo stato di un contratto: quadro economico prima dell'appalto, fasi fatte, saltate e da fare, attività, corrispondenza e protocollo, riepilogo, CRE e collaudo, incarichi collegati ai lavori, revisione dei prezzi.
 
 - Guida: https://aura.statocritico.it/guida/procedimento.html
-- Schede (9): Quadro economico, Fasi, Attività, Corrispondenza, Protocollo, Riepilogo, CRE e collaudo, Collegamenti, Revisione prezzi
+- Schede (9): Quadro economico, Collegamenti, Fasi, Attività, Corrispondenza, Protocollo, Revisione prezzi, Riepilogo, CRE e collaudo
 
 #### Procedimento → Quadro economico
 
@@ -509,6 +509,13 @@ Lo stato di un contratto: quadro economico prima dell'appalto, fasi fatte, salta
 - Permesso: `procedimento.quadro`
 - Comandi: Nuovo quadro · Da foglio Excel · Modello Excel · Collega al contratto · Nuova versione
 - Guida: https://aura.statocritico.it/guida/procedimento.html#quadro
+
+#### Procedimento → Collegamenti
+
+- A cosa serve: I ruoli professionali di un contratto di lavori e gli incarichi e servizi che li coprono.
+- Permesso: `procedimento.collegamenti`
+- Comandi: Scegli i ruoli · Collega un incarico
+- Guida: https://aura.statocritico.it/guida/procedimento.html#collegamenti
 
 #### Procedimento → Fasi
 
@@ -538,6 +545,13 @@ Lo stato di un contratto: quadro economico prima dell'appalto, fasi fatte, salta
 - Comandi: Cerca numero e anno
 - Guida: https://aura.statocritico.it/guida/procedimento.html#protocollo
 
+#### Procedimento → Revisione prezzi
+
+- A cosa serve: Adeguamento straordinario, revisione dei prezzi e indici TOL secondo le regole del 2026, dal file di contabilità in Excel, CSV, OpenOffice o XPWE. È la stessa scheda di Contabilità.
+- Permesso: `procedimento.revisione`
+- Comandi: Nuovo adeguamento · Nuova revisione · Importa dal file ISTAT · Prospetto
+- Guida: https://aura.statocritico.it/guida/procedimento.html#revisione
+
 #### Procedimento → Riepilogo
 
 - A cosa serve: Le fatture di un contratto, e degli incarichi collegati, classificate nelle voci del quadro economico; i limiti verificati separatamente per lavori e somme a disposizione; avanzamento, residui e quadratura. Senza un contratto scelto, tutti i contratti con il semaforo. È la stessa scheda di Contabilità.
@@ -551,20 +565,6 @@ Lo stato di un contratto: quadro economico prima dell'appalto, fasi fatte, salta
 - Permesso: `procedimento.certificato`
 - Comandi: CRE / Collaudo · Redigi
 - Guida: https://aura.statocritico.it/guida/procedimento.html#certificato
-
-#### Procedimento → Collegamenti
-
-- A cosa serve: I ruoli professionali di un contratto di lavori e gli incarichi e servizi che li coprono.
-- Permesso: `procedimento.collegamenti`
-- Comandi: Scegli i ruoli · Collega un incarico
-- Guida: https://aura.statocritico.it/guida/procedimento.html#collegamenti
-
-#### Procedimento → Revisione prezzi
-
-- A cosa serve: Adeguamento straordinario, revisione dei prezzi e indici TOL secondo le regole del 2026, dal file di contabilità in Excel, CSV, OpenOffice o XPWE. È la stessa scheda di Contabilità.
-- Permesso: `procedimento.revisione`
-- Comandi: Nuovo adeguamento · Nuova revisione · Importa dal file ISTAT · Prospetto
-- Guida: https://aura.statocritico.it/guida/procedimento.html#revisione
 
 ### Contabilità
 

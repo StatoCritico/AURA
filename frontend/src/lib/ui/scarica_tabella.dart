@@ -192,7 +192,7 @@ class ScaricaTabella extends StatelessWidget {
   static PopupMenuItem<String> _voceMenu(String valore, String testo) => PopupMenuItem(
         value: valore,
         padding: EdgeInsets.zero,
-        child: PointerInterceptor(
+        child: VoceSopraIframe(
           child: Container(
             constraints: const BoxConstraints(minHeight: 48),
             padding: const EdgeInsets.symmetric(horizontal: 16),

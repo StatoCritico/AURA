@@ -24,6 +24,9 @@ class VocePermessi {
 /// nella scheda «Nuovi affidamenti» la sezione degli amministrativi (attivazione dei contratti).
 const vociSoloPermesso = {'contratti.presa_in_carico'};
 
+/// Voci di tutti gli utenti, che non si regolano nei Gruppi (SEMPRE in common/gruppi.py).
+const vociSempre = {'home'};
+
 const vociMenu = <VocePermessi>[
   VocePermessi('home', 'AURA-Home', null),
   VocePermessi('patrimonio', 'Patrimonio', null),
@@ -56,14 +59,14 @@ const vociMenu = <VocePermessi>[
   VocePermessi('atti.modelli', 'Modelli e checklist', 'atti'),
   VocePermessi('procedimento', 'Procedimento', null), // 23/12/2026
   VocePermessi('procedimento.quadro', 'Quadro economico', 'procedimento'),
+  VocePermessi('procedimento.collegamenti', 'Collegamenti', 'procedimento'),
   VocePermessi('procedimento.fasi', 'Fasi', 'procedimento'),
   VocePermessi('procedimento.attivita', 'Attività', 'procedimento'),
   VocePermessi('procedimento.corrispondenza', 'Corrispondenza', 'procedimento'),
   VocePermessi('procedimento.protocollo', 'Protocollo', 'procedimento'),
+  VocePermessi('procedimento.revisione', 'Revisione prezzi', 'procedimento'),
   VocePermessi('procedimento.riepilogo', 'Riepilogo', 'procedimento'),
   VocePermessi('procedimento.certificato', 'CRE e collaudo', 'procedimento'),
-  VocePermessi('procedimento.collegamenti', 'Collegamenti', 'procedimento'),
-  VocePermessi('procedimento.revisione', 'Revisione prezzi', 'procedimento'),
   VocePermessi('contabilita', 'Contabilità', null),
   VocePermessi('contabilita.riepilogo', 'Riepilogo', 'contabilita'),
   VocePermessi('contabilita.fatture', 'Fatture', 'contabilita'),

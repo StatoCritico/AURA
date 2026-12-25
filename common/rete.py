@@ -75,6 +75,24 @@ def verifica_url(url: str) -> str:
     return url
 
 
+def elenco_host(testo: str | None) -> frozenset[str]:
+    """Nomi separati da virgole, come nelle variabili ..._HOST_INTERNI."""
+    return frozenset(h.strip().lower() for h in (testo or "").split(",") if h.strip())
+
+
+def host_ammesso(url: str, host_interni: frozenset[str]) -> bool:
+    """True se l'amministratore ha elencato questo host (nome esatto) fra quelli che possono rispondere dalla rete
+    interna: di solito il sito dell'ente, pubblico ma con un indirizzo interno visto dal server. Solo https sulla porta
+    443, così l'eccezione non apre altri servizi della stessa macchina."""
+    if not host_interni:
+        return False
+    try:
+        p = urlparse(url)
+        return p.scheme == "https" and (p.port or 443) == 443 and (p.hostname or "").lower() in host_interni
+    except ValueError:
+        return False
+
+
 def motivo_rifiuto(url: str) -> str | None:
     """Per la validazione di un indirizzo inserito dall'utente (API): il motivo per cui va
     rifiutato, o None. Rifiuta schema diverso da http/https e host che risolvono (anche solo in
@@ -162,18 +180,22 @@ async def _flusso(
     *,
     timeout=httpx.USE_CLIENT_DEFAULT,
     intestazioni: dict[str, str] | None = None,
+    host_interni: frozenset[str] = frozenset(),
 ) -> AsyncIterator[tuple[str, httpx.Response]]:
     """GET in streaming con la protezione SSRF: i reindirizzamenti si seguono a mano,
     verificandoli uno per uno; restituisce la risposta finale (non un reindirizzamento), da
-    leggere con `aiter_bytes()` dentro il blocco `async with`, insieme all'URL finale."""
+    leggere con `aiter_bytes()` dentro il blocco `async with`, insieme all'URL finale.
+    `host_interni`: vedi host_ammesso; vale anche per i reindirizzamenti, sempre uno per uno."""
     attuale = url
     for _ in range(MAX_REDIRECT + 1):
-        await asyncio.to_thread(verifica_url, attuale)
+        ammesso = host_ammesso(attuale, host_interni)
+        if not ammesso:
+            await asyncio.to_thread(verifica_url, attuale)
         async with client.stream(
             "GET", attuale, headers={**INTESTAZIONI, **(intestazioni or {})}, timeout=timeout, follow_redirects=False
         ) as risposta:
             ip = _ip_connesso(risposta)
-            if ip and not _ip_pubblico(ip):
+            if ip and not ammesso and not _ip_pubblico(ip):
                 raise UrlNonConsentito(f"Connessione a un indirizzo non pubblico: {ip}")
             if risposta.is_redirect:
                 attuale = urljoin(attuale, risposta.headers.get("Location", ""))
@@ -205,9 +227,11 @@ async def scarica(
     timeout=15,
     max_byte: int = MAX_BYTE,
     intestazioni: dict[str, str] | None = None,
+    host_interni: frozenset[str] = frozenset(),
 ) -> Scaricato:
     """GET con la protezione SSRF; i redirect si seguono a mano, verificandoli uno per uno."""
-    async with _flusso(client, url, timeout=timeout, intestazioni=intestazioni) as (finale, risposta):
+    async with _flusso(client, url, timeout=timeout, intestazioni=intestazioni,
+                       host_interni=host_interni) as (finale, risposta):
         lunghezza = risposta.headers.get("Content-Length", "")
         if lunghezza.isdigit() and int(lunghezza) > max_byte:
             raise UrlNonConsentito(f"Risorsa troppo grande ({lunghezza} byte)")

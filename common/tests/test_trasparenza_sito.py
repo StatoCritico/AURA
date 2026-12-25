@@ -178,6 +178,12 @@ class Lettura(unittest.TestCase):
     def test_indirizzi_interni_rifiutati(self):
         with self.assertRaises(L.PaginaNonLetta):
             asyncio.run(L.leggi("http://127.0.0.1/x"))
+        interno = [(2, 1, 6, "", ("172.28.0.9", 443))]
+        with mock.patch.object(rete.socket, "getaddrinfo", return_value=interno):
+            self.assertIn("rete interna", L.motivo_rifiuto("https://sito.ente.example/p") or "")
+            with mock.patch.dict("os.environ", {"TRASPARENZA_HOST_INTERNI": "sito.ente.example"}):
+                self.assertIsNone(L.motivo_rifiuto("https://sito.ente.example/p"))
+                self.assertIsNotNone(L.motivo_rifiuto("https://altro.ente.example/p"))
 
 
 class Giro(unittest.TestCase):

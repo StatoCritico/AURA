@@ -1,6 +1,5 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
-import 'package:pointer_interceptor/pointer_interceptor.dart';
 
 import '../comune/doppio_clic.dart';
 import '../comuni.dart';
@@ -9,11 +8,12 @@ import '../manutenzione/comune_manutenzione.dart';
 import '../manutenzione/stato_sedi.dart';
 import '../scarica_tabella.dart';
 import 'api_patrimonio.dart';
+import 'mappa_page.dart' show MappaPatrimonioLivelli;
 import 'modo_mappa.dart';
 import 'vista_mappa.dart';
 
 /// Manutenzione ed Energia (11/12/2026): elenco degli edifici a sinistra (codice, comune,
-/// indirizzo, denominazione; ricerca su questi campi, filtro per ambito, ordinamento) e a destra
+/// indirizzo, denominazione; ricerca su questi campi, filtri per ambito, comune e categoria, ordinamento) e a destra
 /// la mappa del Patrimonio (web/mappa3d, la stessa di Patrimonio → Mappa) che vola sull'edificio
 /// scelto: vista 3D ruotabile e zoomabile, ortofoto, confini, contorni delle sedi, e le viste 2D,
 /// Modello (tetti e finestre, 18/12/2026).
@@ -67,6 +67,9 @@ const _colonne = <_Colonna>[
   ('denominazione', 'Denominazione', null, 4),
 ];
 
+/// Categorie dell'elenco (25/12/2026), come sulla mappa: Territorio comprende anche supporto e senza categoria.
+const _categorie = {1: 'Ospedali', 2: 'Distretto', 3: 'Territorio'};
+
 class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo<EdificiMappaPage> {
   late final ControlloVistaMappa _vista = widget.controllo ?? ControlloVistaMappa();
   late final ApiPatrimonio _ap = ApiPatrimonio(apiDi(context));
@@ -79,6 +82,8 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
   Map<String, dynamic>? _config;
   List<Map<String, dynamic>> _sedi = const [];
   String _ambito = '';
+  String _comune = '';
+  final _livelli = {..._categorie.keys}; // categorie accese: in partenza tutte
   bool _dismessi = false;
   String _ordine = 'codice';
   bool _crescente = true;
@@ -170,12 +175,21 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
     return a;
   }
 
+  /// I comuni dell'ambito scelto.
+  List<String> get _comuni => {
+        for (final s in _sedi)
+          if ((_ambito.isEmpty || _testo(s, 'ambito') == _ambito) && _testo(s, 'comune').isNotEmpty) _testo(s, 'comune'),
+      }.toList()
+        ..sort((x, y) => _piano(x).compareTo(_piano(y)));
+
   List<Map<String, dynamic>> get _filtrati {
     final parole = _piano(_ricerca.text).split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
     final elenco = [
       for (final s in _sedi)
         if ((_dismessi || !_dismesso(s)) &&
             (_ambito.isEmpty || _testo(s, 'ambito') == _ambito) &&
+            (_comune.isEmpty || _testo(s, 'comune') == _comune) &&
+            _livelli.contains(MappaPatrimonioLivelli.categoria(s)) &&
             (_filtroStato.isEmpty || _stato == null || (!_dismesso(s) && _stato!.di(s['id'] as int).colore == _filtroStato)) &&
             parole.every((p) => _piano([for (final c in _colonne) _testo(s, c.$1)].join(' ')).contains(p)))
           s,
@@ -276,39 +290,43 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
 
   // ------------------------------------------------------------------ elenco
 
-  Widget _sceltaAmbito() {
-    final voci = [('', 'Tutti'), for (final a in _ambiti) (a, a)];
-    return SizedBox(
-      width: 200,
-      child: PopupMenuButton<String>(
-        key: const ValueKey('edifici-ambito'),
-        tooltip: 'Filtra per ambito',
-        position: PopupMenuPosition.under,
-        initialValue: _ambito,
-        onSelected: (v) => setState(() => _ambito = v),
-        itemBuilder: (_) => [
-          for (final (valore, testo) in voci)
-            PopupMenuItem(
-              value: valore,
-              padding: EdgeInsets.zero,
-              child: PointerInterceptor(child: ListTile(dense: true, title: Text(testo), selected: valore == _ambito)),
+  Widget _sceltaAmbito() => _tendina('Ambito', 'edifici-ambito', _ambito, _ambiti, (v) {
+        _ambito = v;
+        if (!_comuni.contains(_comune)) _comune = ''; // il comune di un altro ambito darebbe un elenco vuoto
+      });
+
+  Widget _sceltaComune() => _tendina('Comune', 'edifici-comune', _comune, _comuni, (v) => _comune = v);
+
+  Widget _tendina(String titolo, String chiave, String scelto, List<String> voci, ValueChanged<String> cambia) => SizedBox(
+        width: 200,
+        child: PopupMenuButton<String>(
+          key: ValueKey(chiave),
+          tooltip: 'Filtra per ${titolo.toLowerCase()}',
+          position: PopupMenuPosition.under,
+          initialValue: scelto,
+          onSelected: (v) => setState(() => cambia(v)),
+          itemBuilder: (_) => [
+            for (final (valore, testo) in [('', 'Tutti'), for (final v in voci) (v, v)])
+              PopupMenuItem(
+                value: valore,
+                padding: EdgeInsets.zero,
+                child: VoceSopraIframe(child: ListTile(dense: true, title: Text(testo), selected: valore == scelto)),
+              ),
+          ],
+          child: InputDecorator(
+            decoration: InputDecoration(
+              labelText: titolo,
+              isDense: true,
+              border: const OutlineInputBorder(),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             ),
-        ],
-        child: InputDecorator(
-          decoration: const InputDecoration(
-            labelText: 'Ambito',
-            isDense: true,
-            border: OutlineInputBorder(),
-            contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: Row(children: [
+              Expanded(child: Text(scelto.isEmpty ? 'Tutti' : scelto, overflow: TextOverflow.ellipsis)),
+              const Icon(Icons.arrow_drop_down),
+            ]),
           ),
-          child: Row(children: [
-            Expanded(child: Text(_ambito.isEmpty ? 'Tutti' : _ambito, overflow: TextOverflow.ellipsis)),
-            const Icon(Icons.arrow_drop_down),
-          ]),
         ),
-      ),
-    );
-  }
+      );
 
   Widget _cella(_Colonna c, Widget figlio) =>
       c.$3 != null ? SizedBox(width: c.$3, child: figlio) : Expanded(flex: c.$4, child: figlio);
@@ -442,7 +460,16 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
           child: Wrap(spacing: 12, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
             _sceltaAmbito(),
+            _sceltaComune(),
             if (_stato != null) FiltroStato(valore: _filtroStato, onCambia: (v) => setState(() => _filtroStato = v)),
+            for (final MapEntry(key: livello, value: nome) in _categorie.entries)
+              FilterChip(
+                key: ValueKey('edifici-categoria-$livello'),
+                label: Text(nome),
+                tooltip: livello == 3 ? 'Territorio, supporto e sedi senza categoria' : null,
+                selected: _livelli.contains(livello),
+                onSelected: (v) => setState(() => v ? _livelli.add(livello) : _livelli.remove(livello)),
+              ),
             FilterChip(
               key: const ValueKey('edifici-dismessi'),
               label: const Text('Anche dismessi'),

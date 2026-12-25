@@ -229,17 +229,17 @@ class AuraAmministrazione(unittest.TestCase):
         self.assertEqual([g["nome"] for g in risposta["gruppi"]],
                          ["Admin", "Amministrativi", "RUP", "Tecnici", "Energia", "Provveditore", "Patrimonio", "Visitatori"])
         voci = {v["chiave"]: v for v in risposta["voci"]}
-        self.assertEqual(len(risposta["voci"]), len(G.VOCI_MENU))
-        self.assertEqual(risposta["voci"][0]["chiave"], "home")
+        self.assertEqual(len(risposta["voci"]), len(G.VOCI_MENU) - len(G.SEMPRE))
+        self.assertEqual(risposta["voci"][0]["chiave"], "patrimonio")  # AURA-Home è di tutti: non si regola
         self.assertEqual([k for k, v in voci.items() if v["principale"] is None],
-                         ["home", "patrimonio", "contratti", "atti", "procedimento", "contabilita", "bim", "affitti", "manutenzione", "prevenzione_incendi", "energia", "archivi",
+                         ["patrimonio", "contratti", "atti", "procedimento", "contabilita", "bim", "affitti", "manutenzione", "prevenzione_incendi", "energia", "archivi",
                           "trasparenza", "strumenti", "amministrazione"])  # fmt: skip
         self.assertEqual((voci["patrimonio.sedi"]["principale"], voci["patrimonio.sedi"]["etichetta"]), ("patrimonio", "Sedi"))
         self.assertEqual([v["etichetta"] for v in voci.values() if v["principale"] == "prevenzione_incendi"],
                          ["Sedi", "Adeguamento", "Attività soggette", "Scadenze", "Documenti VVF", "Elenco DPR 151", "SGSA",
                           "Programma e risorse", "Documento di strategia", "Riferimenti"])  # fmt: skip
         self.assertFalse(any("guida" in k or v["etichetta"] == "Guida" for k, v in voci.items()))
-        self.assertTrue(voci["home"]["memorizzata"] and not voci["patrimonio"]["memorizzata"])
+        self.assertTrue(voci["patrimonio.sedi"]["memorizzata"] and not voci["patrimonio"]["memorizzata"])
         gruppi = {g["codice"]: g for g in risposta["gruppi"]}
         self.assertEqual(set(gruppi["ADMIN"]["voci"]), set(G.FOGLIE))
         self.assertEqual(set(gruppi["ADMIN"]["voci"].values()), {"usa"})
@@ -343,7 +343,7 @@ class AuraAmministrazione(unittest.TestCase):
         self.assertEqual((g["voci"]["home"], g["voci"]["trasparenza.anticorruzione"], g["voci"]["trasparenza.verifiche_anac"],
                           g["voci"]["trasparenza.performance"], g["voci"]["strumenti.feedback"], g["voci"]["strumenti.da_pdf"],
                           g["voci"]["patrimonio.sedi"]),
-                         ("usa", "inattivo", "inattivo", "mostra", "inattivo", "usa", "mostra"))  # fmt: skip
+                         ("mostra", "inattivo", "inattivo", "mostra", "inattivo", "usa", "mostra"))  # fmt: skip
         self.assertEqual(admin.delete(f"/api/v1/amministrazione/gruppi/{g['id']}", base_url=A).status_code, 204)
 
     def test_duplica_e_svuota(self):
@@ -362,13 +362,13 @@ class AuraAmministrazione(unittest.TestCase):
         da_admin = self._ok(admin.post("/api/v1/amministrazione/gruppi", base_url=A,
                                        json={"nome": "Quasi admin", "copia_da": gruppi["ADMIN"]["id"]}), 201)  # fmt: skip
         g2 = self._gruppi(admin)["QUASI_ADMIN"]
-        self.assertTrue(all(p == "usa" for p in g2["voci"].values()))
+        self.assertEqual({k for k, p in g2["voci"].items() if p != "usa"}, {"home"})  # AURA-Home: sempre «Mostra»
         self.assertEqual(g2["ruoli"], [])
         # svuota: tutte le voci principali a «Inattivo» (si estende alle schede)
         self._ok(admin.put(f"/api/v1/amministrazione/gruppi/{copia['id']}", base_url=A,
                            json={"voci": {p: "inattivo" for p in G.PRINCIPALI}}))  # fmt: skip
         g = self._gruppi(admin)["COPIA_DI_TECNICI"]
-        self.assertTrue(all(p == "inattivo" for p in g["voci"].values()), g["voci"])
+        self.assertEqual({k for k, p in g["voci"].items() if p != "inattivo"}, {"home"}, g["voci"])
         self.assertEqual(self._gruppi(admin)["TECNICI"]["voci"], tecnici["voci"])  # l'originale non cambia
         self.assertEqual(admin.post("/api/v1/amministrazione/gruppi", base_url=A,
                                     json={"nome": "X", "copia_da": "inesistente"}).status_code, 404)  # fmt: skip

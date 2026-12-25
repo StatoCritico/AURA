@@ -17,8 +17,8 @@ import 'protocollo.dart';
 import 'quadro.dart';
 
 /// Voce «Procedimento» del menu (23/12/2026, progettazione/aura_procedimento.md): si sceglie un contratto e si vede che cosa
-/// è stato fatto e che cosa manca. Quadro economico (anche prima dell'appalto), Fasi, Attività, Corrispondenza, Protocollo, Riepilogo,
-/// CRE e collaudo, Collegamenti con gli incarichi, Revisione prezzi. Riepilogo e Revisione prezzi sono anche in Contabilità. Il contratto resta scelto passando da una scheda all'altra.
+/// è stato fatto e che cosa manca. Quadro economico (anche prima dell'appalto), Collegamenti con gli incarichi, Fasi, Attività,
+/// Corrispondenza, Protocollo, Revisione prezzi, Riepilogo, CRE e collaudo. Riepilogo e Revisione prezzi sono anche in Contabilità. Il contratto resta scelto passando da una scheda all'altra.
 class ProcedimentoPage extends StatefulWidget {
   const ProcedimentoPage({super.key, this.contrattoId, this.scheda});
 
@@ -27,14 +27,14 @@ class ProcedimentoPage extends StatefulWidget {
 
   static const voci = <(IconData, String)>[
     (Icons.request_quote_outlined, 'Quadro economico'),
+    (IconeAura.collegamenti, 'Collegamenti'),
     (Icons.account_tree_outlined, 'Fasi'),
     (Icons.timeline, 'Attività'),
     (Icons.swap_horiz, 'Corrispondenza'),
     (Icons.confirmation_number_outlined, 'Protocollo'),
+    (Icons.price_change_outlined, 'Revisione prezzi'),
     (Icons.euro_outlined, 'Riepilogo'),
     (Icons.verified_outlined, 'CRE e collaudo'),
-    (IconeAura.collegamenti, 'Collegamenti'),
-    (Icons.price_change_outlined, 'Revisione prezzi'),
   ];
 
   @override
@@ -140,15 +140,15 @@ class _ProcedimentoPageState extends State<ProcedimentoPage> with SingleTickerPr
 const guidaProcedimento = Guida('Procedimento', [
   'Scegli il contratto in alto: vale per tutte le schede.',
   'Quadro economico: si scrive prima dell\'appalto, anche senza contratto, nella tabella o nel modello Excel; poi si collega al contratto e continua per versioni.',
+  'Collegamenti: per un contratto di lavori, gli incarichi professionali e i servizi che lo riguardano, ruolo per ruolo.',
   'Fasi: a sinistra tutte le fasi, a destra che cosa contiene quella scelta. AURA dice se la fase è necessaria secondo il codice dei '
       'contratti e perché; se non sei d\'accordo cambi l\'esito e scrivi il motivo.',
   '«Saltata» vuol dire: necessaria, senza documenti in cartella, con fasi successive già avviate. Il documento può esistere altrove.',
   'Attività: atti, lettere, documenti e date in ordine, per data o per fase.',
   'Corrispondenza: lettere, PEC ed e-mail ricostruite dalle cartelle e dal protocollo. Un clic apre il documento.',
+  'Revisione prezzi: adeguamento e revisione dal file di contabilità, come in Contabilità. I prezzari sono in Contabilità → Prezzari.',
   'Riepilogo: ogni fattura in una voce del quadro, e i limiti di lavori e somme a disposizione verificati separatamente. È la stessa scheda di Contabilità.',
   'CRE e collaudo: quale certificato serve, entro quando, che cosa manca, e «Redigi».',
-  'Collegamenti: per un contratto di lavori, gli incarichi professionali e i servizi che lo riguardano, ruolo per ruolo.',
-  'Revisione prezzi: adeguamento e revisione dal file di contabilità, come in Contabilità. I prezzari sono in Contabilità → Prezzari.',
   'I riferimenti normativi sono una guida: vanno controllati prima di usarli in un atto.',
 ]);
 

@@ -110,6 +110,30 @@ void main() {
     expect(codiciInElenco(tester), contains('edificio-5'));
   });
 
+  testWidgets('elenco degli edifici: comune e categorie', (tester) async {
+    await apri(tester);
+    Future<void> tocca(Finder f) async {
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    // Territorio comprende chi non ha categoria: spento, resta solo l'ospedale
+    await tocca(find.byKey(const ValueKey('edifici-categoria-3')));
+    expect(codiciInElenco(tester), ['edificio-1']);
+    await tocca(find.byKey(const ValueKey('edifici-categoria-1')));
+    expect(codiciInElenco(tester), isEmpty);
+    await tocca(find.byKey(const ValueKey('edifici-categoria-3')));
+    expect(codiciInElenco(tester), ['edificio-3', 'edificio-2']);
+    await tocca(find.byKey(const ValueKey('edifici-categoria-1')));
+    await tocca(find.byKey(const ValueKey('edifici-comune')));
+    await tocca(find.text('Faenza').last);
+    expect(codiciInElenco(tester), ['edificio-3']);
+    // cambiando ambito il comune che non c'entra si toglie
+    await tocca(find.byKey(const ValueKey('edifici-ambito')));
+    await tocca(find.text('Cesena').last);
+    expect(codiciInElenco(tester), ['edificio-1']);
+  });
+
   testWidgets('mappa: 3D all\'apertura, vola sull\'edificio scelto, clic sulla mappa sceglie la riga', (tester) async {
     final vista = await apri(tester);
     final conf = vista.ultimo('configura')!;

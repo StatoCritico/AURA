@@ -67,8 +67,9 @@ void main() {
     await tester.tap(find.byKey(const Key('utente-admin')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Nel gruppo Admin tutte le voci sono «Usa»'), findsOneWidget);
-    final menu = tester.widget<DropdownButton<String>>(find.byKey(const Key('personale-home')));
+    final menu = tester.widget<DropdownButton<String>>(find.byKey(const Key('personale-contratti.contratti')));
     expect(menu.onChanged, isNull);
+    expect(find.byKey(const Key('personale-home')), findsNothing); // AURA-Home è di tutti
   });
 
   testWidgets('Scadenze: scaduti e in scadenza con sede, attività e posizione VVF', (tester) async {

@@ -21,7 +21,7 @@ class _FasiProcedimentoState extends State<FasiProcedimento> {
   Map<String, dynamic>? _dati;
   Object? _errore;
   String? _fase;
-  bool _soloUtili = false; // nasconde quelle «secondo i casi» senza documenti
+  bool _soloUtili = true; // nasconde quelle «secondo i casi» senza documenti; attivo in partenza (utente, 25/12/2026)
   bool _nonNecessarie = false; // le vuote non necessarie non si indicano (decisione del 24/12/2026); si riaprono per cambiare idea
 
   @override

@@ -140,8 +140,8 @@ class ConfigurazioneVociApi(unittest.TestCase):
         dati = self._voci(self._client("utente"))
         self.assertFalse(dati["amministratore"])
         v = dati["voci"]
-        # solo le voci che vede (Atti con Usa, Archivi con Mostra), principali comprese
-        self.assertEqual({k.split(".")[0] for k in v}, {"atti", "archivi"})
+        # solo le voci che vede (Atti con Usa, Archivi con Mostra; AURA-Home è di tutti), principali comprese
+        self.assertEqual({k.split(".")[0] for k in v}, {"atti", "archivi", "home"})
         self.assertIn("atti", v)
         self.assertNotIn("amministrazione.posta", v)
         # senza dettagli

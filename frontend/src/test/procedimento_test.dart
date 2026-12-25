@@ -106,7 +106,7 @@ void main() {
 
   testWidgets('Quadro economico è la prima scheda; Riepilogo e Revisione prezzi hanno la loro ricerca del contratto', (tester) async {
     expect([for (final v in ProcedimentoPage.voci) v.$2],
-        ['Quadro economico', 'Fasi', 'Attività', 'Corrispondenza', 'Protocollo', 'Riepilogo', 'CRE e collaudo', 'Collegamenti', 'Revisione prezzi']);
+        ['Quadro economico', 'Collegamenti', 'Fasi', 'Attività', 'Corrispondenza', 'Protocollo', 'Revisione prezzi', 'Riepilogo', 'CRE e collaudo']);
     final richieste = await apri(tester, const ProcedimentoPage(contrattoId: '1'), altro: (r) => r.url.path.endsWith('/contratti/1/quadro')
         ? {'quadri': [], 'tipi': {'lavori': 'Lavori'}, 'fasi': {'iniziale': 'Iniziale'}, 'fonti': {}, 'tipo_predefinito': 'lavori'}
         : null);

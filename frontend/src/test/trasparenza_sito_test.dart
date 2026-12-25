@@ -128,6 +128,22 @@ void main() {
     expect(find.textContaining('26L07'), findsNothing);
   });
 
+  testWidgets('Contratti pubblicati: pagina mai letta per errore, i contratti senza CIG si vedono lo stesso', (tester) async {
+    final d = contratti(letti: false);
+    d['elenchi'] = [
+      {'titolo': 'Affidamenti diretti', 'configurato': true, 'controllato_il': '2026-12-25T04:00:00',
+        'controllo': {'esito': 'errore', 'messaggio': 'Host non consentito', 'elementi': null}}, //
+    ];
+    d['senza_cig'] = [
+      {'contratto_id': 9, 'codice': '26S09', 'oggetto': 'Senza codice', 'cig': [], 'categoria_nome': 'Servizi', 'segnalazioni': []},
+    ];
+    await _apri(tester, const ContrattiPubblicatiPage(), (r) async => _json(d));
+    expect(find.textContaining('valgono i dati di prima'), findsNothing);
+    await tester.tap(find.byKey(const Key('vista-senza_cig')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('26S09'), findsOneWidget);
+  });
+
   for (final pagina in const <Widget>[ObblighiPage(), ContrattiPubblicatiPage()]) {
     testWidgets('$pagina entra nello schermo di un telefono', (tester) async {
       await _apri(tester, pagina, (r) => r.url.path.endsWith('/obblighi') ? obblighi(r) : Future.value(_json(contratti())),

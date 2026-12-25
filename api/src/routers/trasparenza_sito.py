@@ -17,11 +17,11 @@ from flask import Blueprint, request
 from sqlalchemy import delete, func, or_, select, update
 
 from auth.gruppi import richiede_voce, verifica_voce
-from common import rete
 from common.models import Modulo
 from common.nocobase.modelli import Contratto
 from common.patrimonio.fogli import MAX_RIGHE
 from common.trasparenza_sito import confronto as C
+from common.trasparenza_sito import lettura
 from common.trasparenza_sito import obblighi as O
 from common.trasparenza_sito.modelli import FREQUENZE, TABELLE_CONTRATTI, Esclusione, Obbligo, Pubblicato
 from deps import audit, db, db_nocobase, ente_id, richiede_ente_nocobase, utente
@@ -75,7 +75,7 @@ async def _valida(dati: dict[str, Any]) -> dict[str, Any]:
     if valori.get("responsabile_email") and not _EMAIL.match(valori["responsabile_email"]):
         raise _errore("L'e-mail del responsabile non è valida")
     for campo in ("url", "url_portale"):
-        if valori.get(campo) and (motivo := await asyncio.to_thread(rete.motivo_rifiuto, valori[campo])):
+        if valori.get(campo) and (motivo := await asyncio.to_thread(lettura.motivo_rifiuto, valori[campo])):
             raise _errore(motivo)
     if "frequenza" in dati:
         if dati["frequenza"] not in FREQUENZE:

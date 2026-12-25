@@ -3,6 +3,18 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 25/12/2026 – Prime correzioni dai controlli nel browser
+
+- **Trasparenza → Obblighi**: il sito dell'ente che dal server risponde con un indirizzo interno («Host non consentito») si ammette con
+  `TRASPARENZA_HOST_INTERNI` (nomi esatti, solo https sulla porta 443); tutti gli altri indirizzi interni restano vietati, reindirizzamenti compresi.
+- **Menu «Scarica» e altri menu a tendina**: rispondeva solo il testo della voce, ora tutta la riga (`VoceSopraIframe`).
+- **Contratti pubblicati**: i contratti senza CIG si vedono anche se il sito non è stato letto; messaggi corretti.
+- **Procedimento**: le fasi facoltative vuote sono nascoste in partenza; schede in ordine nuovo (Collegamenti dopo Quadro economico, Revisione prezzi
+  prima di Riepilogo).
+- **Elenco delle sedi con la mappa** (Manutenzione, Prev. incendi, Energia): filtro per comune e pulsanti Ospedali, Distretto, Territorio.
+- **AURA-Home** la vedono tutti gli utenti, con il messaggio di benvenuto: tolta dai permessi di gruppi e singoli utenti.
+- Nessuna migrazione; rebuild frontend, api, worker. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-25_correzioni_controlli.md`.
+
 ## 25/12/2026 – Chat AI: domande sui dati di AURA da ogni pagina
 
 - **Pulsante «Chat AI»** con il walkie-talkie in tutti i menu, all'estrema destra oltre il «Guida»: apre un riquadro sopra la pagina, largo circa un

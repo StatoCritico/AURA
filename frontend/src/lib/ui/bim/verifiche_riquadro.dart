@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:provider/provider.dart';
 
 import '../comuni.dart';
@@ -290,7 +289,7 @@ class _Menu extends StatelessWidget {
             PopupMenuItem(
               value: v.key,
               padding: EdgeInsets.zero,
-              child: PointerInterceptor(child: ListTile(dense: true, title: Text(v.value))),
+              child: VoceSopraIframe(child: ListTile(dense: true, title: Text(v.value))),
             ),
         ],
         child: IgnorePointer(
@@ -622,7 +621,7 @@ class _EsitiVerificaState extends State<EsitiVerifica> {
                 PopupMenuItem(
                   value: valore,
                   padding: EdgeInsets.zero,
-                  child: PointerInterceptor(child: ListTile(dense: true, title: Text(testo))),
+                  child: VoceSopraIframe(child: ListTile(dense: true, title: Text(testo))),
                 ),
           ],
         ),

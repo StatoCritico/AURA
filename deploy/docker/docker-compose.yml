@@ -160,6 +160,8 @@ x-ambiente: &ambiente
   TRASPARENZA_ORA_CONTROLLO: ${TRASPARENZA_ORA_CONTROLLO:-4}
   # e-mail agli amministratori se il modello interno non risponde da più di N minuti (0 = spenta)
   MODELLO_AVVISO_MINUTI: ${MODELLO_AVVISO_MINUTI:-60}
+  # siti dell'ente che dal server rispondono con un indirizzo interno (nomi esatti, virgole)
+  TRASPARENZA_HOST_INTERNI: ${TRASPARENZA_HOST_INTERNI:-}
   TRASPARENZA_EMAIL: ${TRASPARENZA_EMAIL:-1}
   # Prev. incendi: e-mail del lunedì con i rinnovi antincendio entro N giorni (0 = spenta)
   AURA_ARCHIVI_RETE: ${AURA_ARCHIVI_RETE:-}  # Manutenzione: \\server\condivisione=/mnt/x;... se i percorsi degli ambiti sono di rete
