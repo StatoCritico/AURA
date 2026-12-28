@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../api/api_client.dart';
 import '../../util/download.dart';
+import '../comune/tabella_lettura.dart';
 import '../comuni.dart';
 import '../permessi.dart';
 import '../scarica_tabella.dart';
@@ -346,7 +347,7 @@ class _VoceState extends State<_Voce> {
           }),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            child: DataTable(
+            child: TabellaLettura(DataTable(
               columnSpacing: 16,
               headingRowHeight: 32,
               dataRowMinHeight: 28,
@@ -374,7 +375,7 @@ class _VoceState extends State<_Voce> {
                     DataCell(Text(r['quantita'] == null ? '' : euro(r['quantita']))),
                   ]),
               ],
-            ),
+            )),
           ),
           Text('Somma delle misure: ${euro(m['somma_misure'])} ${v['um'] ?? ''}'),
         ],

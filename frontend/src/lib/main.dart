@@ -5,21 +5,21 @@ import 'package:provider/provider.dart';
 import 'api/api_client.dart';
 import 'config.dart';
 import 'stato/auth_state.dart';
+import 'stato/percorso.dart';
 import 'ui/cambio_password_page.dart';
 import 'ui/home_shell.dart';
 import 'ui/login_page.dart';
 import 'ui/logo_ente.dart';
-import 'ui/navigazione.dart';
 import 'ui/pubblico/accessibile.dart';
 import 'ui/pubblico/mappatura_pubblica.dart';
 import 'ui/pubblico/procedimenti_pubblici.dart';
 import 'ui/secondo_fattore.dart';
+import 'util/indirizzo.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Config.carica();
   final api = ApiClient(Config.apiUrl);
-  NavigazioneAura.istanza.daIndirizzo(Uri.base.fragment); // i collegamenti delle e-mail
   // pagine pubbliche (link dal sito dell'ente): si aprono senza accesso
   final percorso = Uri.base.path.replaceFirst(RegExp(r'/+$'), '');
   final Widget? pubblica = switch (percorso) {
@@ -27,6 +27,8 @@ Future<void> main() async {
     percorsoProcedimentiPubblici => const ProcedimentiPubbliciPage(),
     _ => null,
   };
+  // collegamento a una pagina di AURA (stato/percorso.dart): si apre dopo l'accesso
+  if (Arrivo.leggi(Uri.base.toString()) != null) ricordaArrivo(Uri.base.toString());
   // pagine per i cittadini: albero di accessibilità sempre attivo per i lettori di schermo
   if (pubblica != null) attivaAccessibilita();
   runApp(MultiProvider(

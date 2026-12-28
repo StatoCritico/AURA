@@ -16,6 +16,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from common import collegamenti
 from common import destinatari_email as DE
 from common import posta
 from common.contabilita import fonti_prezzari as F
@@ -128,7 +129,7 @@ class LavoriPrezzari:
             indirizzo = await posta.indirizzo_app(s, ente)
             testo = ("Dal controllo dei siti ufficiali dei prezzari:\n\n" + "\n\n".join(f"- {r}" for r in righe)
                      + "\n\nUn'edizione nuova si aggiunge alle altre: i computi già fatti restano con la loro."
-                     + (f"\n\nContabilità → Prezzari → Aggiornamenti: {indirizzo}" if indirizzo else "\n\nVedi Contabilità → Prezzari → Aggiornamenti."))  # fmt: skip
+                     + (f"\n\nContabilità → Prezzari → Aggiornamenti: {collegamenti.pagina(indirizzo, 'contabilita', 'Prezzari', 'Aggiornamenti')}" if indirizzo else "\n\nVedi Contabilità → Prezzari → Aggiornamenti."))  # fmt: skip
             if posta.accoda(s, ente, a, "AURA – prezzari regionali: " + ("una novità" if len(righe) == 1 else f"{len(righe)} novità"), testo, origine=ORIGINE):
                 await s.commit()
 

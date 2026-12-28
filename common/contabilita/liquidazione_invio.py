@@ -26,6 +26,7 @@ from typing import Any
 from sqlalchemy import or_, select, update
 from sqlalchemy.exc import IntegrityError
 
+from common import collegamenti
 from common import archivio, posta
 from common import destinatari_email as DE
 from common.contabilita import fatture as F
@@ -200,7 +201,8 @@ def componi(piano: Piano, parte: int, ente: str, mittente: str, nota: str | None
     righe = tabella(piano, voci)
     saluto = f"{mittente} trasmette per la liquidazione {quante}, per un totale di {euro(totale)} euro."
     dove = "In allegato, per ogni fattura, il documento firmato e il file originale." if con_allegati else "Gli allegati sono troppo grandi per l'e-mail."
-    link = (f"In AURA: Contabilità → Liquidazione → «Da liquidare»{f' ({indirizzo})' if indirizzo else ''}. Lì si scaricano i documenti, si segnano le "
+    pagina = collegamenti.pagina(indirizzo, "contabilita", "Liquidazione")
+    link = (f"In AURA: Contabilità → Liquidazione → «Da liquidare»{f' ({pagina})' if pagina else ''}. Lì si scaricano i documenti, si segnano le "
             "fatture liquidate o si rimandano al RUP.")  # fmt: skip
     blocchi = ["\n".join(f"  {n}: {x}" for n, x in zip(COLONNE, r, strict=True) if x) for r in righe]
     testo = "\n\n".join(x for x in (saluto, nota, *blocchi, dove, link, ente) if x)
@@ -533,7 +535,7 @@ async def rimanda(g: L.Giro, ente: Ente, ids: list[str], motivo: str) -> dict[st
     for a, righe in per_rup.items():
         testo = (f"{g.nome or g.username} rimanda {len(righe)} fattur{'a' if len(righe) == 1 else 'e'} trasmess{'a' if len(righe) == 1 else 'e'} per la liquidazione.\n\n"
                  f"Motivo: {motivo}\n\n" + "\n".join(righe) + "\n\nIn AURA: Contabilità → Liquidazione, stato «Da esaminare»"
-                 + (f" ({indirizzo})" if indirizzo else "") + ".\n\n" + ente.nome)  # fmt: skip
+                 + (f" ({collegamenti.pagina(indirizzo, 'contabilita', 'Liquidazione')})" if indirizzo else "") + ".\n\n" + ente.nome)  # fmt: skip
         in_coda += posta.accoda(g.s, ente, [a], f"Fatture rimandate dagli Amministrativi: {len(righe)}", testo, origine="liquidazione_rimandata")
     await g.s.flush()
     return {"fatte": fatte, "escluse": escluse, "email": in_coda}

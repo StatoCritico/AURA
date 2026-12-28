@@ -159,12 +159,12 @@ class Email(unittest.TestCase):
     def test_una_e_piu(self):
         oggetto, testo = AV.componi([self._a(1, "titolo")], "https://aura.example.it")
         self.assertEqual(oggetto, "AURA – BIM: titolo")
-        self.assertIn("Titolo\nriga 1\nriga 2\nhttps://aura.example.it/#bim/Cantiere%20e%20BCF?oggetto=s1\n", testo)
+        self.assertIn("Titolo\nriga 1\nriga 2\nhttps://aura.example.it/vai/bim/cantiere-e-bcf?oggetto=s1\n", testo)
         oggetto, testo = AV.componi([self._a(1, "a"), self._a(2, "b", "s2"), self._a(3, "c")], "https://aura.example.it")
         self.assertEqual((oggetto, testo.count("https://")), ("AURA – BIM: 3 avvisi", 2))  # lo stesso oggetto ha un collegamento solo
         self.assertLess(testo.index("C\n"), testo.index("B\n"))
         self.assertNotIn("http", AV.componi([self._a(1, "a")], None)[1])
-        self.assertEqual(AV.collegamento("https://x", self._a(1, "a", None, None)), "https://x/#bim")
+        self.assertEqual(AV.collegamento("https://x", self._a(1, "a", None, None)), "https://x/vai/bim")
         molti = AV.componi([self._a(n, f"n{n}", f"s{n}") for n in range(500)], "https://x")[1]
         self.assertIn("e altri 440 avvisi", molti)
         self.assertLess(len(molti.encode()), 65_000)  # colonna TEXT

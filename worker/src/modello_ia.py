@@ -22,6 +22,7 @@ from pathlib import Path
 
 from sqlalchemy import select
 
+from common import collegamenti
 from common import destinatari_email as DE
 from common import posta
 from common.llm import PROVIDER_ESTERNI, LlmClient
@@ -61,7 +62,7 @@ def _durata(d: timedelta) -> str:
 
 
 def testo_fermo(modello: str, dal: datetime, adesso: datetime, errore: str, indirizzo: str | None) -> tuple[str, str]:
-    dove = f"{indirizzo}/#amministrazione" if indirizzo else "AURA"
+    dove = collegamenti.pagina(indirizzo, 'amministrazione', 'Configurazione', 'Stato dei servizi') or "AURA"
     return "AURA – il modello di IA interno non risponde", "\n".join([
         f"Il modello di IA interno ({modello}) non risponde da {_durata(adesso - dal)}, dalle {dal:%H:%M del %d/%m/%Y}.",
         "",

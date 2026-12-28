@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../comune/tabella_lettura.dart';
 import '../comuni.dart';
 import '../energia/sottoschede.dart' show DatiAggiornabili, numeroItaliano;
 import '../patrimonio/navigazione.dart';
@@ -220,7 +221,7 @@ class TabellaCompatta extends StatelessWidget {
 
   Widget _tabella() => SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: DataTable(
+        child: TabellaLettura(DataTable(
           headingRowHeight: 32,
           dataRowMinHeight: 26,
           dataRowMaxHeight: 32,
@@ -238,6 +239,6 @@ class TabellaCompatta extends StatelessWidget {
                 ],
               ),
           ],
-        ),
+        )),
       );
 }

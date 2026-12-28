@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -7,6 +8,7 @@ import '../api/api_client.dart';
 import '../config.dart';
 import '../stato/auth_state.dart';
 import '../stato/configurazione_voci.dart';
+import '../stato/percorso.dart';
 import 'chat_ai.dart' show ChatAi, PulsanteChatAi, StatoChatAi;
 import 'colori_voci.dart';
 import 'crediti.dart';
@@ -211,6 +213,17 @@ bool schermoPiccolo(BuildContext context) {
   return misura.width < 700 || misura.height < 600;
 }
 
+/// Copia negli appunti l'indirizzo della pagina a video o, con [id], della scheda di una sua riga.
+Future<void> copiaCollegamento(BuildContext context, {int? id}) async {
+  final indirizzo = PercorsoAura.istanza.indirizzo(id: id);
+  try {
+    await Clipboard.setData(ClipboardData(text: indirizzo));
+    if (context.mounted) mostraMessaggio(context, 'Collegamento copiato: $indirizzo');
+  } catch (_) {
+    if (context.mounted) mostraMessaggio(context, indirizzo); // appunti negati dal browser: si copia da qui
+  }
+}
+
 /// Una scheda di [BarraSchede]: icona e testo, o solo testo ([Scheda.testo]). [suggerimento]:
 /// testo che compare dopo 0,2 s di attesa del puntatore (predefinito da [suggerimentoDi]).
 class Scheda extends StatelessWidget {
@@ -345,6 +358,15 @@ class BarraSchede extends StatelessWidget {
   /// non è configurata; «Usa» resta com'è. Il «?» di ogni scheda inizia con il suo stato.
   @override
   Widget build(BuildContext context) {
+    return BarraNelPercorso(
+      nomi: [for (final s in schede) s.testo],
+      controller: controller,
+      onTap: onTap,
+      child: Builder(builder: _colorata),
+    );
+  }
+
+  Widget _colorata(BuildContext context) {
     final voce = VoceAttiva.di(context);
     if (voce == null || dentroScheda(context)) return _barra(context, null, const []);
     final chiavi = [for (final s in schede) chiaveScheda(voce, s.testo)];
@@ -658,7 +680,7 @@ class BarraSecondaria extends StatelessWidget {
     final testi = larghezzeSchede(context, schede);
     final testiViste = larghezzeSchede(context, viste);
     final larghezzaConTesto = testiViste.fold(0.0, (a, b) => a > b ? a : b) + 32;
-    return MarcaGuida(
+    return BarraNelPercorso(nomi: [for (final s in schede) s.testo], controller: controller, onTap: onTap, child: MarcaGuida(
       sezione: true,
       guida: () => _guida,
       child: LayoutBuilder(
@@ -798,7 +820,7 @@ class BarraSecondaria extends StatelessWidget {
           );
         },
       ),
-    );
+    ));
   }
 }
 

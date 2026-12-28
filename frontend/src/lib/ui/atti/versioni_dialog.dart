@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../comune/tabella_lettura.dart';
 import '../comuni.dart';
 import '../permessi.dart';
 import '../scarica_tabella.dart';
@@ -213,7 +214,7 @@ class _FinestraVersioniState extends State<_FinestraVersioni> {
       ),
       SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      child: DataTable(
+      child: TabellaLettura(DataTable(
         columnSpacing: 16,
         horizontalMargin: 8,
         columns: const [
@@ -279,7 +280,7 @@ class _FinestraVersioniState extends State<_FinestraVersioni> {
               DataCell(_azioni(v, precedenteDi(i))),
             ]),
         ],
-      ),
+      )),
       ),
     ]);
   }

@@ -35,7 +35,7 @@ const etichetteSchede = <String, (String, String)>{
   'energia.cabine_depositi': ('energia', 'Cabine e depositi'),
 };
 
-/// Apre il fascicolo di una sede (o di un suo padiglione) dalle schede Sedi e Padiglioni: doppio clic su una riga.
+/// Apre il fascicolo di una sede (o di un suo padiglione) dalle schede Sedi e Padiglioni: «Vai al fascicolo».
 class ApriFascicolo extends InheritedWidget {
   const ApriFascicolo({super.key, required this.apri, required super.child});
 

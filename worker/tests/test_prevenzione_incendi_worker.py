@@ -40,7 +40,7 @@ class EmailScadenze(unittest.TestCase):
         self.assertIn("1 scaduti, 1 entro 180 giorni", oggetto)
         self.assertIn("20/11/2031 (SCADUTO da 11 giorni): 1ABC – Ospedale – attività 68.3.B, pos. VVF 123", testo)
         self.assertIn("01/02/2032 (tra 62 giorni)", testo)
-        self.assertIn("https://aura.example.it/#prevenzione_incendi", testo)
+        self.assertIn("https://aura.example.it/vai/prevenzione-incendi/attivita-soggette/scadenze", testo)
 
     def test_testo_con_strategia(self):
         legge = {"scadenza": "2032-04-24", "giorni": 145, "tipologia": "Oltre 25 posti letto", "percorso": "Progetto ante 2015",

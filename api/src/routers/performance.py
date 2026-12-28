@@ -38,6 +38,7 @@ from sqlalchemy import delete, func, select
 
 from deps import audit, autenticato, db, ente, ente_id, utente
 from web import ErroreApi, corpo, limite_righe, nessun_contenuto, parametri
+from common import collegamenti
 from common import posta
 from common.anticorruzione.metodologia import chiave_naturale
 from common.models import (
@@ -1580,7 +1581,7 @@ async def _dettagli_email(pr: PfProposta) -> str:
 
 
 def _firma(e: Ente, link: str | None) -> str:
-    accesso = f"Atti PA, Performance > Proposte:\n{link}\n" if link else "Atti PA, Performance > Proposte.\n"
+    accesso = f"Atti PA, Performance > Proposte:\n{collegamenti.pagina(link, 'trasparenza', 'Performance', 'Proposte')}\n" if link else "Atti PA, Performance > Proposte.\n"
     return f"\nLa proposta si consulta in {accesso}\n--\nEmail inviata automaticamente da Atti PA per {e.nome}.\n"
 
 

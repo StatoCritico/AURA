@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../comune/tabella_lettura.dart';
 import '../comuni.dart';
 import '../scarica_tabella.dart';
 import '../trasparenza/browser.dart' show scaricaBytes;
@@ -171,7 +172,7 @@ class _RelazioniTabState extends State<RelazioniTab> with AutomaticKeepAliveClie
         else
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            child: DataTable(
+            child: TabellaLettura(DataTable(
               headingRowHeight: 36,
               dataRowMinHeight: 32,
               dataRowMaxHeight: 56,
@@ -180,7 +181,7 @@ class _RelazioniTabState extends State<RelazioniTab> with AutomaticKeepAliveClie
                 for (final r in righe)
                   DataRow(cells: [for (final c in r) DataCell(ConstrainedBox(constraints: const BoxConstraints(maxWidth: 360), child: Text(c == null ? '—' : '$c')))]),
               ],
-            ),
+            )),
           ),
       ]),
     );

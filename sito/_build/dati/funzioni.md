@@ -41,10 +41,13 @@ persone o codici reali. Dove il codice ha un nome locale (es. pulsante del terri
 - **Modalità guida**: il pulsante «Guida» a destra dell'ultima scheda; poi un clic su una voce o un controllo
   ne apre la guida in una finestra mobile; Esc annulla, Invio apre la guida della sezione
   (ui/guida.dart). I suggerimenti compaiono dopo 0,2 s di sosta del puntatore (ui/guida.dart).
-- **Elenco / Scheda singola**: elenco con tutte le colonne, ordinamento, un clic attiva la cella e
-  cambiando cella si salva, «Nuovo» in basso a destra; doppio clic (due clic entro mezzo secondo) apre la scheda singola con «Precedente» e
-  «Successiva»; nella scheda Invio o il cambio di campo salvano, Esc annulla, caselle grigie in sola lettura
-  (ui/guida.dart guida «Elenco»; ui/comune/tabella_scheda.dart).
+- **Elenco / Scheda singola**: elenco con tutte le colonne, ordinamento, un clic seleziona la cella e
+  battendo si scrive, cambiando cella si salva; il doppio clic entra nel testo; copia, incolla, taglia, riempi, trascina, annulla in alto e nel tasto
+  destro; filtro automatico dalla freccia dell'intestazione; «Nuovo» in basso a destra; «Vai a scheda» (in alto o tasto destro) apre la scheda singola con
+  «Precedente» e «Successiva»; nella scheda Invio o il cambio di campo salvano, Esc annulla, caselle grigie in sola lettura
+  (ui/comune/excel.dart, filtro_excel.dart, tabella_scheda.dart; ui/patrimonio/griglia.dart).
+- **Un indirizzo per ogni pagina**: `/vai/<voce>/<scheda>/…`, con `?id=` la scheda di una riga; catena in alto a destra per copiarlo
+  (lib/stato/percorso.dart; common/collegamenti.py per le e-mail).
 - **Menu utente** (avatar in basso a sinistra): Il mio profilo, Avvisi normativi, Chiavi per strumenti MCP,
   Richieste da approvare, Assistenza (se configurata), Cambia la password (solo utenti locali), Secondo fattore
   (solo amministratori), Informazioni e licenza, Esci (ui/home_shell.dart righe 474-484).
@@ -188,7 +191,7 @@ chiudono e restano sui contratti) (ui/guida.dart guida «Tipi di contratto»; co
 - Pulsanti: «Crea atto» (porta in Atti → I miei atti/Nuovo atto con il contratto scelto), «Aggiungi
   contratto» (oggi disattivato nel codice locale) (contratti_elenco.dart; aura_contratti.md).
 - Colonna «Assistente al RUP» in sola lettura (progetto: assistenti al RUP).
-- **Scheda del contratto** (doppio clic): Dati · Ordini di lavoro · (Contratti applicativi negli AQ) · Ruoli
+- **Scheda del contratto** («Vai a scheda»): Dati · Ordini di lavoro · (Contratti applicativi negli AQ) · Ruoli
   o Ruoli coperti · Cronologia · Documenti · Storico (ui/contratti/scheda_contratto.dart).
   - Dati: «Crea atto», codice dei contratti pubblici del contratto, famiglia e fase.
   - **Cronologia**: eventi dai dati e dai documenti delle cartelle di fase, per anno, con fonte cliccabile,

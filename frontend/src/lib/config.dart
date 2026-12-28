@@ -33,7 +33,8 @@ class Config {
   static Future<void> carica() async {
     var valori = <String, dynamic>{};
     try {
-      final r = await http.get(Uri.base.resolve('config.json'));
+      // dalla radice: la pagina aperta può essere /vai/... (stato/percorso.dart)
+      final r = await http.get(Uri.base.resolve('/config.json'));
       if (r.statusCode == 200) {
         valori = jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>;
       }
@@ -52,7 +53,7 @@ class Config {
     Log.imposta(logLevel);
     if (valori['LOGO'] == true) {
       try {
-        final r = await http.get(Uri.base.resolve('marchio/logo.png'));
+        final r = await http.get(Uri.base.resolve('/marchio/logo.png'));
         if (r.statusCode == 200) logo = r.bodyBytes;
       } catch (_) {
         // logo non raggiungibile: resta il simbolo di AURA

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../comune/tabella_lettura.dart';
 import '../comuni.dart';
 import '../scarica_tabella.dart';
 import '../permessi.dart';
@@ -390,7 +391,7 @@ class _RiepilogoState extends State<_Riepilogo> {
               ),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                child: DataTable(columns: const [
+                child: TabellaLettura(DataTable(columns: const [
                   DataColumn(label: Text('Mese')),
                   DataColumn(label: Text('Ricerche'), numeric: true),
                   DataColumn(label: Text('Trovate'), numeric: true),
@@ -409,7 +410,7 @@ class _RiepilogoState extends State<_Riepilogo> {
                       DataCell(Text('${m['utili']}')),
                       DataCell(Text('${m['non_utili']}')),
                     ]),
-                ]),
+                ])),
               ),
             ],
             if (schede.isNotEmpty) ...[

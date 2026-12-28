@@ -94,6 +94,11 @@
        "chiave": "dismessi",
        "etichetta": "Fabbricati dismessi",
        "descrizione": "Edifici non più in uso."
+      },
+      {
+       "chiave": "superfici",
+       "etichetta": "Superfici",
+       "descrizione": "Nella scheda di una sede, accanto a Generale: tutte le superfici con definizione, valore e uno schema dell'edificio."
       }
      ]
     },
@@ -129,7 +134,7 @@
       "Elenco / Scheda singola",
       "Vai a scheda",
       "Riga (nuova)",
-      "Filtri per colonna",
+      "Filtro (frecce nelle intestazioni)",
       "Scarica (Excel, LibreOffice, CSV) / Reimporta il foglio modificato"
      ],
      "stato": "attiva",
@@ -265,7 +270,7 @@
       "Elenco / Scheda singola",
       "Crea atto",
       "Aggiungi contratto",
-      "doppio clic: scheda del contratto"
+      "Vai a scheda (in alto o tasto destro)"
      ],
      "stato": "attiva",
      "in_arrivo": false,
@@ -298,7 +303,7 @@
       {
        "chiave": "scheda-contratto",
        "etichetta": "Scheda del contratto",
-       "descrizione": "Si apre con un doppio clic: schede annidate secondo la famiglia del contratto.",
+       "descrizione": "Si apre con «Vai a scheda»: schede annidate secondo la famiglia del contratto.",
        "sottoschede": [
         {
          "chiave": "dati",

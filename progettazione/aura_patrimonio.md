@@ -268,6 +268,13 @@ Tolto (29/11/2026): AURA usa direttamente le tabelle di NocoBase. Al suo posto
 `deploy/manutenzione/verifica_schema_dati.py` controlla che lo schema reale abbia le colonne
 attese dai modelli.
 
+## Scheda Superfici della sede (28/12/2026)
+
+Le 14 superfici del database, in quattro gruppi: dell'edificio (interna, lorda, interna e lorda dei padiglioni), all'aperto e in copertura (scoperta, pavimentata,
+verde), al catasto (catastale, terreni), secondo l'uso (utile della diagnosi, struttura antincendio, compartimento più grande, data e presa in locazione).
+Definizioni in `common/patrimonio/superfici.py`, disegno in `schema_superfici.dart` con le stesse chiavi: una voce nuova va in tutti e due. Quelle di Affitti,
+Energia e Prev. incendi si leggono solo se il gruppo vede quelle schede. I controlli segnalano e non correggono.
+
 ## File
 
 - DB: tabelle di NocoBase (`common/dati_ente/`); nel database di AURA `deploy/k8s/sql/0030_aura_patrimonio_extra.sql`

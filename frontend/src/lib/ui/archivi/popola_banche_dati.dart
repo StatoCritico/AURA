@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../comune/tabella_lettura.dart';
 import '../comuni.dart';
 import '../crediti.dart';
 import '../scarica_tabella.dart';
@@ -897,7 +898,7 @@ class _PosizioniAnncsuPanelState extends State<PosizioniAnncsuPanel> with _Stato
       ]),
       SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: DataTable(
+        child: TabellaLettura(DataTable(
           key: const Key('tabella_posizioni'),
           columnSpacing: 16,
           dataRowMaxHeight: 64,
@@ -942,7 +943,7 @@ class _PosizioniAnncsuPanelState extends State<PosizioniAnncsuPanel> with _Stato
                 DataCell(Text(_distanza(v['distanza_m']))),
               ]),
           ],
-        ),
+        )),
       ),
     ]);
   }

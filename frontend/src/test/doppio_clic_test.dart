@@ -13,10 +13,9 @@ import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:trina_grid/trina_grid.dart';
 
-/// Doppio clic sulle righe con i filtri attivi (18/12/2026: «verifica l'apertura della scheda al
-/// doppio click con i filtri attivi, sia in contratti che in sedi»): apre la scheda della riga
-/// cliccata in ogni caso. Prima si perdevano i doppi clic lenti (oltre 300 ms, il mouse del PC
-/// arriva a 500) e quelli rapidissimi: il primo clic apriva la modifica della cella.
+/// Il doppio clic (28/12/2026) non apre più la scheda della riga, «capita troppo spesso di farlo inavvertitamente»: entra nel
+/// testo della cella, come in Excel, anche lento (il mouse del PC arriva a 500 ms), rapidissimo, con i filtri e dopo lo
+/// scorrimento. La scheda si apre con «Vai a scheda», nella barra o nel menu del tasto destro, sulla riga giusta.
 void main() {
   /// Due clic del mouse in [punto], con [pausa] tra il primo rilascio e la seconda pressione.
   Future<void> doppioClicIn(WidgetTester tester, Offset punto, {int pausa = 80}) async {
@@ -95,67 +94,58 @@ void main() {
     TrinaGridStateManager griglia(WidgetTester tester) =>
         (tester.state(find.byType(TrinaGrid)) as dynamic).stateManager as TrinaGridStateManager;
 
-    testWidgets('doppio clic con la ricerca, sulla cella attiva, lento, con il filtro di colonna e dopo lo scorrimento',
-        (tester) async {
-      // desktop, come il browser sul PC: la griglia apre la modifica della cella attiva al clic
-      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    testWidgets('doppio clic: si scrive nella cella; «Vai a scheda» apre la riga scelta, con ricerca, filtri e scorrimento', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux; // come il browser sul PC
       try {
         await apriSedi(tester);
-
-        // ricerca testuale: i dati si ricaricano
         await tester.enterText(find.widgetWithText(TextField, 'Cerca'), 'Sede 1');
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pumpAndSettle();
         expect(chiamate.last, contains('q=Sede 1'));
 
-        await doppioClic(tester, find.text('Sede 12'));
-        expect(aperta(12), isTrue, reason: 'riga mai toccata: $chiamate');
+        for (final (sede, pausa) in [('Sede 12', 80), ('Sede 13', 420), ('Sede 14', 20)]) {
+          await doppioClic(tester, find.text(sede), pausa: pausa);
+          expect(griglia(tester).isEditing, isTrue, reason: sede);
+          expect('${griglia(tester).currentCell!.value}', sede);
+        }
+        await doppioClicIn(tester, cella(tester, 'Note', 'Sede 15')); // cella vuota
+        expect(griglia(tester).isEditing, isTrue);
+        for (final id in [12, 13, 14, 15]) {
+          expect(aperta(id), isFalse);
+        }
+
+        // «Vai a scheda» in alto, sulla riga della cella attiva
+        await tester.tap(find.text('Vai a scheda'));
+        await tester.pumpAndSettle();
+        expect(aperta(15), isTrue);
         await tornaAllElenco(tester);
-        // la ricerca resta tornando all'elenco
-        expect(chiamate.last, contains('q=Sede 1'));
+        expect(chiamate.last, contains('q=Sede 1')); // la ricerca resta
         expect(find.text('Sede 25'), findsNothing);
 
-        // clic singolo e poi doppio clic sulla stessa cella (già attiva: il primo clic la apre in modifica)
-        await tester.tap(find.text('Sede 13'), kind: PointerDeviceKind.mouse);
-        await tester.pump(const Duration(milliseconds: 700));
-        await doppioClic(tester, find.text('Sede 13'));
-        expect(aperta(13), isTrue, reason: 'cella già attiva: $chiamate');
-        await tornaAllElenco(tester);
-
-        // doppio clic lento (420 ms, entro il mezzo secondo del mouse del PC) e su una cella vuota
-        await doppioClic(tester, find.text('Sede 14'), pausa: 420);
-        expect(aperta(14), isTrue, reason: 'doppio clic lento: $chiamate');
-        await tornaAllElenco(tester);
-        await doppioClicIn(tester, cella(tester, 'Note', 'Sede 15'));
-        expect(aperta(15), isTrue, reason: 'cella vuota: $chiamate');
-        await tornaAllElenco(tester);
-
-        // due clic lontani nel tempo non sono un doppio clic
-        await doppioClic(tester, find.text('Sede 16'), pausa: 800);
-        expect(aperta(16), isFalse);
-        griglia(tester).setEditing(false); // il secondo clic ha aperto la modifica della cella
+        // filtro automatico della colonna, poi il menu del tasto destro
+        await tester.tap(find.byKey(const ValueKey('filtro-Nome')));
         await tester.pumpAndSettle();
-
-        // filtro per colonna della griglia (sul client), sull'ID
-        await tester.tap(find.byTooltip('Filtri per colonna'));
-        await tester.pumpAndSettle();
-        await tester.enterText(find.descendant(of: find.byType(TrinaGrid), matching: find.byType(TextField)).first, '7');
-        await tester.pump(const Duration(seconds: 1));
+        await tester.enterText(find.byKey(const ValueKey('filtro-cerca')), '7');
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey('filtro-ok')));
         await tester.pumpAndSettle();
         expect(find.text('Sede 13'), findsNothing);
-        await doppioClic(tester, find.text('Sede 17'));
+        await tester.tapAt(tester.getCenter(find.text('Sede 17')), kind: PointerDeviceKind.mouse, buttons: kSecondaryButton);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('menu-scheda')));
+        await tester.pumpAndSettle();
         expect(aperta(17), isTrue, reason: 'filtro di colonna: $chiamate');
         await tornaAllElenco(tester);
 
-        // senza ricerca, dopo lo scorrimento
         await tester.enterText(find.widgetWithText(TextField, 'Sede 1'), '');
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pumpAndSettle();
         griglia(tester).scroll.vertical!.jumpTo(1400);
         await tester.pumpAndSettle();
-        final lontana = find.text('Sede 50');
-        expect(lontana, findsOneWidget);
-        await doppioClic(tester, lontana);
+        await tester.tapAt(tester.getCenter(find.text('Sede 50')), kind: PointerDeviceKind.mouse, buttons: kSecondaryButton);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('menu-scheda')));
+        await tester.pumpAndSettle();
         expect(aperta(50), isTrue, reason: 'dopo lo scorrimento: $chiamate');
       } finally {
         debugDefaultTargetPlatformOverride = null;
@@ -186,86 +176,113 @@ void main() {
           'schede': <String>[],
         };
 
-    testWidgets('doppio clic con il filtro per lettera: riga nuova, selezionata, lento, rapidissimo, cella vuota',
-        (tester) async {
+    testWidgets('doppio clic: si scrive nella cella; «Vai a scheda» dalla barra e dal tasto destro', (tester) async {
       // 3000: con la colonna «Assistente al RUP» (19/12) e quelle del modulo RUP (20/12) il CIG resta visibile
       tester.view.physicalSize = const Size(3000, 1000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final client = MockClient((r) async => json(switch (r.url.path) {
-            '/api/v1/contratti/riferimenti' => riferimenti,
-            '/api/v1/contratti/contratti/anni' => {
-              'anni': [2025],
-            },
-            '/api/v1/contratti/contratti' => {
-              'contratti': [
-                for (var i = 1; i <= 60; i++)
-                  if ((r.url.queryParameters['categoria'] ?? 'F|L|S').split('|').contains('FLS'[i % 3])) contratto(i),
-              ],
-            },
-            _ => {'voci': <Object>[], 'operatori': <Object>[], 'ordini': <Object>[], 'ruoli': <Object>[]},
-          }));
+      String? appunti;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (c) async {
+        if (c.method == 'Clipboard.setData') appunti = (c.arguments as Map)['text'] as String;
+        if (c.method == 'Clipboard.getData') return {'text': appunti};
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      final scritture = <String>[];
+      final client = MockClient((r) async {
+        if (r.method != 'GET') {
+          scritture.add('${r.url.path.split('/').last} ${r.body}');
+          return json({'id': int.parse(r.url.path.split('/').last), ...jsonDecode(r.body) as Map<String, dynamic>});
+        }
+        return json(switch (r.url.path) {
+          '/api/v1/contratti/riferimenti' => riferimenti,
+          '/api/v1/contratti/contratti/anni' => {
+            'anni': [2025],
+          },
+          '/api/v1/contratti/contratti' => {
+            'contratti': [
+              for (var i = 1; i <= 60; i++)
+                if ((r.url.queryParameters['categoria'] ?? 'F|L|S').split('|').contains('FLS'[i % 3])) contratto(i),
+            ],
+          },
+          _ => {'voci': <Object>[], 'operatori': <Object>[], 'ordini': <Object>[], 'ruoli': <Object>[]},
+        });
+      });
       await tester.pumpWidget(Provider<ApiClient>.value(
         value: ApiClient('', client: client),
         child: const MaterialApp(home: Scaffold(body: ContrattiPage())),
       ));
       await tester.pumpAndSettle();
-
-      bool aperta(String codice) =>
-          find.textContaining(codice).evaluate().isNotEmpty && find.byTooltip('Torna all\'elenco').evaluate().isNotEmpty;
-      Future<void> torna() async {
-        await tester.tap(find.byTooltip('Torna all\'elenco'));
+      bool inScheda() => find.byTooltip('Torna all\'elenco').evaluate().isNotEmpty;
+      Future<void> tasto(LogicalKeyboardKey k, {bool ctrl = false}) async {
+        if (ctrl) await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        await tester.sendKeyEvent(k);
+        if (ctrl) await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
         await tester.pumpAndSettle();
       }
 
-      // filtro per lettera: i dati si ricaricano
       await tester.tap(find.byTooltip('L · Lavori'));
       await tester.pumpAndSettle();
       expect(find.text('Oggetto 3'), findsNothing);
 
-      await doppioClic(tester, find.text('Oggetto 4'));
-      expect(aperta('25L04'), isTrue, reason: 'riga mai toccata');
-      await torna();
+      for (final (oggetto, pausa) in [('Oggetto 4', 80), ('Oggetto 10', 420), ('Oggetto 13', 20)]) {
+        await doppioClic(tester, find.text(oggetto), pausa: pausa);
+        expect(find.widgetWithText(TextField, oggetto), findsOneWidget, reason: '$oggetto, $pausa ms');
+        expect(inScheda(), isFalse);
+        await tasto(LogicalKeyboardKey.escape);
+        expect(find.widgetWithText(TextField, oggetto), findsNothing);
+      }
+      expect(scritture, isEmpty);
 
-      // riga già selezionata, cella modificabile
+      // un clic attiva la cella, «Vai a scheda» apre la riga
       await tester.tap(find.text('Oggetto 7'), kind: PointerDeviceKind.mouse);
-      await tester.pump(const Duration(milliseconds: 100));
-      await doppioClic(tester, find.text('Oggetto 7'), pausa: 200);
-      expect(aperta('25L07'), isTrue, reason: 'riga già selezionata');
-      expect(find.byType(Dialog), findsNothing);
-      await torna();
-
-      // doppio clic lento (420 ms) e rapidissimo (20 ms)
-      await doppioClic(tester, find.text('Oggetto 10'), pausa: 420);
-      expect(aperta('25L10'), isTrue, reason: 'lento');
-      expect(find.byType(Dialog), findsNothing);
-      await torna();
-      await doppioClic(tester, find.text('Oggetto 13'), pausa: 20);
-      expect(aperta('25L13'), isTrue, reason: 'rapidissimo');
-      await torna();
-
-      // cella vuota (CIG di una riga dispari)
-      await doppioClicIn(tester, cella(tester, 'CIG principale', 'Oggetto 19'));
-      expect(aperta('25L19'), isTrue, reason: 'cella vuota');
-      await torna();
-
-      // un clic solo attiva la cella, che si scrive sul posto (25/12/2026)
-      await tester.tap(find.text('Oggetto 22'), kind: PointerDeviceKind.mouse);
       await tester.pumpAndSettle(const Duration(milliseconds: 700));
-      expect(find.widgetWithText(TextField, 'Oggetto 22'), findsOneWidget);
-      expect(find.byType(Dialog), findsNothing);
-      expect(aperta('25L22'), isFalse);
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      expect(find.widgetWithText(TextField, 'Oggetto 7'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('excel-scheda')));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(TextField, 'Oggetto 22'), findsNothing);
+      expect(inScheda() && find.textContaining('25L07').evaluate().isNotEmpty, isTrue);
+      await tester.tap(find.byTooltip('Torna all\'elenco'));
+      await tester.pumpAndSettle();
+      await tester.tapAt(cella(tester, 'CIG principale', 'Oggetto 19'), kind: PointerDeviceKind.mouse, buttons: kSecondaryButton);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('menu-scheda')));
+      await tester.pumpAndSettle();
+      expect(inScheda() && find.textContaining('25L19').evaluate().isNotEmpty, isTrue);
+      await tester.tap(find.byTooltip('Torna all\'elenco'));
+      await tester.pumpAndSettle();
 
-      // dopo lo scorrimento
-      await tester.drag(find.text('Oggetto 22'), const Offset(0, -400));
+      // battendo si scrive al posto di quello che c'è; Invio salva e scende
+      await tester.tap(find.text('Oggetto 16'), kind: PointerDeviceKind.mouse);
+      await tester.pumpAndSettle(const Duration(milliseconds: 700));
+      await tasto(LogicalKeyboardKey.keyN);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
-      final lontana = find.text('Oggetto 52');
-      expect(lontana, findsOneWidget);
-      await doppioClic(tester, lontana);
-      expect(aperta('25L52'), isTrue, reason: 'dopo lo scorrimento');
+      expect(scritture.single, '16 {"oggetto_esteso":"n"}');
+      // copia, incolla su tre righe, annulla tutto insieme
+      await tasto(LogicalKeyboardKey.arrowUp);
+      await tasto(LogicalKeyboardKey.keyC, ctrl: true);
+      expect(appunti, 'n');
+      final g = await tester.startGesture(tester.getCenter(find.text('Oggetto 19')), kind: PointerDeviceKind.mouse);
+      await g.moveTo(tester.getCenter(find.text('Oggetto 25')));
+      await tester.pump();
+      await g.up();
+      await tester.pumpAndSettle();
+      await tasto(LogicalKeyboardKey.keyV, ctrl: true);
+      expect(scritture.skip(1), ['19 {"oggetto_esteso":"n"}', '22 {"oggetto_esteso":"n"}', '25 {"oggetto_esteso":"n"}']);
+      await tasto(LogicalKeyboardKey.keyZ, ctrl: true);
+      expect(find.text('Oggetto 22'), findsOneWidget);
+      expect(find.text('n'), findsOneWidget); // la prima scrittura resta
+
+      // filtro automatico
+      await tester.tap(find.byKey(const ValueKey('filtro-CIG principale')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('filtro-cerca')), 'cig');
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('filtro-ok')));
+      await tester.pumpAndSettle();
+      expect(find.text('Oggetto 19'), findsNothing);
+      expect(find.text('Oggetto 22'), findsOneWidget);
+      expect(find.textContaining('10 di 20 righe'), findsOneWidget);
     });
   });
 }

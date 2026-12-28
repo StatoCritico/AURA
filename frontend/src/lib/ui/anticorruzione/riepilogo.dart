@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../stato/auth_state.dart';
 import '../../util/download.dart';
+import '../comune/tabella_lettura.dart';
 import '../comuni.dart';
 import '../scarica_tabella.dart';
 import 'comune.dart';
@@ -83,7 +84,7 @@ class _RiepilogoTabState extends State<RiepilogoTab> {
         ],
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child: DataTable(columns: [
+          child: TabellaLettura(DataTable(columns: [
             const DataColumn(label: Text('')),
             const DataColumn(label: Text('Rischi'), numeric: true),
             for (final l in livelli) DataColumn(label: Text(l == 'None' ? 'Non valutati' : l.replaceFirst('Rischio ', '')), numeric: true),
@@ -94,7 +95,7 @@ class _RiepilogoTabState extends State<RiepilogoTab> {
                 DataCell(Text('${r['rischi']}')),
                 for (final l in livelli) DataCell(Text('${(r['per_livello'] as Map)[l]}')),
               ]),
-          ]),
+          ])),
         ),
       );
 
@@ -167,7 +168,7 @@ class _RiepilogoTabState extends State<RiepilogoTab> {
                   righe: () => [for (final p in dati.scala.reversed) [p, for (final i in dati.scala) dati.livelloDa(p, i)]],
                 ),
               ]),
-              DataTable(columns: [
+              TabellaLettura(DataTable(columns: [
                 const DataColumn(label: Text('P \\ I')),
                 for (final i in dati.scala) DataColumn(label: Text(i)),
               ], rows: [
@@ -176,7 +177,7 @@ class _RiepilogoTabState extends State<RiepilogoTab> {
                     DataCell(Text(p)),
                     for (final i in dati.scala) DataCell(LivelloChip(dati, dati.livelloDa(p, i))),
                   ]),
-              ]),
+              ]), filtri: false),
             ]),
           ),
         ]);

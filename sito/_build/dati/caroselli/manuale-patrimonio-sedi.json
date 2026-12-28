@@ -54,25 +54,25 @@
   },
   {
    "img": "manuale/patrimonio-superfici.webp",
-   "alt": "Campi delle superfici della sede: interna, pavimentata, verde e scoperta",
+   "alt": "Scheda Superfici: edificio in sezione con i numeri delle superfici ed elenco con le definizioni",
    "titolo": "Aggiorna le superfici",
-   "testo": "Superficie interna, pavimentata, verde e scoperta si scrivono nella scheda della sede; la superficie catastale viene dal catasto.",
-   "link": "@/guida/patrimonio.html#sedi",
-   "etichetta_link": "Sedi nella Guida"
+   "testo": "La scheda <span class=\"tasto\">Superfici</span> mostra su un disegno che cosa misura ognuna: interna, lorda, scoperta, pavimentata, verde, catastale, dei terreni. Quelle della sede si scrivono lì.",
+   "link": "@/guida/patrimonio.html#sedi-superfici",
+   "etichetta_link": "Superfici nella Guida"
   },
   {
    "img": "manuale/patrimonio-salva.webp",
-   "alt": "Barra della griglia con il pulsante Salva (2) evidenziato e Annulla modifiche",
-   "titolo": "Salva le modifiche della griglia",
-   "testo": "Nella griglia le modifiche restano in sospeso: <span class=\"tasto\">Salva (2)</span> le scrive, <span class=\"tasto\">Annulla modifiche</span> le scarta. Le righe non si cancellano: si chiudono.",
-   "link": "@/guida/patrimonio.html#sedi",
-   "etichetta_link": "Griglia nella Guida"
+   "alt": "Griglia con sei celle selezionate e i comandi copia, incolla, riempi e filtro in alto",
+   "titolo": "Lavora come in Excel",
+   "testo": "Seleziona trascinando, copia e incolla anche da Excel, trascina il quadratino per riempire, filtra dalla freccia nelle intestazioni. Le modifiche si salvano da sole; <span class=\"tasto\">Annulla</span> torna indietro.",
+   "link": "@/guida/home.html#comandi-tabelle",
+   "etichetta_link": "Comandi delle tabelle"
   },
   {
    "img": "manuale/patrimonio-padiglioni.webp",
    "alt": "Scheda Padiglioni con il filtro della sede e l'elenco dei padiglioni dell'ospedale",
    "titolo": "Gestisci i padiglioni",
-   "testo": "In <span class=\"percorso\">Patrimonio → Padiglioni</span> scegli la sede (solo quelle divise in padiglioni) e aggiungi con <span class=\"tasto\">Riga</span>.",
+   "testo": "In <span class=\"percorso\">Patrimonio → Padiglioni</span> scegli la sede (solo quelle divise in padiglioni) e aggiungi con <span class=\"tasto\">Nuovo</span>.",
    "link": "@/guida/patrimonio.html#padiglioni",
    "etichetta_link": "Padiglioni nella Guida"
   },

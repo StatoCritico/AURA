@@ -29,3 +29,18 @@ Come si fa:
 Restano fuori i moduli da compilare, le scelte di una voce, le anteprime dei file importati, i menu e le pagine pubbliche
 senza accesso. Ogni eccezione ha il suo motivo in `frontend/src/test/scarica_tabella_test.dart`: quel test fallisce se un
 file nuovo ha una tabella o un elenco senza `ScaricaTabella` e senza un motivo scritto.
+
+## Ogni tabella ha i comandi di Excel
+
+- Tabelle modificabili: `TabellaScheda` o `GrigliaPatrimonio`, che hanno già barra, tasto destro, tastiera, filtro e trascinamento.
+- Tabelle di sola lettura: `TabellaLettura(DataTable(...))` (`ui/comune/tabella_lettura.dart`) al posto della sola `DataTable`.
+- Il doppio clic non apre mai una scheda: entra nella cella. La scheda si apre con «Vai a scheda», in alto e nel tasto destro.
+- Dettagli in `progettazione/aura_tabelle.md`.
+
+## Ogni pagina ha un indirizzo
+
+- Le schede si fanno con `BarraSchede` o `BarraSecondaria`: si iscrivono da sole al percorso `/vai/...`. Una barra diversa va dentro `BarraNelPercorso`.
+- Una tabella con la scheda della riga va dentro `SchedaNelPercorso` (le due tabelle comuni lo fanno già).
+- Le e-mail scrivono il collegamento con `common.collegamenti.pagina(indirizzo, voce, *schede, id=)`, mai a mano.
+- `test/collegamenti_test.dart` percorre tutto il menu. Cambiando una scheda si riscrive l'elenco: `AURA_SCRIVI_COLLEGAMENTI=1 flutter test test/collegamenti_test.dart`.
+- Rinominare una scheda cambia il suo indirizzo: se è già in un'e-mail, si aggiunge l'alias in `home_shell.dart` (`_arriva`).

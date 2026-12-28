@@ -1,11 +1,16 @@
-import 'package:clock/clock.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 
-import '../comune/doppio_clic.dart';
+import '../../stato/percorso.dart';
+import '../comune/excel.dart';
+import '../comune/filtro_excel.dart';
 import '../comuni.dart';
 import '../crediti.dart';
 import '../manutenzione/comune_manutenzione.dart';
 import '../manutenzione/stato_sedi.dart';
+import '../permessi.dart';
 import '../scarica_tabella.dart';
 import 'api_patrimonio.dart';
 import 'mappa_page.dart' show MappaPatrimonioLivelli;
@@ -17,6 +22,10 @@ import 'vista_mappa.dart';
 /// la mappa del Patrimonio (web/mappa3d, la stessa di Patrimonio → Mappa) che vola sull'edificio
 /// scelto: vista 3D ruotabile e zoomabile, ortofoto, confini, contorni delle sedi, e le viste 2D,
 /// Modello (tetti e finestre, 18/12/2026).
+///
+/// (28/12/2026) All'apertura si vedono ospedali e distretto (Territorio spento), dalla superficie interna più grande. I
+/// comandi delle tabelle (copia, filtro nelle intestazioni, tasto destro) sono quelli di excel.dart; la scheda della sede
+/// si apre con «Vai a scheda», in Manutenzione il fascicolo con «Vai al fascicolo».
 ///
 /// Dati: `GET /patrimonio/mappa/sedi?anche_senza_posizione=1` (si apre anche con le sole voci
 /// Manutenzione o Energia); un clic su un edificio della mappa lo sceglie nell'elenco. Gli edifici
@@ -34,7 +43,7 @@ class EdificiMappaPage extends StatefulWidget {
   final Widget Function(int sedeId)? pannello;
 
   /// Larghezza dell'elenco a sinistra.
-  static const larghezzaElenco = 600.0;
+  static const larghezzaElenco = 720.0;
 
   /// Altezza di una riga dell'elenco (per portare in vista la riga scelta dalla mappa).
   static const altezzaRiga = 40.0;
@@ -65,7 +74,11 @@ const _colonne = <_Colonna>[
   ('comune', 'Comune', 130, 0),
   ('indirizzo', 'Indirizzo', null, 3),
   ('denominazione', 'Denominazione', null, 4),
+  ('superficie_interna_mq', 'Sup. interna m²', 150, 0),
 ];
+
+const _superficie = 'superficie_interna_mq';
+TipoFiltro _tipo(String campo) => campo == _superficie ? TipoFiltro.numero : TipoFiltro.testo;
 
 /// Categorie dell'elenco (25/12/2026), come sulla mappa: Territorio comprende anche supporto e senza categoria.
 const _categorie = {1: 'Ospedali', 2: 'Distretto', 3: 'Territorio'};
@@ -83,10 +96,10 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
   List<Map<String, dynamic>> _sedi = const [];
   String _ambito = '';
   String _comune = '';
-  final _livelli = {..._categorie.keys}; // categorie accese: in partenza tutte
+  final _livelli = {1, 2}; // categorie accese: in partenza ospedali e distretto (richiesta dell'utente, 28/12/2026)
   bool _dismessi = false;
-  String _ordine = 'codice';
-  bool _crescente = true;
+  String _ordine = _superficie;
+  bool _crescente = false;
   int? _scelta;
   bool _pannelloChiuso = false;
   bool _vistaPronta = false;
@@ -96,7 +109,13 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
   /// Manutenzione (23/12/2026): stato delle scadenze dei registri per sede; null: non disponibile, niente colonna.
   StatoSedi? _stato;
   String _filtroStato = '';
-  (int, DateTime)? _ultimoClic;
+
+  // celle scelte, per copiare: riga dell'elenco a video e colonna
+  (int, int)? _attiva, _estremo;
+  bool _premuta = false;
+  final _filtri = FiltriExcel();
+  final _fuoco = FocusNode(debugLabel: 'elenco degli edifici');
+  late final _foglio = _FoglioEdifici(this);
   bool get _conStato => widget.titolo == 'Manutenzione';
 
   @override
@@ -104,7 +123,8 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
     super.initState();
     modoMappa = ModiMappa.tre;
     _vista.suMessaggio = _messaggio;
-    _ricerca.addListener(() => setState(() {}));
+    _ricerca.addListener(() => setState(_senzaCelle));
+    _filtri.addListener(() => setState(_senzaCelle));
     _carica();
   }
 
@@ -113,6 +133,8 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
     if (_vista.suMessaggio == _messaggio) _vista.suMessaggio = null;
     _ricerca.dispose();
     _scorrimento.dispose();
+    _filtri.dispose();
+    _fuoco.dispose();
     super.dispose();
   }
 
@@ -156,7 +178,13 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
 
   static bool _dismesso(Map<String, dynamic> s) => s['dismessa'] == true || s['dismesso'] == true;
 
-  static String _testo(Map<String, dynamic> s, String campo) => '${s[campo] ?? ''}'.trim();
+  static String _testo(Map<String, dynamic> s, String campo) {
+    final v = s[campo];
+    if (campo == _superficie) return _numero(v) == null ? '' : NumberFormat('#,##0.##', 'it_IT').format(_numero(v));
+    return '${v ?? ''}'.trim();
+  }
+
+  void _senzaCelle() => _attiva = _estremo = null;
 
   /// Senza accenti e maiuscole, per la ricerca.
   static String _piano(String t) {
@@ -182,7 +210,10 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
       }.toList()
         ..sort((x, y) => _piano(x).compareTo(_piano(y)));
 
-  List<Map<String, dynamic>> get _filtrati {
+  List<Map<String, dynamic>> get _filtrati => _elencati();
+
+  /// [senza]: la colonna di cui si sta aprendo il filtro.
+  List<Map<String, dynamic>> _elencati({String? senza}) {
     final parole = _piano(_ricerca.text).split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
     final elenco = [
       for (final s in _sedi)
@@ -191,12 +222,16 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
             (_comune.isEmpty || _testo(s, 'comune') == _comune) &&
             _livelli.contains(MappaPatrimonioLivelli.categoria(s)) &&
             (_filtroStato.isEmpty || _stato == null || (!_dismesso(s) && _stato!.di(s['id'] as int).colore == _filtroStato)) &&
+            _filtri.passa((c) => _testo(s, c), tranne: senza) &&
             parole.every((p) => _piano([for (final c in _colonne) _testo(s, c.$1)].join(' ')).contains(p)))
           s,
     ];
     elenco.sort((x, y) {
-      final c = _piano(_testo(x, _ordine)).compareTo(_piano(_testo(y, _ordine)));
-      return _crescente ? c : -c;
+      final a = _testo(x, _ordine), b = _testo(y, _ordine);
+      // chi non ha il dato resta in fondo in tutti e due i versi
+      if (a.isEmpty != b.isEmpty) return a.isEmpty ? 1 : -1;
+      final c = confrontaCelle(_tipo(_ordine), a, b);
+      return c == 0 ? _testo(x, 'codice').compareTo(_testo(y, 'codice')) : (_crescente ? c : -c);
     });
     return elenco;
   }
@@ -348,17 +383,11 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
             c,
             InkWell(
               key: ValueKey('ordina-${c.$1}'),
-              onTap: () => setState(() {
-                if (_ordine == c.$1) {
-                  _crescente = !_crescente;
-                } else {
-                  _ordine = c.$1;
-                  _crescente = true;
-                }
-              }),
+              onTap: () => _ordina(c.$1, _ordine == c.$1 ? !_crescente : c.$1 != _superficie),
               child: Row(children: [
                 Flexible(child: Text(c.$2, style: stile, overflow: TextOverflow.ellipsis)),
                 if (_ordine == c.$1) Icon(_crescente ? Icons.arrow_upward : Icons.arrow_downward, size: 14),
+                if (_filtri.visibili) PulsanteFiltro(titolo: c.$2, filtrata: _filtri.filtrata(c.$1), onApri: (r) => _apriFiltro(c, r)),
               ]),
             ),
           ),
@@ -366,7 +395,65 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
     );
   }
 
-  Widget _riga(Map<String, dynamic> s) {
+  void _ordina(String campo, bool crescente) => setState(() {
+        _senzaCelle();
+        _ordine = campo;
+        _crescente = crescente;
+      });
+
+  Future<void> _apriFiltro(_Colonna c, Rect sotto) async {
+    final scelta = await apriFiltro(context,
+        sotto: sotto,
+        titolo: c.$2,
+        tipo: _tipo(c.$1),
+        attuale: _filtri.di(c.$1),
+        celle: [for (final s in _elencati(senza: c.$1)) _testo(s, c.$1)]);
+    if (!mounted) return;
+    switch (scelta) {
+      case NuovoFiltro(:final filtro):
+        _filtri.metti(c.$1, _tipo(c.$1), filtro);
+      case NuovoOrdine(:final crescente):
+        _ordina(c.$1, crescente);
+      case null:
+    }
+  }
+
+  void _celle((int, int) a, [(int, int)? b]) => setState(() {
+        _attiva = a;
+        _estremo = b ?? a;
+      });
+
+  Future<void> _giu(PointerDownEvent e, (int, int) cella) async {
+    if (e.kind != PointerDeviceKind.mouse) return;
+    _fuoco.requestFocus();
+    if (e.buttons == kSecondaryButton) {
+      if (!(_foglio.zona?.contiene(cella.$1, cella.$2) ?? false)) _celle(cella);
+      final id = _filtrati[cella.$1]['id'] as int;
+      if (id != _scelta) _scegli(id);
+      await menuExcel(context, e.position, _foglio);
+      return;
+    }
+    if (e.buttons != kPrimaryButton) return;
+    _premuta = true;
+    HardwareKeyboard.instance.isShiftPressed && _attiva != null ? _celle(_attiva!, cella) : _celle(cella);
+  }
+
+  KeyEventResult _tasto(FocusNode _, KeyEvent e) {
+    final ctrl = HardwareKeyboard.instance.isControlPressed || HardwareKeyboard.instance.isMetaPressed;
+    if (!ctrl || ![LogicalKeyboardKey.keyC, LogicalKeyboardKey.keyA].contains(e.logicalKey)) return KeyEventResult.ignored;
+    return tastoExcel(e, ComandiExcel(context, _foglio)) ? KeyEventResult.handled : KeyEventResult.ignored;
+  }
+
+  /// In Manutenzione la «scheda» della sede è il suo fascicolo; altrove è quella di Patrimonio, se il gruppo la vede.
+  VoidCallback? _apriScheda(int id) {
+    if (ApriFascicolo.di(context) case final apri?) return () => apri(id);
+    if (!vedeScheda(context, 'patrimonio', 'Sedi') || PercorsoAura.istanza.suArrivo == null) return null;
+    return () => PercorsoAura.istanza.vai(Arrivo('patrimonio', const ['sedi'], id));
+  }
+
+  String get _nomeScheda => ApriFascicolo.di(context) != null ? 'Vai al fascicolo' : 'Vai a scheda';
+
+  Widget _riga(Map<String, dynamic> s, int riga, Zona? zona) {
     final tema = Theme.of(context);
     final id = s['id'] as int;
     final scelta = id == _scelta;
@@ -379,17 +466,8 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
       color: scelta ? tema.colorScheme.primaryContainer : Colors.transparent,
       child: InkWell(
         key: ValueKey('edificio-$id'),
-        onTap: () {
-          // secondo clic sulla stessa riga entro mezzo secondo: il fascicolo della sede (solo in Manutenzione)
-          final ora = clock.now();
-          final doppio = _ultimoClic?.$1 == id && ora.difference(_ultimoClic!.$2) <= DoppioClic.intervallo;
-          _ultimoClic = doppio ? null : (id, ora);
-          if (doppio) {
-            ApriFascicolo.di(context)?.call(id);
-          } else {
-            _scegli(id);
-          }
-        },
+        canRequestFocus: false,
+        onTap: () => _scegli(id),
         child: SizedBox(
           height: EdificiMappaPage.altezzaRiga,
           child: Padding(
@@ -418,12 +496,24 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
                           child: IconaStato(_stato!.di(id)),
                         ),
                 ),
-              for (final c in _colonne)
+              for (final (j, c) in _colonne.indexed)
                 _cella(
                   c,
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: Text(_testo(s, c.$1), style: stile, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  MouseRegion(
+                    onEnter: (_) {
+                      if (_premuta && _attiva != null) _celle(_attiva!, (riga, j));
+                    },
+                    child: Listener(
+                      behavior: HitTestBehavior.opaque,
+                      onPointerDown: (e) => _giu(e, (riga, j)),
+                      child: Container(
+                        height: EdificiMappaPage.altezzaRiga,
+                        padding: const EdgeInsets.only(right: 8),
+                        alignment: c.$1 == _superficie ? Alignment.centerRight : Alignment.centerLeft,
+                        color: zona != null && zona.celle > 1 && zona.contiene(riga, j) ? tema.colorScheme.primary.withValues(alpha: 0.15) : null,
+                        child: Text(_testo(s, c.$1), style: stile, maxLines: 2, overflow: TextOverflow.ellipsis),
+                      ),
+                    ),
                   ),
                 ),
             ]),
@@ -436,6 +526,7 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
   Widget _elenco() {
     final tema = Theme.of(context);
     final righe = _filtrati;
+    final zona = _foglio.zona;
     final senza = righe.where((s) => !_conPosizione(s)).length;
     return SizedBox(
       width: EdificiMappaPage.larghezzaElenco,
@@ -476,6 +567,19 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
               selected: _dismessi,
               onSelected: _cambiaDismessi,
             ),
+            TextButton.icon(
+              key: const ValueKey('edifici-scheda'),
+              onPressed: _scelta == null ? null : _apriScheda(_scelta!),
+              icon: const Icon(Icons.open_in_new, size: 18),
+              label: Text(_nomeScheda),
+            ),
+            if (_filtri.attivi)
+              TextButton.icon(
+                key: const ValueKey('edifici-togli-filtri'),
+                onPressed: _filtri.togli,
+                icon: const Icon(Icons.filter_alt_off_outlined, size: 18),
+                label: const Text('Cancella i filtri'),
+              ),
             Text(
               '${righe.length} edific${righe.length == 1 ? 'io' : 'i'}${senza > 0 ? ' ($senza senza coordinate)' : ''}',
               key: const ValueKey('edifici-conteggio'),
@@ -493,7 +597,7 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
               righe: () => [
                 for (final s in righe)
                   [
-                    for (final c in _colonne) _testo(s, c.$1),
+                    for (final c in _colonne) c.$1 == _superficie ? _numero(s[c.$1]) : _testo(s, c.$1),
                     if (_stato != null) _dismesso(s) ? null : _stato!.di(s['id'] as int).testo,
                     s['lat'], s['lon'], _dismesso(s),
                   ],
@@ -504,12 +608,33 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
         _intestazione(),
         Expanded(
           child: righe.isEmpty
-              ? Center(child: Text(_sedi.isEmpty ? 'Nessun edificio nell\'archivio.' : 'Nessun edificio con questi filtri.'))
-              : ListView.builder(
-                  controller: _scorrimento,
-                  itemExtent: EdificiMappaPage.altezzaRiga,
-                  itemCount: righe.length,
-                  itemBuilder: (_, i) => _riga(righe[i]),
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      _sedi.isEmpty
+                          ? 'Nessun edificio nell\'archivio.'
+                          : 'Nessun edificio con questi filtri.${_livelli.length < _categorie.length ? ' Non si cercano: ${[for (final e in _categorie.entries) if (!_livelli.contains(e.key)) e.value].join(', ')}.' : ''}',
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                )
+              : SenzaMenuBrowser(
+                  child: Focus(
+                    focusNode: _fuoco,
+                    skipTraversal: true,
+                    onKeyEvent: _tasto,
+                    child: Listener(
+                      onPointerUp: (_) => _premuta = false,
+                      onPointerCancel: (_) => _premuta = false,
+                      child: ListView.builder(
+                        controller: _scorrimento,
+                        itemExtent: EdificiMappaPage.altezzaRiga,
+                        itemCount: righe.length,
+                        itemBuilder: (_, i) => _riga(righe[i], i, zona),
+                      ),
+                    ),
+                  ),
                 ),
         ),
       ]),
@@ -548,7 +673,15 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
           label: Text('Scadenze: ${_stato!.di(_scelta!).testo}'),
         ),
     ]);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    return SchedaNelPercorso(
+      pronta: _sedi.isNotEmpty,
+      aperta: _scelta,
+      apri: (id) {
+        if (!_sedi.any((s) => s['id'] == id)) return false;
+        _scegli(id);
+        return true;
+      },
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Expanded(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _elenco(),
@@ -591,6 +724,53 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
       ),
       const CreditiPagina.mappa(['eugenio', 'ortofoto-agea', 'catasto-ade', 'dbtr-er', 'confini-istat', 'maplibre', 'pmtiles',
           'noto-sans']),
-    ]);
+    ]));
   }
+}
+
+/// L'elenco visto dai comandi di Excel: di sola lettura, i dati delle sedi si cambiano in Patrimonio.
+class _FoglioEdifici extends FoglioExcel {
+  _FoglioEdifici(this.s);
+
+  final _EdificiMappaPageState s;
+
+  @override
+  int get righe => s._filtrati.length;
+  @override
+  int get colonne => _colonne.length;
+  @override
+  Zona? get zona => s._attiva == null || s._attiva!.$1 >= righe || s._estremo!.$1 >= righe ? null : Zona(s._attiva!, s._estremo!);
+  @override
+  void seleziona(Zona zona, {(int, int)? attiva}) => s._celle((zona.r0, zona.c0), (zona.r1, zona.c1));
+  @override
+  String titolo(int c) => _colonne[c].$2;
+  @override
+  String campo(int c) => _colonne[c].$1;
+  @override
+  TipoFiltro tipo(int c) => _tipo(_colonne[c].$1);
+  @override
+  String testo(int r, int c) => _EdificiMappaPageState._testo(s._filtrati[r], _colonne[c].$1);
+  @override
+  bool get modificabile => false;
+  @override
+  bool scrivibile(int r, int c) => false;
+  @override
+  Future<void> scrivi(Map<(int, int), String> celle) async {}
+  @override
+  VoidCallback? get annulla => null;
+  @override
+  VoidCallback? get ripristina => null;
+  int? get _id => s._attiva == null ? null : s._filtrati[s._attiva!.$1]['id'] as int;
+  @override
+  bool get conSchede => true;
+  @override
+  String get nomeVaiAScheda => s._nomeScheda;
+  @override
+  VoidCallback? get vaiAScheda => _id == null ? null : s._apriScheda(_id!);
+  @override
+  void ordina(int c, {required bool crescente}) => s._ordina(_colonne[c].$1, crescente);
+  @override
+  FiltriExcel get filtri => s._filtri;
+  @override
+  bool get soloUnaCella => copiaRidotta(s.context);
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../stato/percorso.dart';
 import '../comuni.dart';
 import '../contabilita/comune.dart' show ContrattoScelto;
 import '../contabilita/riepilogo.dart';
@@ -119,7 +120,15 @@ class _ProcedimentoPageState extends State<ProcedimentoPage> with SingleTickerPr
             _scelto.contratto = {'id': int.tryParse(_id!), 'titolo': scelto['etichetta']}; // nessuno lo ascolta ancora: non serve avvisare
           }
           final senzaBarra = const {'Quadro economico', 'Riepilogo', 'Revisione prezzi'}.contains(ProcedimentoPage.voci[_visibili[_schede.index]].$2);
-          return Column(children: [
+          // il contratto è la «riga» dell'indirizzo: /vai/procedimento/fasi?id=12
+          return SchedaNelPercorso(
+            aperta: int.tryParse(id ?? ''),
+            apri: (n) {
+              if (!contratti.any((c) => '${c['id']}' == '$n')) return false;
+              _scegli('$n');
+              return true;
+            },
+            child: Column(children: [
             BarraSchede(
               controller: _schede,
               schede: [for (final i in _visibili) Scheda(Icon(ProcedimentoPage.voci[i].$1), ProcedimentoPage.voci[i].$2)],
@@ -132,7 +141,7 @@ class _ProcedimentoPageState extends State<ProcedimentoPage> with SingleTickerPr
                   PermessoScheda.di(context, 'procedimento', ProcedimentoPage.voci[i].$2, child: _pagina(i, id)),
               ]),
             ),
-          ]);
+          ]));
         },
       ));
 }

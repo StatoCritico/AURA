@@ -8,7 +8,7 @@
       "img": "per/rup-contratti-fase.webp",
       "alt": "Elenco dei contratti con il menu del filtro Fase aperto",
       "titolo": "Trova il contratto",
-      "testo": "Filtra per categoria, anno, fase o operatore. Un doppio clic apre la scheda del contratto.",
+      "testo": "Filtra per categoria, anno, fase o operatore. <strong>Vai a scheda</strong> apre la scheda del contratto.",
       "link": "@/guida/contratti.html#contratti",
       "etichetta_link": "Nella Guida"
     },

@@ -3,6 +3,23 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 30/12/2026 – Tabelle con i comandi di Excel, un collegamento per ogni pagina, superfici delle sedi
+
+- **Comandi di Excel** nella barra sopra le tabelle, nel tasto destro e sulla tastiera: taglia, copia (anche con le intestazioni), incolla, riempi in basso e
+  a destra, quadratino di trascinamento con le serie, cancella, seleziona, annulla e ripristina a passi (`ui/comune/excel.dart`). Le tabelle di sola lettura
+  hanno selezione, copia, ordinamento e filtro (`TabellaLettura`).
+- **Filtro automatico** dalla freccia nelle intestazioni: valori con le caselle, ricerca, condizioni per testo, numeri e date; più colonne insieme
+  (`ui/comune/filtro_excel.dart`). Il clic sull'intestazione ordina come prima, ora anche numeri e date per valore.
+- **Il doppio clic non apre più la scheda**: entra nel testo della cella. La scheda si apre con «Vai a scheda», in alto e nel tasto destro («Vai al
+  fascicolo» in Manutenzione). Un clic seleziona, battendo si scrive.
+- **Un indirizzo per ogni voce, scheda e sotto-scheda**, `/vai/patrimonio/sedi/terreni`, e per la scheda di una riga con `?id=`: vale anche prima dell'accesso
+  e con Keycloak; catena in alto a destra per copiarlo (`stato/percorso.dart`, `common/collegamenti.py`; elenco in `progettazione/aura_collegamenti.md`).
+  Le e-mail di AURA, comprese quelle del BIM (`?oggetto=`), portano alla pagina giusta; gli indirizzi di quelle vecchie valgono ancora.
+- **Elenco delle sedi** di Manutenzione, Prev. incendi ed Energia: all'apertura ospedali e distretto, dalla superficie interna più grande; colonna nuova.
+- **Patrimonio → Sedi → scheda Superfici**: tutte le superfici del database con definizione, provenienza, valore, uno schema dell'edificio in sezione e i conti che
+  non tornano (`GET /patrimonio/sedi/<id>/superfici`, `common/patrimonio/superfici.py`).
+- Nessuna migrazione, nessuna variabile nuova; rebuild frontend, api, worker. Istruzioni: `deploy/datitec/aggiornamenti/2026-12-28_excel_collegamenti_superfici.md`.
+
 ## 30/12/2026 – BIM, seconda parte: tavole in PDF, matrici, approvazioni, rilievi
 
 - **Tavole** (scheda nuova `bim.tavole`, dopo Esplora, con il permesso di Patrimonio → Sedi): serie per sede con lo stesso cartiglio; «Genera dai modelli» crea piante,

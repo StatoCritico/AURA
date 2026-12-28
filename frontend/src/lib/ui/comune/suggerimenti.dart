@@ -261,7 +261,7 @@ class _ConSuggerimentiState extends State<ConSuggerimenti> {
       );
 }
 
-/// Casella da attivare all'apertura di una scheda: quella della colonna su cui si è fatto doppio clic nell'elenco. Vale per
+/// Casella da attivare all'apertura di una scheda: quella della colonna attiva nell'elenco. Vale per
 /// le caselle con la stessa [etichetta], una volta sola.
 class CasellaAttiva extends InheritedWidget {
   const CasellaAttiva({super.key, required this.etichetta, required super.child});

@@ -111,13 +111,13 @@ da reddito» a Sì.</p>
 «Sedi dismesse» è acceso.</p>
 
 <h3 id="sedi-scheda">La scheda della sede</h3>
-<p>Doppio clic su una riga, oppure <strong>Scheda singola</strong>. In alto tre pulsanti:</p>
+<p><span class="tasto">Vai a scheda</span>, in alto o nel menu del tasto destro, oppure <strong>Scheda singola</strong>. In alto tre pulsanti:</p>
 <ul>
 <li><span class="tasto">Catasto della sede</span>: apre <a href="#catasto">Catasto</a> filtrato sulla sede;</li>
 <li><span class="tasto">Padiglioni</span>: apre <a href="#padiglioni">Padiglioni</a> filtrato sulla sede;</li>
 <li><span class="tasto">Correggi sulla mappa</span>: apre <a href="#identifica">Identifica</a> sulla sede.</li>
 </ul>
-<p>Seguono i campi (codice, denominazione, tipo, ambito, comune, destinazione d'uso, categoria, possesso,
+<p>Sotto ci sono due schede, Generale e <a href="#sedi-superfici">Superfici</a>. In Generale i campi (codice, denominazione, tipo, ambito, comune, destinazione d'uso, categoria, possesso,
 indirizzo, in manutenzione, dismessa, immobile da reddito, superfici, censito nel gestionale tecnico, planimetrie
 disponibili, latitudine e longitudine, centro di costo, note) e, in fondo, i <strong>Collegati</strong>: padiglioni, catasto, visure e
 contratti della sede.</p>
@@ -126,18 +126,25 @@ dell'ufficio (per esempio un programma di facility management). Se il sistemista
 nell'installazione, la casella si chiama «Censito in &lt;nome&gt;».</p>
 <!-- figura: guida-a/ga-pat-sedi-scheda.webp | Scheda singola della sede 2OSP con i pulsanti Catasto della sede, Padiglioni, Correggi sulla mappa e i campi | La scheda di una sede -->
 <h3 id="sedi-superfici">Superfici</h3>
-<p>Ogni sede ha i campi di superficie in m²:</p>
+<p>Accanto a <strong>Generale</strong> la scheda della sede ha <strong>Superfici</strong>: un edificio in sezione, con un numero per ogni superficie, e l'elenco
+con la definizione, che cosa comprende, da dove viene e il valore. Scegliendo un numero o una voce, sul disegno resta acceso solo quello che misura.</p>
+<!-- figura: guida-a/ga-pat-sedi-superfici.webp | Scheda Superfici della sede: edificio in sezione con i numeri ed elenco con definizioni e valori | La scheda Superfici -->
 <table class="tabella">
-<thead><tr><th>Campo</th><th>Che cosa misura</th></tr></thead>
+<thead><tr><th>Superficie</th><th>Che cosa misura</th><th>Dove si scrive</th></tr></thead>
 <tbody>
-<tr><td>Superficie interna m²</td><td>la superficie dei locali al chiuso</td></tr>
-<tr><td>Superficie pavimentata m²</td><td>le aree esterne pavimentate</td></tr>
-<tr><td>Superficie verde m²</td><td>le aree a verde</td></tr>
-<tr><td>Superficie scoperta m²</td><td>le aree esterne non coperte</td></tr>
+<tr><td>Interna</td><td>i metri quadri dentro i muri, su tutti i piani</td><td>qui</td></tr>
+<tr><td>Lorda</td><td>come la interna, ma al filo esterno dei muri</td><td>qui</td></tr>
+<tr><td>Interna e lorda dei padiglioni</td><td>la somma di quelle scritte sui padiglioni</td><td><a href="#padiglioni">Padiglioni</a></td></tr>
+<tr><td>Scoperta</td><td>terrazze, lastrici praticabili e balconi</td><td>qui</td></tr>
+<tr><td>Pavimentata</td><td>parcheggi, strade interne, cortili, marciapiedi</td><td>qui</td></tr>
+<tr><td>Verde</td><td>prati, aiuole, alberature</td><td>qui</td></tr>
+<tr><td>Catastale</td><td>il valore convenzionale dell'Agenzia delle Entrate per i fabbricati</td><td><a href="#catasto">Catasto</a></td></tr>
+<tr><td>Dei terreni</td><td>l'area delle particelle, anche sotto l'edificio</td><td><a href="#catasto">Catasto</a></td></tr>
+<tr><td>Utile della diagnosi, struttura antincendio, compartimento più grande, data in locazione, presa in locazione</td><td>parti dell'edificio secondo l'uso</td><td>Energia, Prev. incendi, Affitti; il compartimento qui</td></tr>
 </tbody>
 </table>
-<p>La superficie catastale non si scrive qui: è quella delle unità in <a href="#catasto">Catasto</a>, letta
-dalle visure.</p>
+<p>Sotto il disegno AURA segnala i conti che non tornano: per esempio la lorda più piccola della interna. Le superfici di Affitti, Energia e Prev. incendi si vedono
+solo se il gruppo vede quelle schede.</p>
 
 <!-- ============================================================== IDENTIFICA -->
 <h2 id="identifica">Identifica</h2>
@@ -236,8 +243,8 @@ un'altra pagina.</p>
 <tbody>
 <tr><td>Cerca</td><td>filtra le righe che contengono il testo</td></tr>
 <tr><td><span class="tasto">Ricarica</span></td><td>rilegge i dati</td></tr>
-<tr><td><span class="tasto">Filtri per colonna</span></td><td>un filtro sotto ogni intestazione</td></tr>
-<tr><td><span class="tasto">Annulla</span></td><td>riporta l'ultima cella modificata al valore di prima (compare dopo una modifica)</td></tr>
+<tr><td><span class="tasto">Annulla</span>, <span class="tasto">Ripristina</span>, taglia, copia, incolla, riempi, cancella, seleziona</td><td>come in Excel: <a href="@/guida/home.html#comandi-tabelle">I comandi delle tabelle</a></td></tr>
+<tr><td><span class="tasto">Filtro</span></td><td>mostra le frecce nelle intestazioni: valori con le caselle, ricerca e condizioni</td></tr>
 <tr><td><span class="tasto">Elimina (N)</span></td><td>compare spuntando le righe nella colonna ID: le chiude (restano nello storico: nessuna riga del patrimonio si cancella)</td></tr>
 <tr><td><span class="tasto">Scarica</span></td><td>Excel (.xlsx), LibreOffice / OpenOffice (.ods) o CSV, con le righe che corrispondono ai filtri; «Reimporta il foglio modificato…» con anteprima dell'importazione e <span class="tasto">Applica</span></td></tr>
 <tr><td><span class="tasto">Nuovo</span></td><td>in basso a destra: riga nuova, che si salva appena ci sono i campi con l'asterisco</td></tr>

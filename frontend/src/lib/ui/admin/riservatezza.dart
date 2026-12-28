@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../comune/tabella_lettura.dart';
 import '../comuni.dart';
 import '../crediti.dart';
 import '../scarica_tabella.dart';
@@ -429,7 +430,7 @@ class _RiservatezzaPageState extends State<RiservatezzaPage> {
                   ),
                   SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  child: DataTable(
+                  child: TabellaLettura(DataTable(
                     columns: const [
                       DataColumn(label: Text('Data')),
                       DataColumn(label: Text('Esito')),
@@ -454,7 +455,7 @@ class _RiservatezzaPageState extends State<RiservatezzaPage> {
                           )),
                         ]),
                     ],
-                  ),
+                  )),
                   ),
                 ]),
         ),

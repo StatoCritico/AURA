@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../comune/tabella_lettura.dart';
 import '../../api/api_client.dart';
 import '../scarica_tabella.dart';
 
@@ -118,7 +119,7 @@ class _SchedaSedeEnergiaState extends State<SchedaSedeEnergia> {
           if (righe.isNotEmpty)
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              child: DataTable(
+              child: TabellaLettura(DataTable(
                 headingRowHeight: 32,
                 dataRowMinHeight: 28,
                 dataRowMaxHeight: 44,
@@ -127,7 +128,7 @@ class _SchedaSedeEnergiaState extends State<SchedaSedeEnergia> {
                 rows: [
                   for (final r in righe) DataRow(cells: [for (final v in r) DataCell(Text('$v'))]),
                 ],
-              ),
+              )),
             ),
         ]),
       ),

@@ -12,6 +12,7 @@ from datetime import date, datetime
 
 from sqlalchemy import select
 
+from common import collegamenti
 from common import destinatari_email as DE
 from common import posta
 from common.affitti import analisi as A
@@ -32,7 +33,7 @@ def testo_email(righe: list[dict], indirizzo: str | None) -> tuple[str, str]:
         corpo.append(f"- {r['data']:%d/%m/%Y} ({quando}): {' – '.join(x for x in (r['tipo'], r['soggetto'], r['sede'], r['dettaglio']) if x)}")
     if len(righe) > MASSIMO:
         corpo.append(f"… e altre {len(righe) - MASSIMO}")
-    corpo += ["", f"Elenco completo: {indirizzo}/#affitti (Affitti → Scadenze)" if indirizzo else "Elenco completo in AURA: Affitti → Scadenze."]
+    corpo += ["", f"Elenco completo: {collegamenti.pagina(indirizzo, 'affitti', 'Scadenze')} (Affitti → Scadenze)" if indirizzo else "Elenco completo in AURA: Affitti → Scadenze."]
     return f"AURA – scadenze degli affitti: {passate} passate, {len(righe) - passate} entro {GIORNI} giorni", "\n".join(corpo)
 
 

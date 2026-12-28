@@ -26,6 +26,7 @@ from sqlalchemy.orm import undefer
 import ricerca as servizio_ricerca
 from deps import audit, autenticato, db, ente, ente_id, impostazioni, risorse, utente
 from web import ErroreApi, allegato, allegato_foglio, corpo, formato_foglio, nessun_contenuto, parametri
+from common import collegamenti
 from common import posta
 from common.ricerca import Documento
 from common.anticorruzione import art35 as dati_art35
@@ -1982,7 +1983,7 @@ def _dettagli_proposta(pr: AcProposta) -> str:
 
 
 def _firma(e: Ente, link: str | None) -> str:
-    accesso = f"Atti PA, Anticorruzione > Proposte:\n{link}\n" if link else "Atti PA, Anticorruzione > Proposte.\n"
+    accesso = f"Atti PA, Anticorruzione > Proposte:\n{collegamenti.pagina(link, 'trasparenza', 'Anticorruzione', 'Proposte')}\n" if link else "Atti PA, Anticorruzione > Proposte.\n"
     return f"\nLa proposta si consulta in {accesso}\n--\nEmail inviata automaticamente da Atti PA per {e.nome}.\n"
 
 

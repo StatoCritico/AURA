@@ -24,6 +24,7 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import or_, select, text, update
 from sqlalchemy.exc import SQLAlchemyError
 
+from common import collegamenti
 from common import destinatari_email as DE
 from common import posta
 from common.bim import aggiornamenti as A
@@ -62,7 +63,7 @@ def testo_email(stato: dict, indirizzo: str | None) -> tuple[str, str]:
             corpo.append(f"  Da aggiornare insieme a: {', '.join(c['insieme'])}")
     corpo += ["", "AURA non si aggiorna da sola. Sul server, nella cartella di AURA, il comando bim/aggiorna.sh prova le "
               "versioni nuove e, se una prova non riesce, lascia quelle di prima.",
-              f"Dettagli: {indirizzo}/#bim (BIM → Configurazione → Aggiornamenti)" if indirizzo
+              f"Dettagli: {collegamenti.pagina(indirizzo, 'bim', 'Configurazione', 'Aggiornamenti')} (BIM → Configurazione → Aggiornamenti)" if indirizzo
               else "Dettagli in AURA: BIM → Configurazione → Aggiornamenti."]  # fmt: skip
     return oggetto, "\n".join(corpo)
 

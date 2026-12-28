@@ -173,27 +173,6 @@ void _leggibile(WidgetTester tester) {
 
 void main() {
   group('collegamenti delle e-mail', () {
-    RichiestaNavigazione? segui(String frammento) {
-      final n = NavigazioneAura.istanza;
-      n.vai('home');
-      n.daIndirizzo(frammento);
-      n.seguiIndirizzo();
-      return n.richiesta!.voce == 'home' ? null : n.richiesta;
-    }
-
-    test('si leggono in tutte le forme usate dalle e-mail', () {
-      expect(segui('bim')!.voce, 'bim');
-      expect(segui('/contratti')!.voce, 'contratti');
-      final r = segui('bim/Cantiere%20e%20BCF?oggetto=s1')!;
-      expect((r.voce, r.scheda), ('bim', 'Cantiere e BCF'));
-      expect(r.parametri, {'oggetto': 's1'});
-      for (final niente in ['', '/', 'https://altro.example.it/x', '%zz']) {
-        expect(segui(niente), isNull, reason: niente);
-      }
-      NavigazioneAura.istanza.seguiIndirizzo(); // una volta sola
-      expect(NavigazioneAura.istanza.richiesta!.voce, 'home');
-    });
-
     testWidgets('dal collegamento alla segnalazione, con la sua sede', (tester) async {
       NavigazioneAura.istanza.vai('bim', scheda: 'Cantiere e BCF', parametri: const {'oggetto': 's1'});
       final s = await _apri(tester, const BimPage(scheda: 'Cantiere e BCF'), sede: false);

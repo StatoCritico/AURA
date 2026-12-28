@@ -62,6 +62,7 @@ from sqlalchemy import case, func, or_, select
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from auth.gruppi import richiede_voce, verifica_voce
+from common import collegamenti
 from common import archivio, odt, percorsi, posta
 from common import destinatari_email as DE
 from common import gruppi as G
@@ -342,7 +343,7 @@ async def _avvisa(destinatari: list[str | None], oggetto: str, testo: str, origi
     if posta.config_ente(e.smtp_json) is None:
         return "Posta in uscita non configurata: nessuna e-mail inviata (Amministrazione → Configurazione → Posta in uscita)"
     link = await posta.indirizzo_app(db(), e)
-    piede = (f"\nApri AURA, Contratti → Nuovi affidamenti:\n{link}/#/contratti\n" if link
+    piede = (f"\nApri AURA, Contratti → Nuovi affidamenti:\n{collegamenti.pagina(link, 'contratti', 'Nuovi affidamenti')}\n" if link
              else "\nApri AURA, Contratti → Nuovi affidamenti.\n") + f"--\nE-mail inviata automaticamente da AURA per {e.nome}.\n"  # fmt: skip
     if not posta.accoda(db(), e, destinatari, oggetto, testo + piede, origine=origine):
         return "Nessun destinatario con un indirizzo e-mail valido: nessuna e-mail inviata"

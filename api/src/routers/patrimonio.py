@@ -43,6 +43,7 @@ from common.dati_ente.db import colonne_presenti, messaggio_errore
 from common.dati_ente.modelli import Catasto, Comune, Operatore, Rup, Sede
 from common.patrimonio import allinea, archivio_catasto, belfiore, contorni, fogli, identifica, mappa, tabelle
 from common.patrimonio import suggerimenti as SUG
+from common.patrimonio import superfici as SUP
 from common.patrimonio import tetti as falde_tetti
 from common.patrimonio import province as _province
 from common.patrimonio.modelli import (
@@ -94,6 +95,8 @@ from deps import (
     utente,
 )
 from web import ErroreApi, allegato, nessun_contenuto
+
+from auth.gruppi import permesso as _permesso
 
 try:  # matrice dei permessi per gruppo (agente amministrazione)
     from auth.gruppi import (
@@ -392,6 +395,7 @@ async def mappa_sedi():
         "id": s.id, "codice": s.codice, "denominazione": s.denominazione, "lat": lat, "lon": lon,
         "tipo": tipo, "tipo_originale": s.tipo, "invertite": esito == "invertite",
         "categoria": s.categoria, "possesso": s.possesso, "dismessa": bool(s.dismessa),
+        "superficie_interna_mq": None if s.superficie_interna_mq is None else float(s.superficie_interna_mq),
         # nomi della versione precedente della mappa
         "tipologia": tipo, "dismesso": bool(s.dismessa),
         "indirizzo": " ".join(x for x in (s.indirizzo, s.localita) if x) or None,
@@ -1769,6 +1773,19 @@ async def _collegati(tabella: str, o) -> dict[str, list[dict[str, Any]]]:
     if tabella == "catasto":
         return {"catasto_visure": await elenco_di("catasto_visure", "catasto_id", o.id)}
     return {}
+
+
+@bp.get("/sedi/<int:id_>/superfici")
+@lettura
+async def superfici_sede(id_: int):
+    """Tutte le superfici della sede presenti nel database, ciascuna con la definizione (scheda «Superfici»)."""
+    await _presenti("sedi")
+    o = await _oggetto("sedi", id_)
+
+    async def vede(voce: str) -> bool:
+        return await _permesso(voce) in ("mostra", "usa")
+
+    return await SUP.leggi(db_dati(), o, vede)
 
 
 @bp.get(f"/<{TABELLE}:tabella>/<int:id_>")

@@ -31,6 +31,7 @@ from datetime import date, datetime, time, timedelta
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from common import collegamenti
 from common import posta
 from common.models import Ente, User
 from common.monitoraggio.avvisi import citazione, differenze, link_normattiva
@@ -357,7 +358,7 @@ def testo_riepilogo(esiti: Sequence[EsitoTema], ente: Ente, adesso: datetime, li
     righe += [
         "La classificazione «materiale» è proposta dal modello linguistico interno di AURA: va controllata e si "
         "può correggere in Archivi > Aggiornamenti > Temi sorvegliati"
-        + (f" ({link_app})." if link_app else "."),
+        + (f" ({collegamenti.pagina(link_app, 'archivi', 'Aggiornamenti', 'Temi sorvegliati')})." if link_app else "."),
         "--",
         f"Email inviata automaticamente da AURA per {ente.nome}. Fonte: Normattiva (IPZS, licenza CC BY 4.0).",
     ]

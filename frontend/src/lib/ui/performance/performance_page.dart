@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../comune/tabella_lettura.dart';
 import '../comuni.dart';
 import '../scarica_tabella.dart';
 import 'comune.dart';
@@ -187,7 +188,7 @@ class _RiepilogoTabState extends State<RiepilogoTab> {
                 ),
                 SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                child: DataTable(columns: const [
+                child: TabellaLettura(DataTable(columns: const [
                   DataColumn(label: Text('Anno')),
                   DataColumn(label: Text('Struttura')),
                   DataColumn(label: Text('Obiettivi'), numeric: true),
@@ -211,7 +212,7 @@ class _RiepilogoTabState extends State<RiepilogoTab> {
                       DataCell(Text('${r['senza_indicatori'] ?? 0}')),
                       DataCell(Text('${r['proposte'] ?? 0}')),
                     ]),
-                ]),
+                ])),
                 ),
               ]),
       ),

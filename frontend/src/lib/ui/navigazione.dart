@@ -79,29 +79,8 @@ class NavigazioneAura extends ChangeNotifier {
     notifyListeners();
   }
 
-  RichiestaNavigazione? _dallIndirizzo;
-
-  /// Il collegamento con cui si è aperta l'app: `#voce`, `#/voce`, `#voce/Scheda` o `#voce/Scheda?nome=valore` (le e-mail di AURA). Si
-  /// legge prima di avviare Flutter, che riscrive l'indirizzo; il menu lo segue dopo l'accesso ([seguiIndirizzo]).
-  void daIndirizzo(String frammento) {
-    final testo = frammento.replaceFirst(RegExp('^/+'), '');
-    final u = testo.isEmpty ? null : Uri.tryParse(testo);
-    if (u == null || u.hasScheme || u.hasAuthority || u.pathSegments.isEmpty || !RegExp(r'^[a-z_]+$').hasMatch(u.pathSegments.first)) return;
-    final scheda = u.pathSegments.skip(1).join('/');
-    try {
-      _dallIndirizzo =
-          RichiestaNavigazione(u.pathSegments.first, scheda: scheda.isEmpty ? null : scheda, parametri: {...u.queryParameters});
-    } on FormatException {
-      return; // caratteri codificati male: si apre la Home
-    }
-  }
-
-  /// Apre la voce del collegamento, una volta sola.
-  void seguiIndirizzo() {
-    final r = _dallIndirizzo;
-    _dallIndirizzo = null;
-    if (r != null) vai(r.voce, scheda: r.scheda, parametri: r.parametri);
-  }
+  /// Lascia i [parametri] alla pagina della voce [voce], che sta per aprirsi con un collegamento (stato/percorso.dart).
+  void lascia(String voce, Map<String, Object?> parametri) => _parametri[voce] = parametri;
 
   /// I parametri lasciati per la voce [voce] dall'ultima richiesta; li consuma.
   Map<String, Object?>? prendiParametri(String voce) => _parametri.remove(voce);

@@ -247,9 +247,9 @@
   "id": "pat-modifica",
   "pagina": "per",
   "url": "patrimonio/sedi/immobili?stato=modifica",
-  "alt": "Griglia delle sedi con due modifiche da salvare",
+  "alt": "Griglia delle sedi con sei celle selezionate e i comandi di copia, incolla e riempimento",
   "evidenzia": [
-   "ui:salva-griglia"
+   "ui:barra-excel"
   ]
  },
  {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 
+import '../../stato/percorso.dart';
 import '../comuni.dart';
 import 'api_patrimonio.dart';
 import 'griglia.dart';
@@ -29,7 +30,7 @@ class FiltroSuperiore {
 /// Pagina di una tabella del Patrimonio: in alto una sola riga ([BarraSecondaria]) con le voci
 /// del menu secondario della pagina ([schede], es. le sottopagine delle Sedi), le caselle della
 /// categoria superiore, "Vai a scheda…" e le viste Elenco (griglia tipo foglio di calcolo) e
-/// Scheda singola (si apre anche con il doppio clic su una riga). Con una riga selezionata
+/// Scheda singola (si apre con «Vai a scheda», qui o nel menu del tasto destro). Con una riga selezionata
 /// nell'elenco «Vai a scheda» apre direttamente la sua scheda; senza, chiede quale. Ascolta il
 /// [NavigatorePatrimonio] per aprire una riga chiesta da un'altra pagina.
 class PaginaTabella extends StatefulWidget {
@@ -79,7 +80,7 @@ class _PaginaTabellaState extends State<PaginaTabella> with SingleTickerProvider
   final Map<String, List<Voce>> _voci = {};
   int? _id;
   int? _selezionata; // riga selezionata nell'elenco
-  String? _colonna; // colonna del doppio clic: la sua casella si attiva nella scheda
+  String? _colonna; // colonna della cella attiva: la sua casella si attiva nella scheda
   String _ricerca = ''; // casella «Cerca» dell'elenco: resta tornando dalla scheda singola
   bool _costruita = false;
 
@@ -232,7 +233,21 @@ class _PaginaTabellaState extends State<PaginaTabella> with SingleTickerProvider
           ),
         ),
     ];
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    return ListenableBuilder(
+      listenable: _schede,
+      builder: (context, pagina) => SchedaNelPercorso(
+        aperta: _schede.index == 1 ? _id : null,
+        apri: (id) {
+          setState(() {
+            _id = id;
+            _colonna = null;
+          });
+          _schede.animateTo(1);
+          return true;
+        },
+        child: pagina!,
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       ListenableBuilder(
         listenable: _schede,
         builder: (context, _) {
@@ -276,6 +291,7 @@ class _PaginaTabellaState extends State<PaginaTabella> with SingleTickerProvider
               tabella: widget.tabella,
               filtri: _filtri,
               valoriNuove: valoriNuove,
+              pulsanteScheda: false, // è nella riga in alto
               onSelezione: (id) => setState(() => _selezionata = id),
               ricerca: _ricerca,
               onRicerca: (testo) => _ricerca = testo,
@@ -301,7 +317,7 @@ class _PaginaTabellaState extends State<PaginaTabella> with SingleTickerProvider
           ),
         ]),
       ),
-    ]);
+    ]));
   }
 }
 

@@ -30,6 +30,7 @@ from datetime import date, datetime
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from common import collegamenti
 from common import posta
 from common.archivi.monitor import differenze as _differenze_righe
 from common.models import Bozza, Ente, User, Verifica
@@ -242,7 +243,7 @@ def testo_avviso(d: Destinatario, articoli: dict[Chiave, Articolo], contratti: d
                      "vigenza_inizio": a.vigenza_inizio.isoformat() if a.vigenza_inizio else None, "link": link,
                      "differenze": differenze(a.testo_prima, a.testo_dopo), "atti": voci_atti})  # fmt: skip
     righe += [
-        f"Gli atti si aprono in AURA, Atti > I miei atti{': ' + link_app if link_app else '.'}",
+        f"Gli atti si aprono in AURA, Atti > I miei atti{': ' + collegamenti.pagina(link_app, 'atti', 'I miei atti') if link_app else '.'}",
         "Per non ricevere più questi avvisi: Archivi > Aggiornamenti > «I miei avvisi normativi».",
         "--",
         f"Email inviata automaticamente da AURA per {ente.nome}. "

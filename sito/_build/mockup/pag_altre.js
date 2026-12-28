@@ -2,15 +2,17 @@
 'use strict';
 
 function paginaEdifici(voce, st) {
-  const sedi = D.sedi.filter(s => s.tipo === 'edificio' && (st.p.dismessi || !s.dismessa));
+  // all'apertura ospedali e distretto, dalla superficie interna più grande (Territorio spento)
+  const sedi = D.sedi.filter(s => s.tipo === 'edificio' && (st.p.dismessi || !s.dismessa) && ['ospedale', 'distretto'].includes(s.categoria)).sort((a, b) => b.sint - a.sint);
+  const fr = `<span style="display:inline-flex;vertical-align:middle">${ic('arrow_drop_down', 's18')}</span>`;
   const scelta = st.p.edificio || '2OSP';
   const vista = st.p.modo3d || '3d';  // EdificiMappaPage apre sempre in 3D
   const intest = `<div class="riga" style="height:36px;background:var(--sc-high);padding:0 12px;gap:0;font-weight:500;letter-spacing:.1px">` +
-    `<span style="width:72px">Codice</span><span style="width:130px">Comune</span><span style="flex:3">Indirizzo</span><span style="flex:4">Denominazione</span></div>`;
+    `<span style="width:72px">Codice${fr}</span><span style="width:130px">Comune${fr}</span><span style="flex:3">Indirizzo${fr}</span><span style="flex:4">Denominazione${fr}</span><span style="width:142px;text-align:right">Sup. interna m²${ic('arrow_downward', 's18')}</span></div>`;
   const righe = sedi.map(s => `<div class="riga" style="height:40px;padding:0 12px;gap:0;border-bottom:1px solid var(--outline-variant);${s.codice === scelta ? 'background:var(--primary-container)' : ''}" data-ui="edificio-${s.codice}">` +
-    `<span style="width:72px">${s.codice}</span><span style="width:130px">${esc(s.comune)}</span><span style="flex:3;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-right:8px">${esc(s.indirizzo)}</span><span style="flex:4;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(s.denominazione)}</span></div>`).join('');
-  const elenco = `<div class="col" style="width:600px;flex:none;min-height:0" data-ui="elenco-edifici"><div style="padding:12px 12px 6px">${campo('Cerca per codice, comune, indirizzo o denominazione', '', { blocco: true, compatto: true, prefisso: 'search' })}</div>` +
-    `<div class="riga wrap" style="padding:0 12px 6px;gap:6px 12px">${tendina('Ambito', 'Tutti', { compatto: true, larghezza: 200 })}${chip('Anche dismessi', { sel: !!st.p.dismessi, spunta: true })}<span class="t-bs">${sedi.length} edifici</span></div>` +
+    `<span style="width:72px">${s.codice}</span><span style="width:130px">${esc(s.comune)}</span><span style="flex:3;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-right:8px">${esc(s.indirizzo)}</span><span style="flex:4;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(s.denominazione)}</span><span style="width:100px;text-align:right">${Number(s.sint).toLocaleString('it-IT')}</span></div>`).join('');
+  const elenco = `<div class="col" style="width:660px;flex:none;min-height:0" data-ui="elenco-edifici"><div style="padding:12px 12px 6px">${campo('Cerca per codice, comune, indirizzo o denominazione', '', { blocco: true, compatto: true, prefisso: 'search' })}</div>` +
+    `<div class="riga wrap" style="padding:0 12px 6px;gap:6px 12px">${tendina('Ambito', 'Tutti', { compatto: true, larghezza: 170 })}${tendina('Comune', 'Tutti', { compatto: true, larghezza: 170 })}${chip('Ospedali', { sel: true, spunta: true })}${chip('Distretto', { sel: true, spunta: true })}${chip('Territorio')}${chip('Anche dismessi', { sel: !!st.p.dismessi, spunta: true })}${btn('text', voce === 'manutenzione' ? 'Vai al fascicolo' : 'Vai a scheda', { icona: 'open_in_new', compatto: true, ui: 'vai-a-scheda' })}<span class="t-bs">${sedi.length} edifici</span></div>` +
     intest + `<div class="scorre">${righe}</div></div>`;
   const s = D.sede(scelta);
   const comandi = `<div class="riga wrap" style="padding:12px 12px 6px;gap:12px">${modoMappa(vista)}${btn('outlined', 'Torna all\'edificio', { icona: 'center_focus_strong' })}<span class="t-bm">${s.codice} · ${esc(s.denominazione)}</span></div>`;

@@ -79,7 +79,7 @@ class AvvisiBim(unittest.IsolatedAsyncioTestCase):
         # la spedizione è quella comune, con le sue attese
         mandate = []
         self.assertEqual(await posta.invia_in_sospeso(self.S, "s", invio=lambda _c, _s, a, o, t, _to: mandate.append((a, t))), (2, 0))
-        self.assertIn("https://aura.example.it/#bim", mandate[0][1])
+        self.assertIn("https://aura.example.it/vai/bim", mandate[0][1])
 
     async def test_aspetta_quelli_ravvicinati_ma_non_all_infinito(self):
         await self._accoda("anna", minuti=0)

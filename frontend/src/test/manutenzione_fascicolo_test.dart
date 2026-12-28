@@ -122,7 +122,7 @@ void main() {
   testWidgets('sedi: icona e filtro dello stato, colore alla mappa, dettaglio con collegamento alla riga', (tester) async {
     final controllo = ControlloVistaMappa();
     Map<String, Object?> sede(int id, String codice) =>
-        {'id': id, 'codice': codice, 'denominazione': 'Sede $codice', 'lat': 44.1, 'lon': 12.2, 'tipo': 'edificio', 'comune': 'X', 'ambito': 'A'};
+        {'id': id, 'codice': codice, 'denominazione': 'Sede $codice', 'lat': 44.1, 'lon': 12.2, 'tipo': 'edificio', 'categoria': 'distretto', 'comune': 'X', 'ambito': 'A'};
     await apri(tester, EdificiMappaPage(titolo: 'Manutenzione', controllo: controllo), {
       '/patrimonio/mappa/config': {'fonti': <Object>[], 'riquadro': [[43.7, 11.4], [44.8, 12.85]], 'zoom_dettaglio': 16, 'edifici3d': ''},
       '/patrimonio/mappa/sedi': {'sedi': [sede(1, 'A001'), sede(2, 'B002')], 'diagnosi': <String, Object>{}},

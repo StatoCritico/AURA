@@ -8,8 +8,14 @@
   },
   "url": "contratti/contratti/diretti",
   "evidenzia": [
-   {"selettore": "ui:scheda-contratti", "margine": 3},
-   {"selettore": "ui:sottoscheda-diretti", "margine": 3}
+   {
+    "selettore": "ui:scheda-contratti",
+    "margine": 3
+   },
+   {
+    "selettore": "ui:sottoscheda-diretti",
+    "margine": 3
+   }
   ],
   "ritaglio": {
    "x": 97,
@@ -627,26 +633,12 @@
    "w": 1440,
    "h": 900
   },
-  "url": "patrimonio/sedi/immobili?stato=scheda&riga=2OSP",
-  "azioni": [
-   {
-    "eval": "document.querySelector('.scorre').scrollTop = 400"
-   },
-   {
-    "wait": 100
-   }
-  ],
-  "evidenzia": [
-   ".rigacampo:has-text(\"Superficie interna\")",
-   ".rigacampo:has-text(\"Superficie pavimentata\")",
-   ".rigacampo:has-text(\"Superficie verde\")",
-   ".rigacampo:has-text(\"Superficie scoperta\")"
-  ],
+  "url": "patrimonio/sedi/immobili?stato=superfici&riga=2OSP",
   "ritaglio": {
    "x": 97,
    "y": 194,
    "w": 1343,
-   "h": 600
+   "h": 690
   }
  },
  {
@@ -658,13 +650,13 @@
   },
   "url": "patrimonio/sedi/immobili?stato=modifica&sel=0",
   "evidenzia": [
-   "ui:salva-griglia"
+   "ui:barra-excel"
   ],
   "ritaglio": {
    "x": 97,
    "y": 206,
    "w": 1343,
-   "h": 200
+   "h": 300
   },
   "scala": 2
  },

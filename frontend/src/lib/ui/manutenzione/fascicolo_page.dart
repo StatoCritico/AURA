@@ -10,7 +10,7 @@ import 'elenco_scadenze.dart';
 import 'stato_sedi.dart';
 
 /// Manutenzione → Fascicolo: senza una sede, il riepilogo di tutte le scadenze ([ElencoScadenze], 24/12/2026); con una sede (o
-/// un suo padiglione, anche dal doppio clic in Sedi e Padiglioni) le sue scadenze e, per un controllo, tutto ciò che i registri sanno (titoli, impianti,
+/// un suo padiglione, anche da «Vai al fascicolo» in Sedi e Padiglioni) le sue scadenze e, per un controllo, tutto ciò che i registri sanno (titoli, impianti,
 /// ultime verifiche, scadenze, documenti e righe senza documento) e un archivio ZIP con l'indice in Excel, il riepilogo
 /// da stampare e i file per materia.
 class FascicoloPage extends StatefulWidget {

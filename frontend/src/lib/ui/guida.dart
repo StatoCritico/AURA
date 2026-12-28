@@ -161,7 +161,7 @@ class Guida {
 const _guide = <String, Guida>{
   'Mappa': Guida('Patrimonio', [
     'Qui si consultano e si aggiornano i dati del patrimonio: mappa, ambiti, comuni, sedi, padiglioni e catasto.',
-    'Ogni elenco ha la vista tabellare con tutte le colonne e la scheda singola (doppio clic su una riga). Nella riga in alto: a sinistra le sottovoci, al centro la categoria superiore (ambito, comune, sede) e «Vai a scheda», a destra Elenco e Scheda singola.',
+    'Ogni elenco ha la vista tabellare con tutte le colonne e la scheda singola («Vai a scheda», in alto o con il tasto destro su una riga). Nella riga in alto: a sinistra le sottovoci, al centro la categoria superiore (ambito, comune, sede) e «Vai a scheda», a destra Elenco e Scheda singola.',
     '«Vai a scheda»: con una riga selezionata (clic sulla riga o sulla casella dell\'ID) apre direttamente la sua scheda; senza, chiede l\'oggetto da aprire, anche in un\'altra pagina. Visure scarica le visure catastali e allinea il catasto.',
     'Il pulsante «Guida» accanto all\'ultima voce: poi un clic su una voce o su un controllo ne mostra la guida (Esc annulla).',
   ]),
@@ -181,7 +181,7 @@ const _guide = <String, Guida>{
   ]),
   'Elenco': Guida('Elenco e scheda', [
     'Elenco: tutte le colonne, barre di scorrimento sempre visibili, ordinamento per colonna; si scrive come in Excel: un clic attiva la cella, passando a un\'altra la modifica si salva da sola. «Nuovo», in basso a destra, aggiunge una riga.',
-    'Scheda singola: tutti i campi di una riga, con precedente e successiva. Si apre anche con un doppio clic sulla riga.',
+    'Scheda singola: tutti i campi di una riga, con precedente e successiva. Si apre con «Vai a scheda», in alto o con il tasto destro sulla riga.',
     'Nella scheda si modifica con un clic nella casella: Invio o il passaggio a un altro campo salvano, Esc annulla. Le caselle grigie sono in sola lettura.',
   ]),
   'Accedi': Guida('Visure', [
@@ -198,7 +198,7 @@ const _guide = <String, Guida>{
   'Diretti': Guida('Contratti', [
     'Sottovoci: Diretti (affidamenti diretti e servizi professionali, imprese e professionisti, e i contratti senza tipo), Accordi quadro, Contratti applicativi, Gare (tipo BG, codice AAGNN: 27G01 è la prima gara del 2027) e Global (global service, tipo GS, codice GSNN: GS01, GS02… come gli accordi quadro).',
     'Le lettere della categoria sono interruttori: un clic accende il filtro, un secondo clic lo spegne; con più lettere accese si vedono i contratti di tutte (F e S: forniture e servizi). «Tutte» le spegne.',
-    'Si filtra ancora per anno, classificazione, fase e operatore. Doppio clic su un contratto per la sua scheda (due clic entro mezzo secondo); un clic su una casella la attiva per scrivere, passando a un\'altra si salva da sola.',
+    'Si filtra ancora per anno, classificazione, fase e operatore. «Vai a scheda», in alto o con il tasto destro, apre la scheda del contratto. Un clic attiva la cella e battendo si scrive, il doppio clic entra nel testo; passando a un\'altra si salva da sola.',
     'Tutti i contratti tranne accordi quadro e servizi professionali hanno gli ordini di lavoro (dal 19/12/2026 al posto degli interventi); gli accordi quadro i loro applicativi; i servizi professionali (anche le gare di categoria I ed E) solo i ruoli coperti.',
   ]),
   'Dati': Guida('Scheda del contratto', [

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../api/api_client.dart';
 import '../../util/download.dart';
 import '../../util/scelta_file.dart';
+import '../comune/tabella_lettura.dart';
 import '../comuni.dart';
 import '../patrimonio/pagina_tabella.dart';
 import '../permessi.dart';
@@ -482,7 +483,7 @@ class _ConsultaCurveState extends State<ConsultaCurve> with AutomaticKeepAliveCl
       }),
       SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      child: DataTable(
+      child: TabellaLettura(DataTable(
         key: const ValueKey('copertura-curve'),
         headingRowHeight: 36,
         dataRowMinHeight: 28,
@@ -518,7 +519,7 @@ class _ConsultaCurveState extends State<ConsultaCurve> with AutomaticKeepAliveCl
               ],
             ),
         ],
-      ),
+      )),
       ),
     ]);
   }

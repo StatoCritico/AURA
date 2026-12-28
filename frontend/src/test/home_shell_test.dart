@@ -311,7 +311,7 @@ void main() {
                 : r.url.path.endsWith('/patrimonio/mappa/sedi')
                 ? {
                     'sedi': [
-                      {'id': 7, 'codice': '4BUF', 'denominazione': 'Ospedale Bufalini', 'tipo': 'edificio', 'lat': 44.14,
+                      {'id': 7, 'codice': '4BUF', 'denominazione': 'Ospedale Bufalini', 'tipo': 'edificio', 'categoria': 'ospedale', 'lat': 44.14,
                         'lon': 12.24, 'comune': 'Cesena', 'indirizzo': 'Viale Ghirotti 286', 'ambito': 'Cesena'},
                     ],
                     'diagnosi': {'totale': 1, 'con_coordinate': 1, 'messaggio': ''},

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../stato/percorso.dart';
 import '../comuni.dart';
 import '../permessi.dart';
 import 'sigle_contratti.dart';
@@ -90,9 +91,12 @@ class _DestinatariEmailPageState extends State<DestinatariEmailPage> {
     return DefaultTabController(
       length: tipi.length,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
-          for (final t in tipi) Tab(key: Key('tipo-email-${t['codice']}'), text: '${t['nome']}'),
-        ]),
+        BarraNelPercorso(
+          nomi: [for (final t in tipi) '${t['nome']}'],
+          child: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
+            for (final t in tipi) Tab(key: Key('tipo-email-${t['codice']}'), text: '${t['nome']}'),
+          ]),
+        ),
         Expanded(child: TabBarView(children: [for (final t in tipi) _tipo(context, t)])),
       ]),
     );

@@ -27,7 +27,7 @@ const guidaArgomenti = Guida('Argomenti dell\'assistente', [
       'usa quando si sceglie l\'argomento.',
   'Fonti per argomento: a sinistra gli argomenti con i conteggi (norme vigenti e abrogate, documenti, novità da '
       'verificare); a destra la tabella delle fonti dell\'argomento scelto, con i filtri per tipo, stato e testo. '
-      'Doppio clic su una riga per la scheda singola.',
+      '«Vai a scheda» apre la scheda singola della riga scelta.',
   'Origine: «pacchetto» = dall\'elenco distribuito con AURA; «notturno» = novità trovata dal giro notturno sui siti '
       'ufficiali (Corte dei conti, MIT, GSE, Cassazione); «manuale» = aggiunta qui. Le novità del notturno restano '
       '«da verificare» e l\'assistente non le usa finché non si confermano con «Conferma».',

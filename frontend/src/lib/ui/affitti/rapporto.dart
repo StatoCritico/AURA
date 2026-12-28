@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
+import '../comune/tabella_lettura.dart';
 import '../comuni.dart';
 import '../scarica_tabella.dart';
 import '../energia/sottoschede.dart' show numeroItaliano;
@@ -149,7 +150,7 @@ class _RapportoState extends State<Rapporto> {
                           scrollDirection: Axis.horizontal,
                           child: ConstrainedBox(
                             constraints: BoxConstraints(minWidth: spazio.maxWidth),
-                            child: DataTable(
+                            child: TabellaLettura(DataTable(
                               headingRowHeight: 36,
                               dataRowMinHeight: 30,
                               dataRowMaxHeight: double.infinity,
@@ -186,7 +187,7 @@ class _RapportoState extends State<Rapporto> {
                                     ],
                                   ),
                               ],
-                            ),
+                            )),
                           ),
                         ),
                       ),

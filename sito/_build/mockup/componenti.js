@@ -109,7 +109,7 @@ function barraSecondaria(schede, aperta, centro, o = {}) {
  */
 function tabella(colonne, righe, o = {}) {
   const totale = colonne.reduce((a, c) => a + (c.w || 120), 0);
-  const testa = colonne.map((c, i) => `<th style="width:${c.w || 120}px">${esc(c.t)}${o.ordina === i ? ' ' + ic('arrow_upward') : ''}</th>`).join('');
+  const testa = colonne.map((c, i) => `<th style="width:${c.w || 120}px">${esc(c.t)}${o.ordina === i ? ' ' + ic('arrow_upward') : ''}${c.filtro ? `<span class="freccia-filtro">${ic('arrow_drop_down')}</span>` : ''}</th>`).join('');
   const corpo = righe.map((r, i) => `<tr class="${i === o.sel ? 'sel' : ''}"${attr({ 'data-ui': `riga-${i}` })}>` + r.map((v, j) => {
     const c = colonne[j] || {};
     const html = v && typeof v === 'object' ? v.html : esc(v);

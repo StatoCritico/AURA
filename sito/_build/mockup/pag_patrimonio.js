@@ -5,19 +5,61 @@ const sedeLabel = s => `${s.codice} – ${s.denominazione}`;
 const sn = b => b ? 'Sì' : 'No';
 const num = n => n ? Number(n).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
 
-/** Griglia del Patrimonio (TrinaGrid): barra compatta e griglia con la casella di selezione sull'ID. */
+/** Barra dei comandi delle tabelle (BarraExcel, ui/comune/excel.dart). */
+function barraExcel(o = {}) {
+  const b = (icona, tip, dis) => iconBtn(icona, tip, { dis, piccola: true, cls: 'xls' });
+  const sep = '<span class="xls-sep"></span>', s = !o.scelta;
+  return `<span class="riga" style="gap:0" data-ui="barra-excel">${b('undo', 'Annulla (Ctrl+Z)', !o.modifiche)}${b('redo', 'Ripristina (Ctrl+Y)', true)}${sep}` +
+    `${b('content_cut', 'Taglia (Ctrl+X)', s)}${b('content_copy', 'Copia (Ctrl+C)', s)}${b('content_paste', 'Incolla (Ctrl+V)', s)}${sep}` +
+    `${b('vertical_align_bottom', 'Riempi in basso (Ctrl+D)', s)}${b('keyboard_tab', 'Riempi a destra (Ctrl+R)', s)}${b('backspace_outlined', 'Cancella il contenuto (Canc)', s)}${sep}` +
+    `${b('select_all', 'Seleziona tutto (Ctrl+A)')}${b('filter_alt_outlined', 'Filtro: mostra o nasconde le frecce nelle intestazioni')}${sep}</span>` +
+    (o.conto ? `<span class="t-bs var">${esc(o.conto)}</span>` : '');
+}
+
+/**
+ * Griglia del Patrimonio: comandi di Excel in alto, frecce del filtro nelle intestazioni.
+ * o.sel: riga attiva; o.zona: [riga da, riga a, colonna da, colonna a] selezionata (colonna 0: ID).
+ */
 function grigliaPatrimonio(colonne, righe, o = {}) {
+  const z = o.zona || (o.sel >= 0 ? [o.sel, o.sel, 1, 1] : null);
+  const celle = z ? (z[1] - z[0] + 1) * (z[3] - z[2] + 1) : 0;
   const barra = `<div class="riga wrap" style="gap:4px 8px;padding:4px 8px" data-ui="barra-griglia">` +
-    campo('', '', { hint: 'Cerca', prefisso: 'search', compatto: true, larghezza: 220 }) + iconBtn('refresh', 'Ricarica') + iconBtn('filter_alt_outlined', 'Filtri per colonna') +
-    btn('outlined', 'Riga', { icona: 'add', compatto: true, ui: 'aggiungi-riga' }) + btn('outlined', 'Chiudi', { icona: 'delete_outline', compatto: true }) +
-    btn('filled', o.modifiche ? `Salva (${o.modifiche})` : 'Salva', { icona: 'save_outlined', compatto: true, dis: !o.modifiche, ui: 'salva-griglia' }) +
-    (o.modifiche ? btn('text', 'Annulla modifiche', { compatto: true }) : '') +
-    `<span class="riga" style="gap:6px;padding:0 8px;color:var(--primary)" data-tip="Apri in LibreOffice">${ic('table_view_outlined')}<span>LibreOffice</span>${ic('arrow_drop_down')}</span>` +
+    campo('', '', { hint: 'Cerca', prefisso: 'search', compatto: true, larghezza: 220 }) + iconBtn('refresh', 'Ricarica') +
+    barraExcel({ scelta: !!z, modifiche: o.modifiche, conto: celle > 1 ? `${z[1] - z[0] + 1} × ${z[3] - z[2] + 1} · Conteggio: ${celle}` : '' }) +
+    `<span class="riga" style="gap:6px;padding:0 8px" data-ui="scarica">${ic('download', 's18')}<span>Scarica</span>${ic('arrow_drop_down')}</span>` +
     `<span class="t-bs">${o.totale ?? righe.length} righe</span></div>`;
-  const cols = [{ t: 'ID', w: 86 }, ...colonne];
-  const righeHtml = righe.map((r, i) => [{ html: `${check(i === o.sel)}<span style="vertical-align:middle">${r[0]}</span>` }, ...r.slice(1)]);
+  const cols = [{ t: 'ID', w: 86 }, ...colonne.map(c => ({ ...c, w: (c.w || 120) + 24, filtro: true }))];
+  const cella = (v, i, j) => {
+    if (!z || i < z[0] || i > z[1] || j < z[2] || j > z[3]) return v;
+    return { html: `<span class="zona ${i === z[1] && j === z[3] ? 'angolo' : ''}">${v && typeof v === 'object' ? v.html : esc(v)}</span>` };
+  };
+  const righeHtml = righe.map((r, i) => [{ html: `${check(false)}<span style="vertical-align:middle">${r[0]}</span>` }, ...r.slice(1).map((v, j) => cella(v, i, j + 1))]);
   return `<div class="col" style="flex:1;min-height:0">${barra}<div class="trina" style="flex:1;min-height:0;display:flex;margin:0 8px 4px">` +
-    tabella(cols, righeHtml, { sel: o.sel, ui: 'griglia' }) + '</div></div>';
+    tabella(cols, righeHtml, { sel: z ? z[0] : -1, ui: 'griglia' }) + `</div><div class="t-bs" style="padding:0 12px 6px;min-height:20px">${o.modifiche ? 'Salvato' : ''}</div></div>` +
+    `<div style="position:absolute;right:20px;bottom:16px">${btn('filled', 'Nuovo', { icona: 'add', ui: 'nuovo' })}</div>`;
+}
+
+/** Il filtro automatico di una colonna (ui/comune/filtro_excel.dart). */
+function pannelloFiltro(titolo, valori, pos) {
+  const n = {};
+  valori.forEach(v => { n[v] = (n[v] || 0) + 1; });
+  const voce = (icona, testo, dis) => `<div class="riga" style="padding:7px 12px;gap:10px;${dis ? 'opacity:.4' : ''}">${ic(icona, 's18')}<span>${esc(testo)}</span></div>`;
+  const riga = (testo, conto) => `<div class="riga" style="padding:0 12px;gap:6px">${check(true)}<span style="flex:1">${esc(testo)}</span><span class="t-bs var">${conto ?? ''}</span></div>`;
+  return { html: `<div class="menu" data-ui="filtro-colonna" style="left:${pos.x}px;top:${pos.y}px;width:290px;padding:4px 0">` +
+    voce('arrow_upward', 'Ordina dalla A alla Z') + voce('arrow_downward', 'Ordina dalla Z alla A') + '<div class="msep"></div>' +
+    voce('filter_alt_off_outlined', `Cancella filtro da «${titolo}»`, true) +
+    `<div style="padding:4px 10px">${tendina('', 'Condizione…', { compatto: true, blocco: true })}</div><div style="padding:4px 10px">${campo('', '', { hint: 'Cerca', prefisso: 'search', compatto: true, blocco: true })}</div>` +
+    riga('(Seleziona tutto)') + Object.keys(n).sort().map(v => riga(v, n[v])).join('') +
+    `<div class="riga" style="justify-content:flex-end;padding:8px 10px;gap:8px">${btn('text', 'Annulla')}${btn('filled', 'OK')}</div></div>` };
+}
+
+/** Il menu del tasto destro (menuExcel, ui/comune/excel.dart). */
+function menuTastoDestro(pos) {
+  return { html: menu([{ testo: 'Vai a scheda', icona: 'open_in_new' }, { testo: 'Copia il collegamento alla scheda', icona: 'link' }, '-',
+    { testo: 'Taglia', icona: 'content_cut' }, { testo: 'Copia', icona: 'content_copy' }, { testo: 'Copia con le intestazioni', icona: 'table_chart_outlined' }, { testo: 'Incolla', icona: 'content_paste' }, '-',
+    { testo: 'Riempi in basso', icona: 'vertical_align_bottom' }, { testo: 'Riempi a destra', icona: 'keyboard_tab' }, { testo: 'Cancella il contenuto', icona: 'backspace_outlined' }, '-',
+    { testo: 'Seleziona la riga', icona: 'table_rows_outlined' }, { testo: 'Seleziona la colonna', icona: 'view_column_outlined' }, '-',
+    { testo: 'Ordina in modo crescente', icona: 'arrow_upward' }, { testo: 'Filtra per il valore della cella', icona: 'filter_alt_outlined' }], pos, { denso: true, ui: 'menu-tasto-destro' }) };
 }
 
 function filtroSuperiore(et, val) { return tendina(et, val || 'Tutti', { compatto: true, larghezza: 210 }); }
@@ -101,7 +143,46 @@ function paginaIdentifica(st) {
 const SOTTO_SEDI = [{ chiave: 'immobili', icona: 'apartment_outlined', testo: 'Immobili' }, { chiave: 'terreni', icona: 'grass_outlined', testo: 'Terreni' },
   { chiave: 'reddito', icona: 'euro_outlined', testo: 'Immobili da reddito' }, { chiave: 'dismessi', icona: 'do_not_disturb_on_outlined', testo: 'Fabbricati dismessi' }];
 
-function schedaSede(s) {
+const SUPERFICI = [
+  ['Dell\'edificio', 'Superficie interna', 'I metri quadri dentro i muri, sommati su tutti i piani.', '#3F83C8', s => s.sint, 262, 210],
+  ['', 'Superficie lorda', 'Come la interna, ma misurata al filo esterno dei muri: è sempre più grande.', '#1B365D', s => s.sint * 1.14, 210, 160],
+  ['', 'Interna dei padiglioni', 'La somma delle superfici interne scritte sui padiglioni della sede.', '#158A85', s => s.sint * 0.92, 545, 268],
+  ['', 'Lorda dei padiglioni', 'La somma delle superfici lorde scritte sui padiglioni della sede.', '#0B524F', s => s.sint * 1.05, 505, 247],
+  ['All\'aperto e in copertura', 'Superficie scoperta', 'Le coperture su cui si cammina: terrazze, lastrici, balconi.', '#E08A1E', s => s.sint * 0.04, 392, 152],
+  ['', 'Superficie pavimentata', 'Il suolo esterno con una pavimentazione: parcheggi, strade interne, cortili.', '#7B818B', s => s.spav, 468, 322],
+  ['', 'Superficie verde', 'Il suolo esterno a verde: prati, aiuole, alberature.', '#4F9A4A', s => s.sverde, 112, 322],
+  ['Al catasto', 'Superficie catastale', 'Un valore convenzionale dell\'Agenzia delle Entrate, non una misura di cantiere.', '#7A3FA0', s => s.sint * 1.1, 436, 128],
+  ['', 'Superficie dei terreni', 'L\'area delle particelle del Catasto Terreni collegate alla sede.', '#8A5A33', s => s.spav + s.sverde + s.sint * 0.35, 330, 382],
+];
+
+/** Lo schema delle superfici: stesse forme e misure (660 × 400) di ui/patrimonio/schema_superfici.dart. */
+function schemaSuperfici() {
+  const r = (x1, y1, x2, y2, c, op = 1) => `<rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" fill="${c}" opacity="${op}"/>`;
+  const edificio = (piani, muri, dentro) => piani.map(p => r(p[0] - 3.5, p[1] - 3.5, p[2] + 3.5, p[3] + 3.5, muri)).join('') +
+    piani.map(p => r(p[0] + 4.5, p[1] + 4.5, p[2] - 4.5, p[3] - 4.5, '#fff') + r(p[0] + 4.5, p[1] + 4.5, p[2] - 4.5, p[3] - 4.5, dentro, 0.85)).join('');
+  const albero = (x, d) => r(x - 2.5, 300 - d * 1.1, x + 2.5, 300, '#8A5A33') + `<circle cx="${x}" cy="${300 - d * 1.8}" r="${d}" fill="#4F9A4A" opacity=".75"/>`;
+  const ringhiera = (x1, x2, y) => { let l = `M${x1} ${y - 14}H${x2}`; for (let x = x1; x <= x2 + 0.1; x += 7) l += `M${x} ${y - 14}V${y}`; return `<path d="${l}" stroke="#E08A1E" stroke-width="1.6"/>`; };
+  return `<svg viewBox="0 0 660 400" style="width:100%;height:auto;display:block" role="img" aria-label="Schema delle superfici" data-ui="schema-superfici">` +
+    r(20, 309, 640, 356, '#E0E2EA') + r(20, 300, 210, 309, '#4F9A4A') + r(430, 300, 505, 309, '#7B818B') + r(585, 300, 640, 309, '#7B818B') +
+    albero(55, 22) + albero(105, 17) + albero(150, 24) +
+    edificio([[210, 240, 430, 300], [210, 180, 430, 240], [210, 120, 350, 180], [210, 300, 350, 345]], '#1B365D', '#3F83C8') +
+    edificio([[505, 235, 585, 300]], '#0B524F', '#158A85') + '<path d="M200 116L280 82L360 116" fill="none" stroke="#43474E" stroke-width="1.4"/>' +
+    r(350, 170, 430, 180, '#E08A1E') + r(182, 232, 210, 240, '#E08A1E') + ringhiera(350, 430, 170) + ringhiera(182, 210, 232) +
+    '<path d="M20 364H640M20 356V372M640 356V372" stroke="#8A5A33" stroke-width="3"/>' +
+    SUPERFICI.map((v, i) => `<circle cx="${v[5]}" cy="${v[6]}" r="12.8" fill="#fff"/><circle cx="${v[5]}" cy="${v[6]}" r="11" fill="${v[3]}"/>` +
+      `<text x="${v[5]}" y="${v[6] + 4.3}" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">${i + 1}</text>`).join('') + '</svg>';
+}
+
+function pannelloSuperfici(s) {
+  const voci = SUPERFICI.map((v, i) => (v[0] ? `<div class="titoletto" style="margin:8px 0 4px">${esc(v[0])}</div>` : '') +
+    `<div class="riga" style="align-items:flex-start;gap:10px;border:1px solid var(--outline-variant);border-radius:4px;padding:8px 10px;margin-bottom:6px;background:#fff">` +
+    `<span style="flex:none;width:22px;height:22px;border-radius:50%;background:${v[3]};color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center">${i + 1}</span>` +
+    `<div style="flex:1"><div style="font-weight:500">${esc(v[1])}</div><div class="t-bs">${esc(v[2])}</div></div><span style="font-weight:500;white-space:nowrap">${num(Math.round(v[4](s))) || '—'}</span></div>`).join('');
+  return `<div class="riga" style="flex:1;min-height:0;align-items:stretch;gap:0" data-ui="scheda-superfici"><div class="scorre pad" style="flex:1">${schemaSuperfici()}` +
+    `<div class="t-bs" style="margin-top:8px">I numeri sono quelli dell'elenco. Scegli una voce, qui o nell'elenco, per vedere che cosa misura.</div></div><div class="vdiv"></div><div class="scorre pad" style="flex:1">${voci}</div></div>`;
+}
+
+function schedaSede(s, superfici) {
   const amb = D.ambiti[s.ambito - 1];
   const campi = [['Codice', s.codice], ['Denominazione', s.denominazione], ['Tipo', s.tipo, { scelta: 1 }], ['Ambito', `${amb.numero} – ${amb.nome}`, { scelta: 1 }],
     ['Comune', s.comune, { scelta: 1 }], ['Destinazione d\'uso', s.categoria === 'ospedale' ? 'Presidio ospedaliero' : 'Servizi sanitari territoriali'], ['Categoria', s.categoria, { scelta: 1 }],
@@ -110,8 +191,10 @@ function schedaSede(s) {
     ['Immobile da reddito', sn(s.reddito), { scelta: 1 }], ['Superficie interna m²', num(s.sint), { destra: 1 }], ['Superficie pavimentata m²', num(s.spav), { destra: 1 }],
     ['Superficie verde m²', num(s.sverde), { destra: 1 }], ['Superficie scoperta m²', num(Math.round(s.sint * 0.04)), { destra: 1 }], ['Censito nel gestionale tecnico', sn(s.censito), { scelta: 1 }],
     ['Planimetrie disponibili', sn(s.planimetrie), { scelta: 1 }], ['Latitudine', s.lat, { destra: 1 }], ['Longitudine', s.lon, { destra: 1 }], ['Centro di costo', s.cdc], ['Note', '', { multi: 1 }], ['ID', String(s.id), { ro: 1 }]];
-  return `<div class="col" style="flex:1;min-height:0">${intestazioneScheda(sedeLabel(s), D.sedi.indexOf(s) + 1, D.sedi.length)}` +
-    `<div class="scorre pad"><div class="riga wrap" style="margin-bottom:12px">${btn('outlined', 'Catasto della sede', { icona: 'grid_on_outlined' })}${btn('outlined', 'Padiglioni', { icona: 'domain_outlined' })}${btn('outlined', 'Correggi sulla mappa', { icona: 'edit_location_alt_outlined' })}</div>` +
+  const testa = `<div class="riga wrap" style="padding:12px 16px 0">${tendina('Sede da aprire', sedeLabel(s), { compatto: true, larghezza: 380 })}${btn('outlined', 'Catasto della sede', { icona: 'grid_on_outlined' })}${btn('outlined', 'Padiglioni', { icona: 'domain_outlined' })}${btn('outlined', 'Correggi sulla mappa', { icona: 'edit_location_alt_outlined' })}</div>` +
+    barraSchede([{ chiave: 'generale', icona: 'article_outlined', testo: 'Generale' }, { chiave: 'superfici', icona: 'square_foot_outlined', testo: 'Superfici' }], superfici ? 'superfici' : 'generale', { guida: false, ui: 'schede-sede' });
+  if (superfici) return `<div class="col" style="flex:1;min-height:0">${testa}${pannelloSuperfici(s)}</div>`;
+  return `<div class="col" style="flex:1;min-height:0">${testa}<div class="scorre pad">` +
     `<div class="riga" style="align-items:flex-start;gap:16px"><div style="flex:1">${campiScheda(campi)}</div></div>` +
     `<div class="titoletto" style="margin-top:16px">Collegati</div><div class="riga wrap">${chip('Padiglioni (5)', { icona: 'domain_outlined' })}${chip('Catasto (4)', { icona: 'grid_on_outlined' })}${chip('Visure (3)', { icona: 'description_outlined' })}${chip('Contratti (6)', { icona: 'handshake_outlined' })}</div></div></div>`;
 }
@@ -120,14 +203,18 @@ function paginaSedi(st) {
   const sotto = st.sotto || 'immobili';
   const filtro = { immobili: s => s.tipo === 'edificio' && !s.dismessa, terreni: s => s.tipo === 'terreno', reddito: s => s.reddito, dismessi: s => s.dismessa }[sotto] || (() => true);
   const righe = D.sedi.filter(filtro);
-  const scheda = st.p.vista === 'scheda' || st.p.stato === 'scheda';
+  const scheda = st.p.vista === 'scheda' || st.p.stato === 'scheda' || st.p.stato === 'superfici';
   const centro = filtroSuperiore('Ambito') + filtroSuperiore('Comune') + btn(scheda ? 'tonal' : 'outlined', scheda ? 'Vai a scheda' : 'Vai a scheda…', { icona: 'open_in_new', ui: 'vai-a-scheda' });
   const barra = barraSecondaria(SOTTO_SEDI, sotto, centro, { base: 'patrimonio/sedi/', vista: scheda ? 1 : 0 });
-  if (scheda) return pagina(barra, schedaSede(D.sede(st.p.riga || '2OSP')));
+  if (scheda) return pagina(barra, schedaSede(D.sede(st.p.riga || '2OSP'), st.p.stato === 'superfici'));
   const cols = [{ t: 'Codice', w: 80 }, { t: 'Denominazione', w: 260 }, { t: 'Tipo', w: 100 }, { t: 'Ambito', w: 110 }, { t: 'Comune', w: 140 }, { t: 'Categoria', w: 110 },
     { t: 'Possesso', w: 120 }, { t: 'Indirizzo', w: 210 }, { t: 'In manutenzione', w: 130 }, { t: 'Superficie interna m²', w: 170, num: 1 }, { t: 'Superficie verde m²', w: 160, num: 1 }];
   const r = righe.map(s => [String(s.id), s.codice, s.denominazione, s.tipo, `${s.ambito} – ${D.ambiti[s.ambito - 1].nome}`, s.comune, s.categoria, s.possesso, s.indirizzo, sn(s.manut), num(s.sint), num(s.sverde)]);
-  return pagina(barra, grigliaPatrimonio(cols, r, { sel: st.p.sel !== undefined ? Number(st.p.sel) : 0, modifiche: st.p.stato === 'modifica' ? 2 : 0 }));
+  const zona = st.p.stato === 'menu' || st.p.stato === 'modifica' ? [1, 3, 2, 3] : null;
+  const html = pagina(barra, grigliaPatrimonio(cols, r, { sel: st.p.sel !== undefined ? Number(st.p.sel) : 0, zona, modifiche: st.p.stato === 'modifica' ? 2 : 0 }));
+  if (st.p.stato === 'filtro') return { html, sopra: [pannelloFiltro('Categoria', righe.map(s => s.categoria), { x: 830, y: 288 })] };
+  if (st.p.stato === 'menu') return { html, sopra: [menuTastoDestro({ x: 520, y: 150 })] };
+  return html;
 }
 
 function paginaTabellaPatrimonio(tab, st) {

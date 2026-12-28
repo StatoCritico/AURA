@@ -87,7 +87,7 @@ Flusso degli affidamenti diretti (@/guida/contratti.html#nuovi-affidamenti, @/ma
 
 ### Scheda del contratto
 
-Doppio clic su una riga. Schede: **Dati** · **Ordini di lavoro** (non negli accordi quadro né nei servizi
+«Vai a scheda», in alto o nel tasto destro. Schede: **Dati** · **Ordini di lavoro** (non negli accordi quadro né nei servizi
 professionali) · **Contratti applicativi** (solo negli accordi quadro) · **Ruoli** (o **Ruoli coperti** nei
 servizi professionali) · **Cronologia** (eventi ricostruiti dai dati e dai documenti delle cartelle di fase,
 con fonte, conflitti e lacune; esportazione CSV e DOCX) · **Documenti** (ricerca nel testo dei file della

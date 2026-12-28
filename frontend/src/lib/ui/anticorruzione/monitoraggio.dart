@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../stato/auth_state.dart';
+import '../comune/tabella_lettura.dart';
 import '../comuni.dart';
 import '../scarica_tabella.dart';
 import 'comune.dart';
@@ -311,7 +312,7 @@ class _MonitoraggioTabState extends State<MonitoraggioTab> {
         ],
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child: DataTable(columns: const [
+          child: TabellaLettura(DataTable(columns: const [
             DataColumn(label: Text('Struttura')),
             DataColumn(label: Text('Attese'), numeric: true),
             DataColumn(label: Text('Dichiarate'), numeric: true),
@@ -325,7 +326,7 @@ class _MonitoraggioTabState extends State<MonitoraggioTab> {
             for (final s in (c['strutture'] as List).cast<Map<String, dynamic>>())
               riga(['${s['codice']} ${s['descrizione']}', s['attese'], s['totale'], s['attuate'], s['parziali'],
                     s['non_attuate'], s['percentuale_attuate'], s['verificate'], s['contestate']]),
-          ]),
+          ])),
         ),
       ),
       Sezione(
@@ -342,7 +343,7 @@ class _MonitoraggioTabState extends State<MonitoraggioTab> {
         ],
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child: DataTable(columns: const [
+          child: TabellaLettura(DataTable(columns: const [
             DataColumn(label: Text('Anno')),
             DataColumn(label: Text('Dichiarazioni'), numeric: true),
             DataColumn(label: Text('% attuate'), numeric: true),
@@ -351,7 +352,7 @@ class _MonitoraggioTabState extends State<MonitoraggioTab> {
           ], rows: [
             for (final a in (c['anni'] as List).cast<Map<String, dynamic>>())
               riga([a['anno'], a['totale'], a['percentuale_attuate'], a['verificate'], a['contestate']]),
-          ]),
+          ])),
         ),
       ),
     ]);

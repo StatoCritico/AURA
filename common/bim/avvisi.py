@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import logging
 from datetime import timedelta
-from urllib.parse import quote
 
 from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
@@ -18,6 +17,7 @@ from sqlalchemy.exc import IntegrityError
 from common.bim.modelli import BimCommento, BimSegnalazione, adesso
 from common.bim.modelli_automazioni import BimAutomazioneSeguace
 from common.bim.modelli_flussi import IN_CODA, INVIATO, NON_INVIATO, BimAvviso, BimAvvisoPreferenza
+from common.collegamenti import pagina
 from common.models import Ente, User
 from common.posta import accoda as accoda_email
 from common.posta import indirizzo_app, indirizzo_valido
@@ -134,10 +134,8 @@ async def scadenze(db) -> int:
 
 
 def collegamento(indirizzo: str | None, a: BimAvviso) -> str | None:
-    """L'indirizzo che apre AURA sulla scheda e sull'oggetto (frontend/src/lib/ui/navigazione.dart, daIndirizzo)."""
-    if not indirizzo:
-        return None
-    return f"{indirizzo}/#bim" + (f"/{quote(a.scheda, safe='')}" if a.scheda else "") + (f"?oggetto={quote(a.oggetto_id, safe='')}" if a.oggetto_id else "")
+    """L'indirizzo che apre AURA sulla scheda e sull'oggetto (common/collegamenti.py)."""
+    return pagina(indirizzo, "bim", *([a.scheda] if a.scheda else []), oggetto=a.oggetto_id)
 
 
 def componi(avvisi: list[BimAvviso], indirizzo: str | None) -> tuple[str, str]:

@@ -164,8 +164,8 @@ class _ManutenzionePageState extends State<ManutenzionePage> with TickerProvider
 }
 
 /// Manutenzione → Padiglioni: a sinistra le sedi con almeno due padiglioni validi (filtro `piu_padiglioni`),
-/// a destra i padiglioni della sede scelta con un clic (le righe nuove nascono già nella sede). Il doppio clic su una sede o
-/// su un padiglione apre il suo fascicolo.
+/// a destra i padiglioni della sede scelta con un clic (le righe nuove nascono già nella sede). «Vai al fascicolo», nella barra e nel
+/// menu del tasto destro, apre quello della sede o del padiglione.
 class PadiglioniSedi extends StatefulWidget {
   const PadiglioniSedi({super.key});
 
@@ -196,6 +196,7 @@ class _PadiglioniSediState extends State<PadiglioniSedi> {
             onSelezione: (id) {
               if (id != null && id != _sede) setState(() => _sede = id);
             },
+            nomeScheda: 'Vai al fascicolo',
             onApri: apri == null ? null : (id, _) => apri(id),
           ),
         ),
@@ -213,6 +214,7 @@ class _PadiglioniSediState extends State<PadiglioniSedi> {
                   tabella: 'padiglioni',
                   filtri: {'sede_id': '$_sede'},
                   valoriNuove: {'sede_id': '$_sede'},
+                  nomeScheda: 'Vai al fascicolo',
                   onApri: apri == null ? null : (id, _) => apri(_sede!, padiglione: id),
                 ),
         ),

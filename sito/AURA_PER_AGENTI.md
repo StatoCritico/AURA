@@ -270,6 +270,7 @@ Le sedi dell'ente su mappa e in tabella, la correzione delle particelle, ambiti,
   - **Terreni**: Terreni dell'ente. → https://aura.statocritico.it/guida/patrimonio.html#sedi-terreni
   - **Immobili da reddito**: Immobili e terreni che rendono all'ente (locazioni attive, affitti). → https://aura.statocritico.it/guida/patrimonio.html#sedi-reddito
   - **Fabbricati dismessi**: Edifici non più in uso. → https://aura.statocritico.it/guida/patrimonio.html#sedi-dismessi
+  - **Superfici**: Nella scheda di una sede, accanto a Generale: tutte le superfici con definizione, valore e uno schema dell'edificio. → https://aura.statocritico.it/guida/patrimonio.html#sedi-superfici
 
 #### Patrimonio → Identifica
 
@@ -283,7 +284,7 @@ Le sedi dell'ente su mappa e in tabella, la correzione delle particelle, ambiti,
 
 - A cosa serve: Gli ambiti territoriali in cui l'ente divide le sedi, con i loro dati.
 - Permesso: `patrimonio.ambiti`
-- Comandi: Elenco / Scheda singola · Vai a scheda · Riga (nuova) · Filtri per colonna · Scarica (Excel, LibreOffice, CSV) / Reimporta il foglio modificato
+- Comandi: Elenco / Scheda singola · Vai a scheda · Riga (nuova) · Filtro (frecce nelle intestazioni) · Scarica (Excel, LibreOffice, CSV) / Reimporta il foglio modificato
 - Guida: https://aura.statocritico.it/guida/patrimonio.html#ambiti
 
 #### Patrimonio → Comuni
@@ -337,7 +338,7 @@ Contratti dell'ente (diretti, accordi quadro, applicativi, gare, global service)
 
 - A cosa serve: Tutti i contratti divisi per famiglia, con filtri e la scheda di ogni contratto.
 - Permesso: `contratti.contratti`
-- Comandi: lettere della categoria (interruttori) / Tutte · filtri anno, classificazione, fase, operatore · Elenco / Scheda singola · Crea atto · Aggiungi contratto · doppio clic: scheda del contratto
+- Comandi: lettere della categoria (interruttori) / Tutte · filtri anno, classificazione, fase, operatore · Elenco / Scheda singola · Crea atto · Aggiungi contratto · Vai a scheda (in alto o tasto destro)
 - Guida: https://aura.statocritico.it/guida/contratti.html#contratti
 - Sotto-schede:
   - **Diretti**: Affidamenti diretti e servizi professionali, anche senza tipo. → https://aura.statocritico.it/guida/contratti.html#contratti-diretti
@@ -345,7 +346,7 @@ Contratti dell'ente (diretti, accordi quadro, applicativi, gare, global service)
   - **Contratti applicativi**: Contratti applicativi (codice AQNNCANN) con gli ordini di lavoro. → https://aura.statocritico.it/guida/contratti.html#contratti-applicativi
   - **Gare**: Gare (codice AAGNN, es. 27G01), con gli ordini di lavoro. → https://aura.statocritico.it/guida/contratti.html#contratti-gare
   - **Global**: Global service (codice GSNN, es. GS04), con gli ordini di lavoro. → https://aura.statocritico.it/guida/contratti.html#contratti-global
-  - **Scheda del contratto**: Si apre con un doppio clic: schede annidate secondo la famiglia del contratto. → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto
+  - **Scheda del contratto**: Si apre con «Vai a scheda»: schede annidate secondo la famiglia del contratto. → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto
     - **Dati**: Tutti i campi del contratto, modificabili tranne codice, anno, categoria, progressivo e sigla (fissi dalla creazione); pulsante «Crea atto». → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-dati
     - **CIG e CUP**: I CIG e i CUP del contratto, uno principale ciascuno, con il controllo dei codici. → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-cig-cup
     - **Ordini di lavoro**: Ordini di lavoro (OdL) del contratto, ciascuno con progetto, avvio, importo, ordinato e residuo; nome come «AQ03CA04 OdL 02» o «26L05 OdL 01». Sostituiscono gli interventi (tutti i contratti tranne accordi quadro e servizi professionali). → https://aura.statocritico.it/guida/contratti.html#contratti-scheda-contratto-ordini-lavoro
@@ -1666,7 +1667,7 @@ Flusso degli affidamenti diretti (https://aura.statocritico.it/guida/contratti.h
 
 ### Scheda del contratto
 
-Doppio clic su una riga. Schede: **Dati** · **Ordini di lavoro** (non negli accordi quadro né nei servizi
+«Vai a scheda», in alto o nel tasto destro. Schede: **Dati** · **Ordini di lavoro** (non negli accordi quadro né nei servizi
 professionali) · **Contratti applicativi** (solo negli accordi quadro) · **Ruoli** (o **Ruoli coperti** nei
 servizi professionali) · **Cronologia** (eventi ricostruiti dai dati e dai documenti delle cartelle di fase,
 con fonte, conflitti e lacune; esportazione CSV e DOCX) · **Documenti** (ricerca nel testo dei file della
@@ -2287,7 +2288,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
   Sezioni: Come è organizzata `#come-e-organizzata` · Permessi e colori dei pulsanti `#permessi-e-colori` · La guida dentro AURA `#modalita-guida` · Chat AI: chiedere i dati ad AURA `#chat-ai` · Come cercare `#come-cercare` · Menu `#menu`
 - **AURA-Home** — https://aura.statocritico.it/guida/home.html  
   Guida di AURA-Home: cose da fare, messaggio dell'ente, moduli, menu dell'utente, accesso, permessi Usa e Mostra, guida in linea.
-  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Le parti della pagina `#parti` · Da fare `#da-fare` · I tuoi moduli `#moduli` · Il menu dell'utente `#menu-utente` · Accesso e secondo fattore `#accesso` · Voci, schede e permessi `#permessi` · Guida e suggerimenti `#guida-in-linea` · Elenchi e scheda singola `#elenchi` · Vedi anche `#vedi-anche`
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Le parti della pagina `#parti` · Da fare `#da-fare` · I tuoi moduli `#moduli` · Il menu dell'utente `#menu-utente` · Accesso e secondo fattore `#accesso` · Voci, schede e permessi `#permessi` · Guida e suggerimenti `#guida-in-linea` · Elenchi e scheda singola `#elenchi` · I comandi delle tabelle, come in Excel `#comandi-tabelle` · Un collegamento per ogni pagina `#collegamenti` · Vedi anche `#vedi-anche`
 - **Patrimonio** — https://aura.statocritico.it/guida/patrimonio.html  
   Guida di Patrimonio: mappa, sedi e superfici, Identifica, ambiti, comuni, padiglioni, catasto, visure SISTER con SPID o CIE, rendicontazioni.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Vedi anche `#vedi-anche`
@@ -2350,7 +2351,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 Questo file è **generato** dal generatore del sito (`sito/_build/genera.py` con `sito/_build/genera_agenti.py`,
 nel repository https://github.com/StatoCritico/AURA) a ogni rigenerazione del sito, dalle stesse fonti delle pagine:
 
-- `sito/_build/dati/menu.json`: 15 voci, 133 schede, 212 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
+- `sito/_build/dati/menu.json`: 15 voci, 133 schede, 213 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
 - le 42 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
 - i testi fissi in `sito/_build/pagine/agenti/*.md` (identità, regole di dominio, assistente, installazione, limiti, glossario, regole per rispondere), scritti dalle schede tecniche delle funzioni (`sito/_build/dati/funzioni.md`) e dalle pagine del sito;
 - `CHANGELOG.md` (codice di AURA): data delle ultime novità;

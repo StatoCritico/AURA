@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
+import '../comune/tabella_lettura.dart';
 import '../comuni.dart';
 import '../patrimonio/navigazione.dart';
 import '../scarica_tabella.dart';
@@ -125,7 +126,7 @@ class _RiepilogoInterventiState extends State<RiepilogoInterventi> {
         ),
         SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: DataTable(
+        child: TabellaLettura(DataTable(
           headingRowHeight: 36,
           dataRowMinHeight: 28,
           dataRowMaxHeight: 36,
@@ -145,7 +146,7 @@ class _RiepilogoInterventiState extends State<RiepilogoInterventi> {
                 ],
               ),
           ],
-        ),
+        )),
         ),
       ]);
 }

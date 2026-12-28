@@ -17,6 +17,7 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.exc import DBAPIError
 
+from common import collegamenti
 from common import destinatari_email as DE
 from common import posta
 from common.models import Ente
@@ -65,7 +66,8 @@ def testo_email(righe: list[dict], giorni: int, indirizzo: str | None, strutture
                          f"{' – ' + s['requisito'] if s['requisito'] else ''}{' (da verificare)' if s['da_verificare'] else ''}")  # fmt: skip
     schede = " e ".join([*(["Attività soggette → Scadenze"] if righe or not (strutture or legge) else []),
                          *(["Adeguamento"] if strutture else []), *(["Riferimenti"] if legge else [])])  # fmt: skip
-    corpo += ["", f"Elenco completo: {indirizzo}/#prevenzione_incendi (Prev. incendi → {schede})" if indirizzo
+    prima = ("Attività soggette", "Scadenze") if righe or not (strutture or legge) else (("Adeguamento",) if strutture else ("Riferimenti",))
+    corpo += ["", f"Elenco completo: {collegamenti.pagina(indirizzo, 'prevenzione_incendi', *prima)} (Prev. incendi → {schede})" if indirizzo
               else f"Elenco completo in AURA: Prev. incendi → {schede}."]  # fmt: skip
     return oggetto, "\n".join(corpo)
 

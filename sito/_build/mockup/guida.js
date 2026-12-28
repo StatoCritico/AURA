@@ -79,7 +79,7 @@ window.GUIDE = {
 "Patrimonio",
 [
 "Qui si consultano e si aggiornano i dati del patrimonio: mappa, ambiti, comuni, sedi, padiglioni e catasto.",
-"Ogni elenco ha la vista tabellare con tutte le colonne e la scheda singola (doppio clic su una riga). Nella riga in alto: a sinistra le sottovoci, al centro la categoria superiore (ambito, comune, sede) e «Vai a scheda», a destra Elenco e Scheda singola.",
+"Ogni elenco ha la vista tabellare con tutte le colonne e la scheda singola (pulsante «Vai a scheda», anche nel tasto destro). Nella riga in alto: a sinistra le sottovoci, al centro la categoria superiore (ambito, comune, sede) e «Vai a scheda», a destra Elenco e Scheda singola.",
 "«Vai a scheda»: con una riga selezionata (clic sulla riga o sulla casella dell'ID) apre direttamente la sua scheda; senza, chiede l'oggetto da aprire, anche in un'altra pagina. Visure scarica le visure catastali e allinea il catasto.",
 "Il pulsante «Guida» accanto all'ultima voce: poi un clic su una voce o su un controllo ne mostra la guida (Esc annulla)."
 ]
@@ -95,7 +95,7 @@ window.GUIDE = {
 "Elenco e scheda",
 [
 "Elenco: tutte le colonne, barre di scorrimento sempre visibili, ordinamento per colonna; un clic sulla riga scelta modifica una cella.",
-"Scheda singola: tutti i campi di una riga, con precedente e successiva. Si apre anche con un doppio clic sulla riga.",
+"Scheda singola: tutti i campi di una riga, con precedente e successiva. Si apre con «Vai a scheda», in alto o nel menu del tasto destro.",
 "Nella scheda si modifica con un clic nella casella: Invio o il passaggio a un altro campo salvano, Esc annulla. Le caselle grigie sono in sola lettura."
 ]
 ],

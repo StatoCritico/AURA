@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
 import '../../util/scelta_file.dart';
+import '../comune/tabella_lettura.dart';
 import '../comuni.dart';
 import '../contabilita/prezzari_comune.dart';
 import '../permessi.dart';
@@ -93,7 +94,7 @@ class _IndiciTolState extends State<IndiciTol> {
       const SizedBox(height: 8),
       SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: DataTable(
+        child: TabellaLettura(DataTable(
           headingRowHeight: 40,
           dataRowMinHeight: 32,
           dataRowMaxHeight: 40,
@@ -106,7 +107,7 @@ class _IndiciTolState extends State<IndiciTol> {
                 for (final m in visti) DataCell(Text(numero((valori['${t['n']}'] as Map)[m]).isEmpty ? '–' : numero((valori['${t['n']}'] as Map)[m]))),
               ]),
           ],
-        ),
+        )),
       ),
     ]);
   }

@@ -10,11 +10,11 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 
-/// Manutenzione (24/12/2026): i sette gruppi con le loro schede, il riepilogo di tutte le scadenze, il doppio clic su una
-/// sede che apre il suo fascicolo.
+/// Manutenzione (24/12/2026): i sette gruppi con le loro schede, il riepilogo di tutte le scadenze, «Vai al fascicolo»
+/// di una sede.
 void main() {
   late List<String> chiamate;
-  const sede = {'id': 9, 'codice': '1ABC', 'denominazione': 'Ospedale', 'lat': 44.1, 'lon': 12.2, 'tipo': 'edificio', 'comune': 'Città', 'ambito': 'Nord'};
+  const sede = {'id': 9, 'codice': '1ABC', 'denominazione': 'Ospedale', 'lat': 44.1, 'lon': 12.2, 'tipo': 'edificio', 'categoria': 'ospedale', 'comune': 'Città', 'ambito': 'Nord'};
   const conti = {'stato': 'rosso', 'testo': '1 scaduta', 'righe': 0, 'documenti': 0, 'byte': 0, 'senza_documento': 0, 'mancanti': 0};
 
   Future<void> apri(WidgetTester tester, {Size misura = const Size(2200, 1000)}) async {
@@ -82,24 +82,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('doppio clic su una sede: il suo fascicolo, poi di nuovo tutte le scadenze', (tester) async {
+  testWidgets('«Vai al fascicolo» di una sede, poi di nuovo tutte le scadenze', (tester) async {
     await apri(tester);
     final riga = find.byKey(const ValueKey('edificio-9'));
     await tester.tap(riga);
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(riga);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vai al fascicolo'));
     await tester.pumpAndSettle();
     expect(chiamate, containsAll(['/manutenzione/fascicolo?sede_id=9', '/manutenzione/scadenze?entro=0&sede_id=9']));
     expect(find.textContaining('Scadenze della sede'), findsOneWidget);
     await tester.tap(find.text('Tutte le scadenze'));
     await tester.pumpAndSettle();
     expect(chiamate, contains('/manutenzione/scadenze?entro=365'));
-    // due clic lontani nel tempo restano due clic
+    // il doppio clic non apre più niente (28/12/2026)
     await tester.tap(find.text('Sedi').first);
     await tester.pumpAndSettle();
     chiamate.clear();
     await tester.tap(riga);
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(riga);
     await tester.pumpAndSettle();
     expect(chiamate.where((c) => c.contains('fascicolo')), isEmpty);

@@ -1,18 +1,12 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/gestures.dart';
 
-/// Doppio clic sulle righe degli elenchi (Contratti, Operatori, RUP, tabelle di riferimento:
-/// [TabellaScheda]; Patrimonio: la griglia delle Sedi e delle altre tabelle).
+/// Doppio clic su una cella di [TabellaScheda]: dal 28/12/2026 entra nel testo della cella, come in Excel, e non apre più
+/// la scheda della riga.
 ///
-/// Si riconosce da due clic (pressione e rilascio del tasto principale nello stesso punto)
-/// sulla stessa riga, con l'ora del rilascio ([clock]: nei test quella finta), invece che con il
-/// riconoscitore dei gesti di ogni cella. Quello (300 ms tra i due clic, almeno 40 ms tra il
-/// rilascio e la seconda pressione) perdeva i doppi clic un po' lenti, come quelli del mouse
-/// del PC (Windows: 500 ms), e quelli molto rapidi: il primo clic diventava un clic singolo che
-/// nella riga selezionata apre la modifica della cella, e il secondo finiva nel campo di
-/// modifica (18/12/2026: «con i filtri attivi il doppio clic non sempre apre la scheda»).
-/// La riga si ricava al rilascio, quindi il doppio clic vale anche se tra i due clic la riga
-/// viene ricostruita (selezione, ricaricamento dei dati).
+/// Si riconosce da due clic (pressione e rilascio del tasto principale nello stesso punto) sulla stessa cella, con l'ora
+/// del rilascio ([clock]: nei test quella finta), invece che con il riconoscitore dei gesti: quello (300 ms tra i due
+/// clic) perdeva i doppi clic un po' lenti del mouse del PC (Windows: 500 ms).
 class DoppioClic {
   /// Tempo massimo tra due clic dello stesso doppio clic (quello predefinito di Windows).
   static const intervallo = Duration(milliseconds: 500);

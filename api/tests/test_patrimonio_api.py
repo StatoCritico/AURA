@@ -117,6 +117,23 @@ class _Base(unittest.TestCase):
 
 
 class PatrimonioApi(_Base):
+    def test_00_superfici_della_sede(self):
+        c = self._client()
+        sede = self._get(c, "/sedi", per_pagina=1)["righe"][0]["id"]
+        c.put(f"{P}/sedi/{sede}", base_url=ENTE, json={"superficie_interna_mq": "1000", "superficie_lorda_mq": "900"})
+        d = self._get(c, f"/sedi/{sede}/superfici")
+        voci = {v["chiave"]: v for v in d["voci"]}
+        self.assertEqual((voci["interna"]["valore"], voci["interna"]["campo"]), (1000.0, "superficie_interna_mq"))
+        self.assertIn("scambiate", " ".join(d["controlli"]))
+        self.assertTrue(all(v["misura"] and v["comprende"] and v["fonte"] for v in d["voci"]))
+        self.assertIn("catastale", voci)
+        self.assertFalse({"locata_attiva", "locata_passiva"} & set(voci))  # il gruppo non vede Affitti
+        self._get(c, "/sedi/999999/superfici", stato=404)
+        self.assertEqual(self.app.test_client().get(f"{P}/sedi/{sede}/superfici", base_url=ENTE).status_code, 401)
+        mappa = {s["id"]: s for s in self._get(c, "/mappa/sedi", anche_senza_posizione="1")["sedi"]}
+        self.assertEqual(mappa[sede]["superficie_interna_mq"], 1000.0)
+        c.put(f"{P}/sedi/{sede}", base_url=ENTE, json={"superficie_interna_mq": None, "superficie_lorda_mq": None})
+
     def test_01_crud_filtri_blocco(self):
         c = self._client()
         self.assertEqual(self.app.test_client().get(P + "/sedi", base_url=ENTE).status_code, 401)

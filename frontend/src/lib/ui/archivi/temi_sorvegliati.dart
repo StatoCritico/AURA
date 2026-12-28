@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../stato/percorso.dart';
 import '../comuni.dart';
 import '../permessi.dart';
 import '../scarica_tabella.dart';
@@ -19,11 +20,14 @@ class AggiornamentiSchede extends StatelessWidget {
   Widget build(BuildContext context) => DefaultTabController(
         length: 3,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
-            Tab(icon: Icon(Icons.sync, size: 18), text: 'Fonti'),
-            Tab(icon: Icon(Icons.topic_outlined, size: 18), text: 'Temi sorvegliati'),
-            Tab(icon: Icon(Icons.notifications_outlined, size: 18), text: 'I miei avvisi normativi'),
-          ]),
+          const BarraNelPercorso(
+            nomi: ['Fonti', 'Temi sorvegliati', 'I miei avvisi normativi'],
+            child: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
+              Tab(icon: Icon(Icons.sync, size: 18), text: 'Fonti'),
+              Tab(icon: Icon(Icons.topic_outlined, size: 18), text: 'Temi sorvegliati'),
+              Tab(icon: Icon(Icons.notifications_outlined, size: 18), text: 'I miei avvisi normativi'),
+            ]),
+          ),
           Expanded(child: TabBarView(children: [fonti, const TemiSorvegliatiPanel(), const AvvisiNormativiPanel()])),
         ]),
       );

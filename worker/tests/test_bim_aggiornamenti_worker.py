@@ -157,7 +157,7 @@ class Lavori(unittest.TestCase):
         self.assertIn("2 versioni nuove", oggetto)
         self.assertIn("ATTENZIONE, non compatibile: X richiede Y", testo)
         self.assertIn("Da aggiornare insieme a: @thatopen/components-front", testo)
-        self.assertIn("https://aura.example.it/#bim", testo)
+        self.assertIn("https://aura.example.it/vai/bim/configurazione/aggiornamenti", testo)
 
 
 if __name__ == "__main__":

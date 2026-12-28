@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../comune/tabella_lettura.dart';
 import '../comuni.dart';
 import '../permessi.dart';
 import '../scarica_tabella.dart';
@@ -561,7 +562,7 @@ class _EsitoGiro extends StatelessWidget {
         ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child: DataTable(
+          child: TabellaLettura(DataTable(
             columns: const [
               DataColumn(label: Text('Contratto')),
               DataColumn(label: Text('Elemento Bitrix24')),
@@ -580,7 +581,7 @@ class _EsitoGiro extends StatelessWidget {
                       ((r['campi'] as List?)?.isNotEmpty == true ? 'campi: ${(r['campi'] as List).join(', ')}' : ''))),
                 ]),
             ],
-          ),
+          )),
         ),
       ],
     ]);

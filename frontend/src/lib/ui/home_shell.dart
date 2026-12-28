@@ -5,7 +5,10 @@ import 'package:provider/provider.dart';
 import '../api/api_client.dart';
 import '../stato/auth_state.dart';
 import '../stato/configurazione_voci.dart';
+import '../stato/percorso.dart';
+import '../util/indirizzo.dart';
 import 'admin/admin_page.dart';
+import 'admin/gruppi_schede.dart' show vociConfigurazione, vociOrganizzazione;
 import 'admin/sigle_contratti.dart';
 import 'archivi/archivi_page.dart';
 import 'archivi/temi_sorvegliati.dart' show AvvisiNormativiPanel;
@@ -101,16 +104,60 @@ class _HomeShellState extends State<HomeShell> {
   void initState() {
     super.initState();
     NavigazioneAura.istanza.addListener(_suNavigazione);
-    // il collegamento di un'e-mail (#voce/Scheda): si segue dopo l'accesso
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) NavigazioneAura.istanza.seguiIndirizzo();
-    });
     // AURA: colori dei pulsanti dei menu secondo la configurazione delle funzioni (colori_voci.dart)
     ConfigurazioneVoci.istanza.addListener(_suConfigurazione);
     if (_api case final api?) {
       ConfigurazioneVoci.istanza.carica(api);
       WidgetsBinding.instance.addPostFrameCallback((_) => _avvisiAccesso(api));
     }
+    PercorsoAura.istanza
+      ..suMancante = _mancante
+      ..suArrivo = _arriva;
+    final arrivo = prendiArrivo();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final a = arrivo == null ? null : Arrivo.leggi(arrivo);
+      a == null ? PercorsoAura.istanza.entra(_voceAperta) : _arriva(a);
+    });
+  }
+
+  String get _voceAperta {
+    final voci = _voci;
+    return voci[_indice.clamp(0, voci.length - 1)].chiave;
+  }
+
+  void _mancante(String che) {
+    if (mounted) mostraMessaggio(context, 'Il collegamento non arriva in fondo: in questa pagina non c\'è $che, o il tuo gruppo non la vede.');
+  }
+
+  /// Apre la pagina di un collegamento (stato/percorso.dart).
+  void _arriva(Arrivo a) {
+    final i = _voci.indexWhere((v) => pezzoPercorso(v.chiave) == a.voce || pezzoPercorso(v.etichetta) == a.voce);
+    if (i < 0 || !_voci[i].attiva) {
+      PercorsoAura.istanza.entra(_voceAperta);
+      mostraMessaggio(context, 'Il collegamento apre «${a.voce}», che nel tuo menu non c\'è: il tuo gruppo non la vede, o l\'indirizzo è sbagliato.');
+      return;
+    }
+    final chiave = _voci[i].chiave;
+    var pezzi = a.pezzi;
+    // le schede raccolte in un gruppo valgono anche senza il nome del gruppo
+    if (chiave == 'prevenzione_incendi' && const ['scadenze', 'elenco-dpr-151'].contains(pezzi.firstOrNull)) {
+      pezzi = ['attivita-soggette', ...pezzi];
+    }
+    if (chiave == 'amministrazione' && pezzi.isNotEmpty) {
+      for (final (gruppo, voci) in [('organizzazione', vociOrganizzazione), ('configurazione', vociConfigurazione)]) {
+        if (voci.any((v) => pezzoPercorso(v.scheda.testo) == pezzi.first)) pezzi = [gruppo, ...pezzi];
+      }
+    }
+    final scheda = schedeDi(chiave).where((s) => pezzi.contains(pezzoPercorso(s.etichetta))).firstOrNull;
+    if (scheda != null && !widget.utente.vedeScheda(chiave, scheda.etichetta)) {
+      PercorsoAura.istanza.entra(_voceAperta);
+      mostraMessaggio(context, 'Il tuo gruppo non vede «${scheda.etichetta}» in ${_voci[i].etichetta}: chiedi all\'amministratore.');
+      return;
+    }
+    // l'oggetto di un avviso (una segnalazione, un'approvazione): lo apre la pagina della voce
+    if (a.oggetto case final oggetto?) NavigazioneAura.istanza.lascia(chiave, {'oggetto': oggetto});
+    _seleziona(i, scheda: scheda?.etichetta, arrivo: Arrivo(chiave, pezzi, a.id));
   }
 
   /// Avvisi per l'amministratore subito dopo l'accesso: gli Amministrativi senza la sigla per i contratti.
@@ -145,6 +192,10 @@ class _HomeShellState extends State<HomeShell> {
     ConfigurazioneVoci.istanza.removeListener(_suConfigurazione);
     _conversazione.dispose();
     _chat.dispose();
+    PercorsoAura.istanza
+      ..suMancante = null
+      ..suArrivo = null
+      ..esci();
     super.dispose();
   }
 
@@ -171,7 +222,7 @@ class _HomeShellState extends State<HomeShell> {
     if (i >= 0) _seleziona(i, scheda: nome, sottoscheda: sotto, contratto: contratto);
   }
 
-  Future<void> _seleziona(int i, {String? scheda, String? sottoscheda, String? contratto}) async {
+  Future<void> _seleziona(int i, {String? scheda, String? sottoscheda, String? contratto, Arrivo? arrivo}) async {
     final voci = _voci;
     if (i < 0 || i >= voci.length || !voci[i].attiva) return; // voce disattivata o assente
     if (!await _puoiLasciare()) return;
@@ -195,6 +246,7 @@ class _HomeShellState extends State<HomeShell> {
       _pagine = _PagineAperte(_chat.pagineAperte);
       _chat.pagineAperte(1);
     });
+    PercorsoAura.istanza.entra(voci[i].chiave, arrivo: arrivo);
   }
 
   /// La pagina della trasparenza può avere un documento non salvato nell'editor: quelli già
@@ -563,7 +615,8 @@ class _HomeShellState extends State<HomeShell> {
     );
 
     // Solo la pagina selezionata, con una chiave nuova a ogni selezione: niente dati vecchi
-    final contenuto = VoceAttiva(chiave: voci[indice].chiave, scheda: _scheda, child: Navigator(
+    final contenuto = VoceAttiva(chiave: voci[indice].chiave, scheda: _scheda, child: NelPercorso(
+      child: Navigator(
       key: ValueKey(_generazione),
       observers: [_pagine],
       // AURA: le voci senza schede (Home, Energia) con il permesso del gruppo sulla
@@ -574,7 +627,7 @@ class _HomeShellState extends State<HomeShell> {
             ? PermessoScheda.voce(context, voci[indice].chiave, child: voci[indice].pagina)
             : voci[indice].pagina,
       ),
-    ));
+    )));
     _chat.pagina = voci[indice].chiave;
     final conChat = vedeChatAi(widget.utente, voci[indice].chiave);
     // Il frame centrale: in alto la barra fissa con il nome della macrovoce (sotto, le pagine
@@ -606,7 +659,7 @@ class _HomeShellState extends State<HomeShell> {
     return Scaffold(
       appBar: AppBar(
         title: Text(voci[indice].etichetta),
-        actions: [if (conChat) _chatInAlto(), menuUtente],
+        actions: [const PulsanteCollegamento(), if (conChat) _chatInAlto(), menuUtente],
       ),
       drawer: _pannelloVoci(voci, indice),
       body: _conChat(contenuto, conChat, voci[indice].chiave, misura.width, telefono: true),
@@ -969,6 +1022,7 @@ class _BarraVoce extends StatelessWidget {
               ),
             ),
             ])),
+            const PulsanteCollegamento(),
             if (chat case final c?)
               ListenableBuilder(
                 listenable: c,
@@ -982,6 +1036,21 @@ class _BarraVoce extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Copia l'indirizzo della pagina a video, da incollare in una e-mail.
+class PulsanteCollegamento extends StatelessWidget {
+  const PulsanteCollegamento({super.key});
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        key: const ValueKey('copia-collegamento'),
+        tooltip: 'Copia il collegamento a questa pagina',
+        iconSize: 18,
+        visualDensity: VisualDensity.compact,
+        icon: const Icon(Icons.link),
+        onPressed: () => copiaCollegamento(context),
+      );
 }
 
 /// Tiene l'elenco delle pagine aperte nell'area dei contenuti.

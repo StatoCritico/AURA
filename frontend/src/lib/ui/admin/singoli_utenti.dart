@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../stato/voci_menu.dart';
+import '../../stato/percorso.dart';
 import '../comuni.dart';
 import '../scarica_tabella.dart';
 import 'gruppi.dart' show permessiGruppi;
@@ -223,10 +224,13 @@ class GruppiEUtentiPage extends StatelessWidget {
     return DefaultTabController(
       length: 2,
       child: Column(children: [
-        const TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
-          Tab(text: 'Gruppi'),
-          Tab(key: Key('sottoscheda-singoli-utenti'), text: 'Singoli utenti'),
-        ]),
+        const BarraNelPercorso(
+          nomi: ['Gruppi', 'Singoli utenti'],
+          child: TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
+            Tab(text: 'Gruppi'),
+            Tab(key: Key('sottoscheda-singoli-utenti'), text: 'Singoli utenti'),
+          ]),
+        ),
         Expanded(
           child: TabBarView(physics: const NeverScrollableScrollPhysics(), children: [gruppi, const SingoliUtentiPage()]),
         ),

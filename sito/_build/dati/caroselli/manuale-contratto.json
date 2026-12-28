@@ -24,7 +24,7 @@
    "img": "manuale/contratto-apri-scheda.webp",
    "alt": "Riga del contratto 26L03 selezionata e pulsante Scheda singola evidenziato",
    "titolo": "Apri la scheda del contratto",
-   "testo": "Doppio clic sulla riga, oppure selezionala e premi <span class=\"tasto\">Scheda singola</span>. Con le frecce passi al contratto precedente o successivo.",
+   "testo": "Seleziona la riga e premi <span class=\"tasto\">Vai a scheda</span>, in alto o nel tasto destro. Con le frecce passi al contratto precedente o successivo.",
    "link": "@/guida/contratti.html#contratti-scheda-contratto",
    "etichetta_link": "Scheda del contratto"
   },

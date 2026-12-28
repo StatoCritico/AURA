@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../api/api_client.dart';
+import '../comune/tabella_lettura.dart';
 import '../comuni.dart';
 import '../permessi.dart';
 import '../scarica_tabella.dart';
@@ -211,7 +212,7 @@ class _AssistentiPageState extends State<AssistentiPage> {
   Widget _tabella(List<Map<String, dynamic>> righe, {required bool modificabile}) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      child: DataTable(
+      child: TabellaLettura(DataTable(
         columns: [
           const DataColumn(label: Text('Codice')),
           const DataColumn(label: Text('Titolo')),
@@ -257,7 +258,7 @@ class _AssistentiPageState extends State<AssistentiPage> {
                 ])),
             ]),
         ],
-      ),
+      )),
     );
   }
 

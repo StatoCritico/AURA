@@ -50,7 +50,7 @@ free -h; df -h /var/lib/docker
 
 **B.4 Copia di sicurezza del database**
 ```bash
-sudo docker exec nocobase-mysql-1 sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --triggers aura' | gzip > ~/aura_prima_bim2.sql.gz; ls -lh ~/aura_prima_bim2.sql.gz; zcat ~/aura_prima_bim2.sql.gz | tail -1
+sudo mkdir -p /srv/aura-copie && sudo docker exec nocobase-mysql-1 sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --triggers aura' | gzip | sudo tee /srv/aura-copie/aura_prima_bim2.sql.gz > /dev/null; sudo ls -lh /srv/aura-copie/aura_prima_bim2.sql.gz; sudo gzip -t /srv/aura-copie/aura_prima_bim2.sql.gz && sudo zcat /srv/aura-copie/aura_prima_bim2.sql.gz | tail -c 60
 ```
 - **Esito giusto:** un file di qualche MB almeno e, in fondo, `-- Dump completed on …`.
 - **Se manca quella riga:** la copia è a metà: ripeti.

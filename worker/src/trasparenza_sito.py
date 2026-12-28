@@ -16,6 +16,7 @@ from datetime import datetime, time
 
 from sqlalchemy import func, select
 
+from common import collegamenti
 from common import destinatari_email as DE
 from common import posta
 from common.models import Ente, NotificaEmail
@@ -56,7 +57,7 @@ def testo_email(righe: list[str], da_verificare: int | None, indirizzo: str | No
         corpo += ["Obblighi di pubblicazione scaduti, in scadenza o con la pagina da controllare:", "", *righe, ""]
     if da_verificare:
         corpo += [f"Contratti di AURA che non risultano pubblicati sul sito: {da_verificare}.", ""]
-    corpo.append(f"Dettagli: {indirizzo}/#trasparenza (Trasparenza → Obblighi e Contratti pubblicati)" if indirizzo
+    corpo.append(f"Dettagli: {collegamenti.pagina(indirizzo, 'trasparenza', 'Obblighi')} (Trasparenza → Obblighi e Contratti pubblicati)" if indirizzo
                  else "Dettagli in AURA: Trasparenza → Obblighi e Contratti pubblicati.")  # fmt: skip
     return oggetto, "\n".join(corpo)
 

@@ -6,7 +6,9 @@ import 'package:atti_pa/ui/patrimonio/mappa_page.dart';
 import 'package:atti_pa/ui/patrimonio/navigazione.dart';
 import 'package:atti_pa/ui/patrimonio/modo_mappa.dart';
 import 'package:atti_pa/ui/patrimonio/vista_mappa.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -22,15 +24,17 @@ void main() {
 
   final sedi = [
     {'id': 1, 'codice': '4BUF', 'denominazione': 'Ospedale Bufalini', 'lat': 44.14, 'lon': 12.24, 'tipo': 'edificio',
-      'comune': 'Cesena', 'indirizzo': 'Viale Ghirotti 286', 'ambito': 'Cesena', 'categoria': 'ospedale'},
+      'comune': 'Cesena', 'indirizzo': 'Viale Ghirotti 286', 'ambito': 'Cesena', 'categoria': 'ospedale', 'superficie_interna_mq': 60000.0},
     {'id': 2, 'codice': '1RAV', 'denominazione': 'Ospedale Santa Maria delle Croci', 'lat': 44.4067, 'lon': 12.1862,
-      'tipo': 'edificio', 'comune': 'Ravenna', 'indirizzo': 'Viale Randi 5', 'ambito': 'Ravenna'},
+      'tipo': 'edificio', 'comune': 'Ravenna', 'indirizzo': 'Viale Randi 5', 'ambito': 'Ravenna', 'categoria': 'ospedale', 'superficie_interna_mq': 95000.5},
     {'id': 3, 'codice': '1FAE', 'denominazione': 'Poliambulatorio Faenza', 'lat': null, 'lon': null, 'tipo': 'edificio',
-      'comune': 'Faenza', 'indirizzo': 'Via Zaccagnini', 'ambito': 'Ravenna'},
+      'comune': 'Faenza', 'indirizzo': 'Via Zaccagnini', 'ambito': 'Ravenna', 'categoria': 'distretto'},
     {'id': 4, 'codice': '4TER', 'denominazione': 'Terreno', 'lat': 44.1, 'lon': 12.2, 'tipo': 'terreno', 'comune': 'Cesena',
       'ambito': 'Cesena'},
     {'id': 5, 'codice': '6VEC', 'denominazione': 'Vecchia sede', 'lat': 44.06, 'lon': 12.57, 'tipo': 'edificio',
       'dismessa': true, 'comune': 'Rimini', 'ambito': 'Rimini'},
+    {'id': 6, 'codice': '1TER', 'denominazione': 'Casa della salute', 'lat': 44.4, 'lon': 12.2, 'tipo': 'edificio', 'comune': 'Ravenna',
+      'ambito': 'Ravenna', 'superficie_interna_mq': 900},
   ];
 
   Future<ControlloVistaMappa> apri(WidgetTester tester) async {
@@ -75,7 +79,10 @@ void main() {
     await apri(tester);
     // anche le sedi senza coordinate (elenco completo); niente terreni né dismessi
     expect(chiamate, contains('GET /api/v1/patrimonio/mappa/sedi?anche_senza_posizione=1'));
-    expect(codiciInElenco(tester), ['edificio-3', 'edificio-2', 'edificio-1']); // per codice: 1FAE, 1RAV, 4BUF
+    // ospedali e distretto (Territorio spento), dalla superficie interna più grande; senza il dato in fondo
+    expect(codiciInElenco(tester), ['edificio-2', 'edificio-1', 'edificio-3']);
+    expect(find.text('95.000,5'), findsOneWidget);
+    expect([for (final i in [1, 2, 3]) tester.widget<FilterChip>(find.byKey(ValueKey('edifici-categoria-$i'))).selected], [true, true, false]);
     expect(find.text('3 edifici (1 senza coordinate)'), findsOneWidget);
     expect(find.byIcon(Icons.location_off_outlined), findsOneWidget);
     // ricerca su comune, indirizzo e denominazione, senza accenti né maiuscole
@@ -92,7 +99,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ravenna').last);
     await tester.pumpAndSettle();
-    expect(codiciInElenco(tester), ['edificio-3', 'edificio-2']);
+    expect(codiciInElenco(tester), ['edificio-2', 'edificio-3']);
     await tester.tap(find.byKey(const ValueKey('edifici-ambito')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tutti').last);
@@ -106,8 +113,9 @@ void main() {
     expect(codiciInElenco(tester), ['edificio-2', 'edificio-3', 'edificio-1']);
     // dismessi
     await tester.tap(find.byKey(const ValueKey('edifici-dismessi')));
+    await tester.tap(find.byKey(const ValueKey('edifici-categoria-3')));
     await tester.pump();
-    expect(codiciInElenco(tester), contains('edificio-5'));
+    expect(codiciInElenco(tester), containsAll(['edificio-5', 'edificio-6']));
   });
 
   testWidgets('elenco degli edifici: comune e categorie', (tester) async {
@@ -117,14 +125,16 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    // Territorio comprende chi non ha categoria: spento, resta solo l'ospedale
+    // Territorio comprende chi non ha categoria
     await tocca(find.byKey(const ValueKey('edifici-categoria-3')));
-    expect(codiciInElenco(tester), ['edificio-1']);
+    expect(codiciInElenco(tester), ['edificio-2', 'edificio-1', 'edificio-6', 'edificio-3']);
     await tocca(find.byKey(const ValueKey('edifici-categoria-1')));
-    expect(codiciInElenco(tester), isEmpty);
+    await tocca(find.byKey(const ValueKey('edifici-categoria-2')));
+    expect(codiciInElenco(tester), ['edificio-6']);
     await tocca(find.byKey(const ValueKey('edifici-categoria-3')));
-    expect(codiciInElenco(tester), ['edificio-3', 'edificio-2']);
+    expect(find.textContaining('Non si cercano: Ospedali, Distretto, Territorio'), findsOneWidget);
     await tocca(find.byKey(const ValueKey('edifici-categoria-1')));
+    await tocca(find.byKey(const ValueKey('edifici-categoria-2')));
     await tocca(find.byKey(const ValueKey('edifici-comune')));
     await tocca(find.text('Faenza').last);
     expect(codiciInElenco(tester), ['edificio-3']);
@@ -141,7 +151,7 @@ void main() {
     expect((conf['livelli'] as Map)['ortofoto'], isTrue);
     expect((conf['livelli'] as Map)['terreno'], isFalse);
     // alla mappa solo gli edifici con le coordinate
-    expect([for (final s in vista.ultimo('sedi')!['sedi'] as List) (s as Map)['id']], [1, 2, 5]);
+    expect([for (final s in vista.ultimo('sedi')!['sedi'] as List) (s as Map)['id']], [1, 2, 5, 6]);
     expect(vista.ultimo('modo'), {'tipo': 'modo', 'modo': '3d'});
     expect(tester.widget<SegmentedButton<String>>(find.byKey(const ValueKey('modo-mappa'))).selected, {'3d'});
 
@@ -163,6 +173,41 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('torna-edificio')));
     await tester.pump();
     expect(vista.inviati.last, {'tipo': 'vai', 'id': 2});
+  });
+
+  testWidgets('comandi di Excel: filtro nelle intestazioni, trascinare e copiare, tasto destro', (tester) async {
+    await apri(tester);
+    String? appunti;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (c) async {
+      if (c.method == 'Clipboard.setData') appunti = (c.arguments as Map)['text'] as String;
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    final g = await tester.startGesture(tester.getCenter(find.text('1RAV')), kind: PointerDeviceKind.mouse);
+    await g.moveTo(tester.getCenter(find.text('Cesena')));
+    await tester.pump();
+    await g.up();
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    expect(appunti, '1RAV\tRavenna\n4BUF\tCesena');
+    await tester.tapAt(tester.getCenter(find.text('1FAE')), kind: PointerDeviceKind.mouse, buttons: kSecondaryButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Copia con le intestazioni'), findsOneWidget);
+    expect(find.text('Incolla'), findsNothing); // qui si legge soltanto
+    await tester.tap(find.byKey(const ValueKey('menu-filtra')));
+    await tester.pumpAndSettle();
+    expect(codiciInElenco(tester), ['edificio-3']);
+    await tester.tap(find.byKey(const ValueKey('edifici-togli-filtri')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('filtro-Comune')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('filtro-valore-Cesena')));
+    await tester.tap(find.byKey(const ValueKey('filtro-ok')));
+    await tester.pumpAndSettle();
+    expect(codiciInElenco(tester), ['edificio-2', 'edificio-3']);
   });
 
   testWidgets('viste 2D / 3D / Modello, niente 3D Tiles', (tester) async {

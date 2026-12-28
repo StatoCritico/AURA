@@ -155,7 +155,7 @@ class _TrasparenzaPageState extends State<TrasparenzaPage> with SingleTickerProv
           tooltip: 'Normativa di riferimento (si apre in una nuova scheda)',
           icon: const Icon(Icons.balance_outlined),
           onPressed: () => launchUrl(
-            Uri.base.resolve('assets/assets/trasparenza/normativa.html'),
+            Uri.base.resolve('/assets/assets/trasparenza/normativa.html'),
             webOnlyWindowName: '_blank',
           ),
         ),

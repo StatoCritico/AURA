@@ -9,6 +9,7 @@ import '../permessi.dart';
 import 'api_patrimonio.dart';
 import 'navigazione.dart';
 import 'scheda_sintetica.dart';
+import 'scheda_superfici.dart';
 
 /// Vista "Scheda singola": tutti i campi di una riga, ciascuno nella sua casella e modificabile
 /// con un clic (si salva da solo: Invio o uscita dal campo; Esc annulla), e gli elementi collegati
@@ -30,7 +31,7 @@ class SchedaSingola extends StatefulWidget {
   final int? id;
   final ValueChanged<int?> onScegli;
 
-  /// Titolo della colonna su cui si è fatto doppio clic nell'elenco: la sua casella si apre attiva.
+  /// Titolo della colonna attiva nell'elenco: la sua casella si apre attiva.
   final String? colonna;
 
   /// Filtri dell'elenco delle righe tra cui scegliere (categoria superiore, sottopagina).
@@ -41,7 +42,9 @@ class SchedaSingola extends StatefulWidget {
   State<SchedaSingola> createState() => _SchedaSingolaState();
 }
 
-class _SchedaSingolaState extends State<SchedaSingola> {
+class _SchedaSingolaState extends State<SchedaSingola> with SingleTickerProviderStateMixin {
+  /// Le sedi hanno due schede (28/12/2026): Generale, con tutti i campi, e Superfici. Resta aperta passando a un'altra sede.
+  TabController? _schede;
   late final ApiPatrimonio _ap = ApiPatrimonio(apiDi(context));
   List<ColonnaPatrimonio> _colonne = const [];
   List<Voce> _scelta = const [];
@@ -54,7 +57,20 @@ class _SchedaSingolaState extends State<SchedaSingola> {
   @override
   void initState() {
     super.initState();
+    if (widget.tabella == 'sedi') _schede = TabController(length: 2, vsync: this, animationDuration: Duration.zero);
     _carica();
+  }
+
+  @override
+  void dispose() {
+    _schede?.dispose();
+    super.dispose();
+  }
+
+  /// Rilegge la riga senza ricostruire la scheda (le superfici si modificano anche nella loro).
+  Future<void> _rileggi() async {
+    final dati = await _ap.scheda(widget.tabella, widget.id!);
+    if (mounted) setState(() => _dati = dati);
   }
 
   @override
@@ -217,20 +233,34 @@ class _SchedaSingolaState extends State<SchedaSingola> {
     }
   }
 
+  String? get _nomeFuoriElenco {
+    final riga = _dati?['riga'];
+    if (widget.id == null || riga is! Map || riga['id'] != widget.id || _scelta.any((v) => v.id == widget.id)) return null;
+    final nomi = [
+      for (final campo in const ['codice', 'denominazione', 'nome'])
+        if ('${riga[campo] ?? ''}'.trim().isNotEmpty) '${riga[campo]}',
+    ];
+    return nomi.isEmpty ? null : nomi.take(2).join(' – ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final scelta = Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
         DropdownMenu<int>(
-          key: ValueKey('scelta-${widget.id}-${_scelta.length}'),
+          key: ValueKey('scelta-${widget.id}-${_scelta.length}-$_nomeFuoriElenco'),
           width: 420,
           initialSelection: widget.id,
           label: Text('${(titoliTabelle[widget.tabella] ?? titoliEnergia[widget.tabella] ?? titoliPrevenzione[widget.tabella])?.$1 ?? 'Riga'} da aprire'),
           enableFilter: true,
           requestFocusOnTap: true,
           menuHeight: 360,
-          dropdownMenuEntries: [for (final v in _scelta) DropdownMenuEntry(value: v.id, label: v.etichetta)],
+          dropdownMenuEntries: [
+            for (final v in _scelta) DropdownMenuEntry(value: v.id, label: v.etichetta),
+            // aperta da un collegamento, la riga può stare in un'altra sottopagina: il suo nome si vede lo stesso
+            if (_nomeFuoriElenco != null) DropdownMenuEntry(value: widget.id!, label: _nomeFuoriElenco!),
+          ],
           onSelected: widget.onScegli,
         ),
         if (_dati != null && widget.azioni != null) ...widget.azioni!(context, _dati!['riga'] as Map<String, dynamic>),
@@ -242,12 +272,12 @@ class _SchedaSingolaState extends State<SchedaSingola> {
     } else if (_errore != null) {
       corpo = Center(child: Text(_errore!));
     } else if (_dati == null) {
-      corpo = const Center(child: Text('Scegli una riga qui sopra o fai doppio clic su una riga dell\'elenco.'));
+      corpo = const Center(child: Text('Scegli una riga qui sopra, o nell\'elenco e poi «Vai a scheda».'));
     } else {
       final riga = _dati!['riga'] as Map<String, dynamic>;
       final etichette = _dati!['etichette'] as Map<String, dynamic>;
       final collegati = _dati!['collegati'] as Map<String, dynamic>;
-      // tutte le caselle esistono subito: quella del doppio clic può essere in fondo
+      // tutte le caselle esistono subito: quella della colonna attiva può essere in fondo
       corpo = CasellaAttiva(etichetta: widget.colonna, child: SingleChildScrollView(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(_dati!['etichetta'].toString(), style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 12),
@@ -289,6 +319,20 @@ class _SchedaSingolaState extends State<SchedaSingola> {
           ],
         ],
       ])));
+    }
+    if (_schede case final schede? when _dati != null && !_carico && _errore == null) {
+      corpo = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        BarraSchede(controller: schede, aiuto: false, schede: const [
+          Scheda(Icon(Icons.article_outlined), 'Generale'),
+          Scheda(Icon(Icons.square_foot_outlined), 'Superfici'),
+        ]),
+        Expanded(
+          child: TabBarView(controller: schede, physics: const NeverScrollableScrollPhysics(), children: [
+            corpo,
+            SchedaSuperfici(key: ValueKey(widget.id), sedeId: widget.id!, onModificata: _rileggi),
+          ]),
+        ),
+      ]);
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [scelta, Expanded(child: corpo)]);
   }
