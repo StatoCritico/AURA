@@ -44,3 +44,5 @@ file nuovo ha una tabella o un elenco senza `ScaricaTabella` e senza un motivo s
 - Le e-mail scrivono il collegamento con `common.collegamenti.pagina(indirizzo, voce, *schede, id=)`, mai a mano.
 - `test/collegamenti_test.dart` percorre tutto il menu. Cambiando una scheda si riscrive l'elenco: `AURA_SCRIVI_COLLEGAMENTI=1 flutter test test/collegamenti_test.dart`.
 - Rinominare una scheda cambia il suo indirizzo: se è già in un'e-mail, si aggiunge l'alias in `home_shell.dart` (`_arriva`).
+- I test di Flutter girano anche nella costruzione dell'immagine, dove c'è solo `frontend/src`: un file di fuori (`../../...`) si legge solo se c'è. Prima di
+  pubblicare si provano su una copia della sola cartella `frontend/src`.
