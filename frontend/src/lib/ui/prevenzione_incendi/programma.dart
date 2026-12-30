@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
+import '../comune/avviso_costruzione.dart';
 import '../comuni.dart';
 import '../energia/sottoschede.dart' show dataItaliana;
 import '../patrimonio/pagina_tabella.dart';
@@ -101,6 +102,7 @@ class _FabbisognoAntincendioState extends State<FabbisognoAntincendio> {
               ),
               aggiorna,
             ]),
+            AvvisoCostruzione(d['in_costruzione']),
             if (altrove.isNotEmpty)
               Text('Non sommati ${altrove.length} interventi con il costo già compreso in un\'altra struttura.', style: tema.textTheme.bodySmall),
             if (totali['interventi'] != 0) ...[

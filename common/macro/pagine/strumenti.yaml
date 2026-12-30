@@ -1,0 +1,14 @@
+# Sottoschede della voce Strumenti. «Testo» e «Aiuti» (schermi piccoli) e «Operazioni, Guida, Assistente» sono viste dell'editor delle macro.
+sottopagine:
+  - pagina: "strumenti.feedback#Senza risposta"
+    file: ricerche/ricerche_page.dart
+  - pagina: "strumenti.feedback#Feedback"
+    file: ricerche/ricerche_page.dart
+  - pagina: "strumenti.feedback#Riepilogo"
+    file: ricerche/ricerche_page.dart
+  - pagina: "strumenti.macro#Le mie macro"
+    file: strumenti/macro_page.dart
+  - pagina: "strumenti.macro#Procedure"
+    file: strumenti/macro_page.dart
+  - pagina: "strumenti.macro#Esecuzioni"
+    file: strumenti/macro_page.dart

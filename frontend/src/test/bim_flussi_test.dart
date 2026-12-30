@@ -57,7 +57,9 @@ class _Server {
     final chiave = '${r.method} $p';
     richieste.add('$chiave${r.url.hasQuery ? '?${Uri.decodeQueryComponent(r.url.query)}' : ''}');
     if ((r.headers['content-type'] ?? '').startsWith('application/json') && r.body.isNotEmpty) corpi[chiave] = jsonDecode(r.body);
-    final intera = {..._s('s1', 4, 'Tubo nella parete', 'In corso'), 'sede': _sede, 'viste': <Object>[], 'commenti': <Object>[], 'documenti': [documento],
+    final intera = {..._s('s1', 4, 'Tubo nella parete', 'In corso'), 'sede': _sede, 'viste': <Object>[], 'documenti': [documento],
+      'commenti': [{'id': 'c1', 'testo': 'Sollecito', 'autore': 'tecnico', 'data': '2026-12-21T10:00:00', 'mio': true},
+        {'id': 'c2', 'testo': 'Visto', 'autore': 'anna', 'data': '2026-12-22T10:00:00', 'mio': false}],
       'storico': [{'campo': 'stato', 'prima': 'Aperta', 'dopo': 'In corso', 'utente': 'anna', 'quando': '2026-12-21T10:00:00'},
         {'campo': 'documento', 'prima': null, 'dopo': 'relazione.pdf', 'utente': 'anna', 'quando': '2026-12-20T10:00:00'}]}; // fmt: skip
     switch (chiave) {
@@ -89,6 +91,12 @@ class _Server {
           _s('s3', 2, 'Foro da chiudere', 'Da verificare'), _s('s4', 1, 'Vecchia', 'Chiusa', scadenza: '2026-01-01')]); // fmt: skip
       case 'GET /segnalazioni/s1' || 'PATCH /segnalazioni/s1':
         return _json(intera);
+      case 'POST /segnalazioni/s1/commenti/c1/email':
+        final corpo = corpi[chiave]! as Map;
+        const nomi = {'u2': 'Anna Prova', 'u3': 'Bruno Prova'};
+        return _json({'oggetto': 'AURA – BIM: segnalazione n. 4', 'testo': 'Tecnico di prova ti scrive…', 'posta': true, 'inviata': corpo['conferma'] == true,
+          'destinatari': [for (final id in corpo['destinatari'] as List? ?? ['u2'])
+            {'id': id, 'nome': nomi[id], 'email': id == 'u2' ? 'anna@example.it' : null, 'problema': id == 'u2' ? null : 'non ha un indirizzo e-mail in AURA', 'accesso': true}]}); // fmt: skip
       case 'GET /segnalazioni/s1/archivio':
         final dove = r.url.queryParameters['cartella'] ?? '';
         const inizio = {'nome': 'Contratto 25L07 Caldaia', 'percorso': '25/L/25L07_Caldaia'};
@@ -314,6 +322,28 @@ void main() {
         await tester.pumpAndSettle(const Duration(milliseconds: 300));
       });
       expect((corpo['assegnato_a'], corpo['assegnato_id']), ('Impresa Rossi', null));
+    });
+
+    testWidgets('un proprio commento si invia come e-mail: anteprima, destinatari, invio', (tester) async {
+      final s = await _apri(tester, const SegnalazioniBim(), misura: _telefono);
+      await _tocca(tester, _k('segnalazione-s1'));
+      await tester.scrollUntilVisible(_k('commento-email-c1'), 200, scrollable: find.byType(Scrollable).first);
+      expect(_k('commento-email-c2'), findsNothing); // di un altro
+      await _tocca(tester, _k('commento-email-c1'));
+      expect(s.corpi['POST /segnalazioni/s1/commenti/c1/email'], <String, Object?>{});
+      expect(find.text('Tecnico di prova ti scrive…'), findsOneWidget);
+      final campo = find.descendant(of: _k('email-persona-0'), matching: find.byType(TextField));
+      await tester.enterText(campo, 'bruno');
+      await tester.pumpAndSettle(const Duration(milliseconds: 300));
+      await _tocca(tester, _k('persona-u3'));
+      expect(s.corpi['POST /segnalazioni/s1/commenti/c1/email'], {'destinatari': ['u2', 'u3']});
+      expect(tester.widget<ButtonStyleButton>(_k('email-invia')).onPressed, isNull); // senza indirizzo non parte
+      _leggibile(tester);
+      await tester.tap(find.descendant(of: _k('email-a-u3'), matching: find.byTooltip('Togli')));
+      await tester.pumpAndSettle();
+      await _tocca(tester, _k('email-invia'));
+      expect(s.corpi['POST /segnalazioni/s1/commenti/c1/email'], {'destinatari': ['u2'], 'conferma': true});
+      expect(find.byType(AlertDialog), findsNothing);
     });
 
     testWidgets('documenti, storico e avvisi', (tester) async {

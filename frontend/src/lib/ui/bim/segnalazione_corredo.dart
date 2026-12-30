@@ -122,6 +122,7 @@ class StoricoSegnalazione extends StatelessWidget {
     final nome = _campi[campo] ?? testoDi(campo);
     String valore(Object? v) => v == null ? 'niente' : (campo == 'scadenza' ? formatData(v) : '«${testoDi(v)}»');
     if (campo == 'documento') return p['dopo'] == null ? 'Tolto il documento ${valore(p['prima'])}' : 'Aggiunto il documento ${valore(p['dopo'])}';
+    if (campo == 'email') return 'Commento inviato per e-mail a ${testoDi(p['dopo'])}';
     if (campo == 'descrizione') return 'Descrizione cambiata';
     if (campo == 'creazione') return 'Creata da un controllo automatico${p['dopo'] == null ? '' : ': ${testoDi(p['dopo'])}'}';
     return '$nome: da ${valore(p['prima'])} a ${valore(p['dopo'])}';

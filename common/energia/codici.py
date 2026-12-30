@@ -14,6 +14,7 @@ from common.energia.importa import Importatore, RigaImportata, codice_testo, int
 from common.energia.registro import Tabella
 from common.dati_ente import scrittura
 from common.dati_ente.modelli import BaseDati, Sede, _fk, _i, _id, _Sistema
+from common.patrimonio import codici_sede
 from common.patrimonio.catasto_agenzia import e_sede_ambito
 
 FONTI = ("file", "elyx", "ento", "altro")
@@ -50,8 +51,8 @@ def _parole(t: str) -> set[str]:
 
 
 def chiave_codice(t: Any) -> str:
-    """Codice per il confronto: maiuscolo, solo lettere e cifre, senza zeri iniziali."""
-    return re.sub(r"[^A-Z0-9]", "", str(t or "").upper()).lstrip("0")
+    """Codice di sede per il confronto: maiuscolo, solo lettere e cifre, senza zeri iniziali; vuoto se non è un codice."""
+    return codici_sede.scritto(t) or ""
 
 
 def _codici_possibili(testo: str) -> list[str]:
@@ -68,7 +69,7 @@ class Sedi:
     def __init__(self, sedi: list[Sede], abbinati: dict[str, int]):
         self.sedi = sedi
         self.per_codice = {s.codice.upper(): s.id for s in sedi}
-        self.di_ambito = {s.id: int(s.codice[0]) for s in sedi if e_sede_ambito(s.codice)}  # sede NXXX -> numero dell'ambito
+        self.di_ambito = {s.id: codici_sede.ambito(s.codice) for s in sedi if e_sede_ambito(s.codice)}  # sede NXXX -> numero dell'ambito
         self.per_chiave: dict[str, set[int]] = {}
         for s in sedi:
             self.per_chiave.setdefault(chiave_codice(s.codice), set()).add(s.id)

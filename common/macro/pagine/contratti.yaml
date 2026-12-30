@@ -1,0 +1,31 @@
+# Sottoschede di Contratti. Le schede di un contratto aperto sono le stesse in tutte le famiglie: si scrivono una volta, senza
+# la famiglia (contratti.contratti#Ordini di lavoro). «Presa in carico» è un permesso: le sue procedure stanno anche in Nuovi affidamenti.
+sottopagine:
+  - pagina: "contratti.contratti#Diretti"
+    file: contratti/contratti_page.dart
+  - pagina: "contratti.contratti#Accordi quadro"
+    file: contratti/contratti_page.dart
+  - pagina: "contratti.contratti#Contratti applicativi"
+    file: contratti/contratti_page.dart
+  - pagina: "contratti.contratti#Gare"
+    file: contratti/contratti_page.dart
+  - pagina: "contratti.contratti#Global"
+    file: contratti/contratti_page.dart
+  - pagina: "contratti.contratti#Dati"
+    file: contratti/scheda_contratto.dart
+  - pagina: "contratti.contratti#CIG e CUP"
+    file: contratti/scheda_contratto.dart
+  - pagina: "contratti.contratti#Ordini di lavoro"
+    file: contratti/scheda_contratto.dart
+  - pagina: "contratti.contratti#Ruoli"
+    file: contratti/scheda_contratto.dart
+  - pagina: "contratti.contratti#Ruoli coperti"
+    file: contratti/scheda_contratto.dart
+  - pagina: "contratti.contratti#Cronologia"
+    file: contratti/scheda_contratto.dart
+  - pagina: "contratti.contratti#Documenti"
+    file: contratti/scheda_contratto.dart
+  - pagina: "contratti.contratti#Nuovi impianti"
+    file: contratti/scheda_contratto.dart
+  - pagina: "contratti.contratti#Storico"
+    file: contratti/scheda_contratto.dart

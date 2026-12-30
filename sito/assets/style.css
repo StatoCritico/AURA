@@ -466,3 +466,11 @@ dialog::backdrop { background: rgba(0, 0, 0, .4); }
   .disp { display: block; }
   .js .car-binario { display: grid; overflow: visible; }
 }
+
+/* ---------- Elenco delle procedure guidate ---------- */
+.proc-scheda { border: 1px solid var(--outline-variant); border-radius: var(--r-m); background: var(--surface-lowest); margin: 8px 0; padding: 0 16px; scroll-margin-top: 96px; }
+.proc-scheda summary { cursor: pointer; padding: 12px 0; font-weight: 500; }
+.proc-scheda h4 { margin: 16px 0 4px; font-size: 1rem; }
+.proc-lista { margin: 4px 0 16px; }
+.proc-lista li { margin: 6px 0; scroll-margin-top: 96px; }
+.proc-segni { font-size: .8125rem; font-weight: 400; color: var(--on-surface-variant); }

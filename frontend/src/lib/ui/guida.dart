@@ -120,6 +120,8 @@ const suggerimenti = <String, String>{
   'Performance': 'Obiettivi del PIAO per struttura, con azioni, misure e avanzamento',
   // Strumenti
   'Da PDF a documento modificabile': 'Converte un PDF in un documento Word o OpenDocument',
+  // Strumenti → Macro (26/12/2026)
+  'Macro': 'Le tue macro, le procedure guidate di ogni pagina con il loro testo, e le esecuzioni',
   'Ricerche e feedback': 'Ricerche senza risposta e giudizi di utenti e cittadini',
   // Archivi
   'Pacchetti': 'Pacchetti di modelli e checklist da installare o aggiornare',
@@ -178,6 +180,7 @@ const _guide = <String, Guida>{
   'Immobili': Guida('Sedi', [
     'Le sedi divise per tipo: immobili in uso, terreni, immobili da reddito e fabbricati dismessi.',
     'Si filtra per ambito e comune; dalla sede si passa ai suoi padiglioni e al suo catasto.',
+    'In costruzione: la sede si usa in tutte le pagine come le altre, ma non entra nelle rendicontazioni e nei documenti ufficiali (trasparenza, ARERA, Regione, documento di strategia antincendio) finché resta segnata. Vale anche per un solo padiglione (Patrimonio → Padiglioni): restano fuori lui e ciò che gli è collegato, la sede no. Il filtro «Lavori» mostra solo quelle in uso o in costruzione. Quando la fine lavori prevista passa, AURA avvisa il RUP.',
   ]),
   'Elenco': Guida('Elenco e scheda', [
     'Elenco: tutte le colonne, barre di scorrimento sempre visibili, ordinamento per colonna; si scrive come in Excel: un clic attiva la cella, passando a un\'altra la modifica si salva da sola. «Nuovo», in basso a destra, aggiunge una riga.',

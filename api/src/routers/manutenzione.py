@@ -36,6 +36,7 @@ from common.dati_ente import scrittura
 from common.dati_ente.db import colonne_presenti
 from common.dati_ente.modelli import Ambito, Comune, Contratto, Padiglione, Sede
 from common.patrimonio import tabelle as T
+from common.patrimonio.in_costruzione import segnata
 from common.prevenzione_incendi import attivita as PIA
 from deps import audit, autenticato, db, db_dati, ente, impostazioni, richiede_ente_dati, risorse, utente
 from routers import patrimonio as P
@@ -111,7 +112,8 @@ async def stato_sede(sede_id: int):
     richiede_ente_dati()
     s = await _sede(sede_id)
     r = await S.della_sede(db_dati(), sede_id, await _schede_visibili())
-    return {"sede": {"id": s.id, "codice": s.codice, "denominazione": s.denominazione, "dismessa": bool(s.dismessa)}, **r}
+    return {"sede": {"id": s.id, "codice": s.codice, "denominazione": s.denominazione, "dismessa": bool(s.dismessa),
+                     "in_costruzione": segnata(s)}, **r}
 
 
 # ------------------------------------------------------------------------------------------------------ documenti
@@ -552,7 +554,7 @@ async def fascicolo():
     s = await _sede(_intero(request.args.get("sede_id"), "Sede"))
     schede, p = await _schede_visibili(), await _padiglione(s)
     r = await _raccolta(s.id, p)
-    return {"sede": {"id": s.id, "codice": s.codice, "denominazione": s.denominazione},
+    return {"sede": {"id": s.id, "codice": s.codice, "denominazione": s.denominazione, "in_costruzione": segnata(s)},
             "padiglione": {"id": p.id, "codice": p.codice, "nome": p.nome} if p else None,
             "nascosti": sorted(t.titolo for t in REGISTRI.values() if t.scheda not in schede), **F.riepilogo(r)}  # fmt: skip
 

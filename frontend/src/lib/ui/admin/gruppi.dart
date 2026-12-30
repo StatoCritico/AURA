@@ -5,6 +5,7 @@ import '../../stato/configurazione_voci.dart';
 import '../../stato/voci_menu.dart';
 import '../colori_voci.dart';
 import '../comuni.dart';
+import '../procedure/pulsante_procedure.dart' show PulsanteProcedure;
 import '../scarica_tabella.dart';
 import 'ente_accesso.dart' show etichettaRuolo;
 
@@ -58,6 +59,20 @@ class GruppiPage extends StatefulWidget {
   State<GruppiPage> createState() => _GruppiPageState();
 }
 
+/// Accanto alle righe «Macro»: che cosa vuol dire il permesso.
+class SegnoMacro extends StatelessWidget {
+  const SegnoMacro({super.key});
+
+  static const spiegazione = 'Procedure guidate di questa voce.\nUsa: tutte. Mostra: solo quelle che leggono soltanto. '
+      'Inattivo: nessuna, e niente pulsante «Procedure».\nServono comunque i permessi delle schede.';
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: spiegazione,
+        child: Icon(PulsanteProcedure.icona, size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant, semanticLabel: spiegazione),
+      );
+}
+
 class _GruppiPageState extends State<GruppiPage> {
   late Future<Map<String, dynamic>> _dati;
   final Set<String> _inInvio = {}; // "gruppo:voce" in salvataggio
@@ -107,11 +122,11 @@ class _GruppiPageState extends State<GruppiPage> {
   }
 
   /// Permesso della voce per il gruppo: per una principale con schede quello comune alle schede,
-  /// o 'misto'.
+  /// o 'misto'. La riga «Macro» non conta: di solito è diversa («Usa» anche dove le schede si consultano soltanto).
   static String _permesso(Map<String, dynamic> g, VocePermessi voce, List<VocePermessi> schede) {
     final voci = g['voci'] as Map;
     if (schede.isEmpty) return voci[voce.chiave] as String? ?? 'mostra';
-    final valori = {for (final s in schede) voci[s.chiave] as String? ?? 'mostra'};
+    final valori = {for (final s in schede) if (!s.rigaMacro) voci[s.chiave] as String? ?? 'mostra'};
     return valori.length == 1 ? valori.single : 'misto';
   }
 
@@ -593,7 +608,7 @@ class _GruppiPageState extends State<GruppiPage> {
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
-                        schede(p).isEmpty ? p.etichetta : '${p.etichetta} (${schede(p).length})',
+                        schede(p).isEmpty ? p.etichetta : '${p.etichetta} (${schede(p).where((s) => !s.rigaMacro).length})',
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -614,6 +629,7 @@ class _GruppiPageState extends State<GruppiPage> {
                     padding: const EdgeInsets.only(left: 36, right: 8),
                     child: Row(children: [
                       Flexible(child: Text(s.etichetta, overflow: TextOverflow.ellipsis)),
+                      if (s.rigaMacro || s.chiave == 'strumenti.macro') ...[const SizedBox(width: 4), const SegnoMacro()],
                       if (!ConfigurazioneVoci.istanza.configurata(s.chiave)) _segnoNonConfigurata(s.chiave),
                     ]),
                   ),
@@ -649,7 +665,8 @@ class _GruppiPageState extends State<GruppiPage> {
               const Text('Ogni utente fa parte di un solo gruppo (Amministrazione → Organizzazione → Utenti). Nelle colonne i '
                   'gruppi, nelle righe le voci del menu verticale: aprile per vedere le schede della loro '
                   'barra. Il valore scelto su una voce vale per tutte le sue schede; «Misto» vuol dire che '
-                  'le schede hanno valori diversi. Le modifiche si salvano subito e valgono dal prossimo '
+                  'le schede hanno valori diversi. L\'ultima riga di ogni voce, «Macro», riguarda le procedure guidate di quella voce: segue '
+                  'la scelta sulla voce, ma si può cambiare da sola. Le modifiche si salvano subito e valgono dal prossimo '
                   'accesso (o ricaricamento della pagina) degli utenti del gruppo. Admin ha sempre tutto.'),
               const SizedBox(height: 8),
               Wrap(spacing: 16, runSpacing: 4, children: [

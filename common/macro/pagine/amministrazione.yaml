@@ -1,0 +1,17 @@
+# Sottoschede di Amministrazione. «Organizzazione» e «Configurazione» raccolgono schede che hanno una voce propria
+# (amministrazione.profilo, amministrazione.percorsi…); «Dati strutture» e «Destinatari delle e-mail» non ce l'hanno (usano il permesso
+# di Strutture organizzative e di Gruppi). Dentro «Destinatari delle e-mail» c'è una scheda per tipo di e-mail: i nomi vengono dall'API
+# (common/destinatari_email.py), valgono le procedure della pagina. Tabella/Scheda in Dati strutture è una vista.
+sottopagine:
+  - pagina: "amministrazione#Organizzazione"
+    file: admin/admin_page.dart
+  - pagina: "amministrazione#Organizzazione#Dati strutture"
+    file: admin/gruppi_schede.dart
+  - pagina: "amministrazione#Organizzazione#Destinatari delle e-mail"
+    file: admin/gruppi_schede.dart
+  - pagina: "amministrazione.gruppi#Gruppi"
+    file: admin/singoli_utenti.dart
+  - pagina: "amministrazione.gruppi#Singoli utenti"
+    file: admin/singoli_utenti.dart
+  - pagina: "amministrazione#Configurazione"
+    file: admin/admin_page.dart

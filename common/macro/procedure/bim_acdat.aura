@@ -1,0 +1,479 @@
+# BIM → ACDat: collegamenti con gli ambienti di condivisione dei dati di altri enti.
+
+procedura bim.acdat.primo_collegamento
+titolo "Collega AURA all'ACDat di un altro ente, passo per passo"
+descrizione "Che cosa chiedere a chi gestisce l'ACDat, dove scriverlo, come collegare il tuo account e che cosa funziona davvero alla fine."
+pagine "bim.acdat#Collegamenti", bim.acdat
+permesso usa
+durata 15
+
+apri "bim.acdat#Collegamenti"
+esegui acdat.elenco_collegamenti come stato
+se non stato.amministratore
+  termina "I collegamenti li crea un amministratore di AURA: mandagli l'indirizzo dell'ACDat e l'indirizzo di ritorno {{stato.ritorno}}."
+fine
+se non stato.cifratura
+  fallisci "Nel server manca CHIAVE_CIFRATURA: senza, AURA non può conservare le credenziali. Va aggiunta nel file .env del server."
+fine
+istruzione "Chiedi a chi gestisce l'ACDat di registrare AURA come applicazione, con accesso OpenCDE (Documents API, BCF API).\nDevi dargli questo indirizzo di ritorno, uguale lettera per lettera:\n{{stato.ritorno}}\nTi deve dare: indirizzo base dell'ACDat, identificativo del client e il suo segreto. Quando li hai premi «Fatto»."
+imposta prima = estrai(stato.collegamenti, "id")
+istruzione "Premi «Nuovo collegamento», scrivi nome, indirizzo e identificativo ricevuti e il segreto, poi salva. Il segreto si scrive solo in quella finestra: AURA lo cifra e non lo mostra più."
+esegui acdat.elenco_collegamenti come stato
+imposta nuovo = nullo
+per ogni c in stato.collegamenti
+  se non (c.id in prima)
+    imposta nuovo = c
+  fine
+fine
+se nuovo = nullo
+  scegli nuovo "Non vedo un collegamento nuovo. Continuo con uno che c'è già?" da stato.collegamenti etichetta "{{voce.nome}}" obbligatorio
+fine
+se nuovo.tipo_accesso = "oauth2" e nuovo.mio_accesso = nullo
+  istruzione "Nel riquadro «{{nuovo.nome}}» premi «Collega il mio account»: si apre la pagina dell'ACDat, dove entri con le tue credenziali e autorizzi AURA. Poi torna qui."
+fine
+esegui acdat.verifica_collegamento percorso {id_: nuovo.id} come nuovo
+tabella nuovo.capacita titolo "Che cosa si può fare con «{{nuovo.nome}}»" colonne {"Funzione": "nome", "Si può usare": "{{voce.usabile}}", "Perché": "motivo"}
+se nuovo.stato = "ok" o nuovo.stato = "parziale"
+  mostra "Il collegamento funziona. Ora associa un progetto a una sede con «Associa un progetto dell'ACDat a una sede»."
+altrimenti
+  avviso "Il collegamento non è ancora pronto: {{se_vuoto(nuovo.esito, nuovo.stato)}}"
+fine
+
+
+procedura bim.acdat.verifica
+titolo "Controlla che i collegamenti ACDat funzionino"
+descrizione "Prova tutti i collegamenti attivi e dice quali non rispondono, a chi manca l'account e quali funzioni non si possono usare."
+pagine "bim.acdat#Collegamenti", bim.acdat, "bim.acdat#Registro"
+permesso usa
+durata 2
+
+esegui acdat.elenco_collegamenti come stato
+imposta attivi = filtra(stato.collegamenti, "attivo", vero)
+se vuoto(attivi)
+  termina "Nessun ACDat collegato e attivo."
+fine
+imposta righe = []
+imposta mancanti = []
+per ogni c in attivi
+  prova
+    esegui acdat.verifica_collegamento percorso {id_: c.id} come v
+    imposta righe = righe + [{nome: v.nome, stato: v.stato, account: se_vuoto(v.mio_accesso.account, "non collegato"), servizio: se_vuoto(v.accesso_servizio.utente, "nessuno"), usabili: "{{lunghezza(filtra(v.capacita, "usabile", vero))}} su {{lunghezza(v.capacita)}}", nota: v.esito}]
+    per ogni k in v.capacita
+      se non k.usabile
+        imposta mancanti = mancanti + [{collegamento: v.nome, funzione: k.nome, motivo: se_vuoto(k.motivo, "non verificata")}]
+      fine
+    fine
+  se errore
+    imposta righe = righe + [{nome: c.nome, stato: "errore", account: nullo, servizio: nullo, usabili: nullo, nota: errore.messaggio}]
+  fine
+fine
+tabella righe titolo "Collegamenti" colonne {"ACDat": "nome", "Stato": "stato", "Il tuo account": "account", "Account dei lavori automatici": "servizio", "Funzioni": "usabili", "Nota": "nota"}
+se non vuoto(mancanti)
+  tabella mancanti titolo "Funzioni che non si possono usare" colonne {"ACDat": "collegamento", "Funzione": "funzione", "Perché": "motivo"}
+fine
+apri "bim.acdat#Collegamenti"
+se non vuoto(filtra(righe, "account", "non collegato"))
+  mostra "Dove manca il tuo account premi «Collega il mio account» nel riquadro del collegamento."
+fine
+
+
+procedura bim.acdat.associa_progetto
+titolo "Associa un progetto dell'ACDat a una sede"
+descrizione "Legge i progetti che il tuo account vede nell'ACDat, li lega a sede e contratto e fa il primo aggiornamento."
+pagine "bim.acdat#Progetti", bim.acdat, "bim.acdat#Collegamenti", bim.sedi
+permesso usa
+durata 4
+
+apri "bim.acdat#Progetti"
+esegui acdat.elenco_collegamenti come stato
+imposta attivi = filtra(stato.collegamenti, "attivo", vero)
+se vuoto(attivi)
+  termina "Nessun ACDat collegato: comincia da «Collega AURA all'ACDat di un altro ente, passo per passo»."
+fine
+scegli c "ACDat" da attivi etichetta "{{voce.nome}}" obbligatorio
+imposta esterno_id = nullo
+imposta nome = nullo
+prova
+  esegui acdat.progetti_esterni percorso {id_: c.id} come esterni
+  imposta liberi = filtra(esterni, "associato", falso)
+  se vuoto(liberi)
+    mostra "I progetti che il tuo account vede sono già tutti associati."
+    termina "Per averne altri, chiedi a chi gestisce l'ACDat di darti accesso."
+  fine
+  scegli p "Progetto nell'ACDat" da liberi etichetta "{{voce.nome}}" obbligatorio
+  imposta esterno_id = p.id
+  imposta nome = p.nome
+se errore
+  avviso "L'elenco dei progetti non si può leggere ({{errore.messaggio}}): lo associo solo per i documenti."
+fine
+chiedi nome testo "Nome del progetto in AURA" obbligatorio predefinito nome massimo 255
+esegui bim.sedi come sedi
+scegli sede_id "Sede" da sedi valore "id" etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio
+esegui patrimonio.voci_contratti come contratti
+scegli contratto_id "Contratto" da contratti.voci valore "id" aiuto "Facoltativo"
+scegli disciplina "Disciplina prevalente" da ["architettonico", "strutturale", "meccanico", "elettrico", "antincendio", "idrico", "coordinato", "altro"] obbligatorio predefinito "coordinato"
+scegli fase "Fase" da [{nome: "progetto", etichetta: "Progetto"}, {nome: "stato_di_fatto", etichetta: "Stato di fatto"}, {nome: "as_built", etichetta: "As built"}] valore "nome" obbligatorio predefinito "progetto"
+scegli ogni_minuti "Ogni quanto AURA controlla le novità" da [{n: 0, etichetta: "Solo a mano"}, {n: 60, etichetta: "Ogni ora"}, {n: 360, etichetta: "Ogni 6 ore"}, {n: 1440, etichetta: "Ogni giorno"}] valore "n" obbligatorio predefinito 1440
+chiedi importa_nuovi si_no "Prendo da solo le versioni nuove dei documenti seguiti?" predefinito falso aiuto "Se rispondi no, AURA le propone e decidi tu"
+conferma "Associo «{{nome}}» alla sede scelta? Nell'ACDat non cambia niente."
+esegui acdat.nuovo_progetto corpo {collegamento_id: c.id, esterno_id: esterno_id, nome: nome, sede_id: sede_id, contratto_id: contratto_id, disciplina: disciplina, fase: fase, importa_nuovi: importa_nuovi, allinea_segnalazioni: esterno_id != nullo, ogni_minuti: ogni_minuti} come progetto
+prova
+  esegui acdat.allinea percorso {id_: progetto.id} come esito
+  mostra "Progetto associato. Segnalazioni prese: {{se_vuoto(esito.segnalazioni.create, 0)}}."
+se errore
+  avviso "Progetto associato, ma il primo aggiornamento non è riuscito: {{errore.messaggio}}"
+fine
+
+
+procedura bim.acdat.aggiorna
+titolo "Prendi le novità dagli ACDat"
+descrizione "Aggiorna i progetti scelti (solo in entrata) e dice quante segnalazioni sono nuove o in conflitto e quali documenti hanno una versione nuova."
+pagine bim.acdat, "bim.acdat#Progetti", "bim.acdat#Segnalazioni", "bim.acdat#Documenti", bim
+permesso usa
+durata 3
+
+esegui acdat.elenco_progetti come progetti
+se vuoto(progetti)
+  termina "Nessun progetto associato."
+fine
+scegli scelti "Progetti" da progetti etichetta "{{voce.nome}} ({{voce.collegamento}}), aggiornato {{se_vuoto(data_it(voce.allineato_il), "mai")}}" multiplo obbligatorio predefinito progetti
+imposta righe = []
+per ogni p in scelti
+  prova
+    esegui acdat.allinea percorso {id_: p.id} come fatto
+    imposta s = fatto.segnalazioni
+    imposta righe = righe + [{nome: p.nome, nuove: s.create, cambiate: s.aggiornate, conflitti: s.conflitti, documenti: fatto.documenti.nuovi, errori: unisci(fatto.errori, "; ")}]
+  se errore
+    imposta righe = righe + [{nome: p.nome, nuove: nullo, cambiate: nullo, conflitti: 0, documenti: nullo, errori: errore.messaggio}]
+  fine
+fine
+tabella righe titolo "Esito dell'aggiornamento" colonne {"Progetto": "nome", "Segnalazioni nuove": "nuove", "Aggiornate": "cambiate", "In conflitto": "conflitti", "Documenti con versione nuova": "documenti", "Errori": "errori"}
+esegui acdat.elenco_documenti parametri {stato: "proposto"} come proposti
+imposta conflitti = 0
+per ogni p in scelti
+  esegui acdat.elenco_segnalazioni parametri {progetto_id: p.id, stato: "conflitto"} come r
+  imposta conflitti = conflitti + lunghezza(r.segnalazioni)
+fine
+mostra "Da decidere: {{lunghezza(proposti)}} documenti proposti e {{conflitti}} segnalazioni in conflitto."
+se conflitti > 0
+  apri "bim.acdat#Segnalazioni"
+altrimenti se non vuoto(proposti)
+  apri "bim.acdat#Documenti"
+fine
+
+
+procedura bim.acdat.frequenza
+titolo "Imposta quando e che cosa prendere dagli ACDat"
+descrizione "Cambia insieme, per più progetti, la frequenza dei controlli e se prendere da soli segnalazioni e versioni nuove."
+pagine "bim.acdat#Progetti"
+permesso usa
+durata 2
+
+esegui acdat.elenco_progetti come progetti
+se vuoto(progetti)
+  termina "Nessun progetto associato."
+fine
+tabella progetti titolo "Adesso" colonne {"Progetto": "nome", "Sede": "sede", "Ogni (minuti, 0 = a mano)": "ogni_minuti", "Segnalazioni": "allinea_segnalazioni", "Versioni nuove da solo": "importa_nuovi", "Ultimo aggiornamento": "allineato_il", "Esito": "esito"}
+scegli scelti "Progetti da cambiare" da progetti etichetta "{{voce.nome}} – {{se_vuoto(voce.sede, "senza sede")}}" multiplo obbligatorio
+scegli ogni_minuti "Controllo delle novità" da [{n: 0, etichetta: "Solo a mano"}, {n: 15, etichetta: "Ogni 15 minuti"}, {n: 60, etichetta: "Ogni ora"}, {n: 360, etichetta: "Ogni 6 ore"}, {n: 1440, etichetta: "Ogni giorno"}] valore "n" obbligatorio predefinito scelti[0].ogni_minuti
+chiedi segnalazioni si_no "Prendo le segnalazioni?" predefinito scelti[0].allinea_segnalazioni
+chiedi versioni_nuove si_no "Prendo da solo le versioni nuove dei documenti seguiti?" predefinito scelti[0].importa_nuovi aiuto "Se rispondi no, le trovi fra i documenti proposti"
+conferma "Cambio le impostazioni di {{lunghezza(scelti)}} progetti?"
+per ogni p in scelti
+  esegui acdat.modifica_progetto percorso {id_: p.id} corpo {ogni_minuti: ogni_minuti, allinea_segnalazioni: segnalazioni, importa_nuovi: versioni_nuove}
+fine
+apri "bim.acdat#Progetti"
+mostra "Fatto. I controlli automatici usano l'account dei lavori automatici del collegamento: se manca, si aggiorna solo a mano."
+
+
+procedura bim.acdat.versioni_nuove
+titolo "Decidi sui documenti che l'ACDat propone"
+descrizione "Elenca le versioni nuove trovate e quelle non riuscite: prendi quelle che servono, ignora le altre."
+pagine "bim.acdat#Documenti", bim.acdat, bim.modelli
+permesso usa
+durata 3
+
+esegui acdat.elenco_documenti come tutti
+imposta voci = filtra(tutti, "stato", "proposto") + filtra(tutti, "stato", "errore")
+se vuoto(voci)
+  termina "Nessun documento da decidere: per cercare novità usa «Prendi le novità dagli ACDat»."
+fine
+tabella voci titolo "Documenti da decidere" colonne {"Documento": "titolo", "Versione": "versione_esterna", "File": "nome_file", "ACDat": "collegamento", "Stato": "stato", "Errore": "errore"}
+scegli prendere "Da prendere" da voci etichetta "{{voce.titolo}} {{voce.versione_esterna}} – {{voce.nome_file}}" multiplo aiuto "I file IFC diventano una versione del modello BIM, gli altri restano da scaricare"
+imposta resto = []
+per ogni v in voci
+  se trova(prendere, "id", v.id) = nullo
+    imposta resto = resto + [v]
+  fine
+fine
+imposta ignorare = []
+se non vuoto(resto)
+  scegli ignorare "Da ignorare" da resto etichetta "{{voce.titolo}} {{voce.versione_esterna}}" multiplo aiuto "Spariscono dall'elenco; le versioni successive saranno proposte di nuovo"
+fine
+per ogni d in prendere
+  esegui acdat.azione_documento percorso {id_: d.id} corpo {azione: "prendi"}
+fine
+per ogni d in ignorare
+  esegui acdat.azione_documento percorso {id_: d.id} corpo {azione: "ignora"}
+fine
+apri "bim.acdat#Documenti"
+se vuoto(prendere)
+  termina "{{lunghezza(ignorare)}} documenti ignorati."
+fine
+imposta ids = estrai(prendere, "id")
+mostra "Sto prendendo {{lunghezza(prendere)}} documenti."
+attendi acdat.elenco_documenti come adesso finche vuoto(filtra(adesso, "stato", "in_coda")) e vuoto(filtra(adesso, "stato", "in_corso")) ogni 10 massimo 1800
+imposta esiti = []
+per ogni d in adesso
+  se d.id in ids
+    imposta esiti = esiti + [d]
+  fine
+fine
+tabella esiti titolo "Esito" colonne {"Documento": "titolo", "Versione": "versione_esterna", "Stato": "stato", "Errore": "errore"}
+
+
+procedura bim.acdat.scegli_documenti
+titolo "Prendi modelli e documenti dall'ACDat"
+descrizione "Controlla che il collegamento lo permetta, ti guida nella scelta sulle pagine dell'ACDat e segue lo scaricamento fino in fondo."
+pagine "bim.acdat#Documenti", bim.modelli
+permesso usa
+durata 6
+
+esegui acdat.elenco_progetti come progetti
+se vuoto(progetti)
+  termina "Prima associa un progetto dell'ACDat a una sede."
+fine
+scegli p "Progetto" da progetti etichetta "{{voce.nome}} – {{voce.collegamento}}" obbligatorio
+esegui acdat.elenco_collegamenti come stato
+imposta c = trova(stato.collegamenti, "id", p.collegamento_id)
+per ogni k in c.capacita
+  se (k.chiave = "documenti.selezione" o k.chiave = "documenti.scaricamento") e non k.usabile
+    fallisci "Con «{{c.nome}}» non si può: {{k.nome}} – {{se_vuoto(k.motivo, "funzione non verificata")}}."
+  fine
+fine
+se c.tipo_accesso = "oauth2" e c.mio_accesso = nullo
+  apri "bim.acdat#Collegamenti"
+  istruzione "Per scegliere i documenti serve il tuo account: nel riquadro «{{c.nome}}» premi «Collega il mio account» e autorizza AURA."
+fine
+esegui acdat.elenco_documenti parametri {progetto_id: p.id} come prima
+imposta noti = estrai(prima, "id")
+apri "bim.acdat#Documenti"
+istruzione "1. Scegli il progetto «{{p.nome}}».\n2. Premi «Scegli nell'ACDat»: si apre una scheda del browser con i documenti dell'ACDat.\n3. Seleziona quelli che ti servono e conferma lì.\n4. Torna in AURA: per ogni IFC scegli se è un modello nuovo o una versione di uno che c'è già, poi conferma.\n5. Premi «Fatto»."
+attendi acdat.elenco_documenti parametri {progetto_id: p.id} come adesso finche vuoto(filtra(adesso, "stato", "in_coda")) e vuoto(filtra(adesso, "stato", "in_corso")) ogni 10 massimo 3600
+imposta nuovi = []
+per ogni d in adesso
+  se non (d.id in noti)
+    imposta nuovi = nuovi + [d]
+  fine
+fine
+se vuoto(nuovi)
+  termina "Non è arrivato nessun documento nuovo."
+fine
+tabella nuovi titolo "Documenti presi" colonne {"Documento": "titolo", "File": "nome_file", "Stato": "stato", "Errore": "errore"}
+mostra "I file IFC sono in BIM → Modelli, gli altri si scaricano da questa scheda."
+
+
+procedura bim.acdat.prepara_invio_modelli
+titolo "Prepara l'invio dei modelli all'ACDat"
+descrizione "Mostra che cosa partirebbe, verso chi e con quale controllo sui dati riservati, poi ti guida nell'invio."
+pagine "bim.acdat#Documenti"
+permesso usa
+durata 5
+
+esegui acdat.elenco_progetti come progetti
+se vuoto(progetti)
+  termina "Prima associa un progetto dell'ACDat a una sede."
+fine
+scegli p "Progetto" da progetti etichetta "{{voce.nome}} – {{voce.collegamento}}" obbligatorio
+imposta sede = se_vuoto(p.sede_id, "")
+esegui acdat.versioni_da_inviare parametri {sede_id: sede} come versioni
+se vuoto(versioni)
+  termina "Nessun modello convertito per la sede del progetto."
+fine
+scegli scelte "Modelli da inviare" da versioni etichetta "{{voce.titolo}} (v{{voce.numero}}), {{arrotonda(voce.dimensione / 1048576, 1)}} MB" multiplo obbligatorio
+prova
+  esegui acdat.anteprima_documenti corpo {collegamento_id: p.collegamento_id, progetto_id: p.id, versioni: estrai(scelte, "id")} come a
+se errore
+  apri "bim.acdat#Collegamenti"
+  fallisci "Non si può preparare l'invio: {{errore.messaggio}}"
+fine
+tabella a.voci titolo "Che cosa andrebbe a {{a.destinazione.nome}} ({{a.destinazione.host}})" colonne {"Modello": "titolo", "Versione": "numero", "File": "nome_file", "Aggiorna un documento": "aggiorna", "C'è già": "gia_presente", "SHA-256": "sha256"}
+per ogni x in a.avvisi
+  mostra "{{x}}"
+fine
+se non a.confermabile
+  fallisci "Il controllo delle uscite blocca l'invio: {{a.controllo.motivo}}"
+fine
+se a.controllo.esito != "consenti"
+  avviso "Prima di inviare controlla: {{a.controllo.motivo}}"
+fine
+apri "bim.acdat#Documenti"
+istruzione "1. Scegli il progetto «{{p.nome}}» e premi «Invia modelli».\n2. Spunta: {{unisci(estrai(scelte, "titolo"), ", ")}}.\n3. Rileggi l'anteprima e conferma.\n4. Nella pagina dell'ACDat che si apre indica cartella, revisione e stato.\n5. Torna qui e premi «Fatto»."
+esegui acdat.ultimi_invii come invii
+se vuoto(invii)
+  termina "Non risulta ancora nessun invio."
+fine
+tabella invii titolo "I tuoi ultimi invii" colonne {"Tipo": "tipo", "Stato": "stato", "Cominciato": "creato_il", "Finito": "finita_il", "Errore": "errore"}
+
+
+procedura bim.acdat.invia_segnalazioni
+titolo "Manda le segnalazioni all'ACDat"
+descrizione "Sceglie le segnalazioni nuove o cambiate in AURA, mostra l'anteprima di ciò che esce e, dopo la tua conferma, le invia."
+pagine "bim.acdat#Segnalazioni", bim.acdat, "bim.cantiere#Segnalazioni"
+permesso usa
+durata 4
+
+esegui acdat.elenco_progetti come progetti
+imposta con_bcf = []
+per ogni p in progetti
+  se non vuoto(p.esterno_id)
+    imposta con_bcf = con_bcf + [p]
+  fine
+fine
+se vuoto(con_bcf)
+  termina "Nessun progetto è associato a un progetto BCF dell'ACDat."
+fine
+scegli p "Progetto" da con_bcf etichetta "{{voce.nome}} – {{voce.collegamento}}" obbligatorio
+esegui acdat.elenco_segnalazioni parametri {progetto_id: p.id} come elenco
+imposta da_mandare = filtra(elenco.segnalazioni, "stato", "modificata_qui") + filtra(elenco.segnalazioni, "stato", "solo_qui")
+se vuoto(da_mandare)
+  termina "Niente da inviare: le segnalazioni di «{{p.nome}}» sono già allineate."
+fine
+scegli scelte "Segnalazioni da inviare" da da_mandare etichetta "n. {{voce.numero}} – {{voce.titolo}} ({{voce.stato_bcf}})" multiplo obbligatorio
+esegui acdat.anteprima_segnalazioni corpo {progetto_id: p.id, segnalazioni: estrai(scelte, "segnalazione_id")} come a
+imposta righe = []
+per ogni v in a.voci
+  imposta campi = []
+  per ogni k in v.campi
+    imposta campi = campi + ["{{k.nome}}: {{k.dopo}}"]
+  fine
+  imposta righe = righe + [{numero: v.numero, titolo: v.titolo, azione: v.azione, campi: unisci(campi, "; "), commenti: lunghezza(v.commenti), viste: lunghezza(v.viste), motivo: v.motivo}]
+fine
+tabella righe titolo "Che cosa esce verso {{a.destinazione.nome}} ({{a.destinazione.host}})" colonne {"N.": "numero", "Titolo": "titolo", "Azione": "azione", "Campi": "campi", "Commenti": "commenti", "Viste": "viste", "Nota": "motivo"}
+se non a.confermabile
+  termina "Non parte niente: {{se_vuoto(a.controllo.motivo, "nessuna segnalazione si può inviare, leggi la nota di ognuna")}}."
+fine
+imposta controllati = falso
+se a.controllo.esito != "consenti"
+  avviso "Il controllo delle uscite segnala: {{a.controllo.motivo}}"
+  chiedi controllati si_no "Hai controllato: questi dati possono uscire dall'ente?" obbligatorio aiuto "Rispondi sì solo se hai riletto titoli, descrizioni e commenti"
+  se non controllati
+    termina "Non è partito niente."
+  fine
+fine
+esegui acdat.conferma_invio percorso {id_: a.id} corpo {impronta: a.impronta, confermo_dati: controllati} come inviate
+apri "bim.acdat#Segnalazioni"
+se inviate.stato = "errore"
+  fallisci "{{inviate.errore}}: guarda il registro per i dettagli."
+fine
+mostra "Inviate {{inviate.esito.riuscite}} segnalazioni a {{a.destinazione.nome}}."
+
+
+procedura bim.acdat.conflitti
+titolo "Risolvi le segnalazioni cambiate da entrambe le parti"
+descrizione "Per ogni segnalazione in conflitto mostra il valore in AURA e quello nell'ACDat e tiene quello che scegli."
+pagine "bim.acdat#Segnalazioni"
+permesso usa
+durata 5
+
+esegui acdat.elenco_progetti come progetti
+imposta conflitti = []
+per ogni p in progetti
+  esegui acdat.elenco_segnalazioni parametri {progetto_id: p.id, stato: "conflitto"} come r
+  per ogni s in r.segnalazioni
+    imposta conflitti = conflitti + [con(s, {progetto: p.nome})]
+  fine
+fine
+se vuoto(conflitti)
+  termina "Nessun conflitto da risolvere."
+fine
+apri "bim.acdat#Segnalazioni"
+imposta tenute_qui = 0
+imposta fatte = 0
+per ogni s in conflitti
+  tabella s.confronto titolo "{{s.progetto}} – n. {{s.numero}} {{s.titolo}}" colonne {"Campo": "nome", "In AURA": "aura", "Nell'ACDat": "acdat", "Prima": "prima"}
+  scegli scelta "Quali valori tengo per la n. {{s.numero}}?" da [{nome: "acdat", etichetta: "Quelli dell'ACDat"}, {nome: "aura", etichetta: "Quelli di AURA (poi si inviano)"}, {nome: "dopo", etichetta: "Decido dopo"}] valore "nome" obbligatorio predefinito "dopo"
+  se scelta != "dopo"
+    esegui acdat.risolvi_conflitto percorso {id_: s.id} corpo {tieni: scelta, impronta: s.impronta}
+    imposta fatte = fatte + 1
+    se scelta = "aura"
+      imposta tenute_qui = tenute_qui + 1
+    fine
+  fine
+fine
+mostra "{{fatte}} conflitti risolti su {{lunghezza(conflitti)}}."
+se tenute_qui > 0
+  mostra "{{tenute_qui}} tengono i valori di AURA: falli arrivare all'ACDat con «Manda le segnalazioni all'ACDat»."
+fine
+
+
+procedura bim.acdat.registro_scambi
+titolo "Rendiconto degli scambi con un ACDat"
+descrizione "Chi ha preso o inviato che cosa, quando e con che esito, nel periodo scelto. La tabella si scarica."
+pagine "bim.acdat#Registro", bim.acdat
+permesso mostra
+durata 1
+
+esegui acdat.elenco_collegamenti come stato
+scegli c "ACDat" da stato.collegamenti etichetta "{{voce.nome}}" aiuto "Vuoto: tutti"
+chiedi dal data "Dal giorno" obbligatorio predefinito aggiungi_mesi(oggi(), -1) massimo oggi()
+imposta righe = []
+imposta ultimo_id = nullo
+imposta ancora = vero
+mentre ancora
+  esegui acdat.registro parametri {collegamento_id: se_vuoto(c.id, ""), prima_di: ultimo_id} come blocco
+  per ogni r in blocco
+    se r.creato_il >= dal
+      imposta righe = righe + [r]
+    fine
+  fine
+  imposta ancora = lunghezza(blocco) = 100 e ultimo(blocco).creato_il >= dal e lunghezza(righe) < 2000
+  se ancora
+    imposta ultimo_id = ultimo(blocco).id
+  fine
+fine
+se vuoto(righe)
+  termina "Nessuno scambio dal {{data_it(dal)}}."
+fine
+imposta uscite = filtra(righe, "direzione", "uscita")
+tabella righe titolo "Scambi dal {{data_it(dal)}}" colonne {"Quando": "creato_il", "Azione": "azione", "Direzione": "direzione", "Esito": "esito", "Oggetto": "oggetto", "Utente": "{{se_vuoto(voce.utente, "automatico")}}", "ACDat": "collegamento", "Destinazione": "destinazione"}
+mostra "{{lunghezza(righe)}} righe, di cui {{lunghezza(uscite)}} in uscita dall'ente."
+
+
+procedura bim.acdat.non_riusciti
+titolo "Trova gli scambi non riusciti e che cosa fare"
+descrizione "Raccoglie invii, documenti e aggiornamenti finiti male e, per ognuno, dice come ripeterlo."
+pagine "bim.acdat#Registro", "bim.acdat#Documenti", "bim.acdat#Collegamenti"
+permesso mostra
+durata 1
+
+imposta righe = []
+esegui acdat.elenco_collegamenti come stato
+per ogni c in stato.collegamenti
+  se c.attivo e c.stato != "ok" e c.stato != "parziale"
+    imposta righe = righe + [{che: "Collegamento {{c.nome}}", errore: se_vuoto(c.esito, c.stato), fare: "Scheda Collegamenti: collega l'account o premi «Verifica»"}]
+  fine
+fine
+esegui acdat.elenco_progetti come progetti
+per ogni p in progetti
+  se non vuoto(p.esito)
+    imposta righe = righe + [{che: "Aggiornamento di {{p.nome}}", errore: p.esito, fare: "Ripeti con «Prendi le novità dagli ACDat»"}]
+  fine
+fine
+esegui acdat.elenco_documenti parametri {stato: "errore"} come documenti
+per ogni d in documenti
+  imposta righe = righe + [{che: "Documento {{d.titolo}} {{d.versione_esterna}}", errore: d.errore, fare: "Scheda Documenti: «Riprova»"}]
+fine
+esegui acdat.ultimi_invii come invii
+per ogni i in invii
+  se i.stato = "errore"
+    imposta righe = righe + [{che: "Tuo invio del {{data_it(i.creato_il)}}", errore: i.errore, fare: "Rifai l'anteprima e conferma di nuovo"}]
+  altrimenti se i.stato = "attesa"
+    imposta righe = righe + [{che: "Tuo invio del {{data_it(i.creato_il)}}", errore: "in attesa: manca il passaggio nelle pagine dell'ACDat", fare: "Ricomincia l'invio dalla scheda Documenti"}]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessuno scambio non riuscito."
+fine
+tabella righe titolo "Da ripetere" colonne {"Che cosa": "che", "Errore": "errore", "Come si rimedia": "fare"}
+apri "bim.acdat#Registro"

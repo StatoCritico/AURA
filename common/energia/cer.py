@@ -20,6 +20,7 @@ from common.energia.importa import pod as leggi_pod
 from common.energia.registro import RegolaViolata, Sezione, Tabella
 from common.energia.riferimenti import attivi, finale, in_ordine, rif, sovrapposti
 from common.dati_ente.modelli import BaseDati, _fk, _i, _id, _Sistema
+from common.patrimonio.in_costruzione import esclusioni
 
 STATI = ("in valutazione", "in costituzione", "attiva", "recesso", "cessata")
 RUOLI = ("socio fondatore", "prosumer", "produttore", "consumer")
@@ -172,8 +173,20 @@ async def pod_in_piu_cer(sessione) -> dict[str, list[str]]:
     return uscita
 
 
+async def _padiglioni_dei_pod(sessione, punti: list[CerPod]) -> dict[int, int]:
+    """id della riga -> padiglione del suo contatore o, se manca, del suo impianto."""
+    uscita: dict[int, int] = {}
+    for tabella, campo in (("energia_impianti", "impianto_id"), ("energia_contatori", "contatore_id")):  # il contatore vince
+        if ids := {i for p in punti if (i := getattr(p, campo))}:
+            di = {o.id: o.padiglione_id for o in await attivi(sessione, tabella, lambda m, ids=ids: m.id.in_(ids))}
+            uscita |= {p.id: pad for p in punti if (pad := di.get(getattr(p, campo)))}
+    return uscita
+
+
 async def riepilogo(sessione, oggi: date | None = None) -> dict[str, Any]:
-    """Ogni CER con ruoli dell'ente, cabine e POD di oggi, più gli avvisi."""
+    """Ogni CER con ruoli dell'ente, cabine e POD di oggi, più gli avvisi. I POD delle sedi e dei padiglioni in costruzione non si contano
+    (`in_costruzione`); gli avvisi sono verifiche di lavoro e li comprendono."""
+    es = await esclusioni(sessione)
     oggi = oggi or date.today()
 
     def vale(o) -> bool:
@@ -191,11 +204,13 @@ async def riepilogo(sessione, oggi: date | None = None) -> dict[str, Any]:
             punti[p.cer_id].append(p)
     avvisi = [f"Il POD {p} è in più CER nello stesso periodo: {', '.join(n)}" for p, n in (await pod_in_piu_cer(sessione)).items()]
     uscita = []
+    padiglioni = await _padiglioni_dei_pod(sessione, [p for v in punti.values() for p in v]) if es.padiglioni else {}
     for c in elenco:
         miei = punti[c.id]
         senza = sum(p.cabina_id is None for p in miei)
         if senza:
             avvisi.append(f"{c.denominazione}: {senza} POD senza cabina primaria")
+        miei = es.filtra(miei, padiglione_di=lambda p: padiglioni.get(p.id))
         uscita.append({
             "id": c.id, "denominazione": c.denominazione, "stato": c.stato, "atto_adesione": c.atto_adesione,
             "atto_link": c.atto_link, "documenti_link": c.documenti_link, "cartella_documenti": c.cartella_documenti,
@@ -203,7 +218,7 @@ async def riepilogo(sessione, oggi: date | None = None) -> dict[str, Any]:
             "pod": len(miei), "pod_per_ruolo": {r: n for r in RUOLI_POD if (n := sum(p.ruolo == r for p in miei))},
             "potenza_kw": float(sum(p.potenza_kw or 0 for p in miei)),
         })  # fmt: skip
-    return {"cer": uscita, "avvisi": avvisi}
+    return {"cer": uscita, "avvisi": avvisi, "in_costruzione": es.come_dict()}
 
 
 async def scheda_sede(sessione, sede) -> list[Sezione]:

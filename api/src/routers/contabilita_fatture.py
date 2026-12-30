@@ -20,7 +20,7 @@ from flask import Blueprint, request
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 from sqlalchemy import String, cast, delete, func, or_, select
 
-from auth.gruppi import richiede_voce
+from auth.gruppi import nei_gruppi, richiede_voce
 from deps import audit, db, db_dati, ente_id, impostazioni, richiede_ente_dati, risorse, utente
 from routers.contabilita_comune import intestazione, rispondi
 from web import ErroreApi, allegato, corpo, nessun_contenuto
@@ -42,7 +42,6 @@ from common.contabilita.numeri import cent, d, euro, somma, testo
 from common.contabilita.quadro_dati import quadri_di
 from common.contratti.cig import cig_valido, cup_valido, messaggio_cig, normalizza
 from common.contratti.modelli import OrdineLavoro
-from common.models import Gruppo, Ruolo
 from common.riservatezza.rilevatore import piva_valida
 
 bp = Blueprint("contabilita_fatture", __name__, url_prefix="/api/v1/contabilita")
@@ -307,10 +306,8 @@ async def scrivi_impostazioni():
     """Termine di pagamento e tolleranza delle quadrature: solo Amministrativi e Admin. La partita IVA dell'ente si scrive in
     Amministrazione → Organizzazione → Dati per gli atti (PUT /ente). Le scadenze delle fatture non pagate si
     ricalcolano, tranne quelle scritte a mano."""
-    if Ruolo.ADMIN not in (utente().ruoli or []):
-        gruppo = await db().get(Gruppo, utente().gruppo_id) if utente().gruppo_id else None
-        if gruppo is None or gruppo.codice != "AMMINISTRATIVI":
-            raise ErroreApi(HTTPStatus.FORBIDDEN, "I termini di pagamento li cambiano solo Amministrativi e Admin")
+    if not await nei_gruppi(("AMMINISTRATIVI",)):
+        raise ErroreApi(HTTPStatus.FORBIDDEN, "I termini di pagamento li cambiano solo Amministrativi e Admin")
     dati = corpo(ImpostazioniIn)
     if dati.tolleranza is None or not 0 <= dati.tolleranza <= 1000:
         raise non_valido("La tolleranza va da 0 a 1.000 euro")

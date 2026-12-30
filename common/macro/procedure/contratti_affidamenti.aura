@@ -1,0 +1,477 @@
+# Nuovi affidamenti (modulo del RUP) e Presa in carico (attivazione degli amministrativi).
+
+procedura contratti.affidamenti.nuovo
+titolo "Prepara un nuovo affidamento diretto dal preventivo"
+descrizione "Carichi il preventivo, AURA legge gli importi e propone CPV e motivazione, chiede quello che manca e, se è tutto a posto, lo invia agli amministrativi."
+pagine contratti.proposte, contratti, home
+permesso usa
+durata 10
+
+esegui contratti_proposte.riferimenti_proposte come rif
+se non rif.sono_rup
+  fallisci "{{rif.messaggio}}"
+fine
+apri "contratti.proposte"
+scegli categoria "Categoria" da rif.categorie obbligatorio etichetta "{{voce.codice}} – {{voce.nome}}"
+imposta natura = categoria.nature[0]
+se lunghezza(categoria.nature) > 1
+  imposta possibili = []
+  per ogni n in categoria.nature
+    imposta possibili = possibili + [trova(rif.nature, "codice", n)]
+  fine
+  scegli natura "Che cosa affidi?" da possibili valore "codice" etichetta "{{voce.nome}}" obbligatorio
+fine
+imposta struttura = nullo
+se lunghezza(rif.unita_operative) > 1
+  scegli struttura "Per quale unità operativa?" da rif.unita_operative valore "id" etichetta "{{voce.nome}}" obbligatorio
+fine
+chiedi oggetto testo_lungo "Oggetto" obbligatorio minimo rif.min_oggetto_rup massimo rif.max_oggetto_rup aiuto "Che cosa, dove, per chi: gli amministrativi ne ricavano il titolo del contratto"
+esegui contratti_proposte.nuova_proposta corpo {categoria: categoria.codice, natura: natura, struttura_id: struttura, oggetto_rup: oggetto} come p
+
+carica preventivi "Preventivo" tipi "pdf, jpg, jpeg, png, tif, tiff" multiplo obbligatorio aiuto "Meglio un PDF con il testo: da una scansione AURA non legge gli importi"
+esegui contratti_proposte.carica_allegati percorso {proposta_id: p.id} modulo {tipo: "preventivo"} file {file: preventivi}
+esegui contratti_proposte.compila_importi percorso {proposta_id: p.id} corpo {sostituisci: falso} come letti
+mostra "{{letti.messaggio}}"
+imposta p = letti.proposta
+imposta dati = {}
+
+chiedi cerca_op testo "Operatore economico" obbligatorio aiuto "Nome, partita IVA o PEC"
+esegui contratti_proposte.cerca_operatori parametri {q: cerca_op, categoria: categoria.codice} come ops
+imposta operatore = nullo
+se non vuoto(ops.operatori)
+  scegli operatore "È uno di questi?" da ops.operatori etichetta "{{voce.denominazione}} {{voce.partita_iva}} {{voce.localita}}" predefinito ops.operatori[0] aiuto "Nessuna scelta: è un operatore nuovo"
+fine
+se vuoto(operatore)
+  chiedi op_nome testo "Denominazione dell'operatore" obbligatorio predefinito cerca_op massimo 255
+  chiedi op_piva testo "Partita IVA" formato "^[0-9]{11}$"
+  imposta dati = con(dati, {operatore_nome: op_nome, operatore_piva: op_piva})
+altrimenti
+  imposta dati = con(dati, {operatore_id: operatore.id, operatore_nome: operatore.denominazione, operatore_piva: operatore.partita_iva, operatore_cf: operatore.codice_fiscale})
+fine
+
+imposta base_vista = p.importo_base
+chiedi base numero "Importo a base d'asta in euro, IVA esclusa" obbligatorio predefinito base_vista minimo 0.01 aiuto "Se AURA l'ha letto dal preventivo è già scritto: controllalo"
+imposta dati = con(dati, {importo_base: base})
+imposta campi_natura = trova(rif.nature, "codice", natura).campi
+se "oneri_sicurezza" in campi_natura
+  chiedi oneri numero "Oneri della sicurezza in euro" obbligatorio predefinito p.oneri_sicurezza minimo 0.01 aiuto "Mai zero"
+  imposta dati = con(dati, {oneri_sicurezza_tipo: "euro", oneri_sicurezza: oneri})
+fine
+chiedi sconto numero "Sconto offerto in %" obbligatorio predefinito se_vuoto(p.sconto_percentuale, 0) minimo 0 massimo 100
+imposta dati = con(dati, {sconto_tipo: "percentuale", sconto_percentuale: sconto})
+se "manodopera_euro" in campi_natura
+  chiedi manodopera numero "Costo della manodopera in euro" obbligatorio predefinito p.manodopera_euro minimo 0 aiuto "Compreso nell'importo"
+  imposta dati = con(dati, {manodopera_tipo: "euro", manodopera_euro: manodopera})
+fine
+scegli iva "IVA %" da rif.iva_ammesse obbligatorio predefinito se_vuoto(p.iva_percentuale, rif.iva_predefinita)
+chiedi piu si_no "Hai chiesto più preventivi?" predefinito falso
+imposta quanti = nullo
+se piu
+  chiedi quanti numero "Quanti preventivi in tutto?" obbligatorio predefinito 2 minimo 2 massimo 999
+fine
+chiedi opzione si_no "C'è un'opzione di proroga o di aumento?" predefinito falso
+chiedi termine data "Prestazione da completare entro" obbligatorio minimo oggi()
+imposta dati = con(dati, {iva_percentuale: iva, piu_preventivi: piu, numero_preventivi: quanti, opzione: opzione, data_completamento: termine})
+se opzione
+  chiedi importo_opzione numero "Importo dell'opzione in euro" obbligatorio minimo 0.01
+  chiedi data_opzione data "Fine con l'opzione" obbligatorio minimo aggiungi_giorni(termine, 1)
+  imposta dati = con(dati, {importo_opzioni: importo_opzione, data_opzione: data_opzione})
+fine
+
+imposta sicurezze = []
+per ogni x in rif.sicurezza
+  se natura in x.nature
+    imposta sicurezze = sicurezze + [x]
+  fine
+fine
+scegli sicurezza "Documento sulla sicurezza" da sicurezze etichetta "{{voce.nome}}" obbligatorio
+se non vuoto(sicurezza.avviso)
+  mostra "{{sicurezza.avviso}}"
+fine
+scegli finanziamento "Finanziamento" da rif.finanziamenti valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito rif.finanziamento_predefinito
+imposta dati = con(dati, {sicurezza: sicurezza.codice, finanziamento: finanziamento})
+
+imposta figura = trova(rif.nature, "codice", natura).direttore
+imposta ruolo = "dec"
+se natura = "lavori"
+  imposta ruolo = "dl"
+fine
+esegui contratti_proposte.persone_con_ruolo parametri {ruolo: ruolo} come persone
+scegli dec "{{figura}}" da persone.persone etichetta "{{voce.nome}} {{voce.email}}" aiuto "Nessuna scelta: scrivi il nome"
+se vuoto(dec)
+  chiedi dec_nome testo "{{figura}}: nome e cognome" obbligatorio massimo 150
+  chiedi dec_email testo "{{figura}}: e-mail" massimo 255
+  chiedi dec_esterno si_no "È un professionista esterno?" obbligatorio predefinito falso
+  imposta dati = con(dati, {dec_nome: dec_nome, dec_email: dec_email, dec_esterno: dec_esterno})
+altrimenti
+  imposta dati = con(dati, {dec_nome: dec.nome, dec_email: dec.email, dec_esterno: dec.esterno})
+fine
+se natura = "lavori"
+  scegli intervento "Tipo di intervento" da rif.tipi_intervento valore "codice" etichetta "{{voce.nome}}" obbligatorio
+  scegli soa "Categorie dei lavori" da rif.soa valore "codice" etichetta "{{voce.codice}} – {{voce.nome}}" multiplo obbligatorio
+  imposta dati = con(dati, {tipo_intervento: intervento, soa_categorie: soa})
+  chiedi serve_cse si_no "Serve il coordinatore della sicurezza (più imprese in cantiere)?" predefinito falso
+  se serve_cse
+    esegui contratti_proposte.persone_con_ruolo parametri {ruolo: "cse"} come coordinatori
+    scegli cse "Coordinatore della sicurezza" da coordinatori.persone etichetta "{{voce.nome}} {{voce.email}}" obbligatorio
+    imposta dati = con(dati, {cse_nome: cse.nome, cse_email: cse.email, cse_esterno: cse.esterno})
+  fine
+fine
+
+esegui contratti_proposte.salva_proposta percorso {proposta_id: p.id} corpo dati come p
+imposta cpv = nullo
+prova
+  esegui contratti_proposte.suggerisci_cpv percorso {proposta_id: p.id} corpo {limite: 8, rapido: vero} come codici
+  scegli cpv "Codice CPV" da codici.suggerimenti valore "codice" etichetta "{{voce.codice}} – {{voce.descrizione}}" aiuto "Proposti dall'oggetto e dal preventivo. Nessuna scelta: lo cerchi tu"
+se errore
+  avviso "CPV non proposti: {{errore.messaggio}}"
+fine
+mentre vuoto(cpv)
+  chiedi cerca_cpv testo "Cerca il CPV" obbligatorio minimo 2 aiuto "Parole della prestazione o il codice"
+  esegui cpv.cerca parametri {q: cerca_cpv, limite: 50} come trovati
+  scegli cpv "Codice CPV" da trovati.risultati valore "codice" etichetta "{{voce.codice}} – {{voce.descrizione}}" aiuto "Nessuna scelta: cerchi di nuovo"
+fine
+
+chiedi cup testo "CUP" formato "^[A-Z][0-9]{2}[A-Z][0-9]{11}$" aiuto "Vuoto se non è un progetto di investimento"
+chiedi appunti testo_lungo "Perché serve e perché questo operatore?" obbligatorio aiuto "Bastano appunti: poi AURA può scriverne una bozza"
+imposta motivazione = appunti
+chiedi bozza si_no "Vuoi che AURA ne scriva una bozza?" predefinito vero
+se bozza
+  prova
+    esegui contratti_proposte.suggerisci_motivazione percorso {proposta_id: p.id} corpo {appunti: appunti} come proposta
+    imposta motivazione = proposta.testo
+  se errore
+    avviso "{{errore.messaggio}}"
+  fine
+fine
+chiedi motivazione testo_lungo "Motivazione da scrivere nel modulo" obbligatorio predefinito motivazione massimo rif.max_motivazione aiuto "Rileggila: la firmi tu. Completa le parti segnate [DA COMPLETARE]"
+esegui contratti_proposte.salva_proposta percorso {proposta_id: p.id} corpo {cpv_rup: cpv, cup: cup, motivazione: motivazione} come p
+
+mostra "Importo contrattuale: {{euro(p.importo_contrattuale)}}; valore complessivo: {{euro(p.valore_complessivo)}}."
+per ogni a in p.avvisi
+  avviso "{{a}}"
+fine
+apri "contratti.proposte"
+istruzione "Controlla il modulo appena preparato (è il primo dell'elenco) e, se sei d'accordo, spunta le dichiarazioni in fondo e premi Salva: le dichiarazioni le fai solo tu. Poi premi Fatto."
+esegui contratti_proposte.leggi_proposta percorso {proposta_id: p.id} come p
+se non vuoto(p.errori)
+  imposta righe = []
+  per ogni k in chiavi(p.errori)
+    imposta righe = righe + [{campo: k, messaggio: p.errori[k]}]
+  fine
+  tabella righe titolo "Da sistemare prima dell'invio" colonne {"Campo": "campo", "Che cosa fare": "messaggio"}
+  termina "L'affidamento è salvato in bozza: sistema questi punti nella pagina e invialo con «Completa e invia un affidamento in bozza»."
+fine
+esegui contratti_proposte.invia_proposta percorso {proposta_id: p.id} come inviato
+per ogni a in inviato.avvisi
+  avviso "{{a}}"
+fine
+se non vuoto(inviato.operatore_da_censire)
+  mostra "L'operatore non è nell'anagrafica: aggiungilo con «Aggiungi un operatore economico»."
+fine
+mostra "Affidamento inviato agli amministrativi."
+
+
+procedura contratti.affidamenti.completa
+titolo "Completa e invia un affidamento in bozza o respinto"
+descrizione "Mostra il motivo del rinvio e i punti da sistemare, ti porta al modulo e lo invia quando non manca più niente."
+pagine contratti.proposte
+permesso usa
+durata 5
+
+esegui contratti_proposte.elenco_proposte parametri {stato: "bozza,respinta"} come miei
+se vuoto(miei.proposte)
+  termina "Non hai affidamenti in bozza o respinti."
+fine
+scegli scelto "Affidamento" da miei.proposte etichetta "{{voce.oggetto_rup}} ({{voce.stato}}, {{euro(voce.importo_contrattuale)}})" obbligatorio
+esegui contratti_proposte.leggi_proposta percorso {proposta_id: scelto.id} come p
+se p.stato = "respinta"
+  avviso "Respinto con questo motivo: {{p.motivo_respinta}}"
+fine
+imposta giri = 0
+mentre non vuoto(p.errori)
+  imposta righe = []
+  per ogni k in chiavi(p.errori)
+    imposta righe = righe + [{campo: k, messaggio: p.errori[k]}]
+  fine
+  tabella righe titolo "Da sistemare" colonne {"Campo": "campo", "Che cosa fare": "messaggio"}
+  se giri = 3
+    termina "Mancano ancora {{lunghezza(righe)}} punti: sistemali con calma nella pagina e rilancia la procedura."
+  fine
+  apri "contratti.proposte"
+  istruzione "Apri il modulo nell'elenco a sinistra, sistema i campi segnati in rosso e premi Salva. Poi premi Fatto: ricontrollo."
+  esegui contratti_proposte.leggi_proposta percorso {proposta_id: scelto.id} come p
+  imposta giri = giri + 1
+fine
+se non vuoto(p.controllo_importi.messaggi)
+  per ogni m in p.controllo_importi.messaggi
+    avviso "{{m}}"
+  fine
+fine
+esegui contratti_proposte.invia_proposta percorso {proposta_id: scelto.id} come inviato
+per ogni a in inviato.avvisi
+  avviso "{{a}}"
+fine
+mostra "Affidamento inviato agli amministrativi."
+
+
+procedura contratti.affidamenti.importi
+titolo "Confronta gli importi di un affidamento con il preventivo"
+descrizione "AURA rilegge il preventivo e dice se base, oneri, sconto e totale del modulo tornano. Solo avvisi: non cambia niente."
+pagine contratti.proposte, contratti.presa_in_carico
+permesso mostra
+durata 2
+
+imposta tutti = []
+esegui contratti_proposte.elenco_proposte come miei
+imposta tutti = miei.proposte
+prova
+  esegui contratti_proposte.elenco_proposte parametri {vista: "amministrativi"} come da_attivare
+  per ogni x in da_attivare.proposte
+    se vuoto(trova(tutti, "id", x.id))
+      imposta tutti = tutti + [x]
+    fine
+  fine
+se errore
+  imposta da_attivare = nullo
+fine
+se vuoto(tutti)
+  termina "Nessun affidamento da controllare."
+fine
+scegli p "Affidamento" da tutti etichetta "{{voce.oggetto_rup}} – {{voce.rup_nome}} ({{voce.stato}})" obbligatorio
+esegui contratti_proposte.controllo_importi percorso {proposta_id: p.id} come esito
+se non vuoto(esito.voci)
+  tabella esito.voci titolo "Importi del modulo" colonne {"Voce": "etichetta", "Modulo €": "modulo", "Trovato nel preventivo": "preventivo"}
+fine
+se non vuoto(esito.individuati)
+  tabella esito.individuati titolo "Importi letti nel preventivo" colonne {"Importo €": "valore", "Dove": "contesto"}
+fine
+per ogni m in esito.messaggi
+  avviso "{{m}}"
+fine
+se esito.coerente
+  mostra "Gli importi tornano."
+fine
+
+
+procedura contratti.affidamenti.situazione
+titolo "A che punto sono i miei affidamenti"
+descrizione "Riepiloga bozze, inviati, respinti e contratti creati, con i giorni di attesa e chi li ha in carico."
+pagine contratti.proposte, contratti
+permesso mostra
+durata 1
+
+esegui contratti_proposte.elenco_proposte come miei
+se vuoto(miei.proposte)
+  termina "{{se_vuoto(miei.messaggio, "Non hai ancora scritto affidamenti.")}}"
+fine
+imposta righe = []
+per ogni p in miei.proposte
+  imposta giorni = nullo
+  se p.stato in ["inviata", "presa_in_carico"] e non vuoto(p.inviata_il)
+    imposta giorni = giorni_fra(p.inviata_il, oggi())
+  fine
+  imposta righe = righe + [{oggetto: p.oggetto_rup, stato: p.stato, giorni: giorni, chi: se_vuoto(p.assegnatario_nome, p.presa_da_nome), contratto: p.contratto_codice, importo: p.importo_contrattuale, motivo: p.motivo_respinta}]
+fine
+tabella righe titolo "I miei affidamenti" colonne {"Oggetto": "oggetto", "Stato": "stato", "Giorni di attesa": "giorni", "In carico a": "chi", "Contratto": "contratto", "Importo €": "importo", "Motivo del rinvio": "motivo"}
+imposta respinti = lunghezza(filtra(righe, "stato", "respinta"))
+se respinti > 0
+  avviso "{{respinti}} affidamenti respinti da correggere: usa «Completa e invia un affidamento in bozza o respinto»."
+fine
+
+
+procedura contratti.presa.attiva
+titolo "Attiva un affidamento: dal modulo del RUP al contratto"
+descrizione "Prende in carico il modulo, controlla titoli simili, conferma titolo, CPV e CCNL, e crea il contratto con cartella e documenti."
+pagine contratti.presa_in_carico, contratti.proposte
+permesso usa
+durata 5
+
+esegui contratti_proposte.elenco_proposte parametri {vista: "amministrativi"} come coda
+se vuoto(coda.proposte)
+  termina "Nessun affidamento da attivare."
+fine
+scegli scelto "Affidamento" da coda.proposte etichetta "{{voce.oggetto_rup}} – {{voce.rup_nome}}, {{euro(voce.importo_contrattuale)}} ({{voce.stato}})" obbligatorio
+esegui contratti_proposte.assegnatari come colleghi
+imposta io = trova(colleghi.assegnatari, "io", vero)
+se vuoto(io.sigla)
+  fallisci "Non hai ancora la sigla per i contratti: chiedila all'amministratore prima di attivare."
+fine
+se scelto.assegnatario_id != io.id
+  esegui contratti_proposte.prendi_proposta percorso {proposta_id: scelto.id} come preso
+  per ogni a in preso.avvisi
+    avviso "{{a}}"
+  fine
+fine
+esegui contratti_proposte.leggi_proposta percorso {proposta_id: scelto.id} come p
+tabella [p] titolo "Modulo del RUP" colonne {"RUP": "rup_nome", "Categoria": "categoria_nome", "Operatore": "operatore_nome", "Importo €": "importo_contrattuale", "CPV del RUP": "cpv_rup", "Oggetto": "oggetto_rup"}
+chiedi titolo testo_lungo "Titolo del contratto" obbligatorio predefinito p.oggetto_esteso_proposto massimo 4000 aiuto "Oggetto per esteso: va negli atti e da qui nasce il nome della cartella"
+esegui contratti_proposte.titoli_simili percorso {proposta_id: p.id} parametri {titolo: titolo} come simili
+se non vuoto(simili.simili)
+  tabella simili.simili titolo "Ci sono già titoli simili" colonne {"Tipo": "tipo", "Codice": "codice", "Titolo": "titolo", "Somiglianza": "punteggio"}
+  conferma "Non è un doppione: continuo?"
+fine
+esegui contratti_proposte.campi_amministrativo percorso {proposta_id: p.id} corpo {oggetto_esteso: titolo, conferma_titolo: vero} come p
+chiedi compatto testo "Nome breve per la cartella" obbligatorio predefinito p.oggetto_compatto_proposto formato "^[A-Za-z0-9_]{1,25}$" aiuto "Al massimo 25 lettere o cifre, senza spazi"
+esegui contratti_proposte.suggerisci_cpv percorso {proposta_id: p.id} corpo {limite: 8, rapido: vero, testo: titolo} come codici
+imposta cpv_scelte = []
+se non vuoto(p.cpv_rup)
+  imposta cpv_scelte = [{codice: p.cpv_rup, descrizione: "indicato dal RUP"}]
+fine
+per ogni x in codici.suggerimenti
+  se x.codice != p.cpv_rup
+    imposta cpv_scelte = cpv_scelte + [{codice: x.codice, descrizione: x.descrizione}]
+  fine
+fine
+imposta cpv = nullo
+mentre vuoto(cpv)
+  scegli cpv "CPV definitivo" da cpv_scelte valore "codice" etichetta "{{voce.codice}} – {{voce.descrizione}}" predefinito se_vuoto(p.cpv, p.cpv_rup) aiuto "Nessuna scelta: lo cerchi"
+  se vuoto(cpv)
+    chiedi cerca_cpv testo "Cerca il CPV" obbligatorio minimo 2 aiuto "Parole della prestazione o il codice"
+    esegui cpv.cerca parametri {q: cerca_cpv, limite: 50} come trovati
+    imposta cpv_scelte = trovati.risultati
+  altrimenti
+    prova
+      esegui contratti_proposte.campi_amministrativo percorso {proposta_id: p.id} corpo {cpv: cpv, oggetto_compatto: compatto}
+    se errore
+      avviso "{{cpv}}: {{errore.messaggio}}. Scegline un altro: i raggruppamenti non si possono usare."
+      imposta restano = []
+      per ogni x in cpv_scelte
+        se x.codice != cpv
+          imposta restano = restano + [x]
+        fine
+      fine
+      imposta cpv_scelte = restano
+      imposta p = con(p, {cpv: nullo, cpv_rup: nullo})
+      imposta cpv = nullo
+    fine
+  fine
+fine
+esegui contratti_proposte.suggerisci_ccnl percorso {proposta_id: p.id} corpo {limite: 8, rapido: vero} come ccnl_proposti
+imposta ccnl = nullo
+scegli ccnl "CCNL" da ccnl_proposti.suggerimenti valore "codice" etichetta "{{voce.codice}} – {{voce.titolo}}" predefinito p.ccnl aiuto "Nessuna scelta: lo cerchi"
+mentre vuoto(ccnl)
+  chiedi cerca_ccnl testo "Cerca il CCNL" obbligatorio aiuto "Codice del CNEL o parole del settore, per esempio: metalmeccanici"
+  esegui ccnl.cerca parametri {q: cerca_ccnl, limite: 50} come trovati
+  scegli ccnl "CCNL" da trovati.contratti valore "codice" etichetta "{{voce.codice}} – {{voce.titolo}}" aiuto "Nessuna scelta: cerchi di nuovo"
+fine
+esegui contratti_proposte.campi_amministrativo percorso {proposta_id: p.id} corpo {ccnl: ccnl} come p
+imposta righe = []
+per ogni k in chiavi(se_vuoto(p.errori, {}))
+  se k != "cpv_rup"
+    imposta righe = righe + [{campo: k, messaggio: p.errori[k]}]
+  fine
+fine
+se non vuoto(righe)
+  tabella righe titolo "Il modulo del RUP non è completo" colonne {"Campo": "campo", "Che cosa manca": "messaggio"}
+  apri "contratti.proposte"
+  termina "Il contratto non si può ancora creare. Dalla pagina usa «Respingi» e scrivi al RUP che cosa correggere."
+fine
+esegui contratti_proposte.crea_contratto percorso {proposta_id: p.id} come creato
+per ogni a in creato.avvisi
+  avviso "{{a}}"
+fine
+mostra "Contratto creato: {{creato.contratto.codice}}. Cartella: {{creato.cartella}}."
+
+
+procedura contratti.presa.coda
+titolo "Affidamenti in attesa, dal più vecchio"
+descrizione "Mostra quelli inviati e in carico, da quanti giorni aspettano e chi li segue."
+pagine contratti.presa_in_carico, contratti.proposte, home
+permesso mostra
+durata 1
+
+prova
+  esegui contratti_proposte.elenco_proposte parametri {vista: "amministrativi"} come coda
+se errore
+  termina "Questa procedura è per chi attiva i contratti: {{errore.messaggio}}."
+fine
+se vuoto(coda.proposte)
+  termina "Nessun affidamento in attesa."
+fine
+imposta righe = []
+per ogni p in coda.proposte
+  imposta giorni = nullo
+  se non vuoto(p.inviata_il)
+    imposta giorni = giorni_fra(p.inviata_il, oggi())
+  fine
+  imposta righe = righe + [{giorni: giorni, oggetto: p.oggetto_rup, rup: p.rup_nome, stato: p.stato, chi: p.assegnatario_nome, importo: p.importo_contrattuale, operatore: p.operatore_nome}]
+fine
+tabella ordina(righe, "giorni", vero) titolo "Da attivare" colonne {"Giorni": "giorni", "Oggetto": "oggetto", "RUP": "rup", "Operatore": "operatore", "Importo €": "importo", "Stato": "stato", "In carico a": "chi"}
+mostra "{{lunghezza(filtra(righe, "stato", "inviata"))}} ancora da prendere in carico, {{lunghezza(filtra(righe, "stato", "presa_in_carico"))}} in lavorazione."
+
+
+procedura contratti.presa.distribuisci
+titolo "Distribuisci gli affidamenti fra i colleghi"
+descrizione "Per ogni affidamento non ancora preso sceglie il collega, che riceve un'e-mail. Accanto al nome c'è quanti ne ha già."
+pagine contratti.presa_in_carico
+permesso usa
+durata 3
+
+esegui contratti_proposte.elenco_proposte parametri {vista: "amministrativi"} come coda
+imposta liberi = filtra(coda.proposte, "stato", "inviata")
+se vuoto(liberi)
+  termina "Tutti gli affidamenti inviati sono già in carico a qualcuno."
+fine
+esegui contratti_proposte.assegnatari come elenco
+imposta colleghi = []
+per ogni x in elenco.assegnatari
+  se vuoto(x.sigla)
+    avviso "{{x.nome}} non ha la sigla per i contratti: non gli si può assegnare niente."
+  altrimenti
+    imposta colleghi = colleghi + [{id: x.id, nome: x.nome, quanti: lunghezza(filtra(coda.proposte, "assegnatario_id", x.id))}]
+  fine
+fine
+imposta assegnati = 0
+per ogni p in liberi
+  scegli chi "{{p.oggetto_rup}} ({{p.rup_nome}}, {{euro(p.importo_contrattuale)}})" da colleghi valore "id" etichetta "{{voce.nome}} (ne ha {{voce.quanti}})" aiuto "Nessuna scelta: resta da prendere"
+  se non vuoto(chi)
+    esegui contratti_proposte.assegna_proposta percorso {proposta_id: p.id} corpo {assegnatario_id: chi} come fatto
+    per ogni a in fatto.avvisi
+      avviso "{{a}}"
+    fine
+    imposta assegnati = assegnati + 1
+  fine
+fine
+mostra "Assegnati {{assegnati}} affidamenti su {{lunghezza(liberi)}}."
+
+
+procedura contratti.presa.censisci_operatore
+titolo "Metti in anagrafica l'operatore scritto a mano dal RUP"
+descrizione "Trova gli affidamenti con un operatore non censito, lo aggiunge a Operatori con i dati del modulo e lo collega all'affidamento e al contratto."
+pagine contratti.presa_in_carico
+permesso usa
+durata 2
+
+esegui contratti_proposte.elenco_proposte parametri {vista: "amministrativi", stato: "inviata,presa_in_carico,creata"} come coda
+imposta senza = []
+per ogni p in coda.proposte
+  se vuoto(p.operatore_id) e non vuoto(p.operatore_nome)
+    imposta senza = senza + [p]
+  fine
+fine
+se vuoto(senza)
+  termina "Tutti gli affidamenti hanno un operatore dell'anagrafica."
+fine
+scegli p "Affidamento" da senza etichetta "{{voce.operatore_nome}} – {{voce.oggetto_rup}}" obbligatorio
+esegui contratti.elenco_operatori parametri {q: se_vuoto(p.operatore_piva, p.operatore_nome), limit: 50} come simili
+imposta operatore = nullo
+se non vuoto(simili.operatori)
+  scegli operatore "È già uno di questi?" da simili.operatori valore "id" etichetta "{{voce.denominazione}} {{voce.partita_iva}}" aiuto "Nessuna scelta: lo aggiungo"
+fine
+se vuoto(operatore)
+  chiedi nome testo "Denominazione" obbligatorio predefinito p.operatore_nome massimo 200
+  imposta tipo_proposto = "impresa"
+  se p.categoria in ["I", "E"]
+    imposta tipo_proposto = "professionista"
+  fine
+  scegli tipo "Tipo" da ["impresa", "professionista", "ente"] obbligatorio predefinito tipo_proposto
+  chiedi piva testo "Partita IVA" predefinito p.operatore_piva formato "^[0-9]{11}$"
+  chiedi cf testo "Codice fiscale" predefinito p.operatore_cf formato "^([A-Z0-9]{16}|[0-9]{11})$"
+  chiedi pec testo "PEC" massimo 150
+  conferma "Aggiungo {{nome}} agli operatori?"
+  esegui contratti.nuovo_operatore corpo {denominazione: nome, tipo: tipo, partita_iva: piva, codice_fiscale: cf, pec: pec} come nuovo
+  imposta operatore = nuovo.id
+fine
+esegui contratti_proposte.collega_operatore percorso {proposta_id: p.id} corpo {operatore_id: operatore} come fatto
+mostra "{{fatto.denominazione}} collegato all'affidamento. Contratto: {{se_vuoto(fatto.contratto_codice, "non ancora creato")}}."

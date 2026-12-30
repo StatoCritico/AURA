@@ -1,0 +1,560 @@
+# Energia: contatori, consumi, convenzioni di fornitura con i punti e i moduli di adesione.
+
+procedura energia.contatori.nuovo
+titolo "Registra un contatore (POD, PDR)"
+descrizione "Chiede vettore, codice del punto, sede e dati tecnici, controlla che il punto non ci sia già e lo aggiunge, anche a una convenzione attiva."
+pagine energia.contatori, "energia.contatori#Contatori"
+permesso usa
+durata 4
+
+apri "energia.contatori#Contatori"
+scegli vettore "Vettore" da ["Energia elettrica", "Gas", "Acqua", "Teleriscaldamento", "Teleraffrescamento", "Vapore"] obbligatorio predefinito "Energia elettrica"
+se vettore = "Energia elettrica"
+  chiedi codice testo "POD" obbligatorio formato "^[Ii][Tt][0-9]{3}[Ee][0-9]{8}$" aiuto "IT, tre cifre, E, otto cifre"
+altrimenti se vettore = "Gas"
+  chiedi codice testo "PDR" obbligatorio formato "^[0-9]{14}$" aiuto "14 cifre"
+altrimenti
+  chiedi codice testo "Codice del punto" obbligatorio massimo 40 aiuto "Quello scritto in bolletta"
+fine
+esegui patrimonio.elenco percorso {tabella: "energia_contatori"} parametri {"f.vettore": vettore, "f.codice": maiuscolo(codice)} come uguali
+se uguali.totale > 0
+  fallisci "Il contatore {{maiuscolo(codice)}} c'è già ({{uguali.righe[0].stato}}): cercalo nella tabella."
+fine
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.dismessa": "0", per_pagina: 1000, ordina: "codice"} come sedi
+scegli sede "Sede" da sedi.righe etichetta "{{voce.codice}} – {{voce.denominazione}}" obbligatorio
+chiedi descrizione testo "Descrizione" massimo 200 aiuto "Che cosa alimenta"
+chiedi indirizzo testo "Indirizzo di fornitura" massimo 200 predefinito sede.indirizzo
+chiedi comune testo "Comune di fornitura" massimo 100 predefinito sede.localita
+imposta tensione = nullo
+imposta impegnata = nullo
+imposta disponibile = nullo
+se vettore = "Energia elettrica"
+  chiedi tensione numero "Tensione (V)" minimo 100 massimo 400000 predefinito 400 aiuto "230 o 400 in bassa tensione, 15000 in media"
+  chiedi impegnata numero "Potenza impegnata (kW)" minimo 0
+  chiedi disponibile numero "Potenza disponibile (kW)" minimo 0
+fine
+chiedi matricola testo "Matricola del contatore" massimo 40
+chiedi fornitore testo "Fornitore attuale" massimo 150
+chiedi consumo numero "Consumo annuo stimato" minimo 0 aiuto "kWh per l'energia elettrica, Smc per il gas, m³ per l'acqua. Serve finché non ci sono i consumi veri"
+chiedi attivazione data "Attivo dal"
+esegui patrimonio.crea percorso {tabella: "energia_contatori"} corpo {vettore: vettore, codice: codice, sede_id: sede.id, stato: "attivo", descrizione: descrizione, indirizzo: indirizzo, comune: comune, tensione_v: tensione, potenza_impegnata_kw: impegnata, potenza_disponibile_kw: disponibile, matricola: matricola, fornitore: fornitore, consumo_annuo: consumo, data_attivazione: attivazione} come contatore
+esegui patrimonio.elenco percorso {tabella: "energia_convenzioni"} parametri {"f.vettore": vettore, "f.stato": "in adesione|attiva", per_pagina: 1000} come convenzioni
+se non vuoto(convenzioni.righe)
+  scegli z "A quale convenzione aggiungerlo?" da convenzioni.righe etichetta "{{voce.nome}} {{voce.lotto}} – {{voce.fornitore}} ({{voce.stato}})" aiuto "Lascia vuoto se non aderisce"
+  se non vuoto(z)
+    esegui patrimonio.crea percorso {tabella: "energia_convenzioni_punti"} corpo {convenzione_id: z.id, contatore_id: contatore.id, data_inizio: attivazione}
+  fine
+fine
+mostra "Contatore {{contatore.codice}} registrato nella sede {{sede.codice}}."
+
+
+procedura energia.contatori.importa
+titolo "Importa i contatori da Excel o CSV"
+descrizione "Carica il foglio dei consumi dell'ufficio, un modulo di adesione già compilato, l'elenco delle agevolazioni o il CSV di AURA e aggiorna i contatori."
+pagine "energia.contatori#Contatori", energia.contatori
+permesso usa
+durata 10
+
+apri "energia.contatori#Contatori"
+chiama energia.importa.foglio con {tabella: "energia_contatori"} come esito
+mostra "Ora puoi caricare anche i consumi con «Importa i consumi dei contatori»."
+
+
+procedura energia.contatori.importa_consumi
+titolo "Importa i consumi dei contatori"
+descrizione "Carica il foglio delle fatture o dei consumi, o il CSV di AURA, mostra anni e punti riconosciuti e quelli che non sono fra i contatori, poi salva."
+pagine "energia.contatori#Consumi", energia.contatori
+permesso usa
+durata 5
+
+apri "energia.contatori#Consumi"
+chiedi serve_modello si_no "Ti serve il modello CSV vuoto da compilare?" predefinito falso aiuto "Rispondi no se hai il foglio dell'ufficio"
+se serve_modello
+  esegui energia.modello_csv parametri {tabella: "energia_consumi"} come modello
+  scarica modello
+  istruzione "Compila una riga per contatore e mese. Per un totale annuo scrivi 0 nel mese. Nella colonna «tabella» lascia energia_consumi."
+fine
+carica foglio "Foglio dei consumi" tipi "xlsx, xls, xlsm, csv" obbligatorio
+esegui energia_forniture.importa_consumi file {file: foglio} come anteprima
+tabella anteprima.anni titolo "Consumi riconosciuti" colonne {"Vettore": "vettore", "Anno": "anno", "Righe": "righe"}
+per ogni a in anteprima.avvisi
+  avviso a
+fine
+se non vuoto(anteprima.contatori_mancanti)
+  tabella anteprima.contatori_mancanti titolo "Punti che non sono fra i contatori" colonne {"Vettore": "vettore", "Codice": "codice", "Righe": "righe"}
+  avviso "{{lunghezza(anteprima.contatori_mancanti)}} punti non sono in archivio: i loro consumi non si salvano. Prima importa o registra i contatori."
+fine
+imposta c = anteprima.conteggi
+se c.nuove + c.aggiornate = 0
+  termina "Nessun consumo nuovo: {{c.invariate}} già presenti, {{c.senza_contatore}} senza contatore."
+fine
+mostra "{{c.nuove}} consumi nuovi, {{c.aggiornate}} da aggiornare, {{c.invariate}} già uguali."
+esegui energia_forniture.importa_consumi modulo {conferma: 1} file {file: foglio} come fatto
+mostra "Salvati {{fatto.conteggi.nuove}} consumi nuovi e {{fatto.conteggi.aggiornate}} aggiornati."
+
+
+procedura energia.contatori.consumi_mancanti
+titolo "Contatori senza i consumi di un anno"
+descrizione "Confronta i contatori attivi di un vettore con i consumi dell'anno e dice a chi mancano tutti o alcuni mesi."
+pagine "energia.contatori#Consumi", energia.contatori
+permesso mostra
+durata 2
+
+scegli vettore "Vettore" da ["Energia elettrica", "Gas", "Acqua", "Teleriscaldamento", "Teleraffrescamento", "Vapore"] obbligatorio predefinito "Energia elettrica"
+chiedi anno_scelto numero "Anno" obbligatorio predefinito anno(oggi()) - 1 minimo 2000 massimo anno(oggi())
+esegui patrimonio.elenco percorso {tabella: "energia_contatori"} parametri {"f.vettore": vettore, "f.stato": "attivo", per_pagina: 1000, ordina: "codice"} come contatori
+se vuoto(contatori.righe)
+  termina "Non ci sono contatori attivi di {{minuscolo(vettore)}}."
+fine
+se contatori.totale > 1000
+  avviso "I contatori sono {{contatori.totale}}: ne controllo i primi 1.000."
+fine
+imposta righe = []
+per ogni k in contatori.righe
+  esegui patrimonio.elenco percorso {tabella: "energia_consumi"} parametri {"f.contatore_id": k.id, "f.anno": anno_scelto, per_pagina: 100} come consumi
+  imposta mesi = unici(estrai(consumi.righe, "mese"))
+  se non (0 in mesi) e lunghezza(mesi) < 12
+    imposta mancano = []
+    per ogni m in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+      se non (m in mesi)
+        imposta mancano = mancano + [m]
+      fine
+    fine
+    imposta righe = righe + [{codice: k.codice, sede: contatori.etichette.sede_id[testo(k.sede_id)], fornitore: k.fornitore, quanti: lunghezza(mesi), mesi: unisci(mancano, ", ")}]
+  fine
+fine
+se vuoto(righe)
+  termina "Consumi {{intero(anno_scelto)}} completi per {{lunghezza(contatori.righe)}} contatori."
+fine
+tabella righe titolo "Consumi {{intero(anno_scelto)}} che mancano – {{vettore}}" colonne {"Codice": "codice", "Sede": "sede", "Fornitore": "fornitore", "Mesi presenti": "quanti", "Mesi mancanti": "mesi"}
+mostra "{{lunghezza(righe)}} contatori incompleti su {{lunghezza(contatori.righe)}}."
+
+
+procedura energia.contatori.confronto
+titolo "Confronta i consumi di due anni in una sede"
+descrizione "Somma i consumi di ogni contatore della sede in due anni e mostra la differenza, in quantità e in percentuale."
+pagine "energia.contatori#Consumi", energia.sedi
+permesso mostra
+durata 1
+
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {limite: 5000} come sedi
+scegli sede "Sede" da sedi.voci obbligatorio
+chiedi primo_anno numero "Primo anno" obbligatorio predefinito anno(oggi()) - 2 minimo 2000 massimo 2100
+chiedi secondo_anno numero "Secondo anno" obbligatorio predefinito anno(oggi()) - 1 minimo 2000 massimo 2100
+esegui patrimonio.elenco percorso {tabella: "energia_contatori"} parametri {"f.sede_id": sede.id, per_pagina: 1000, ordina: "vettore"} come contatori
+se vuoto(contatori.righe)
+  termina "La sede {{sede.etichetta}} non ha contatori."
+fine
+imposta righe = []
+per ogni k in contatori.righe
+  esegui patrimonio.elenco percorso {tabella: "energia_consumi"} parametri {"f.contatore_id": k.id, "f.anno": "{{intero(primo_anno)}}|{{intero(secondo_anno)}}", per_pagina: 1000} come consumi
+  imposta valori = []
+  per ogni a in [primo_anno, secondo_anno]
+    # una fonte sola: quella con più righe; il totale annuo (mese 0) vale più dei mesi
+    imposta migliori = []
+    imposta dell_anno = filtra(consumi.righe, "anno", a)
+    per ogni f in unici(estrai(dell_anno, "fonte"))
+      imposta sue = filtra(dell_anno, "fonte", f)
+      se lunghezza(sue) > lunghezza(migliori)
+        imposta migliori = sue
+      fine
+    fine
+    imposta annuo = trova(migliori, "mese", 0)
+    se annuo.consumo != nullo
+      imposta valori = valori + [annuo.consumo]
+    altrimenti se vuoto(migliori)
+      imposta valori = valori + [nullo]
+    altrimenti
+      imposta valori = valori + [arrotonda(somma(migliori, "consumo"), 2)]
+    fine
+  fine
+  imposta differenza = nullo
+  imposta percento = nullo
+  se valori[0] != nullo e valori[1] != nullo
+    imposta differenza = arrotonda(valori[1] - valori[0], 2)
+    se valori[0] > 0
+      imposta percento = "{{arrotonda(differenza / valori[0] * 100, 1)}} %"
+    fine
+  fine
+  imposta righe = righe + [{vettore: k.vettore, codice: k.codice, descrizione: k.descrizione, a: valori[0], b: valori[1], differenza: differenza, percento: percento, unita: consumi.righe[0].unita}]
+fine
+tabella righe titolo "{{sede.etichetta}}: consumi {{intero(primo_anno)}} e {{intero(secondo_anno)}}" colonne {"Vettore": "vettore", "Codice": "codice", "Descrizione": "descrizione", "Primo anno": "a", "Secondo anno": "b", "Differenza": "differenza", "Variazione": "percento", "Unità": "unita"}
+mostra "Se in un anno mancano dei mesi il confronto non è alla pari: controllalo con «Contatori senza i consumi di un anno»."
+
+
+procedura energia.contatori.sede
+titolo "Collega alle sedi i contatori che non l'hanno"
+descrizione "Mostra uno alla volta i contatori attivi senza sede, con il loro indirizzo, e salva la sede che scegli."
+pagine energia.contatori, "energia.contatori#Contatori"
+permesso usa
+durata 5
+
+esegui patrimonio.elenco percorso {tabella: "energia_contatori"} parametri {"f.sede_id": "_vuoto", "f.stato": "attivo", per_pagina: 200, ordina: "comune"} come senza
+se vuoto(senza.righe)
+  termina "Tutti i contatori attivi hanno la sede."
+fine
+tabella senza.righe titolo "Contatori senza sede" colonne {"Vettore": "vettore", "Codice": "codice", "Descrizione": "descrizione", "Indirizzo": "indirizzo", "Comune": "comune"}
+scegli scelti "Quali sistemi adesso?" da senza.righe etichetta "{{voce.codice}} – {{voce.indirizzo}} {{voce.comune}} {{voce.descrizione}}" multiplo obbligatorio
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {limite: 5000} come sedi
+imposta fatti = 0
+per ogni k in scelti
+  scegli sede_id "Sede di {{k.codice}} ({{k.indirizzo}} {{k.civico}}, {{k.comune}})" da sedi.voci valore "id" aiuto "Vuoto per saltarlo"
+  se non vuoto(sede_id)
+    esegui patrimonio.modifica percorso {tabella: "energia_contatori", id_: k.id} corpo {sede_id: sede_id}
+    imposta fatti = fatti + 1
+  fine
+fine
+mostra "{{fatti}} contatori collegati. Senza sede ne restano {{senza.totale - fatti}}."
+
+
+procedura energia.contatori.chiudi
+titolo "Registra la cessazione di un contatore"
+descrizione "Segna cessato un contatore disattivato, con la data, e chiude la sua adesione alle convenzioni in corso."
+pagine energia.contatori, "energia.contatori#Contatori", "energia.utenze#Punti"
+permesso usa
+durata 2
+
+chiedi cerca testo "Codice, matricola o indirizzo del contatore" obbligatorio minimo 3 aiuto "Basta una parte"
+esegui patrimonio.elenco percorso {tabella: "energia_contatori"} parametri {q: cerca, "f.stato": "attivo", per_pagina: 200} come trovati
+se vuoto(trovati.righe)
+  termina "Nessun contatore attivo con «{{cerca}}»."
+fine
+scegli k "Contatore da chiudere" da trovati.righe etichetta "{{voce.vettore}} {{voce.codice}} – {{trovati.etichette.sede_id[testo(voce.sede_id)]}} {{voce.descrizione}}" obbligatorio
+chiedi quando data "Data di cessazione" obbligatorio predefinito oggi() massimo oggi()
+chiedi nota testo "Motivo" massimo 300 aiuto "Per esempio: sede chiusa, contatore unificato"
+esegui patrimonio.elenco percorso {tabella: "energia_convenzioni_punti"} parametri {"f.contatore_id": k.id, per_pagina: 100} come adesioni
+imposta aperte = []
+per ogni p in adesioni.righe
+  se vuoto(p.data_fine) o p.data_fine > quando
+    imposta aperte = aperte + [p]
+  fine
+fine
+conferma "Chiudo {{k.codice}} dal {{data_it(quando)}} e {{lunghezza(aperte)}} adesioni a convenzioni?"
+imposta note = se_vuoto(k.note, "")
+se non vuoto(nota)
+  imposta note = spazi("{{note}} Cessato il {{data_it(quando)}}: {{nota}}")
+fine
+esegui patrimonio.modifica percorso {tabella: "energia_contatori", id_: k.id} corpo {stato: "cessato", data_cessazione: quando, note: note}
+per ogni p in aperte
+  esegui patrimonio.modifica percorso {tabella: "energia_convenzioni_punti", id_: p.id} corpo {data_fine: quando}
+fine
+mostra "Contatore {{k.codice}} cessato il {{data_it(quando)}}."
+
+
+procedura energia.contatori.agevolazioni
+titolo "Prepara l'elenco delle agevolazioni IVA e accise"
+descrizione "Controlla i contatori agevolati senza licenza, ufficio delle dogane o attività e scarica l'elenco Excel da mandare al fornitore."
+pagine energia.contatori, "energia.contatori#Contatori", "energia.utenze#Moduli di adesione"
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "energia_contatori"} parametri {"f.stato": "attivo", "f.accise": "Agevolate|Esente", per_pagina: 1000} come agevolati
+imposta righe = []
+per ogni k in agevolati.righe
+  imposta manca = []
+  se vuoto(k.licenza)
+    imposta manca = manca + ["licenza"]
+  fine
+  se vuoto(k.ufficio_adm)
+    imposta manca = manca + ["ufficio delle dogane"]
+  fine
+  se vuoto(k.attivita_agevolata)
+    imposta manca = manca + ["attività nel sito"]
+  fine
+  se vuoto(k.matricola)
+    imposta manca = manca + ["matricola"]
+  fine
+  se non vuoto(manca)
+    imposta righe = righe + [{codice: k.codice, vettore: k.vettore, sede: agevolati.etichette.sede_id[testo(k.sede_id)], manca: unisci(manca, ", ")}]
+  fine
+fine
+se non vuoto(righe)
+  tabella righe titolo "Contatori agevolati da completare" colonne {"Vettore": "vettore", "Codice": "codice", "Sede": "sede", "Che cosa manca": "manca"}
+  avviso "{{lunghezza(righe)}} contatori hanno dati che mancano: nell'elenco le celle restano vuote."
+fine
+esegui energia_forniture.agevolazioni come foglio
+scarica foglio "Agevolazioni IVA e accise {{data_it(oggi())}}"
+mostra "Elenco pronto: contiene i {{agevolati.totale}} contatori con le accise agevolate o esenti e quelli con l'IVA diversa dal 22%."
+
+
+procedura energia.utenze.nuova
+titolo "Registra una convenzione di fornitura"
+descrizione "Chiede vettore, lotto, fornitore, CIG e date, crea la convenzione e fa scegliere subito i contatori che aderiscono."
+pagine energia.utenze, "energia.utenze#Convenzioni"
+permesso usa
+durata 6
+
+apri "energia.utenze#Convenzioni"
+chiedi nome testo "Convenzione" obbligatorio massimo 150 aiuto "Per esempio: Energia elettrica 19, Gas naturale 2027"
+scegli vettore "Vettore" da ["Energia elettrica", "Gas", "Acqua", "Teleriscaldamento", "Teleraffrescamento", "Vapore"] obbligatorio predefinito "Energia elettrica"
+chiedi centrale testo "Centrale di committenza" massimo 100 aiuto "Consip, Intercent-ER…"
+chiedi lotto testo "Lotto" massimo 20
+imposta classe = nullo
+se vettore = "Energia elettrica"
+  scegli classe "Classe di tensione del lotto" da ["BT", "MT", "AT"] aiuto "Vuota se il lotto le comprende tutte"
+fine
+chiedi fornitore testo "Fornitore" massimo 150
+scegli stato "Stato" da ["in adesione", "attiva"] obbligatorio predefinito "in adesione"
+chiedi inizio data "Inizio della fornitura"
+chiedi fine_ data "Fine della fornitura" minimo inizio predefinito aggiungi_giorni(aggiungi_mesi(se_vuoto(inizio, oggi()), 12), -1)
+scegli prezzo "Tipo di prezzo" da ["Fisso", "Variabile", "Misto"]
+chiedi cig testo "CIG della convenzione" formato "^[A-Za-z0-9]{10}$" aiuto "10 caratteri"
+chiedi derivato testo "CIG derivato" formato "^[A-Za-z0-9]{10}$"
+chiedi ordine testo "Numero dell'ordine" massimo 40
+chiedi determina testo "Determina" massimo 60
+imposta data_determina = nullo
+se non vuoto(determina)
+  chiedi data_determina data "Data della determina"
+fine
+esegui patrimonio.crea percorso {tabella: "energia_convenzioni"} corpo {nome: nome, vettore: vettore, centrale: centrale, lotto: lotto, classe_tensione: classe, fornitore: fornitore, stato: stato, data_inizio: inizio, data_fine: fine_, tipo_prezzo: prezzo, cig: cig, cig_derivato: derivato, numero_ordine: ordine, determina: determina, data_determina: data_determina} come z
+mostra "Convenzione «{{nome}}» registrata."
+chiedi punti si_no "Vuoi scegliere adesso i contatori che aderiscono?" predefinito vero
+se punti
+  chiama energia.utenze.scegli_punti con {convenzione_id: z.id}
+fine
+
+
+procedura energia.utenze.scegli_punti
+titolo "Scegli i contatori di una convenzione"
+descrizione "Mostra i contatori del vettore, con i consumi dell'ultimo anno, e salva quelli che aderiscono; chi togli non viene cancellato ma chiuso."
+pagine "energia.utenze#Punti", energia.utenze, "energia.utenze#Moduli di adesione"
+permesso usa
+durata 5
+parametri convenzione_id
+
+se vuoto(convenzione_id)
+  esegui patrimonio.elenco percorso {tabella: "energia_convenzioni"} parametri {"f.stato": "in adesione|attiva", per_pagina: 1000} come convenzioni
+  se vuoto(convenzioni.righe)
+    termina "Non ci sono convenzioni attive o in adesione: registrane una."
+  fine
+  scegli convenzione_id "Convenzione" da convenzioni.righe valore "id" etichetta "{{voce.nome}} {{voce.lotto}} – {{voce.vettore}} ({{voce.stato}})" obbligatorio
+fine
+esegui energia_forniture.punti percorso {convenzione_id: convenzione_id} come elenco
+se vuoto(elenco.contatori)
+  termina "Non ci sono contatori attivi di {{minuscolo(elenco.convenzione.vettore)}}: prima registrali o importali."
+fine
+imposta visibili = elenco.contatori
+imposta fuori = []
+se non vuoto(elenco.convenzione.classe_tensione)
+  imposta visibili = []
+  per ogni k in elenco.contatori
+    se k.classe_tensione = elenco.convenzione.classe_tensione o vuoto(k.classe_tensione) o k.aderente
+      imposta visibili = visibili + [k]
+    fine
+  fine
+  mostra "Il lotto è in {{elenco.convenzione.classe_tensione}}: vedi i contatori di questa classe e quelli senza la tensione."
+fine
+se vuoto(visibili)
+  termina "Nessun contatore della classe di tensione del lotto."
+fine
+scegli scelti "Contatori che aderiscono" da visibili valore "id" etichetta "{{voce.codice}} – {{voce.indirizzo}} {{voce.comune}} ({{se_vuoto(voce.ultimo_consumo, "consumo non noto")}})" multiplo obbligatorio predefinito estrai(filtra(elenco.contatori, "aderente", vero), "id")
+imposta prima = lunghezza(filtra(elenco.contatori, "aderente", vero))
+conferma "«{{elenco.convenzione.nome}}»: da {{prima}} a {{lunghezza(scelti)}} contatori. Salvo?"
+esegui energia_forniture.scegli_punti percorso {convenzione_id: convenzione_id} corpo {contatori: scelti} come esito
+mostra "Punti salvati: {{esito.aggiunti}} aggiunti, {{esito.tolti}} tolti, {{esito.totale}} in tutto."
+
+
+procedura energia.utenze.scadenze
+titolo "Controlla convenzioni in scadenza e contatori scoperti"
+descrizione "Elenca le convenzioni che finiscono presto o segnate attive ma già finite, e i contatori di energia elettrica e gas senza una fornitura in corso."
+pagine "energia.utenze#Convenzioni", energia.utenze, "energia.utenze#Punti", energia.contatori
+permesso mostra
+durata 2
+
+chiedi mesi numero "Entro quanti mesi?" obbligatorio predefinito 6 minimo 1 massimo 60
+imposta limite = aggiungi_mesi(oggi(), mesi)
+esegui patrimonio.elenco percorso {tabella: "energia_convenzioni"} parametri {per_pagina: 1000} come convenzioni
+imposta in_scadenza = []
+imposta fine_di = {}
+per ogni z in convenzioni.righe
+  imposta fine_di = con(fine_di, {"{{z.id}}": se_vuoto(z.data_fine, "9999-12-31")})
+  se z.stato in ["in adesione", "attiva"] e z.data_fine <= limite
+    imposta in_scadenza = in_scadenza + [z]
+  fine
+fine
+se vuoto(in_scadenza)
+  mostra "Nessuna convenzione finisce entro il {{data_it(limite)}}."
+altrimenti
+  tabella ordina(in_scadenza, "data_fine") titolo "Convenzioni che finiscono entro il {{data_it(limite)}}" colonne {"Convenzione": "nome", "Lotto": "lotto", "Vettore": "vettore", "Fornitore": "fornitore", "Fine": "{{data_it(voce.data_fine)}}", "Stato": "stato"}
+fine
+imposta coperti = []
+imposta pagina = 1
+imposta avanti = vero
+mentre avanti
+  esegui patrimonio.elenco percorso {tabella: "energia_convenzioni_punti"} parametri {per_pagina: 1000, pagina: pagina} come punti
+  per ogni p in punti.righe
+    se se_vuoto(p.data_fine, fine_di[testo(p.convenzione_id)]) >= oggi()
+      imposta coperti = coperti + [p.contatore_id]
+    fine
+  fine
+  imposta avanti = pagina * 1000 < punti.totale
+  imposta pagina = pagina + 1
+fine
+imposta scoperti = []
+per ogni vettore in ["Energia elettrica", "Gas"]
+  esegui patrimonio.elenco percorso {tabella: "energia_contatori"} parametri {"f.stato": "attivo", "f.vettore": vettore, per_pagina: 1000, ordina: "codice"} come contatori
+  per ogni k in contatori.righe
+    se non (k.id in coperti)
+      imposta scoperti = scoperti + [{vettore: k.vettore, codice: k.codice, sede: contatori.etichette.sede_id[testo(k.sede_id)], fornitore: k.fornitore}]
+    fine
+  fine
+fine
+se vuoto(scoperti)
+  termina "Tutti i contatori attivi di energia elettrica e gas hanno una convenzione in corso."
+fine
+tabella scoperti titolo "Contatori senza una convenzione in corso" colonne {"Vettore": "vettore", "Codice": "codice", "Sede": "sede", "Fornitore": "fornitore"}
+mostra "{{lunghezza(in_scadenza)}} convenzioni in scadenza, {{lunghezza(scoperti)}} contatori senza convenzione."
+
+
+procedura energia.utenze.rinnova
+titolo "Rinnova una convenzione con gli stessi contatori"
+descrizione "Crea la convenzione dell'anno dopo a partire da quella che finisce, copia i contatori ancora attivi. La vecchia resta attiva fino alla sua data di fine, poi AURA la segna scaduta da sola."
+pagine energia.utenze, "energia.utenze#Convenzioni", "energia.utenze#Punti"
+permesso usa
+durata 5
+
+esegui patrimonio.elenco percorso {tabella: "energia_convenzioni"} parametri {per_pagina: 1000, ordina: "data_fine", verso: "desc"} come convenzioni
+se vuoto(convenzioni.righe)
+  termina "Non ci sono convenzioni da rinnovare."
+fine
+scegli z "Convenzione da rinnovare" da convenzioni.righe etichetta "{{voce.nome}} {{voce.lotto}} – {{voce.vettore}}, fino al {{data_it(voce.data_fine)}}" obbligatorio
+imposta partenza = oggi()
+se non vuoto(z.data_fine)
+  imposta partenza = aggiungi_giorni(z.data_fine, 1)
+fine
+chiedi nome testo "Nome della nuova convenzione" obbligatorio massimo 150
+chiedi lotto testo "Lotto" massimo 20 predefinito z.lotto
+chiedi fornitore testo "Fornitore" massimo 150 aiuto "Quello vecchio era {{se_vuoto(z.fornitore, "non indicato")}}"
+chiedi inizio data "Inizio della fornitura" obbligatorio predefinito partenza
+chiedi fine_ data "Fine della fornitura" obbligatorio minimo inizio predefinito aggiungi_giorni(aggiungi_mesi(inizio, 12), -1)
+chiedi cig testo "CIG della convenzione" formato "^[A-Za-z0-9]{10}$"
+esegui energia_forniture.punti percorso {convenzione_id: z.id} come vecchi
+imposta attivi = []
+imposta cessati = []
+per ogni k in vecchi.contatori
+  se k.aderente e k.stato = "attivo"
+    imposta attivi = attivi + [k.id]
+  altrimenti se k.aderente
+    imposta cessati = cessati + [k.codice]
+  fine
+fine
+se non vuoto(cessati)
+  avviso "Contatori cessati che non passano alla nuova convenzione: {{unisci(cessati, ", ")}}."
+fine
+conferma "Creo «{{nome}}» dal {{data_it(inizio)}} al {{data_it(fine_)}} con {{lunghezza(attivi)}} contatori?"
+esegui patrimonio.crea percorso {tabella: "energia_convenzioni"} corpo {nome: nome, vettore: z.vettore, centrale: z.centrale, lotto: lotto, classe_tensione: z.classe_tensione, fornitore: fornitore, stato: "in adesione", data_inizio: inizio, data_fine: fine_, tipo_prezzo: z.tipo_prezzo, cig: cig} come nuova
+esegui energia_forniture.scegli_punti percorso {convenzione_id: nuova.id} corpo {contatori: attivi} come esito
+se z.stato in ["in adesione", "attiva"]
+  se vuoto(z.data_fine)
+    avviso "«{{z.nome}}» non ha la data di fine: scrivila in Convenzioni, altrimenti resta attiva."
+  altrimenti se z.data_fine >= oggi()
+    mostra "«{{z.nome}}» resta attiva fino al {{data_it(z.data_fine)}}, poi diventa scaduta da sola."
+  fine
+fine
+mostra "«{{nome}}» creata con {{esito.totale}} contatori. Per il modulo della centrale usa «Prepara il modulo di adesione»."
+
+
+procedura energia.utenze.volumi
+titolo "Scrivi i volumi dei punti di una convenzione"
+descrizione "Mostra i punti con il consumo noto, segnala quelli senza e fa scrivere il volume annuo stimato, che nel modulo prevale sui consumi."
+pagine "energia.utenze#Punti", "energia.utenze#Moduli di adesione"
+permesso usa
+durata 5
+
+esegui patrimonio.elenco percorso {tabella: "energia_convenzioni"} parametri {"f.stato": "in adesione|attiva", per_pagina: 1000} come convenzioni
+se vuoto(convenzioni.righe)
+  termina "Non ci sono convenzioni attive o in adesione."
+fine
+scegli convenzione_id "Convenzione" da convenzioni.righe valore "id" etichetta "{{voce.nome}} {{voce.lotto}} – {{voce.vettore}}" obbligatorio
+esegui energia_forniture.punti percorso {convenzione_id: convenzione_id} come elenco
+imposta aderenti = filtra(elenco.contatori, "aderente", vero)
+se vuoto(aderenti)
+  termina "La convenzione non ha ancora punti: usa «Scegli i contatori di una convenzione»."
+fine
+tabella aderenti titolo "Punti di «{{elenco.convenzione.nome}}»" colonne {"Codice": "codice", "Sede": "sede", "Ultimo anno": "ultimo_anno", "Consumo noto": "ultimo_consumo", "Stima del contatore": "consumo_annuo", "Volume scritto": "volume_stimato"}
+imposta senza = []
+per ogni k in aderenti
+  se vuoto(k.ultimo_consumo) e vuoto(k.consumo_annuo) e vuoto(k.volume_stimato)
+    imposta senza = senza + [k.id]
+  fine
+fine
+mostra "Punti senza alcun consumo: {{lunghezza(senza)}}."
+scegli scelti "Per quali punti scrivi il volume?" da aderenti etichetta "{{voce.codice}} – {{voce.sede}} (ora {{se_vuoto(voce.volume_stimato, se_vuoto(voce.ultimo_consumo, "niente"))}})" multiplo predefinito filtra(aderenti, "ultimo_consumo", nullo)
+se vuoto(scelti)
+  termina "Nessun volume cambiato."
+fine
+esegui patrimonio.elenco percorso {tabella: "energia_convenzioni_punti"} parametri {"f.convenzione_id": convenzione_id, per_pagina: 1000} come punti
+imposta fatti = 0
+per ogni k in scelti
+  chiedi volume numero "Volume annuo di {{k.codice}} ({{k.sede}})" minimo 0 predefinito se_vuoto(k.volume_stimato, k.consumo_annuo) aiuto "kWh, Smc o m³ secondo il vettore. Vuoto: valgono i consumi veri"
+  imposta p = trova(punti.righe, "contatore_id", k.id)
+  se non vuoto(p) e volume != p.volume_stimato
+    esegui patrimonio.modifica percorso {tabella: "energia_convenzioni_punti", id_: p.id} corpo {volume_stimato: volume}
+    imposta fatti = fatti + 1
+  fine
+fine
+mostra "{{fatti}} volumi salvati."
+
+
+procedura energia.utenze.modulo
+titolo "Prepara il modulo di adesione"
+descrizione "Controlla che i punti abbiano i dati chiesti dalla centrale di committenza e ti accompagna a caricare, controllare e scaricare il modulo Excel compilato."
+pagine "energia.utenze#Moduli di adesione", energia.utenze
+permesso usa
+durata 10
+
+esegui patrimonio.elenco percorso {tabella: "energia_convenzioni"} parametri {"f.stato": "in adesione|attiva", "f.vettore": "Energia elettrica|Gas", per_pagina: 1000} come convenzioni
+se vuoto(convenzioni.righe)
+  termina "Non ci sono convenzioni di energia elettrica o gas in adesione: registrane una."
+fine
+scegli z "Convenzione" da convenzioni.righe etichetta "{{voce.nome}} {{voce.lotto}} – {{voce.vettore}} ({{voce.stato}})" obbligatorio
+esegui energia_forniture.punti percorso {convenzione_id: z.id} come elenco
+imposta ids = estrai(filtra(elenco.contatori, "aderente", vero), "id")
+se vuoto(ids)
+  mostra "La convenzione non ha ancora punti: sceglili adesso."
+  chiama energia.utenze.scegli_punti con {convenzione_id: z.id}
+  esegui energia_forniture.punti percorso {convenzione_id: z.id} come elenco
+  imposta ids = estrai(filtra(elenco.contatori, "aderente", vero), "id")
+fine
+esegui patrimonio.elenco percorso {tabella: "energia_contatori"} parametri {"f.vettore": z.vettore, per_pagina: 1000} come contatori
+imposta richiesti = [{c: "indirizzo", n: "indirizzo"}, {c: "comune", n: "comune"}, {c: "cap", n: "CAP"}, {c: "provincia", n: "provincia"}]
+se z.vettore = "Energia elettrica"
+  imposta richiesti = richiesti + [{c: "tensione_v", n: "tensione"}, {c: "potenza_impegnata_kw", n: "potenza impegnata"}]
+altrimenti
+  imposta richiesti = richiesti + [{c: "remi", n: "REMI"}, {c: "categoria_uso", n: "categoria d'uso"}, {c: "classe_misuratore", n: "classe del misuratore"}]
+fine
+imposta righe = []
+per ogni k in contatori.righe
+  se k.id in ids
+    imposta manca = []
+    per ogni r in richiesti
+      se vuoto(k[r.c])
+        imposta manca = manca + [r.n]
+      fine
+    fine
+    se non vuoto(manca)
+      imposta righe = righe + [{codice: k.codice, sede: contatori.etichette.sede_id[testo(k.sede_id)], manca: unisci(manca, ", ")}]
+    fine
+  fine
+fine
+se non vuoto(righe)
+  tabella righe titolo "Dati che di solito il modulo chiede e che mancano" colonne {"Codice": "codice", "Sede": "sede", "Che cosa manca": "manca"}
+  conferma "Mancano dati a {{lunghezza(righe)}} punti su {{lunghezza(ids)}}. Vado avanti lo stesso?"
+fine
+apri "energia.utenze#Moduli di adesione"
+istruzione "Scegli la convenzione «{{z.nome}} {{z.lotto}}» e premi «Carica il modulo Excel»: va bene quello vuoto della centrale o quello dell'anno prima."
+istruzione "Guarda le colonne con l'asterisco senza un dato: scegli il dato di AURA o scrivi il «Valore per tutti». Completa i dati dell'ente e scegli come riempire i mesi."
+istruzione "Premi «Controlla i dati», leggi che cosa manca, poi «Scarica il modulo compilato». Le tue scelte restano per l'anno prossimo."
+mostra "Prima di mandare il modulo aprilo in Excel e controllalo: AURA non lo invia."
+
+
+procedura energia.utenze.importa
+titolo "Importa le convenzioni di fornitura da un CSV"
+descrizione "Scarica il modello, carica l'elenco delle convenzioni compilato e lo salva dopo la conferma; quelle con lo stesso nome e lotto si aggiornano."
+pagine "energia.utenze#Convenzioni"
+permesso usa
+durata 8
+
+apri "energia.utenze#Convenzioni"
+chiama energia.importa.foglio con {tabella: "energia_convenzioni"} come esito
+mostra "Ora scegli i contatori di ogni convenzione con «Scegli i contatori di una convenzione»."

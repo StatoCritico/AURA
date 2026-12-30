@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../comune/avviso_costruzione.dart';
 import '../comuni.dart';
 import '../permessi.dart';
+import '../scarica_tabella.dart';
 import 'api_patrimonio.dart';
 import 'identifica_schede.dart';
 import 'mappa_page.dart';
@@ -96,6 +98,7 @@ class _PatrimonioPageState extends State<PatrimonioPage> with SingleTickerProvid
     PaginaTabella(tabella: 'comuni', filtriSuperiori: [FiltroSuperiore('ambito_id', 'ambiti', 'Ambito')]),
     PaginaTabella(tabella: 'padiglioni', filtriSuperiori: [
       FiltroSuperiore('sede_id', 'sedi', 'Sede (solo divise in padiglioni)', filtriVoci: {'con_padiglioni': '1'}),
+      filtroLavori,
     ]),
     PaginaTabella(tabella: 'catasto', filtriSuperiori: [FiltroSuperiore('sede_id', 'sedi', 'Sede')]),
     VisurePatrimonio(),
@@ -210,7 +213,7 @@ class _SediPatrimonioState extends State<SediPatrimonio> with SingleTickerProvid
           tabella: 'sedi',
           sottopagina: s,
           filtriFissi: _filtri[s]!,
-          filtriSuperiori: _superiori,
+          filtriSuperiori: [..._superiori, if (s != 'dismessi') filtroLavori],
           azioniScheda: _azioni,
           schede: _voci,
           controllerSchede: _schede,
@@ -227,7 +230,7 @@ String sottopaginaSede(Map<String, dynamic> riga) {
   return 'immobili';
 }
 
-/// Voce "Rendicontazioni": in lavorazione.
+/// Voce "Rendicontazioni": in lavorazione. Mostra già quali sedi restano fuori e come si comporta ogni uscita di AURA.
 class RendicontazioniPatrimonio extends StatelessWidget {
   const RendicontazioniPatrimonio({super.key});
 
@@ -235,19 +238,44 @@ class RendicontazioniPatrimonio extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.construction, size: 96, color: tema.colorScheme.primary),
-          const SizedBox(height: 16),
-          Text('Lavori in corso', style: tema.textTheme.headlineSmall),
-          const SizedBox(height: 8),
-          const Text(
-            'Le rendicontazioni del patrimonio arriveranno in una prossima versione di AURA.',
-            textAlign: TextAlign.center,
-          ),
-        ]),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 900),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.construction, size: 96, color: tema.colorScheme.primary),
+            const SizedBox(height: 16),
+            Text('Lavori in corso', style: tema.textTheme.headlineSmall),
+            const SizedBox(height: 8),
+            const Text(
+              'Le rendicontazioni del patrimonio arriveranno in una prossima versione di AURA.',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            const SediFuoriDalleRendicontazioni(mostra: _costruzione),
+          ]),
+        ),
       ),
     );
+  }
+
+  static Widget _costruzione(BuildContext context, Map<String, dynamic> d) {
+    final uscite = (d['rendicontazioni'] as List? ?? const []).cast<Map<String, dynamic>>();
+    return Column(children: [
+      (d['numero'] as num? ?? 0) == 0 ? const Text('Nessuna sede e nessun padiglione in costruzione.') : AvvisoCostruzione(d),
+      ExpansionTile(
+        title: const Text('Sedi e padiglioni in costruzione: quali uscite li escludono'),
+        children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: ScaricaTabella.mappe(
+                titolo: 'Sedi e padiglioni in costruzione nelle rendicontazioni', compatto: true, elenco: uscite,
+                colonne: const {'Uscita': 'nome', 'In costruzione': 'decisione', 'Perché': 'motivo'}),
+          ),
+          for (final u in uscite)
+            ListTile(dense: true, title: Text('${u['nome']}: ${u['decisione']}'), subtitle: Text('${u['motivo']}')),
+        ],
+      ),
+    ]);
   }
 }

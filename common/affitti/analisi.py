@@ -18,6 +18,7 @@ from common.affitti import calcoli as C
 from common.affitti import modelli as M
 from common.dati_ente import scrittura
 from common.dati_ente.modelli import Comune, Sede
+from common.patrimonio.in_costruzione import Esclusioni, esclusioni
 
 VERSI = {"attive": (M.LocazioneAttiva, M.Incasso), "passive": (M.LocazionePassiva, M.Pagamento)}
 NOMI_VERSO = {"attive": "Locazione attiva", "passive": "Locazione passiva"}
@@ -45,6 +46,7 @@ class Dati:
     aggiornamenti: list = field(default_factory=list)
     indici: dict[tuple[int, int], Decimal] = field(default_factory=dict)
     tassi: dict[int, Decimal] = field(default_factory=dict)
+    in_costruzione: Esclusioni = field(default_factory=Esclusioni)  # sedi fuori dai dati per la trasparenza
 
     def sede(self, id_: int | None) -> str:
         s = self.sedi.get(id_)
@@ -70,6 +72,7 @@ async def leggi(s, oggi: date | None = None) -> Dati:
 
     d = Dati(oggi or date.today())
     d.sedi = {x.id: x for x in (await s.scalars((await scrittura.seleziona(s, Sede)).where(Sede.valido_al.is_(None)))).all()}
+    d.in_costruzione = await esclusioni(s)
     d.comuni = {i: n for i, n in (await s.execute(select(Comune.id, Comune.denominazione))).all()}
     for verso, (contratto, rata) in VERSI.items():
         d.contratti[verso] = await tutte(contratto)
@@ -217,13 +220,18 @@ def immobili(d: Dati, anno: int | None = None) -> list[dict[str, Any]]:
         valore = sum((x.valore for x in stime if x.valore), Decimal(0)) or None
         mercato = sum((x.canone for x in stime if x.canone), Decimal(0)) or None
         canone = sum((c.canone_annuo or Decimal(0) for c in contratti), Decimal(0))
+        # un comodato è gratuito per titolo: non è un canone sotto il mercato, il confronto vale solo per chi paga
+        comodati = sum(c.tipo == M.COMODATO for c in contratti)
+        solo_comodato = bool(contratti) and comodati == len(contratti)
         costi = sum((x.importo for x in d.costi if x.sede_id == s.id and x.anno == anno), Decimal(0)) + sum(
             (x.importo - (x.rimborsato or 0) for x in d.spese if x.esercizio == anno and (k := d.condomini.get(x.condominio_id)) and k.sede_id == s.id),
             Decimal(0))  # fmt: skip
         uscita.append({
             "id": s.id, "sede": d.sede(s.id), "comune": d.comuni.get(s.comune_id, ""), "contratti": len(contratti),
-            "stato": "locato" if contratti else "sfitto", "canone": canone, "mercato": mercato,
-            "scostamento": round(float((canone / mercato - 1) * 100), 1) if mercato and contratti else None, "valore": valore, "costi": costi,
+            "stato": "in comodato" if solo_comodato else "locato" if contratti else "sfitto", "canone": canone, "mercato": mercato,
+            "scostamento": round(float((canone / mercato - 1) * 100), 1) if mercato and contratti and not comodati else None,
+            "nota": "Comodato: canone nullo per titolo, fuori dal confronto con il mercato" if solo_comodato else
+                    f"{comodati} contratti su {len(contratti)} in comodato: niente confronto con il mercato, che vale per tutto l'immobile" if comodati else "", "valore": valore, "costi": costi,
             "lordo": round(float(canone / valore * 100), 2) if valore else None,
             "netto": round(float((canone - costi) / valore * 100), 2) if valore else None,
         })  # fmt: skip
@@ -389,14 +397,15 @@ def quadro(d: Dati) -> list[dict[str, Any]]:
 
 
 def trasparenza(d: Dati, anno: int) -> list[dict[str, Any]]:
-    """D.Lgs. 33/2013, art. 30: canoni di locazione versati o percepiti nell'anno. Senza il nome della controparte."""
+    """D.Lgs. 33/2013, art. 30: canoni di locazione versati o percepiti nell'anno. Senza il nome della controparte e
+    senza le sedi in costruzione (quelle tolte: `d.in_costruzione.come_dict()`)."""
     uscita = []
     for verso, nome in (("attive", "Percepito"), ("passive", "Versato")):
         for c in d.contratti[verso]:
             pagato = sum((C.euro(r.pagato) for r in d.rate[verso].get(c.id, []) if r.voce == M.CANONE and r.data_pagamento and r.data_pagamento.year == anno),
                          Decimal(0))  # fmt: skip
             in_vigore = c.stato in M.ATTIVI and c.data_decorrenza.year <= anno
-            if not pagato and not in_vigore:
+            if not pagato and not in_vigore or not d.in_costruzione.tiene(c.sede_id):
                 continue
             s = d.sedi.get(c.sede_id)
             uscita.append({"id": c.id, "tipo": nome, "immobile": s.denominazione if s else "", "indirizzo": (s.indirizzo or "") if s else "",

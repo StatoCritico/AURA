@@ -1,0 +1,941 @@
+# Contabilità → Fatture, Computi e SAL, Certificati di pagamento, Gestionale contabile. La scheda Riepilogo è in procedimento_economia.aura.
+
+procedura contabilita.generale.oggi
+titolo "Che cosa c'è da fare in Contabilità"
+descrizione "Conta fatture da confermare, senza contratto, con avvisi o scadute, quelle ferme in liquidazione e i contratti da controllare."
+pagine contabilita
+permesso mostra
+durata 1
+
+imposta righe = []
+# ogni gruppo vede solo alcune schede: quelle vietate si saltano
+prova
+  esegui contabilita_fatture.elenco_fatture parametri {da_confermare: 1, per_pagina: 1} come a
+  esegui contabilita_fatture.elenco_fatture parametri {senza_contratto: 1, per_pagina: 1} come b
+  esegui contabilita_fatture.elenco_fatture parametri {scadute: 1, per_pagina: 1} come c
+  esegui contabilita_fatture.elenco_fatture parametri {con_avvisi: 1, stato: "ricevuta,verificata,contestata,liquidata", per_pagina: 1} come d
+  imposta righe = righe + [
+    {che: "Fatture scadute", n: c.totale, come: "Quali fatture sono da pagare e quando"},
+    {che: "Fatture in PDF da confermare", n: a.totale, come: "Conferma i dati delle fatture in PDF"},
+    {che: "Fatture senza contratto", n: b.totale, come: "Abbina le fatture senza contratto"},
+    {che: "Fatture con avvisi", n: d.totale, come: "Trova le fatture con qualcosa che non torna"}
+  ]
+se errore
+  imposta righe = righe
+fine
+prova
+  esegui contabilita_liquidazione.elenco parametri {per_pagina: 1} come l
+  imposta righe = righe + [
+    {che: "Liquidazione: da esaminare", n: l.conteggi.da_esaminare.numero, come: "Prendi le fatture nuove ed esaminale"},
+    {che: "Liquidazione: in firma", n: l.conteggi.in_firma.numero, come: "Ricarica i documenti firmati"},
+    {che: "Liquidazione: firmate da mandare", n: l.conteggi.firmata.numero, come: "Manda le fatture firmate alla ragioneria"},
+    {che: "Liquidazione: in attesa della ragioneria", n: l.conteggi.trasmessa.numero, come: "Scarica i documenti firmati da liquidare"}
+  ]
+se errore
+  imposta righe = righe
+fine
+prova
+  esegui contabilita_fatture.panoramica parametri {semaforo: "errore,attenzione", per_pagina: 1} come p
+  imposta righe = righe + [{che: "Contratti con conti da controllare", n: p.totale, come: "Quali contratti hanno i conti che non tornano"}]
+se errore
+  imposta righe = righe
+fine
+imposta aperte = []
+per ogni r in righe
+  se r.n > 0
+    imposta aperte = aperte + [r]
+  fine
+fine
+se vuoto(aperte)
+  termina "Niente in sospeso in Contabilità."
+fine
+tabella aperte titolo "Da fare" colonne {"Che cosa": "che", "Quanti": "n", "Procedura per sistemarli": "come"}
+
+
+procedura contabilita.fatture.carica
+titolo "Carica le fatture e sistema quelle dubbie"
+descrizione "Legge XML, p7m, PDF o zip, le abbina ai contratti dal CIG e ti fa sistemare subito quelle senza contratto."
+pagine contabilita.fatture, contabilita
+permesso usa
+durata 5
+
+carica documenti "Le fatture" tipi "xml, p7m, pdf, zip" multiplo obbligatorio aiuto "Fino a 100 file; se sono di più mettile in uno zip. Carica anche i file dei metadati SdI, se li hai"
+esegui contabilita_fatture.carica_fatture file {file: documenti} come r
+tabella r.esiti titolo "Esito del caricamento" colonne {"File": "file", "Esito": "esito", "Fattura": "numero", "Fornitore": "fornitore", "Contratto": "{{unisci(estrai(voce.contratti, "codice"), ", ")}}", "Nota": "messaggio"}
+imposta nuove = filtra(r.esiti, "esito", "nuova")
+imposta scartate = filtra(r.esiti, "esito", "scartata")
+se non vuoto(scartate)
+  avviso "{{lunghezza(scartate)}} file non letti: la nota dice perché. Se il fornitore ha mandato un PDF, chiedi anche l'XML."
+fine
+imposta senza = []
+imposta pdf = 0
+per ogni e1 in nuove
+  se e1.da_confermare
+    imposta pdf = pdf + 1
+  altrimenti se vuoto(e1.contratti)
+    imposta senza = senza + [e1]
+  fine
+fine
+per ogni x in senza
+  mostra "Fattura {{x.numero}} di {{x.fornitore}}: nessun contratto con quel CIG."
+  chiedi cerca testo "Di quale contratto è?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: la sistemo dopo"
+  se non vuoto(cerca)
+    esegui contabilita_comune.cerca_contratti parametri {q: cerca} come trovati
+    scegli contratto_id "Contratto" da trovati.contratti valore "id" etichetta "{{voce.codice}} – {{voce.titolo}}"
+    se non vuoto(contratto_id)
+      esegui contabilita_fatture.leggi_fattura percorso {fattura_id: x.fattura_id} come f
+      esegui contabilita_fatture.scrivi_quote percorso {fattura_id: x.fattura_id} corpo {quote: [{contratto_id: contratto_id, imponibile: f.imponibile}]} come f
+    fine
+  fine
+fine
+apri "contabilita.fatture"
+mostra "{{lunghezza(nuove)}} fatture nuove, {{lunghezza(filtra(r.esiti, "esito", "invariata"))}} già presenti, {{lunghezza(scartate)}} non lette."
+se pdf > 0
+  mostra "{{pdf}} vengono da un PDF: controlla i dati letti con «Conferma i dati delle fatture in PDF»."
+fine
+
+
+procedura contabilita.fatture.conferma_pdf
+titolo "Conferma i dati delle fatture in PDF"
+descrizione "Ti fa rileggere numero, data e importi che AURA ha preso dai PDF e segnala i totali che non tornano."
+pagine contabilita.fatture
+permesso usa
+durata 5
+
+esegui contabilita_fatture.elenco_fatture parametri {da_confermare: 1, per_pagina: 200} come r
+se vuoto(r.fatture)
+  termina "Nessuna fattura da confermare."
+fine
+scegli scelte "Quali controllo?" da r.fatture etichetta "{{voce.fornitore}} n. {{voce.numero}}, {{euro(voce.totale)}}" multiplo obbligatorio predefinito r.fatture
+imposta fatte = 0
+per ogni x in scelte
+  esegui contabilita_fatture.leggi_fattura percorso {fattura_id: x.id} come f
+  prova
+    esegui contabilita_fatture.pdf_della_fattura percorso {fattura_id: x.id} come pdf
+    scarica pdf "{{se_vuoto(f.numero, "fattura")}}"
+  se errore
+    avviso "{{errore.messaggio}}"
+  fine
+  chiedi fornitore testo "Fornitore" obbligatorio predefinito f.fornitore massimo 255
+  chiedi piva testo "Partita IVA del fornitore" predefinito f.fornitore_piva massimo 28
+  chiedi numero_f testo "Numero" obbligatorio predefinito f.numero massimo 60
+  chiedi data_f data "Data" obbligatorio predefinito f.data
+  chiedi imponibile numero "Imponibile" obbligatorio predefinito numero(f.imponibile) minimo 0
+  chiedi iva numero "IVA" obbligatorio predefinito numero(f.iva) minimo 0
+  chiedi totale numero "Totale" obbligatorio predefinito imponibile + iva minimo 0
+  imposta scissione = falso
+  se iva > 0
+    chiedi scissione si_no "IVA in scissione dei pagamenti?" predefinito se_vuoto(f.split_payment, vero) aiuto "Sì di norma per le fatture agli enti pubblici: l'IVA si versa allo Stato"
+  fine
+  imposta accetta = vero
+  se assoluto(totale - imponibile - iva) > 0.01
+    conferma "Imponibile più IVA fa {{euro(imponibile + iva)}}, il totale è {{euro(totale)}}. Lo accetto così?" come accetta
+  fine
+  se accetta
+    prova
+      esegui contabilita_fatture.modifica_fattura percorso {fattura_id: x.id} corpo {numero: numero_f, tipo_documento: f.tipo_documento, data: data_f, fornitore: fornitore, fornitore_piva: piva, fornitore_cf: f.fornitore_cf, causale: f.causale, cig: f.cig, cup: f.cup, imponibile: imponibile, iva: iva, totale: totale, ritenuta: f.ritenuta, cassa: f.cassa, bollo: f.bollo, split_payment: scissione, conferma_differenze: accetta} come f
+      imposta fatte = fatte + 1
+    se errore
+      avviso "Fattura {{numero_f}} non salvata: {{errore.messaggio}}"
+    fine
+  fine
+fine
+apri "contabilita.fatture"
+mostra "{{fatte}} fatture confermate su {{lunghezza(scelte)}}."
+
+
+procedura contabilita.fatture.senza_contratto
+titolo "Abbina le fatture senza contratto"
+descrizione "Riprova l'abbinamento automatico con i CIG di oggi, poi ti chiede il contratto delle fatture rimaste e conferma quelle proposte."
+pagine contabilita.fatture, contabilita
+permesso usa
+durata 5
+
+esegui contabilita_fatture.elenco_fatture parametri {senza_contratto: 1, per_pagina: 200} come r
+se r.totale > 0
+  esegui contabilita_fatture.riabbina_tutte come auto
+  mostra "Abbinate da sole {{auto.abbinate}} fatture su {{auto.esaminate}}."
+  esegui contabilita_fatture.elenco_fatture parametri {senza_contratto: 1, per_pagina: 200} come r
+fine
+esegui contabilita_fatture.elenco_fatture parametri {da_abbinare: 1, per_pagina: 200} come p
+se non vuoto(p.fatture)
+  scegli buone "Questi abbinamenti proposti sono giusti?" da p.fatture etichetta "{{voce.fornitore}} n. {{voce.numero}}, {{euro(voce.imponibile)}} → {{unisci(estrai(voce.contratti, "codice"), ", ")}}" multiplo aiuto "Scegli quelli giusti: gli altri restano da confermare"
+  per ogni x in buone
+    esegui contabilita_fatture.conferma_abbinamento percorso {fattura_id: x.id}
+  fine
+  mostra "{{lunghezza(buone)}} abbinamenti confermati."
+fine
+se vuoto(r.fatture)
+  termina "Tutte le fatture hanno un contratto."
+fine
+scegli scelte "Quali abbino a mano?" da r.fatture etichetta "{{voce.fornitore}} n. {{voce.numero}} del {{data_it(voce.data)}}, {{euro(voce.imponibile)}}" multiplo aiuto "Vuoto: nessuna"
+imposta fatte = 0
+per ogni x in scelte
+  chiedi cerca testo "{{x.fornitore}} n. {{x.numero}}: quale contratto?" predefinito x.fornitore aiuto "Codice, CIG, impresa o parole dell'oggetto"
+  esegui contabilita_comune.cerca_contratti parametri {q: cerca} come trovati
+  scegli contratto_id "Contratto" da trovati.contratti valore "id" etichetta "{{voce.codice}} – {{voce.titolo}} ({{voce.operatore}})" aiuto "Vuoto: la salto"
+  se non vuoto(contratto_id)
+    esegui contabilita_fatture.scrivi_quote percorso {fattura_id: x.id} corpo {quote: [{contratto_id: contratto_id, imponibile: x.imponibile}]} come f
+    imposta fatte = fatte + 1
+  fine
+fine
+apri "contabilita.fatture"
+mostra "{{fatte}} fatture abbinate a mano, {{lunghezza(r.fatture) - fatte}} ancora senza contratto. Per una fattura di più contratti dividi le quote nella sua scheda."
+
+
+procedura contabilita.fatture.scadenze
+titolo "Quali fatture sono da pagare e quando"
+descrizione "Fatture scadute e in scadenza con quanto resta da pagare, da leggere o scaricare."
+pagine contabilita.fatture, contabilita
+permesso mostra
+durata 1
+
+esegui contabilita_fatture.scadenzario come s
+se s.totale = 0
+  termina "Nessuna fattura da pagare."
+fine
+tabella s.fasce titolo "Riepilogo" colonne {"Quando": "nome", "Fatture": "fatture", "Da pagare €": "{{euro(voce.importo)}}"}
+scegli fascia "Quali vuoi vedere?" da s.fasce valore "codice" etichetta "{{voce.nome}} ({{voce.fatture}})" aiuto "Vuoto: tutte"
+imposta righe = s.fatture
+se non vuoto(fascia)
+  imposta righe = filtra(s.fatture, "fascia", fascia)
+fine
+tabella righe titolo "Fatture da pagare" colonne {"Scadenza": "{{data_it(voce.data_scadenza)}}", "Giorni": "giorni", "Fornitore": "fornitore", "Numero": "numero", "Contratto": "{{unisci(estrai(voce.contratti, "codice"), ", ")}}", "Stato": "stato", "Da pagare €": "{{euro(voce.resta)}}"}
+conferma "Scarico lo scadenzario completo in Excel?" come vuole
+se vuole
+  prova
+    esegui contabilita_fatture.esporta_scadenzario parametri {formato: "xlsx"} come foglio
+    scarica foglio
+  se errore
+    avviso "Non scaricato: {{errore.messaggio}}"
+  fine
+fine
+apri "contabilita.fatture"
+
+
+procedura contabilita.fatture.a_mano
+titolo "Scrivi una fattura che non è elettronica"
+descrizione "Registra una fattura o una nota senza file XML, controlla i totali e la collega al contratto."
+pagine contabilita.fatture
+permesso usa
+durata 4
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui contabilita_comune.leggi_contratto percorso {contratto_id: contratto.id} come k
+scegli tipo "Tipo di documento" da [{codice: "TD01", nome: "Fattura"}, {codice: "TD04", nome: "Nota di credito"}, {codice: "TD06", nome: "Parcella"}, {codice: "TD02", nome: "Acconto su fattura"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "TD01"
+chiedi fornitore testo "Fornitore" obbligatorio predefinito k.operatore massimo 255
+chiedi piva testo "Partita IVA" predefinito k.operatore_piva massimo 28
+chiedi numero_f testo "Numero" obbligatorio massimo 60
+chiedi data_f data "Data" obbligatorio predefinito oggi()
+chiedi causale testo "Causale"
+chiedi imponibile numero "Imponibile" obbligatorio minimo 0 aiuto "Sempre positivo, anche per una nota di credito"
+chiedi aliquota numero "IVA %" obbligatorio predefinito numero(se_vuoto(k.iva_percentuale, 22)) minimo 0 massimo 100
+imposta iva = arrotonda(imponibile * aliquota / 100, 2)
+chiedi iva numero "Importo dell'IVA" obbligatorio predefinito iva minimo 0
+imposta scissione = falso
+se iva > 0
+  chiedi scissione si_no "IVA in scissione dei pagamenti?" predefinito vero
+fine
+chiedi ritenuta numero "Ritenuta d'acconto" minimo 0 aiuto "Vuoto: nessuna"
+chiedi scadenza data "Scadenza" aiuto "Vuoto: la calcola AURA dai termini di pagamento"
+conferma "Registro {{tipo}} n. {{numero_f}} di {{fornitore}}, totale {{euro(imponibile + iva)}}?"
+imposta cig = []
+se non vuoto(k.cig)
+  imposta cig = [k.cig]
+fine
+prova
+  esegui contabilita_fatture.nuova_fattura corpo {tipo_documento: tipo, numero: numero_f, data: data_f, fornitore: fornitore, fornitore_piva: piva, causale: causale, cig: cig, imponibile: imponibile, iva: iva, totale: imponibile + iva, ritenuta: ritenuta, split_payment: scissione, data_scadenza: scadenza, contratto_id: contratto.id} come f
+se errore
+  avviso "{{errore.messaggio}}"
+  se errore.stato != 409
+    termina "La fattura non è stata registrata."
+  fine
+  conferma "Se è solo un avviso sul CIG o sul totale posso registrarla lo stesso. Continuo?"
+  esegui contabilita_fatture.nuova_fattura corpo {tipo_documento: tipo, numero: numero_f, data: data_f, fornitore: fornitore, fornitore_piva: piva, causale: causale, cig: cig, imponibile: imponibile, iva: iva, totale: imponibile + iva, ritenuta: ritenuta, split_payment: scissione, data_scadenza: scadenza, contratto_id: contratto.id, conferma_differenze: vero} come f
+fine
+apri "contabilita.fatture"
+mostra "Fattura registrata: scadenza {{data_it(f.data_scadenza)}}, da pagare {{euro(f.netto_a_pagare)}}."
+
+
+procedura contabilita.fatture.mandati
+titolo "Annota i mandati di pagamento"
+descrizione "Registra numero, data e importo dei mandati già emessi dalla ragioneria. AURA non paga niente: li annota."
+pagine contabilita.fatture
+permesso usa
+durata 3
+
+esegui contabilita_fatture.scadenzario come s
+imposta possibili = []
+per ogni f in s.fatture
+  se non vuoto(f.resta) e numero(f.resta) > 0
+    imposta possibili = possibili + [f]
+  fine
+fine
+se vuoto(possibili)
+  termina "Nessuna fattura da pagare."
+fine
+scegli scelte "Quali sono state pagate?" da possibili etichetta "{{voce.fornitore}} n. {{voce.numero}}, da pagare {{euro(voce.resta)}}" multiplo obbligatorio
+chiedi stesso si_no "Un solo mandato per tutte?" predefinito lunghezza(scelte) = 1
+imposta mandato = nullo
+imposta giorno = oggi()
+se stesso
+  chiedi mandato testo "Numero del mandato" obbligatorio massimo 60
+  chiedi giorno data "Data del mandato" obbligatorio predefinito oggi() massimo oggi()
+fine
+imposta pagamenti = []
+per ogni f in scelte
+  se non stesso
+    chiedi mandato testo "{{f.fornitore}} n. {{f.numero}}: numero del mandato" obbligatorio massimo 60
+    chiedi giorno data "{{f.fornitore}} n. {{f.numero}}: data del mandato" obbligatorio predefinito giorno massimo oggi()
+  fine
+  chiedi importo numero "{{f.fornitore}} n. {{f.numero}}: importo pagato" obbligatorio predefinito numero(f.resta) minimo 0.01
+  imposta pagamenti = pagamenti + [{id: f.id, fornitore: f.fornitore, numero: f.numero, mandato: mandato, data: giorno, importo: importo}]
+fine
+tabella pagamenti titolo "Mandati da annotare" colonne {"Fornitore": "fornitore", "Fattura": "numero", "Mandato": "mandato", "Data": "{{data_it(voce.data)}}", "Importo €": "{{euro(voce.importo)}}"}
+per ogni x in pagamenti
+  esegui contabilita_fatture.aggiungi_pagamento percorso {fattura_id: x.id} corpo {data: x.data, importo: x.importo, riferimento: x.mandato}
+fine
+apri "contabilita.fatture"
+mostra "{{lunghezza(pagamenti)}} mandati annotati, {{euro(somma(pagamenti, "importo"))}} in tutto."
+
+
+procedura contabilita.fatture.avvisi
+titolo "Trova le fatture con qualcosa che non torna"
+descrizione "Elenca le fatture con avvisi e, per quelle che scegli, spiega il controllo non superato."
+pagine contabilita.fatture
+permesso mostra
+durata 2
+
+esegui contabilita_fatture.elenco_fatture parametri {con_avvisi: 1, per_pagina: 200} come r
+imposta aperte = []
+per ogni f in r.fatture
+  se f.stato != "pagata" e f.stato != "rifiutata"
+    imposta aperte = aperte + [f]
+  fine
+fine
+se vuoto(aperte)
+  termina "Nessuna fattura aperta ha avvisi."
+fine
+imposta righe = []
+per ogni f in aperte
+  se lunghezza(righe) < 300
+    esegui contabilita_fatture.leggi_fattura percorso {fattura_id: f.id} come d
+    per ogni v in d.controlli
+      se v.livello = "errore" o v.livello = "attenzione"
+        imposta righe = righe + [{fornitore: f.fornitore, numero: f.numero, importo: f.imponibile, contratto: unisci(estrai(f.contratti, "codice"), ", "), livello: v.livello, che: v.messaggio}]
+      fine
+    fine
+  fine
+fine
+tabella ordina(righe, "livello", vero) titolo "Che cosa non torna" colonne {"Fornitore": "fornitore", "Fattura": "numero", "Imponibile €": "{{euro(voce.importo)}}", "Contratto": "contratto", "Livello": "livello", "Controllo": "che"}
+apri "contabilita.fatture"
+mostra "{{lunghezza(aperte)}} fatture con avvisi. Per un importo sbagliato si contesta la fattura e si chiede una nota di credito."
+
+
+procedura contabilita.fatture.elenco
+titolo "Prepara un elenco di fatture"
+descrizione "Filtra per periodo, contratto e stato, mostra i totali e scarica l'elenco in Excel, PDF o CSV."
+pagine contabilita.fatture
+permesso usa
+durata 1
+
+chiedi dal data "Dal" predefinito "{{anno(oggi())}}-01-01"
+chiedi al data "Al" predefinito oggi()
+scegli stati "Stato" da [{codice: "ricevuta", nome: "Ricevuta"}, {codice: "verificata", nome: "Verificata"}, {codice: "contestata", nome: "Contestata"}, {codice: "liquidata", nome: "Liquidata"}, {codice: "pagata", nome: "Pagata"}, {codice: "rifiutata", nome: "Rifiutata"}] valore "codice" etichetta "{{voce.nome}}" multiplo aiuto "Vuoto: tutti"
+chiedi parole testo "Fornitore, numero, CIG o causale" aiuto "Vuoto: tutte"
+imposta stato = nullo
+se non vuoto(stati)
+  imposta stato = unisci(stati, ",")
+fine
+esegui contabilita_fatture.elenco_fatture parametri {dal: dal, al: al, stato: stato, q: parole, per_pagina: 1} come r
+se r.totale = 0
+  termina "Nessuna fattura con questi filtri."
+fine
+mostra "{{r.totale}} fatture: imponibile {{euro(r.somme.imponibile)}}, IVA {{euro(r.somme.iva)}}."
+scegli formato "Formato" da ["xlsx", "ods", "pdf", "csv"] obbligatorio predefinito "xlsx"
+esegui contabilita_fatture.esporta_fatture parametri {dal: dal, al: al, stato: stato, q: parole, formato: formato} come foglio
+scarica foglio
+
+
+procedura contabilita.fatture.termini
+titolo "Imposta termini di pagamento e tolleranza"
+descrizione "Decide dopo quanti giorni scade una fattura e lo scarto ammesso nei conti; le scadenze aperte si ricalcolano. Solo per Amministrativi e Admin."
+pagine contabilita.fatture
+permesso usa
+gruppi amministrativi
+durata 1
+
+esegui contabilita_fatture.leggi_impostazioni come i1
+se vuoto(i1.partita_iva)
+  avviso "Manca la partita IVA dell'ente: AURA non può controllare che le fatture siano intestate bene. Si scrive in Amministrazione → Organizzazione → Dati per gli atti."
+fine
+chiedi giorni numero "Giorni per pagare" obbligatorio predefinito i1.giorni_pagamento minimo 1 massimo 365 aiuto "Di norma 30, fino a 60 per gli enti del servizio sanitario"
+chiedi fine_mese si_no "Si conta dalla fine del mese?" predefinito i1.fine_mese
+chiedi dal_file si_no "Vale la scadenza scritta dal fornitore nella fattura?" predefinito i1.scadenza_dal_file
+chiedi tolleranza numero "Scarto ammesso nelle quadrature, in euro" obbligatorio predefinito numero(i1.tolleranza) minimo 0 massimo 1000
+esegui contabilita_fatture.scrivi_impostazioni corpo {giorni_pagamento: intero(giorni), tolleranza: tolleranza, fine_mese: fine_mese, scadenza_dal_file: dal_file} come i1
+apri "contabilita.fatture"
+mostra "Termini salvati: {{i1.giorni_pagamento}} giorni."
+
+
+procedura contabilita.computi.carica
+titolo "Carica un computo o una contabilità di PriMus"
+descrizione "Legge il file XPWE, confronta il totale con la stampa, mostra gli errori delle voci e lo salva nel contratto."
+pagine contabilita.computi, contabilita
+permesso usa
+durata 3
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui contabilita_comune.leggi_contratto percorso {contratto_id: contratto.id} come k
+imposta ordine_id = nullo
+se non vuoto(k.ordini)
+  scegli ordine_id "Riguarda un ordine di lavoro?" da k.ordini valore "id" etichetta "OdL {{voce.numero}} – {{voce.oggetto}}" aiuto "Vuoto: tutto il contratto"
+fine
+carica documento "Il file di PriMus" tipi "xpwe, zip, xml" obbligatorio aiuto "Salvato da PriMus con Esporta → XPWE"
+scegli tipo "Che cosa contiene?" da [{codice: "computo", nome: "Il computo di progetto"}, {codice: "contabilita", nome: "La contabilità dei lavori"}, {codice: "variante", nome: "Una variante"}] valore "codice" etichetta "{{voce.nome}}" aiuto "Vuoto: lo decide AURA dal file"
+chiedi atteso numero "Totale lordo della stampa di PriMus" minimo 0 aiuto "Serve a verificare che la lettura sia esatta"
+esegui contabilita_computi.carica_file modulo {contratto_id: contratto.id, ordine_id: ordine_id, tipo: tipo, totale_atteso: atteso} file {file: documento} come a
+mostra "{{a.riepilogo.numero_voci}} voci, totale lordo {{euro(a.riepilogo.totale)}}."
+se non vuoto(atteso) e assoluto(numero(a.riepilogo.totale) - atteso) > 0.01
+  avviso "Il totale letto è diverso dalla stampa di {{euro(assoluto(numero(a.riepilogo.totale) - atteso))}}: controlla che il file sia quello stampato."
+fine
+se non vuoto(a.avvisi)
+  tabella a.avvisi titolo "Controlli" colonne {"Gravità": "gravita", "Voce": "voce", "Codice": "codice", "Controllo": "messaggio"}
+fine
+chiedi titolo testo "Titolo" predefinito documento.nome massimo 255
+chiedi giorno data "Data del documento" predefinito oggi()
+esegui contabilita_computi.carica_file modulo {contratto_id: contratto.id, ordine_id: ordine_id, tipo: a.tipo, totale_atteso: atteso, titolo: titolo, data_documento: giorno, conferma: 1} file {file: documento} come fatto
+apri "contabilita.computi"
+mostra "File salvato. Per registrare un SAL usa «Registra un SAL dal file di contabilità»."
+
+
+procedura contabilita.computi.sal
+titolo "Registra un SAL dal file di contabilità"
+descrizione "Sceglie fino a quale voce arriva il SAL, calcola importi e differenza dal precedente, segnala gli errori e lo salva."
+pagine contabilita.computi, contabilita
+permesso usa
+durata 5
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui contabilita_comune.leggi_contratto percorso {contratto_id: contratto.id} come k
+imposta ordine_id = nullo
+se non vuoto(k.ordini)
+  scegli ordine_id "Riguarda un ordine di lavoro?" da k.ordini valore "id" etichetta "OdL {{voce.numero}} – {{voce.oggetto}}" aiuto "Vuoto: tutto il contratto"
+fine
+esegui contabilita_computi.lavori parametri {contratto_id: contratto.id, ordine_id: ordine_id} come l
+se vuoto(l.file)
+  termina "Manca il file di contabilità: caricalo con «Carica un computo o una contabilità di PriMus», o usa «Registra un SAL scrivendo gli importi»."
+fine
+scegli documento "Da quale file?" da l.file etichetta "{{se_vuoto(voce.titolo, voce.nome_file)}} ({{voce.tipo}}), {{euro(voce.totale)}}" obbligatorio predefinito l.file[0]
+imposta prossimo = se_vuoto(massimo(estrai(l.sal, "numero")), 0) + 1
+chiedi numero_s numero "Numero del SAL" obbligatorio predefinito prossimo minimo 1 massimo 999
+chiedi giorno data "Lavori a tutto il" obbligatorio predefinito oggi()
+scegli modo "Quali voci comprende?" da [{codice: "tutto", nome: "Tutte le voci del file"}, {codice: "voci", nome: "Fino a una certa voce"}, {codice: "data", nome: "Fino a una certa data"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "tutto" aiuto "Il SAL è progressivo: comprende anche i lavori dei SAL precedenti"
+imposta fino_voce = nullo
+imposta fino_data = nullo
+se modo = "voci"
+  esegui contabilita_computi.progressivi percorso {file_id: documento.id} come pr
+  se lunghezza(pr.voci) <= 2000
+    scegli fino_voce "Ultima voce del SAL" da pr.voci valore "numero" etichetta "{{voce.numero}}. {{voce.codice}} {{voce.descrizione}} – progressivo {{euro(voce.progressivo)}}" obbligatorio
+  altrimenti
+    chiedi fino_voce numero "Numero dell'ultima voce del SAL" obbligatorio minimo 1 massimo lunghezza(pr.voci)
+  fine
+altrimenti se modo = "data"
+  chiedi fino_data data "Fino alle misure del" obbligatorio predefinito giorno
+fine
+chiedi ribassati si_no "I prezzi del file sono già ribassati?" predefinito falso aiuto "Di norma l'elenco prezzi è al lordo del ribasso"
+imposta ribasso = 0
+se non ribassati
+  chiedi ribasso numero "Ribasso di gara %" obbligatorio predefinito numero(se_vuoto(l.ribasso_proposto, 0)) minimo 0 massimo 99.999999
+fine
+chiedi sicurezza si_no "Il file segna da solo le voci di sicurezza?" predefinito vero aiuto "In PriMus le voci di sicurezza hanno un segno. No: la sicurezza resta tutta fra i lavori ribassati, e si corregge nella scheda"
+chiedi stampa numero "Totale lordo del SAL nella stampa di PriMus" minimo 0 aiuto "Facoltativo ma utile: se è diverso, AURA lo segnala"
+chiedi aliquota numero "IVA %" obbligatorio predefinito numero(se_vuoto(l.iva_percentuale, 22)) minimo 0 massimo 100
+imposta criterio = {modo: modo, fino_voce: intero(fino_voce), fino_data: fino_data, prezzi_ribassati: ribassati, sicurezza: {flag: sicurezza}, aliquota: testo(aliquota), totale_stampa: testo(stampa)}
+esegui contabilita_computi.calcola_sal corpo {contratto_id: contratto.id, ordine_id: ordine_id, numero: intero(numero_s), data: giorno, file_id: documento.id, criterio: criterio, ribasso: testo(ribasso)} come c
+tabella [c] titolo "SAL n. {{intero(numero_s)}}" colonne {"Lavori lordi €": "{{euro(voce.lavori_lordo)}}", "Lavori netti €": "{{euro(voce.lavori_netto)}}", "Sicurezza €": "{{euro(voce.sicurezza)}}", "Totale €": "{{euro(voce.totale)}}", "Di questo periodo €": "{{euro(voce.nel_periodo)}}"}
+se non vuoto(c.avvisi)
+  tabella c.avvisi titolo "Controlli" colonne {"Gravità": "gravita", "Voce": "voce", "Controllo": "messaggio"}
+fine
+conferma "Salvo il SAL n. {{intero(numero_s)}} di {{euro(c.totale)}}?"
+esegui contabilita_computi.crea_sal corpo {contratto_id: contratto.id, ordine_id: ordine_id, numero: intero(numero_s), data: giorno, file_id: documento.id, criterio: criterio, ribasso: testo(ribasso)} come sal
+conferma "Scarico anche il fascicolo con libretto, registro e gli altri prospetti?" come vuole
+se vuole
+  esegui contabilita_computi.fascicolo percorso {sal_id: sal.id} parametri {formato: "pdf"} come z
+  scarica z
+fine
+apri "contabilita.computi"
+mostra "SAL n. {{sal.numero}} salvato. Per il pagamento usa «Prepara il certificato di pagamento»."
+
+
+procedura contabilita.computi.sal_a_mano
+titolo "Registra un SAL scrivendo gli importi"
+descrizione "Per quando non c'è il file di PriMus: lavori, sicurezza e ribasso progressivi, con il confronto dal SAL precedente."
+pagine contabilita.computi
+permesso usa
+durata 2
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui contabilita_computi.lavori parametri {contratto_id: contratto.id} come l
+imposta ultimo_sal = ultimo(ordina(l.sal, "numero"))
+se non vuoto(ultimo_sal)
+  mostra "Ultimo SAL: n. {{ultimo_sal.numero}}, {{euro(ultimo_sal.totale)}} progressivi."
+fine
+chiedi numero_s numero "Numero del SAL" obbligatorio predefinito se_vuoto(ultimo_sal.numero, 0) + 1 minimo 1 massimo 999
+chiedi giorno data "Lavori a tutto il" obbligatorio predefinito oggi()
+chiedi lordo numero "Lavori al lordo del ribasso, dall'inizio" obbligatorio minimo 0 aiuto "Importo progressivo: comprende i SAL precedenti"
+chiedi ribasso numero "Ribasso %" obbligatorio predefinito numero(se_vuoto(l.ribasso_proposto, 0)) minimo 0 massimo 99.999999
+chiedi sicurezza numero "Sicurezza non ribassata, dall'inizio" predefinito 0 minimo 0
+chiedi aliquota numero "IVA %" obbligatorio predefinito numero(se_vuoto(l.iva_percentuale, 22)) minimo 0 massimo 100
+esegui contabilita_computi.calcola_sal corpo {contratto_id: contratto.id, numero: intero(numero_s), data: giorno, criterio: {aliquota: testo(aliquota)}, ribasso: testo(ribasso), lavori_lordo: testo(lordo), sicurezza: testo(sicurezza)} come c
+tabella [c] titolo "SAL n. {{intero(numero_s)}}" colonne {"Lavori netti €": "{{euro(voce.lavori_netto)}}", "Sicurezza €": "{{euro(voce.sicurezza)}}", "Totale €": "{{euro(voce.totale)}}", "Di questo periodo €": "{{euro(voce.nel_periodo)}}"}
+per ogni a in c.avvisi
+  avviso "{{a.messaggio}}"
+fine
+conferma "Salvo il SAL n. {{intero(numero_s)}} di {{euro(c.totale)}}?"
+esegui contabilita_computi.crea_sal corpo {contratto_id: contratto.id, numero: intero(numero_s), data: giorno, criterio: {aliquota: testo(aliquota)}, ribasso: testo(ribasso), lavori_lordo: testo(lordo), sicurezza: testo(sicurezza)} come sal
+apri "contabilita.computi"
+mostra "SAL n. {{sal.numero}} salvato."
+
+
+procedura contabilita.computi.confronta
+titolo "Confronta progetto, variante e contabilità"
+descrizione "Mette a fronte due file voce per voce: quantità e prezzi cambiati, voci nuove e tolte, con il quadro di raffronto da scaricare."
+pagine contabilita.computi
+permesso mostra
+durata 2
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui contabilita_computi.lavori parametri {contratto_id: contratto.id} come l
+se lunghezza(l.file) < 2
+  termina "Servono almeno due file di questo contratto: carica anche l'altro."
+fine
+scegli primo_file "File di partenza" da l.file etichetta "{{se_vuoto(voce.titolo, voce.nome_file)}} ({{voce.tipo}}), {{euro(voce.totale)}}" obbligatorio predefinito ultimo(l.file)
+scegli secondo_file "File da confrontare" da l.file etichetta "{{se_vuoto(voce.titolo, voce.nome_file)}} ({{voce.tipo}}), {{euro(voce.totale)}}" obbligatorio predefinito l.file[0]
+se primo_file.id = secondo_file.id
+  termina "Hai scelto due volte lo stesso file."
+fine
+esegui contabilita_computi.raffronto parametri {a: primo_file.id, b: secondo_file.id, solo_differenze: 1} come r
+se vuoto(r.righe)
+  termina "I due file hanno le stesse voci, quantità e prezzi."
+fine
+tabella r.righe titolo "Differenze" colonne {"Codice": "codice", "Lavorazione": "descrizione", "U.M.": "um", "Quantità prima": "quantita_a", "Quantità dopo": "quantita_b", "Importo prima €": "{{euro(voce.importo_a)}}", "Importo dopo €": "{{euro(voce.importo_b)}}", "Differenza €": "{{euro(voce.differenza)}}", "Esito": "stato"}
+mostra "{{lunghezza(r.righe)}} voci diverse: {{euro(somma(r.righe, "differenza"))}} in tutto."
+conferma "Scarico il quadro di raffronto completo?" come vuole
+se vuole
+  prova
+    esegui contabilita_computi.raffronto_documento parametri {a: primo_file.id, b: secondo_file.id, formato: "pdf"} come d
+    scarica d
+  se errore
+    avviso "Non scaricato: {{errore.messaggio}}"
+  fine
+fine
+
+
+procedura contabilita.computi.documenti
+titolo "Prepara i documenti di un SAL"
+descrizione "Scarica il fascicolo o i prospetti scelti e li salva nella cartella della contabilità del contratto."
+pagine contabilita.computi
+permesso usa
+durata 2
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui contabilita_computi.lavori parametri {contratto_id: contratto.id} come l
+se vuoto(l.sal)
+  termina "Il contratto non ha ancora SAL."
+fine
+scegli sal "Quale SAL?" da l.sal etichetta "SAL n. {{voce.numero}} al {{data_it(voce.data)}}, {{euro(voce.totale)}}" obbligatorio predefinito ultimo(l.sal)
+imposta nomi = [{codice: "sal", nome: "Stato di avanzamento"}, {codice: "situazione", nome: "Situazione contabile"}]
+se non vuoto(sal.file_id)
+  imposta nomi = nomi + [{codice: "libretto", nome: "Libretto delle misure"}, {codice: "registro", nome: "Registro di contabilità"}, {codice: "sommario", nome: "Sommario del registro"}, {codice: "manodopera", nome: "Manodopera e sicurezza"}, {codice: "conto_finale", nome: "Voci per il conto finale"}]
+fine
+scegli scelti "Quali documenti?" da nomi etichetta "{{voce.nome}}" multiplo obbligatorio predefinito nomi
+chiedi salva si_no "Li salvo anche nella cartella del contratto?" predefinito vero aiuto "Nella sottocartella della contabilità, senza sovrascrivere"
+scegli formato "Formato" da ["pdf", "xlsx", "ods"] obbligatorio predefinito "pdf"
+imposta esiti = []
+per ogni d in scelti
+  esegui contabilita_computi.documento_sal percorso {sal_id: sal.id, nome: d.codice} parametri {formato: formato} come f
+  scarica f
+  se salva
+    prova
+      esegui contabilita_computi.archivia_documento_sal percorso {sal_id: sal.id, nome: d.codice} parametri {formato: formato} come a
+      imposta esiti = esiti + [{documento: d.nome, esito: a.percorso}]
+    se errore
+      imposta esiti = esiti + [{documento: d.nome, esito: errore.messaggio}]
+    fine
+  fine
+fine
+se salva
+  tabella esiti titolo "Salvati nella cartella" colonne {"Documento": "documento", "Dove": "esito"}
+  mostra "Se manca la sottocartella della contabilità creala con «Crea le cartelle che mancano a un contratto», in Procedimento → Fasi."
+fine
+apri "contabilita.computi"
+mostra "Sono bozze da firmare: la copia firmata si carica con «Conserva una copia firmata»."
+
+
+procedura contabilita.computi.estrai
+titolo "Estrai alcune voci da un computo"
+descrizione "Filtra un file XPWE per parole, periodo o sicurezza, mostra il totale e scarica le voci in PriMus, Excel o CSV."
+pagine contabilita.computi
+permesso usa
+durata 2
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui contabilita_computi.lavori parametri {contratto_id: contratto.id} come l
+se vuoto(l.file)
+  termina "Il contratto non ha ancora file di contabilità."
+fine
+scegli documento "Da quale file?" da l.file etichetta "{{se_vuoto(voce.titolo, voce.nome_file)}} ({{voce.tipo}}), {{euro(voce.totale)}}" obbligatorio predefinito l.file[0]
+chiedi parole testo "Parole o codice" aiuto "Per esempio scavo, oppure l'inizio di un codice. Vuoto: tutte"
+chiedi dal data "Misure dal"
+chiedi al data "Misure al"
+chiedi sicurezza si_no "Solo le voci di sicurezza?" predefinito falso
+esegui contabilita_computi.voci_file percorso {file_id: documento.id} parametri {q: parole, dal: dal, al: al, sicurezza: sicurezza} come r
+se r.totale_voci = 0
+  termina "Nessuna voce con questi filtri."
+fine
+tabella r.voci titolo "Prime voci" colonne {"N.": "numero", "Codice": "codice", "Descrizione": "descrizione", "U.M.": "um", "Quantità": "quantita", "Prezzo €": "{{euro(voce.prezzo)}}", "Importo €": "{{euro(voce.importo)}}"}
+mostra "{{r.totale_voci}} voci, {{euro(r.importo)}}."
+scegli formato "Formato" da [{codice: "xpwe", nome: "PriMus (XPWE)"}, {codice: "xlsx", nome: "Excel"}, {codice: "csv", nome: "CSV"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "xlsx"
+esegui contabilita_computi.esporta_file percorso {file_id: documento.id} parametri {q: parole, dal: dal, al: al, sicurezza: sicurezza, formato: formato} come f
+scarica f
+
+
+procedura contabilita.certificati.nuovo
+titolo "Prepara il certificato di pagamento"
+descrizione "Parte dall'ultimo SAL, calcola ritenute, anticipazione e IVA, elenca le verifiche da fare e lascia la bozza pronta per l'emissione."
+pagine contabilita.certificati, contabilita
+permesso usa
+durata 4
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui contabilita_computi.certificati parametri {contratto_id: contratto.id} come c
+se vuoto(c.sal)
+  termina "Prima serve un SAL: usa «Registra un SAL dal file di contabilità»."
+fine
+se vuoto(c.proposta.sal_id)
+  termina "Tutti i SAL hanno già il loro certificato. Per il saldo usa la scheda Certificati di pagamento."
+fine
+scegli sal "Su quale SAL?" da c.sal etichetta "SAL n. {{voce.numero}} al {{data_it(voce.data)}}, {{euro(voce.totale)}}" obbligatorio predefinito trova(c.sal, "id", c.proposta.sal_id)
+chiedi numero_c numero "Numero del certificato" obbligatorio predefinito c.proposta.numero minimo 1 massimo 999
+chiedi giorno data "Data" obbligatorio predefinito oggi()
+imposta scelte = c.proposta.scelte
+chiedi ritenuta numero "Ritenuta sui contributi %" predefinito numero(se_vuoto(scelte.ritenuta_percentuale, 0.5)) minimo 0 massimo 100 aiuto "0,50% a tutela di contributi e assicurazioni (art. 11 del D.Lgs. 36/2023), svincolata alla fine"
+imposta scelte = con(scelte, {ritenuta_percentuale: testo(ritenuta), data_riferimento: se_vuoto(sal.data, giorno)})
+chiedi ha_anticipo si_no "All'impresa è stata pagata l'anticipazione?" predefinito non vuoto(scelte.anticipazione.importo)
+se ha_anticipo
+  chiedi anticipo numero "Importo dell'anticipazione, senza IVA" obbligatorio predefinito numero(scelte.anticipazione.importo) minimo 0.01 aiuto "Si recupera in proporzione ai lavori fatti"
+  imposta scelte = con(scelte, {anticipazione: con(scelte.anticipazione, {importo: testo(anticipo)})})
+fine
+esegui contabilita_computi.calcola_certificato corpo {sal_id: sal.id, numero: intero(numero_c), data: giorno, scelte: scelte} come k
+imposta r = k.calcolo
+tabella [r] titolo "Certificato n. {{intero(numero_c)}}" colonne {"Lavori progressivi €": "{{euro(voce.netto_progressivo)}}", "Ritenute €": "{{euro(voce.ritenuta)}}", "Recupero anticipazione €": "{{euro(voce.recupero)}}", "Certificati precedenti €": "{{euro(voce.precedenti)}}", "Credito €": "{{euro(voce.credito)}}", "IVA €": "{{euro(voce.iva)}}", "Totale €": "{{euro(voce.totale)}}"}
+per ogni a in r.avvisi
+  avviso "{{a}}"
+fine
+conferma "Salvo la bozza del certificato n. {{intero(numero_c)}}, credito {{euro(r.credito)}}?"
+esegui contabilita_computi.crea_certificato corpo {sal_id: sal.id, numero: intero(numero_c), data: giorno, scelte: scelte} come nuovo
+tabella filtra(nuovo.verifiche, "serve", vero) titolo "Verifiche prima di emettere" colonne {"Verifica": "etichetta", "Fatta": "fatta"}
+esegui contabilita_computi.scarica_certificato percorso {certificato_id: nuovo.id} parametri {formato: "pdf"} come bozza
+scarica bozza
+apri "contabilita.certificati"
+istruzione "Apri il certificato n. {{nuovo.numero}}, spunta le verifiche fatte (DURC, inadempimenti fiscali, subappalti) e premi «Emetti». L'emissione blocca il conto e spetta al RUP."
+esegui contabilita_computi.leggi_certificato percorso {certificato_id: nuovo.id} come finale
+se finale.stato = "emesso"
+  mostra "Certificato emesso: salvalo nella cartella con «Archivia i certificati emessi»."
+altrimenti
+  mostra "La bozza resta nella scheda, da emettere quando le verifiche sono complete."
+fine
+
+
+procedura contabilita.certificati.archivia
+titolo "Archivia i certificati emessi"
+descrizione "Salva i certificati emessi di un contratto nella cartella e dà i valori da copiare nella scheda ANAC e nella richiesta di pagamento."
+pagine contabilita.certificati
+permesso usa
+durata 2
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui contabilita_computi.certificati parametri {contratto_id: contratto.id} come c
+imposta emessi = filtra(c.certificati, "stato", "emesso")
+se vuoto(emessi)
+  termina "Nessun certificato emesso per {{contratto.codice}}."
+fine
+scegli scelti "Quali certificati?" da emessi etichetta "Certificato n. {{voce.numero}} del {{data_it(voce.data)}}, {{euro(voce.importo)}}" multiplo obbligatorio predefinito [ultimo(emessi)]
+per ogni x in scelti
+  prova
+    esegui contabilita_computi.archivia_certificato percorso {certificato_id: x.id} parametri {formato: "pdf"} come a
+    mostra "Certificato n. {{x.numero}} salvato in {{a.percorso}}."
+  se errore
+    avviso "Certificato n. {{x.numero}} non salvato: {{errore.messaggio}}"
+  fine
+  esegui contabilita_computi.valori_certificato percorso {certificato_id: x.id} come v
+  tabella v.righe titolo "Valori del certificato n. {{x.numero}}" colonne {"Voce": "nome", "Valore": "valore"}
+  tabella v.sa1 titolo "Per la scheda ANAC di avanzamento" colonne {"Campo": "nome", "Valore": "valore"}
+fine
+apri "contabilita.certificati"
+
+
+procedura contabilita.certificati.da_fare
+titolo "Quali SAL aspettano il certificato"
+descrizione "Cerca in tutti i contratti i SAL senza certificato e le bozze non emesse, con i giorni passati."
+pagine contabilita.certificati
+permesso mostra
+durata 3
+
+imposta tutti = []
+imposta pagina = 1
+imposta continua = vero
+mentre continua
+  esegui contabilita_fatture.panoramica parametri {con_dati: 1, pagina: pagina, per_pagina: 200} come p
+  imposta tutti = tutti + p.contratti
+  imposta pagina = pagina + 1
+  imposta continua = lunghezza(tutti) < p.totale e non vuoto(p.contratti)
+fine
+imposta righe = []
+per ogni k in tutti
+  se non vuoto(k.contabilizzato)
+    esegui contabilita_computi.lavori parametri {contratto_id: k.id} come l
+    per ogni s in l.sal
+      se vuoto(s.certificato)
+        imposta righe = righe + [{contratto: k.codice, titolo: k.titolo, sal: s.numero, data: s.data, importo: s.totale, che: "Senza certificato"}]
+      altrimenti se s.certificato.stato = "bozza"
+        imposta righe = righe + [{contratto: k.codice, titolo: k.titolo, sal: s.numero, data: s.data, importo: s.totale, che: "Certificato n. {{s.certificato.numero}} da emettere"}]
+      fine
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "Tutti i SAL hanno il certificato emesso."
+fine
+tabella ordina(righe, "data") titolo "SAL da pagare" colonne {"Contratto": "contratto", "Titolo": "titolo", "SAL": "sal", "Lavori al": "{{data_it(voce.data)}}", "Progressivo €": "{{euro(voce.importo)}}", "Situazione": "che"}
+apri "contabilita.certificati"
+mostra "{{lunghezza(righe)}} SAL. Il certificato va emesso insieme al SAL o al più tardi entro sette giorni."
+
+
+procedura contabilita.certificati.firmato
+titolo "Conserva una copia firmata"
+descrizione "Carica il SAL, il certificato o la revisione prezzi firmati (PDF o p7m), controlla la firma e li copia nella cartella."
+pagine contabilita.certificati
+permesso usa
+durata 2
+
+scegli tipo "Che cosa è stato firmato?" da [{codice: "certificato", nome: "Un certificato di pagamento"}, {codice: "sal", nome: "Un SAL"}, {codice: "revisione", nome: "Una revisione prezzi"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "certificato"
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+imposta elenco = []
+se tipo = "certificato"
+  esegui contabilita_computi.certificati parametri {contratto_id: contratto.id} come c
+  per ogni x in filtra(c.certificati, "stato", "emesso")
+    imposta elenco = elenco + [{id: x.id, nome: "Certificato n. {{x.numero}} del {{data_it(x.data)}}"}]
+  fine
+altrimenti se tipo = "sal"
+  esegui contabilita_computi.lavori parametri {contratto_id: contratto.id} come c
+  per ogni x in c.sal
+    imposta elenco = elenco + [{id: x.id, nome: "SAL n. {{x.numero}} al {{data_it(x.data)}}"}]
+  fine
+altrimenti
+  esegui contabilita_revisione.elenco percorso {contratto_id: contratto.id} come c
+  per ogni x in c.revisioni
+    imposta elenco = elenco + [{id: x.id, nome: x.titolo}]
+  fine
+fine
+se vuoto(elenco)
+  termina "Per {{contratto.codice}} non c'è ancora il documento da firmare."
+fine
+scegli oggetto "Quale?" da elenco etichetta "{{voce.nome}}" obbligatorio predefinito ultimo(elenco)
+carica documento "Il documento firmato" tipi "pdf, p7m" obbligatorio
+prova
+  esegui contabilita_firmati.carica percorso {tipo: tipo, oggetto_id: oggetto.id} file {file: documento} come r
+se errore
+  termina "File non accettato: {{errore.messaggio}}"
+fine
+tabella r.firmati[0].firme titolo "Firme trovate" colonne {"Firmatario": "firmatario", "Tipo": "tipo", "Data": "{{data_it(voce.data)}}"}
+avviso "{{r.avvertenza}}"
+prova
+  esegui contabilita_firmati.archivia percorso {firmato_id: r.firmati[0].id} come a
+  mostra "Copiato in {{a.percorso}}."
+se errore
+  avviso "Resta in AURA, ma non è stato copiato nella cartella: {{errore.messaggio}}"
+fine
+
+
+procedura contabilita.collegamento.sincronizza
+titolo "Prendi le fatture dal gestionale contabile"
+descrizione "Legge il gestionale per il periodo scelto, mostra fatture nuove e cambiate e registra solo quelle che confermi."
+pagine contabilita.collegamento
+permesso usa
+durata 4
+
+esegui contabilita_collegamento.leggi come c
+se non c.attivo
+  termina "Il collegamento non è attivo: usa «Collega il gestionale contabile, passo per passo»."
+fine
+chiedi dal data "Dal" predefinito aggiungi_mesi(oggi(), -1)
+chiedi al data "Al" predefinito oggi()
+esegui contabilita_collegamento.sincronizza corpo {dal: dal, al: al} come a
+per ogni x in a.errori
+  avviso "{{x}}"
+fine
+per ogni x in a.avvisi
+  avviso "{{x}}"
+fine
+se vuoto(a.righe)
+  termina "Niente di nuovo nel periodo."
+fine
+tabella a.righe titolo "Dal gestionale" colonne {"Fattura": "numero", "Data": "{{data_it(voce.data)}}", "Fornitore": "fornitore", "Totale €": "{{euro(voce.totale)}}", "Esito": "esito", "Nota": "messaggio"}
+imposta possibili = filtra(a.righe, "applicabile", vero)
+se vuoto(possibili)
+  termina "Nessuna di queste righe si può registrare: la nota dice perché."
+fine
+scegli scelte "Quali registro?" da possibili etichetta "{{voce.fornitore}} n. {{voce.numero}} – {{voce.esito}}" multiplo obbligatorio predefinito filtra(possibili, "consigliata", vero)
+imposta impronte = {}
+per ogni x in scelte
+  imposta impronte = con(impronte, {"{{x.chiave}}": x.impronta})
+fine
+esegui contabilita_collegamento.sincronizza corpo {dal: dal, al: al, righe: impronte, conferma: vero} come fatto
+apri "contabilita.fatture"
+mostra "Registrate {{fatto.registrate}} fatture, aggiornate {{fatto.aggiornate}}."
+se non vuoto(fatto.non_salvate)
+  avviso "{{lunghezza(fatto.non_salvate)}} non salvate: nel frattempo sono cambiate nel gestionale. Riparti."
+fine
+
+
+procedura contabilita.collegamento.configura
+titolo "Collega il gestionale contabile, passo per passo"
+descrizione "Accompagna l'amministratore: cartella di scambio o web service, lettura del servizio, abbinamento dei campi e prova."
+pagine contabilita.collegamento
+permesso usa
+durata 15
+
+esegui contabilita_collegamento.leggi come c
+se non c.modificabile
+  termina "Il collegamento lo configura l'amministratore. Ora è {{se_vuoto(c.ultimo_esito, "mai provato")}}."
+fine
+scegli modo "Come arrivano le fatture?" da [{codice: "cartella", nome: "Il gestionale le salva in una cartella"}, {codice: "soap", nome: "AURA le chiede al web service del gestionale"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito se_vuoto(c.tipo, "cartella") aiuto "La cartella è più semplice: bastano i file XML"
+apri "contabilita.collegamento"
+se modo = "cartella"
+  istruzione "Scegli «Cartella», indica la cartella dell'archivio dove il gestionale salva i file e premi Salva."
+altrimenti
+  se non c.cifratura
+    avviso "Su questa installazione manca la chiave di cifratura: la password non si può salvare. Chiedi a chi gestisce il server."
+  fine
+  istruzione "Scegli «Web service», scrivi l'indirizzo del WSDL e il tipo di autenticazione, inserisci tu utente e password e premi Salva."
+  prova
+    esegui contabilita_collegamento.wsdl come c
+    esegui contabilita_collegamento.operazioni come op
+    tabella op.operazioni titolo "Che cosa offre il servizio" colonne {"Operazione": "nome", "Descrizione": "testo", "Modifica i dati": "scrive"}
+  se errore
+    avviso "Il servizio non si legge: {{errore.messaggio}}. Se il server è interno, carica i file WSDL nella pagina."
+  fine
+  istruzione "Nella mappatura scegli l'operazione che elenca le fatture (una che legge, mai una che modifica), controlla i campi proposti e salva."
+fine
+esegui contabilita_collegamento.prova corpo {} come esito
+se esito.ultimo_esito = "OK"
+  mostra "Prova riuscita. {{esito.ultimo_messaggio}}"
+altrimenti
+  avviso "Prova non riuscita: {{esito.ultimo_esito}} {{esito.ultimo_messaggio}}"
+fine
+se non esito.attivo
+  istruzione "Se la prova va bene, accendi «Attivo» e scegli ogni quante ore controllare."
+fine
+mostra "Ora prova con «Prendi le fatture dal gestionale contabile»."
+
+
+procedura contabilita.collegamento.diagnosi
+titolo "Perché le fatture non arrivano dal gestionale"
+descrizione "Prova il collegamento, legge gli ultimi giri e spiega che cosa si è fermato e chi può sistemarlo."
+pagine contabilita.collegamento
+permesso usa
+durata 2
+
+esegui contabilita_collegamento.leggi come c
+esegui contabilita_collegamento.registro come r
+se non c.attivo
+  avviso "Il collegamento è spento: lo accende l'amministratore in questa pagina."
+fine
+se non c.automatico
+  avviso "Il controllo automatico è spento: le fatture si prendono solo a mano."
+fine
+se vuoto(r.giri)
+  mostra "Nessun giro ancora fatto."
+altrimenti
+  tabella r.giri titolo "Ultimi giri" colonne {"Avviato il": "{{data_it(voce.avviata_il)}}", "Chi": "utente", "Esito": "esito", "Errori": "{{unisci(voce.errori, "; ")}}"}
+fine
+se non vuoto(c.mancanze)
+  avviso "Manca: {{unisci(c.mancanze, "; ")}}"
+fine
+esegui contabilita_collegamento.prova corpo {} come esito
+se esito.ultimo_esito = "OK"
+  mostra "Adesso il collegamento risponde. {{esito.ultimo_messaggio}}"
+  mostra "Se mancano solo alcune fatture, riprendi il periodo con «Prendi le fatture dal gestionale contabile» o guarda «Abbina le fatture senza contratto»."
+altrimenti
+  avviso "La prova dà {{esito.ultimo_esito}}: {{esito.ultimo_messaggio}}"
+  mostra "Cartella non raggiungibile o servizio che non risponde: avvisa chi gestisce il server. Accesso negato: l'amministratore riscrive utente e password."
+fine
+apri "contabilita.collegamento"
+
+
+procedura contabilita.collegamento.copia_mappatura
+titolo "Salva una copia della configurazione del gestionale"
+descrizione "Scarica l'abbinamento dei campi, senza password, prima di cambiarlo o per portarlo in un'altra installazione."
+pagine contabilita.collegamento
+permesso mostra
+durata 1
+
+esegui contabilita_collegamento.leggi come c
+se c.tipo != "soap"
+  termina "Con la cartella non c'è un abbinamento dei campi da salvare."
+fine
+esegui contabilita_collegamento.esporta_mappatura come f
+scarica f
+mostra "Per rimetterla: pagina Gestionale contabile, mappatura, importa da file."

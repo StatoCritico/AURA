@@ -82,7 +82,7 @@ configurare.</p>
 <li>La pagina è su tre colonne: a sinistra gli utenti senza struttura, al centro l'albero, a destra la struttura scelta con i suoi utenti. Le frecce spostano un utente dentro o fuori la struttura.</li>
 <li><span class="tasto">Nuova struttura</span> e <strong>Aggiungi una struttura sottostante</strong>: codice, descrizione, posizione tra le strutture dello stesso livello, recapiti istituzionali, orari di apertura al pubblico (giorni e fasce orarie).</li>
 <li><span class="tasto">Modifica</span> ed <span class="tasto">Elimina</span>. Una struttura soppressa si disattiva: resta nello storico ma non si può più scegliere.</li>
-<li><span class="tasto">Importa da Excel o CSV</span> (colonne codice, descrizione, padre e recapiti, fax compreso) e <span class="tasto">Scarica CSV</span>.</li>
+<li><span class="tasto">Importa da un file</span> (Excel o CSV, colonne codice, descrizione, padre e recapiti, fax compreso): prima AURA mostra le strutture nuove e, per le altre, che cosa cambia; scrive solo quando premi <span class="tasto">Importa</span>. Senza la colonna padre la gerarchia resta com'è. <span class="tasto">Scarica CSV</span> dà l'elenco di oggi.</li>
 </ul>
 
 <h3 id="dati-strutture">Dati strutture</h3>
@@ -119,6 +119,17 @@ organizzative.</li>
 </ul>
 <!-- figura: guida-b/admin-gruppi-pennello.webp | Pulsanti Usa, Mostra e Inattivo per assegnare i permessi a più celle, con il pulsante Mostra attivo | Assegnare un valore a più celle -->
 <!-- figura: guida-b/admin-gruppi-cella.webp | Menu di una cella della matrice con le scelte Usa, Mostra e Inattivo | Il menu di una cella -->
+<h4 id="gruppi-macro">La riga Macro</h4>
+<p>In fondo a ogni voce c'è la riga <strong>Macro</strong>: decide chi usa le <a href="@/macro.html">procedure guidate</a> di quella voce. AURA-Home non ce l'ha.</p>
+<table class="tabella">
+<thead><tr><th>Valore</th><th>Procedure della voce</th></tr></thead>
+<tbody>
+<tr><td><span class="perm usa">Usa</span></td><td>tutte (valore iniziale dove il gruppo vede la voce)</td></tr>
+<tr><td><span class="perm mostra">Mostra</span></td><td>solo quelle che leggono, senza scrivere</td></tr>
+<tr><td><span class="perm inattivo">Inattivo</span></td><td>nessuna, e il pulsante <span class="tasto">Procedure</span> non c'è (valore iniziale dei Visitatori)</td></tr>
+</tbody>
+</table>
+<p>La scelta sulla riga della voce cambia anche Macro; poi Macro si può cambiare da sola, senza che la voce diventi «Misto». Servono comunque i permessi delle schede.</p>
 <h4 id="gruppi-singoli-utenti">Singoli utenti</h4>
 <p>La sottoscheda <strong>Singoli utenti</strong> (in alto, accanto a <strong>Gruppi</strong>) dà a un utente un
 permesso diverso da quello del suo gruppo. A sinistra l'elenco degli utenti, con la ricerca; scelto un utente, a

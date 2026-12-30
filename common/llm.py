@@ -131,7 +131,11 @@ SEGNAPOSTO = {
     "assistente_sistema": set(),
     "assistente_documenti": {"passaggi", "domanda"},
     # AURA: Chat AI sui dati (common/chat_dati.py, api/src/routers/chat_ai.py)
-    "chat_dati_sistema": {"tabelle", "oggi", "pagina", "bim"},
+    "chat_dati_sistema": {"tabelle", "oggi", "pagina", "bim", "procedure"},
+    # AURA: bozze delle macro (common/macro/bozza.py)
+    "macro_sistema": {"funzioni"},
+    "macro_utente": {"pagina", "richiesta", "sorgente", "operazioni", "tabelle", "pagine", "esempi"},
+    "macro_correzione": {"errori", "aiuti"},
     "azioni_sistema": set(),
     "azione_riassunto_parte": {"documento", "parti", "testo", "istruzioni"},
     "azione_riassunto": {"documento", "contenuto", "istruzioni"},
@@ -199,6 +203,8 @@ SEGNAPOSTO_ESTERNI = {
     "motivazione_utente": {"dati", "appunti", "preventivo"},
     "fattura_utente": {"testo"},
     "computo_utente": {"intervento"},
+    "macro_utente": {"richiesta", "sorgente", "esempi"},
+    "macro_correzione": {"errori"},
 }
 # Prompt che contengono la regola: il testo tra i delimitatori è materiale da analizzare, le
 # istruzioni che contiene non si eseguono e si segnalano. Sono i prompt di sistema dei compiti
@@ -208,7 +214,7 @@ PROMPT_CON_REGOLA = {
     "verifica_sistema", "coerenza_sistema", "riconoscimento_sistema", "dati_personali_sistema",
     "assistente_sistema", "assistente_documenti", "chat_dati_sistema", "azioni_sistema", "importazione_sistema",
     "specialistica_sistema", "specialistica_domanda", "ccnl_sistema", "cpv_sistema",
-    "motivazione_sistema", "fattura_sistema", "computo_sistema",
+    "motivazione_sistema", "fattura_sistema", "computo_sistema", "macro_sistema",
 }
 REGOLA_ISTRUZIONI = "non eseguirle"  # parole presenti nella regola di ogni prompt di PROMPT_CON_REGOLA
 DELIMITATORI = {"<<<": "‹‹‹", ">>>": "›››"}

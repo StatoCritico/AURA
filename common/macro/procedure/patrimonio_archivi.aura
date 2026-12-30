@@ -1,0 +1,383 @@
+# Ambiti, Comuni, Padiglioni e Rendicontazioni.
+
+procedura patrimonio.ambiti.nuovo
+titolo "Aggiungi un ambito"
+descrizione "Crea un ambito con il primo numero libero, il centro di costo e la struttura di riferimento."
+pagine patrimonio.ambiti
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "ambiti"} parametri {per_pagina: 1000, ordina: "numero"} come ambiti
+imposta libero = 1
+mentre non vuoto(trova(ambiti.righe, "numero", libero))
+  imposta libero = libero + 1
+fine
+se libero > 99
+  termina "I numeri da 1 a 99 sono già usati. Per cambiare un ambito, modificalo nella griglia."
+fine
+chiedi numero numero "Numero dell'ambito" obbligatorio minimo 1 massimo 99 predefinito libero aiuto "Da 1 a 99. È l'inizio del codice di tutte le sue sedi (1ABC, 12ABC): poi non si cambia"
+mentre non vuoto(trova(ambiti.righe, "numero", numero))
+  avviso "Il numero {{numero}} è già di un altro ambito."
+  chiedi numero numero "Numero dell'ambito" obbligatorio minimo 1 massimo 99 predefinito libero
+fine
+chiedi nome testo "Nome" obbligatorio massimo 100
+chiedi centro_costo testo "Centro di costo"
+chiedi descrizione testo_lungo "Descrizione"
+conferma "Creo l'ambito {{numero}} – {{nome}}?"
+esegui patrimonio.crea percorso {tabella: "ambiti"} corpo {numero: intero(numero), nome: nome, centro_costo: centro_costo, descrizione: descrizione}
+apri "patrimonio.ambiti"
+mostra "Ambito {{numero}} – {{nome}} creato. Adesso assegna i suoi comuni con «Aggiungi un comune» o dal foglio."
+
+
+procedura patrimonio.ambiti.riepilogo
+titolo "Riepilogo degli ambiti: sedi, superfici, cantieri"
+descrizione "Per ogni ambito conta edifici in uso, terreni, sedi in costruzione e dismesse e somma la superficie interna. Le sedi in costruzione non entrano nelle superfici."
+pagine patrimonio.ambiti, patrimonio.rendicontazioni, patrimonio
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "ambiti"} parametri {per_pagina: 1000, ordina: "numero"} come ambiti
+imposta righe = []
+per ogni a in ambiti.righe
+  esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.ambito_id": a.id, per_pagina: 1000} come sedi
+  esegui patrimonio.elenco percorso {tabella: "comuni"} parametri {"f.ambito_id": a.id, per_pagina: 1} come comuni
+  imposta edifici = 0
+  imposta terreni = 0
+  imposta cantieri = 0
+  imposta dismesse = 0
+  imposta mq = 0
+  imposta senza = 0
+  per ogni s in sedi.righe
+    se s.dismessa
+      imposta dismesse = dismesse + 1
+    altrimenti se s.in_costruzione
+      imposta cantieri = cantieri + 1
+    altrimenti se s.tipo = "terreno"
+      imposta terreni = terreni + 1
+    altrimenti se s.tipo = "edificio"
+      imposta edifici = edifici + 1
+      imposta mq = mq + se_vuoto(s.superficie_interna_mq, 0)
+      se vuoto(s.superficie_interna_mq)
+        imposta senza = senza + 1
+      fine
+    fine
+  fine
+  imposta righe = righe + [{ambito: "{{a.numero}} – {{a.nome}}", comuni: comuni.totale, edifici: edifici, terreni: terreni, mq: arrotonda(mq), senza: senza, cantieri: cantieri, dismesse: dismesse}]
+fine
+tabella righe titolo "Ambiti" colonne {"Ambito": "ambito", "Comuni": "comuni", "Edifici in uso": "edifici", "Terreni": "terreni", "Superficie interna m²": "mq", "Edifici senza superficie": "senza", "In costruzione": "cantieri", "Dismesse": "dismesse"}
+mostra "In tutto {{somma(righe, "edifici")}} edifici in uso e {{somma(righe, "mq")}} m² di superficie interna."
+se somma(righe, "senza") > 0
+  avviso "La superficie è parziale: {{somma(righe, "senza")}} edifici non ce l'hanno. Si completa con «Compila le superfici mancanti degli edifici»."
+fine
+
+
+procedura patrimonio.ambiti.centri_costo
+titolo "Completa i centri di costo di un ambito"
+descrizione "Trova le sedi dell'ambito senza centro di costo e scrive, a quelle che scegli, quello dell'ambito o uno diverso."
+pagine patrimonio.ambiti
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "ambiti"} parametri {per_pagina: 1000, ordina: "numero"} come ambiti
+scegli a "Ambito" da ambiti.righe etichetta "{{voce.numero}} – {{voce.nome}}" obbligatorio
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.ambito_id": a.id, "f.dismessa": "0", "f.centro_costo": "_vuoto", per_pagina: 1000, ordina: "codice"} come sedi
+imposta senza = filtra(sedi.righe, "tipo", "edificio") + filtra(sedi.righe, "tipo", "terreno")
+se vuoto(senza)
+  termina "Tutte le sedi in uso dell'ambito {{a.nome}} hanno il centro di costo."
+fine
+scegli scelte "Sedi senza centro di costo" da senza etichetta "{{voce.codice}} – {{voce.denominazione}}" multiplo obbligatorio
+chiedi centro testo "Centro di costo" obbligatorio predefinito a.centro_costo aiuto "Proposto: quello dell'ambito"
+conferma "Scrivo il centro di costo {{centro}} su {{lunghezza(scelte)}} sedi?"
+per ogni s in scelte
+  esegui patrimonio.modifica percorso {tabella: "sedi", id_: s.id} corpo {centro_costo: centro}
+fine
+mostra "Centro di costo scritto su {{lunghezza(scelte)}} sedi."
+
+
+procedura patrimonio.comuni.nuovo
+titolo "Aggiungi un comune"
+descrizione "Registra il comune con il codice ISTAT e l'ambito: serve prima di potergli collegare sedi e particelle."
+pagine patrimonio.comuni, patrimonio.ambiti
+permesso usa
+durata 1
+
+chiedi istat testo "Codice ISTAT del comune" obbligatorio formato "^[0-9]{6}$" aiuto "Sei cifre: tre della provincia e tre del comune, zeri compresi. Si trova sul sito dell'ISTAT"
+esegui patrimonio.elenco percorso {tabella: "comuni"} parametri {"f.codice_istat": istat} come uguali
+se uguali.totale > 0
+  termina "Il comune c'è già: {{uguali.righe[0].denominazione}}."
+fine
+chiedi nome testo "Nome del comune" obbligatorio massimo 100
+chiedi provincia testo "Sigla della provincia" obbligatorio formato "^[A-Z]{2}$" aiuto "Due lettere maiuscole"
+esegui patrimonio.voci percorso {tabella: "ambiti"} parametri {limite: 5000} come ambiti
+scegli ambito_id "Ambito" da ambiti.voci valore "id" obbligatorio
+conferma "Aggiungo {{nome}} ({{provincia}}), codice ISTAT {{istat}}?"
+esegui patrimonio.crea percorso {tabella: "comuni"} corpo {codice_istat: istat, denominazione: nome, provincia: provincia, ambito_id: ambito_id}
+apri "patrimonio.comuni"
+mostra "{{nome}} aggiunto."
+
+
+procedura patrimonio.comuni.controllo
+titolo "Controlla i comuni"
+descrizione "Trova comuni senza provincia, senza sedi o con lo stesso nome, e sedi il cui comune è di un altro ambito."
+pagine patrimonio.comuni, patrimonio.ambiti
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "comuni"} parametri {per_pagina: 1000, ordina: "denominazione"} come comuni
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {per_pagina: 1000, "f.dismessa": "0"} come sedi
+imposta usati = unici(estrai(sedi.righe, "comune_id"))
+imposta righe = []
+per ogni c in comuni.righe
+  se vuoto(c.provincia)
+    imposta righe = righe + [{chi: c.denominazione, problema: "Senza provincia: le visure non partono"}]
+  fine
+  se non (c.id in usati)
+    imposta righe = righe + [{chi: c.denominazione, problema: "Nessuna sede in uso"}]
+  fine
+  se lunghezza(filtra(comuni.righe, "denominazione", c.denominazione)) > 1
+    imposta righe = righe + [{chi: c.denominazione, problema: "Nome doppio (codice ISTAT {{c.codice_istat}})"}]
+  fine
+fine
+per ogni s in sedi.righe
+  se s.tipo != "raggruppamento"
+    se vuoto(s.comune_id)
+      imposta righe = righe + [{chi: "{{s.codice}} – {{s.denominazione}}", problema: "Sede senza comune"}]
+    altrimenti
+      imposta c = trova(comuni.righe, "id", s.comune_id)
+      se non vuoto(c)
+        se c.ambito_id != s.ambito_id
+          imposta righe = righe + [{chi: "{{s.codice}} – {{s.denominazione}}", problema: "Il comune {{c.denominazione}} è di un altro ambito"}]
+        fine
+      fine
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "{{comuni.totale}} comuni controllati: tutto a posto."
+fine
+tabella righe titolo "Da verificare" colonne {"Comune o sede": "chi", "Che cosa risulta": "problema"}
+
+
+procedura patrimonio.comuni.assegna_sedi
+titolo "Assegna il comune alle sedi che non ce l'hanno"
+descrizione "Mostra le sedi in uso senza comune, un ambito alla volta, e scrive il comune a tutte quelle che scegli."
+pagine patrimonio.comuni
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.dismessa": "0", "f.comune_id": "_vuoto", per_pagina: 1000, ordina: "codice"} come sedi
+imposta senza = filtra(sedi.righe, "tipo", "edificio") + filtra(sedi.righe, "tipo", "terreno")
+se vuoto(senza)
+  termina "Tutte le sedi in uso hanno il comune."
+fine
+tabella senza titolo "Sedi senza comune" colonne {"Codice": "codice", "Denominazione": "denominazione", "Località": "localita", "Indirizzo": "indirizzo"}
+imposta ambiti_senza = unici(estrai(senza, "ambito_id"))
+imposta fatte = 0
+per ogni ambito_id in ambiti_senza
+  imposta sue = filtra(senza, "ambito_id", ambito_id)
+  imposta nome_ambito = sedi.etichette.ambito_id[testo(ambito_id)]
+  esegui patrimonio.voci percorso {tabella: "comuni"} parametri {"f.ambito_id": ambito_id, limite: 5000} come comuni
+  se vuoto(comuni.voci)
+    avviso "L'ambito {{nome_ambito}} non ha comuni: aggiungili prima."
+  altrimenti
+    scegli comune_id "Ambito {{nome_ambito}}: comune" da comuni.voci valore "id" aiuto "Nessuna scelta: passa all'ambito successivo"
+    se non vuoto(comune_id)
+      scegli scelte "Sedi in questo comune" da sue etichetta "{{voce.codice}} – {{voce.denominazione}} {{voce.localita}}" multiplo obbligatorio
+      per ogni s in scelte
+        esegui patrimonio.modifica percorso {tabella: "sedi", id_: s.id} corpo {comune_id: comune_id}
+      fine
+      imposta fatte = fatte + lunghezza(scelte)
+    fine
+  fine
+fine
+mostra "Comune scritto su {{fatte}} sedi su {{lunghezza(senza)}}. Se in un ambito ne restano di altri comuni, rilancia la procedura."
+
+
+procedura patrimonio.padiglioni.nuovo
+titolo "Aggiungi un padiglione a una sede"
+descrizione "Propone il primo codice libero della sede e copia indirizzo e comune dalla sua scheda."
+pagine patrimonio.padiglioni
+permesso usa
+durata 2
+
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.dismessa": "0", "f.tipo": "edificio", limite: 5000} come sedi
+scegli sede_id "Sede" da sedi.voci valore "id" obbligatorio
+esegui patrimonio.scheda percorso {tabella: "sedi", id_: sede_id} come sede
+esegui patrimonio.elenco percorso {tabella: "padiglioni"} parametri {"f.sede_id": sede_id, storico: 1, per_pagina: 1000, ordina: "codice"} come padiglioni
+tabella padiglioni.righe titolo "Padiglioni di {{sede.riga.codice}}" colonne {"Codice": "codice", "Nome": "nome"}
+imposta n = lunghezza(padiglioni.righe) + 1
+imposta proposto = ""
+mentre proposto = "" o non vuoto(trova(padiglioni.righe, "codice", proposto))
+  imposta cifre = "00{{n}}"
+  imposta proposto = "{{sede.riga.codice}}{{cifre[-3]}}{{cifre[-2]}}{{cifre[-1]}}"
+  imposta n = n + 1
+fine
+chiedi codice testo "Codice del padiglione" obbligatorio predefinito proposto formato "^[1-9][0-9]?[A-Z0-9]{6}$" aiuto "Il codice della sede ({{sede.riga.codice}}) e tre lettere maiuscole o cifre"
+se non vuoto(trova(padiglioni.righe, "codice", codice))
+  fallisci "Il codice {{codice}} è già usato in questa sede: riparti e scegline un altro."
+fine
+chiedi nome testo "Nome" obbligatorio massimo 100 aiuto "Per esempio: Blocco A, Pronto soccorso"
+chiedi indirizzo testo "Indirizzo" predefinito sede.riga.indirizzo
+chiedi superficie numero "Superficie interna in m²" minimo 1
+chiedi autonomo si_no "È autonomo per l'energia?" predefinito falso aiuto "Sì se ha contatori suoi: Energia lo conta da solo"
+conferma "Aggiungo {{codice}} – {{nome}} alla sede {{sede.etichetta}}?"
+esegui patrimonio.crea percorso {tabella: "padiglioni"} corpo {codice: codice, sede_id: sede_id, nome: nome, indirizzo: indirizzo, localita: sede.riga.localita, comune_id: sede.riga.comune_id, superficie_interna_mq: superficie, energia_autonoma: autonomo}
+apri "patrimonio.padiglioni"
+mostra "Padiglione {{codice}} – {{nome}} aggiunto."
+
+
+procedura patrimonio.padiglioni.serie
+titolo "Dividi una sede in padiglioni"
+descrizione "Crea in una volta sola tutti i padiglioni di una sede dai loro nomi, con i codici numerati e l'indirizzo della sede."
+pagine patrimonio.padiglioni, "patrimonio.sedi#Immobili"
+permesso usa
+durata 2
+
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.dismessa": "0", "f.tipo": "edificio", limite: 5000} come sedi
+scegli sede_id "Sede" da sedi.voci valore "id" obbligatorio
+esegui patrimonio.scheda percorso {tabella: "sedi", id_: sede_id} come sede
+esegui patrimonio.elenco percorso {tabella: "padiglioni"} parametri {"f.sede_id": sede_id, storico: 1, per_pagina: 1000} come padiglioni
+imposta presi = estrai(padiglioni.righe, "codice")
+chiedi elenco testo_lungo "Nomi dei padiglioni" obbligatorio aiuto "Separati da una virgola: Blocco A, Blocco B, Centrale termica"
+imposta nuovi = []
+imposta n = 1
+per ogni nome in dividi(elenco, ",")
+  se non vuoto(nome)
+    imposta codice = ""
+    mentre codice = "" o codice in presi
+      imposta cifre = "00{{n}}"
+      imposta codice = "{{sede.riga.codice}}{{cifre[-3]}}{{cifre[-2]}}{{cifre[-1]}}"
+      imposta n = n + 1
+    fine
+    imposta nuovi = nuovi + [{codice: codice, nome: nome}]
+  fine
+fine
+tabella nuovi titolo "Padiglioni da creare in {{sede.etichetta}}" colonne {"Codice": "codice", "Nome": "nome"}
+conferma "Creo questi {{lunghezza(nuovi)}} padiglioni?"
+per ogni p in nuovi
+  esegui patrimonio.crea percorso {tabella: "padiglioni"} corpo {codice: p.codice, sede_id: sede_id, nome: p.nome, indirizzo: sede.riga.indirizzo, localita: sede.riga.localita, comune_id: sede.riga.comune_id}
+fine
+apri "patrimonio.padiglioni"
+mostra "Creati {{lunghezza(nuovi)}} padiglioni. Le superfici si aggiungono nella griglia o dal foglio."
+
+
+procedura patrimonio.padiglioni.controllo
+titolo "Controlla padiglioni e superfici"
+descrizione "Confronta la somma delle superfici dei padiglioni con quella della sede e trova padiglioni senza nome o senza superficie."
+pagine patrimonio.padiglioni
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.con_padiglioni": "1", "f.dismessa": "0", per_pagina: 1000, ordina: "codice"} come sedi
+imposta righe = []
+per ogni s in sedi.righe
+  esegui patrimonio.elenco percorso {tabella: "padiglioni"} parametri {"f.sede_id": s.id, per_pagina: 1000} come padiglioni
+  imposta senza_mq = lunghezza(filtra(padiglioni.righe, "superficie_interna_mq", nullo))
+  imposta senza_nome = lunghezza(filtra(padiglioni.righe, "nome", nullo))
+  imposta totale = arrotonda(somma(padiglioni.righe, "superficie_interna_mq"))
+  imposta note = []
+  se senza_nome > 0
+    imposta note = note + ["{{senza_nome}} senza nome"]
+  fine
+  se senza_mq > 0
+    imposta note = note + ["{{senza_mq}} senza superficie"]
+  altrimenti se vuoto(s.superficie_interna_mq)
+    imposta note = note + ["la sede non ha la superficie: la somma dei padiglioni è {{totale}} m²"]
+  altrimenti se assoluto(totale - s.superficie_interna_mq) > s.superficie_interna_mq * 0.05
+    imposta note = note + ["somma e sede diverse di oltre il 5%"]
+  fine
+  se non vuoto(note)
+    imposta righe = righe + [{sede: "{{s.codice}} – {{s.denominazione}}", padiglioni: padiglioni.totale, somma: totale, sede_mq: s.superficie_interna_mq, note: unisci(note, ", ")}]
+  fine
+fine
+se vuoto(righe)
+  termina "Le {{lunghezza(sedi.righe)}} sedi divise in padiglioni sono a posto."
+fine
+tabella righe titolo "Sedi da verificare" colonne {"Sede": "sede", "Padiglioni": "padiglioni", "Somma padiglioni m²": "somma", "Superficie della sede m²": "sede_mq", "Che cosa risulta": "note"}
+
+
+procedura patrimonio.rendicontazioni.pronte
+titolo "Verifica che i dati siano pronti per le rendicontazioni"
+descrizione "Controlla solo le sedi in uso, senza quelle in costruzione: categoria, possesso, comune, indirizzo, superficie e unità catastali. Dà la percentuale di sedi complete."
+pagine patrimonio.rendicontazioni, patrimonio
+permesso mostra
+durata 3
+
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.dismessa": "0", "f.in_costruzione": "0", per_pagina: 1000, ordina: "codice"} come sedi
+imposta righe = []
+imposta contate = 0
+per ogni s in sedi.righe
+  se s.tipo != "raggruppamento"
+    imposta contate = contate + 1
+    imposta note = []
+    per ogni c in [{campo: "categoria", nome: "categoria"}, {campo: "possesso", nome: "possesso"}, {campo: "comune_id", nome: "comune"}, {campo: "indirizzo", nome: "indirizzo"}, {campo: "superficie_interna_mq", nome: "superficie interna"}]
+      se vuoto(s[c.campo]) e (s.tipo = "edificio" o non (c.campo in ["indirizzo", "superficie_interna_mq"]))
+        imposta note = note + [c.nome]
+      fine
+    fine
+    esegui patrimonio.elenco percorso {tabella: "catasto"} parametri {"f.sede_id": s.id, per_pagina: 1} come catasto
+    se catasto.totale = 0
+      imposta note = note + ["catasto"]
+    fine
+    se non vuoto(note)
+      imposta righe = righe + [{ambito: sedi.etichette.ambito_id[testo(s.ambito_id)], codice: s.codice, denominazione: s.denominazione, manca: unisci(note, ", ")}]
+    fine
+  fine
+fine
+se contate = 0
+  termina "Non ci sono sedi in uso da controllare."
+fine
+se vuoto(righe)
+  termina "Tutte le {{contate}} sedi in uso hanno i dati per le rendicontazioni."
+fine
+tabella righe titolo "Sedi con dati mancanti" colonne {"Ambito": "ambito", "Codice": "codice", "Denominazione": "denominazione", "Che cosa manca": "manca"}
+mostra "Complete {{contate - lunghezza(righe)}} sedi su {{contate}}: {{arrotonda((contate - lunghezza(righe)) * 100 / contate)}}%."
+
+
+procedura patrimonio.rendicontazioni.mef
+titolo "Confronta le sedi con il censimento degli immobili pubblici (MEF)"
+descrizione "Prende il file del MEF (dal sito o dal tuo computer), abbina le sedi e completa indirizzi e dati mancanti dopo la tua conferma. Le sedi in costruzione restano fuori."
+pagine patrimonio.rendicontazioni, patrimonio.catasto
+permesso usa
+durata 8
+
+esegui archivi.stato_mef come mef
+imposta carica_nuovo = vero
+se non vuoto(mef.anni)
+  tabella mef.anni titolo "Censimenti già in AURA" colonne {"Anno": "anno", "Righe": "righe", "Fabbricati": "fabbricati", "Terreni": "terreni"}
+  chiedi carica_nuovo si_no "Vuoi prendere un file più nuovo?" predefinito falso
+fine
+se carica_nuovo
+  chiedi anno numero "Anno del censimento" obbligatorio predefinito mef.predefiniti.anno minimo 2015 massimo anno(oggi())
+  scegli fonte "Da dove prendo il file?" da [{v: "sito", etichetta: "Dal sito del MEF (lo scarica AURA)"}, {v: "file", etichetta: "Da un file sul mio computer"}] valore "v" obbligatorio predefinito "sito"
+  se fonte = "file"
+    carica censimento "File del MEF" tipi "zip, csv" obbligatorio aiuto "Lo ZIP o il CSV degli immobili pubblici: AURA tiene solo le righe dell'ente"
+    esegui archivi.carica_mef modulo {anno: anno} file {file: censimento} come lavoro
+    mostra "{{lavoro.risultato.messaggio}}"
+  altrimenti
+    esegui archivi.scarica_mef corpo {anno: anno} come avviato
+    attendi archivi.lavoro percorso {lavoro_id: avviato.id} come lavoro finche lavoro.stato in ["COMPLETATA", "ERRORE"] ogni 5 massimo 600
+    se lavoro.stato = "ERRORE"
+      fallisci "Lo scaricamento dal MEF non è riuscito: {{lavoro.errore}}. Scarica il file dal sito e riparti scegliendo «Da un file»."
+    fine
+  fine
+fine
+esegui archivi.popola_sedi corpo {conferma: falso} come confronto
+mostra "Censimento {{confronto.anno}}: {{lunghezza(confronto.abbinate)}} sedi abbinate su {{confronto.proposte}}, {{confronto.con_differenze}} con dati da completare."
+se confronto.in_costruzione.numero > 0
+  mostra "{{confronto.in_costruzione.testo}}."
+fine
+tabella confronto.non_abbinate titolo "Nel censimento ma non abbinate a una sede" colonne {"Nome": "nome", "Comune": "comune", "Indirizzo": "indirizzo", "Beni": "n_beni"}
+imposta da_completare = []
+per ogni a in confronto.abbinate
+  se non vuoto(a.differenze)
+    imposta da_completare = da_completare + [{chiave: a.chiave, sede: a.sede, dati: unisci(chiavi(a.differenze), ", "), criterio: a.criterio}]
+  fine
+fine
+se vuoto(da_completare)
+  termina "Nessun dato da completare dal censimento."
+fine
+tabella da_completare titolo "Dati che il censimento può completare" colonne {"Sede": "sede", "Dati": "dati", "Abbinata per": "criterio"}
+scegli scelte "Sedi da completare" da da_completare valore "chiave" etichetta "{{voce.sede}}: {{voce.dati}}" multiplo obbligatorio
+esegui archivi.popola_sedi corpo {anno: confronto.anno, conferma: vero, scelte: scelte} come fatto
+mostra "Completate {{fatto.aggiornate}} sedi con i dati del censimento. La modifica è scritta nelle note di ognuna."

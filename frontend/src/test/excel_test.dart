@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:atti_pa/ui/comune/excel.dart';
 import 'package:atti_pa/ui/comune/filtro_excel.dart';
 import 'package:atti_pa/ui/comune/tabella_lettura.dart';
@@ -39,6 +41,15 @@ void main() {
     expect([for (final v in ['9', '10', '20,00', '21', '']) tra.vale(TipoFiltro.numero, v)], [false, true, true, false, false]);
     expect(const Condizione(Confronto.contiene, 'citta').vale(TipoFiltro.testo, 'Città di Castello'), isTrue);
     expect(const Condizione(Confronto.maggiore, '01/06/2026').vale(TipoFiltro.data, '2026-12-28'), isTrue);
+  });
+
+  test('il menu del browser resta fermo finché quello di AURA è aperto (su Windows si aprirebbe al rilascio del tasto)', () async {
+    final menu = Completer<String?>();
+    final scelta = SenzaMenuBrowser.durante(() => menu.future);
+    expect(SenzaMenuBrowser.fermo, isTrue);
+    menu.complete('copia');
+    expect(await scelta, 'copia');
+    expect(SenzaMenuBrowser.fermo, isFalse);
   });
 
   testWidgets('tabella di lettura: ordina, filtra, trascina e copia; il totale resta in fondo', (tester) async {

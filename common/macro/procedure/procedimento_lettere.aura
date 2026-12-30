@@ -1,0 +1,241 @@
+# Procedimento → Corrispondenza, Protocollo.
+
+procedura procedimento.corrispondenza.verifica
+titolo "Controlla le lettere da verificare"
+descrizione "Mostra una per una le lettere con data, verso o numero incerti e registra la correzione."
+pagine procedimento.corrispondenza
+permesso usa
+durata 5
+
+esegui procedimento.contratti come contratti
+se vuoto(contratti)
+  termina "Non ci sono contratti: si registrano in Contratti."
+fine
+scegli contratto "Contratto" da contratti etichetta "{{voce.etichetta}}" obbligatorio aiuto "Si cerca per codice, oggetto o parole"
+esegui corrispondenza.elenco parametri {contratto_id: contratto.id, da_verificare: 1} come c
+se vuoto(c.righe)
+  termina "Nessuna lettera da verificare."
+fine
+mostra "{{lunghezza(c.righe)}} lettere da verificare. Puoi fermarti quando vuoi: le correzioni restano."
+imposta fatte = 0
+per ogni r in c.righe
+  tabella [r] titolo "{{se_vuoto(r.oggetto, r.documenti[0].nome)}}" colonne {"Verso": "verso", "Data": "data_testo", "Protocollo": "protocollo", "Corrispondente": "corrispondente", "File": "{{unisci(estrai(voce.documenti, "nome"), ", ")}}"}
+  scegli azione "Che cosa faccio?" da [{codice: "salta", nome: "La salto"}, {codice: "correggi", nome: "Correggo i dati"}, {codice: "escludi", nome: "Non è una lettera: la escludo"}, {codice: "basta", nome: "Basta così"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "salta"
+  se azione = "basta"
+    termina "{{fatte}} lettere sistemate."
+  altrimenti se azione = "escludi"
+    esegui corrispondenza.correggi percorso {id_: r.id} corpo {esclusa: vero}
+    imposta fatte = fatte + 1
+  altrimenti se azione = "correggi"
+    scegli verso "Verso" da [{codice: "E", nome: "Ricevuta"}, {codice: "U", nome: "Inviata"}, {codice: "I", nome: "Interna"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito r.verso
+    chiedi giorno data "Data" obbligatorio predefinito r.data
+    chiedi oggetto testo "Oggetto" predefinito r.oggetto massimo 2000
+    chiedi chi testo "Mittente o destinatario" predefinito r.corrispondente massimo 300
+    esegui corrispondenza.correggi percorso {id_: r.id} corpo {verso: verso, data: giorno, oggetto: oggetto, corrispondente: chi}
+    chiedi numero_p numero "Numero di protocollo" predefinito r.numero minimo 1 aiuto "Vuoto: senza protocollo"
+    se non vuoto(numero_p)
+      chiedi anno_p numero "Anno di protocollo" obbligatorio predefinito se_vuoto(r.anno, anno(giorno)) minimo 1990 massimo 2100
+      esegui corrispondenza.correggi percorso {id_: r.id} corpo {numero: intero(numero_p), anno: intero(anno_p)}
+    fine
+    imposta fatte = fatte + 1
+  fine
+fine
+apri "procedimento.corrispondenza"
+mostra "{{fatte}} lettere sistemate su {{lunghezza(c.righe)}}."
+
+
+procedura procedimento.corrispondenza.senza_risposta
+titolo "Quali lettere aspettano una risposta"
+descrizione "Elenca le lettere ricevute da qualche giorno senza una risposta inviata, dalla più vecchia."
+pagine procedimento.corrispondenza
+permesso mostra
+durata 1
+
+chiedi giorni numero "Ricevute da più di quanti giorni?" obbligatorio predefinito 15 minimo 0
+esegui corrispondenza.elenco parametri {verso: "E", dal: aggiungi_mesi(oggi(), -12), al: aggiungi_giorni(oggi(), 0 - giorni)} come c
+imposta righe = []
+per ogni r in c.righe
+  se vuoto(r.risposte)
+    imposta righe = righe + [con(r, {attesa: giorni_fra(r.data, oggi())})]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessuna lettera ricevuta negli ultimi dodici mesi aspetta da più di {{giorni}} giorni."
+fine
+tabella ordina(righe, "data") titolo "Senza risposta" colonne {"Ricevuta il": "data_testo", "Da giorni": "attesa", "Contratto": "contratto", "Da": "corrispondente", "Oggetto": "oggetto", "Protocollo": "protocollo"}
+apri "procedimento.corrispondenza"
+mostra "{{lunghezza(righe)}} lettere. AURA riconosce la risposta dal protocollo citato: controlla che non sia partita senza citarlo."
+
+
+procedura procedimento.corrispondenza.registro
+titolo "Scarica il registro delle lettere"
+descrizione "Prepara l'elenco della corrispondenza di un contratto o di tutti, per periodo, da aprire in Excel."
+pagine procedimento.corrispondenza
+permesso usa
+durata 1
+
+esegui corrispondenza.contratti come contratti
+se vuoto(contratti)
+  termina "Non c'è ancora corrispondenza: usa «Aggiorna la corrispondenza dalle cartelle»."
+fine
+scegli contratto_id "Quale contratto?" da contratti valore "id" etichetta "{{voce.etichetta}} ({{voce.scambi}} lettere)" aiuto "Vuoto: tutti"
+chiedi dal data "Dal" aiuto "Vuoto: dall'inizio"
+chiedi al data "Al"
+scegli verso "Quali?" da [{codice: "E", nome: "Ricevute"}, {codice: "U", nome: "Inviate"}, {codice: "I", nome: "Interne"}] valore "codice" etichetta "{{voce.nome}}" aiuto "Vuoto: tutte"
+esegui corrispondenza.elenco parametri {contratto_id: contratto_id, dal: dal, al: al, verso: verso} come c
+se vuoto(c.righe)
+  termina "Nessuna lettera con questi filtri."
+fine
+se c.da_verificare > 0
+  avviso "{{c.da_verificare}} lettere hanno dati incerti: si sistemano con «Controlla le lettere da verificare»."
+fine
+esegui corrispondenza.elenco parametri {contratto_id: contratto_id, dal: dal, al: al, verso: verso, formato: "csv"} come foglio
+scarica foglio
+mostra "Registro pronto: {{lunghezza(c.righe)}} lettere."
+
+
+procedura procedimento.corrispondenza.aggiorna
+titolo "Aggiorna la corrispondenza dalle cartelle"
+descrizione "Rilegge le cartelle dei contratti e il protocollo, aspetta la fine e dice quante lettere nuove ci sono."
+pagine procedimento.corrispondenza, procedimento.protocollo
+permesso usa
+durata 10
+
+esegui corrispondenza.elenco come prima
+esegui corrispondenza.aggiorna come avviato
+mostra "Aggiornamento chiesto: parte entro un minuto e può durare alcuni minuti."
+prova
+  attendi corrispondenza.elenco come dopo finche non dopo.in_corso ogni 15 massimo 1800
+se errore
+  termina "Sta ancora lavorando: puoi chiudere, l'aggiornamento continua."
+fine
+apri "procedimento.corrispondenza"
+mostra "Finito: {{lunghezza(dopo.righe)}} lettere, prima {{lunghezza(prima.righe)}}. Da verificare: {{dopo.da_verificare}}."
+
+
+procedura procedimento.corrispondenza.collega
+titolo "Collega le registrazioni di protocollo al contratto"
+descrizione "Mostra le registrazioni dell'impresa non ancora assegnate a un contratto e collega quelle che scegli."
+pagine procedimento.corrispondenza, procedimento.protocollo
+permesso usa
+durata 2
+
+esegui procedimento.contratti come contratti
+se vuoto(contratti)
+  termina "Non ci sono contratti: si registrano in Contratti."
+fine
+scegli contratto "Contratto" da contratti etichetta "{{voce.etichetta}}" obbligatorio aiuto "Si cerca per codice, oggetto o parole"
+esegui corrispondenza.da_collegare parametri {contratto_id: contratto.id} come d
+se vuoto(d.righe)
+  se non d.partita_iva
+    termina "Niente da collegare: l'impresa non ha la partita IVA in AURA, e il protocollo si cerca con quella. Aggiungila in Contratti → Operatori."
+  fine
+  termina "Nessuna registrazione da collegare per {{se_vuoto(d.operatore, "questo contratto")}}."
+fine
+scegli scelte "Quali registrazioni sono di questo contratto?" da d.righe etichetta "{{voce.protocollo}} del {{data_it(voce.data)}} – {{voce.oggetto}}" multiplo obbligatorio
+esegui corrispondenza.collega corpo {contratto_id: contratto.id, registrazioni: estrai(scelte, "id")} come fatto
+apri "procedimento.corrispondenza"
+mostra "{{fatto.collegate}} registrazioni collegate."
+
+
+procedura procedimento.protocollo.cerca
+titolo "Cerca più numeri di protocollo"
+descrizione "Cerca una serie di numeri dello stesso anno e dice oggetto, data e contratto di ognuno."
+pagine procedimento.protocollo
+permesso mostra
+durata 2
+
+chiedi anno_p numero "Anno" obbligatorio predefinito anno(oggi()) minimo 1990 massimo 2100
+chiedi elenco testo "Numeri di protocollo" obbligatorio aiuto "Uno o più, separati da virgola: 1234, 1240, 1302"
+imposta righe = []
+per ogni n in dividi(elenco, ",")
+  se non vuoto(n)
+    prova
+      esegui protocollo.cerca parametri {anno: intero(anno_p), numero: n} come r
+      imposta reg = r.registrazione
+      imposta let = r.corrispondenza[0]
+      imposta righe = righe + [{numero: n, data: se_vuoto(reg.data, let.data), oggetto: se_vuoto(reg.oggetto, let.oggetto), contratto: let.contratto, nota: r.avviso}]
+    se errore
+      imposta righe = righe + [{numero: n, nota: errore.messaggio}]
+    fine
+  fine
+fine
+tabella righe titolo "Protocolli del {{intero(anno_p)}}" colonne {"Numero": "numero", "Data": "{{data_it(voce.data)}}", "Oggetto": "oggetto", "Contratto": "contratto", "Nota": "nota"}
+apri "procedimento.protocollo"
+
+
+procedura procedimento.protocollo.controllo
+titolo "Confronta le lettere con il protocollo"
+descrizione "Dice se il collegamento funziona ed elenca le lettere non trovate nel protocollo o con dati diversi."
+pagine procedimento.protocollo, procedimento.corrispondenza
+permesso mostra
+durata 1
+
+esegui protocollo.stato come s
+se non s.attivo
+  avviso "Il collegamento al protocollo non è attivo: i dati vengono solo dalle cartelle."
+fine
+se s.errore
+  avviso "Ultimo aggiornamento con errore: {{s.messaggio}}"
+altrimenti
+  mostra "Ultimo aggiornamento: {{se_vuoto(data_it(s.ultimo_giro), "mai")}}. Lettere trovate nel protocollo: {{se_vuoto(s.trovati_nel_protocollo, "–")}}, non trovate {{se_vuoto(s.non_trovati, "–")}}, con dati diversi {{se_vuoto(s.non_concordanti, "–")}}."
+fine
+esegui corrispondenza.elenco come c
+imposta righe = []
+per ogni r in c.righe
+  se r.esito_protocollo = "NON_TROVATO"
+    imposta righe = righe + [con(r, {nota: "Non c'è nel protocollo"})]
+  altrimenti se r.esito_protocollo = "DIVERSO"
+    imposta righe = righe + [con(r, {nota: "Nel protocollo ha dati diversi"})]
+  altrimenti se vuoto(r.protocollo) e r.verso != "I"
+    imposta righe = righe + [con(r, {nota: "Senza numero di protocollo"})]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessuna differenza nelle {{lunghezza(c.righe)}} lettere che vedi."
+fine
+tabella righe titolo "Lettere da controllare" colonne {"Data": "data_testo", "Protocollo": "protocollo", "Contratto": "contratto", "Oggetto": "oggetto", "Che cosa non torna": "nota"}
+mostra "{{lunghezza(righe)}} lettere su {{lunghezza(c.righe)}}."
+
+
+procedura procedimento.protocollo.collegamento
+titolo "Collega AURA al protocollo, passo per passo"
+descrizione "Accompagna l'amministratore nella configurazione, prova il servizio con un numero noto e spiega gli errori."
+pagine procedimento.protocollo
+permesso usa
+durata 10
+
+prova
+  esegui protocollo.leggi_impostazioni come i1
+se errore
+  termina "La configurazione è dell'amministratore ({{errore.messaggio}})."
+fine
+se i1.attivo e non i1.errore
+  mostra "Il collegamento è già attivo, ultimo aggiornamento {{se_vuoto(data_it(i1.ultimo_giro), "mai")}}."
+altrimenti
+  mostra "Ti servono dal fornitore del protocollo: indirizzo del web service, utente, ruolo, codice amministrazione e codice AOO."
+  apri "archivi.server_mcp"
+  istruzione "In «Protocollo» scrivi indirizzo, utente, ruolo e codici, inserisci tu la chiave di accesso e salva. Non attivare ancora."
+fine
+chiedi anno_p numero "Anno di un protocollo che conosci" minimo 1990 massimo 2100 predefinito anno(oggi()) aiuto "Serve a provare che i dati arrivino davvero"
+chiedi numero_p numero "Il suo numero" minimo 1 aiuto "Vuoto: provo solo il collegamento"
+esegui protocollo.prova corpo {anno: intero(anno_p), numero: intero(numero_p)} come esito
+se non esito.ok
+  fallisci "La prova non è riuscita: {{esito.errore}}"
+fine
+mostra "Il servizio risponde: {{lunghezza(esito.operazioni)}} operazioni di lettura."
+se non vuoto(esito.mancanti)
+  avviso "Non offre: {{unisci(esito.mancanti, ", ")}}. Le funzioni che le usano restano ferme."
+fine
+se non vuoto(numero_p)
+  se esito.numero.trovato
+    mostra "Il protocollo {{intero(numero_p)}}/{{intero(anno_p)}} è del {{data_it(esito.numero.data)}}: controlla che sia giusto."
+  altrimenti
+    avviso "Il protocollo {{intero(numero_p)}}/{{intero(anno_p)}} non si trova: controlla codice AOO e ruolo."
+  fine
+fine
+se non i1.attivo
+  apri "archivi.server_mcp"
+  istruzione "Accendi l'interruttore del protocollo e salva."
+fine
+mostra "Ora «Aggiorna la corrispondenza dalle cartelle» legge anche il protocollo."

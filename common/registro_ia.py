@@ -76,6 +76,7 @@ DESTINAZIONI = (INTERNO, ESTERNO)
 FUNZIONI: dict[str, str] = {
     "assistente": "Assistente (messaggi)",
     "chat_ai": "Chat AI (dati di AURA)",
+    "macro": "Bozze delle macro",
     "azione": "Assistente (azioni sui documenti)",
     "verifica": "Verifica degli atti",
     "dati_personali": "Dati personali (omissis)",
@@ -106,6 +107,7 @@ FUNZIONE_DEL_PROMPT: dict[str, str] = {
     "dati_personali_sistema": "dati_personali",
     "assistente_sistema": "assistente",
     "chat_dati_sistema": "chat_ai",
+    "macro_sistema": "macro",
     "azioni_sistema": "azione",
     "redazione_sistema": "redazione",
     "relazione_sistema": "relazione",
@@ -120,7 +122,7 @@ FUNZIONE_DEL_PROMPT: dict[str, str] = {
 }
 # Prompt che non portano il compito: la correzione dopo una risposta non valida è un nuovo
 # tentativo del compito precedente, la nota della pseudonimizzazione si aggiunge al sistema.
-PROMPT_DI_SERVIZIO = {"verifica_correzione", "pseudonimi_sistema"}
+PROMPT_DI_SERVIZIO = {"verifica_correzione", "macro_correzione", "pseudonimi_sistema"}
 
 # Rotte dell'API (blueprint) -> funzione, quando il prompt non la dice
 FUNZIONE_DELLA_ROTTA: dict[str, str] = {
@@ -128,6 +130,7 @@ FUNZIONE_DELLA_ROTTA: dict[str, str] = {
     "trasparenza": "trasparenza", "anticorruzione": "anticorruzione", "performance": "performance",
     "relazioni": "relazione", "stato_servizi": "stato_servizi", "mcp": "mcp_server",
     "monitoraggio": "monitoraggio", "cpv": "cpv", "contratti_proposte": "affidamenti",
+    "macro_bozza": "macro",
 }  # fmt: skip
 
 MAX_SEGNALAZIONI = 30  # chiavi

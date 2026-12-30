@@ -1,0 +1,377 @@
+# Energia: scadenze, avvio, importazioni comuni a tutti gli archivi e scheda delle sedi. Le altre schede sono nei file energia_*.aura.
+
+procedura energia.scadenze
+titolo "Tutte le scadenze dell'energia in un elenco"
+descrizione "Raccoglie in ordine di data attestati, forniture, convenzioni e pratiche GSE, adempimenti ARERA e verso la Regione, depositi di carburante."
+pagine energia, energia.gse, energia.arera, energia.rendicontazioni, "energia.rendicontazioni#Regione", energia.cabine_depositi
+permesso mostra
+durata 1
+
+chiedi giorni numero "Quanti giorni guardare in avanti?" obbligatorio predefinito 120 minimo 1 massimo 1500 aiuto "Le scadenze già passate ci sono sempre"
+imposta limite = aggiungi_giorni(oggi(), giorni)
+imposta righe = []
+imposta saltati = []
+
+prova
+  esegui energia_edifici.copertura parametri {tipo: "ape"} come ape
+  per ogni s in ape.sedi
+    se s.data_scadenza <= limite e s.stato in ["scaduto", "in_scadenza", "da_aggiornare"]
+      imposta righe = righe + [{data: s.data_scadenza, cosa: "APE", voce: "{{s.codice}} – {{s.denominazione}}", dove: "APE → Copertura delle sedi"}]
+    fine
+  fine
+se errore
+  imposta saltati = saltati + ["APE"]
+fine
+
+prova
+  esegui patrimonio.elenco percorso {tabella: "energia_convenzioni"} parametri {"f.stato": "in adesione|attiva", per_pagina: 1000} come forniture
+  per ogni c in forniture.righe
+    se c.data_fine <= limite
+      imposta righe = righe + [{data: c.data_fine, cosa: "Fine della fornitura", voce: "{{c.nome}} {{c.lotto}}", dove: "Utenze → Convenzioni"}]
+    fine
+  fine
+se errore
+  imposta saltati = saltati + ["Utenze"]
+fine
+
+prova
+  esegui patrimonio.elenco percorso {tabella: "energia_gse_convenzioni"} parametri {"f.stato": "in attivazione|attiva|sospesa", per_pagina: 1000} come gse
+  per ogni c in gse.righe
+    se c.scadenza <= limite
+      imposta righe = righe + [{data: c.scadenza, cosa: "Convenzione GSE {{c.tipo}}", voce: se_vuoto(c.numero, "senza numero"), dove: "GSE → Convenzioni"}]
+    fine
+  fine
+  esegui patrimonio.elenco percorso {tabella: "energia_gse_conto_termico"} parametri {per_pagina: 1000} come termico
+  per ogni c in termico.righe
+    se c.prossima_scadenza <= limite e non (c.stato in ["conclusa", "respinta", "annullata"])
+      imposta righe = righe + [{data: c.prossima_scadenza, cosa: "Conto termico: {{se_vuoto(c.scadenza_descrizione, c.stato)}}", voce: c.intervento, dove: "GSE → Conto termico"}]
+    fine
+  fine
+se errore
+  imposta saltati = saltati + ["GSE"]
+fine
+
+prova
+  esegui energia_arera.riepilogo come arera
+  per ogni a in arera.scadenze
+    se a.scadenza <= limite
+      imposta righe = righe + [{data: a.scadenza, cosa: "ARERA: {{a.tipo}}", voce: "Anno {{a.anno}}, {{a.stato}}", dove: "ARERA"}]
+    fine
+  fine
+  per ogni a in arera.variazioni
+    se a.termine <= limite
+      imposta righe = righe + [{data: a.termine, cosa: "ARERA: variazione da comunicare", voce: a.voce, dove: "ARERA → Anagrafica"}]
+    fine
+  fine
+se errore
+  imposta saltati = saltati + ["ARERA"]
+fine
+
+prova
+  esegui patrimonio.elenco percorso {tabella: "energia_rendicontazioni"} parametri {"f.stato": "da preparare|in preparazione|da integrare", per_pagina: 1000} come regione
+  per ogni r in regione.righe
+    se r.scadenza <= limite
+      imposta righe = righe + [{data: r.scadenza, cosa: "Comunicazione a {{r.destinatario}}", voce: "{{r.anno}} – {{r.oggetto}}", dove: "Rendicontazioni"}]
+    fine
+  fine
+se errore
+  imposta saltati = saltati + ["Rendicontazioni"]
+fine
+
+prova
+  esegui patrimonio.elenco percorso {tabella: "mt_depositi"} parametri {per_pagina: 1000} come depositi
+  per ogni d in depositi.righe
+    se d.prossimo_termine <= limite e d.stato != "dismesso"
+      imposta righe = righe + [{data: d.prossimo_termine, cosa: "Deposito: {{d.termine_di}}", voce: "{{depositi.etichette.sede_id[testo(d.sede_id)]}} {{d.descrizione}}", dove: "Cabine e depositi → Depositi"}]
+    fine
+  fine
+se errore
+  imposta saltati = saltati + ["Cabine e depositi"]
+fine
+
+se non vuoto(saltati)
+  avviso "Schede non lette, forse perché non hai il permesso: {{unisci(saltati, ", ")}}."
+fine
+se vuoto(righe)
+  termina "Nessuna scadenza fino al {{data_it(limite)}}."
+fine
+imposta passate = 0
+per ogni r in righe
+  se r.data < oggi()
+    imposta passate = passate + 1
+  fine
+fine
+tabella ordina(righe, "data") titolo "Scadenze dell'energia fino al {{data_it(limite)}}" colonne {"Scadenza": "{{data_it(voce.data)}}", "Giorni": "{{giorni_fra(oggi(), voce.data)}}", "Che cosa": "cosa", "Voce": "voce", "Dove si aggiorna": "dove"}
+mostra "{{lunghezza(righe)}} scadenze, di cui {{passate}} già passate."
+
+
+procedura energia.avvio
+titolo "Prima configurazione di Energia"
+descrizione "Controlla quali archivi sono ancora vuoti e li riempie nell'ordine giusto, importando i fogli che hai già."
+pagine energia
+permesso usa
+durata 30
+
+imposta passi = [{tabella: "energia_codici_sede", nome: "Codici vecchi delle sedi", serve: "a riconoscere le sedi nei fogli"}, {tabella: "energia_contatori", nome: "Contatori", serve: "a consumi, curve e convenzioni"}, {tabella: "energia_officine", nome: "Officine elettriche", serve: "a collegare gli impianti alla licenza"}, {tabella: "energia_impianti", nome: "Impianti di autoproduzione", serve: "a GSE, CER e ARERA"}, {tabella: "energia_ape", nome: "APE", serve: "alla copertura delle sedi"}, {tabella: "energia_diagnosi", nome: "Diagnosi", serve: "alla copertura delle sedi"}, {tabella: "energia_interventi", nome: "Interventi", serve: "al riepilogo dei risparmi"}, {tabella: "energia_convenzioni", nome: "Convenzioni di fornitura", serve: "ai moduli di adesione"}, {tabella: "energia_cer", nome: "Comunità energetiche", serve: "al quadro delle CER"}]
+imposta situazione = []
+imposta vuoti = []
+per ogni p in passi
+  prova
+    esegui patrimonio.elenco percorso {tabella: p.tabella} parametri {per_pagina: 1} come conto
+    imposta situazione = situazione + [con(p, {righe: conto.totale})]
+    se conto.totale = 0
+      imposta vuoti = vuoti + [p]
+    fine
+  se errore
+    imposta situazione = situazione + [con(p, {righe: "non leggibile"})]
+  fine
+fine
+tabella situazione titolo "Archivi di Energia, nell'ordine in cui conviene riempirli" colonne {"Archivio": "nome", "Righe": "righe", "Serve": "serve"}
+se vuoto(vuoti)
+  termina "Tutti gli archivi di base hanno già dei dati. Per i consumi usa «Importa i consumi dei contatori»."
+fine
+scegli scelti "Quali archivi vuoi riempire adesso da un foglio?" da vuoti etichetta "{{voce.nome}}" multiplo aiuto "Per ognuno si carica un file Excel o CSV: il foglio dell'ufficio o il modello di AURA"
+se vuoto(scelti)
+  termina "Restano da riempire: {{unisci(estrai(vuoti, "nome"), ", ")}}."
+fine
+per ogni a in scelti
+  mostra "Archivio: {{a.nome}}"
+  chiama energia.importa.foglio con {tabella: a.tabella}
+fine
+apri "energia"
+mostra "Archivi importati: {{unisci(estrai(scelti, "nome"), ", ")}}. Il passo seguente sono i consumi dei contatori."
+
+
+procedura energia.importa.foglio
+titolo "Importa un foglio di Energia da Excel o CSV"
+descrizione "Legge il foglio dell'ufficio o il CSV di AURA, fa abbinare le sedi non riconosciute, mostra errori e avvisi e salva dopo la tua conferma."
+pagine energia
+permesso usa
+durata 10
+parametri tabella
+
+se vuoto(tabella)
+  esegui energia.importatori come noti
+  imposta modelli = []
+  per ogni m in noti.modelli_csv
+    se m.tabella != "energia_consumi"
+      imposta modelli = modelli + [m]
+    fine
+  fine
+  se vuoto(modelli)
+    fallisci "Per importare serve il permesso «Usa» su almeno una scheda di Energia."
+  fine
+  scegli tabella "Che cosa vuoi importare?" da modelli valore "tabella" etichetta "{{voce.nome}}" obbligatorio
+fine
+chiedi serve_modello si_no "Ti serve il modello CSV vuoto da compilare?" predefinito falso aiuto "Rispondi no se hai già il foglio dell'ufficio o un CSV compilato"
+se serve_modello
+  esegui energia.modello_csv parametri {tabella: tabella} come modello
+  scarica modello
+  istruzione "Compila il modello e salvalo in CSV. Nella colonna «tabella» lascia sempre {{tabella}}; la sede si scrive con il suo codice."
+fine
+carica foglio "Il foglio da importare" tipi "xlsx, xls, xlsm, csv" obbligatorio
+chiedi solo_vuoti si_no "Per le righe già presenti, riempio solo i campi vuoti?" predefinito vero aiuto "Sì: i valori scritti in AURA restano. No: il file li sostituisce dove ha un valore"
+esegui energia.importa modulo {solo_vuoti: solo_vuoti} file {file: foglio} come anteprima
+mostra "Riconosciuto: {{unisci(estrai(anteprima.importatori, "nome"), ", ")}}."
+imposta trovate = unici(estrai(anteprima.righe, "tabella"))
+se non vuoto(trovate) e non (tabella in trovate)
+  conferma "Il file contiene dati di un altro archivio ({{unisci(trovate, ", ")}}), non quello che hai scelto. Lo importo lo stesso?"
+fine
+
+imposta abbinamenti = {}
+imposta ambiti = {}
+se non vuoto(anteprima.sedi_mancanti)
+  tabella anteprima.sedi_mancanti titolo "Sedi del file che AURA non riconosce" colonne {"Nel file": "riferimento", "Righe": "righe", "Prima proposta": "{{voce.proposte[0].etichetta}}", "Ambito riconosciuto": "{{voce.ambito.nome}}"}
+  scegli modo "Come le abbino?" da ["Le scelgo una per una", "Uso la prima proposta dove c'è", "Le lascio senza abbinamento"] obbligatorio aiuto "Le righe senza sede non si salvano. Fanno eccezione gli impianti con l'ambito riconosciuto, che restano «Da associare»"
+  se modo = "Uso la prima proposta dove c'è"
+    per ogni m in anteprima.sedi_mancanti
+      se non vuoto(m.proposte)
+        imposta abbinamenti = con(abbinamenti, {"{{m.riferimento}}": m.proposte[0].id})
+      fine
+    fine
+  altrimenti se modo = "Le scelgo una per una"
+    esegui patrimonio.voci percorso {tabella: "sedi"} parametri {limite: 5000} come sedi
+    per ogni m in anteprima.sedi_mancanti
+      imposta opzioni = []
+      per ogni p in m.proposte
+        imposta opzioni = opzioni + [{id: p.id, etichetta: "★ {{p.etichetta}}"}]
+      fine
+      se m.ambiti_ammessi
+        per ogni a in anteprima.ambiti
+          imposta opzioni = opzioni + [{ambito: a.numero, etichetta: "Solo l'ambito {{a.nome}} (sede da associare dopo)"}]
+        fine
+      fine
+      scegli scelta "Sede di «{{m.riferimento}}»" da opzioni + sedi.voci aiuto "Con ★ le proposte di AURA. Senza scelta le {{m.righe}} righe non hanno la sede"
+      se non vuoto(scelta.id)
+        imposta abbinamenti = con(abbinamenti, {"{{m.riferimento}}": scelta.id})
+      altrimenti se non vuoto(scelta.ambito)
+        imposta ambiti = con(ambiti, {"{{m.riferimento}}": scelta.ambito})
+      fine
+    fine
+  fine
+  se non vuoto(abbinamenti) o non vuoto(ambiti)
+    esegui energia.importa modulo {solo_vuoti: solo_vuoti, abbinamenti: abbinamenti, ambiti: ambiti} file {file: foglio} come anteprima
+  fine
+fine
+
+imposta problemi = []
+per ogni r in anteprima.righe
+  se r.esito in ["errori", "senza_sede"] o non vuoto(r.avvisi)
+    imposta testo_riga = unisci(r.avvisi, "; ")
+    se non vuoto(r.messaggio)
+      imposta testo_riga = unisci([r.messaggio] + r.avvisi, "; ")
+    fine
+    imposta problemi = problemi + [{origine: r.origine, salva: r.esito in ["nuove", "aggiornate"], testo: testo_riga}]
+  fine
+fine
+se non vuoto(problemi)
+  tabella problemi titolo "Righe da controllare" colonne {"Riga del file": "origine", "Si salva": "{{voce.salva}}", "Perché": "testo"}
+fine
+imposta c = anteprima.conteggi
+mostra "Nuove {{c.nuove}}, da aggiornare {{c.aggiornate}}, uguali {{c.invariate}}, senza sede {{c.senza_sede}}, con errori {{c.errori}}."
+se c.da_associare > 0
+  mostra "{{c.da_associare}} impianti andranno sulla sede del loro ambito: la sede vera si sceglie poi in Autoproduzione → Da associare."
+fine
+se c.nuove + c.aggiornate = 0
+  termina "Non c'è niente da salvare: controlla le righe segnalate o il file."
+fine
+# con conferma: 1 il motore chiede da solo l'ultima conferma
+esegui energia.importa modulo {conferma: 1, solo_vuoti: solo_vuoti, abbinamenti: abbinamenti, ambiti: ambiti} file {file: foglio} come fatto
+mostra "Importazione fatta: {{fatto.conteggi.nuove}} righe nuove, {{fatto.conteggi.aggiornate}} aggiornate, {{fatto.conteggi.senza_sede + fatto.conteggi.errori}} non salvate."
+restituisci fatto.conteggi
+
+
+procedura energia.aggiorna_foglio
+titolo "Modifica molte righe insieme con Excel"
+descrizione "Scarica l'archivio che scegli con i dati di oggi, lo ricarica dopo le tue modifiche, mostra le differenze e le applica se confermi."
+pagine energia, energia.officine, "energia.cabine_depositi#Cabine MT", "energia.cabine_depositi#Serbatoi", "energia.gse#Convenzioni", "energia.gse#Conto termico", "energia.gse#CAR", "energia.cer#Cabine primarie", "energia.cer#Ruoli", "energia.utenze#Punti", "energia.collegamenti#Codici degli impianti", "energia.rendicontazioni#Regione", "energia.arera#Produzione", "energia.arera#Anagrafica", "energia.interventi#Interventi"
+permesso usa
+durata 15
+
+imposta archivi = [{t: "energia_ape", n: "APE"}, {t: "energia_diagnosi", n: "Diagnosi"}, {t: "energia_interventi", n: "Interventi"}, {t: "energia_impianti", n: "Autoproduzione: impianti"}, {t: "energia_officine", n: "Officine"}, {t: "energia_clienti_nascosti", n: "Clienti nascosti"}, {t: "energia_contatori", n: "Contatori"}, {t: "energia_convenzioni", n: "Utenze: convenzioni"}, {t: "energia_convenzioni_punti", n: "Utenze: punti"}, {t: "mt_cabine", n: "Cabine MT"}, {t: "mt_depositi", n: "Depositi di carburante"}, {t: "mt_depositi_serbatoi", n: "Serbatoi"}, {t: "energia_cer", n: "CER: comunità"}, {t: "energia_cer_cabine", n: "CER: cabine primarie"}, {t: "energia_cer_ruoli", n: "CER: ruoli"}, {t: "energia_cer_pod", n: "CER: POD"}, {t: "energia_gse_convenzioni", n: "GSE: convenzioni"}, {t: "energia_gse_conto_termico", n: "GSE: conto termico"}, {t: "energia_gse_car", n: "GSE: CAR"}, {t: "energia_arera_anagrafica", n: "ARERA: anagrafica"}, {t: "energia_arera_adempimenti", n: "ARERA: indagini e contributo"}, {t: "energia_arera_produzioni", n: "ARERA: produzione"}, {t: "energia_rendicontazioni", n: "Rendicontazioni"}, {t: "energia_codici_sede", n: "Collegamenti: codici delle sedi"}, {t: "energia_codici_impianto", n: "Collegamenti: codici degli impianti"}]
+scegli archivio "Quale archivio vuoi modificare?" da archivi etichetta "{{voce.n}}" obbligatorio
+esegui patrimonio.esporta percorso {tabella: archivio.t} parametri {formato: "xlsx"} come foglio
+scarica foglio "{{archivio.n}} {{data_it(oggi())}}"
+istruzione "Modifica il foglio in Excel e salvalo. Non toccare la colonna ID: una riga senza ID diventa nuova. Le righe che togli dal foglio in AURA restano."
+carica modificato "Il foglio modificato" tipi "xlsx, ods, csv" obbligatorio
+esegui patrimonio.importa percorso {tabella: archivio.t} file {file: modificato} come anteprima
+se non vuoto(anteprima.errori)
+  tabella anteprima.errori titolo "Errori da correggere nel foglio" colonne {"Riga": "riga", "Colonna": "campo", "Errore": "messaggio"}
+  fallisci "Il foglio ha {{anteprima.conteggi.errori}} errori: correggilo e riparti."
+fine
+se anteprima.conteggi.modificate + anteprima.conteggi.nuove = 0
+  termina "Il foglio è uguale ai dati di AURA: non c'è niente da aggiornare."
+fine
+tabella anteprima.modificate titolo "Righe che cambiano" colonne {"Riga del foglio": "riga", "Voce": "etichetta", "Valori prima e dopo": "differenze"}
+mostra "Righe da modificare: {{anteprima.conteggi.modificate}}. Righe nuove: {{anteprima.conteggi.nuove}}."
+esegui patrimonio.importa percorso {tabella: archivio.t} modulo {conferma: 1} file {file: modificato} come fatto
+se non fatto.applicata
+  fallisci "Il foglio non è stato applicato: nel frattempo i dati sono cambiati. Riparti dall'inizio."
+fine
+mostra "{{archivio.n}}: {{fatto.conteggi.modificate}} righe modificate, {{fatto.conteggi.nuove}} nuove. Ricarica la tabella per vederle."
+
+
+procedura energia.sedi.scheda
+titolo "Riepilogo energetico di una sede"
+descrizione "Tutti i dati dell'energia di una sede: attestati, diagnosi, impianti, contatori, convenzioni, curve e pratiche, con quello che è da sistemare."
+pagine energia.sedi, energia
+permesso mostra
+durata 1
+
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.dismessa": "0", limite: 5000} come sedi
+scegli sede_id "Sede" da sedi.voci valore "id" obbligatorio
+esegui energia.scheda_sede percorso {sede_id: sede_id} come scheda
+se vuoto(scheda.sezioni)
+  termina "Per la sede {{scheda.sede.codice}} – {{scheda.sede.denominazione}} non ci sono ancora dati dell'energia."
+fine
+mostra "{{scheda.sede.codice}} – {{scheda.sede.denominazione}}, {{scheda.sede.indirizzo}} {{scheda.sede.comune}}. Superficie {{scheda.sede.superficie_tipo}}: {{se_vuoto(scheda.sede.superficie_mq, "non indicata")}} m²."
+imposta sistemare = []
+per ogni z in scheda.sezioni
+  se z.stato in ["attenzione", "manca"]
+    imposta sistemare = sistemare + [z]
+  fine
+fine
+se non vuoto(sistemare)
+  tabella sistemare titolo "Da sistemare" colonne {"Argomento": "titolo", "Che cosa": "messaggio"}
+fine
+tabella scheda.sezioni titolo "Quadro della sede" colonne {"Argomento": "titolo", "Righe": "{{lunghezza(voce.righe)}}", "Situazione": "messaggio"}
+per ogni z in scheda.sezioni
+  se non vuoto(z.righe)
+    imposta dettaglio = []
+    per ogni r in z.righe
+      imposta testi = []
+      imposta n = 0
+      per ogni k in z.colonne
+        se r[n] != "–"
+          imposta testi = testi + ["{{k}}: {{r[n]}}"]
+        fine
+        imposta n = n + 1
+      fine
+      imposta dettaglio = dettaglio + [{voce: r[0], testo: unisci(testi, " · ")}]
+    fine
+    tabella dettaglio titolo z.titolo colonne {"Voce": "voce", "Dati": "testo"}
+  fine
+fine
+mostra "Sezioni con qualcosa da sistemare: {{lunghezza(sistemare)}} su {{lunghezza(scheda.sezioni)}}."
+
+
+procedura energia.sedi.da_sistemare
+titolo "Sedi di un ambito con dati dell'energia da sistemare"
+descrizione "Legge la scheda energetica di ogni sede dell'ambito e raccoglie in un elenco che cosa manca, è scaduto o non torna."
+pagine energia.sedi, energia
+permesso mostra
+durata 3
+
+esegui patrimonio.voci percorso {tabella: "ambiti"} parametri {limite: 5000} come ambiti
+scegli ambito_id "Ambito" da ambiti.voci valore "id" obbligatorio
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.ambito_id": ambito_id, "f.dismessa": "0", "f.tipo": "edificio", per_pagina: 1000, ordina: "codice"} come sedi
+se vuoto(sedi.righe)
+  termina "In questo ambito non ci sono edifici in uso."
+fine
+imposta righe = []
+imposta chi = []
+per ogni s in sedi.righe
+  esegui energia.scheda_sede percorso {sede_id: s.id} come scheda
+  per ogni z in scheda.sezioni
+    se z.stato in ["attenzione", "manca"]
+      imposta righe = righe + [{sede: "{{s.codice}} – {{s.denominazione}}", argomento: z.titolo, cosa: z.messaggio}]
+      imposta chi = unici(chi + [s.codice])
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun problema nelle {{lunghezza(sedi.righe)}} sedi controllate."
+fine
+tabella righe titolo "Sedi con dati da sistemare" colonne {"Sede": "sede", "Argomento": "argomento", "Che cosa": "cosa"}
+apri "energia.sedi"
+mostra "{{lunghezza(chi)}} sedi su {{lunghezza(sedi.righe)}} hanno qualcosa da sistemare."
+
+
+procedura energia.sedi.superfici
+titolo "Completa le superfici che decidono gli obblighi"
+descrizione "Trova le sedi senza superficie, per cui non si sa se APE e diagnosi sono obbligatori, e la fa scrivere una sede alla volta."
+pagine energia.sedi, "energia.ape#Copertura delle sedi", "energia.diagnosi#Copertura delle sedi"
+permesso usa
+durata 10
+
+esegui energia_edifici.copertura parametri {tipo: "ape"} come copertura
+imposta senza = []
+per ogni s in copertura.sedi
+  se s.obbligo = "da_verificare" e vuoto(s.padiglione_id)
+    imposta senza = senza + [s]
+  fine
+fine
+se vuoto(senza)
+  termina "Tutte le sedi in uso hanno la superficie."
+fine
+tabella senza titolo "Sedi senza superficie" colonne {"Codice": "codice", "Denominazione": "denominazione"}
+scegli scelte "Quali completi adesso?" da senza etichetta "{{voce.codice}} – {{voce.denominazione}}" multiplo obbligatorio
+imposta fatte = 0
+per ogni s in scelte
+  chiedi mq numero "Superficie interna di {{s.codice}} – {{s.denominazione}} (m²)" minimo 1 massimo 1000000 aiuto "Obbligo di APE da 250 m², di diagnosi da 500 m². Vuoto per saltare la sede"
+  se non vuoto(mq)
+    esegui patrimonio.modifica percorso {tabella: "sedi", id_: s.sede_id} corpo {superficie_interna_mq: mq}
+    imposta fatte = fatte + 1
+  fine
+fine
+mostra "Superficie scritta per {{fatte}} sedi. Ne restano {{lunghezza(senza) - fatte}} senza."

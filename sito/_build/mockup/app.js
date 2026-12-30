@@ -36,7 +36,7 @@ const SCHEDE = {
     ['aggiornamenti', 'sync', 'Aggiornamenti'], ['monitor_convenzioni', 'travel_explore', 'Monitor convenzioni'], ['server_mcp', 'hub_outlined', 'Server MCP'],
     ['argomenti', 'topic_outlined', 'Argomenti'], ['ricerca_web', 'manage_search', 'Ricerca web', 'nc'], ['webhook', 'webhook_outlined', 'Webhook'], ['percorsi', 'folder_open_outlined', 'Percorsi']],
   trasparenza: [['verifiche_anac', 'verified_outlined', 'Verifiche ANAC'], ['anticorruzione', 'shield_outlined', 'Anticorruzione'], ['performance', 'flag_outlined', 'Performance']],
-  strumenti: [['da_pdf', 'picture_as_pdf_outlined', 'Da PDF a documento modificabile'], ['feedback', 'manage_search', 'Ricerche e feedback']],
+  strumenti: [['da_pdf', 'picture_as_pdf_outlined', 'Da PDF a documento modificabile'], ['feedback', 'manage_search', 'Ricerche e feedback'], ['macro', 'playlist_play', 'Macro']],
   amministrazione: [['profilo', 'badge_outlined', 'Profilo dell\'ente'], ['accesso', 'login', 'Accesso'], ['strutture', 'account_tree_outlined', 'Strutture organizzative'],
     ['gruppi', 'groups_outlined', 'Gruppi'], ['utenti', 'people_outline', 'Utenti'], ['rup', 'badge', 'RUP'], ['percorsi', 'folder_open_outlined', 'Percorsi'], ['rag', 'hub_outlined', 'Collegamento al RAG'],
     ['posta', 'outgoing_mail', 'Posta in uscita'], ['stato_servizi', 'monitor_heart_outlined', 'Stato dei servizi'], ['riservatezza', 'shield_outlined', 'Riservatezza'],
@@ -126,12 +126,51 @@ function render() {
     const g = window.GUIDE[st.p.guida] || r.guida;
     if (g) strati.push({ html: finestraGuida(g[0], g[1]) });
   }
+  if (st.p.proc) { // pulsante «Procedure» fra Guida e Chat AI; ?proc=elenco o conferma apre il riquadro, ?proc=1 solo il pulsante
+    const chat = document.querySelector('[data-ui="pulsante-chat-ai"]');
+    chat?.insertAdjacentHTML('beforebegin', `<div class="guida-btn proc-btn" data-ui="pulsante-procedure" data-tip="Procedure: le attività di questa pagina guidate passo per passo">${ic('playlist_play')}<span>Procedure</span></div>`);
+    if (st.p.proc !== '1') {
+      const btn = document.querySelector('[data-ui="pulsante-procedure"]');
+      btn?.classList.add('attivo');
+      strati.push({ html: riquadroProcedure(st.p.proc, btn ? btn.getBoundingClientRect().bottom : 44) });
+    }
+  }
   if (st.p.chat) {
     const btn = document.querySelector('[data-ui="pulsante-chat-ai"]');
     btn?.classList.add('attivo');
     strati.push({ html: chatAi(btn ? btn.getBoundingClientRect().bottom : 44) });
   }
   dopoRender(st, strati);
+}
+
+/** Una procedura dell'elenco (TesseraProcedura): titolo, descrizione, durata e segni. */
+function tesseraProcedura([titolo, descr, min, ...segni]) {
+  const segno = s => `<span class="pr-segno ${s === 'chiede conferma' ? 'err' : ''}">${ic({ 'chiede conferma': 'warning_amber', 'sola lettura': 'visibility_outlined' }[s] || 'schedule')}${esc(s)}</span>`;
+  return `<div class="pr-tessera"><div style="flex:1;min-width:0"><div class="t-ts">${esc(titolo)}</div><div class="t-bs">${esc(descr)}</div><div class="pr-segni">${[`${min} min`, ...segni].map(segno).join('')}</div></div>` +
+    `<div class="pr-avvia">${ic('play_arrow')}</div></div>`;
+}
+
+/** Riquadro «Procedure» (?proc=elenco: le procedure di Patrimonio → Sedi; ?proc=conferma: una in corso, ferma sulla conferma in rosso). */
+function riquadroProcedure(quale, alto) {
+  const testa = (titolo, indietro) => `<div class="ca-tit">${indietro ? iconBtn('arrow_back', 'Torna all\'elenco') : ic('playlist_play')}<div class="t-tm" style="flex:1">${esc(titolo)}</div>${iconBtn('close', 'Chiudi le procedure')}</div>`;
+  let corpo;
+  if (quale === 'conferma') {
+    const riga = (icona, testo, cls = '') => `<div class="pr-riga ${cls}">${ic(icona)}<div>${testo}</div></div>`;
+    corpo = testa('Cancella subito i documenti convertiti', true) + '<div class="pr-avanza"><div style="width:60%"></div></div><div class="ca-corpo">' +
+      riga('check', 'Conversioni dell\'ultimo giorno', 'ok') + riga('reply', 'Conversioni da cancellare: <strong>2 scelte</strong>') +
+      `<div class="pr-richiesta" data-ui="procedura-conferma"><div class="riga" style="gap:8px;align-items:flex-start"><span class="err">${ic('warning_amber')}</span><div><div class="t-ts err" style="font-weight:700">Controlla prima di continuare</div>` +
+      `<div class="t-bl">Elimina la conversione e i suoi file: 2 operazioni (DELETE). L\'eliminazione può essere definitiva.</div></div></div><div class="pr-dettagli"><div>• lavoro_id: 3f2a81c4-…</div><div>• lavoro_id: b07e95d2-…</div></div>` +
+      `<div class="riga" style="gap:8px;justify-content:flex-end;margin-top:12px">${btn('outlined', 'Annulla')}${btn('filled', 'Sì, esegui', { cls: 'pericolo', ui: 'si-esegui' })}</div></div></div>`;
+  } else {
+    corpo = testa('Procedure') + `<div style="padding:12px 12px 4px"><div class="ca-campo" style="padding:0"><div class="cc">Cerca fra tutte le procedure</div></div></div><div class="ca-corpo" style="padding-top:4px"><div class="pr-sezione">In questa pagina: Sedi</div>` + [
+      ['Registra una sede nuova', 'Chiede l\'ambito, il codice e i dati principali, controlla che il codice sia libero e crea la sede.', 3, 'chiede conferma'],
+      ['Controlla che cosa manca alle sedi', 'Elenca le sedi attive senza indirizzo, comune, coordinate o superficie, da completare nella scheda.', 1, 'sola lettura'],
+      ['Riepilogo di una sede', 'Dati principali, padiglioni e unità catastali di una sede, da leggere o scaricare.', 1, 'sola lettura'],
+      ['Registra una sede nuova in costruzione', 'Crea la sede e la segna in costruzione: si usa subito in tutte le pagine di AURA, ma resta fuori dalle rendicontazioni finché non chiudi il cantiere.', 4, 'chiede conferma'],
+      ['Chiudi il cantiere e metti la sede nelle rendicontazioni', 'Controlla che cosa manca alla sede, fa completare i dati e toglie il segno «In costruzione».', 5, 'chiede conferma'],
+    ].map(tesseraProcedura).join('') + '</div>';
+  }
+  return `<div class="chat-ai" data-ui="riquadro-procedure" style="top:${alto}px">${corpo}</div>`;
 }
 
 /** Riquadro della Chat AI (?chat=1) con una domanda e la risposta: dati inventati. */

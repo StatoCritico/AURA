@@ -1,0 +1,691 @@
+# Manutenzione: sottoprocedure comuni ai registri. Senza «pagine»: non compaiono all'utente, si usano solo con «chiama».
+# [filtri] = {sede_id, stato, materia, tipo, ruolo, superato, superata, attivo}: quelli che mancano non si applicano.
+# I campi, le scelte e gli aiuti vengono dalla descrizione delle tabelle, quindi seguono sempre quelli della griglia.
+
+# Sceglie una sede in uso → {id, etichetta}; nullo se non obbligatoria e l'utente non sceglie (= tutte).
+procedura manutenzione.comune.sede
+titolo "Scelta della sede"
+parametri domanda, facoltativa
+
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.dismessa": "0", limite: 5000} come sedi
+se lunghezza(sedi.voci) = 500
+  chiedi cerca testo "Codice o nome della sede" aiuto "Anche solo una parte: le sedi sono molte"
+  esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.dismessa": "0", limite: 5000, q: cerca} come sedi
+fine
+se vuoto(sedi.voci)
+  termina "Nessuna sede trovata: controlla il nome, o le sedi in Manutenzione → Sedi."
+fine
+se facoltativa
+  scegli sede "{{se_vuoto(domanda, "Sede")}}" da sedi.voci aiuto "Nessuna scelta: tutte le sedi"
+altrimenti
+  scegli sede "{{se_vuoto(domanda, "Sede")}}" da sedi.voci obbligatorio
+fine
+restituisci sede
+
+
+# Sceglie un padiglione della sede → id, o nullo (tutta la sede, o sede senza padiglioni).
+procedura manutenzione.comune.padiglione
+titolo "Scelta del padiglione"
+parametri sede_id
+
+esegui patrimonio.voci percorso {tabella: "padiglioni"} parametri {"f.sede_id": sede_id, limite: 5000} come padiglioni
+se vuoto(padiglioni.voci)
+  restituisci nullo
+fine
+scegli padiglione_id "Padiglione" da padiglioni.voci valore "id" aiuto "Nessuna scelta: vale per tutta la sede"
+restituisci padiglione_id
+
+
+# Sceglie una riga di un registro → {id, etichetta}. Chiede prima la sede, se le righe sono di più sedi. Senza righe finisce.
+procedura manutenzione.comune.riga
+titolo "Scelta di una riga del registro"
+parametri tabella, domanda, filtri, senza_righe
+
+imposta filtro = se_vuoto(filtri, {})
+esegui patrimonio.elenco percorso {tabella: tabella} parametri {per_pagina: 1000, "f.sede_id": filtro.sede_id, "f.stato": filtro.stato, "f.materia": filtro.materia, "f.tipo": filtro.tipo, "f.ruolo": filtro.ruolo, "f.superato": filtro.superato, "f.superata": filtro.superata, "f.attivo": filtro.attivo} come tutte
+se tutte.totale = 0
+  termina "{{se_vuoto(senza_righe, "Nel registro non c'è ancora nessuna riga: comincia con la procedura che ne registra una nuova.")}}"
+fine
+se tutte.totale > 1000
+  chiama manutenzione.comune.sede come sede
+  imposta filtro = con(filtro, {sede_id: sede.id})
+altrimenti
+  imposta sedi = []
+  per ogni chiave in chiavi(tutte.etichette.sede_id)
+    imposta sedi = sedi + [{id: chiave, etichetta: tutte.etichette.sede_id[chiave]}]
+  fine
+  se lunghezza(sedi) > 1
+    scegli sede "Sede" da ordina(sedi, "etichetta") obbligatorio aiuto "Solo le sedi che hanno righe in questo registro"
+    imposta filtro = con(filtro, {sede_id: sede.id})
+  fine
+fine
+imposta tutte = nullo
+esegui patrimonio.voci percorso {tabella: tabella} parametri {limite: 5000, "f.sede_id": filtro.sede_id, "f.stato": filtro.stato, "f.materia": filtro.materia, "f.tipo": filtro.tipo, "f.ruolo": filtro.ruolo, "f.superato": filtro.superato, "f.superata": filtro.superata, "f.attivo": filtro.attivo} come righe
+se vuoto(righe.voci)
+  termina "Per questa sede non c'è nessuna riga nel registro."
+fine
+se lunghezza(righe.voci) = 1
+  mostra "Riga scelta, è la sola: {{righe.voci[0].etichetta}}."
+  restituisci righe.voci[0]
+fine
+scegli riga "{{domanda}}" da righe.voci obbligatorio
+restituisci riga
+
+
+# Chiede i [campi] di una tabella, ognuno secondo il suo tipo, con [valori] come proposta → {campo: valore}.
+# [scelte]: {campo: filtri} per le colonne che rimandano a un'altra tabella; [obbligatori]: campi che qui servono sempre.
+procedura manutenzione.comune.compila
+titolo "Dati di una riga del registro"
+parametri tabella, campi, valori, scelte, obbligatori
+
+esegui patrimonio.descrizione come tabelle
+imposta colonne = tabelle[tabella].colonne
+imposta tabelle = nullo
+imposta prima = se_vuoto(valori, {})
+imposta dati = {}
+per ogni campo in campi
+  imposta c = trova(colonne, "campo", campo)
+  se vuoto(c)
+    fallisci "La colonna «{{campo}}» non c'è in {{tabella}}: la procedura va aggiornata."
+  fine
+  imposta serve = c.obbligatoria o contiene(se_vuoto(obbligatori, []), campo)
+  se c.tipo = "scelta"
+    se serve
+      scegli valore "{{c.etichetta}}" da c.opzioni obbligatorio predefinito prima[campo] aiuto "{{c.aiuto}}"
+    altrimenti
+      scegli valore "{{c.etichetta}}" da c.opzioni predefinito prima[campo] aiuto "{{c.aiuto}}"
+    fine
+  altrimenti se c.tipo = "booleano"
+    scegli valore "{{c.etichetta}}" da [{v: vero, nome: "Sì"}, {v: falso, nome: "No"}] valore "v" etichetta "{{voce.nome}}" predefinito prima[campo] aiuto "{{se_vuoto(c.aiuto, "Nessuna scelta se non si sa")}}"
+  altrimenti se c.tipo = "rif"
+    imposta filtro_rif = scelte[campo]
+    esegui patrimonio.voci percorso {tabella: c.rif} parametri {limite: 5000, "f.sede_id": filtro_rif.sede_id, "f.stato": filtro_rif.stato, "f.materia": filtro_rif.materia, "f.tipo": filtro_rif.tipo, "f.ruolo": filtro_rif.ruolo, "f.superato": filtro_rif.superato, "f.superata": filtro_rif.superata, "f.attivo": filtro_rif.attivo} come voci_rif
+    se serve
+      scegli valore "{{c.etichetta}}" da voci_rif.voci valore "id" etichetta "{{voce.etichetta}}" obbligatorio predefinito prima[campo] aiuto "{{c.aiuto}}"
+    altrimenti
+      scegli valore "{{c.etichetta}}" da voci_rif.voci valore "id" etichetta "{{voce.etichetta}}" predefinito prima[campo] aiuto "{{c.aiuto}}"
+    fine
+  altrimenti se c.tipo = "data"
+    se serve
+      chiedi valore data "{{c.etichetta}}" obbligatorio predefinito prima[campo] aiuto "{{c.aiuto}}"
+    altrimenti
+      chiedi valore data "{{c.etichetta}}" predefinito prima[campo] aiuto "{{c.aiuto}}"
+    fine
+  altrimenti se c.tipo in ["intero", "numero"]
+    se serve
+      chiedi valore numero "{{c.etichetta}}" obbligatorio predefinito prima[campo] aiuto "{{c.aiuto}}"
+    altrimenti
+      chiedi valore numero "{{c.etichetta}}" predefinito prima[campo] aiuto "{{c.aiuto}}"
+    fine
+  altrimenti se c.tipo = "testo_lungo"
+    se serve
+      chiedi valore testo_lungo "{{c.etichetta}}" obbligatorio predefinito prima[campo] aiuto "{{c.aiuto}}"
+    altrimenti
+      chiedi valore testo_lungo "{{c.etichetta}}" predefinito prima[campo] aiuto "{{c.aiuto}}"
+    fine
+  altrimenti
+    se serve
+      chiedi valore testo "{{c.etichetta}}" obbligatorio predefinito prima[campo] aiuto "{{c.aiuto}}"
+    altrimenti
+      chiedi valore testo "{{c.etichetta}}" predefinito prima[campo] aiuto "{{c.aiuto}}"
+    fine
+  fine
+  imposta dati = con(dati, {"{{campo}}": valore})
+fine
+restituisci dati
+
+
+# Chiede i campi, chiede conferma e salva: riga nuova, o modifica di [riga_id]. Se AURA rifiuta un dato lo dice e
+# richiede tutto con le risposte già date. [fissi]: valori scritti senza chiederli. → la riga salvata
+procedura manutenzione.comune.salva
+titolo "Salva una riga del registro"
+parametri tabella, campi, valori, fissi, scelte, obbligatori, riga_id, domanda
+
+imposta dati = se_vuoto(valori, {})
+imposta riga = nullo
+mentre vuoto(riga)
+  chiama manutenzione.comune.compila con {tabella: tabella, campi: campi, valori: dati, scelte: scelte, obbligatori: obbligatori} come dati
+  conferma "{{domanda}}"
+  prova
+    se vuoto(riga_id)
+      esegui patrimonio.crea percorso {tabella: tabella} corpo con(dati, fissi) come riga
+    altrimenti
+      esegui patrimonio.modifica percorso {tabella: tabella, id_: riga_id} corpo con(dati, fissi) come riga
+    fine
+  se errore
+    se non (errore.stato in [409, 422])
+      fallisci "{{errore.messaggio}}"
+    fine
+    avviso "Dati non accettati: {{errore.messaggio}}. Le domande tornano con le risposte già date: correggi quella sbagliata."
+  fine
+fine
+restituisci riga
+
+
+# Carica uno o più file su una riga. [prima]: chiede se il file c'è già. Se la cartella manca lo dice e prosegue. → vero se ha caricato
+procedura manutenzione.comune.documento
+titolo "Carica un documento su una riga"
+parametri tabella, riga_id, tipo, prima, con_scadenza
+
+esegui manutenzione.documenti parametri {tabella: tabella, riga_id: riga_id} come cartella
+se non vuoto(cartella.avviso)
+  avviso "Per ora i documenti di questa riga non si possono archiviare: {{cartella.avviso}}"
+  restituisci falso
+fine
+se prima
+  chiedi allega si_no "Hai già il file da allegare ({{se_vuoto(tipo, "documento")}})?" predefinito falso
+  se non allega
+    restituisci falso
+  fine
+fine
+carica documento "Documento da archiviare" tipi "pdf, p7m, docx, odt, xlsx, ods, doc, xls, jpg, jpeg, png, tif, tiff, dwg, dxf" multiplo obbligatorio aiuto "Al massimo {{cartella.max_mb}} MB per file; più file insieme solo se sono dello stesso tipo"
+scegli tipo_documento "Tipo di documento" da cartella.tipi obbligatorio predefinito tipo
+chiedi data_documento data "Data del documento"
+imposta scadenza_documento = nullo
+se con_scadenza
+  chiedi scadenza_documento data "Scadenza del documento" aiuto "Vuota se non scade"
+fine
+imposta sotto = nullo
+se lunghezza(cartella.sottocartelle) > 1
+  scegli sotto "Cartella" da cartella.sottocartelle aiuto "Nessuna scelta: {{cartella.cartella}}"
+fine
+esegui manutenzione.carica modulo {tabella: tabella, riga_id: riga_id, tipo: tipo_documento, data: data_documento, scadenza: scadenza_documento, sottocartella: sotto} file {file: documento} come fatto
+tabella fatto.documenti titolo "Documenti della riga" colonne {"Tipo": "tipo", "Nome": "nome", "Data": "{{data_it(voce.data)}}", "Cartella": "percorso"}
+restituisci vero
+
+
+# Registrazione completa: sede, padiglione, dati, documento; poi un'altra riga nella stessa sede, se serve.
+procedura manutenzione.comune.nuovo
+titolo "Registra un impianto"
+parametri tabella, nome, campi, fissi, valori, tipo_documento, obbligatori, scelte_sede
+
+chiama manutenzione.comune.sede come sede
+imposta altro = vero
+imposta proposta = valori
+mentre altro
+  chiama manutenzione.comune.padiglione con {sede_id: sede.id} come padiglione_id
+  # le colonne che rimandano a un altro registro propongono solo le righe della stessa sede
+  imposta scelte = {}
+  per ogni campo in se_vuoto(scelte_sede, [])
+    imposta scelte = con(scelte, {"{{campo}}": {sede_id: sede.id}})
+  fine
+  chiama manutenzione.comune.salva con {tabella: tabella, campi: campi, valori: proposta, fissi: con(fissi, {sede_id: sede.id, padiglione_id: padiglione_id}), obbligatori: obbligatori, scelte: scelte, domanda: "Registro {{nome}} nella sede {{sede.etichetta}}?"} come riga
+  mostra "Fatto: {{nome}} è nel registro (riga {{riga.id}})."
+  se non vuoto(tipo_documento)
+    chiama manutenzione.comune.documento con {tabella: tabella, riga_id: riga.id, tipo: tipo_documento, prima: vero}
+  fine
+  esegui patrimonio.scheda percorso {tabella: tabella, id_: riga.id} come salvata
+  se non vuoto(salvata.riga.doc_mancanti)
+    avviso "Documenti ancora da caricare: {{salvata.riga.doc_mancanti}}."
+  fine
+  chiedi altro si_no "Registri un'altra riga nella stessa sede?" predefinito falso aiuto "Le risposte di adesso vengono riproposte"
+  # matricole, codici e sigle sono di un impianto solo
+  imposta proposta = con(riga, {matricola: nullo, matricola_comune: nullo, matricola_inail: nullo, codice_impianto: nullo, sigla: nullo, targa: nullo})
+fine
+restituisci riga
+
+
+# Tabella delle righe con dati o documenti mancanti. [nota]: colonna in cui AURA scrive già che cosa sistemare.
+procedura manutenzione.comune.da_completare
+titolo "Dati e documenti mancanti"
+parametri tabella, nome, campi, nota, filtri
+
+imposta filtro = con({stato: "in esercizio|in allestimento|fermo"}, filtri)
+esegui patrimonio.elenco percorso {tabella: tabella} parametri {per_pagina: 1000, "f.sede_id": filtro.sede_id, "f.stato": filtro.stato, "f.materia": filtro.materia, "f.tipo": filtro.tipo, "f.ruolo": filtro.ruolo, "f.superato": filtro.superato, "f.superata": filtro.superata, "f.attivo": filtro.attivo} come tutte
+se tutte.totale > 1000
+  avviso "Le righe sono {{tutte.totale}}: si controlla una sede alla volta."
+  imposta tutte = nullo
+  chiama manutenzione.comune.sede come sede
+  esegui patrimonio.elenco percorso {tabella: tabella} parametri {per_pagina: 1000, "f.sede_id": sede.id, "f.stato": filtro.stato, "f.materia": filtro.materia, "f.tipo": filtro.tipo, "f.ruolo": filtro.ruolo, "f.superato": filtro.superato, "f.superata": filtro.superata, "f.attivo": filtro.attivo} come tutte
+fine
+se tutte.totale = 0
+  termina "Nel registro non c'è ancora niente ({{nome}}): prima registra o importa le righe."
+fine
+esegui patrimonio.descrizione come tabelle
+imposta colonne = filtra(tabelle[tabella].colonne, "sistema", falso)
+imposta tabelle = nullo
+imposta controllati = []
+per ogni campo in campi
+  imposta controllati = controllati + [{campo: campo, nome: minuscolo(trova(colonne, "campo", campo).etichetta)}]
+fine
+imposta incomplete = []
+per ogni r in tutte.righe
+  imposta manca = []
+  per ogni c in controllati
+    se vuoto(r[c.campo])
+      imposta manca = manca + [c.nome]
+    fine
+  fine
+  se non vuoto(r[se_vuoto(nota, "da_fare")])
+    imposta manca = manca + [r[se_vuoto(nota, "da_fare")]]
+  fine
+  se non vuoto(manca) o non vuoto(r.doc_mancanti)
+    imposta che = se_vuoto(r.descrizione, se_vuoto(r.sigla, se_vuoto(r.nome, se_vuoto(r.tipo, se_vuoto(r.codice_impianto, r.targa)))))
+    imposta riga = {id: r.id, sede: tutte.etichette.sede_id[r.sede_id], che: che, ubicazione: r.ubicazione, dati: unisci(manca, ", "), documenti: r.doc_mancanti}
+    imposta incomplete = incomplete + [riga]
+  fine
+fine
+se vuoto(incomplete)
+  termina "Non manca niente ({{nome}}): {{tutte.totale}} righe controllate."
+fine
+se lunghezza(filtra(tutte.righe, "doc_mancanti", nullo)) < tutte.totale
+  tabella ordina(incomplete, "sede") titolo "Da completare: {{nome}}" colonne {"Sede": "sede", "Riga": "id", "Che cosa": "che", "Ubicazione": "ubicazione", "Dati mancanti": "dati", "Documenti mancanti": "documenti"}
+altrimenti
+  tabella ordina(incomplete, "sede") titolo "Da completare: {{nome}}" colonne {"Sede": "sede", "Riga": "id", "Che cosa": "che", "Ubicazione": "ubicazione", "Dati mancanti": "dati"}
+fine
+mostra "{{lunghezza(incomplete)}} righe da completare su {{tutte.totale}}."
+restituisci incomplete
+
+
+# Riga per riga chiede solo i dati che mancano e li salva subito. Ci si può fermare quando si vuole.
+procedura manutenzione.comune.completa
+titolo "Completa i dati mancanti"
+parametri tabella, nome, campi, filtri
+
+imposta filtro = con({stato: "in esercizio|in allestimento|fermo"}, filtri)
+esegui patrimonio.elenco percorso {tabella: tabella} parametri {per_pagina: 1000, "f.sede_id": filtro.sede_id, "f.stato": filtro.stato, "f.materia": filtro.materia, "f.tipo": filtro.tipo, "f.ruolo": filtro.ruolo, "f.superato": filtro.superato, "f.superata": filtro.superata, "f.attivo": filtro.attivo} come tutte
+se tutte.totale > 1000
+  avviso "Le righe sono {{tutte.totale}}: si completa una sede alla volta."
+  imposta tutte = nullo
+  chiama manutenzione.comune.sede come sede
+  esegui patrimonio.elenco percorso {tabella: tabella} parametri {per_pagina: 1000, "f.sede_id": sede.id, "f.stato": filtro.stato, "f.materia": filtro.materia, "f.tipo": filtro.tipo, "f.ruolo": filtro.ruolo, "f.superato": filtro.superato, "f.superata": filtro.superata, "f.attivo": filtro.attivo} come tutte
+fine
+se tutte.totale = 0
+  termina "Nel registro non c'è ancora niente ({{nome}}): prima registra o importa le righe."
+fine
+imposta incomplete = []
+per ogni r in tutte.righe
+  imposta manca = []
+  per ogni campo in campi
+    se vuoto(r[campo])
+      imposta manca = manca + [campo]
+    fine
+  fine
+  se non vuoto(manca)
+    imposta incomplete = incomplete + [{id: r.id, sede_id: r.sede_id, sede: tutte.etichette.sede_id[r.sede_id], campi: manca}]
+  fine
+fine
+imposta tutte = nullo
+se vuoto(incomplete)
+  termina "I dati principali ci sono tutti ({{nome}})."
+fine
+imposta sedi = []
+per ogni nome_sede in ordina(unici(estrai(incomplete, "sede")))
+  imposta sedi = sedi + [{nome: nome_sede, etichetta: "{{nome_sede}} ({{lunghezza(filtra(incomplete, "sede", nome_sede))}} da completare)"}]
+fine
+scegli scelta_sede "Da quale sede cominci?" da sedi obbligatorio
+imposta da_fare = filtra(incomplete, "sede", scelta_sede.nome)
+mostra "Lascia vuoto ciò che non sai. Ogni riga si salva subito: puoi fermarti e riprendere un altro giorno."
+imposta salvate = 0
+imposta numero = 0
+imposta avanti = vero
+per ogni x in da_fare
+  imposta numero = numero + 1
+  se avanti
+    esegui patrimonio.scheda percorso {tabella: tabella, id_: x.id} come attuale
+    mostra "{{numero}} di {{lunghezza(da_fare)}} – {{attuale.etichetta}}{{se_vuoto(attuale.riga.ubicazione, "")}}"
+    chiama manutenzione.comune.compila con {tabella: tabella, campi: x.campi} come risposte
+    imposta nuovi = {}
+    per ogni campo in x.campi
+      se non vuoto(risposte[campo])
+        imposta nuovi = con(nuovi, {"{{campo}}": risposte[campo]})
+      fine
+    fine
+    se non vuoto(nuovi)
+      prova
+        esegui patrimonio.modifica percorso {tabella: tabella, id_: x.id} corpo nuovi come salvata
+        imposta salvate = salvate + 1
+      se errore
+        avviso "Riga {{x.id}} non salvata: {{errore.messaggio}}"
+      fine
+    fine
+    se numero < lunghezza(da_fare)
+      chiedi avanti si_no "Passi alla prossima?" predefinito vero
+    fine
+  fine
+fine
+mostra "Righe completate: {{salvate}}."
+restituisci salvate
+
+
+# Foglio di un registro: scarica, ricarica, anteprima, conferma.
+procedura manutenzione.comune.importa
+titolo "Importa un registro da un foglio"
+parametri tabella, nome
+
+scegli foglio_serve "Di quale foglio hai bisogno?" da [
+  {chiave: "dati", etichetta: "Quello con i dati di oggi, da correggere e completare"},
+  {chiave: "vuoto", etichetta: "Quello vuoto, per inserire molte righe nuove"},
+  {chiave: "no", etichetta: "Nessuno: ho già il foglio compilato"}] valore "chiave" obbligatorio predefinito "dati"
+se foglio_serve != "no"
+  se foglio_serve = "vuoto"
+    esegui patrimonio.esporta percorso {tabella: tabella} parametri {formato: "xlsx", "f.id": "0"} come foglio
+  altrimenti
+    esegui patrimonio.esporta percorso {tabella: tabella} parametri {formato: "xlsx"} come foglio
+  fine
+  scarica foglio "{{nome}} {{data_it(oggi())}}"
+  istruzione "Compila il foglio in Excel o LibreOffice e salvalo. Lascia i titoli delle colonne come sono e non toccare la colonna ID: le righe senza ID diventano nuove. Per le colonne «(nome)» basta il codice della sede o del padiglione."
+fine
+carica modificato "Foglio compilato" tipi "xlsx, ods, csv" obbligatorio
+esegui patrimonio.importa percorso {tabella: tabella} file {file: modificato} come anteprima
+se non vuoto(anteprima.colonne_ignorate)
+  avviso "Colonne non riconosciute, saltate: {{unisci(anteprima.colonne_ignorate)}}."
+fine
+se non vuoto(anteprima.errori)
+  tabella anteprima.errori titolo "Righe da correggere nel foglio" colonne {"Riga del foglio": "riga", "Colonna": "campo", "Errore": "messaggio"}
+  fallisci "Il foglio ha {{anteprima.conteggi.errori}} errori e non è stato importato niente: correggi le righe in tabella e riparti."
+fine
+se anteprima.conteggi.modificate + anteprima.conteggi.nuove = 0
+  termina "Il foglio è uguale ai dati di AURA: non c'è niente da aggiornare."
+fine
+se non vuoto(anteprima.modificate)
+  tabella anteprima.modificate titolo "Righe che cambiano" colonne {"Riga del foglio": "riga", "Che cosa": "etichetta", "Valori prima e dopo": "differenze"}
+fine
+mostra "Righe nuove: {{anteprima.conteggi.nuove}}. Righe da modificare: {{anteprima.conteggi.modificate}}. Uguali: {{anteprima.invariate}}."
+# con conferma: 1 il motore chiede sempre conferma da solo
+esegui patrimonio.importa percorso {tabella: tabella} modulo {conferma: 1} file {file: modificato} come fatto
+se non fatto.applicata
+  fallisci "Il foglio non è stato applicato: nel frattempo i dati sono cambiati. Riparti dall'inizio."
+fine
+mostra "Importazione fatta: {{fatto.conteggi.nuove}} righe nuove, {{fatto.conteggi.modificate}} modificate."
+restituisci fatto.conteggi
+
+
+# Collega a una riga i file che stanno già nella cartella dell'ambito, senza copiarli.
+procedura manutenzione.comune.collega
+titolo "Collega i file della cartella"
+parametri tabella, domanda, filtri, tipo
+
+chiama manutenzione.comune.riga con {tabella: tabella, domanda: domanda, filtri: filtri} come riga
+esegui manutenzione.documenti parametri {tabella: tabella, riga_id: riga.id} come cartella
+se non vuoto(cartella.avviso)
+  fallisci "Non si può leggere la cartella dei documenti: {{cartella.avviso}}"
+fine
+se vuoto(cartella.documenti)
+  mostra "A questa riga non è ancora collegato nessun documento."
+altrimenti
+  tabella cartella.documenti titolo "Documenti già collegati" colonne {"Tipo": "tipo", "Nome": "nome", "Data": "{{data_it(voce.data)}}"}
+fine
+imposta qui = ""
+se cartella.esiste
+  imposta qui = cartella.cartella
+fine
+imposta scelti = []
+mentre vuoto(scelti)
+  esegui manutenzione.sfoglia parametri {tabella: tabella, riga_id: riga.id, cartella: qui} come dentro
+  imposta mosse = []
+  se non vuoto(dentro.file)
+    imposta mosse = mosse + [{fai: "file", etichetta: "Scegli fra i {{lunghezza(dentro.file)}} file di questa cartella"}]
+  fine
+  per ogni c in dentro.cartelle
+    imposta mosse = mosse + [{fai: "apri", percorso: c.percorso, etichetta: "Apri la cartella «{{c.nome}}»"}]
+  fine
+  se qui != ""
+    # la cartella che contiene questa
+    imposta sopra = ""
+    imposta n = 0
+    imposta pezzi = dividi(qui, "/")
+    per ogni pezzo in pezzi
+      imposta n = n + 1
+      se n < lunghezza(pezzi)
+        se sopra = ""
+          imposta sopra = pezzo
+        altrimenti
+          imposta sopra = "{{sopra}}/{{pezzo}}"
+        fine
+      fine
+    fine
+    imposta mosse = mosse + [{fai: "apri", percorso: sopra, etichetta: "Torna alla cartella superiore"}]
+  fine
+  se vuoto(mosse)
+    termina "La cartella dell'ambito è vuota: non c'è niente da collegare."
+  fine
+  scegli mossa "{{se_vuoto(qui, "Cartella dell'ambito")}}" da mosse obbligatorio predefinito mosse[0]
+  se mossa.fai = "apri"
+    imposta qui = mossa.percorso
+  altrimenti
+    scegli scelti "File da collegare a questa riga" da dentro.file etichetta "{{voce.nome}} ({{data_it(voce.data)}})" multiplo aiuto "Scegli insieme quelli dello stesso tipo. Nessuna scelta: torni alle cartelle"
+  fine
+fine
+scegli tipo_documento "Tipo di documento" da cartella.tipi obbligatorio predefinito tipo
+chiedi data_documento data "Data dei documenti" aiuto "Vuota se i file hanno date diverse: si scrive poi su ognuno"
+imposta collegati = 0
+per ogni f in scelti
+  prova
+    esegui manutenzione.collega corpo {tabella: tabella, riga_id: riga.id, percorso: f.percorso, tipo: tipo_documento, data: data_documento} come fatto
+    imposta collegati = collegati + 1
+  se errore
+    avviso "{{f.nome}}: {{errore.messaggio}}"
+  fine
+fine
+mostra "File collegati a «{{riga.etichetta}}»: {{collegati}}."
+esegui patrimonio.scheda percorso {tabella: tabella, id_: riga.id} come dopo
+se non vuoto(dopo.riga.doc_mancanti)
+  avviso "Documenti ancora da trovare: {{dopo.riga.doc_mancanti}}."
+fine
+restituisci collegati
+
+
+# Confronta la cartella di una materia con il registro, sede per sede.
+procedura manutenzione.comune.cartelle
+titolo "Confronta la cartella con il registro"
+parametri materia, tabella, nome, filtri
+
+esegui manutenzione.archivio percorso {materia: materia} parametri {aggiorna: 1} come archivio
+per ogni a in archivio.avvisi
+  avviso "{{a}}"
+fine
+imposta con_righe = []
+imposta pagina = 1
+imposta altre = vero
+mentre altre
+  esegui patrimonio.elenco percorso {tabella: tabella} parametri {per_pagina: 1000, pagina: pagina, "f.sede_id": filtri.sede_id, "f.stato": filtri.stato, "f.materia": filtri.materia, "f.tipo": filtri.tipo, "f.ruolo": filtri.ruolo, "f.superato": filtri.superato, "f.superata": filtri.superata, "f.attivo": filtri.attivo} come blocco
+  per ogni chiave in chiavi(blocco.etichette.sede_id)
+    se non contiene(con_righe, blocco.etichette.sede_id[chiave])
+      imposta con_righe = con_righe + [blocco.etichette.sede_id[chiave]]
+    fine
+  fine
+  imposta altre = blocco.totale > pagina * 1000
+  imposta pagina = pagina + 1
+fine
+imposta blocco = nullo
+imposta esito = []
+imposta con_cartella = []
+per ogni r in archivio.righe
+  imposta sede = "{{r.codice}} – {{r.denominazione}}"
+  imposta con_cartella = con_cartella + [sede]
+  se non contiene(con_righe, sede)
+    imposta esito = esito + [{sede: sede, che: "Ci sono documenti ma nessuna riga nel registro", dove: unisci(se_vuoto(r.cartelle, estrai(r.file, "percorso")))}]
+  fine
+fine
+per ogni sede in con_righe
+  se non contiene(con_cartella, sede)
+    imposta esito = esito + [{sede: sede, che: "È nel registro ma non ha documenti in cartella", dove: ""}]
+  fine
+fine
+mostra "Cartella «{{archivio.cartella}}»: {{lunghezza(archivio.righe)}} sedi riconosciute; nel registro: {{lunghezza(con_righe)}} sedi."
+se vuoto(esito)
+  mostra "Cartella e registro coincidono ({{nome}})."
+altrimenti
+  tabella ordina(esito, "sede") titolo "Differenze fra cartella e registro: {{nome}}" colonne {"Sede": "sede", "Che cosa non torna": "che", "Cartelle o file": "dove"}
+fine
+se non vuoto(archivio.altre)
+  tabella archivio.altre titolo "Cartelle senza il codice di una sede" colonne {"Ambito": "ambito", "Cartella": "cartella"}
+  mostra "AURA riconosce una sede dal codice scritto nel nome della cartella o del file: aggiungilo a quelle qui sopra."
+fine
+
+
+# Scadenze di un registro lette dalla sua tabella: basta il permesso della sua pagina.
+procedura manutenzione.comune.scadenze
+titolo "Scadenze di un registro"
+parametri tabella, nome, campo, cosa, filtri, senza_data
+
+scegli entro "Quali scadenze?" da [{giorni: 90, etichetta: "Passate ed entro 3 mesi"}, {giorni: 180, etichetta: "Passate ed entro 6 mesi"}, {giorni: 365, etichetta: "Passate ed entro un anno"}] valore "giorni" obbligatorio predefinito 180
+esegui patrimonio.elenco percorso {tabella: tabella} parametri {per_pagina: 1000, ordina: campo, "f.sede_id": filtri.sede_id, "f.stato": filtri.stato, "f.materia": filtri.materia, "f.tipo": filtri.tipo, "f.ruolo": filtri.ruolo, "f.superato": filtri.superato, "f.superata": filtri.superata, "f.attivo": filtri.attivo} come tutte
+se tutte.totale = 0
+  termina "Nel registro non c'è ancora niente ({{nome}})."
+fine
+se tutte.totale > 1000
+  avviso "Le righe sono {{tutte.totale}}: qui si guardano le prime 1000 per data."
+fine
+imposta trovate = []
+imposta vuote = 0
+imposta scadute = 0
+imposta fino_al = aggiungi_giorni(oggi(), entro)
+per ogni r in tutte.righe
+  se r.stato in ["dismesso", "cessata", "annullata", "non dovuta", "accolta", "respinta"]
+    imposta saltata = vero
+  altrimenti se vuoto(r[campo])
+    imposta vuote = vuote + 1
+  altrimenti se r[campo] <= fino_al
+    imposta giorni = giorni_fra(oggi(), r[campo])
+    se giorni < 0
+      imposta scadute = scadute + 1
+    fine
+    imposta che = se_vuoto(r.descrizione, se_vuoto(r.oggetto, se_vuoto(r.tipo, se_vuoto(r.codice_impianto, r.targa))))
+    imposta trovate = trovate + [{sede: tutte.etichette.sede_id[r.sede_id], id: r.id, che: che, cosa: r[se_vuoto(cosa, "tipo")], scadenza: r[campo], giorni: giorni}]
+  fine
+fine
+se vuoto(trovate)
+  mostra "Nessuna scadenza passata o entro il {{data_it(fino_al)}} ({{nome}})."
+altrimenti
+  tabella trovate titolo "Scadenze: {{nome}}" colonne {"Scadenza": "{{data_it(voce.scadenza)}}", "Giorni": "giorni", "Sede": "sede", "Riga": "id", "Che cosa": "che", "Adempimento": "cosa"}
+  mostra "Passate: {{scadute}}. Entro il {{data_it(fino_al)}}: {{lunghezza(trovate) - scadute}}."
+fine
+se vuote > 0
+  avviso "{{se_vuoto(senza_data, "Righe senza una scadenza")}}: {{vuote}}."
+fine
+restituisci trovate
+
+
+# Edifici in uso senza nessuna riga in un registro.
+procedura manutenzione.comune.sedi_senza
+titolo "Sedi senza righe nel registro"
+parametri tabella, nome, filtri
+
+imposta coperte = []
+imposta pagina = 1
+imposta altre = vero
+mentre altre
+  esegui patrimonio.elenco percorso {tabella: tabella} parametri {per_pagina: 1000, pagina: pagina, "f.sede_id": filtri.sede_id, "f.stato": filtri.stato, "f.materia": filtri.materia, "f.tipo": filtri.tipo, "f.ruolo": filtri.ruolo, "f.superato": filtri.superato, "f.superata": filtri.superata, "f.attivo": filtri.attivo} come blocco
+  imposta coperte = unici(coperte + chiavi(blocco.etichette.sede_id))
+  imposta altre = blocco.totale > pagina * 1000
+  imposta pagina = pagina + 1
+fine
+imposta blocco = nullo
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.dismessa": "0", "f.tipo": "edificio", per_pagina: 1000, ordina: "codice"} come sedi
+imposta scoperte = []
+per ogni s in sedi.righe
+  se non contiene(coperte, s.id)
+    imposta scoperte = scoperte + [{id: s.id, codice: s.codice, denominazione: s.denominazione, categoria: s.categoria, comune: sedi.etichette.comune_id[s.comune_id]}]
+  fine
+fine
+se vuoto(scoperte)
+  mostra "Tutti i {{sedi.totale}} edifici in uso hanno almeno una riga ({{nome}})."
+altrimenti
+  tabella scoperte titolo "Edifici senza righe: {{nome}}" colonne {"Codice": "codice", "Sede": "denominazione", "Categoria": "categoria", "Comune": "comune"}
+  mostra "Edifici in uso: {{sedi.totale}}. Senza righe nel registro: {{lunghezza(scoperte)}}."
+fine
+restituisci scoperte
+
+
+# Righe con una data vuota o più vecchia di [anni].
+procedura manutenzione.comune.date_vecchie
+titolo "Date vecchie o mancanti"
+parametri tabella, nome, campo, anni, domanda, filtri
+
+chiedi anni numero "{{domanda}}" obbligatorio minimo 1 massimo 30 predefinito 5
+imposta filtro = con({stato: "in esercizio|in allestimento|fermo"}, filtri)
+esegui patrimonio.elenco percorso {tabella: tabella} parametri {per_pagina: 1000, ordina: campo, "f.sede_id": filtro.sede_id, "f.stato": filtro.stato, "f.materia": filtro.materia, "f.tipo": filtro.tipo, "f.ruolo": filtro.ruolo, "f.superato": filtro.superato, "f.superata": filtro.superata, "f.attivo": filtro.attivo} come tutte
+se tutte.totale = 0
+  termina "Nel registro non c'è ancora niente ({{nome}})."
+fine
+imposta limite = aggiungi_mesi(oggi(), 0 - 12 * anni)
+imposta vecchie = []
+per ogni r in tutte.righe
+  se vuoto(r[campo]) o r[campo] < limite
+    imposta che = se_vuoto(r.descrizione, se_vuoto(r.sigla, se_vuoto(r.sostanza, se_vuoto(r.edificio, r.tipo))))
+    imposta vecchie = vecchie + [{id: r.id, sede: tutte.etichette.sede_id[r.sede_id], che: che, ubicazione: r.ubicazione, quando: se_vuoto(data_it(r[campo]), "manca")}]
+  fine
+fine
+se vuoto(vecchie)
+  termina "Nessuna data mancante o anteriore al {{data_it(limite)}} ({{nome}})."
+fine
+tabella vecchie titolo "{{nome}}: data mancante o prima del {{data_it(limite)}}" colonne {"Sede": "sede", "Riga": "id", "Che cosa": "che", "Ubicazione": "ubicazione", "Data": "quando"}
+mostra "{{lunghezza(vecchie)}} righe su {{tutte.totale}}."
+restituisci vecchie
+
+
+# La stessa riga in più padiglioni di una sede, o in più sedi.
+procedura manutenzione.comune.serie
+titolo "Registra la stessa riga in più posti"
+parametri tabella, nome, campi, fissi, obbligatori
+
+scegli dove "Dove si ripete?" da [{chiave: "padiglioni", etichetta: "In più padiglioni della stessa sede"}, {chiave: "sedi", etichetta: "In più sedi"}] valore "chiave" obbligatorio
+imposta posti = []
+se dove = "padiglioni"
+  chiama manutenzione.comune.sede come sede
+  esegui patrimonio.voci percorso {tabella: "padiglioni"} parametri {"f.sede_id": sede.id, limite: 5000} come padiglioni
+  se vuoto(padiglioni.voci)
+    termina "La sede {{sede.etichetta}} non ha padiglioni in AURA: scegli «In più sedi», o aggiungili in Manutenzione → Padiglioni."
+  fine
+  scegli scelti "Padiglioni" da padiglioni.voci multiplo obbligatorio
+  per ogni p in scelti
+    imposta posti = posti + [{sede_id: sede.id, padiglione_id: p.id, etichetta: p.etichetta}]
+  fine
+altrimenti
+  esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.dismessa": "0", limite: 5000} come sedi
+  scegli scelti "Sedi" da sedi.voci multiplo obbligatorio
+  per ogni s in scelti
+    imposta posti = posti + [{sede_id: s.id, padiglione_id: nullo, etichetta: s.etichetta}]
+  fine
+fine
+mostra "Ora i dati uguali per tutti: ciò che cambia si completa dopo."
+chiama manutenzione.comune.compila con {tabella: tabella, campi: campi, obbligatori: obbligatori} come dati
+conferma "Registro {{nome}} qui: {{unisci(estrai(posti, "etichetta"), "; ")}} (in tutto {{lunghezza(posti)}})?"
+imposta fatti = []
+per ogni p in posti
+  prova
+    esegui patrimonio.crea percorso {tabella: tabella} corpo con(con(dati, fissi), {sede_id: p.sede_id, padiglione_id: p.padiglione_id}) come riga
+    imposta fatti = fatti + [{dove: p.etichetta, esito: "registrato, riga {{riga.id}}"}]
+  se errore
+    imposta fatti = fatti + [{dove: p.etichetta, esito: "NON registrato: {{errore.messaggio}}"}]
+  fine
+fine
+tabella fatti titolo "Esito" colonne {"Dove": "dove", "Esito": "esito"}
+restituisci fatti
+
+
+# Prepara lo ZIP del fascicolo di una sede.
+procedura manutenzione.comune.zip
+titolo "Fascicolo di una sede"
+parametri sede, padiglione_id, materie
+
+imposta scelte = unisci(materie, ",")
+esegui manutenzione.fascicolo parametri {sede_id: sede.id, padiglione_id: padiglione_id, materie: scelte} come conti
+se conti.righe = 0
+  termina "Nei registri non c'è niente per questa sede e queste materie."
+fine
+mostra "Righe: {{conti.righe}}; documenti: {{conti.documenti}}; righe senza documento: {{conti.senza_documento}}. Scadenze: {{conti.testo}}."
+imposta persi = []
+per ogni m in conti.materie
+  per ogni v in m.voci
+    per ogni d in v.documenti
+      se non d.presente
+        imposta persi = persi + [{materia: m.etichetta, voce: v.etichetta, nome: d.nome, motivo: d.motivo}]
+      fine
+    fine
+  fine
+fine
+se non vuoto(persi)
+  tabella persi titolo "File collegati ma non trovati nella cartella" colonne {"Materia": "materia", "Riga": "voce", "File": "nome", "Motivo": "motivo"}
+fine
+se conti.troppo_grande
+  fallisci "I file sono troppi per un solo ZIP: ripeti scegliendo meno materie."
+fine
+se conti.senza_documento > 0 o non vuoto(persi)
+  conferma "Mancano dei documenti. Preparo il fascicolo lo stesso?"
+fine
+esegui manutenzione.fascicolo_zip parametri {sede_id: sede.id, padiglione_id: padiglione_id, materie: scelte} come zip
+scarica zip
+mostra "Fascicolo pronto: dentro ci sono l'indice in Excel, il riepilogo e i file divisi per materia."

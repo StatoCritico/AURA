@@ -1,0 +1,820 @@
+# Prev. incendi: procedure generali, Sedi e Adeguamento. Firma e riapertura dell'edizione restano sempre a mano.
+
+procedura prevenzione_incendi.situazione
+titolo "Che cosa è urgente nella prevenzione incendi"
+descrizione "In una pagina: strutture scadute o non allineate, rinnovi in scadenza, piani di emergenza mancanti, prossime scadenze di legge e fabbisogno."
+pagine prevenzione_incendi, "prevenzione_incendi.adeguamento#Albero"
+permesso mostra
+durata 1
+
+chiedi entro numero "Rinnovi: quanti giorni guardare avanti?" obbligatorio predefinito 180 minimo 1 massimo 3650
+prova
+  esegui prevenzione_albero.albero_adeguamento come albero
+  imposta critiche = []
+  per ogni ambito in albero.ambiti
+    per ogni sede in ambito.sedi
+      per ogni s in sede.strutture
+        se s.stato in ["scaduta", "non_allineata"]
+          imposta critiche = critiche + [{sede: sede.codice, nome: s.denominazione, stato: trova(albero.stati, "chiave", s.stato).etichetta, legge: s.prossima_legge.scadenza}]
+        fine
+      fine
+    fine
+  fine
+  tabella critiche titolo "Strutture scadute o non allineate" colonne {"Sede": "sede", "Struttura": "nome", "Stato": "stato", "Prossima scadenza di legge": "{{data_it(voce.legge)}}"}
+se errore
+  avviso "Adeguamento non letto: {{errore.messaggio}}"
+fine
+prova
+  esegui prevenzione_incendi.scadenze parametri {entro: entro} come rinnovi
+  tabella rinnovi.scadenze titolo "Rinnovi scaduti o entro {{entro}} giorni" colonne {"Sede": "sede", "Attività": "codice", "Descrizione": "descrizione", "Rinnovo": "{{data_it(voce.prossimo_rinnovo)}}", "Giorni": "giorni"}
+  se rinnovi.senza_scadenza
+    avviso "Attività senza la data del rinnovo: {{lunghezza(rinnovi.senza_scadenza)}}. Si completano con «Completa le attività senza scadenza»."
+  fine
+se errore
+  avviso "Scadenze non lette: {{errore.messaggio}}"
+fine
+prova
+  esegui prevenzione_sgsa.piani come piani
+  tabella piani.senza_piano titolo "Sedi soggette a SGSA senza piano di emergenza" colonne {"Sede": "sede"}
+se errore
+  avviso "Piani di emergenza non letti: {{errore.messaggio}}"
+fine
+prova
+  esegui prevenzione_sgsa.scadenze_legge come legge
+  se legge.scadenze
+    imposta prima = primo(legge.scadenze)
+    mostra "Prossima scadenza di legge: {{data_it(prima.scadenza)}} (fra {{prima.giorni}} giorni), {{prima.tipologia}}, step {{prima.step}}."
+  fine
+  esegui prevenzione_strategia.fabbisogno come fabbisogno
+  mostra "Fabbisogno: {{euro(fabbisogno.totali.totale)}} per {{fabbisogno.totali.interventi}} interventi da fare, {{fabbisogno.totali.senza_importo}} senza importo."
+se errore
+  avviso "Scadenze di legge e fabbisogno non letti: {{errore.messaggio}}"
+fine
+
+
+procedura prevenzione_incendi.configurazione
+titolo "Prepara Prev. incendi la prima volta"
+descrizione "Controlla che cosa c'è già e dice, nell'ordine giusto, quali dati caricare e con quale procedura."
+pagine prevenzione_incendi
+permesso mostra
+durata 3
+
+imposta passi = [
+  {tabella: "pi_attivita", nome: "Elenco DPR 151", come: "Arriva con l'installazione: se manca, avvisa chi gestisce AURA"},
+  {tabella: "pi_scadenze_legge", nome: "Scadenze di legge", come: "Riferimenti → Scadenze di legge"},
+  {tabella: "sedi_attivita_pi", nome: "Attività delle sedi", come: "Procedura «Registra un'attività soggetta» o importazione della strategia"},
+  {tabella: "pi_strutture", nome: "Piano delle strutture", come: "Procedura «Aggiungi una struttura al piano» o importazione della strategia"},
+  {tabella: "pi_interventi", nome: "Interventi e costi", come: "Procedura «Aggiungi interventi a una struttura»"},
+  {tabella: "pi_sgsa", nome: "Squadre e CGE", come: "Procedura «Registra la squadra di una sede»"},
+  {tabella: "pi_piani_emergenza", nome: "Piani di emergenza", come: "Procedura «Registra un piano di emergenza»"},
+  {tabella: "pi_gruppo", nome: "Gruppo di lavoro", come: "Riferimenti → Gruppo di lavoro; il responsabile tecnico lo indica l'amministratore"},
+  {tabella: "pi_edizioni", nome: "Documento di strategia", come: "Procedura «Prepara l'edizione nuova del documento»"}
+]
+imposta stato = []
+per ogni x in passi
+  prova
+    esegui patrimonio.elenco percorso {tabella: x.tabella} parametri {per_pagina: 1} come c
+    imposta stato = stato + [{nome: x.nome, righe: c.totale, come: x.come}]
+  se errore
+    imposta stato = stato + [{nome: x.nome, righe: nullo, come: "Non leggibile: {{errore.messaggio}}"}]
+  fine
+fine
+tabella stato titolo "Dati presenti" colonne {"Dati": "nome", "Righe": "righe", "Come si caricano": "come"}
+imposta vuoti = filtra(stato, "righe", 0)
+se vuoto(vuoti)
+  termina "Tutte le parti hanno almeno una riga: puoi passare a «Che cosa è urgente nella prevenzione incendi»."
+fine
+mostra "Mancano: {{unisci(estrai(vuoti, "nome"), ", ")}}. Se l'ufficio ha già un foglio, conviene «Importa la strategia da Excel»: carica quasi tutto in una volta."
+
+
+procedura prevenzione_incendi.strategia.importa
+titolo "Importa la strategia da Excel"
+descrizione "Scarica il modello, controlla il foglio compilato, mostra righe nuove, scartate e sedi da indicare, e salva solo se confermi."
+pagine prevenzione_incendi, prevenzione_incendi.adeguamento, prevenzione_incendi.squadra, prevenzione_incendi.programma, prevenzione_incendi.attivita
+permesso usa
+durata 10
+
+chiedi serve si_no "Ti serve il modello vuoto da compilare?" predefinito falso
+se serve
+  esegui prevenzione_strategia.modello come modello
+  scarica modello "strategia_antincendio_modello"
+  istruzione "Compila solo i fogli che ti servono. Nella colonna Sede scrivi il codice della sede. Una cella vuota non cancella il valore che c'è in AURA. Salva e torna qui."
+fine
+carica cartella "La cartella Excel compilata" tipi "xlsx, xls, xlsm" obbligatorio
+esegui prevenzione_strategia.importa file {file: cartella} come anteprima
+tabella anteprima.fogli titolo "Fogli letti" colonne {"Foglio": "foglio", "Nuove": "nuove", "Da aggiornare": "aggiornate", "Uguali": "invariate", "Sede da indicare": "sede_da_indicare", "Scartate": "scartate"}
+# un'edizione con stato «Firmata» entrerebbe già firmata: la firma non passa mai da una macro
+se trova(anteprima.fogli, "foglio", "Edizioni") != nullo
+  apri "prevenzione_incendi"
+  istruzione "Il file ha il foglio «Edizioni», che può portare un documento già firmato: si importa solo a mano, con «Importa da Excel» in alto a destra. Per proseguire con questa procedura togli dal file i fogli Edizioni e Testi."
+  termina "Niente è stato salvato."
+fine
+se anteprima.sedi_da_indicare
+  tabella anteprima.sedi_da_indicare titolo "Righe senza sede: non si salvano" colonne {"Foglio": "foglio", "Riga": "riga", "Nome": "nome", "Codice scritto": "codice", "Forse è": "{{unisci(voce.proposte, ", ")}}"}
+fine
+imposta problemi = []
+per ogni r in anteprima.righe
+  se r.esito = "scartate" o non vuoto(r.avvisi)
+    imposta problemi = problemi + [{foglio: r.foglio, riga: r.riga, nome: r.nome, testo: unisci([se_vuoto(r.motivo, "da controllare")] + se_vuoto(r.avvisi, []), "; ")}]
+  fine
+fine
+se problemi
+  tabella problemi titolo "Righe scartate o da controllare" colonne {"Foglio": "foglio", "Riga": "riga", "Nome": "nome", "Motivo": "testo"}
+fine
+imposta ignorati = se_vuoto(anteprima.fogli_ignorati, []) + se_vuoto(anteprima.colonne_ignorate, [])
+se ignorati
+  avviso "Fogli e colonne non riconosciuti: {{unisci(ignorati, ", ")}}."
+fine
+imposta buone = anteprima.conteggi.nuove + anteprima.conteggi.aggiornate
+se buone = 0
+  termina "Non c'è niente da salvare: correggi le righe elencate, oppure il file è uguale ai dati di AURA."
+fine
+mostra "Pronte {{buone}} righe: {{anteprima.conteggi.nuove}} nuove e {{anteprima.conteggi.aggiornate}} da aggiornare. Le righe elencate sopra restano fuori."
+esegui prevenzione_strategia.importa modulo {conferma: 1} file {file: cartella} come fatto
+mostra "Salvate {{fatto.conteggi.nuove}} righe nuove e {{fatto.conteggi.aggiornate}} aggiornate. Le righe scartate si correggono nello stesso file e si reimportano: le altre non si duplicano."
+
+
+procedura prevenzione_incendi.foglio
+titolo "Aggiorna una tabella della prevenzione incendi da un foglio"
+descrizione "Scarica la tabella scelta con i dati di oggi, la rilegge dopo le tue modifiche in Excel, mostra le differenze e le applica se confermi."
+pagine prevenzione_incendi, prevenzione_incendi.programma, "prevenzione_incendi.adeguamento#Piano delle strutture", "prevenzione_incendi.adeguamento#Lotti e padiglioni", "prevenzione_incendi.squadra#Squadre e CGE", "prevenzione_incendi.squadra#Eventi", "prevenzione_incendi.riferimenti#Norme e procedure", "prevenzione_incendi.attivita#Attività delle sedi", "prevenzione_incendi.attivita#Pratiche", "prevenzione_incendi.programma#Finanziamenti"
+permesso usa
+durata 10
+
+scegli t "Quale tabella vuoi aggiornare?" da [
+  {tabella: "sedi_attivita_pi", nome: "Attività soggette delle sedi"}, {tabella: "pi_pratiche", nome: "Pratiche (SCIA, rinnovi)"},
+  {tabella: "pi_strutture", nome: "Piano delle strutture"}, {tabella: "pi_lotti", nome: "Lotti e padiglioni"},
+  {tabella: "pi_interventi", nome: "Interventi e costi"}, {tabella: "pi_incarichi", nome: "Incarichi"},
+  {tabella: "pi_sgsa", nome: "Squadre e CGE"}, {tabella: "pi_formazione", nome: "Formazione ed esercitazioni"},
+  {tabella: "pi_piani_emergenza", nome: "Piani di emergenza"}, {tabella: "pi_eventi", nome: "Eventi"},
+  {tabella: "pi_finanziamenti", nome: "Finanziamenti"}, {tabella: "pi_stime", nome: "Stime comunicate"},
+  {tabella: "pi_spese_sgsa", nome: "Spese SGSA"}, {tabella: "pi_riferimenti", nome: "Norme e procedure"}
+] etichetta "{{voce.nome}}" obbligatorio
+chiedi serve si_no "Ti serve il foglio con i dati di oggi?" predefinito vero
+se serve
+  esegui patrimonio.esporta percorso {tabella: t.tabella} parametri {formato: "xlsx"} come foglio
+  scarica foglio "{{t.nome}} {{data_it(oggi())}}"
+  istruzione "Modifica il foglio in Excel e salvalo. Non toccare la colonna ID: le righe senza ID diventano nuove."
+fine
+carica modificato "Il foglio modificato" tipi "xlsx, ods, csv" obbligatorio
+esegui patrimonio.importa percorso {tabella: t.tabella} file {file: modificato} come anteprima
+se anteprima.errori
+  tabella anteprima.errori titolo "Errori da correggere nel foglio" colonne {"Riga": "riga", "Colonna": "campo", "Errore": "messaggio"}
+  fallisci "Il foglio ha {{anteprima.conteggi.errori}} errori: niente è stato salvato. Correggilo e riparti."
+fine
+se anteprima.conteggi.modificate + anteprima.conteggi.nuove = 0
+  termina "Il foglio è uguale ai dati di AURA: non c'è niente da aggiornare."
+fine
+tabella anteprima.modificate titolo "Righe che cambiano" colonne {"Riga del foglio": "riga", "Voce": "etichetta", "Valori prima e dopo": "differenze"}
+mostra "Righe da modificare: {{anteprima.conteggi.modificate}}. Righe nuove: {{anteprima.conteggi.nuove}}."
+esegui patrimonio.importa percorso {tabella: t.tabella} modulo {conferma: 1} file {file: modificato} come fatto
+se non fatto.applicata
+  fallisci "Il foglio non è stato applicato: nel frattempo i dati sono cambiati. Riparti dall'inizio."
+fine
+mostra "{{t.nome}}: {{fatto.conteggi.modificate}} righe modificate, {{fatto.conteggi.nuove}} nuove."
+
+
+procedura prevenzione_incendi.sedi.riepilogo
+titolo "Riepilogo antincendio di una sede"
+descrizione "Dati antincendio, Comando competente, attività soggette con le pratiche, strutture del piano e calcolo della squadra di una sede."
+pagine prevenzione_incendi.sedi, prevenzione_incendi, "prevenzione_incendi.squadra#Calcolo squadra", "prevenzione_incendi.adeguamento#Albero", "prevenzione_incendi.attivita#Attività delle sedi"
+permesso mostra
+durata 1
+
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.tipo": "edificio", "f.dismessa": "0", limite: 5000} come sedi
+scegli sede_id "Sede" da sedi.voci valore "id" obbligatorio
+esegui prevenzione_incendi.riepilogo percorso {sede_id: sede_id} come r
+tabella [r.dati] titolo "{{r.sede.codice}} – {{r.sede.denominazione}}" colonne {"Altezza antincendio m": "altezza_ai", "Compartimento più grande m²": "max_comparto", "Posti letto": "posti_letto", "Scale protette": "scale_protette", "Rivelazione in tutti i locali": "irai_full", "Posizione VVF": "num_pos", "Regola tecnica": "pi_regola_tecnica"}
+se r.comando_vvf
+  mostra "Competente: {{r.comando_vvf}}."
+fine
+tabella r.attivita titolo "Attività soggette" colonne {"Codice": "codice", "Categoria": "categoria", "Descrizione": "{{se_vuoto(voce.descrizione, voce.attivita)}}", "Stato": "stato", "Permesso": "tipo_permesso", "Riferimenti": "riferimenti", "Prossimo rinnovo": "{{data_it(voce.prossimo_rinnovo)}}"}
+imposta pratiche = []
+per ogni a in r.attivita
+  per ogni p in a.pratiche
+    imposta pratiche = pratiche + [con(p, {attivita: a.codice})]
+  fine
+fine
+se pratiche
+  tabella ordina(pratiche, "data", vero) titolo "Pratiche" colonne {"Attività": "attivita", "Tipo": "tipo", "Data": "{{data_it(voce.data)}}", "Riferimenti": "riferimenti", "Esito": "esito"}
+fine
+esegui patrimonio.elenco percorso {tabella: "pi_strutture"} parametri {"f.sede_id": sede_id, per_pagina: 1000} come strutture
+se strutture.righe
+  tabella strutture.righe titolo "Strutture del piano di adeguamento" colonne {"Struttura": "denominazione", "Tipologia": "tipologia", "Stato": "stato", "Step": "step_raggiunto", "Superficie adeguata %": "percentuale"}
+fine
+imposta nomi = {altezza_ai: "altezza antincendio", max_comparto: "compartimento più grande", posti_letto: "posti letto", scale_protette: "scale protette", irai_full: "rivelazione incendi"}
+imposta mancano = []
+per ogni m in r.squadra.mancanti
+  imposta mancano = mancano + [nomi[m]]
+fine
+se r.squadra.componenti = nullo
+  avviso "La squadra non si può calcolare: mancano {{unisci(mancano, ", ")}}. Si completano con «Completa i dati antincendio di una sede»."
+altrimenti
+  mostra "Squadra calcolata (D.M. 19/3/2015): {{r.squadra.componenti}} componenti oltre agli addetti di compartimento."
+fine
+
+
+procedura prevenzione_incendi.sedi.completa
+titolo "Completa i dati antincendio di una sede"
+descrizione "Chiede altezza, compartimento, scale, posti letto e rivelazione con i valori di oggi già scritti, li salva nella sede e ricalcola la squadra."
+pagine "prevenzione_incendi.squadra#Calcolo squadra", prevenzione_incendi.sedi, prevenzione_incendi
+permesso usa
+durata 3
+
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.tipo": "edificio", "f.dismessa": "0", limite: 5000} come sedi
+scegli sede_id "Sede" da sedi.voci valore "id" obbligatorio
+esegui prevenzione_incendi.riepilogo percorso {sede_id: sede_id} come prima
+se prima.siseps
+  mostra "SISEPS {{prima.siseps.anno}} indica {{prima.siseps.posti_letto}} posti letto per questa sede."
+fine
+chiedi altezza numero "Altezza antincendio (m)" predefinito prima.dati.altezza_ai minimo 0 massimo 200 aiuto "Quota dell'ultimo piano occupato dalle persone. 0 se l'edificio ha un solo piano"
+chiedi quota numero "Quota del piano più basso (m)" predefinito prima.dati.quota_min_piani minimo -50 massimo 50 aiuto "Negativa per gli interrati, per esempio -3,5"
+chiedi comparto numero "Compartimento antincendio più grande (m²)" predefinito prima.dati.max_comparto minimo 0
+chiedi posti numero "Posti letto" predefinito se_vuoto(prima.dati.posti_letto, prima.siseps.posti_letto) minimo 0 massimo 5000 aiuto "Tutti quelli della sede, anche se divisi in padiglioni. 0 se non ce ne sono"
+scegli scale "Le scale sono almeno protette?" da [{nome: "Sì", v: vero}, {nome: "No", v: falso}] etichetta "{{voce.nome}}" valore "v" predefinito prima.dati.scale_protette
+scegli irai "C'è la rivelazione incendi in tutti i locali?" da [{nome: "Sì", v: vero}, {nome: "No", v: falso}] etichetta "{{voce.nome}}" valore "v" predefinito prima.dati.irai_full
+chiedi posizione testo "Numero di posizione dei Vigili del fuoco" massimo 30 predefinito prima.dati.num_pos aiuto "Il numero di pratica del Comando: serve in tutte le richieste"
+conferma "Salvo questi dati nella sede {{prima.sede.codice}} – {{prima.sede.denominazione}}?"
+esegui patrimonio.modifica percorso {tabella: "sedi", id_: sede_id} corpo {altezza_ai: altezza, quota_min_piani: quota, max_comparto: comparto, posti_letto: posti, scale_protette: scale, irai_full: irai, num_pos: posizione}
+esegui prevenzione_incendi.riepilogo percorso {sede_id: sede_id} come dopo
+imposta nomi = {altezza_ai: "altezza antincendio", max_comparto: "compartimento più grande", posti_letto: "posti letto", scale_protette: "scale protette", irai_full: "rivelazione incendi"}
+imposta mancano = []
+per ogni m in dopo.squadra.mancanti
+  imposta mancano = mancano + [nomi[m]]
+fine
+se dopo.squadra.componenti = nullo
+  termina "Dati salvati. Per calcolare la squadra mancano ancora: {{unisci(mancano, ", ")}}."
+fine
+tabella [dopo.squadra] titolo "Calcolo della squadra (A + B + C) × D" colonne {"A compartimento": "a", "B altezza": "b", "C posti letto": "c", "D rivelazione": "d", "Componenti": "componenti"}
+mostra "Dati salvati. Servono {{dopo.squadra.componenti}} componenti oltre agli addetti di compartimento."
+
+
+procedura prevenzione_incendi.sedi.dati_mancanti
+titolo "Trova le sedi senza i dati antincendio"
+descrizione "Elenca le sedi con attività soggette a cui mancano altezza, compartimento, scale, posti letto, rivelazione o numero di posizione VVF."
+pagine prevenzione_incendi.sedi, prevenzione_incendi, "prevenzione_incendi.squadra#Calcolo squadra"
+permesso mostra
+durata 1
+
+chiedi tutte si_no "Controllo tutti gli edifici, anche senza attività soggette?" predefinito falso
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.tipo": "edificio", "f.dismessa": "0", per_pagina: 1000, ordina: "codice"} come sedi
+esegui patrimonio.elenco percorso {tabella: "sedi_attivita_pi"} parametri {"f.stato": "attiva|in progetto", per_pagina: 1000} come attivita
+imposta soggette = unici(estrai(attivita.righe, "sede_id"))
+imposta mancanti = []
+imposta controllate = 0
+per ogni s in sedi.righe
+  se tutte o s.id in soggette
+    imposta controllate = controllate + 1
+    imposta manca = []
+    per ogni c in [{campo: "altezza_ai", nome: "altezza"}, {campo: "max_comparto", nome: "compartimento"}, {campo: "scale_protette", nome: "scale protette"}, {campo: "posti_letto", nome: "posti letto"}, {campo: "irai_full", nome: "rivelazione incendi"}, {campo: "num_pos", nome: "posizione VVF"}]
+      se vuoto(s[c.campo])
+        imposta manca = manca + [c.nome]
+      fine
+    fine
+    se manca
+      imposta mancanti = mancanti + [{codice: s.codice, nome: s.denominazione, manca: unisci(manca, ", ")}]
+    fine
+  fine
+fine
+se controllate = 0
+  termina "Nessuna sede ha attività soggette: registrale in Attività soggette, o rilancia controllando tutti gli edifici."
+fine
+se vuoto(mancanti)
+  termina "Non manca niente: {{controllate}} sedi controllate."
+fine
+tabella mancanti titolo "Sedi da completare" colonne {"Codice": "codice", "Sede": "nome", "Che cosa manca": "manca"}
+mostra "{{lunghezza(mancanti)}} sedi su {{controllate}} da completare, una alla volta, con «Completa i dati antincendio di una sede»."
+
+
+procedura prevenzione_incendi.sedi.attivita_in_serie
+titolo "Registra la stessa attività soggetta in più sedi"
+descrizione "Scegli l'attività del D.P.R. 151 e le sedi che ce l'hanno (per esempio la centrale termica): AURA crea una riga per ogni sede."
+pagine prevenzione_incendi.sedi, prevenzione_incendi.attivita, "prevenzione_incendi.attivita#Attività delle sedi"
+permesso usa
+durata 5
+
+apri "prevenzione_incendi.attivita"
+esegui patrimonio.voci percorso {tabella: "pi_attivita"} parametri {limite: 5000} come attivita
+scegli att "Attività soggetta" da attivita.voci obbligatorio aiuto "Le più usate sono in cima con la stella"
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.dismessa": "0", "f.tipo": "edificio", per_pagina: 1000, ordina: "codice"} come sedi
+esegui patrimonio.elenco percorso {tabella: "sedi_attivita_pi"} parametri {"f.attivita_id": att.id, "f.stato": "attiva|in progetto", per_pagina: 1000} come presenti
+imposta gia = estrai(presenti.righe, "sede_id")
+imposta libere = []
+per ogni s in sedi.righe
+  se non (s.id in gia)
+    imposta libere = libere + [{id: s.id, nome: "{{s.codice}} – {{s.denominazione}}"}]
+  fine
+fine
+se vuoto(libere)
+  termina "Tutte le sedi hanno già questa attività."
+fine
+scegli scelte "Sedi (chi ha già l'attività non è in elenco)" da libere etichetta "{{voce.nome}}" multiplo obbligatorio
+scegli stato "Stato" da ["attiva", "in progetto"] obbligatorio predefinito "attiva"
+chiedi descrizione testo "Descrizione uguale per tutte" massimo 200 aiuto "Per esempio «Centrale termica a metano». Date e riferimenti si aggiungono poi, sede per sede"
+conferma "Creo l'attività {{att.etichetta}} in {{lunghezza(scelte)}} sedi?"
+imposta esiti = []
+imposta create = 0
+per ogni s in scelte
+  prova
+    esegui patrimonio.crea percorso {tabella: "sedi_attivita_pi"} corpo {sede_id: s.id, attivita_id: att.id, stato: stato, descrizione: descrizione}
+    imposta create = create + 1
+  se errore
+    imposta esiti = esiti + [{sede: s.nome, motivo: errore.messaggio}]
+  fine
+fine
+se esiti
+  tabella esiti titolo "Sedi non registrate" colonne {"Sede": "sede", "Motivo": "motivo"}
+fine
+mostra "Attività create: {{create}}. Le date di SCIA o CPI si aggiungono con «Completa le attività senza scadenza»."
+
+
+# ---------------------------------------------------------------------------------------------------- Adeguamento
+
+procedura prevenzione_incendi.adeguamento.controllo
+titolo "Controlla lo stato di adeguamento delle strutture"
+descrizione "Elenca le strutture con stato, step, prossima scadenza di legge e segnalazioni di AURA, dalle più critiche. Si può scegliere l'ambito."
+pagine prevenzione_incendi.adeguamento, "prevenzione_incendi.adeguamento#Albero", "prevenzione_incendi.adeguamento#Piano delle strutture"
+permesso mostra
+durata 1
+
+esegui prevenzione_albero.albero_adeguamento come albero
+se vuoto(albero.ambiti)
+  termina "Nessuna struttura e nessuna attività soggetta: comincia da «Aggiungi una struttura al piano» o dall'importazione della strategia."
+fine
+scegli ambiti "Ambiti da controllare" da albero.ambiti valore "id" etichetta "{{voce.numero}} – {{voce.nome}}" multiplo aiuto "Nessuna scelta: tutti"
+chiedi solo si_no "Solo quelle con qualcosa da sistemare?" predefinito vero
+imposta righe = []
+per ogni a in albero.ambiti
+  se vuoto(ambiti) o a.id in ambiti
+    per ogni sede in a.sedi
+      per ogni s in sede.strutture
+        imposta note = s.avvisi
+        se s.scaduta_legge
+          imposta note = note + ["Step {{s.scaduta_legge.step}} scaduto il {{data_it(s.scaduta_legge.scadenza)}}"]
+        fine
+        se s.attivita_68_mancante
+          imposta note = note + ["Attività 68 non censita"]
+        fine
+        se non solo o note o non (s.stato in ["in_regola", "non_soggetta"])
+          imposta righe = righe + [{sede: sede.codice, nome: s.denominazione, stato: trova(albero.stati, "chiave", s.stato).etichetta, dichiarato: s.stato_dichiarato, step: s.step, percentuale: s.percentuale, legge: s.prossima_legge.scadenza, note: unisci(note, "; ")}]
+        fine
+      fine
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "Niente da segnalare nelle strutture scelte."
+fine
+tabella ordina(righe, "legge") titolo "Strutture" colonne {"Sede": "sede", "Struttura": "nome", "Stato": "stato", "Stato dichiarato": "dichiarato", "Step": "step", "Superficie adeguata %": "percentuale", "Prossima scadenza di legge": "{{data_it(voce.legge)}}", "Da sistemare": "note"}
+apri "prevenzione_incendi.adeguamento"
+mostra "{{lunghezza(righe)}} strutture in elenco. Lo stato si aggiorna con «Aggiorna l'avanzamento di una struttura»."
+
+
+procedura prevenzione_incendi.adeguamento.stato_ambiti
+titolo "Stato antincendio di ogni ambito"
+descrizione "Conta per ambito strutture sanitarie e altre attività soggette secondo il loro stato: scadute, in scadenza, in adeguamento, in regola."
+pagine "prevenzione_incendi.adeguamento#Albero"
+permesso mostra
+durata 1
+
+chiedi tutte si_no "Conto anche gli edifici senza attività soggette?" predefinito falso
+esegui prevenzione_albero.albero_adeguamento parametri {tutte: tutte} come albero
+se vuoto(albero.ambiti)
+  termina "Nessuna struttura e nessuna attività soggetta."
+fine
+per ogni gruppo in [{campo: "sanitarie", nome: "Strutture sanitarie"}, {campo: "altre", nome: "Altre attività soggette"}]
+  imposta righe = []
+  per ogni a in albero.ambiti + [{nome: "Totale", conteggi: albero.totali}]
+    imposta stati = a.conteggi[gruppo.campo].stati
+    imposta righe = righe + [con(con({scaduta: 0, non_allineata: 0, in_scadenza: 0, in_adeguamento: 0, senza_data: 0, in_progetto: 0, in_regola: 0, non_soggetta: 0}, stati), {nome: a.nome, sedi: a.conteggi.sedi, totale: a.conteggi[gruppo.campo].totale})]
+  fine
+  tabella righe titolo "{{gruppo.nome}}" colonne {"Ambito": "nome", "Sedi": "sedi", "Totale": "totale", "Scadute": "scaduta", "Non allineate": "non_allineata", "In scadenza": "in_scadenza", "In adeguamento": "in_adeguamento", "Senza data": "senza_data", "In progetto": "in_progetto", "In regola": "in_regola", "Non soggette": "non_soggetta"}
+fine
+mostra "«In scadenza» vuol dire entro {{albero.giorni}} giorni."
+
+
+procedura prevenzione_incendi.adeguamento.struttura_nuova
+titolo "Aggiungi una struttura al piano"
+descrizione "Registra una struttura del documento di strategia con tipologia, percorso, superficie e stato, e se vuoi anche i suoi lotti."
+pagine "prevenzione_incendi.adeguamento#Piano delle strutture", prevenzione_incendi.adeguamento, "prevenzione_incendi.adeguamento#Albero"
+permesso usa
+durata 5
+
+apri "prevenzione_incendi.adeguamento#Piano delle strutture"
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.dismessa": "0", "f.tipo": "edificio", limite: 5000} come sedi
+scegli sede_id "Sede" da sedi.voci valore "id" obbligatorio
+esegui patrimonio.scheda percorso {tabella: "sedi", id_: sede_id} come sede
+esegui patrimonio.elenco percorso {tabella: "pi_strutture"} parametri {"f.sede_id": sede_id, per_pagina: 1000} come presenti
+se presenti.righe
+  avviso "Nel piano la sede ha già: {{unisci(estrai(presenti.righe, "denominazione"), ", ")}}."
+fine
+esegui patrimonio.voci percorso {tabella: "padiglioni"} parametri {"f.sede_id": sede_id, limite: 5000} come padiglioni
+imposta padiglione_id = nullo
+se padiglioni.voci
+  scegli padiglione_id "Padiglione" da padiglioni.voci valore "id" aiuto "Solo se la struttura è un padiglione valutato da solo; altrimenti lascia vuoto"
+fine
+chiedi nome testo "Nome nel documento" obbligatorio massimo 200 predefinito sede.riga.denominazione
+scegli tipologia "Tipologia" da ["Oltre 25 posti letto", "Ambulatorio oltre 1000 m²", "Ambulatorio 500-1000 m²", "Altra struttura"] obbligatorio aiuto "Decide quali scadenze di legge valgono"
+chiedi superficie numero "Superficie (m²)" minimo 0 predefinito sede.riga.superficie_interna_mq
+chiedi posti numero "Posti letto" minimo 0 predefinito sede.riga.posti_letto
+scegli percorso_scelto "Percorso di adeguamento" da ["Per lotti", "Per punti", "Progetto ante 2015", "Adeguamento unico"]
+scegli stato "Stato" da ["Adeguata", "Allineata", "Prossima all'allineamento", "Parzialmente adeguata", "Lavori in corso", "Non allineata", "Non soggetta"] obbligatorio aiuto "Allineata: ha raggiunto gli step già scaduti, ma non è finita"
+chiedi step numero "Step raggiunto" minimo 0 massimo 5 aiuto "L'ultimo step completato; 0 se nessuno. Vuoto se non lo sai"
+chiedi sgsa si_no "È soggetta a SGSA?" predefinito tipologia = "Oltre 25 posti letto"
+chiedi testo_doc testo_lungo "Testo per il documento di strategia" aiuto "Facoltativo: senza testo il documento riporta solo stato e scadenze"
+conferma "Aggiungo «{{nome}}» al piano ({{tipologia}}, {{stato}})?"
+esegui patrimonio.crea percorso {tabella: "pi_strutture"} corpo {sede_id: sede_id, padiglione_id: padiglione_id, denominazione: nome, tipologia: tipologia, percorso: percorso_scelto, superficie_mq: superficie, posti_letto: posti, stato: stato, step_raggiunto: step, sgsa: sgsa, descrizione: testo_doc, nel_documento: vero} come nuova
+chiedi lotti si_no "Vuoi aggiungere subito i lotti?" predefinito percorso_scelto = "Per lotti"
+se lotti
+  chiama prevenzione_incendi.adeguamento.lotti_nuovi con {struttura_id: nuova.id}
+fine
+mostra "Struttura «{{nome}}» aggiunta al piano."
+se sgsa
+  avviso "È soggetta a SGSA: ricordati di registrare la squadra in SGSA → Squadre e CGE."
+fine
+
+
+procedura prevenzione_incendi.adeguamento.avanzamento
+titolo "Aggiorna l'avanzamento di una struttura"
+descrizione "Cambia stato, step raggiunto, superficie adeguata e SCIA finale di una struttura e mostra subito se i dati tornano fra loro."
+pagine "prevenzione_incendi.adeguamento#Piano delle strutture", prevenzione_incendi.adeguamento, "prevenzione_incendi.adeguamento#Lotti e padiglioni"
+permesso usa
+durata 3
+
+esegui patrimonio.elenco percorso {tabella: "pi_strutture"} parametri {per_pagina: 1000, ordina: "denominazione"} come strutture
+se vuoto(strutture.righe)
+  termina "Nel piano non ci sono ancora strutture."
+fine
+scegli s "Struttura" da strutture.righe etichetta "{{voce.denominazione}} ({{voce.stato}})" obbligatorio
+scegli stato "Stato" da ["Adeguata", "Allineata", "Prossima all'allineamento", "Parzialmente adeguata", "Lavori in corso", "Non allineata", "Non soggetta"] obbligatorio predefinito s.stato
+chiedi step numero "Step raggiunto" minimo 0 massimo 5 predefinito s.step_raggiunto
+chiedi percentuale numero "Superficie adeguata %" minimo 0 massimo 100 predefinito s.percentuale aiuto "Vuota: AURA la calcola dai lotti adeguati"
+chiedi scia data "Data della SCIA finale" predefinito s.data_scia_finale
+chiedi rinnovo data "Prossima scadenza periodica" predefinito s.prossima_scadenza
+conferma "Aggiorno «{{s.denominazione}}»: da {{s.stato}} (step {{se_vuoto(s.step_raggiunto, "–")}}) a {{stato}} (step {{se_vuoto(step, "–")}})?"
+esegui patrimonio.modifica percorso {tabella: "pi_strutture", id_: s.id} corpo {stato: stato, step_raggiunto: step, percentuale: percentuale, data_scia_finale: scia, prossima_scadenza: rinnovo}
+# l'albero rilegge i dati e dice che cosa non torna
+imposta avvisi = []
+prova
+  esegui prevenzione_albero.albero_adeguamento come albero
+  per ogni a in albero.ambiti
+    per ogni sede in a.sedi
+      imposta mia = trova(sede.strutture, "id", s.id)
+      se mia
+        imposta avvisi = mia.avvisi
+      fine
+    fine
+  fine
+se errore
+  avviso "Struttura salvata, controllo non riuscito: {{errore.messaggio}}"
+fine
+per ogni x in avvisi
+  avviso x
+fine
+mostra "Struttura «{{s.denominazione}}» aggiornata."
+
+
+procedura prevenzione_incendi.adeguamento.lotti_nuovi
+titolo "Aggiungi i lotti a una struttura"
+descrizione "Inserisce uno dopo l'altro i lotti di adeguamento con superficie, step previsto e stato, e controlla che la somma non superi la struttura."
+pagine "prevenzione_incendi.adeguamento#Lotti e padiglioni", prevenzione_incendi.adeguamento
+permesso usa
+durata 5
+parametri struttura_id
+
+se struttura_id = nullo
+  esegui patrimonio.voci percorso {tabella: "pi_strutture"} parametri {limite: 5000} come strutture
+  se vuoto(strutture.voci)
+    termina "Nel piano non ci sono ancora strutture."
+  fine
+  scegli struttura_id "Struttura" da strutture.voci valore "id" obbligatorio
+fine
+esegui patrimonio.scheda percorso {tabella: "pi_strutture", id_: struttura_id} come s
+esegui patrimonio.voci percorso {tabella: "padiglioni"} parametri {"f.sede_id": s.riga.sede_id, limite: 5000} come padiglioni
+esegui patrimonio.elenco percorso {tabella: "pi_lotti"} parametri {"f.struttura_id": struttura_id, per_pagina: 1000} come lotti
+se lotti.righe
+  tabella lotti.righe titolo "Lotti già presenti" colonne {"Lotto": "nome", "Superficie m²": "superficie_mq", "Adeguato": "adeguato", "Step previsto": "step_previsto"}
+fine
+imposta totale = somma(lotti.righe, "superficie_mq")
+imposta altro = vero
+imposta n = 0
+mentre altro
+  chiedi nome testo "Nome del lotto o blocco" obbligatorio massimo 200
+  imposta padiglione_id = nullo
+  se padiglioni.voci
+    scegli padiglione_id "Padiglione" da padiglioni.voci valore "id" aiuto "Facoltativo"
+  fine
+  chiedi mq numero "Superficie (m²)" minimo 0
+  chiedi adeguato si_no "È già adeguato?" predefinito falso
+  imposta data_ad = nullo
+  imposta step = nullo
+  se adeguato
+    chiedi data_ad data "Adeguato il" massimo oggi()
+  altrimenti
+    chiedi step numero "Step previsto" minimo 1 massimo 5 aiuto "Lo step di legge entro cui sarà adeguato"
+  fine
+  esegui patrimonio.crea percorso {tabella: "pi_lotti"} corpo {struttura_id: struttura_id, padiglione_id: padiglione_id, nome: nome, superficie_mq: mq, adeguato: adeguato, data_adeguamento: data_ad, step_previsto: step}
+  imposta n = n + 1
+  imposta totale = totale + se_vuoto(mq, 0)
+  chiedi altro si_no "Aggiungo un altro lotto?" predefinito falso
+fine
+se s.riga.superficie_mq != nullo e totale > s.riga.superficie_mq
+  avviso "I lotti sommano {{arrotonda(totale, 2)}} m², più dei {{s.riga.superficie_mq}} m² della struttura: controlla le superfici."
+fine
+mostra "Lotti aggiunti a «{{s.riga.denominazione}}»: {{n}}."
+
+
+procedura prevenzione_incendi.adeguamento.lotti_adeguati
+titolo "Segna i lotti adeguati"
+descrizione "Scegli i lotti finiti: AURA li segna adeguati alla data indicata e mostra la nuova percentuale di superficie di ogni struttura."
+pagine "prevenzione_incendi.adeguamento#Lotti e padiglioni", prevenzione_incendi.adeguamento
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "pi_lotti"} parametri {per_pagina: 1000} come lotti
+imposta aperti = []
+per ogni x in lotti.righe
+  se non x.adeguato
+    imposta aperti = aperti + [con(x, {struttura: lotti.etichette.struttura_id[x.struttura_id]})]
+  fine
+fine
+se vuoto(aperti)
+  termina "Nessun lotto da adeguare in elenco."
+fine
+scegli finiti "Lotti finiti" da ordina(aperti, "struttura") etichetta "{{voce.struttura}}: {{voce.nome}} ({{se_vuoto(voce.superficie_mq, "?")}} m²)" multiplo obbligatorio
+chiedi giorno data "Adeguati il" obbligatorio predefinito oggi() massimo oggi()
+conferma "Segno adeguati {{lunghezza(finiti)}} lotti al {{data_it(giorno)}}?"
+per ogni x in finiti
+  esegui patrimonio.modifica percorso {tabella: "pi_lotti", id_: x.id} corpo {adeguato: vero, data_adeguamento: giorno}
+fine
+imposta esito = []
+per ogni sid in unici(estrai(finiti, "struttura_id"))
+  esegui patrimonio.scheda percorso {tabella: "pi_strutture", id_: sid} come s
+  esegui patrimonio.elenco percorso {tabella: "pi_lotti"} parametri {"f.struttura_id": sid, per_pagina: 1000} come suoi
+  imposta base = massimo(se_vuoto(s.riga.superficie_mq, 0), somma(suoi.righe, "superficie_mq"))
+  imposta quota = nullo
+  se base > 0
+    imposta quota = arrotonda(somma(filtra(suoi.righe, "adeguato", vero), "superficie_mq") * 100 / base, 2)
+  fine
+  imposta esito = esito + [{nome: s.riga.denominazione, quota: quota, scritta: s.riga.percentuale, stato: s.riga.stato}]
+fine
+tabella esito titolo "Superficie adeguata" colonne {"Struttura": "nome", "Dai lotti %": "quota", "Scritta a mano %": "scritta", "Stato": "stato"}
+mostra "Lotti aggiornati. Se cambia anche lo step o lo stato usa «Aggiorna l'avanzamento di una struttura»."
+
+
+procedura prevenzione_incendi.adeguamento.lotti_riepilogo
+titolo "Quanta superficie resta da adeguare"
+descrizione "Per ogni struttura divisa in lotti: superficie adeguata, da adeguare e lotti senza metri quadri."
+pagine "prevenzione_incendi.adeguamento#Lotti e padiglioni"
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "pi_lotti"} parametri {per_pagina: 1000} come lotti
+se vuoto(lotti.righe)
+  termina "Non ci sono lotti: si inseriscono con «Aggiungi i lotti a una struttura»."
+fine
+imposta righe = []
+per ogni sid in unici(estrai(lotti.righe, "struttura_id"))
+  imposta suoi = filtra(lotti.righe, "struttura_id", sid)
+  imposta fatti = 0
+  imposta aperti = 0
+  imposta senza = 0
+  per ogni x in suoi
+    se x.superficie_mq = nullo
+      imposta senza = senza + 1
+    altrimenti se x.adeguato
+      imposta fatti = fatti + x.superficie_mq
+    altrimenti
+      imposta aperti = aperti + x.superficie_mq
+    fine
+  fine
+  imposta righe = righe + [{nome: lotti.etichette.struttura_id[sid], lotti: lunghezza(suoi), fatti: arrotonda(fatti, 2), aperti: arrotonda(aperti, 2), senza: senza}]
+fine
+tabella ordina(righe, "aperti", vero) titolo "Superfici per struttura" colonne {"Struttura": "nome", "Lotti": "lotti", "Adeguati m²": "fatti", "Da adeguare m²": "aperti", "Lotti senza m²": "senza"}
+mostra "Da adeguare in tutto {{arrotonda(somma(righe, "aperti"), 2)}} m²."
+
+
+procedura prevenzione_incendi.adeguamento.intervento_nuovo
+titolo "Aggiungi interventi a una struttura"
+descrizione "Registra i lavori di adeguamento di una struttura con categoria, step, importo, fine prevista e finanziamento, uno dopo l'altro."
+pagine "prevenzione_incendi.adeguamento#Interventi e costi", prevenzione_incendi.adeguamento, "prevenzione_incendi.programma#Fabbisogno"
+permesso usa
+durata 5
+
+esegui patrimonio.voci percorso {tabella: "pi_strutture"} parametri {limite: 5000} come strutture
+se vuoto(strutture.voci)
+  termina "Nel piano non ci sono ancora strutture: aggiungine una in Piano delle strutture."
+fine
+scegli s "Struttura" da strutture.voci obbligatorio
+esegui patrimonio.voci percorso {tabella: "pi_lotti"} parametri {"f.struttura_id": s.id, limite: 5000} come lotti
+esegui patrimonio.voci percorso {tabella: "pi_finanziamenti"} parametri {limite: 5000} come fondi
+imposta altro = vero
+imposta importi = []
+mentre altro
+  chiedi descrizione testo_lungo "Che lavoro è?" obbligatorio
+  scegli categoria "Categoria" da ["Adeguamento complessivo", "Compartimentazioni", "Rivelazione incendi (IRAI)", "Evacuazione sonora (EVAC)", "Impianto idrico antincendio", "Vie di fuga", "Depositi e archivi", "Gas medicali", "Scariche atmosferiche", "Ascensori antincendio", "Strutture (resistenza al fuoco)", "Demolizione e ricostruzione", "Altro"]
+  imposta lotto_id = nullo
+  se lotti.voci
+    scegli lotto_id "Lotto" da lotti.voci valore "id" aiuto "Facoltativo"
+  fine
+  chiedi step numero "Per quale step serve?" minimo 1 massimo 5 aiuto "Vuoto: adeguamento completo. Decide a quale scadenza di legge va il costo"
+  chiedi importo numero "Importo stimato (€)" minimo 0 aiuto "Vuoto se la stima non c'è ancora: il fabbisogno lo segnala"
+  scegli stato "Stato" da ["Da programmare", "Programmato", "In progettazione", "In corso", "Completato"] obbligatorio predefinito "Da programmare"
+  chiedi fine_prevista data "Fine prevista"
+  imposta fondo_id = nullo
+  se fondi.voci
+    scegli fondo_id "Finanziamento" da fondi.voci valore "id" aiuto "Facoltativo"
+  fine
+  esegui patrimonio.crea percorso {tabella: "pi_interventi"} corpo {struttura_id: s.id, lotto_id: lotto_id, descrizione: descrizione, categoria: categoria, step: step, importo: importo, stato: stato, data_prevista: fine_prevista, finanziamento_id: fondo_id}
+  imposta importi = importi + [importo]
+  chiedi altro si_no "Aggiungo un altro intervento alla stessa struttura?" predefinito falso
+fine
+mostra "Interventi aggiunti a «{{s.etichetta}}»: {{lunghezza(importi)}}, per {{euro(somma(importi))}}."
+
+
+procedura prevenzione_incendi.adeguamento.interventi_stato
+titolo "Aggiorna lo stato di più interventi"
+descrizione "Scegli gli interventi che sono andati avanti e assegna in una volta stato, fine prevista e contratto."
+pagine "prevenzione_incendi.adeguamento#Interventi e costi", prevenzione_incendi.adeguamento
+permesso usa
+durata 3
+
+esegui patrimonio.elenco percorso {tabella: "pi_interventi"} parametri {"f.stato": "Da programmare|Programmato|In progettazione|In corso|_vuoto", per_pagina: 1000} come interventi
+se vuoto(interventi.righe)
+  termina "Non ci sono interventi da finire."
+fine
+scegli scelti "Interventi" da interventi.righe etichetta "{{interventi.etichette.struttura_id[voce.struttura_id]}}: {{voce.descrizione}} ({{voce.stato}})" multiplo obbligatorio
+scegli stato "Nuovo stato" da ["Da programmare", "Programmato", "In progettazione", "In corso", "Completato"] obbligatorio
+imposta corpo = {stato: stato}
+chiedi fine_prevista data "Fine prevista" aiuto "Vuota: ogni intervento tiene la sua"
+se fine_prevista
+  imposta corpo = con(corpo, {data_prevista: fine_prevista})
+fine
+chiedi collega si_no "Li colleghi a un contratto?" predefinito falso
+se collega
+  chiedi cerca testo "Codice o parte del titolo del contratto" obbligatorio
+  esegui patrimonio.voci_contratti parametri {q: cerca} come contratti
+  se vuoto(contratti.voci)
+    avviso "Nessun contratto con «{{cerca}}»: gli interventi restano senza contratto."
+  altrimenti
+    scegli contratto_id "Contratto" da contratti.voci valore "id" obbligatorio
+    imposta corpo = con(corpo, {contratto_id: contratto_id})
+  fine
+fine
+conferma "Porto {{lunghezza(scelti)}} interventi a «{{stato}}»?"
+per ogni x in scelti
+  esegui patrimonio.modifica percorso {tabella: "pi_interventi", id_: x.id} corpo corpo
+fine
+mostra "Interventi aggiornati: {{lunghezza(scelti)}}."
+se stato = "Completato"
+  avviso "Gli interventi completati escono dal fabbisogno. Controlla se la struttura ha raggiunto un nuovo step."
+fine
+
+
+procedura prevenzione_incendi.adeguamento.interventi_ritardo
+titolo "Trova gli interventi in ritardo o senza dati"
+descrizione "Interventi non finiti con la fine prevista passata, e quelli senza importo, senza data o senza finanziamento."
+pagine "prevenzione_incendi.adeguamento#Interventi e costi", "prevenzione_incendi.programma#Fabbisogno"
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "pi_interventi"} parametri {"f.stato": "Da programmare|Programmato|In progettazione|In corso|_vuoto", per_pagina: 1000} come interventi
+imposta righe = []
+per ogni x in interventi.righe
+  imposta note = []
+  se x.data_prevista != nullo e x.data_prevista < oggi()
+    imposta note = note + ["in ritardo di {{giorni_fra(x.data_prevista, oggi())}} giorni"]
+  fine
+  se x.data_prevista = nullo
+    imposta note = note + ["senza fine prevista"]
+  fine
+  se x.importo = nullo e non x.compreso_altrove
+    imposta note = note + ["senza importo"]
+  fine
+  se x.finanziamento_id = nullo e non x.compreso_altrove
+    imposta note = note + ["senza finanziamento"]
+  fine
+  se note
+    imposta righe = righe + [{struttura: interventi.etichette.struttura_id[x.struttura_id], descrizione: x.descrizione, stato: x.stato, prevista: x.data_prevista, importo: x.importo, note: unisci(note, ", ")}]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun problema: {{interventi.totale}} interventi da finire controllati."
+fine
+tabella ordina(righe, "prevista") titolo "Interventi da sistemare" colonne {"Struttura": "struttura", "Intervento": "descrizione", "Stato": "stato", "Fine prevista": "{{data_it(voce.prevista)}}", "Importo €": "importo", "Da sistemare": "note"}
+
+
+procedura prevenzione_incendi.adeguamento.importi_mancanti
+titolo "Completa gli importi degli interventi"
+descrizione "Passa gli interventi senza importo uno alla volta e chiede la stima: alla fine mostra il nuovo fabbisogno."
+pagine "prevenzione_incendi.programma#Fabbisogno", "prevenzione_incendi.adeguamento#Interventi e costi", prevenzione_incendi.programma
+permesso usa
+durata 5
+
+esegui prevenzione_strategia.fabbisogno come prima
+se vuoto(prima.senza_importo)
+  termina "Tutti gli interventi da fare hanno l'importo. Fabbisogno: {{euro(prima.totali.totale)}}."
+fine
+scegli scelti "Interventi senza importo da completare adesso" da prima.senza_importo etichetta "{{voce.struttura}}: {{voce.descrizione}}" multiplo obbligatorio
+imposta n = 0
+per ogni x in scelti
+  chiedi importo numero "{{x.struttura}}: {{x.descrizione}} – importo stimato (€)" minimo 0 aiuto "Vuoto: lo salto"
+  se importo != nullo
+    esegui patrimonio.modifica percorso {tabella: "pi_interventi", id_: x.id} corpo {importo: importo}
+    imposta n = n + 1
+  fine
+fine
+esegui prevenzione_strategia.fabbisogno come dopo
+mostra "Importi scritti: {{n}}. Il fabbisogno passa da {{euro(prima.totali.totale)}} a {{euro(dopo.totali.totale)}}; senza importo ne restano {{dopo.totali.senza_importo}}."
+
+
+procedura prevenzione_incendi.adeguamento.incarico_nuovo
+titolo "Registra un incarico a un professionista antincendio"
+descrizione "Collega a una struttura l'incarico con oggetto, professionista, stato e contratto."
+pagine "prevenzione_incendi.adeguamento#Incarichi", prevenzione_incendi.adeguamento
+permesso usa
+durata 2
+
+esegui patrimonio.voci percorso {tabella: "pi_strutture"} parametri {limite: 5000} come strutture
+se vuoto(strutture.voci)
+  termina "Nel piano non ci sono ancora strutture."
+fine
+scegli s "Struttura" da strutture.voci obbligatorio
+scegli oggetto_tipo "Oggetto" da ["Progetto antincendio", "Asseverazione e SCIA", "Attestazione di rinnovo", "Direzione lavori antincendio", "Altro"] obbligatorio
+chiedi oggetto testo "Oggetto da scrivere" obbligatorio massimo 200 predefinito "{{oggetto_tipo}}"
+scegli stato "Stato" da ["Da affidare", "Affidato", "Concluso"] obbligatorio predefinito "Da affidare"
+imposta professionista = nullo
+imposta giorno = nullo
+imposta contratto_id = nullo
+se stato != "Da affidare"
+  chiedi professionista testo "Professionista" obbligatorio massimo 150
+  chiedi giorno data "Data dell'incarico" predefinito oggi()
+  chiedi cerca testo "Contratto: codice o parte del titolo" aiuto "Vuoto se non è fra i contratti di AURA"
+  se cerca
+    esegui patrimonio.voci_contratti parametri {q: cerca} come contratti
+    scegli contratto_id "Contratto" da contratti.voci valore "id"
+  fine
+fine
+conferma "Registro l'incarico «{{oggetto}}» ({{stato}}) per {{s.etichetta}}?"
+esegui patrimonio.crea percorso {tabella: "pi_incarichi"} corpo {struttura_id: s.id, oggetto: oggetto, professionista: professionista, stato: stato, data: giorno, contratto_id: contratto_id}
+mostra "Incarico registrato."
+
+
+procedura prevenzione_incendi.adeguamento.incarichi_mancanti
+titolo "Trova le strutture senza professionista e prepara gli incarichi"
+descrizione "Elenca le strutture da adeguare senza un incarico e, se vuoi, crea per quelle scelte un incarico «Da affidare»."
+pagine "prevenzione_incendi.adeguamento#Incarichi"
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "pi_strutture"} parametri {"f.stato": "Prossima all'allineamento|Parzialmente adeguata|Lavori in corso|Non allineata|Allineata", per_pagina: 1000} come strutture
+esegui patrimonio.elenco percorso {tabella: "pi_incarichi"} parametri {per_pagina: 1000} come incarichi
+imposta con_incarico = unici(estrai(incarichi.righe, "struttura_id"))
+imposta senza = []
+per ogni s in strutture.righe
+  se non (s.id in con_incarico)
+    imposta senza = senza + [s]
+  fine
+fine
+se vuoto(senza)
+  termina "Tutte le strutture da adeguare hanno almeno un incarico ({{strutture.totale}} controllate)."
+fine
+tabella senza titolo "Strutture da adeguare senza incarico" colonne {"Struttura": "denominazione", "Tipologia": "tipologia", "Stato": "stato", "Step": "step_raggiunto"}
+scegli scelte "Per quali preparo un incarico «Da affidare»?" da senza etichetta "{{voce.denominazione}}" multiplo aiuto "Nessuna scelta: mi fermo all'elenco"
+se vuoto(scelte)
+  termina "Nessun incarico creato."
+fine
+chiedi oggetto testo "Oggetto dell'incarico" obbligatorio predefinito "Progetto antincendio" massimo 200
+conferma "Creo {{lunghezza(scelte)}} incarichi «{{oggetto}}» da affidare?"
+per ogni s in scelte
+  esegui patrimonio.crea percorso {tabella: "pi_incarichi"} corpo {struttura_id: s.id, oggetto: oggetto, stato: "Da affidare"}
+fine
+mostra "Incarichi creati: {{lunghezza(scelte)}}."
+
+
+procedura prevenzione_incendi.adeguamento.incarichi_avanza
+titolo "Aggiorna gli incarichi affidati o conclusi"
+descrizione "Scegli un incarico aperto e scrivi professionista, data e contratto dell'affidamento, oppure segnalo concluso."
+pagine "prevenzione_incendi.adeguamento#Incarichi"
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "pi_incarichi"} parametri {"f.stato": "Da affidare|Affidato|_vuoto", per_pagina: 1000} come incarichi
+se vuoto(incarichi.righe)
+  termina "Non ci sono incarichi aperti."
+fine
+scegli x "Incarico" da incarichi.righe etichetta "{{incarichi.etichette.struttura_id[voce.struttura_id]}}: {{voce.oggetto}} ({{voce.stato}})" obbligatorio
+scegli stato "Nuovo stato" da ["Affidato", "Concluso"] obbligatorio
+chiedi professionista testo "Professionista" obbligatorio predefinito x.professionista massimo 150
+chiedi giorno data "Data dell'incarico" predefinito se_vuoto(x.data, oggi())
+imposta contratto_id = x.contratto_id
+se contratto_id = nullo
+  chiedi cerca testo "Contratto: codice o parte del titolo" aiuto "Vuoto se non è fra i contratti di AURA"
+  se cerca
+    esegui patrimonio.voci_contratti parametri {q: cerca} come contratti
+    scegli contratto_id "Contratto" da contratti.voci valore "id"
+  fine
+fine
+conferma "Porto l'incarico «{{x.oggetto}}» a «{{stato}}»?"
+esegui patrimonio.modifica percorso {tabella: "pi_incarichi", id_: x.id} corpo {stato: stato, professionista: professionista, data: giorno, contratto_id: contratto_id}
+mostra "Incarico aggiornato."

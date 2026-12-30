@@ -59,7 +59,7 @@ livelli. Ogni casella accende o spegne un livello.</p>
 <thead><tr><th>Gruppo</th><th>Livelli</th></tr></thead>
 <tbody>
 <tr><td>Sfondo</td><td>«Ortofoto AGEA» (tutta Italia, voli 2022-2024, 20 cm); «Mappa (OpenStreetMap)»; «Confini amministrativi» (regioni; province dallo zoom 7; comuni dallo zoom 9, ISTAT); «Nomi dei comuni»</td></tr>
-<tr><td>Sedi</td><td>«Edifici» (cerchi azzurri, ad anello da vicino); «Terreni» (rombi verdi); «Sedi dismesse» (grigio); «Contorni delle sedi» (retino sulle particelle e sui corpi degli edifici, dallo zoom 16)</td></tr>
+<tr><td>Sedi</td><td>«Edifici» (cerchi azzurri, ad anello da vicino); «Terreni» (rombi verdi); «Sedi dismesse» (grigio); «Sedi in costruzione» (bordo arancione tratteggiato); «Contorni delle sedi» (retino sulle particelle e sui corpi degli edifici, dallo zoom 16)</td></tr>
 <tr><td>Categorie</td><td>ospedali più grandi e più chiari, distretto normale, territorio (anche supporto e terreni) più piccoli e più scuri</td></tr>
 <tr><td>Catasto</td><td>«Particelle catastali» e «Contorni degli edifici» (dallo zoom 16)</td></tr>
 </tbody>
@@ -91,8 +91,8 @@ vicino, non all'ambulatorio più vicino; da vicino vale la sede più vicina di q
 
 <h2 id="sedi">Sedi</h2>
 <p class="chi">Permesso <code>patrimonio.sedi</code>.</p>
-<p>Tutte le sedi dell'ente, divise in quattro sotto-voci. Filtri: <strong>Ambito</strong> e
-<strong>Comune</strong>. Colonne principali: codice, denominazione, tipo (edificio, terreno), ambito, comune,
+<p>Tutte le sedi dell'ente, divise in quattro sotto-voci. Filtri: <strong>Ambito</strong>,
+<strong>Comune</strong> e <strong>Lavori</strong> (Tutti, In uso, In costruzione). Colonne principali: codice, denominazione, tipo (edificio, terreno), ambito, comune,
 categoria (ospedale, distretto, territorio…), possesso, indirizzo, in manutenzione, superfici. I comandi
 della griglia sono gli stessi delle altre tabelle del Patrimonio (<a href="#griglia">I comandi delle griglie</a>).</p>
 <!-- figura: guida-a/ga-pat-sedi.webp | Griglia delle sedi Immobili con la prima riga selezionata | Sedi, Immobili -->
@@ -110,6 +110,18 @@ da reddito» a Sì.</p>
 <p>Gli edifici non più in uso (campo «Dismessa» a Sì). Sulla mappa compaiono in grigio, se il livello
 «Sedi dismesse» è acceso.</p>
 
+<h3 id="sedi-in-costruzione">Sedi e padiglioni in costruzione</h3>
+<p>Una sede che non è ancora in uso si segna <strong>In costruzione</strong> nella tabella o nella scheda. Da quel momento:</p>
+<ul>
+<li>si usa in tutte le pagine di AURA come le altre: contratti, impianti, contatori, attività antincendio, documenti. Negli elenchi ha «(in costruzione)» dopo il nome, sulla mappa un bordo arancione tratteggiato;</li>
+<li><strong>resta fuori dalle rendicontazioni</strong>, con i suoi padiglioni, impianti e contatori: canoni per la trasparenza, dati per ARERA e per le CER, copertura di APE e diagnosi, agevolazioni su accise e IVA, documento di strategia antincendio e fabbisogno, riepilogo delle emissioni, censimento MEF. La pagina scrive quante sedi ha lasciato fuori e quali; nei file non se ne parla.</li>
+</ul>
+<p>Anche un solo <a href="#padiglioni">padiglione</a> può essere in costruzione: restano fuori lui e ciò che gli è collegato, la sede no.</p>
+<p id="fine-lavori"><strong>Fine lavori prevista</strong> è facoltativa: a quella data il segno non si toglie da solo. Passata la data, il RUP trova l'avviso <strong>«Fine lavori passata»</strong> quando apre AURA: 1, 2 e 3 giorni dopo, poi ogni 30. Da lì può premere <span class="tasto">Vai a scheda</span>, <span class="tasto">Aggiorna la data</span> o <span class="tasto">Chiudi il cantiere</span>. Se nessun contratto collegato dice chi è il RUP, l'avviso va ad Amministrativi e Admin.</p>
+<p>Quando togli il segno, la sede entra nelle rendicontazioni da quel momento; quelle già fatte e i documenti firmati non cambiano. Una sede non può essere insieme in costruzione e dismessa.</p>
+<p>I contratti dei lavori si pubblicano sempre: l'obbligo nasce dal contratto, non dalla sede. L'elenco delle uscite, con il motivo di ognuna, è in <a href="#rendicontazioni">Rendicontazioni</a>.</p>
+<p>Le <a href="@/procedure.html#scheda-patrimonio-sedi">procedure guidate</a> «Registra una sede nuova in costruzione», «Segna un padiglione come in costruzione» e «Chiudi il cantiere di una sede o di un padiglione» fanno i passi e controllano i dati che mancano. Con dati mancanti AURA avvisa e decidi tu se chiudere lo stesso.</p>
+
 <h3 id="sedi-scheda">La scheda della sede</h3>
 <p><span class="tasto">Vai a scheda</span>, in alto o nel menu del tasto destro, oppure <strong>Scheda singola</strong>. In alto tre pulsanti:</p>
 <ul>
@@ -118,7 +130,7 @@ da reddito» a Sì.</p>
 <li><span class="tasto">Correggi sulla mappa</span>: apre <a href="#identifica">Identifica</a> sulla sede.</li>
 </ul>
 <p>Sotto ci sono due schede, Generale e <a href="#sedi-superfici">Superfici</a>. In Generale i campi (codice, denominazione, tipo, ambito, comune, destinazione d'uso, categoria, possesso,
-indirizzo, in manutenzione, dismessa, immobile da reddito, superfici, censito nel gestionale tecnico, planimetrie
+indirizzo, in manutenzione, dismessa, in costruzione, fine lavori prevista, immobile da reddito, superfici, censito nel gestionale tecnico, planimetrie
 disponibili, latitudine e longitudine, centro di costo, note) e, in fondo, i <strong>Collegati</strong>: padiglioni, catasto, visure e
 contratti della sede.</p>
 <p>La casella <strong>Censito nel gestionale tecnico</strong> dice se la sede è registrata nel software di gestione tecnica
@@ -231,6 +243,7 @@ descrizione, centro di costo, <strong>percorso dei documenti di manutenzione</st
 in cui salvare i documenti della manutenzione dell'ambito: relativa all'archivio oppure un percorso di rete completo;
 più ambiti possono avere la stessa. Il numero dell'ambito compare nei filtri di tutte le schede e nei
 nomi delle cartelle delle visure.</p>
+<p id="ambiti-codici">Gli ambiti vanno da <strong>1 a 99</strong>. Il codice di una sede è il numero del suo ambito seguito da tre lettere o cifre: <code>1ABC</code> per l'ambito 1, <code>12ABC</code> per il 12. Fino a 9 il codice resta di quattro caratteri.</p>
 <!-- figura: guida-a/ga-pat-ambiti.webp | Griglia degli ambiti con numero, nome, descrizione e centro di costo | La scheda Ambiti -->
 <h3 id="griglia">I comandi delle griglie del Patrimonio</h3>
 <p>Ambiti, Comuni, Sedi, Padiglioni e Catasto usano la stessa griglia. La seconda riga ha a sinistra le
@@ -268,6 +281,7 @@ un'altra pagina.</p>
 nome, descrizione, indirizzo, centro di costo, superfici. Il filtro in alto è «Sede (solo divise in padiglioni)».
 <strong>Autonomo per l'energia</strong>: il padiglione ha contatori, APE e diagnosi suoi ed è valutato a parte
 (<a href="@/guida/energia.html#ape-padiglioni">Energia → APE</a>).</p>
+<p><strong>In costruzione</strong> e <strong>Fine lavori prevista</strong> funzionano come per le <a href="#sedi-in-costruzione">sedi</a>; il filtro <strong>Lavori</strong> mostra i cantieri.</p>
 <!-- figura: guida-a/ga-pat-padiglioni.webp | Griglia dei padiglioni dell'Ospedale Centrale | La scheda Padiglioni -->
 
 <h2 id="catasto">Catasto</h2>
@@ -380,7 +394,8 @@ classe…) e unità non più in visura, ognuna con la sua casella. <span class="
 <h2 id="rendicontazioni">Rendicontazioni</h2>
 <p class="chi">Permesso <code>patrimonio.rendicontazioni</code>. <span class="in-arrivo">In arrivo</span></p>
 <p>Le rendicontazioni del patrimonio. La scheda c'è già nel menu e nei permessi dei gruppi, con il colore
-arancio delle funzioni non ancora configurate; la funzione arriverà con un prossimo aggiornamento.</p>
+arancio delle funzioni non ancora configurate; la funzione arriverà con un prossimo aggiornamento. Mostra già le <a href="#sedi-in-costruzione">sedi in costruzione</a>, che nelle
+rendicontazioni non entrano, e come si comporta ogni uscita di AURA.</p>
 <!-- figura: guida-a/ga-pat-rendicontazioni.webp | Scheda Rendicontazioni in arancio nella barra e il messaggio della funzione in arrivo | Rendicontazioni: in arrivo -->
 
 <h2 id="vedi-anche">Vedi anche</h2>

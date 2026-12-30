@@ -1,0 +1,666 @@
+# Manutenzione: pagina principale, Sedi, Padiglioni, Fascicolo, Nuovi impianti.
+
+procedura manutenzione.scadenze
+titolo "Che cosa scade in tutta la Manutenzione"
+descrizione "Riunisce le scadenze di tutti i registri che vedi, con i rinnovi di prevenzione incendi, e le conta per materia."
+pagine manutenzione, manutenzione.fascicolo
+permesso mostra
+durata 1
+
+apri "manutenzione.fascicolo"
+scegli entro "Quali scadenze?" da [{giorni: 90, etichetta: "Passate ed entro 3 mesi"}, {giorni: 180, etichetta: "Passate ed entro 6 mesi"}, {giorni: 365, etichetta: "Passate ed entro un anno"}, {giorni: 0, etichetta: "Tutte"}] valore "giorni" obbligatorio predefinito 90
+chiama manutenzione.comune.sede con {domanda: "Di quale sede?", facoltativa: vero} come sede
+esegui manutenzione.scadenze parametri {entro: testo(entro), sede_id: sede.id} come trovate
+se non vuoto(trovate.nascosti)
+  avviso "Registri che non puoi vedere, non compresi: {{unisci(trovate.nascosti)}}."
+fine
+se vuoto(trovate.scadenze)
+  termina "Nessuna scadenza nel periodo scelto."
+fine
+imposta conti = []
+per ogni materia in unici(estrai(trovate.scadenze, "etichetta_materia"))
+  imposta sue = filtra(trovate.scadenze, "etichetta_materia", materia)
+  imposta conti = conti + [{materia: materia, tutte: lunghezza(sue), scadute: lunghezza(filtra(sue, "esito", "scaduta")), prima: minimo(sue, "scadenza")}]
+fine
+tabella ordina(conti, "scadute", vero) titolo "Scadenze per materia" colonne {"Materia": "materia", "Passate": "scadute", "In tutto": "tutte", "La prima": "{{data_it(voce.prima)}}"}
+tabella trovate.scadenze titolo "Scadenze" colonne {"Scadenza": "{{data_it(voce.scadenza)}}", "Giorni": "giorni", "Sede": "sede", "Padiglione": "padiglione", "Materia": "etichetta_materia", "Che cosa": "etichetta", "Adempimento": "che_cosa"}
+mostra "{{lunghezza(trovate.scadenze)}} scadenze, di cui {{lunghezza(filtra(trovate.scadenze, "esito", "scaduta"))}} passate."
+
+
+procedura manutenzione.cerca_impianto
+titolo "Trova un impianto per matricola, codice o descrizione"
+descrizione "Cerca in tutti i registri insieme e dice in quale sede e scheda si trova."
+pagine manutenzione, manutenzione.sedi
+permesso mostra
+durata 1
+
+chiedi cerca testo "Matricola, codice o parole da cercare" obbligatorio minimo 2
+imposta trovati = []
+per ogni registro in [
+  {tabella: "mt_ascensori", nome: "Ascensori"}, {tabella: "mt_terra", nome: "Impianti di terra"}, {tabella: "mt_atex", nome: "ATEX"}, {tabella: "mt_illum", nome: "Illuminazione di emergenza"},
+  {tabella: "mt_irai", nome: "Rivelazione incendi (IRAI)"}, {tabella: "mt_quadri", nome: "Quadri elettrici"}, {tabella: "mt_fulmini_impianti", nome: "Scariche atmosferiche"},
+  {tabella: "mt_ups_ge", nome: "UPS e gruppi elettrogeni"}, {tabella: "mt_ped", nome: "PED"}, {tabella: "mt_sollevamento", nome: "Apparecchi di sollevamento"},
+  {tabella: "mt_criter_impianti", nome: "CRITER"}, {tabella: "mt_fgas_apparecchiature", nome: "F-gas"}, {tabella: "mt_uta", nome: "UTA"},
+  {tabella: "mt_acqua_impianti", nome: "Acque a uso umano"}, {tabella: "mt_emissioni_impianti", nome: "AUA ed emissioni"}, {tabella: "mt_scarichi", nome: "Scarichi"},
+  {tabella: "mt_pozzi", nome: "Pozzi"}, {tabella: "mt_inail_pratiche", nome: "INAIL"}]
+  prova
+    esegui patrimonio.elenco percorso {tabella: registro.tabella} parametri {q: cerca, per_pagina: 100} come righe
+    per ogni r in righe.righe
+      imposta che = spazi("{{r.sigla}} {{r.tipo}} {{r.descrizione}} {{r.oggetto}}")
+      imposta trovati = trovati + [{scheda: registro.nome, sede: righe.etichette.sede_id[r.sede_id], riga: r.id, che: che, ubicazione: r.ubicazione, matricola: se_vuoto(r.matricola, r.targa), codice: r.codice_impianto, stato: r.stato}]
+    fine
+  se errore
+    avviso "{{registro.nome}} non cercato: {{errore.messaggio}}"
+  fine
+fine
+se vuoto(trovati)
+  termina "Nessun impianto con «{{cerca}}»: prova con meno parole o con il solo numero."
+fine
+tabella trovati titolo "Trovati con «{{cerca}}»" colonne {"Scheda": "scheda", "Sede": "sede", "Riga": "riga", "Che cosa": "che", "Ubicazione": "ubicazione", "Matricola o targa": "matricola", "Codice": "codice", "Stato": "stato"}
+mostra "{{lunghezza(trovati)}} trovati (al massimo 100 per scheda)."
+
+
+procedura manutenzione.prima_configurazione
+titolo "Prepara le cartelle dei documenti"
+descrizione "Per ogni ambito controlla che la cartella dei documenti della manutenzione sia indicata e si veda dal server, e aiuta a scriverla."
+pagine manutenzione
+permesso usa
+durata 5
+
+esegui patrimonio.elenco percorso {tabella: "ambiti"} parametri {per_pagina: 200, ordina: "numero"} come ambiti
+tabella ambiti.righe titolo "Cartelle indicate" colonne {"Ambito": "numero", "Nome": "nome", "Percorso documenti manutenzione": "percorso_manutenzione"}
+chiedi cambia si_no "Vuoi scrivere o correggere un percorso?" predefinito falso
+mentre cambia
+  scegli ambito "Ambito" da ambiti.righe etichetta "{{voce.numero}} – {{voce.nome}}: {{se_vuoto(voce.percorso_manutenzione, "non indicato")}}" obbligatorio
+  chiedi percorso testo "Percorso documenti manutenzione" obbligatorio massimo 255 predefinito ambito.percorso_manutenzione aiuto "Relativo all'archivio di AURA, o //server/condivisione/cartella. Dentro ci sono le cartelle delle materie: Ascensori, Quadri, Legionella…"
+  esegui patrimonio.modifica percorso {tabella: "ambiti", id_: ambito.id} corpo {percorso_manutenzione: percorso}
+  chiedi cambia si_no "Un altro ambito?" predefinito falso
+fine
+imposta esito = []
+imposta avvisi = []
+per ogni materia in ["ascensori", "impianti_terra", "atex", "illum", "irai", "quadri", "scariche_atm", "ups_ge", "inail", "fgas", "uta", "aua", "locali_medici", "acqua"]
+  prova
+    esegui manutenzione.archivio percorso {materia: materia} parametri {aggiorna: 1} come archivio
+    imposta esito = esito + [{cartella: archivio.cartella, sedi: lunghezza(archivio.righe), altre: lunghezza(archivio.altre)}]
+    imposta avvisi = avvisi + archivio.avvisi
+  se errore
+    imposta avvisi = avvisi + ["{{materia}}: {{errore.messaggio}}"]
+  fine
+fine
+tabella esito titolo "Che cosa vede AURA" colonne {"Cartella": "cartella", "Sedi riconosciute": "sedi", "Cartelle senza una sede": "altre"}
+per ogni a in unici(avvisi)
+  avviso "{{a}}"
+fine
+mostra "Una cartella di materia che manca nasce al primo documento caricato: non serve crearla."
+
+
+procedura manutenzione.serie
+titolo "Registra lo stesso impianto in più padiglioni o sedi"
+descrizione "Scegli il tipo di impianto e i posti: scrive i dati comuni una volta sola e crea una riga per ognuno."
+pagine manutenzione, "manutenzione.terra#Impianti", "manutenzione.illum#Impianti", "manutenzione.irai#Impianti", "manutenzione.quadri#Quadri", "manutenzione.uta#UTA", "manutenzione.scariche_atm#Impianti di protezione"
+permesso usa
+durata 4
+
+scegli che "Che cosa registri?" da [
+  {tabella: "mt_terra", nome: "un impianto di terra", etichetta: "Impianti di terra", campi: ["descrizione", "ambiente", "sistema", "messa_in_servizio"]},
+  {tabella: "mt_illum", nome: "l'illuminazione di emergenza", etichetta: "Illuminazione di emergenza", campi: ["tipo", "descrizione", "diagnosi", "autonomia_h", "messa_in_servizio"]},
+  {tabella: "mt_irai", nome: "la rivelazione incendi", etichetta: "Rivelazione incendi (IRAI)", campi: ["tipo", "descrizione", "allarme", "presidio", "costruttore", "modello", "messa_in_servizio"]},
+  {tabella: "mt_quadri", nome: "un quadro elettrico", etichetta: "Quadri elettrici", campi: ["tipo", "descrizione", "ubicazione", "alimentazione", "costruttore", "modello", "messa_in_servizio"]},
+  {tabella: "mt_fulmini_impianti", nome: "un impianto contro i fulmini", etichetta: "Scariche atmosferiche: impianti di protezione", campi: ["tipo", "livello", "descrizione", "messa_in_servizio"]},
+  {tabella: "mt_uta", nome: "un'UTA", etichetta: "UTA", campi: ["tipo", "descrizione", "ubicazione", "filtri", "costruttore", "modello", "messa_in_servizio"]},
+  {tabella: "mt_ascensori", nome: "un ascensore", etichetta: "Ascensori", campi: ["tipo", "descrizione", "portata_kg", "costruttore", "modello", "messa_in_servizio"]},
+  {tabella: "mt_ups_ge", nome: "la macchina", etichetta: "UPS e gruppi elettrogeni", campi: ["tipo", "descrizione", "potenza_kva", "autonomia_min", "batterie_del", "costruttore", "modello", "messa_in_servizio"]},
+  {tabella: "mt_fgas_apparecchiature", nome: "l'apparecchiatura", etichetta: "Apparecchiature con F-gas", campi: ["tipo", "gas", "carica_kg", "ermetica", "descrizione", "installata_il"]}] obbligatorio
+chiama manutenzione.comune.serie con {tabella: che.tabella, nome: che.nome, campi: che.campi}
+mostra "Matricole, codici e ubicazioni si aggiungono con «Completa i dati mancanti» nella scheda."
+
+
+procedura manutenzione.stato_impianti
+titolo "Segna impianti fermi, dismessi o di nuovo in esercizio"
+descrizione "Cambia lo stato di più impianti di una sede in una volta: quelli dismessi restano nel registro ma non contano più."
+pagine manutenzione, "manutenzione.ascensori#Impianti", "manutenzione.ups_ge#Macchine", "manutenzione.ped#Attrezzature", "manutenzione.sollevamento#Apparecchi", "manutenzione.fgas#Apparecchiature", "manutenzione.atex#Luoghi", "manutenzione.uta#UTA"
+permesso usa
+durata 2
+
+scegli registro "Quale registro?" da [
+  {tabella: "mt_ascensori", etichetta: "Ascensori"}, {tabella: "mt_terra", etichetta: "Impianti di terra"}, {tabella: "mt_atex", etichetta: "ATEX"}, {tabella: "mt_illum", etichetta: "Illuminazione di emergenza"},
+  {tabella: "mt_irai", etichetta: "Rivelazione incendi (IRAI)"}, {tabella: "mt_quadri", etichetta: "Quadri elettrici"}, {tabella: "mt_fulmini_impianti", etichetta: "Scariche atmosferiche"},
+  {tabella: "mt_ups_ge", etichetta: "UPS e gruppi elettrogeni"}, {tabella: "mt_ped", etichetta: "PED"}, {tabella: "mt_sollevamento", etichetta: "Apparecchi di sollevamento"},
+  {tabella: "mt_criter_impianti", etichetta: "CRITER"}, {tabella: "mt_fgas_apparecchiature", etichetta: "F-gas"}, {tabella: "mt_uta", etichetta: "UTA"},
+  {tabella: "mt_acqua_impianti", etichetta: "Acque a uso umano"}, {tabella: "mt_emissioni_impianti", etichetta: "Impianti di combustione"}, {tabella: "mt_scarichi", etichetta: "Scarichi"}, {tabella: "mt_pozzi", etichetta: "Pozzi"}] obbligatorio
+chiama manutenzione.comune.sede come sede
+esegui patrimonio.elenco percorso {tabella: registro.tabella} parametri {"f.sede_id": sede.id, per_pagina: 1000} come righe
+se righe.totale = 0
+  termina "In questa sede non c'è niente in «{{registro.etichetta}}»."
+fine
+scegli stato "Nuovo stato" da ["fermo", "dismesso", "in esercizio", "in allestimento"] obbligatorio
+scegli scelti "Impianti" da righe.righe etichetta "{{voce.sigla}} {{voce.tipo}} {{voce.descrizione}} {{voce.ubicazione}} – ora {{se_vuoto(voce.stato, "senza stato")}} (n. {{voce.id}})" multiplo obbligatorio
+conferma "Nuovo stato «{{stato}}» per {{lunghezza(scelti)}} impianti di «{{registro.etichetta}}», {{sede.etichetta}}. Confermi?"
+imposta fatti = 0
+per ogni r in scelti
+  prova
+    esegui patrimonio.modifica percorso {tabella: registro.tabella, id_: r.id} corpo {stato: stato}
+    imposta fatti = fatti + 1
+  se errore
+    avviso "Riga {{r.id}}: {{errore.messaggio}}"
+  fine
+fine
+mostra "Righe aggiornate: {{fatti}}."
+se stato = "dismesso"
+  avviso "Per le comunicazioni agli enti (INAIL, catasto, F-gas) registra la dismissione in Manutenzione → Nuovi impianti: AURA elenca gli adempimenti."
+fine
+
+
+# ---------------------------------------------------------------------------------------------------------- sedi
+
+procedura manutenzione.sedi.stato
+titolo "Sedi con scadenze passate o dati mancanti"
+descrizione "Mette in fila tutte le sedi per numero di scadenze passate, vicine e righe incomplete, e dice quali non hanno niente nei registri."
+pagine manutenzione.sedi, manutenzione
+permesso mostra
+durata 1
+
+apri "manutenzione.sedi"
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.dismessa": "0", per_pagina: 1000, ordina: "codice"} come sedi
+esegui manutenzione.stato come stati
+imposta elenco = []
+imposta vuote = []
+per ogni s in sedi.righe
+  imposta x = stati.sedi["{{s.id}}"]
+  se vuoto(x)
+    se s.tipo = "edificio"
+      imposta vuote = vuote + [s]
+    fine
+  altrimenti se x.scadute + x.in_scadenza + x.senza_data + x.incomplete > 0
+    imposta elenco = elenco + [con(x, {sede: "{{s.codice}} – {{s.denominazione}}"})]
+  fine
+fine
+tabella ordina(elenco, "scadute", vero) titolo "Sedi da guardare" colonne {"Sede": "sede", "Passate": "scadute", "Entro 6 mesi": "in_scadenza", "Senza data": "senza_data", "Da completare": "incomplete", "Prossima": "{{data_it(voce.prossima)}}"}
+se non vuoto(vuote)
+  tabella vuote titolo "Edifici senza niente nei registri" colonne {"Codice": "codice", "Sede": "denominazione", "Categoria": "categoria"}
+fine
+se non stati.tutte
+  avviso "Contano solo i registri che puoi vedere."
+fine
+mostra "Sedi da guardare: {{lunghezza(elenco)}}. Edifici senza nessun dato: {{lunghezza(vuote)}}."
+
+
+procedura manutenzione.sedi.dettaglio
+titolo "Che cosa scade e che cosa manca in una sede"
+descrizione "Tutte le righe scadute, vicine, senza data o incomplete di una sede, registro per registro."
+pagine manutenzione.sedi, manutenzione.padiglioni, manutenzione.fascicolo
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.sede come sede
+esegui manutenzione.stato_sede percorso {sede_id: sede.id} come stato
+imposta nomi = {scaduta: "scaduta", in_scadenza: "vicina", senza_data: "senza data", ok: "da completare"}
+imposta righe = []
+per ogni m in stato.materie
+  per ogni r in m.righe
+    imposta righe = righe + [con(r, {materia: m.etichetta, situazione: nomi[r.esito]})]
+  fine
+fine
+se vuoto(righe)
+  termina "{{sede.etichetta}}: {{stato.testo}}."
+fine
+tabella righe titolo "{{sede.etichetta}}" colonne {"Materia": "materia", "Che cosa": "etichetta", "Situazione": "situazione", "Scadenza": "{{data_it(voce.scadenza)}}", "Giorni": "giorni", "Da completare": "manca"}
+mostra "In tutto: {{stato.testo}}."
+
+
+procedura manutenzione.sedi.censimento
+titolo "Che cosa è censito in ogni sede"
+descrizione "Tabella delle sedi con il numero di righe in ciascun registro principale: si vede subito dove manca il censimento."
+pagine manutenzione.sedi, manutenzione
+permesso mostra
+durata 2
+
+scegli categoria "Quali sedi?" da ["ospedale", "distretto", "supporto", "territorio"] multiplo aiuto "Nessuna scelta: tutti gli edifici in uso"
+imposta quali = nullo
+se non vuoto(categoria)
+  imposta quali = unisci(categoria, "|")
+fine
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.dismessa": "0", "f.tipo": "edificio", "f.categoria": quali, per_pagina: 1000, ordina: "codice"} come sedi
+se sedi.totale = 0
+  termina "Nessun edificio in uso con questa categoria."
+fine
+imposta conti = {}
+per ogni registro in ["mt_ascensori", "mt_terra", "mt_illum", "mt_irai", "mt_quadri", "mt_ups_ge", "mt_uta", "mt_criter_impianti", "mt_acqua_impianti"]
+  imposta pagina = 1
+  imposta altre = vero
+  imposta trovate = []
+  mentre altre
+    esegui patrimonio.elenco percorso {tabella: registro} parametri {"f.stato": "in esercizio|in allestimento|fermo", per_pagina: 1000, pagina: pagina} come blocco
+    imposta trovate = trovate + estrai(blocco.righe, "sede_id")
+    imposta altre = blocco.totale > pagina * 1000
+    imposta pagina = pagina + 1
+  fine
+  imposta blocco = nullo
+  imposta sue = []
+  per ogni id in trovate
+    imposta sue = sue + [{id: id}]
+  fine
+  imposta conti = con(conti, {"{{registro}}": sue})
+fine
+imposta elenco = []
+imposta vuote = 0
+per ogni s in sedi.righe
+  imposta riga = {sede: "{{s.codice}} – {{s.denominazione}}"}
+  imposta tutti = 0
+  per ogni registro in chiavi(conti)
+    imposta n = lunghezza(filtra(conti[registro], "id", s.id))
+    imposta tutti = tutti + n
+    imposta riga = con(riga, {"{{registro}}": n})
+  fine
+  se tutti = 0
+    imposta vuote = vuote + 1
+  fine
+  imposta elenco = elenco + [riga]
+fine
+tabella elenco titolo "Righe nei registri, sede per sede" colonne {"Sede": "sede", "Ascensori": "mt_ascensori", "Terra": "mt_terra", "Illuminazione": "mt_illum", "IRAI": "mt_irai", "Quadri": "mt_quadri", "UPS e gruppi": "mt_ups_ge", "UTA": "mt_uta", "CRITER": "mt_criter_impianti", "Acqua": "mt_acqua_impianti"}
+mostra "Edifici: {{sedi.totale}}. Senza nessun impianto censito: {{vuote}}."
+
+
+# ---------------------------------------------------------------------------------------------------- padiglioni
+
+procedura manutenzione.padiglioni.nuovo
+titolo "Aggiungi i padiglioni di una sede"
+descrizione "Scegli la sede, vedi quelli che ci sono già e ne aggiungi uno o più con codice, nome e indirizzo."
+pagine manutenzione.padiglioni
+permesso usa
+durata 4
+
+apri "manutenzione.padiglioni"
+chiama manutenzione.comune.sede come sede
+esegui patrimonio.elenco percorso {tabella: "padiglioni"} parametri {"f.sede_id": sede.id, per_pagina: 1000, ordina: "codice"} come attuali
+tabella attuali.righe titolo "Padiglioni di {{sede.etichetta}}" colonne {"Codice": "codice", "Nome": "nome", "Indirizzo": "indirizzo"}
+mostra "Il codice del padiglione ha 7 caratteri: i 4 della sede e altri 3, per esempio A01."
+imposta altro = vero
+imposta proposta = {}
+imposta aggiunti = 0
+mentre altro
+  chiama manutenzione.comune.salva con {tabella: "padiglioni", campi: ["codice", "nome", "descrizione", "indirizzo", "localita"], valori: proposta, obbligatori: ["codice", "nome"], fissi: {sede_id: sede.id}, domanda: "Aggiungo il padiglione a {{sede.etichetta}}?"} come nuovo
+  imposta aggiunti = aggiunti + 1
+  chiedi altro si_no "Un altro padiglione?" predefinito falso
+  imposta proposta = {indirizzo: nuovo.indirizzo, localita: nuovo.localita}
+fine
+mostra "Padiglioni aggiunti: {{aggiunti}}."
+
+
+procedura manutenzione.padiglioni.assegna_impianti
+titolo "Metti gli impianti nel padiglione giusto"
+descrizione "Nelle sedi con più padiglioni trova gli impianti senza padiglione e li assegna a gruppi."
+pagine manutenzione.padiglioni, manutenzione.sedi
+permesso usa
+durata 5
+
+scegli registro "Quale registro?" da [
+  {tabella: "mt_ascensori", etichetta: "Ascensori"}, {tabella: "mt_terra", etichetta: "Impianti di terra"}, {tabella: "mt_illum", etichetta: "Illuminazione di emergenza"}, {tabella: "mt_irai", etichetta: "Rivelazione incendi (IRAI)"},
+  {tabella: "mt_quadri", etichetta: "Quadri elettrici"}, {tabella: "mt_ups_ge", etichetta: "UPS e gruppi elettrogeni"}, {tabella: "mt_ped", etichetta: "PED"}, {tabella: "mt_uta", etichetta: "UTA"},
+  {tabella: "mt_fgas_apparecchiature", etichetta: "F-gas"}, {tabella: "mt_criter_impianti", etichetta: "CRITER"}, {tabella: "mt_acqua_impianti", etichetta: "Acque a uso umano"}] obbligatorio
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.piu_padiglioni": 1, "f.dismessa": "0", per_pagina: 1000} come sedi
+esegui patrimonio.elenco percorso {tabella: registro.tabella} parametri {"f.padiglione_id": "_vuoto", per_pagina: 1000, ordina: "sede_id"} come senza
+imposta possibili = []
+per ogni s in sedi.righe
+  imposta n = lunghezza(filtra(senza.righe, "sede_id", s.id))
+  se n > 0
+    imposta possibili = possibili + [{id: s.id, etichetta: "{{s.codice}} – {{s.denominazione}} ({{n}} da assegnare)"}]
+  fine
+fine
+se vuoto(possibili)
+  termina "Nelle sedi con più padiglioni ogni riga di «{{registro.etichetta}}» ha già il suo padiglione."
+fine
+scegli sede "Sede" da possibili obbligatorio
+esegui patrimonio.voci percorso {tabella: "padiglioni"} parametri {"f.sede_id": sede.id, limite: 5000} come padiglioni
+imposta restano = filtra(senza.righe, "sede_id", sede.id)
+imposta fatti = 0
+imposta avanti = vero
+mentre avanti e non vuoto(restano)
+  scegli padiglione "Padiglione" da padiglioni.voci obbligatorio
+  scegli suoi "Che cosa sta in {{padiglione.etichetta}}?" da restano etichetta "{{voce.sigla}} {{voce.tipo}} {{voce.descrizione}} {{voce.ubicazione}} (n. {{voce.id}})" multiplo
+  per ogni r in suoi
+    esegui patrimonio.modifica percorso {tabella: registro.tabella, id_: r.id} corpo {padiglione_id: padiglione.id}
+    imposta fatti = fatti + 1
+  fine
+  imposta ids = estrai(suoi, "id")
+  imposta ancora = []
+  per ogni r in restano
+    se non (r.id in ids)
+      imposta ancora = ancora + [r]
+    fine
+  fine
+  imposta restano = ancora
+  se non vuoto(restano)
+    chiedi avanti si_no "Ne restano {{lunghezza(restano)}}: passi a un altro padiglione?" predefinito vero
+  fine
+  se vuoto(suoi) e lunghezza(padiglioni.voci) = 1
+    imposta avanti = falso
+  fine
+fine
+mostra "Righe assegnate a un padiglione: {{fatti}}. Quelle senza padiglione valgono per tutta la sede."
+
+
+procedura manutenzione.padiglioni.dati_mancanti
+titolo "Padiglioni con dati mancanti"
+descrizione "Elenca i padiglioni senza nome, indirizzo o superficie interna, sede per sede."
+pagine manutenzione.padiglioni
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "padiglioni"} parametri {per_pagina: 1000, ordina: "codice"} come padiglioni
+imposta elenco = []
+per ogni p in padiglioni.righe
+  imposta manca = []
+  se vuoto(p.nome)
+    imposta manca = manca + ["nome"]
+  fine
+  se vuoto(p.indirizzo)
+    imposta manca = manca + ["indirizzo"]
+  fine
+  se vuoto(p.superficie_interna_mq)
+    imposta manca = manca + ["superficie interna"]
+  fine
+  se non vuoto(manca)
+    imposta elenco = elenco + [{sede: padiglioni.etichette.sede_id[p.sede_id], codice: p.codice, nome: p.nome, manca: unisci(manca)}]
+  fine
+fine
+se vuoto(elenco)
+  termina "Non manca niente: {{padiglioni.totale}} padiglioni controllati."
+fine
+tabella ordina(elenco, "sede") titolo "Padiglioni da completare" colonne {"Sede": "sede", "Codice": "codice", "Nome": "nome", "Manca": "manca"}
+mostra "{{lunghezza(elenco)}} padiglioni su {{padiglioni.totale}}."
+
+
+procedura manutenzione.padiglioni.importa
+titolo "Importa o aggiorna i padiglioni da un foglio"
+descrizione "Dà il foglio con i dati di oggi o vuoto, lo ricarica, mostra errori e differenze e scrive solo se confermi."
+pagine manutenzione.padiglioni
+permesso usa
+durata 10
+
+chiama manutenzione.comune.importa con {tabella: "padiglioni", nome: "Padiglioni"}
+
+
+# ----------------------------------------------------------------------------------------------------- fascicolo
+
+procedura manutenzione.fascicolo.prepara
+titolo "Prepara il fascicolo per un controllo"
+descrizione "Scegli sede ed ente che controlla: AURA sceglie le materie, dice che cosa manca e prepara lo ZIP con indice, riepilogo e documenti."
+pagine manutenzione.fascicolo, manutenzione, manutenzione.sedi
+permesso usa
+durata 3
+
+apri "manutenzione.fascicolo"
+chiama manutenzione.comune.sede come sede
+chiama manutenzione.comune.padiglione con {sede_id: sede.id} come padiglione_id
+esegui manutenzione.fascicolo_opzioni come opzioni
+scegli ente "Chi controlla?" da opzioni.enti etichetta "{{voce.etichetta}}" aiuto "Nessuna scelta: decidi tu le materie"
+scegli materie "Materie" da opzioni.materie valore "chiave" etichetta "{{voce.etichetta}}" multiplo obbligatorio predefinito se_vuoto(ente.materie, estrai(opzioni.materie, "chiave"))
+chiama manutenzione.comune.zip con {sede: sede, padiglione_id: padiglione_id, materie: materie}
+
+
+procedura manutenzione.fascicolo.mancanti
+titolo "Documenti che mancano a una sede"
+descrizione "Elenca le righe senza documento, i documenti attesi, quelli scaduti e i file che non sono più nella cartella."
+pagine manutenzione.fascicolo, manutenzione.sedi
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.sede come sede
+esegui manutenzione.fascicolo parametri {sede_id: sede.id} come fascicolo
+imposta elenco = []
+per ogni m in fascicolo.materie
+  per ogni v in m.voci
+    se v.senza_documento
+      imposta elenco = elenco + [{materia: m.etichetta, voce: v.etichetta, che: "Manca: {{se_vuoto(v.mancano, "nessun documento collegato")}}"}]
+    fine
+    per ogni d in v.documenti
+      se non d.presente
+        imposta elenco = elenco + [{materia: m.etichetta, voce: v.etichetta, che: "File non trovato: {{d.nome}}"}]
+      altrimenti se non vuoto(d.scadenza) e d.scadenza < oggi()
+        imposta elenco = elenco + [{materia: m.etichetta, voce: v.etichetta, che: "Documento scaduto il {{data_it(d.scadenza)}}: {{d.nome}}"}]
+      fine
+    fine
+  fine
+fine
+se fascicolo.righe = 0
+  termina "Nei registri non c'è ancora niente per {{sede.etichetta}}."
+fine
+se vuoto(elenco)
+  termina "Non manca niente: {{fascicolo.righe}} righe e {{fascicolo.documenti}} documenti."
+fine
+tabella elenco titolo "Documenti da sistemare: {{sede.etichetta}}" colonne {"Materia": "materia", "Riga": "voce", "Che cosa": "che"}
+mostra "{{lunghezza(elenco)}} cose da sistemare. Per collegare i file già in cartella usa «Collega… i file già in cartella» nella scheda della materia."
+
+
+procedura manutenzione.fascicolo.piu_sedi
+titolo "Prepara i fascicoli di più sedi"
+descrizione "Uno ZIP per ogni sede scelta con le materie dell'ente che controlla: utile per un giro di sopralluoghi."
+pagine manutenzione.fascicolo
+permesso usa
+durata 5
+
+esegui manutenzione.fascicolo_opzioni come opzioni
+scegli ente "Chi controlla?" da opzioni.enti etichetta "{{voce.etichetta}}" obbligatorio
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.dismessa": "0", limite: 5000} come sedi
+scegli scelte "Sedi" da sedi.voci multiplo obbligatorio aiuto "Al massimo 20 per volta"
+se lunghezza(scelte) > 20
+  fallisci "Le sedi scelte sono {{lunghezza(scelte)}}: al massimo 20 per volta."
+fine
+imposta esito = []
+per ogni s in scelte
+  prova
+    esegui manutenzione.fascicolo parametri {sede_id: s.id, materie: unisci(ente.materie, ",")} come conti
+    se conti.righe = 0
+      imposta esito = esito + [{sede: s.etichetta, esito: "niente nei registri"}]
+    altrimenti
+      esegui manutenzione.fascicolo_zip parametri {sede_id: s.id, materie: unisci(ente.materie, ",")} come zip
+      scarica zip
+      imposta esito = esito + [{sede: s.etichetta, esito: "pronto", documenti: conti.documenti, mancano: conti.senza_documento}]
+    fine
+  se errore
+    imposta esito = esito + [{sede: s.etichetta, esito: errore.messaggio}]
+  fine
+fine
+tabella esito titolo "Fascicoli per {{ente.etichetta}}" colonne {"Sede": "sede", "Esito": "esito", "Documenti": "documenti", "Righe senza documento": "mancano"}
+
+
+# ------------------------------------------------------------------------------------------------ nuovi impianti
+
+procedura manutenzione.nuovi_impianti.intervento
+titolo "Registra un impianto installato, sostituito o dismesso"
+descrizione "Chiede solo le caratteristiche che servono al tipo scelto, elenca denunce e comunicazioni dovute con i termini e le mette fra le cose da fare."
+pagine manutenzione.nuovi_impianti, "manutenzione.nuovi_impianti#Interventi", manutenzione
+permesso usa
+durata 5
+
+apri "manutenzione.nuovi_impianti#Interventi"
+chiama manutenzione.comune.sede come sede
+chiama manutenzione.comune.padiglione con {sede_id: sede.id} come padiglione_id
+esegui manutenzione.nuovi_opzioni come opzioni
+scegli tipo "Tipo di impianto" da opzioni.tipi etichetta "{{voce.etichetta}}" obbligatorio
+scegli operazione "Intervento" da opzioni.operazioni obbligatorio predefinito "installato"
+imposta campi = ["descrizione", "ubicazione", "codice_impianto"] + tipo.campi + ["data_fine_lavori", "data_esercizio", "data_conformita"]
+se operazione = "dismesso"
+  mostra "Per un impianto dismesso «Messa in esercizio» è la data in cui ha smesso di funzionare."
+fine
+chiama manutenzione.comune.compila con {tabella: "mt_nuovi_impianti", campi: campi} come dati
+imposta impianto = con(dati, {sede_id: sede.id, padiglione_id: padiglione_id, tipo: tipo.chiave, operazione: operazione})
+chiama manutenzione.comune.contratto come contratto_id
+esegui manutenzione.nuovi_proposta corpo con(impianto, {contratto_id: contratto_id}) come proposta
+se vuoto(proposta.adempimenti)
+  mostra "Per questo intervento AURA non conosce adempimenti: resta comunque registrato."
+  imposta risposte = []
+altrimenti
+  tabella proposta.adempimenti titolo "Adempimenti" colonne {"Che cosa fare": "che_cosa", "Quando": "quando", "Entro il": "{{data_it(voce.termine)}}", "Norma": "norma", "Da valutare": "valutare"}
+  scegli fatti "Quali sono già fatti?" da proposta.adempimenti etichetta "{{voce.che_cosa}}" valore "regola" multiplo aiuto "Nessuna scelta: sono tutti da fare"
+  scegli esclusi "Quali non sono dovuti?" da proposta.adempimenti etichetta "{{voce.che_cosa}}" valore "regola" multiplo aiuto "Per ognuno AURA chiede il motivo"
+  imposta risposte = []
+  per ogni a in proposta.adempimenti
+    se a.regola in fatti
+      chiedi quando data "Fatto il – {{a.che_cosa}}" obbligatorio predefinito oggi() massimo oggi()
+      imposta risposte = risposte + [{regola: a.regola, stato: "fatto", fatto_il: quando}]
+    altrimenti se a.regola in esclusi
+      chiedi motivo testo "Perché non è dovuto? – {{a.che_cosa}}" obbligatorio massimo 400
+      imposta risposte = risposte + [{regola: a.regola, stato: "non dovuto", motivo: motivo}]
+    fine
+  fine
+fine
+conferma "Registro l'intervento ({{minuscolo(tipo.etichetta)}}, {{operazione}}) in {{sede.etichetta}} con {{lunghezza(proposta.adempimenti)}} adempimenti?"
+esegui manutenzione.nuovi_crea corpo con(impianto, {contratto_id: contratto_id, adempimenti: risposte}) come fatto
+mostra "Intervento registrato. Adempimenti da fare: {{fatto.aperti}}, oltre il termine: {{fatto.scaduti}}."
+se fatto.aperti > 0
+  mostra "Per scrivere l'impianto nei registri senza ricopiare i dati avvia «Registra gli impianti nuovi nei loro registri»."
+fine
+
+
+# Cerca il contratto che ha eseguito l'intervento → id o nullo
+procedura manutenzione.comune.contratto
+titolo "Contratto dell'intervento"
+
+chiedi cerca testo "Contratto che ha eseguito i lavori" aiuto "Codice o parole del titolo. Vuoto: nessun contratto"
+se vuoto(cerca)
+  restituisci nullo
+fine
+esegui manutenzione.nuovi_contratti parametri {q: cerca} come trovati
+se vuoto(trovati.contratti)
+  avviso "Nessun contratto con «{{cerca}}»: si può indicare dopo."
+  restituisci nullo
+fine
+scegli contratto_id "Contratto" da trovati.contratti valore "id" etichetta "{{voce.codice}} – {{voce.titolo}}" aiuto "Nessuna scelta: nessun contratto"
+restituisci contratto_id
+
+
+# Tutti gli adempimenti ancora da fare → [{id, impianto, sede, che_cosa, termine, …}]
+procedura manutenzione.comune.adempimenti
+titolo "Adempimenti aperti"
+
+esegui manutenzione.nuovi_elenco parametri {aperti: 1} come interventi
+imposta elenco = []
+per ogni i in interventi.impianti
+  per ogni a in i.adempimenti
+    se a.stato = "da fare"
+      imposta elenco = elenco + [con(a, {impianto: i.etichetta, sede: i.sede, contratto: i.contratto.codice})]
+    fine
+  fine
+fine
+se vuoto(elenco)
+  termina "Nessun adempimento aperto per i nuovi impianti."
+fine
+restituisci ordina(elenco, "termine")
+
+
+procedura manutenzione.nuovi_impianti.aperti
+titolo "Denunce e comunicazioni ancora da fare"
+descrizione "Elenca gli adempimenti aperti di tutti gli interventi, prima quelli oltre il termine, con norma e contratto."
+pagine "manutenzione.nuovi_impianti#Tutti gli adempimenti", manutenzione.nuovi_impianti, "manutenzione.nuovi_impianti#Interventi"
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.adempimenti come aperti
+tabella aperti titolo "Adempimenti da fare" colonne {"Entro il": "{{se_vuoto(data_it(voce.termine), voce.quando)}}", "In ritardo": "scaduto", "Sede": "sede", "Impianto": "impianto", "Che cosa fare": "che_cosa", "Norma": "norma", "Contratto": "contratto"}
+mostra "Da fare: {{lunghezza(aperti)}}. Oltre il termine: {{lunghezza(filtra(aperti, "scaduto", vero))}}. Senza un termine calcolato: {{lunghezza(filtra(aperti, "termine", nullo))}}."
+
+
+procedura manutenzione.nuovi_impianti.chiudi
+titolo "Chiudi gli adempimenti fatti o non dovuti"
+descrizione "Scegli quelli conclusi e scrivi una volta la data, o il motivo per cui non sono dovuti."
+pagine "manutenzione.nuovi_impianti#Tutti gli adempimenti", "manutenzione.nuovi_impianti#Interventi", manutenzione.nuovi_impianti
+permesso usa
+durata 2
+
+chiama manutenzione.comune.adempimenti come aperti
+scegli stato "Che cosa segni?" da [{valore: "fatto", etichetta: "Adempimenti fatti"}, {valore: "non dovuto", etichetta: "Adempimenti non dovuti"}] valore "valore" obbligatorio
+scegli scelti "Adempimenti" da aperti etichetta "{{voce.sede}} – {{voce.impianto}}: {{voce.che_cosa}}" multiplo obbligatorio
+imposta quando = nullo
+imposta motivo = nullo
+se stato = "fatto"
+  chiedi quando data "Fatti il" obbligatorio predefinito oggi() massimo oggi()
+altrimenti
+  chiedi motivo testo "Motivo" obbligatorio massimo 400 aiuto "Resta scritto accanto a ogni adempimento"
+fine
+imposta chiusi = 0
+per ogni a in scelti
+  prova
+    esegui patrimonio.modifica percorso {tabella: "mt_adempimenti", id_: a.id} corpo {stato: stato, fatto_il: quando, motivo: motivo}
+    imposta chiusi = chiusi + 1
+  se errore
+    avviso "{{a.che_cosa}}: {{errore.messaggio}}"
+  fine
+fine
+mostra "Adempimenti chiusi: {{chiusi}}. Restano aperti: {{lunghezza(aperti) - chiusi}}."
+
+
+procedura manutenzione.nuovi_impianti.registra
+titolo "Registra gli impianti nuovi nei loro registri"
+descrizione "Per gli adempimenti che lo prevedono crea la riga nel registro (terra, INAIL, CRITER, PED…) con i dati già scritti, o la collega a una che c'è già."
+pagine manutenzione.nuovi_impianti, "manutenzione.nuovi_impianti#Interventi", "manutenzione.nuovi_impianti#Tutti gli adempimenti"
+permesso usa
+durata 5
+
+chiama manutenzione.comune.adempimenti come aperti
+imposta possibili = []
+per ogni a in aperti
+  se non vuoto(a.registro) e vuoto(a.riga_id)
+    imposta possibili = possibili + [a]
+  fine
+fine
+se vuoto(possibili)
+  termina "Gli impianti degli adempimenti aperti sono già tutti nei loro registri."
+fine
+scegli scelti "Che cosa registri?" da possibili etichetta "{{voce.titolo_registro}} – {{voce.sede}} – {{voce.impianto}}" multiplo obbligatorio
+imposta esito = []
+per ogni a in scelti
+  prova
+    esegui manutenzione.adempimento_riga percorso {adempimento_id: a.id} come riga
+    imposta esistente = nullo
+    se non vuoto(riga.esistenti)
+      scegli esistente "{{a.impianto}}: è già nel registro «{{riga.registro}}»?" da riga.esistenti valore "id" etichetta "{{voce.etichetta}}" aiuto "Nessuna scelta: AURA crea una riga nuova"
+    fine
+    se vuoto(esistente)
+      imposta mancanti = {}
+      se non vuoto(riga.mancano)
+        mostra "{{riga.registro}}, {{a.impianto}}: servono ancora questi dati."
+        chiama manutenzione.comune.compila con {tabella: riga.tabella, campi: riga.mancano, valori: riga.valori} come mancanti
+      fine
+      esegui manutenzione.adempimento_crea_riga percorso {adempimento_id: a.id} corpo {campi: mancanti}
+      imposta esito = esito + [{impianto: a.impianto, registro: riga.registro, esito: "riga creata"}]
+    altrimenti
+      esegui manutenzione.adempimento_crea_riga percorso {adempimento_id: a.id} corpo {riga_id: esistente}
+      imposta esito = esito + [{impianto: a.impianto, registro: riga.registro, esito: "collegato alla riga {{esistente}}"}]
+    fine
+  se errore
+    # due adempimenti dello stesso impianto usano la stessa riga: al secondo c'è già
+    imposta esito = esito + [{impianto: a.impianto, registro: a.titolo_registro, esito: errore.messaggio}]
+  fine
+fine
+tabella esito titolo "Esito" colonne {"Impianto": "impianto", "Registro": "registro", "Esito": "esito"}
+mostra "Gli adempimenti restano «da fare»: chiudili quando la denuncia o la verifica è fatta."
+
+
+procedura manutenzione.nuovi_impianti.contratti
+titolo "Collega gli interventi al contratto che li ha eseguiti"
+descrizione "Mostra gli interventi senza contratto e indica quello giusto, anche per più interventi insieme."
+pagine "manutenzione.nuovi_impianti#Interventi"
+permesso usa
+durata 2
+
+esegui manutenzione.nuovi_elenco come interventi
+imposta senza = []
+per ogni i in interventi.impianti
+  se vuoto(i.contratto)
+    imposta senza = senza + [{id: i.id, etichetta: "{{i.sede}} – {{i.etichetta}}"}]
+  fine
+fine
+se vuoto(senza)
+  termina "Nessun intervento senza contratto."
+fine
+chiama manutenzione.comune.contratto come contratto_id
+se vuoto(contratto_id)
+  termina "Nessun contratto scelto: non è cambiato niente."
+fine
+scegli scelti "Interventi eseguiti con questo contratto" da senza multiplo obbligatorio
+per ogni i in scelti
+  esegui manutenzione.nuovi_contratto percorso {impianto_id: i.id} corpo {contratto_id: contratto_id}
+fine
+mostra "Interventi collegati al contratto: {{lunghezza(scelti)}}."

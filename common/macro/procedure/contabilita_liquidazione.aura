@@ -1,0 +1,384 @@
+# Contabilità → Liquidazione: preleva ed esamina, firma, assegna e trasmetti, da liquidare, esiti.
+
+procedura contabilita.liquidazione.preleva
+titolo "Prendi le fatture nuove ed esaminale"
+descrizione "Preleva le fatture arrivate, mostra quelle con avvisi o in scadenza e conferma il contratto di quelle giuste."
+pagine "contabilita.liquidazione#Preleva ed esamina", contabilita.liquidazione
+permesso usa
+durata 4
+
+esegui contabilita_liquidazione.situazione come s
+se s.ruolo = "nessuno"
+  termina "{{s.messaggio}}"
+fine
+se non vuoto(s.fonte.manca)
+  avviso "Non posso prendere fatture nuove: {{s.fonte.manca}}"
+altrimenti
+  imposta nuove = 0
+  imposta continua = vero
+  mentre continua
+    esegui contabilita_liquidazione.preleva corpo {} come r
+    imposta nuove = nuove + r.nuove
+    per ogni a in r.avvisi
+      avviso "{{a}}"
+    fine
+    imposta continua = r.rimasti > 0 e non vuoto(r.file)
+  fine
+  mostra "{{nuove}} fatture nuove da {{s.fonte.descrizione}}."
+fine
+esegui contabilita_liquidazione.elenco parametri {stato: "da_esaminare", per_pagina: 500} come el
+se vuoto(el.fatture)
+  termina "Non ci sono fatture da esaminare."
+fine
+tabella el.fatture titolo "Da esaminare" colonne {"Codice": "codice", "Fornitore": "fornitore", "Numero": "numero", "Totale €": "{{euro(voce.totale)}}", "Scadenza": "{{data_it(voce.scadenza)}}", "Giorni": "giorni", "Contratto": "{{unisci(estrai(voce.contratti, "codice"), ", ")}}", "Confermato": "confermata", "Avvisi": "{{unisci(estrai(voce.avvisi, "messaggio"), "; ")}}"}
+imposta proposte = []
+per ogni f in el.fatture
+  se non f.confermata e non vuoto(f.contratti) e f.livello != "errore"
+    imposta proposte = proposte + [f]
+  fine
+fine
+se non vuoto(proposte)
+  scegli buone "In quali fatture il contratto proposto è giusto?" da proposte etichetta "{{voce.fornitore}} n. {{voce.numero}}, {{euro(voce.totale)}} → {{unisci(estrai(voce.contratti, "codice"), ", ")}}" multiplo aiuto "Scegli solo quelle controllate. Vuoto: nessuna"
+  se non vuoto(buone)
+    esegui contabilita_liquidazione.conferma_contratti corpo {fatture: estrai(buone, "id")} come fatto
+    mostra "Contratto confermato per {{lunghezza(buone)}} fatture."
+  fine
+fine
+apri "contabilita.liquidazione"
+mostra "Per contestare o respingere una fattura apri la sua scheda. Quelle pronte si firmano con «Prepara i documenti da firmare»."
+
+
+procedura contabilita.liquidazione.contratti
+titolo "Assegna il contratto alle fatture che non lo hanno"
+descrizione "Chiede il contratto di ogni fattura rimasta senza, oppure il motivo per cui non ne ha uno (per esempio un'utenza senza CIG)."
+pagine "contabilita.liquidazione#Preleva ed esamina", "contabilita.liquidazione#Assegna e trasmetti"
+permesso usa
+durata 4
+
+esegui contabilita_liquidazione.elenco parametri {stato: "da_esaminare,in_firma,firmata", per_pagina: 500} come el
+imposta senza = []
+per ogni f in el.fatture
+  se vuoto(f.contratti) e vuoto(f.senza_cig_motivo)
+    imposta senza = senza + [f]
+  fine
+fine
+se vuoto(senza)
+  termina "Tutte le fatture aperte hanno un contratto o un motivo."
+fine
+imposta fatte = 0
+per ogni f in senza
+  mostra "{{f.fornitore}} n. {{f.numero}} del {{data_it(f.data)}}, {{euro(f.imponibile)}}: {{f.causale}}"
+  scegli modo "Che cosa faccio?" da [{codice: "contratto", nome: "Scelgo il contratto"}, {codice: "motivo", nome: "Non ha un contratto: scrivo il motivo"}, {codice: "dopo", nome: "La salto"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "contratto"
+  se modo = "contratto"
+    chiedi cerca testo "Quale contratto?" predefinito f.fornitore aiuto "Codice, CIG, impresa o parole dell'oggetto"
+    esegui contabilita_comune.cerca_contratti parametri {q: cerca} come trovati
+    scegli contratto_id "Contratto" da trovati.contratti valore "id" etichetta "{{voce.codice}} – {{voce.titolo}} ({{voce.operatore}})" aiuto "Vuoto: la salto"
+    se non vuoto(contratto_id)
+      esegui contabilita_liquidazione.contratti percorso {fattura_id: f.id} corpo {quote: [{contratto_id: contratto_id, imponibile: f.imponibile}]} come r
+      imposta fatte = fatte + 1
+      se r.passata
+        mostra "Il contratto è di un altro RUP: la fattura è passata a lui."
+      fine
+    fine
+  altrimenti se modo = "motivo"
+    chiedi motivo testo "Motivo" obbligatorio massimo 2000 aiuto "Compare nel documento per la ragioneria"
+    esegui contabilita_liquidazione.senza_cig percorso {fattura_id: f.id} corpo {motivo: motivo} come r
+    imposta fatte = fatte + 1
+  fine
+fine
+apri "contabilita.liquidazione"
+mostra "{{fatte}} fatture sistemate su {{lunghezza(senza)}}."
+
+
+procedura contabilita.liquidazione.da_firmare
+titolo "Prepara i documenti da firmare"
+descrizione "Raccoglie le fatture esaminate in un gruppo, crea i PDF e ti dà lo zip da firmare con il tuo programma di firma."
+pagine "contabilita.liquidazione#Firma", contabilita.liquidazione
+permesso usa
+durata 4
+
+esegui contabilita_liquidazione.situazione come s
+se s.ruolo = "nessuno"
+  termina "{{s.messaggio}}"
+fine
+esegui contabilita_liquidazione.elenco parametri {stato: "da_esaminare", per_pagina: 500} come el
+imposta pronte = filtra(el.fatture, "puo_firmare", vero)
+se vuoto(pronte)
+  termina "Nessuna fattura da firmare: devono essere tue, da esaminare e con il contratto."
+fine
+scegli scelte "Quali fatture firmi?" da pronte etichetta "{{voce.fornitore}} n. {{voce.numero}}, {{euro(voce.totale)}} – {{unisci(estrai(voce.contratti, "codice"), ", ")}} {{unisci(estrai(voce.avvisi, "messaggio"), "; ")}}" multiplo obbligatorio aiuto "Solo quelle che hai controllato: la firma vale come verifica della prestazione"
+se s.impostazioni.contenuto = "attestazione"
+  apri "contabilita.liquidazione"
+  istruzione "Da voi si firma un'attestazione: le dichiarazioni le devi spuntare tu. Nel passo «Firma» scegli le fatture, spunta le frasi che confermi e prepara i documenti."
+  termina "Quando hai firmato, ricarica i file con «Ricarica i documenti firmati»."
+fine
+imposta ids = estrai(scelte, "id")
+prova
+  esegui contabilita_liquidazione.crea_lotto corpo {fatture: ids, contenuto: s.impostazioni.contenuto} come r
+se errore
+  avviso "{{errore.messaggio}}"
+  apri "contabilita.liquidazione"
+  termina "Alcune fatture hanno errori: guardale nella pagina e, se vuoi firmarle lo stesso, prepara i documenti da lì."
+fine
+se non vuoto(r.escluse)
+  tabella r.escluse titolo "Fatture escluse" colonne {"Fattura": "numero", "Fornitore": "fornitore", "Motivo": "motivo"}
+fine
+imposta lotto = r.lotto
+imposta giri = 0
+mentre lotto.da_preparare > 0 e giri < 100
+  esegui contabilita_liquidazione.prepara_lotto percorso {lotto_id: lotto.id} come lotto
+  imposta giri = giri + 1
+fine
+se lotto.con_errore > 0
+  avviso "{{lotto.con_errore}} documenti non si sono potuti creare: guardali nella pagina."
+fine
+esegui contabilita_liquidazione.zip_lotto percorso {lotto_id: lotto.id} come z
+scarica z
+apri "contabilita.liquidazione"
+istruzione "Apri lo zip, firma i documenti con il tuo programma di firma (PDF firmato o p7m) senza cambiare i nomi dei file, poi torna qui."
+chiama contabilita.liquidazione.firmati
+
+
+procedura contabilita.liquidazione.firmati
+titolo "Ricarica i documenti firmati"
+descrizione "Carica i file firmati o lo zip: AURA li riconosce, controlla la firma e dice quali mancano ancora."
+pagine "contabilita.liquidazione#Firma", contabilita.liquidazione
+permesso usa
+durata 2
+
+carica documenti "I documenti firmati" tipi "pdf, p7m, zip" multiplo obbligatorio
+prova
+  esegui contabilita_liquidazione.firmati file {file: documenti} come r
+se errore
+  apri "contabilita.liquidazione"
+  termina "File non accettati: {{errore.messaggio}}. Se ha firmato un'altra persona, caricali dal passo «Firma» e scrivi il motivo."
+fine
+tabella r.esiti titolo "Esito" colonne {"File": "file", "Esito": "esito", "Nota": "messaggio"}
+avviso "{{r.avvertenza}}"
+esegui contabilita_liquidazione.situazione come s
+imposta mancano = []
+per ogni l in s.lotti
+  per ogni d in l.documenti
+    se vuoto(d.firmato) e vuoto(d.errore)
+      imposta mancano = mancano + [{gruppo: l.nome, documento: d.nome}]
+    fine
+  fine
+fine
+se non vuoto(mancano)
+  tabella mancano titolo "Ancora da firmare" colonne {"Gruppo": "gruppo", "Documento": "documento"}
+fine
+apri "contabilita.liquidazione"
+mostra "{{r.accettati}} documenti accettati, {{lunghezza(mancano)}} ancora da firmare. Poi si trasmettono con «Manda le fatture firmate alla ragioneria»."
+
+
+procedura contabilita.liquidazione.gruppi
+titolo "Chiudi o annulla i gruppi da firmare"
+descrizione "Mostra i gruppi aperti con i documenti firmati e mancanti, chiude quelli finiti e annulla quelli che non servono più."
+pagine "contabilita.liquidazione#Firma"
+permesso usa
+durata 2
+
+esegui contabilita_liquidazione.situazione come s
+se vuoto(s.lotti)
+  termina "Nessun gruppo aperto."
+fine
+tabella s.lotti titolo "Gruppi aperti" colonne {"Gruppo": "nome", "Creato il": "{{data_it(voce.creato_il)}}", "Documenti": "totale", "Firmati": "firmati", "Con errori": "con_errore"}
+imposta fatti = 0
+per ogni l in s.lotti
+  se l.firmati + l.con_errore >= l.totale
+    conferma "«{{l.nome}}» è finito. Lo tolgo dall'elenco?" come va
+    se va
+      esegui contabilita_liquidazione.chiudi_lotto percorso {lotto_id: l.id}
+      imposta fatti = fatti + 1
+    fine
+  altrimenti
+    scegli azione "«{{l.nome}}»: firmati {{l.firmati}} su {{l.totale}}" da [{codice: "tieni", nome: "Lo tengo"}, {codice: "scarica", nome: "Scarico di nuovo i documenti"}, {codice: "annulla", nome: "Lo annullo: le fatture tornano da esaminare"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "tieni"
+    se azione = "scarica"
+      esegui contabilita_liquidazione.zip_lotto percorso {lotto_id: l.id} come z
+      scarica z
+    altrimenti se azione = "annulla"
+      esegui contabilita_liquidazione.annulla_lotto percorso {lotto_id: l.id}
+      imposta fatti = fatti + 1
+    fine
+  fine
+fine
+apri "contabilita.liquidazione"
+mostra "{{fatti}} gruppi chiusi o annullati."
+
+
+procedura contabilita.liquidazione.trasmetti
+titolo "Manda le fatture firmate alla ragioneria"
+descrizione "Mostra che cosa partirà, a chi e con quali allegati, poi invia le fatture firmate dopo la tua conferma."
+pagine "contabilita.liquidazione#Assegna e trasmetti", contabilita.liquidazione
+permesso usa
+durata 3
+
+esegui contabilita_liquidazione.situazione come s
+esegui contabilita_liquidazione.elenco parametri {stato: "firmata", per_pagina: 500} come el
+imposta pronte = filtra(el.fatture, "pronta", vero)
+se vuoto(pronte)
+  se vuoto(el.fatture)
+    termina "Nessuna fattura firmata da mandare."
+  fine
+  termina "{{lunghezza(el.fatture)}} fatture sono firmate ma senza un contratto confermato: usa «Assegna il contratto alle fatture che non lo hanno»."
+fine
+scegli scelte "Quali mando?" da pronte etichetta "{{voce.codice}} {{voce.fornitore}} n. {{voce.numero}}, {{euro(voce.totale)}}" multiplo obbligatorio predefinito pronte
+chiedi nota testo_lungo "Nota per la ragioneria" aiuto "Facoltativa: compare nel messaggio"
+imposta ids = estrai(scelte, "id")
+esegui contabilita_liquidazione.anteprima corpo {fatture: ids, nota: nota} come a
+per ogni x in a.avvisi
+  avviso "{{x}}"
+fine
+se non vuoto(a.bloccate)
+  tabella a.bloccate titolo "Non si possono mandare" colonne {"Fattura": "numero", "Fornitore": "fornitore", "Motivo": "motivo"}
+fine
+se vuoto(a.parti)
+  termina "Non resta niente da mandare."
+fine
+scegli canale "Come le mando?" da filtra(a.canali, "disponibile", vero) valore "codice" etichetta "{{voce.nome}}" obbligatorio
+imposta destinatari = nullo
+se canale = "email"
+  scegli destinatari "A chi?" da a.destinatari + a.altri valore "email" etichetta "{{voce.nome}} ({{voce.email}})" multiplo obbligatorio predefinito estrai(a.destinatari, "email")
+fine
+per ogni p in a.parti
+  tabella p.allegati titolo "{{p.oggetto}}: allegati" colonne {"File": "nome", "Byte": "dimensione"}
+  mostra "{{p.testo}}"
+fine
+chiedi copia si_no "Salvo una copia dei firmati nella cartella dei contratti?" predefinito s.impostazioni.salva_nel_contratto
+# la chiave resta la stessa se il passo si ripete: la stessa spedizione non parte due volte
+imposta chiave = "macro-{{ids[0]}}-{{unisci(dividi(adesso(), ":"), "")}}"
+esegui contabilita_liquidazione.trasmetti corpo {fatture: ids, chiave: chiave, canale: canale, destinatari: destinatari, nota: nota, salva_nel_contratto: copia} come t
+apri "contabilita.liquidazione"
+se t.trasmissione.stato = "inviata"
+  mostra "Inviate {{t.trasmissione.fatture}} fatture."
+altrimenti
+  avviso "L'invio risulta «{{t.trasmissione.stato}}»: controlla nel passo «Esiti» prima di ripeterlo."
+fine
+
+
+procedura contabilita.liquidazione.situazione
+titolo "A che punto sono le fatture da liquidare"
+descrizione "Conta le fatture per ogni passo, con gli importi, ed elenca quelle scadute o in scadenza che sono ferme."
+pagine contabilita.liquidazione, "contabilita.liquidazione#Preleva ed esamina", "contabilita.liquidazione#Firma", "contabilita.liquidazione#Assegna e trasmetti", "contabilita.liquidazione#Da liquidare", "contabilita.liquidazione#Esiti", contabilita
+permesso mostra
+durata 1
+
+esegui contabilita_liquidazione.situazione come s
+se s.ruolo = "nessuno"
+  termina "{{s.messaggio}}"
+fine
+imposta rup = nullo
+se s.ruolo = "tutti" e non vuoto(s.rup)
+  scegli rup "Di quale RUP?" da s.rup valore "email" etichetta "{{voce.nome}}" aiuto "Vuoto: tutti"
+fine
+esegui contabilita_liquidazione.elenco parametri {rup: rup, per_pagina: 500} come el
+imposta righe = []
+per ogni k in chiavi(s.stati)
+  imposta righe = righe + [{stato: s.stati[k], numero: el.conteggi[k].numero, totale: el.conteggi[k].totale}]
+fine
+tabella righe titolo "Fatture per passo" colonne {"Passo": "stato", "Fatture": "numero", "Totale €": "{{euro(voce.totale)}}"}
+imposta ferme = []
+per ogni f in el.fatture
+  se f.giorni != nullo
+    se f.giorni <= 10
+      imposta ferme = ferme + [f]
+    fine
+  fine
+fine
+se vuoto(ferme)
+  termina "Nessuna fattura aperta scade entro 10 giorni."
+fine
+tabella ferme titolo "Scadute o in scadenza entro 10 giorni" colonne {"Scadenza": "{{data_it(voce.scadenza)}}", "Giorni": "giorni", "Fornitore": "fornitore", "Numero": "numero", "Totale €": "{{euro(voce.totale)}}", "Passo": "stato_nome", "Contratto": "{{unisci(estrai(voce.contratti, "codice"), ", ")}}", "RUP": "{{voce.contratti[0].rup_email}}"}
+apri "contabilita.liquidazione"
+mostra "{{lunghezza(ferme)}} fatture da mandare avanti subito: oltre la scadenza maturano interessi."
+
+
+procedura contabilita.liquidazione.scarica
+titolo "Scarica i documenti firmati da liquidare"
+descrizione "Prepara per la ragioneria uno zip con i firmati delle fatture trasmesse e l'elenco con importi e scadenze."
+pagine "contabilita.liquidazione#Da liquidare"
+permesso usa
+durata 2
+
+esegui contabilita_liquidazione.elenco parametri {stato: "trasmessa", per_pagina: 500} come el
+se vuoto(el.fatture)
+  termina "Nessuna fattura da liquidare."
+fine
+tabella el.fatture titolo "Da liquidare" colonne {"Codice": "codice", "Scadenza": "{{data_it(voce.scadenza)}}", "Fornitore": "fornitore", "Numero": "numero", "Netto da pagare €": "{{euro(voce.netto_a_pagare)}}", "CIG": "{{unisci(voce.cig, ", ")}}", "Contratto": "{{unisci(estrai(voce.contratti, "codice"), ", ")}}"}
+scegli scelte "Di quali scarico i documenti?" da el.fatture etichetta "{{voce.codice}} {{voce.fornitore}} n. {{voce.numero}}, {{euro(voce.netto_a_pagare)}}" multiplo obbligatorio predefinito el.fatture
+esegui contabilita_liquidazione.firmati_zip corpo {fatture: estrai(scelte, "id")} come z
+scarica z
+apri "contabilita.liquidazione"
+istruzione "Quando la liquidazione è fatta nel gestionale, scegli le fatture nel passo «Da liquidare» e scrivi data, atto e mandato: la registrazione spetta a chi liquida."
+esegui contabilita_liquidazione.elenco parametri {stato: "trasmessa", per_pagina: 1} come dopo
+mostra "Ancora da liquidare: {{dopo.trovate}} fatture."
+
+
+procedura contabilita.liquidazione.rimanda
+titolo "Rimanda al RUP le fatture da correggere"
+descrizione "Restituisce le fatture trasmesse con un problema, scrivendo il motivo che il RUP leggerà."
+pagine "contabilita.liquidazione#Da liquidare"
+permesso usa
+durata 2
+
+esegui contabilita_liquidazione.elenco parametri {stato: "trasmessa", per_pagina: 500} come el
+se vuoto(el.fatture)
+  termina "Nessuna fattura trasmessa."
+fine
+scegli scelte "Quali rimando?" da el.fatture etichetta "{{voce.codice}} {{voce.fornitore}} n. {{voce.numero}}, {{euro(voce.totale)}}" multiplo obbligatorio
+chiedi motivo testo_lungo "Motivo" obbligatorio massimo 2000 aiuto "Che cosa deve sistemare il RUP, per esempio: manca l'impegno di spesa"
+esegui contabilita_liquidazione.rimanda corpo {fatture: estrai(scelte, "id"), motivo: motivo} come r
+apri "contabilita.liquidazione"
+mostra "{{lunghezza(scelte)}} fatture rimandate."
+
+
+procedura contabilita.liquidazione.invii
+titolo "Controlla gli invii alla ragioneria"
+descrizione "Mostra gli ultimi invii e segnala quelli non partiti, partiti a metà o di cui non si sa l'esito."
+pagine "contabilita.liquidazione#Esiti"
+permesso mostra
+durata 1
+
+esegui contabilita_liquidazione.trasmissioni come r
+se vuoto(r.trasmissioni)
+  termina "Nessun invio ancora fatto."
+fine
+tabella r.trasmissioni titolo "Invii" colonne {"Quando": "{{data_it(voce.quando)}}", "Da": "utente", "A": "{{unisci(voce.destinatari, ", ")}}", "Fatture": "fatture", "Canale": "canale", "Stato": "stato", "Da chiarire": "incerta"}
+imposta dubbi = []
+per ogni t in r.trasmissioni
+  se t.incerta o t.stato = "parziale" o t.stato = "non_inviata"
+    imposta dubbi = dubbi + [t]
+  fine
+fine
+apri "contabilita.liquidazione"
+se vuoto(dubbi)
+  termina "Tutti gli invii sono andati a buon fine."
+fine
+avviso "{{lunghezza(dubbi)}} invii da chiarire."
+mostra "Chiedi alla ragioneria se il messaggio è arrivato, poi nel passo «Esiti», in «Invii», segna l'esito: solo dopo le fatture si possono mandare di nuovo."
+
+
+procedura contabilita.liquidazione.archivia
+titolo "Salva le fatture firmate nelle cartelle dei contratti"
+descrizione "Copia i documenti firmati delle fatture trasmesse o liquidate nella cartella della contabilità di ogni contratto."
+pagine "contabilita.liquidazione#Esiti"
+permesso usa
+durata 2
+
+chiedi giorni numero "Fatture degli ultimi quanti giorni?" obbligatorio predefinito 60 minimo 1
+esegui contabilita_liquidazione.elenco parametri {stato: "trasmessa,liquidata", per_pagina: 500} come el
+imposta buone = []
+per ogni f in el.fatture
+  se non vuoto(f.firma.firmato) e non vuoto(f.data) e giorni_fra(f.data, oggi()) <= giorni
+    imposta buone = buone + [f]
+  fine
+fine
+se vuoto(buone)
+  termina "Nessuna fattura firmata negli ultimi {{giorni}} giorni."
+fine
+scegli scelte "Quali copio?" da buone etichetta "{{voce.fornitore}} n. {{voce.numero}} – {{unisci(estrai(voce.contratti, "codice"), ", ")}}" multiplo obbligatorio predefinito buone
+esegui contabilita_liquidazione.salva_nel_contratto corpo {fatture: estrai(scelte, "id")} come r
+per ogni a in r.avvisi
+  avviso "{{a}}"
+fine
+mostra "{{lunghezza(r.salvati)}} file copiati."

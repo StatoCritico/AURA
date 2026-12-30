@@ -582,14 +582,14 @@ class _IdentificaSchedeState extends State<IdentificaSchede> with SingleTickerPr
               'dell\'ente con «Popola il Catasto».', style: tema.textTheme.bodySmall),
         ),
       if (_carica) const LinearProgressIndicator(),
-      TabBar(controller: _schede, tabs: [
+      SegnaSchede(etichette: const ['Mappa', 'Tabelle', 'Controlli'], controller: _schede, child: TabBar(controller: _schede, tabs: [
         const Tab(key: ValueKey('scheda-mappa'), icon: Icon(Icons.map_outlined), text: 'Mappa'),
         Tab(key: const ValueKey('scheda-tabelle'), icon: const Icon(Icons.table_rows_outlined), text: 'Tabelle ($daAssociare da associare)'),
         Tab(
             key: const ValueKey('scheda-controlli'),
             icon: const Icon(Icons.rule),
             text: _controlli == null ? 'Controlli' : 'Controlli (${(_controlli!['controlli'] as List).length})'),
-      ]),
+      ])),
       Expanded(
         child: IndexedStack(index: _schede.index, children: [
           _schedaMappa(),
@@ -1074,7 +1074,7 @@ class _NuovaSedeState extends State<_NuovaSede> {
     super.dispose();
   }
 
-  bool get _valida => RegExp(r'^[1-6][A-Z0-9]{3}$').hasMatch(_codice.text.trim().toUpperCase()) && _nome.text.trim().isNotEmpty;
+  bool get _valida => RegExp(r'^[1-9][0-9]?[A-Z0-9]{3}$').hasMatch(_codice.text.trim().toUpperCase()) && _nome.text.trim().isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -1091,7 +1091,7 @@ class _NuovaSedeState extends State<_NuovaSede> {
             key: const ValueKey('nuova-codice'),
             controller: _codice,
             textCapitalization: TextCapitalization.characters,
-            decoration: const InputDecoration(labelText: 'Codice (NXXX)', border: OutlineInputBorder()),
+            decoration: const InputDecoration(labelText: 'Codice (1ABC, 12ABC)', border: OutlineInputBorder()),
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 8),

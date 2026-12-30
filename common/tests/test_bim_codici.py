@@ -55,7 +55,7 @@ class Formati(unittest.TestCase):
     def test_spiega_il_segmento(self):
         for codice, segmento, parola in (
             ("1-ABC-X01-P12-023", "Piano", "l'ultima 0 o 5"), ("1-ABC-X01-Z10-023", "Piano", "P, I, T"), ("1-ABC-X01-P10-02K", "Vano", "C S E A X Y"),
-            ("1-AB-X01-P10-023", "Sede", "«AB»"), ("1-ABCD-X01-P10-023", "Sede", "«ABCD»"), ("A-ABC-X01-P10-023", "Ambito", "1 cifra"),
+            ("1-AB-X01-P10-023", "Sede", "«AB»"), ("1-ABCD-X01-P10-023", "Sede", "«ABCD»"), ("A-ABC-X01-P10-023", "Ambito", "da 1 a 2 cifre"),
             ("1ABC-X01-P10-023", "Ambito", "«1ABC»"), ("1-ABC-X01-P10", "Piano", "finisce qui"), ("1-ABC_X01-P10-023", "Sede", "«-»"),
             ("1-ABC-X01-P10-0234", "Vano", "«0234»"), ("1-ABC-X01-P10-023 bis", "Vano", "in più"), ("1-abc-X01-P10-023", "Sede", "maiuscole"),
             ("1-ABC-X01--023", "Piano", "manca"), ("", "Ambito", "vuoto"),

@@ -1,0 +1,377 @@
+# Energia: collegamenti con Elyx ed Ento, codici, fonte che prevale. Indirizzi e accessi si scrivono solo nella pagina.
+
+procedura energia.collegamenti.stato
+titolo "Verifica i collegamenti con Elyx ed Ento"
+descrizione "Prova ogni collegamento configurato e dice se risponde, quando è stato usato e che cosa manca per farlo funzionare."
+pagine energia.collegamenti, "energia.collegamenti#Elyx", "energia.collegamenti#Ento", "energia.collegamenti#Impostazioni"
+permesso usa
+durata 2
+
+esegui energia_collegamenti.elenco come elenco
+imposta righe = []
+per ogni c in elenco.collegamenti
+  imposta v = c
+  se non vuoto(c.url)
+    prova
+      esegui energia_collegamenti.prova percorso {fonte: c.fonte} corpo {cosa: "api"} come v
+    se errore
+      avviso "{{c.nome}}: {{errore.messaggio}}"
+    fine
+  fine
+  imposta note = []
+  se vuoto(v.url)
+    imposta note = note + ["manca l'indirizzo delle API"]
+  fine
+  se non v.attivo
+    imposta note = note + ["non attivo"]
+  fine
+  se non v.documentato
+    imposta note = note + ["API non ancora consegnate dal fornitore: la lettura dei dati non parte"]
+  fine
+  imposta righe = righe + [con(v, {manca: unisci(note, "; ")})]
+fine
+tabella righe titolo "Collegamenti" colonne {"Fonte": "nome", "Attivo": "attivo", "Esito": "ultimo_esito", "Messaggio": "ultimo_messaggio", "Ultima sincronizzazione": "{{data_it(voce.ultima_sincronizzazione)}}", "Che cosa manca": "manca"}
+se non elenco.cifratura
+  avviso "Manca la chiave di cifratura del server: finché l'amministratore non la imposta gli accessi non si possono salvare."
+fine
+mostra "Collegamenti attivi: {{lunghezza(filtra(righe, "attivo", vero))}} su {{lunghezza(righe)}}."
+
+
+procedura energia.collegamenti.elyx
+titolo "Configura il collegamento a Elyx"
+descrizione "Ti accompagna a scrivere indirizzo e accesso nella pagina, prova il collegamento e spiega che cosa resta da fare."
+pagine "energia.collegamenti#Elyx", energia.collegamenti
+permesso usa
+durata 8
+
+esegui energia_collegamenti.elenco come elenco
+se non elenco.cifratura
+  avviso "Il server non ha la chiave di cifratura: l'accesso non si può salvare. Avvisa l'amministratore prima di continuare."
+fine
+apri "energia.collegamenti#Elyx"
+istruzione "Scrivi l'indirizzo delle API dato dal fornitore (solo https), scegli il tipo di accesso e completa i campi che compaiono, poi premi «Salva». Le credenziali scrivile solo qui nella pagina."
+istruzione "Accendi l'interruttore «Attivo» in alto nel riquadro."
+esegui energia_collegamenti.prova percorso {fonte: "elyx"} corpo {cosa: "api"} come esito
+se esito.ultimo_esito = "ERRORE"
+  fallisci "Il collegamento non funziona: {{esito.ultimo_messaggio}}. Correggi l'indirizzo o l'accesso e riparti."
+fine
+mostra "{{esito.ultimo_messaggio}}."
+se non esito.attivo
+  avviso "Il collegamento non è attivo: accendi l'interruttore."
+fine
+se esito.documentato
+  mostra "Ora usa «Confronta sedi e contatori con Elyx o Ento»."
+altrimenti
+  mostra "La lettura dei dati partirà quando il fornitore avrà consegnato la documentazione delle API."
+fine
+
+
+procedura energia.collegamenti.ento
+titolo "Configura il collegamento a Ento"
+descrizione "Ti accompagna a scrivere indirizzo delle API, accesso e server MCP di Ento nella pagina, e prova tutti e due i collegamenti."
+pagine "energia.collegamenti#Ento", energia.collegamenti
+permesso usa
+durata 8
+
+esegui energia_collegamenti.elenco come elenco
+se non elenco.cifratura
+  avviso "Il server non ha la chiave di cifratura: l'accesso non si può salvare. Avvisa l'amministratore prima di continuare."
+fine
+apri "energia.collegamenti#Ento"
+istruzione "Scrivi l'indirizzo delle API e, se ce l'hai, quello del server MCP; scegli il tipo di accesso, completa i campi e premi «Salva». Le credenziali scrivile solo qui nella pagina."
+istruzione "Accendi l'interruttore «Attivo» in alto nel riquadro."
+esegui energia_collegamenti.elenco come dopo
+imposta ento = trova(dopo.collegamenti, "fonte", "ento")
+se vuoto(ento.url) e vuoto(ento.url_mcp)
+  fallisci "Non risulta salvato nessun indirizzo: compila la pagina, premi «Salva» e riparti."
+fine
+imposta esiti = []
+se non vuoto(ento.url)
+  esegui energia_collegamenti.prova percorso {fonte: "ento"} corpo {cosa: "api"} come api
+  imposta esiti = esiti + [{cosa: "API", esito: api.ultimo_esito, messaggio: api.ultimo_messaggio}]
+fine
+se non vuoto(ento.url_mcp)
+  esegui energia_collegamenti.prova percorso {fonte: "ento"} corpo {cosa: "mcp"} come mcp
+  imposta esiti = esiti + [{cosa: "Server MCP", esito: mcp.ultimo_esito, messaggio: mcp.ultimo_messaggio}]
+fine
+tabella esiti titolo "Prova di Ento" colonne {"Che cosa": "cosa", "Esito": "esito", "Messaggio": "messaggio"}
+se non vuoto(filtra(esiti, "esito", "ERRORE"))
+  fallisci "Una prova non è riuscita: correggi indirizzo o accesso nella pagina e riparti."
+fine
+mostra "Collegamento a Ento provato."
+
+
+procedura energia.collegamenti.confronta
+titolo "Confronta sedi e contatori con Elyx o Ento"
+descrizione "Legge siti e punti dalla fonte, mostra le differenze, fa abbinare i siti senza sede e salva solo le righe che scegli."
+pagine "energia.collegamenti#Elyx", "energia.collegamenti#Ento", energia.collegamenti, "energia.collegamenti#Codici delle sedi"
+permesso usa
+durata 10
+
+esegui energia_collegamenti.elenco come elenco
+imposta pronti = filtra(filtra(elenco.collegamenti, "attivo", vero), "documentato", vero)
+se vuoto(pronti)
+  termina "Nessun collegamento è pronto: serve la fonte attiva e con le API già consegnate dal fornitore."
+fine
+scegli f "Fonte" da pronti etichetta "{{voce.nome}}" obbligatorio predefinito primo(pronti)
+esegui energia_collegamenti.sincronizza percorso {fonte: f.fonte} corpo {conferma: falso} come piano
+imposta siti = {}
+imposta senza = filtra(filtra(piano.righe, "oggetto", "sito"), "esito", "senza_sede")
+se non vuoto(senza)
+  scegli abbinare "Quali siti abbini adesso a una sede?" da senza etichetta "{{voce.descrizione}}" multiplo aiuto "I punti di un sito senza sede non si salvano"
+  esegui patrimonio.voci percorso {tabella: "sedi"} parametri {limite: 5000} come sedi
+  per ogni s in abbinare
+    imposta opzioni = []
+    per ogni p in s.proposte
+      imposta opzioni = opzioni + [{id: p.id, etichetta: "★ {{p.etichetta}}"}]
+    fine
+    scegli sede "Sede di «{{s.descrizione}}»" da opzioni + sedi.voci aiuto "Con ★ le proposte di AURA"
+    se non vuoto(sede)
+      imposta siti = con(siti, {"{{s.riferimento}}": sede.id})
+    fine
+  fine
+  esegui energia_collegamenti.sincronizza percorso {fonte: f.fonte} corpo {conferma: falso, siti: siti} come piano
+fine
+imposta note = []
+per ogni r in piano.righe
+  se r.esito in ["errore", "segnalato", "senza_sede"]
+    imposta note = note + [r]
+  fine
+fine
+se non vuoto(note)
+  tabella note titolo "Da controllare a mano" colonne {"Che cosa": "oggetto", "Descrizione": "descrizione", "Nota": "messaggio"}
+fine
+imposta salvabili = filtra(piano.righe, "applicabile", vero)
+se vuoto(salvabili)
+  termina "Nessuna differenza da salvare con {{f.nome}}."
+fine
+imposta leggibili = []
+per ogni r in salvabili
+  imposta cambi = []
+  per ogni k in r.campi
+    imposta cambi = cambi + ["{{k.etichetta}}: {{k.prima}} → {{k.dopo}}"]
+  fine
+  imposta leggibili = leggibili + [con(r, {cambi: unisci(cambi, "; ")})]
+fine
+tabella leggibili titolo "Differenze con {{f.nome}}" colonne {"Che cosa": "oggetto", "Descrizione": "descrizione", "Esito": "esito", "Che cosa cambia": "cambi"}
+scegli scelte "Quali righe salvo?" da salvabili etichetta "{{voce.oggetto}} {{voce.descrizione}} ({{voce.esito}})" multiplo obbligatorio predefinito salvabili aiuto "I siti riconosciuti dal codice della sede si salvano comunque"
+imposta righe = {}
+per ogni r in scelte
+  imposta righe = con(righe, {"{{r.chiave}}": r.impronta})
+fine
+esegui energia_collegamenti.sincronizza percorso {fonte: f.fonte} corpo {conferma: vero, siti: siti, righe: righe} come esito
+se non vuoto(esito.non_salvate)
+  tabella esito.non_salvate titolo "Righe non salvate" colonne {"Riga": "chiave", "Motivo": "messaggio"}
+fine
+mostra "Salvate {{esito.salvate}} righe da {{f.nome}}."
+
+
+procedura energia.collegamenti.leggi
+titolo "Leggi consumi, curve o produzione da Elyx o Ento"
+descrizione "Chiede che cosa leggere e il periodo, mostra che cosa cambierebbe, fa abbinare gli impianti non riconosciuti e salva dopo la conferma."
+pagine "energia.collegamenti#Elyx", "energia.collegamenti#Ento", "energia.collegamenti#Codici degli impianti", "energia.contatori#Consumi"
+permesso usa
+durata 10
+
+esegui energia_collegamenti.elenco come elenco
+imposta pronti = filtra(filtra(elenco.collegamenti, "attivo", vero), "documentato", vero)
+se vuoto(pronti)
+  termina "Nessun collegamento è pronto: serve la fonte attiva e con le API già consegnate dal fornitore."
+fine
+scegli f "Fonte" da pronti etichetta "{{voce.nome}}" obbligatorio predefinito primo(pronti)
+scegli cosa "Che cosa leggo?" da [{c: "consumi", nome: "Consumi mensili"}, {c: "curve", nome: "Curve di carico"}, {c: "produzione", nome: "Produzione degli impianti"}] valore "c" etichetta "{{voce.nome}}" obbligatorio predefinito "consumi"
+imposta richiesta = {cosa: cosa}
+se cosa = "consumi"
+  chiedi primo_anno numero "Dall'anno" obbligatorio predefinito anno(oggi()) - 1 minimo 2000 massimo anno(oggi())
+  chiedi ultimo_anno numero "All'anno" obbligatorio predefinito anno(oggi()) minimo primo_anno massimo primo_anno + 9
+  imposta anni = []
+  imposta a = primo_anno
+  mentre a <= ultimo_anno
+    imposta anni = anni + [intero(a)]
+    imposta a = a + 1
+  fine
+  imposta richiesta = con(richiesta, {anni: anni})
+altrimenti
+  imposta mese_scorso = aggiungi_giorni("{{anno(oggi())}}-{{dividi(oggi(), "-")[1]}}-01", -1)
+  chiedi al data "Fino al" obbligatorio predefinito mese_scorso massimo oggi()
+  chiedi dal data "Dal" obbligatorio predefinito aggiungi_mesi(aggiungi_giorni(al, 1), -12) massimo al aiuto "Al massimo 18 mesi per volta"
+  imposta richiesta = con(richiesta, {dal: dal, al: al})
+fine
+esegui energia_collegamenti.leggi percorso {fonte: f.fonte} corpo richiesta come anteprima
+se cosa = "produzione" e non vuoto(anteprima.da_abbinare)
+  esegui patrimonio.voci percorso {tabella: "energia_impianti"} parametri {limite: 5000} come impianti
+  imposta scelti = {}
+  per ogni x in anteprima.da_abbinare
+    scegli i "Impianto di AURA per «{{x.descrizione}}»" da x.proposte + impianti.voci aiuto "{{x.messaggio}}. In cima le proposte. Vuoto per saltarlo"
+    se non vuoto(i)
+      imposta scelti = con(scelti, {"{{x.riferimento}}": i.id})
+    fine
+  fine
+  imposta richiesta = con(richiesta, {impianti: scelti})
+  esegui energia_collegamenti.leggi percorso {fonte: f.fonte} corpo richiesta come anteprima
+fine
+per ogni a in anteprima.avvisi
+  avviso a
+fine
+imposta da_salvare = 0
+imposta unita_salvate = "mesi di curve"
+se cosa = "consumi"
+  tabella anteprima.anni titolo "Consumi letti" colonne {"Vettore": "vettore", "Anno": "anno", "Righe": "righe"}
+  imposta da_salvare = anteprima.conteggi.nuove + anteprima.conteggi.aggiornate
+  imposta unita_salvate = "consumi"
+altrimenti
+  imposta righe = []
+  per ogni p in anteprima.punti
+    imposta nuovi = lunghezza(filtra(p.mesi, "esito", "nuovo")) + lunghezza(filtra(p.mesi, "esito", "aggiornato"))
+    imposta da_salvare = da_salvare + nuovi
+    imposta righe = righe + [{codice: p.codice, descrizione: p.descrizione, mesi: lunghezza(p.mesi), cambia: nuovi, nota: p.errore}]
+  fine
+  tabella righe titolo "Curve lette" colonne {"Punto": "codice", "Descrizione": "descrizione", "Mesi": "mesi", "Mesi che cambiano": "cambia", "Nota": "nota"}
+fine
+se da_salvare = 0
+  termina "Niente di nuovo da salvare da {{f.nome}}."
+fine
+esegui energia_collegamenti.leggi percorso {fonte: f.fonte} corpo con(richiesta, {conferma: vero}) come fatto
+mostra "Dati di {{f.nome}} salvati: {{da_salvare}} {{unita_salvate}}."
+
+
+procedura energia.collegamenti.codici_sedi
+titolo "Importa i codici con cui altri chiamano le sedi"
+descrizione "Carica la tabella dei codici vecchi e nuovi delle sedi: da quel momento le importazioni riconoscono le sedi da sole."
+pagine "energia.collegamenti#Codici delle sedi", energia.collegamenti
+permesso usa
+durata 6
+
+apri "energia.collegamenti#Codici delle sedi"
+chiama energia.importa.foglio con {tabella: "energia_codici_sede"} come esito
+mostra "Codici salvati: valgono da subito per tutte le importazioni di Energia."
+
+
+procedura energia.collegamenti.codici_controllo
+titolo "Controlla i codici abbinati alle sedi"
+descrizione "Trova codici che portano a sedi dismesse o non più valide e, se vuoi, li sposta sulla sede giusta."
+pagine "energia.collegamenti#Codici delle sedi"
+permesso usa
+durata 3
+
+esegui patrimonio.elenco percorso {tabella: "energia_codici_sede"} parametri {per_pagina: 1000, ordina: "riferimento"} come codici
+se vuoto(codici.righe)
+  termina "Non ci sono codici: importali con «Importa i codici con cui altri chiamano le sedi»."
+fine
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {per_pagina: 1000, ordina: "codice"} come sedi
+imposta dubbi = []
+per ogni c in codici.righe
+  imposta s = trova(sedi.righe, "id", c.sede_id)
+  se vuoto(s)
+    imposta dubbi = dubbi + [con(c, {nota: "sede non più valida"})]
+  altrimenti se s.dismessa
+    imposta dubbi = dubbi + [con(c, {nota: "sede dismessa: {{s.codice}} – {{s.denominazione}}"})]
+  fine
+fine
+se vuoto(dubbi)
+  termina "Tutti i {{codici.totale}} codici portano a sedi in uso."
+fine
+tabella dubbi titolo "Codici da rivedere" colonne {"Fonte": "fonte", "Codice o nome": "riferimento", "Problema": "nota"}
+scegli scelti "Quali sposti su un'altra sede?" da dubbi etichetta "{{voce.riferimento}} ({{voce.nota}})" multiplo aiuto "Vuoto se vanno bene così"
+imposta attive = filtra(sedi.righe, "dismessa", falso)
+imposta fatti = 0
+per ogni c in scelti
+  scegli s "Sede giusta per «{{c.riferimento}}»" da attive etichetta "{{voce.codice}} – {{voce.denominazione}}"
+  se non vuoto(s)
+    esegui patrimonio.modifica percorso {tabella: "energia_codici_sede", id_: c.id} corpo {sede_id: s.id}
+    imposta fatti = fatti + 1
+  fine
+fine
+mostra "{{fatti}} codici spostati, {{lunghezza(dubbi) - fatti}} lasciati com'erano."
+
+
+procedura energia.collegamenti.codici_impianti
+titolo "Abbina gli impianti ai codici di Elyx o Ento"
+descrizione "Mostra gli impianti in esercizio senza un codice nella fonte scelta e fa scrivere quello che la fonte usa, uno alla volta."
+pagine "energia.collegamenti#Codici degli impianti", energia.collegamenti
+permesso usa
+durata 4
+
+scegli fonte "Fonte" da [{f: "elyx", nome: "Elyx"}, {f: "ento", nome: "Ento"}] valore "f" etichetta "{{voce.nome}}" obbligatorio
+esegui patrimonio.elenco percorso {tabella: "energia_impianti"} parametri {"f.stato": "esercizio", per_pagina: 1000, ordina: "denominazione"} come impianti
+esegui patrimonio.elenco percorso {tabella: "energia_codici_impianto"} parametri {"f.fonte": fonte, per_pagina: 1000} come codici
+imposta senza = []
+per ogni i in impianti.righe
+  se non (i.id in estrai(codici.righe, "impianto_id"))
+    imposta senza = senza + [i]
+  fine
+fine
+se vuoto(senza)
+  termina "Tutti gli impianti in esercizio hanno già il codice, o non ce ne sono."
+fine
+scegli scelti "Impianti da abbinare" da senza etichetta "{{voce.denominazione}} – {{impianti.etichette.sede_id[testo(voce.sede_id)]}}" multiplo obbligatorio
+imposta fatti = 0
+per ogni i in scelti
+  chiedi riferimento testo "Codice o nome di «{{i.denominazione}}» nella fonte" massimo 200 predefinito se_vuoto(i.gaudi_impianto, i.censimp) aiuto "Vuoto per saltarlo"
+  se non vuoto(riferimento)
+    prova
+      esegui patrimonio.crea percorso {tabella: "energia_codici_impianto"} corpo {fonte: fonte, riferimento: riferimento, impianto_id: i.id}
+      imposta fatti = fatti + 1
+    se errore
+      avviso "{{i.denominazione}}: {{errore.messaggio}}"
+    fine
+  fine
+fine
+mostra "{{fatti}} impianti abbinati."
+
+
+procedura energia.collegamenti.fonte_prevale
+titolo "Scegli quale fonte prevale"
+descrizione "Mostra l'ordine delle fonti per curve e consumi e mette in cima quella che scegli; può farlo solo l'amministratore."
+pagine "energia.collegamenti#Impostazioni", energia.collegamenti
+permesso usa
+durata 2
+
+apri "energia.collegamenti#Impostazioni"
+esegui energia_collegamenti.impostazioni_leggi come r
+imposta righe = []
+per ogni o_ in r.ordini
+  imposta righe = righe + [{ambito: o_.etichetta, fonti: unisci(estrai(o_.fonti, "etichetta"), " → ")}]
+fine
+tabella righe titolo "Ordine delle fonti, prima quella che prevale" colonne {"Dati": "ambito", "Fonti": "fonti"}
+se non r.modificabile
+  termina "L'ordine lo cambia solo l'amministratore."
+fine
+scegli x "Per quali dati cambi l'ordine?" da r.ordini etichetta "{{voce.etichetta}}" obbligatorio
+scegli prima "Quale fonte deve prevalere?" da x.fonti valore "chiave" etichetta "{{voce.etichetta}}" obbligatorio predefinito x.fonti[0].chiave aiuto "Le altre completano solo ciò che manca. I dati già in archivio non cambiano finché non si rileggono"
+se prima = x.fonti[0].chiave
+  termina "{{x.fonti[0].etichetta}} prevale già."
+fine
+imposta ordine = [prima]
+per ogni f in x.fonti
+  se f.chiave != prima
+    imposta ordine = ordine + [f.chiave]
+  fine
+fine
+esegui energia_collegamenti.impostazioni_scrivi corpo {ordine: {"{{x.ambito}}": ordine}} come nuovo
+mostra "Ordine salvato per «{{x.etichetta}}»."
+
+
+procedura energia.collegamenti.senza_fonte
+titolo "Contatori non collegati a Elyx o Ento"
+descrizione "Elenca i contatori attivi senza il riferimento nella fonte scelta: per loro consumi e curve non arrivano da soli."
+pagine "energia.collegamenti#Impostazioni", energia.collegamenti, "energia.collegamenti#Elyx", "energia.collegamenti#Ento"
+permesso mostra
+durata 1
+
+scegli fonte "Fonte" da [{f: "id_elyx", nome: "Elyx"}, {f: "id_ento", nome: "Ento"}] etichetta "{{voce.nome}}" obbligatorio
+esegui patrimonio.elenco percorso {tabella: "energia_contatori"} parametri {"f.stato": "attivo", per_pagina: 1000, ordina: "codice"} come contatori
+imposta senza = []
+per ogni k in contatori.righe
+  se vuoto(k[fonte.f])
+    imposta senza = senza + [{vettore: k.vettore, codice: k.codice, sede: contatori.etichette.sede_id[testo(k.sede_id)], fornitore: k.fornitore}]
+  fine
+fine
+se contatori.totale > 1000
+  avviso "I contatori sono {{contatori.totale}}: ne ho letti i primi 1.000."
+fine
+se vuoto(senza)
+  termina "Tutti i {{contatori.totale}} contatori attivi sono collegati a {{fonte.nome}}."
+fine
+tabella senza titolo "Contatori senza {{fonte.nome}}" colonne {"Vettore": "vettore", "Codice": "codice", "Sede": "sede", "Fornitore": "fornitore"}
+mostra "{{lunghezza(senza)}} contatori su {{contatori.totale}} non sono collegati a {{fonte.nome}}."

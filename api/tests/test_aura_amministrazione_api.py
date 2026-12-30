@@ -237,7 +237,7 @@ class AuraAmministrazione(unittest.TestCase):
         self.assertEqual((voci["patrimonio.sedi"]["principale"], voci["patrimonio.sedi"]["etichetta"]), ("patrimonio", "Sedi"))
         self.assertEqual([v["etichetta"] for v in voci.values() if v["principale"] == "prevenzione_incendi"],
                          ["Sedi", "Adeguamento", "Attività soggette", "Scadenze", "Documenti VVF", "Elenco DPR 151", "SGSA",
-                          "Programma e risorse", "Documento di strategia", "Riferimenti"])  # fmt: skip
+                          "Programma e risorse", "Documento di strategia", "Riferimenti", "Macro"])  # fmt: skip
         self.assertFalse(any("guida" in k or v["etichetta"] == "Guida" for k, v in voci.items()))
         self.assertTrue(voci["patrimonio.sedi"]["memorizzata"] and not voci["patrimonio"]["memorizzata"])
         gruppi = {g["codice"]: g for g in risposta["gruppi"]}
@@ -246,7 +246,7 @@ class AuraAmministrazione(unittest.TestCase):
         # predefiniti (1/12/2026): Strumenti «Usa», Archivi, Amministrazione e Affitti «Inattivo», il resto «Mostra»
         for codice in ("VISITATORI", "PROVVEDITORE"):
             self.assertEqual(gruppi[codice]["voci"], {k: G.permesso_iniziale(codice, k) for k in G.FOGLIE})
-            self.assertEqual({gruppi[codice]["voci"][k] for k in G.FOGLIE if k.startswith("strumenti.")}, {"usa"})
+            self.assertEqual({gruppi[codice]["voci"][k] for k in G.FOGLIE if k.startswith("strumenti.") and k != "strumenti.macro"}, {"usa"})
             self.assertEqual({gruppi[codice]["voci"][k] for k in G.FOGLIE if k.startswith(("archivi.", "amministrazione.", "affitti."))},
                              {"inattivo"})  # fmt: skip
             self.assertEqual(gruppi[codice]["voci"]["patrimonio.sedi"], "mostra")
@@ -582,9 +582,10 @@ class AuraAmministrazione(unittest.TestCase):
         csv = ("codice;descrizione;padre;telefono;peo;pec;sede;responsabile;qualifica\n"
                "UT;Ufficio tecnico;;0543 1;ut@ausl.example.it;;Forlì;Anna Neri;Dirigente\n"
                "UT.1;Manutenzioni;UT;;;;;;\n")  # fmt: skip
-        carica = lambda testo: b.post("/api/v1/ente/strutture/importa", base_url=B, content_type="multipart/form-data",  # noqa: E731
-                                      data={"file": (io.BytesIO(testo.encode()), "strutture.csv")})  # fmt: skip
-        self.assertEqual(self._ok(carica(csv)), {"create": 2, "aggiornate": 0})
+        carica = lambda testo, conferma="1": b.post("/api/v1/ente/strutture/importa", base_url=B, content_type="multipart/form-data",  # noqa: E731
+                                      data={"file": (io.BytesIO(testo.encode()), "strutture.csv"), "conferma": conferma})  # fmt: skip
+        r = self._ok(carica(csv))
+        self.assertEqual((r["create"], r["aggiornate"], r["scritto"]), (2, 0, True))
         strutture = {s["codice"]: s for s in self._ok(b.get("/api/v1/ente/strutture", base_url=B))}
         self.assertEqual((strutture["UT"]["peo"], strutture["UT"]["responsabile"]), ("ut@ausl.example.it", "Anna Neri"))
         # utenti: freccia verso la struttura
@@ -596,7 +597,19 @@ class AuraAmministrazione(unittest.TestCase):
         esportato = b.get("/api/v1/ente/strutture/esporta", base_url=B).data.decode("utf-8-sig")
         self.assertIn("UT.1;Manutenzioni;UT;", esportato)
         self.assertIn("Anna Neri;Dirigente", esportato)
-        self.assertEqual(self._ok(carica(esportato.replace("Anna Neri", "Paolo Gialli"))), {"create": 0, "aggiornate": 2})
+        r = self._ok(carica(esportato.replace("Anna Neri", "Paolo Gialli"), ""))  # anteprima: non cambia niente
+        self.assertEqual((r["scritto"], r["invariate"], r["differenze"]), (False, 1, [
+            {"codice": "UT", "descrizione": "Ufficio tecnico", "nuova": False, "cambi": [{"campo": "responsabile", "prima": "Anna Neri", "dopo": "Paolo Gialli"}]}]))
+        self.assertIn("Anna Neri", b.get("/api/v1/ente/strutture/esporta", base_url=B).data.decode("utf-8-sig"))
+        r = self._ok(carica(esportato.replace("Anna Neri", "Paolo Gialli")))
+        self.assertEqual((r["create"], r["aggiornate"]), (0, 2))
+        # senza la colonna «padre» la gerarchia resta, e lo si dice
+        r = self._ok(carica("codice;descrizione\nUT.1;Manutenzioni e impianti\nUT;Ufficio tecnico\nNUOVA;Una nuova\n"))
+        self.assertEqual([d["codice"] for d in r["differenze"]], ["UT.1", "NUOVA"])
+        self.assertEqual(len(r["avvisi"]), 2)
+        strutture = {s["codice"]: s for s in self._ok(b.get("/api/v1/ente/strutture", base_url=B))}
+        self.assertEqual((strutture["UT.1"]["padre_id"], strutture["NUOVA"]["padre_id"]), (strutture["UT"]["id"], None))
+        self.assertEqual(b.delete(f"/api/v1/ente/strutture/{strutture['NUOVA']['id']}", base_url=B).status_code, 204)
         self.assertEqual(self._utente(b, "operaio", B)["struttura_id"], strutture["UT.1"]["id"])
         strutture = {s["codice"]: s for s in self._ok(b.get("/api/v1/ente/strutture", base_url=B))}
         self.assertEqual(strutture["UT"]["responsabile"], "Paolo Gialli")

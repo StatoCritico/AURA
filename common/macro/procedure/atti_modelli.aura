@@ -1,0 +1,300 @@
+# Atti → Modelli e checklist: pacchetti, copie, bozze, proposte, checklist.
+
+procedura atti.modelli.installa
+titolo "Installa o aggiorna i modelli standard"
+descrizione "Carica il pacchetto dei modelli, mostra che cosa è nuovo o in conflitto con le tue modifiche e lo importa come decidi tu."
+pagine atti.modelli, "atti.modelli#Modelli di atto", "atti.modelli#Specificità"
+permesso usa
+durata 5
+
+mostra "Serve il file .zip del pacchetto (modelli standard, dichiarazioni, certificati o affitti)."
+carica pacchetto "Il pacchetto" tipi "zip" obbligatorio
+esegui pacchetti.carica file {file: pacchetto} come p
+imposta cambiano = []
+imposta conflitti = []
+per ogni v in p.analisi_json
+  se v.stato != "INVARIATO" e v.stato != "ALLINEATO"
+    imposta cambiano = cambiano + [v]
+  fine
+  se v.stato = "CONFLITTO"
+    imposta conflitti = conflitti + [v]
+  fine
+fine
+mostra "«{{p.nome}}» versione {{p.versione}}: {{lunghezza(p.analisi_json)}} contenuti, {{lunghezza(cambiano)}} da aggiornare o aggiungere, {{lunghezza(conflitti)}} in conflitto con le modifiche dell'ente."
+se vuoto(cambiano)
+  esegui pacchetti.annulla percorso {pacchetto_id: p.id}
+  termina "È già tutto aggiornato: non c'è niente da importare."
+fine
+tabella cambiano titolo "Che cosa cambia" colonne {"Tipo": "tipo", "Codice": "codice", "Titolo": "titolo", "Stato": "stato", "Azione proposta": "azione", "Nota": "nota"}
+imposta decisioni = {}
+se non vuoto(conflitti)
+  scegli sostituire "Quali contenuti modificati dall'ente sostituisco con lo standard?" da conflitti etichetta "{{voce.titolo}} ({{voce.tipo}})" multiplo aiuto "Vuoto: restano tutti come li ha scritti l'ente"
+  per ogni v in sostituire
+    imposta decisioni = con(decisioni, {"{{v.chiave}}": "applica"})
+  fine
+fine
+imposta ambito = nullo
+se non vuoto(filtra(cambiano, "tipo", "processo"))
+  scegli ambito "Che tipo di ente è?" da [{codice: "COMUNE", nome: "Comune"}, {codice: "PROVINCIA", nome: "Provincia o città metropolitana"}, {codice: "AZIENDA_SANITARIA", nome: "Azienda sanitaria"}] valore "codice" etichetta "{{voce.nome}}" aiuto "I processi degli altri tipi non si importano; quelli comuni a tutti gli enti sì. Vuoto: tutti"
+fine
+esegui pacchetti.importa_pacchetto percorso {pacchetto_id: p.id} corpo {decisioni: decisioni, ambito: ambito} come fatto
+imposta r = fatto.resoconto_json
+se non vuoto(r.errori)
+  avviso "Non importati: {{unisci(r.errori, "; ")}}"
+fine
+se non vuoto(r.avvisi)
+  avviso "Da guardare: {{unisci(r.avvisi, "; ")}}"
+fine
+apri "atti.modelli"
+mostra "Pacchetto importato: {{lunghezza(r.applicati)}} contenuti applicati, {{lunghezza(r.mantenuti)}} mantenuti com'erano."
+
+
+procedura atti.modelli.copia
+titolo "Crea un modello partendo da uno simile"
+descrizione "Copia un modello di atto, una specificità o una checklist con un codice nuovo, lo lascia in bozza e ti accompagna fino alla pubblicazione."
+pagine "atti.modelli#Specificità", "atti.modelli#Modelli di atto", "atti.modelli#Checklist", atti.modelli
+permesso usa
+durata 10
+
+esegui editor.elenco come tutto
+scegli tipo "Che cosa vuoi creare?" da [{codice: "modello", nome: "Un modello di atto", elenco: tutto.modelli}, {codice: "modulo", nome: "Una specificità", elenco: tutto.moduli}, {codice: "checklist", nome: "Una checklist", elenco: tutto.checklist}] etichetta "{{voce.nome}}" obbligatorio
+scegli origine "Da quale parto?" da filtra(tipo.elenco, "stato", "ABILITATO") etichetta "{{voce.titolo}} ({{voce.codice}})" aiuto "Vuoto: parto da zero"
+chiedi codice testo "Codice nuovo" obbligatorio formato "^[A-Z0-9_-]{2,100}$" aiuto "Maiuscole, cifre, _ e -: per esempio DETERMINA_PROROGA. Non si cambia più"
+mentre non vuoto(trova(tipo.elenco, "codice", codice))
+  avviso "Il codice {{codice}} è già usato."
+  chiedi codice testo "Codice nuovo" obbligatorio formato "^[A-Z0-9_-]{2,100}$"
+fine
+esegui editor.nuovo percorso {tipo: tipo.codice} corpo {codice: codice, copia_da: origine.codice} come creato
+se non vuoto(origine) e tipo.codice != "modulo"
+  esegui editor.dettaglio percorso {tipo: tipo.codice, codice: codice} come d
+  chiedi titolo testo "Titolo" obbligatorio predefinito "{{origine.titolo}} (copia)" massimo 255
+  esegui editor.salva_bozza percorso {tipo: tipo.codice, codice: codice} corpo {definizione: con(d.bozza.definizione, {titolo: titolo})} come salvata
+fine
+apri "atti.modelli"
+istruzione "Apri «{{codice}}» nell'elenco, modifica testi, domande e campi e guarda l'anteprima. La bozza si salva da sola."
+chiama atti.modelli.pubblica con {tipo: tipo.codice, codice: codice}
+
+
+procedura atti.modelli.pubblica
+titolo "Controlla e pubblica le bozze"
+descrizione "Mostra i modelli e le checklist in modifica, chi li ha in mano, gli errori da correggere e pubblica quelli pronti."
+pagine atti.modelli, "atti.modelli#Modelli di atto", "atti.modelli#Specificità", "atti.modelli#Checklist"
+permesso usa
+durata 3
+parametri tipo, codice
+
+se vuoto(codice)
+  esegui editor.elenco come tutto
+  imposta bozze = filtra(tutto.modelli + tutto.moduli + tutto.checklist, "stato", "IN_REDAZIONE")
+  se vuoto(bozze)
+    termina "Nessuna bozza aperta."
+  fine
+  tabella bozze titolo "Bozze aperte" colonne {"Tipo": "tipo", "Codice": "codice", "Titolo": "titolo", "In mano a": "redazione.autore", "Dal": "{{data_it(voce.redazione.dal)}}"}
+  scegli bozza "Quale controllo?" da bozze etichetta "{{voce.titolo}} ({{voce.codice}})" obbligatorio
+  imposta tipo = bozza.tipo
+  imposta codice = bozza.codice
+fine
+esegui editor.dettaglio percorso {tipo: tipo, codice: codice} come d
+se vuoto(d.bozza)
+  termina "Per {{codice}} non c'è una bozza."
+fine
+esegui editor.controlla_definizione percorso {tipo: tipo, codice: codice} corpo {definizione: d.bozza.definizione} come esito
+se non vuoto(esito.avvisi)
+  imposta righe = []
+  per ogni a in esito.avvisi
+    imposta righe = righe + [{testo: a}]
+  fine
+  tabella righe titolo "Avvisi (non impediscono di pubblicare)" colonne {"Avviso": "testo"}
+fine
+se non vuoto(esito.errori)
+  imposta righe = []
+  per ogni a in esito.errori
+    imposta righe = righe + [{testo: a}]
+  fine
+  tabella righe titolo "Errori da correggere" colonne {"Errore": "testo"}
+  apri "atti.modelli"
+  termina "Correggi gli errori di {{codice}} e riparti da «Controlla e pubblica le bozze»."
+fine
+se non vuoto(d.pubblicata)
+  esegui editor.confronta_definizione percorso {tipo: tipo, codice: codice} corpo {definizione: d.bozza.definizione, con: "pubblicata"} come diff
+  mostra "Differenze dalla versione {{d.pubblicata.versione}}: {{lunghezza(diff.differenze)}}."
+fine
+conferma "La bozza di {{codice}} non ha errori. La pubblico?" come va
+se non va
+  termina "La bozza resta aperta."
+fine
+prova
+  esegui editor.pubblica percorso {tipo: tipo, codice: codice} come fatto
+se errore
+  termina "Non pubblicata: {{errore.messaggio}}. La pubblicazione la fa l'amministratore."
+fine
+apri "atti.modelli"
+mostra "{{codice}} pubblicato, versione {{fatto.versione}}. Vale per gli atti nuovi: quelli già iniziati restano sulla versione di prima."
+
+
+procedura atti.modelli.coerenza
+titolo "Controlla che ogni modello abbia la sua checklist"
+descrizione "Trova modelli e specificità senza checklist, tipi di atto senza checklist generale e contenuti diversi dallo standard."
+pagine atti.modelli, "atti.modelli#Modelli di atto", "atti.modelli#Specificità", "atti.modelli#Checklist"
+permesso mostra
+durata 1
+
+esegui editor.elenco come tutto
+esegui modelli.elenco come modelli
+esegui checklists.elenco come schede
+imposta righe = []
+per ogni m in modelli
+  se vuoto(trova(schede, "modello", m.codice))
+    imposta righe = righe + [{oggetto: m.titolo, codice: m.codice, nota: "Modello senza checklist"}]
+  fine
+fine
+per ogni m in filtra(tutto.moduli, "stato", "ABILITATO")
+  se vuoto(trova(schede, "modulo", m.codice))
+    imposta righe = righe + [{oggetto: m.titolo, codice: m.codice, nota: "Specificità senza checklist"}]
+  fine
+fine
+per ogni t in unici(estrai(modelli, "tipologia_atto"))
+  imposta generale = falso
+  per ogni s in filtra(schede, "tipologia_atto", t)
+    se vuoto(s.modello) e vuoto(s.modulo)
+      imposta generale = vero
+    fine
+  fine
+  se non generale
+    imposta righe = righe + [{oggetto: "Tipo di atto {{t}}", codice: t, nota: "Manca la checklist generale"}]
+  fine
+fine
+per ogni v in filtra(tutto.modelli + tutto.moduli + tutto.checklist, "modificato", vero)
+  imposta righe = righe + [{oggetto: v.titolo, codice: v.codice, nota: "Diverso dallo standard: i pacchetti nuovi chiederanno che cosa tenere"}]
+fine
+se vuoto(righe)
+  termina "Tutto a posto: {{lunghezza(modelli)}} modelli e {{lunghezza(schede)}} checklist."
+fine
+tabella righe titolo "Da guardare" colonne {"Contenuto": "oggetto", "Codice": "codice", "Che cosa": "nota"}
+mostra "{{lunghezza(righe)}} segnalazioni. Per una checklist che manca usa «Scrivi una checklist nuova»."
+
+
+procedura atti.modelli.proposte
+titolo "Decidi sulle proposte di modifica ai modelli"
+descrizione "Mostra una per una le modifiche proposte da chi scrive gli atti, con il testo di prima e di dopo, e registra la tua decisione."
+pagine "atti.modelli#Modelli di atto", atti.modelli
+permesso usa
+durata 4
+
+esegui editor.elenco_proposte come proposte
+se vuoto(proposte)
+  termina "Nessuna proposta da esaminare."
+fine
+mostra "{{lunghezza(proposte)}} proposte aperte."
+imposta accolte = []
+imposta respinte = 0
+per ogni p in proposte
+  tabella [p] titolo "{{p.modello}}, capoverso {{p.capoverso}} – proposta di {{p.autore}}" colonne {"Testo di oggi": "testo_attuale", "Testo proposto": "testo_proposto", "Motivo": "motivazione"}
+  scegli decisione "Che cosa ne fai?" da [{codice: "dopo", nome: "Ci penso dopo"}, {codice: "ACCOLTA", nome: "La accolgo"}, {codice: "RESPINTA", nome: "La respingo"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "dopo"
+  se decisione != "dopo"
+    chiedi nota testo "Nota per chi l'ha proposta"
+    esegui editor.gestisci_proposta percorso {proposta_id: p.id} corpo {stato: decisione, nota: nota}
+    se decisione = "ACCOLTA"
+      imposta accolte = accolte + [p]
+    altrimenti
+      imposta respinte = respinte + 1
+    fine
+  fine
+fine
+se vuoto(accolte)
+  termina "Proposte respinte: {{respinte}}. Nessuna accolta."
+fine
+tabella accolte titolo "Testi da riportare nei modelli" colonne {"Modello": "modello", "Capoverso": "capoverso", "Testo nuovo": "testo_proposto"}
+apri "atti.modelli#Modelli di atto"
+istruzione "Accogliere una proposta non cambia da solo il modello: apri ogni modello dell'elenco, incolla il testo nuovo nel capoverso indicato, poi pubblica con «Controlla e pubblica le bozze»."
+
+
+procedura atti.modelli.checklist_nuova
+titolo "Scrivi una checklist nuova"
+descrizione "Chiede a che cosa si applica e i controlli uno per uno, poi la salva: vale dalla prossima verifica."
+pagine "atti.modelli#Checklist", atti.modelli
+permesso usa
+durata 8
+
+esegui norme.tipologie come tipologie
+se vuoto(tipologie)
+  termina "Non ci sono tipi di atto: arrivano con il pacchetto dei modelli standard."
+fine
+scegli tipologia "Tipo di atto" da tipologie valore "codice" etichetta "{{voce.descrizione}}" obbligatorio
+scegli ambito "A quali atti si applica?" da [{codice: "generale", nome: "A tutti gli atti di questo tipo"}, {codice: "modello", nome: "A un solo modello"}, {codice: "modulo", nome: "A una specificità"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio
+esegui editor.elenco come tutto
+imposta modello = nullo
+imposta modulo = nullo
+se ambito = "modello"
+  scegli modello "Quale modello?" da filtra(tutto.modelli, "stato", "ABILITATO") valore "codice" etichetta "{{voce.titolo}}" obbligatorio
+altrimenti se ambito = "modulo"
+  scegli modulo "Quale specificità?" da filtra(tutto.moduli, "stato", "ABILITATO") valore "codice" etichetta "{{voce.titolo}}" obbligatorio
+fine
+chiedi titolo testo "Titolo" obbligatorio massimo 255
+chiedi codice testo "Codice" obbligatorio formato "^[A-Z0-9_-]{2,100}$" aiuto "Maiuscole, cifre, _ e -: per esempio SCHEDA_PROROGHE"
+chiedi descrizione testo_lungo "A che cosa serve"
+imposta elementi = []
+imposta altro = vero
+mentre altro
+  chiedi nome testo "Controllo {{lunghezza(elementi) + 1}}: titolo" obbligatorio massimo 255 aiuto "Breve, per esempio «Copertura finanziaria»"
+  chiedi regola testo_lungo "Controllo {{lunghezza(elementi) + 1}}: che cosa verificare" obbligatorio aiuto "Una frase precisa, per esempio: verifica che l'atto indichi capitolo, importo e anno di spesa"
+  chiedi serve si_no "Vale sempre?" predefinito vero aiuto "No: un esito negativo è solo un suggerimento"
+  imposta elementi = elementi + [{titolo: nome, regola: regola, obbligatorio: serve}]
+  conferma "Aggiungi un altro controllo?" come altro
+fine
+tabella elementi titolo "Controlli" colonne {"Controllo": "titolo", "Che cosa verifica": "regola", "Obbligatorio": "obbligatorio"}
+conferma "Salvo la checklist «{{titolo}}» con {{lunghezza(elementi)}} controlli?"
+esegui checklists.crea corpo {codice: codice, titolo: titolo, tipologia_atto: tipologia, modello: modello, modulo: modulo, descrizione: descrizione, elementi: elementi} come scheda
+apri "atti.modelli#Checklist"
+mostra "Checklist {{scheda.codice}} in uso da adesso."
+
+
+procedura atti.modelli.checklist_aggiungi
+titolo "Aggiungi un controllo a una checklist"
+descrizione "Aggiunge una o più verifiche a una checklist esistente e ne pubblica la versione nuova; le verifiche già fatte restano com'erano."
+pagine "atti.modelli#Checklist"
+permesso usa
+durata 3
+
+esegui checklists.elenco come schede
+se vuoto(schede)
+  termina "Non ci sono checklist: usa «Scrivi una checklist nuova»."
+fine
+scegli s "Quale checklist?" da schede etichetta "{{voce.titolo}} ({{voce.codice}})" obbligatorio
+tabella s.elementi titolo "Controlli di oggi, versione {{s.versione}}" colonne {"N.": "ordine", "Controllo": "titolo", "Che cosa verifica": "regola"}
+# la versione nuova parte dalla definizione pubblicata, che contiene anche i capoversi collegati
+esegui editor.dettaglio percorso {tipo: "checklist", codice: s.codice} come d
+imposta elementi = d.pubblicata.definizione.elementi
+imposta prima = lunghezza(elementi)
+imposta altro = vero
+mentre altro
+  chiedi nome testo "Controllo nuovo: titolo" obbligatorio massimo 255
+  chiedi regola testo_lungo "Che cosa verificare" obbligatorio
+  chiedi serve si_no "Vale sempre?" predefinito vero
+  imposta elementi = elementi + [{titolo: nome, regola: regola, obbligatorio: serve}]
+  conferma "Aggiungi un altro controllo?" come altro
+fine
+esegui checklists.nuova_versione percorso {codice: s.codice} corpo {titolo: s.titolo, tipologia_atto: s.tipologia_atto, modello: s.modello, modulo: s.modulo, descrizione: s.descrizione, elementi: elementi} come nuova
+apri "atti.modelli#Checklist"
+mostra "«{{nuova.titolo}}» versione {{nuova.versione}}: {{lunghezza(elementi) - prima}} controlli aggiunti."
+
+
+procedura atti.modelli.esporta
+titolo "Fai una copia di tutti i modelli"
+descrizione "Scarica modelli, specificità e checklist in un pacchetto .zip, da conservare o caricare in un'altra installazione."
+pagine atti.modelli, "atti.modelli#Specificità", "atti.modelli#Modelli di atto"
+permesso mostra
+durata 1
+
+esegui editor.elenco come tutto
+imposta aperte = filtra(tutto.modelli + tutto.moduli + tutto.checklist, "stato", "IN_REDAZIONE")
+se non vuoto(aperte)
+  avviso "{{lunghezza(aperte)}} bozze non pubblicate non entrano nella copia: {{unisci(estrai(aperte, "codice"), ", ")}}."
+fine
+prova
+  esegui pacchetti.esporta_configurazione come copia
+se errore
+  termina "Copia non riuscita: {{errore.messaggio}}. La può fare solo l'amministratore."
+fine
+scarica copia "Modelli e checklist {{data_it(oggi())}}"
+mostra "Copia pronta: {{lunghezza(tutto.modelli)}} modelli, {{lunghezza(tutto.moduli)}} specificità, {{lunghezza(tutto.checklist)}} checklist."

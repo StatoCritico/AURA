@@ -18,11 +18,19 @@ class VocePermessi {
   final String? principale;
 
   bool get isPrincipale => principale == null;
+
+  /// La riga «Macro» di una voce (30/12/2026): solo il permesso delle sue procedure guidate, senza scheda. In Strumenti «Macro» è
+  /// anche una scheda e qui non conta. Inattivo: niente procedure in quella voce; mostra: solo di sola lettura; usa: tutte.
+  bool get rigaMacro => principale != null && principale != 'strumenti' && chiave == '$principale.macro';
 }
 
+/// Le righe «Macro» delle voci ([VocePermessi.rigaMacro]).
+final vociSoloMacro = {for (final v in vociMenu) if (v.rigaMacro) v.chiave};
+
 /// Voci che sono solo un permesso, senza una scheda propria (20/12/2026): «Presa in carico» abilita
-/// nella scheda «Nuovi affidamenti» la sezione degli amministrativi (attivazione dei contratti).
-const vociSoloPermesso = {'contratti.presa_in_carico'};
+/// nella scheda «Nuovi affidamenti» la sezione degli amministrativi (attivazione dei contratti); le righe «Macro» abilitano le
+/// procedure guidate della loro voce.
+final vociSoloPermesso = {'contratti.presa_in_carico', ...vociSoloMacro};
 
 /// Voci di tutti gli utenti, che non si regolano nei Gruppi (SEMPRE in common/gruppi.py).
 const vociSempre = {'home'};
@@ -39,6 +47,7 @@ const vociMenu = <VocePermessi>[
   VocePermessi('patrimonio.catasto', 'Catasto', 'patrimonio'),
   VocePermessi('patrimonio.visure', 'Visure', 'patrimonio'),
   VocePermessi('patrimonio.rendicontazioni', 'Rendicontazioni', 'patrimonio'),
+  VocePermessi('patrimonio.macro', 'Macro', 'patrimonio'),
   VocePermessi('contratti', 'Contratti', null),
   VocePermessi('contratti.contratti', 'Contratti', 'contratti'),
   VocePermessi('contratti.proposte', 'Nuovi affidamenti', 'contratti'),
@@ -50,6 +59,7 @@ const vociMenu = <VocePermessi>[
   VocePermessi('contratti.categorie', 'Categorie', 'contratti'),
   VocePermessi('contratti.operatori', 'Operatori', 'contratti'),
   VocePermessi('contratti.assistenti', 'Assistenti', 'contratti'),
+  VocePermessi('contratti.macro', 'Macro', 'contratti'),
   VocePermessi('atti', 'Atti', null),
   VocePermessi('atti.miei_atti', 'I miei atti', 'atti'),
   VocePermessi('atti.assistente', 'Assistente', 'atti'),
@@ -57,6 +67,7 @@ const vociMenu = <VocePermessi>[
   VocePermessi('atti.libreria', 'Libreria normativa', 'atti'),
   VocePermessi('atti.controllo', 'Controllo atti', 'atti'),
   VocePermessi('atti.modelli', 'Modelli e checklist', 'atti'),
+  VocePermessi('atti.macro', 'Macro', 'atti'),
   VocePermessi('procedimento', 'Procedimento', null), // 23/12/2026
   VocePermessi('procedimento.quadro', 'Quadro economico', 'procedimento'),
   VocePermessi('procedimento.collegamenti', 'Collegamenti', 'procedimento'),
@@ -67,6 +78,7 @@ const vociMenu = <VocePermessi>[
   VocePermessi('procedimento.revisione', 'Revisione prezzi', 'procedimento'),
   VocePermessi('procedimento.riepilogo', 'Riepilogo', 'procedimento'),
   VocePermessi('procedimento.certificato', 'CRE e collaudo', 'procedimento'),
+  VocePermessi('procedimento.macro', 'Macro', 'procedimento'),
   VocePermessi('contabilita', 'Contabilità', null),
   VocePermessi('contabilita.riepilogo', 'Riepilogo', 'contabilita'),
   VocePermessi('contabilita.fatture', 'Fatture', 'contabilita'),
@@ -76,6 +88,7 @@ const vociMenu = <VocePermessi>[
   VocePermessi('contabilita.revisione', 'Revisione prezzi', 'contabilita'),
   VocePermessi('contabilita.prezzari', 'Prezzari', 'contabilita'),
   VocePermessi('contabilita.collegamento', 'Gestionale contabile', 'contabilita'),
+  VocePermessi('contabilita.macro', 'Macro', 'contabilita'),
   VocePermessi('bim', 'BIM', null),
   VocePermessi('bim.sedi', 'Sedi', 'bim'),
   VocePermessi('bim.modelli', 'Modelli', 'bim'),
@@ -86,6 +99,7 @@ const vociMenu = <VocePermessi>[
   VocePermessi('bim.cantiere', 'Cantiere e BCF', 'bim'),
   VocePermessi('bim.acdat', 'ACDat', 'bim'),
   VocePermessi('bim.configurazione', 'Configurazione', 'bim'),
+  VocePermessi('bim.macro', 'Macro', 'bim'),
   VocePermessi('affitti', 'Affitti', null),
   VocePermessi('affitti.quadro', 'Quadro', 'affitti'),
   VocePermessi('affitti.scadenze', 'Scadenze', 'affitti'),
@@ -97,6 +111,7 @@ const vociMenu = <VocePermessi>[
   VocePermessi('affitti.aste', 'Aste', 'affitti'),
   VocePermessi('affitti.indici', 'Indici', 'affitti'),
   VocePermessi('affitti.documenti', 'Modelli', 'affitti'),
+  VocePermessi('affitti.macro', 'Macro', 'affitti'),
   VocePermessi('manutenzione', 'Manutenzione', null),
   VocePermessi('manutenzione.sedi', 'Sedi', 'manutenzione'),
   VocePermessi('manutenzione.padiglioni', 'Padiglioni', 'manutenzione'),
@@ -122,6 +137,7 @@ const vociMenu = <VocePermessi>[
   VocePermessi('manutenzione.registro_eventi', 'Registro eventi', 'manutenzione'),
   VocePermessi('manutenzione.sanitaria', 'Accreditamento', 'manutenzione'),
   VocePermessi('manutenzione.referenti', 'Referenti', 'manutenzione'),
+  VocePermessi('manutenzione.macro', 'Macro', 'manutenzione'),
   VocePermessi('prevenzione_incendi', 'Prev. incendi', null),
   VocePermessi('prevenzione_incendi.sedi', 'Sedi', 'prevenzione_incendi'),
   VocePermessi('prevenzione_incendi.adeguamento', 'Adeguamento', 'prevenzione_incendi'),
@@ -133,6 +149,7 @@ const vociMenu = <VocePermessi>[
   VocePermessi('prevenzione_incendi.programma', 'Programma e risorse', 'prevenzione_incendi'),
   VocePermessi('prevenzione_incendi.documento', 'Documento di strategia', 'prevenzione_incendi'),
   VocePermessi('prevenzione_incendi.riferimenti', 'Riferimenti', 'prevenzione_incendi'),
+  VocePermessi('prevenzione_incendi.macro', 'Macro', 'prevenzione_incendi'),
   VocePermessi('energia', 'Energia', null),
   VocePermessi('energia.sedi', 'Sedi', 'energia'),
   VocePermessi('energia.ape', 'APE', 'energia'),
@@ -150,6 +167,7 @@ const vociMenu = <VocePermessi>[
   VocePermessi('energia.arera', 'ARERA', 'energia'),
   VocePermessi('energia.rendicontazioni', 'Rendicontazioni', 'energia'),
   VocePermessi('energia.collegamenti', 'Collegamenti', 'energia'),
+  VocePermessi('energia.macro', 'Macro', 'energia'),
   VocePermessi('archivi', 'Archivi', null),
   VocePermessi('archivi.pacchetti', 'Pacchetti', 'archivi'),
   VocePermessi('archivi.censimento_mef', 'Censimento MEF', 'archivi'),
@@ -161,15 +179,18 @@ const vociMenu = <VocePermessi>[
   VocePermessi('archivi.ricerca_web', 'Ricerca web', 'archivi'),
   VocePermessi('archivi.webhook', 'Webhook', 'archivi'),
   VocePermessi('archivi.percorsi', 'Percorsi', 'archivi'),
+  VocePermessi('archivi.macro', 'Macro', 'archivi'),
   VocePermessi('trasparenza', 'Trasparenza', null),
   VocePermessi('trasparenza.obblighi', 'Obblighi', 'trasparenza'),
   VocePermessi('trasparenza.contratti', 'Contratti pubblicati', 'trasparenza'),
   VocePermessi('trasparenza.verifiche_anac', 'Verifiche ANAC', 'trasparenza'),
   VocePermessi('trasparenza.anticorruzione', 'Anticorruzione', 'trasparenza'),
   VocePermessi('trasparenza.performance', 'Performance', 'trasparenza'),
+  VocePermessi('trasparenza.macro', 'Macro', 'trasparenza'),
   VocePermessi('strumenti', 'Strumenti', null),
   VocePermessi('strumenti.da_pdf', 'Da PDF a documento modificabile', 'strumenti'),
   VocePermessi('strumenti.feedback', 'Ricerche e feedback', 'strumenti'),
+  VocePermessi('strumenti.macro', 'Macro', 'strumenti'),
   VocePermessi('amministrazione', 'Amministrazione', null),
   // Accesso; Organizzazione (da profilo a dati per gli atti); Configurazione (da percorsi a stato dei servizi); le altre
   VocePermessi('amministrazione.accesso', 'Accesso', 'amministrazione'),
@@ -186,15 +207,16 @@ const vociMenu = <VocePermessi>[
   VocePermessi('amministrazione.riservatezza', 'Riservatezza', 'amministrazione'),
   VocePermessi('amministrazione.registro_ia', 'Registro IA', 'amministrazione'), // S2: solo l'amministratore
   VocePermessi('amministrazione.pacchetti', 'Pacchetti', 'amministrazione'),
+  VocePermessi('amministrazione.macro', 'Macro', 'amministrazione'),
 ];
 
-/// Le schede della voce principale [chiave], nell'ordine della barra (vuoto: senza schede).
-List<VocePermessi> schedeDi(String chiave) => [for (final v in vociMenu) if (v.principale == chiave) v];
+/// Le schede della voce principale [chiave], nell'ordine della barra (vuoto: senza schede). Senza la riga «Macro».
+List<VocePermessi> schedeDi(String chiave) => [for (final v in vociMenu) if (v.principale == chiave && !v.rigaMacro) v];
 
 /// Chiave della scheda [etichetta] della voce principale [principale]; null se non c'è.
 String? chiaveScheda(String principale, String etichetta) {
   for (final v in vociMenu) {
-    if (v.principale == principale && v.etichetta == etichetta) return v.chiave;
+    if (v.principale == principale && v.etichetta == etichetta && !v.rigaMacro) return v.chiave;
   }
   return null;
 }

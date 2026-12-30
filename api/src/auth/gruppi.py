@@ -36,7 +36,7 @@ li compone:
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from functools import wraps
 from http import HTTPStatus
 from typing import Any
@@ -46,6 +46,7 @@ from flask import g, request
 from deps import autenticato, db
 from web import ErroreApi
 from common import gruppi as G
+from common.models import Gruppo, Ruolo
 
 log = logging.getLogger("atti_api.auth")
 
@@ -62,14 +63,24 @@ async def verifica_voce(chiavi: str | tuple[str, ...], livello: str) -> None:
     """Errore 403 se l'utente della richiesta non ha [livello] su nessuna delle [chiavi]."""
     chiavi = (chiavi,) if isinstance(chiavi, str) else chiavi
     permessi = []
+    # con più alternative i permessi si leggono una volta sola
+    voci = (await G.voci_utente(db(), g.utente))[1] if len(chiavi) > 1 and Ruolo.ADMIN not in (g.utente.ruoli or []) else None
     for chiave in chiavi:
-        permesso = await G.permesso_utente(db(), g.utente, chiave)
+        permesso = voci.get(chiave, G.INATTIVO) if voci is not None else await G.permesso_utente(db(), g.utente, chiave)
         if G.basta(permesso, livello):
             return
         permessi.append(permesso)
     log.debug("Utente %s: voci %s %s, richiesto %s", g.utente.username, chiavi, permessi, livello)
     sola_lettura = livello == G.USA and G.MOSTRA in permessi
     raise ErroreApi(HTTPStatus.FORBIDDEN, SOLO_CONSULTAZIONE if sola_lettura else NON_DISPONIBILE)
+
+
+async def nei_gruppi(codici: Collection[str]) -> bool:
+    """L'utente della richiesta è Admin o in uno dei gruppi con questi codici: per ciò che spetta a un gruppo e non a un permesso."""
+    if Ruolo.ADMIN in (g.utente.ruoli or []):
+        return True
+    gruppo = await db().get(Gruppo, g.utente.gruppo_id) if g.utente.gruppo_id else None
+    return gruppo is not None and gruppo.codice in codici
 
 
 def _chiavi(voce: str | tuple[str, ...], scheda, kwargs: dict[str, Any]) -> tuple[str, ...]:

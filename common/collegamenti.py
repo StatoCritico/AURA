@@ -36,7 +36,7 @@ def percorso(voce: str, *schede: str, id: int | str | None = None, oggetto: str 
     """Il percorso senza il nome del server; [oggetto] è la segnalazione o l'approvazione del BIM da aprire. Una voce o una prima scheda che non esiste è un errore di chi scrive il codice."""
     if voce not in gruppi.PRINCIPALI:
         raise ValueError(f"Voce del menu sconosciuta: {voce}")
-    note = {pezzo(e) for _, e, p in gruppi.VOCI_MENU if p == voce} | {pezzo(g) for g in GRUPPI.get(voce, ())}
+    note = {pezzo(e) for k, e, p in gruppi.VOCI_MENU if p == voce and k not in gruppi.RIGHE_MACRO} | {pezzo(g) for g in GRUPPI.get(voce, ())}
     if schede and note and pezzo(schede[0]) not in note:
         raise ValueError(f"Scheda sconosciuta in {voce}: {schede[0]}")
     base = "/vai/" + "/".join([pezzo(voce), *(pezzo(s) for s in schede)])

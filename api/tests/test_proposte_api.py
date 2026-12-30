@@ -291,6 +291,13 @@ class ProposteApi(_Base):
         self.assertIn("valore_complessivo", s["errori"])
         self._p(rup, "put", f"/proposte/{pid}", {"importo_opzioni": 10000})
         # Invia giusto: inviata, e-mail agli Attivatori (scelto amm.uno: non amm.due)
+        # un raggruppamento è rifiutato all'invio come lo sarebbe all'attivazione (30/12/2026)
+        buono = self._p(rup, "put", f"/proposte/{pid}", {"cpv_rup": "45000000-7"})["cpv_rup"]
+        self.assertEqual(buono, "45000000-7")
+        r = rup.post(PP + f"/proposte/{pid}/invia", base_url=ENTE)
+        self.assertEqual((r.status_code, list(r.get_json()["errori"])), (422, ["cpv_rup"]))
+        self.assertIn("raggruppamento", r.get_json()["errori"]["cpv_rup"])
+        self._p(rup, "put", f"/proposte/{pid}", {"cpv_rup": "45261000-4"})
         i = self._p(rup, "post", f"/proposte/{pid}/invia")
         self.assertEqual(i["stato"], "inviata")
         self.assertIn("AURA – nuovo affidamento da Rup Uno: si può procedere", self._email("amm.uno@esempio.it"))

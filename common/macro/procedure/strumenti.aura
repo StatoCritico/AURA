@@ -1,0 +1,450 @@
+# Strumenti: PDF modificabili, ricerche e feedback, macro.
+
+procedura strumenti.da_pdf.converti
+titolo "Trasforma uno o più PDF in documenti modificabili"
+descrizione "Carica i PDF, anche firmati o scansionati, li converte in Word o OpenDocument uno dopo l'altro e te li dà da scaricare."
+pagine strumenti.da_pdf, strumenti
+permesso usa
+durata 5
+
+carica documenti "PDF da convertire" tipi "pdf, p7m" multiplo obbligatorio aiuto "Anche firmati (.p7m). Dalle scansioni il testo si ricava con la lettura ottica"
+scegli formato "Formato" da [{nome: "docx", etichetta: "Word (.docx)"}, {nome: "odt", etichetta: "OpenDocument (.odt)"}] valore "nome" obbligatorio predefinito "docx"
+imposta righe = []
+per ogni d in documenti
+  prova
+    esegui strumenti.nuova_conversione modulo {formato: formato} file {file: d} come lavoro
+    attendi strumenti.stato_conversione percorso {lavoro_id: lavoro.id} come lavoro finche lavoro.stato = "completata" o lavoro.stato = "errore" ogni 3 massimo 1800
+    se lavoro.stato = "completata"
+      esegui strumenti.scarica_conversione percorso {lavoro_id: lavoro.id} come pronto
+      scarica pronto
+      imposta righe = righe + [{nome: d.nome, esito: "pronto", pagine: lavoro.risultato.pagine, ocr: lavoro.risultato.pagine_ocr}]
+    altrimenti
+      imposta righe = righe + [{nome: d.nome, esito: lavoro.errore, pagine: nullo, ocr: nullo}]
+    fine
+  se errore
+    imposta righe = righe + [{nome: d.nome, esito: errore.messaggio, pagine: nullo, ocr: nullo}]
+  fine
+fine
+tabella righe titolo "Conversioni" colonne {"PDF": "nome", "Esito": "esito", "Pagine": "pagine", "Pagine lette con OCR": "ocr"}
+imposta lette = 0
+per ogni r in righe
+  imposta lette = lette + se_vuoto(r.ocr, 0)
+fine
+se lette > 0
+  avviso "{{lette}} pagine erano immagini: rileggi il testo, la lettura ottica può sbagliare numeri e accenti."
+fine
+mostra "Il documento convertito serve per lavorarci: il valore legale resta quello del PDF originale."
+
+
+procedura strumenti.da_pdf.ritira
+titolo "Ritira le conversioni di oggi"
+descrizione "Scarica insieme tutti i documenti già pronti e spiega come rimediare a quelli non riusciti. Dopo un giorno si cancellano da soli."
+pagine strumenti.da_pdf, strumenti
+permesso usa
+durata 1
+
+esegui strumenti.elenco_conversioni come elenco
+se vuoto(elenco.conversioni)
+  termina "Nessuna conversione nell'ultimo giorno."
+fine
+imposta pronte = filtra(elenco.conversioni, "stato", "completata")
+imposta fallite = filtra(elenco.conversioni, "stato", "errore")
+se non vuoto(pronte)
+  scegli quali "Documenti da scaricare" da pronte etichetta "{{voce.risultato.nome}} (da {{voce.nome_file}})" multiplo predefinito pronte
+  per ogni c in quali
+    prova
+      esegui strumenti.scarica_conversione percorso {lavoro_id: c.id} come documento
+      scarica documento
+    se errore
+      avviso "{{c.nome_file}}: {{errore.messaggio}}"
+    fine
+  fine
+fine
+se non vuoto(fallite)
+  tabella fallite titolo "Non riuscite" colonne {"PDF": "nome_file", "Motivo": "errore"}
+  mostra "Se il PDF è protetto da password, salvane una copia senza protezione; se è molto grande, dividilo. Poi usa «Trasforma uno o più PDF in documenti modificabili»."
+fine
+imposta in_attesa = lunghezza(elenco.conversioni) - lunghezza(pronte) - lunghezza(fallite)
+se in_attesa > 0
+  mostra "{{in_attesa}} conversioni sono ancora in corso."
+fine
+
+
+procedura strumenti.da_pdf.pulisci
+titolo "Cancella subito i documenti convertiti"
+descrizione "Toglie dal server i PDF caricati e i documenti prodotti senza aspettare la cancellazione automatica: utile se contengono dati riservati."
+pagine strumenti.da_pdf
+permesso usa
+durata 1
+
+esegui strumenti.elenco_conversioni come elenco
+se vuoto(elenco.conversioni)
+  termina "Non c'è niente da cancellare."
+fine
+scegli via "Conversioni da cancellare" da elenco.conversioni etichetta "{{voce.nome_file}} – {{voce.stato}}, {{data_it(voce.creato_il)}}" multiplo obbligatorio predefinito elenco.conversioni aiuto "Scarica prima i documenti che ti servono"
+per ogni c in via
+  esegui strumenti.elimina_conversione percorso {lavoro_id: c.id}
+fine
+mostra "{{lunghezza(via)}} conversioni cancellate, con i loro file."
+
+
+procedura strumenti.feedback.senza_risposta
+titolo "Rimedia alle ricerche che non hanno trovato risposta"
+descrizione "Parte dalle domande più frequenti rimaste senza risposta e segna quelle sistemate, con che cosa hai cambiato."
+pagine "strumenti.feedback#Senza risposta", strumenti.feedback, strumenti
+permesso usa
+durata 5
+
+esegui ricerche.ambiti come ambiti
+esegui ricerche.senza_risposta come gruppi
+se vuoto(gruppi)
+  termina "Nessuna ricerca senza risposta da gestire."
+fine
+imposta righe = []
+per ogni g in gruppi
+  imposta righe = righe + [con(g, {dove: se_vuoto(trova(ambiti, "id", g.ambito).descrizione, g.ambito)})]
+fine
+tabella righe titolo "Ricerche senza risposta" colonne {"Domanda": "testo", "Dove": "dove", "Volte": "volte", "Da gestire": "da_gestire", "Dai cittadini": "pubbliche", "Altri modi di chiederla": "{{unisci(voce.varianti, "; ")}}", "Ultima": "ultima"}
+scegli g "Quale sistemi adesso?" da righe etichetta "«{{voce.testo}}», {{voce.volte}} volte in {{voce.dove}}" obbligatorio aiuto "Le prime sono le più frequenti"
+apri "strumenti.feedback#Senza risposta"
+istruzione "Le persone hanno cercato: {{unisci(g.varianti, "; ")}}.\nCerca la scheda che risponde in {{g.dove}} e aggiungi quelle parole al titolo o alla descrizione; se la scheda non c'è, valuta di crearla. Poi premi «Fatto»."
+chiedi nota testo_lungo "Che cosa hai cambiato?" obbligatorio massimo 2000 aiuto "Per esempio: aggiunta la parola «morosità» alla descrizione del procedimento"
+esegui ricerche.gestisci_gruppo corpo {ambito: g.ambito, chiave: g.chiave, nota: nota} come r
+mostra "{{r.gestite}} ricerche segnate gestite. Se qualcuno la cerca ancora senza trovarla, ricompare."
+
+
+procedura strumenti.feedback.scarica_senza_risposta
+titolo "Scarica le domande senza risposta di un periodo"
+descrizione "Prepara il foglio delle ricerche andate a vuoto, da discutere con chi cura le schede dei procedimenti."
+pagine "strumenti.feedback#Senza risposta", strumenti.feedback
+permesso usa
+durata 1
+
+chiedi da data "Dal" obbligatorio predefinito aggiungi_mesi(oggi(), -3) massimo oggi()
+chiedi a data "Al" obbligatorio predefinito oggi() minimo da
+esegui ricerche.ambiti come ambiti
+scegli ambito "Ambito" da ambiti valore "id" etichetta "{{voce.descrizione}}" aiuto "Vuoto: tutti"
+scegli chi "Chi ha cercato" da ["Tutti", "Solo cittadini", "Solo utenti interni"] obbligatorio predefinito "Tutti"
+chiedi gestite si_no "Anche quelle già gestite?" predefinito falso
+imposta pubblica = nullo
+se chi != "Tutti"
+  imposta pubblica = chi = "Solo cittadini"
+fine
+esegui ricerche.senza_risposta parametri {da: da, a: a, gestite: gestite, ambito: ambito, pubblica: pubblica} come gruppi
+se vuoto(gruppi)
+  termina "Nessuna ricerca senza risposta in questo periodo."
+fine
+esegui ricerche.esporta_senza_risposta parametri {da: da, a: a, gestite: gestite, ambito: ambito, pubblica: pubblica} come foglio
+scarica foglio "Ricerche senza risposta {{data_it(da)}} - {{data_it(a)}}"
+mostra "{{lunghezza(gruppi)}} domande diverse, cercate in tutto {{somma(gruppi, "volte")}} volte."
+
+
+procedura strumenti.feedback.gestisci
+titolo "Rispondi ai giudizi di cittadini e colleghi"
+descrizione "Prende i feedback ancora aperti, prima le segnalazioni di accessibilità con un'e-mail a cui rispondere, e li segna gestiti con una nota."
+pagine "strumenti.feedback#Feedback", strumenti.feedback, strumenti
+permesso usa
+durata 5
+
+esegui ricerche.elenco_feedback come aperti
+imposta da_gestire = []
+per ogni f in filtra(aperti, "tipo", "ACCESSIBILITA")
+  imposta da_gestire = da_gestire + [f]
+fine
+per ogni f in aperti
+  se f.tipo != "ACCESSIBILITA" e (non f.utile o non vuoto(f.commento))
+    imposta da_gestire = da_gestire + [f]
+  fine
+fine
+se vuoto(da_gestire)
+  termina "Nessun feedback da gestire: {{lunghezza(aperti)}} aperti, tutti positivi e senza commento."
+fine
+tabella da_gestire titolo "Feedback da gestire" colonne {"Su": "tipo", "Pagina o ricerca": "{{se_vuoto(voce.riferimento, voce.testo)}}", "Utile": "{{voce.utile}}", "Commento": "commento", "E-mail per la risposta": "contatto", "Quando": "quando"}
+scegli scelti "Quali gestisci?" da da_gestire etichetta "{{se_vuoto(voce.riferimento, voce.testo)}}: {{se_vuoto(voce.commento, "non utile")}}" multiplo obbligatorio
+apri "strumenti.feedback#Feedback"
+imposta segnati = 0
+per ogni f in scelti
+  se non vuoto(f.contatto)
+    istruzione "Chi ha segnalato aspetta una risposta a {{f.contatto}}.\nPagina: {{f.riferimento}}\nProblema: {{f.commento}}\nRispondi dalla tua posta, poi premi «Fatto»."
+  fine
+  chiedi nota testo_lungo "Che cosa hai fatto per «{{se_vuoto(f.riferimento, f.testo)}}»?" massimo 2000 aiuto "Commento: {{se_vuoto(f.commento, "nessuno")}}. Vuoto: lo lascio aperto"
+  se non vuoto(nota)
+    esegui ricerche.gestisci_feedback percorso {feedback_id: f.id} corpo {nota: nota}
+    imposta segnati = segnati + 1
+  fine
+fine
+mostra "{{segnati}} feedback segnati gestiti su {{lunghezza(scelti)}}."
+
+
+procedura strumenti.feedback.scarica
+titolo "Scarica i feedback di un periodo"
+descrizione "Prepara il foglio dei giudizi, tutti o solo i negativi, per la relazione sulla qualità dei servizi o dell'accessibilità."
+pagine "strumenti.feedback#Feedback", strumenti.feedback, "strumenti.feedback#Riepilogo"
+permesso usa
+durata 1
+
+chiedi da data "Dal" obbligatorio predefinito "{{anno(oggi())}}-01-01" massimo oggi()
+chiedi a data "Al" obbligatorio predefinito oggi() minimo da
+scegli tipo "Quali" da [{nome: nullo, etichetta: "Tutti"}, {nome: "RICERCA", etichetta: "Sulle ricerche"}, {nome: "SCHEDA", etichetta: "Sulle schede"}, {nome: "ACCESSIBILITA", etichetta: "Segnalazioni di accessibilità"}] valore "nome" aiuto "Vuoto: tutti"
+chiedi negativi si_no "Solo quelli negativi?" predefinito falso
+imposta utile = nullo
+se negativi
+  imposta utile = falso
+fine
+esegui ricerche.elenco_feedback parametri {da: da, a: a, gestite: vero, tipo: tipo, utile: utile} come elenco
+se vuoto(elenco)
+  termina "Nessun feedback in questo periodo."
+fine
+esegui ricerche.esporta_feedback parametri {da: da, a: a, gestite: vero, tipo: tipo, utile: utile} come foglio
+scarica foglio "Feedback {{data_it(da)}} - {{data_it(a)}}"
+mostra "{{lunghezza(elenco)}} feedback, di cui {{lunghezza(filtra(elenco, "gestito_il", nullo))}} ancora da gestire."
+avviso "Il foglio contiene gli indirizzi e-mail lasciati da chi ha segnalato: non pubblicarlo così com'è."
+
+
+procedura strumenti.feedback.andamento
+titolo "Come vanno le ricerche mese per mese"
+descrizione "Quante ricerche trovano risposta, quanti giudizi sono positivi e quali schede ricevono più critiche, con il confronto fra i mesi."
+pagine strumenti.feedback, "strumenti.feedback#Riepilogo", "strumenti.feedback#Senza risposta", strumenti
+permesso usa
+durata 1
+
+chiedi da data "Dal" obbligatorio predefinito aggiungi_mesi(oggi(), -6) massimo oggi()
+scegli chi "Chi" da ["Tutti", "Solo cittadini", "Solo utenti interni"] obbligatorio predefinito "Tutti"
+imposta pubblica = nullo
+se chi != "Tutti"
+  imposta pubblica = chi = "Solo cittadini"
+fine
+esegui ricerche.riepilogo parametri {da: da, pubblica: pubblica} come r
+se vuoto(r.mesi)
+  termina "Nessuna ricerca né feedback dal {{data_it(da)}}."
+fine
+imposta righe = []
+per ogni m in r.mesi
+  imposta quota = nullo
+  se m.ricerche > 0
+    imposta quota = arrotonda(100 * m.trovate / m.ricerche)
+  fine
+  imposta righe = righe + [con(m, {quota: quota})]
+fine
+tabella righe titolo "Mese per mese" colonne {"Mese": "mese", "Ricerche": "ricerche", "Con risposta": "trovate", "% con risposta": "quota", "Senza risposta": "senza_risposta", "Giudizi positivi": "utili", "Negativi": "non_utili"}
+imposta fatte = somma(r.mesi, "ricerche")
+se fatte > 0
+  mostra "In tutto {{fatte}} ricerche, {{arrotonda(100 * somma(r.mesi, "trovate") / fatte)}}% con risposta."
+fine
+se vuoto(r.schede_non_utili)
+  mostra "Nessuna scheda ha ricevuto giudizi negativi."
+altrimenti
+  tabella r.schede_non_utili titolo "Schede da migliorare" colonne {"Scheda": "riferimento", "Giudizi negativi": "volte"}
+fine
+
+
+procedura strumenti.feedback.scheda_da_migliorare
+titolo "Migliora la scheda che riceve più critiche"
+descrizione "Mette insieme i commenti sulla scheda peggiore, ti guida nella correzione e chiude i feedback che la riguardano."
+pagine "strumenti.feedback#Riepilogo", "strumenti.feedback#Feedback"
+permesso usa
+durata 5
+
+esegui ricerche.elenco_feedback parametri {tipo: "SCHEDA", utile: falso} come aperti
+se vuoto(aperti)
+  termina "Nessun giudizio negativo aperto sulle schede."
+fine
+imposta schede = []
+per ogni n in unici(estrai(aperti, "riferimento"))
+  imposta schede = schede + [{nome: n, volte: lunghezza(filtra(aperti, "riferimento", n))}]
+fine
+scegli s "Scheda" da ordina(schede, "volte", vero) etichetta "{{se_vuoto(voce.nome, "senza titolo")}} ({{voce.volte}} critiche)" obbligatorio
+imposta suoi = filtra(aperti, "riferimento", s.nome)
+tabella suoi titolo "Che cosa dicono di «{{s.nome}}»" colonne {"Commento": "commento", "Quando": "quando", "Da un cittadino": "{{voce.pubblica}}"}
+istruzione "Apri la scheda «{{s.nome}}» nella voce dove si modifica e correggila tenendo conto dei commenti. Poi torna qui e premi «Fatto»."
+chiedi nota testo_lungo "Che cosa hai cambiato?" obbligatorio massimo 2000
+per ogni f in suoi
+  esegui ricerche.gestisci_feedback percorso {feedback_id: f.id} corpo {nota: nota}
+fine
+mostra "{{lunghezza(suoi)}} feedback chiusi con la stessa nota."
+
+
+procedura strumenti.macro.prima
+titolo "Scrivi la tua prima macro"
+descrizione "Scegli che cosa deve fare e su quale tabella: ottieni il testo già pronto da incollare nell'editor, provare e salvare."
+pagine "strumenti.macro#Le mie macro", strumenti.macro, strumenti
+permesso usa
+durata 8
+
+scegli che "Che cosa deve fare?" da [{nome: "mancano", etichetta: "Trovare le righe a cui manca un dato"}, {nome: "elenco", etichetta: "Preparare un elenco filtrato da scaricare"}, {nome: "aggiorna", etichetta: "Cambiare lo stesso dato in più righe"}] valore "nome" obbligatorio
+scegli t "Su quale tabella?" da [{nome: "sedi", etichetta: "Sedi", pagina: "patrimonio.sedi", titolo: "denominazione"}, {nome: "padiglioni", etichetta: "Padiglioni", pagina: "patrimonio.padiglioni", titolo: "nome"}, {nome: "comuni", etichetta: "Comuni", pagina: "patrimonio.comuni", titolo: "denominazione"}] obbligatorio aiuto "Per le altre tabelle basta poi cambiare il nome nel testo"
+imposta campi = {sedi: ["indirizzo", "localita", "centro_costo", "note"], padiglioni: ["nome", "indirizzo", "centro_costo", "note"], comuni: ["provincia", "note"]}
+scegli campo "Quale dato?" da campi[t.nome] obbligatorio
+chiedi titolo testo "Titolo della macro" obbligatorio massimo 200 predefinito "{{t.etichetta}}: {{campo}}" aiuto "Quello che leggerai nell'elenco"
+chiedi codice testo "Codice" obbligatorio formato "^mia\.[a-z0-9_]+$" predefinito "mia.{{t.nome}}_{{campo}}" aiuto "Comincia con «mia.», poi minuscole, cifre e _"
+
+imposta permesso_macro = "mostra"
+se che = "aggiorna"
+  imposta permesso_macro = "usa"
+fine
+imposta testo_macro = "procedura {{codice}}\ntitolo \"{{titolo}}\"\npagine {{t.pagina}}\npermesso {{permesso_macro}}\n\n# legge le righe della tabella\nesegui patrimonio.elenco percorso {tabella: \"{{t.nome}}\"} parametri {per_pagina: 1000} come elenco\n"
+imposta colonne = "colonne {\"Codice\": \"codice\", \"Nome\": \"{{t.titolo}}\", \"Dato\": \"{{campo}}\"}"
+se t.nome = "comuni"
+  imposta colonne = "colonne {\"Nome\": \"{{t.titolo}}\", \"Dato\": \"{{campo}}\"}"
+fine
+se che = "mancano"
+  imposta testo_macro = testo_macro + "imposta vuote = filtra(elenco.righe, \"{{campo}}\", nullo)\ntabella vuote titolo \"Senza {{campo}}\" {{colonne}}\nmostra \"Righe da completare: \" + lunghezza(vuote)\n"
+altrimenti se che = "elenco"
+  imposta testo_macro = testo_macro + "scegli valore \"Quale valore?\" da unici(estrai(elenco.righe, \"{{campo}}\"))\nimposta trovate = filtra(elenco.righe, \"{{campo}}\", valore)\ntabella trovate titolo \"Elenco\" {{colonne}}\nmostra \"Righe trovate: \" + lunghezza(trovate)\n"
+altrimenti
+  imposta testo_macro = testo_macro + "scegli righe \"Quali?\" da elenco.righe multiplo obbligatorio\nchiedi nuovo testo \"Nuovo valore\" obbligatorio\nconferma \"Cambio il dato nelle righe scelte?\"\nper ogni r in righe\n  esegui patrimonio.modifica percorso {tabella: \"{{t.nome}}\", id_: r.id} corpo {\"{{campo}}\": nuovo}\nfine\nmostra \"Fatto.\"\n"
+fine
+mostra "{{testo_macro}}"
+apri "strumenti.macro#Le mie macro"
+istruzione "1. Copia il testo qui sopra.\n2. Premi «Nuova macro», cancella il testo di esempio e incolla il tuo.\n3. Guarda sotto l'editor: se una riga è sbagliata c'è scritto quale e perché.\n4. Premi «Salva».\nPoi premi «Fatto»: la prova si fa dopo, perché avviarla chiude questa procedura."
+mostra "Adesso avviala dal pulsante ▶ dell'elenco, o dal pulsante «Procedure» nella pagina {{t.etichetta}}. Le righe che cominciano con # sono note tue: AURA non le legge."
+se che = "aggiorna"
+  avviso "Questa macro scrive nei dati: la prima volta scegli una sola riga e controlla il risultato."
+fine
+
+
+procedura strumenti.macro.duplica
+titolo "Adatta una procedura già pronta al tuo ufficio"
+descrizione "Parti da una procedura che fa quasi quello che ti serve: duplicala, togli le domande a cui rispondi sempre allo stesso modo e salvala come tua."
+pagine "strumenti.macro#Procedure", "strumenti.macro#Le mie macro", strumenti.macro
+permesso usa
+durata 10
+
+apri "strumenti.macro#Procedure"
+istruzione "Cerca la procedura per parola (per esempio «scadenze» o «importa»), aprila per leggerne il testo e controlla che sia quella giusta. Poi dal menu «Altre azioni» scegli «Duplica»: si apre una copia tua, l'originale non cambia."
+scegli modifiche "Che cosa vuoi cambiare?" da [{nome: "domanda", etichetta: "Togliere una domanda e usare sempre la stessa risposta"}, {nome: "colonne", etichetta: "Cambiare le colonne di una tabella"}, {nome: "filtro", etichetta: "Lavorare solo su una parte dei dati"}, {nome: "pagina", etichetta: "Farla comparire in un'altra pagina"}] valore "nome" multiplo obbligatorio
+se "domanda" in modifiche
+  istruzione "Trova la riga che comincia con «chiedi» o «scegli», per esempio:\nchiedi anno numero \"Anno\" obbligatorio\ne sostituiscila con il valore fisso:\nimposta anno = 2027\nI testi vanno fra virgolette doppie. Per una scelta serve il valore, non l'etichetta: di solito un numero (id)."
+fine
+se "colonne" in modifiche
+  istruzione "Trova la riga «tabella … colonne {…}». Ogni colonna è \"Titolo\": \"campo\". Togli quelle che non servono o aggiungine: i nomi dei campi li trovi negli «Aiuti» a destra, cercando l'operazione che legge i dati."
+fine
+se "filtro" in modifiche
+  istruzione "Dopo la riga che legge i dati aggiungi, per esempio:\nimposta righe = filtra(sedi.righe, \"categoria\", \"ospedale\")\ne più sotto usa «righe» al posto di «sedi.righe»."
+fine
+se "pagina" in modifiche
+  istruzione "Nella riga «pagine» aggiungi la chiave della pagina, separata da virgola: per esempio patrimonio.sedi. Per una sottoscheda: \"energia.arera#Indagini\", fra virgolette."
+fine
+istruzione "Cambia titolo e descrizione, così la riconosci dall'originale. Se sotto l'editor non ci sono errori premi «Salva», poi «Fatto»."
+mostra "La tua copia è in «Le mie macro». Quando AURA aggiorna le procedure pronte, la tua resta com'è."
+
+
+procedura strumenti.macro.assistente
+titolo "Fatti scrivere una macro dall'assistente"
+descrizione "Ti aiuta a descrivere il lavoro in modo chiaro, prepara la richiesta da dare all'assistente e dice che cosa controllare nella bozza."
+pagine "strumenti.macro#Le mie macro", strumenti.macro
+permesso usa
+durata 8
+
+chiedi scopo testo_lungo "Che cosa deve fare la macro?" obbligatorio minimo 15 aiuto "Il risultato, non i passaggi. Per esempio: elencare gli impianti con la verifica scaduta di una sede"
+chiedi dati testo "Dove sono i dati in AURA?" obbligatorio aiuto "La pagina che apri di solito, per esempio Manutenzione → Ascensori"
+chiedi domande testo_lungo "Che cosa ti deve chiedere?" aiuto "Per esempio: la sede e la data entro cui scade. Facoltativo"
+scegli fine_lavoro "Come deve finire?" da ["Con una tabella da scaricare", "Con un documento da scaricare", "Scrivendo dei dati in AURA", "Portandomi alla pagina giusta"] obbligatorio
+imposta richiesta = "{{scopo}} I dati sono in {{dati}}. Alla fine: {{minuscolo(fine_lavoro)}}."
+se non vuoto(domande)
+  imposta richiesta = "{{richiesta}} Chiedimi prima: {{domande}}."
+fine
+se fine_lavoro = "Scrivendo dei dati in AURA"
+  imposta richiesta = "{{richiesta}} Mostrami che cosa cambierà e chiedi conferma prima di scrivere."
+fine
+imposta richiesta = "{{richiesta}} Se non c'è niente da mostrare dillo e fermati."
+mostra "{{richiesta}}"
+apri "strumenti.macro#Le mie macro"
+istruzione "1. Copia la richiesta qui sopra.\n2. Premi «Nuova macro» e a destra scegli «Assistente» (se non c'è, l'assistente non è attivo per il tuo gruppo: usa «Scrivi la tua prima macro»).\n3. Incolla la richiesta e premi «Scrivi la bozza».\n4. Leggi la spiegazione e la bozza, poi «Metti nell'editor»."
+istruzione "Prima di salvare controlla:\n- le tabelle e le pagine sono quelle giuste;\n- dove compare «modifica», «crea» o «elimina» c'è una domanda o una conferma prima;\n- sotto l'editor non ci sono errori.\nPoi salva e premi «Fatto»."
+mostra "L'assistente non esegue né salva niente da solo: la macro parte solo quando la avvii tu, con i tuoi permessi."
+
+
+procedura strumenti.macro.condividi
+titolo "Dai una macro ai colleghi"
+descrizione "Prepara la macro per gli altri: domande chiare, pagina giusta, prova con un altro utente, e poi la condivisione da parte dell'amministratore."
+pagine "strumenti.macro#Le mie macro", "strumenti.macro#Procedure"
+permesso usa
+durata 8
+
+apri "strumenti.macro#Le mie macro"
+istruzione "Apri la macro da condividere e rileggila come se non l'avessi scritta tu:\n- il titolo dice il risultato e la descrizione è di una o due frasi;\n- ogni domanda non ovvia ha un «aiuto»;\n- non ci sono valori che vanno bene solo per te (la tua sede, il tuo nome, un anno scritto fisso);\n- la riga «permesso» è «usa» se scrive dati, «mostra» se legge soltanto."
+istruzione "Nella riga «pagine» metti la pagina dove i colleghi la cercherebbero: comparirà lì, nel pulsante «Procedure». Salva."
+istruzione "Avviala una volta con dati veri ma innocui e prova anche a sbagliare: risposta vuota, elenco senza righe. Se si ferma con un messaggio incomprensibile, aggiungi un «se vuoto(…)» con «termina». Per fare la prova questa procedura si interrompe: la ritrovi in «Esecuzioni»."
+chiedi amministratore si_no "Sei amministratore?" predefinito falso
+se amministratore
+  istruzione "In «Le mie macro», dal menu «Altre azioni» della macro scegli «Condividi con l'ente»."
+  mostra "Condivisa: ognuno la esegue con i propri permessi. Per ritirarla usa «Togli la condivisione»."
+altrimenti
+  mostra "La condivisione la fa un amministratore: mandagli il testo della macro (aprila e copialo) e digli in quale pagina deve comparire."
+fine
+
+
+procedura strumenti.macro.trova
+titolo "Trova la procedura per il lavoro che devi fare"
+descrizione "Due domande per arrivare alla pagina e alle parole giuste da cercare fra le procedure già pronte."
+pagine strumenti, "strumenti.macro#Procedure", strumenti.macro
+permesso mostra
+durata 2
+
+scegli lavoro "Che lavoro è?" da [{nome: "importa", etichetta: "Caricare dati da un file o da una banca dati"}, {nome: "scad", etichetta: "Vedere che cosa scade o è scaduto"}, {nome: "manca", etichetta: "Trovare i dati che mancano"}, {nome: "scarica", etichetta: "Preparare un elenco o un documento"}, {nome: "nuov", etichetta: "Inserire qualcosa di nuovo"}, {nome: "collega", etichetta: "Collegare o configurare un servizio"}] obbligatorio
+scegli voce_menu "Di quale voce del menu?" da ["Patrimonio", "Contratti", "Atti", "Contabilità", "Manutenzione", "Energia", "Prev. incendi", "BIM", "Archivi", "Trasparenza", "Affitti", "Amministrazione", "Strumenti"] obbligatorio
+apri "strumenti.macro#Procedure"
+istruzione "1. Scrivi «{{lavoro.nome}}» nella casella Cerca.\n2. Apri il gruppo «{{voce_menu}}».\n3. Clicca una procedura per leggere che cosa fa; quelle con «chiede conferma» si fermano prima di scrivere.\n4. Se non c'è quello che cerchi, cancella la parola e guarda tutto il gruppo."
+mostra "La prossima volta fai prima così: apri la pagina {{voce_menu}} che ti serve e premi «Procedure» in alto: trovi solo quelle di quella pagina. Si può chiedere anche alla Chat AI, con parole tue."
+
+
+procedura strumenti.macro.errori
+titolo "Capisci perché una procedura si è fermata"
+descrizione "Dal messaggio di errore alla soluzione: permessi, dati sbagliati, servizio spento, macro da correggere o esecuzione interrotta a metà."
+pagine strumenti.macro, "strumenti.macro#Esecuzioni", "strumenti.macro#Le mie macro"
+permesso mostra
+durata 3
+
+apri "strumenti.macro#Esecuzioni"
+istruzione "Trova l'esecuzione con l'errore e leggi il messaggio (premendo «Vedi» si vedono tutti i passi già fatti). Poi premi «Fatto»."
+scegli caso "Che cosa dice, più o meno?" da [{nome: "permesso", etichetta: "Permesso mancante, non autorizzato, vietato"}, {nome: "servizio", etichetta: "Non risponde, non configurato, non raggiungibile"}, {nome: "attesa", etichetta: "Tempo di attesa finito"}, {nome: "dati", etichetta: "Obbligatorio, non valido, esiste già, non trovato"}, {nome: "macro", etichetta: "Variabile, campo, istruzione o espressione"}, {nome: "verifica", etichetta: "«Da verificare»: Ripeti o Salta"}] valore "nome" obbligatorio
+se caso = "permesso"
+  mostra "Il tuo gruppo non può fare quell'operazione, neanche a mano. Chiedi all'amministratore il permesso «Usa» sulla voce indicata nel messaggio (Amministrazione → Gruppi). La procedura poi si riavvia."
+altrimenti se caso = "servizio"
+  mostra "La procedura è giusta, ma un servizio esterno o del server è spento. Riprova fra qualche minuto con «Riprendi»: riparte da dove era. Se continua, avvisa chi gestisce il server e riporta il messaggio per intero."
+altrimenti se caso = "attesa"
+  mostra "Il lavoro sul server non è finito in tempo, ma può essere ancora in corso: guarda la pagina interessata prima di ripetere, per non avviarlo due volte. Poi «Riprendi»."
+altrimenti se caso = "dati"
+  mostra "Un valore non va bene. Correggilo nella pagina (o nel foglio che hai caricato) e avvia di nuovo la procedura: i passi già fatti restano, quindi controlla di non inserire due volte la stessa riga."
+altrimenti se caso = "macro"
+  apri "strumenti.macro#Le mie macro"
+  mostra "È un errore nel testo della macro. Se è tua, aprila: l'editor segna la riga. Un campo scritto male vale «nullo»: controlla i nomi negli «Aiuti». Se è una procedura pronta di AURA, segnalalo a chi segue AURA con codice e messaggio."
+altrimenti
+  mostra "Il server si è interrotto mentre la procedura scriveva. Apri la pagina e guarda se la modifica c'è: se c'è scegli «Salta», se non c'è «Ripeti». AURA non ripete mai una scrittura da sola."
+fine
+
+
+procedura strumenti.macro.riprendi
+titolo "Riprendi o chiudi le procedure lasciate a metà"
+descrizione "Come ritrovare quelle in sospeso, capire a che punto erano e decidere se finirle o annullarle senza lasciare dati a metà."
+pagine "strumenti.macro#Esecuzioni"
+permesso mostra
+durata 4
+
+apri "strumenti.macro#Esecuzioni"
+istruzione "Nell'elenco, quelle con il pulsante «Riprendi» sono in sospeso. Guarda «ultimo passo»: quelle vecchie di settimane di solito conviene annullarle e ricominciare, perché i dati nel frattempo sono cambiati.\nSegna quali vuoi finire, poi premi «Fatto»."
+istruzione "Per ogni procedura da annullare premi la ✕: quello che ha già scritto resta, quindi se si è fermata dopo una scrittura controlla la pagina e completa a mano."
+mostra "Per finire le altre premi «Riprendi»: si riapre dalla domanda a cui eri arrivato. Riprendendone una, questa guida si chiude."
+
+
+procedura strumenti.macro.conserva
+titolo "Conserva la prova di quello che ha fatto una procedura"
+descrizione "I file si cancellano dopo 7 giorni e le esecuzioni dopo 90: ecco come salvare elenco, tabelle e documenti prima."
+pagine "strumenti.macro#Esecuzioni"
+permesso mostra
+durata 4
+
+apri "strumenti.macro#Esecuzioni"
+scegli che "Che cosa vuoi conservare?" da ["L'elenco delle procedure eseguite", "I file e le tabelle di una procedura"] obbligatorio
+se che = "L'elenco delle procedure eseguite"
+  istruzione "Premi «Scarica» in alto e scegli Excel, OpenDocument o CSV: ci sono titolo, stato, date ed errori di tutte le esecuzioni. Salvalo nella cartella dell'ufficio con la data nel nome: {{data_it(oggi())}}."
+altrimenti
+  istruzione "Premi «Vedi» sulla procedura, poi:\n- per ogni tabella «Scarica»;\n- per ogni documento il pulsante con il suo nome.\nSe sono passati più di 7 giorni i documenti non ci sono più: vanno rifatti avviando di nuovo la procedura."
+fine
+chiedi ogni_mese si_no "È una cosa che devi fare ogni mese?" predefinito falso
+se ogni_mese
+  mostra "Mettiti un promemoria entro il {{data_it(aggiungi_giorni(oggi(), 30))}}: le esecuzioni restano 90 giorni, i file solo 7."
+altrimenti
+  mostra "Fatto."
+fine

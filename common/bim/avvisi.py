@@ -114,6 +114,16 @@ async def commentata(db, s: BimSegnalazione, c: BimCommento, autore: User) -> in
                         testo=f"{_chi(autore)}: {c.testo}", scheda=SCHEDA, oggetto_id=s.id, autore=autore.id)  # fmt: skip
 
 
+def email_commento(s: BimSegnalazione, c: BimCommento, autore: User, indirizzo: str | None) -> tuple[str, str]:
+    """Il commento come e-mail scritta da una persona, non un avviso: oggetto e testo, con il collegamento alla segnalazione."""
+    corpo = [f"{_chi(autore)} ti scrive a proposito della {nome_segnalazione(s)}.", "", c.testo.strip(), "",
+             f"Stato: {s.stato}" + (f". Scadenza: {s.scadenza:%d/%m/%Y}" if s.scadenza else "") + (f". Assegnata a {s.assegnato_a}" if s.assegnato_a else "") + "."]  # fmt: skip
+    if link := pagina(indirizzo, "bim", SCHEDA, oggetto=s.id):
+        corpo += [f"Apri la segnalazione: {link}"]
+    corpo += ["", "--", f"Inviata da AURA su richiesta di {_chi(autore)}. Per rispondere scrivi un commento nella segnalazione."]
+    return f"AURA – BIM: {' '.join(nome_segnalazione(s).split())}"[:255], "\n".join(corpo)
+
+
 async def scadenze(db) -> int:
     """Le segnalazioni aperte che scadono entro [GIORNI_SCADENZA] giorni: un avviso solo per scadenza e per persona."""
     oggi, n = adesso().date(), 0

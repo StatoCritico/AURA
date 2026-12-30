@@ -31,6 +31,7 @@ from common.dati_ente.modelli import Comune, Sede
 from common.patrimonio import fogli as F
 from common.patrimonio import sede_ambito as SA
 from common.patrimonio import tabelle as T
+from common.patrimonio.in_costruzione import segnata
 from common.patrimonio.modelli import MODELLI
 
 log = logging.getLogger("atti_api.energia")
@@ -60,6 +61,7 @@ async def scheda_sede(sede_id: int):
             sezioni.append(z.come_dict())
     mq, quale = superficie_di(sede)
     return {"sede": {"id": sede.id, "codice": sede.codice, "denominazione": sede.denominazione, "indirizzo": sede.indirizzo,
+                     "in_costruzione": segnata(sede),
                      "comune": comune.denominazione if comune else None,
                      "superficie_mq": mq, "superficie_tipo": quale},
             "sezioni": sezioni}  # fmt: skip
@@ -174,7 +176,7 @@ class Giro:
         if sede_id not in self.padiglioni:
             voci: dict[str, int] = {}
             for p in await padiglioni_di(s, sede_id):
-                for k in (p.codice, p.codice[4:], p.nome):
+                for k in (p.codice, p.codice[-3:], p.nome):
                     if k:
                         voci.setdefault(I.norma(k), p.id)
             self.padiglioni[sede_id] = voci

@@ -37,8 +37,10 @@ lo zip si crea con `python deploy/pacchetto.py crea`.
   generali (protocollo, atti e organi, reclami, cultura, sistemi informativi: processi
   trasversali che la Tabella 3 non colloca).
 - **140 processi**: 46 dei soli comuni e 14 delle sole province e città metropolitane
-  (`ambito`); all'importazione l'amministratore indica il tipo di ente e quelli dell'altro
-  tipo non si importano.
+  (`ambito`); all'importazione l'amministratore indica il tipo di ente e quelli degli altri
+  tipi non si importano. Dal 30/12/2026 il tipo può essere anche «Azienda sanitaria»
+  (`AZIENDA_SANITARIA`): il pacchetto non ha ancora processi classificati per le aziende sanitarie,
+  quindi arrivano solo i trasversali (80), con un avviso da leggere: sono scritti per gli enti locali.
 - **102 procedimenti** (`procedimenti.yaml`, codici PRC-0001...): solo i dati che vengono
   dalla norma (breve descrizione, riferimenti normativi, termine, tipologia, istanza di parte, silenzio assenso,
   dichiarazione sostitutiva, tutele); uffici, recapiti e modulistica li mette l'ente. Le

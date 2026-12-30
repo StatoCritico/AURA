@@ -1,0 +1,430 @@
+# Trasparenza: registro degli obblighi, contratti pubblicati, quadro generale.
+
+procedura trasparenza.quadro
+titolo "Che cosa c'è da fare in Trasparenza"
+descrizione "Mette in una tabella le cose da sistemare in tutte le schede: obblighi, contratti, procedimenti, mappatura e obiettivi."
+pagine trasparenza
+permesso mostra
+durata 1
+
+imposta punti = []
+# una scheda che l'utente non vede, o un modulo spento, si salta
+prova
+  esegui trasparenza_sito.elenco come registro
+  imposta attivi = filtra(registro.obblighi, "attivo", vero)
+  imposta punti = punti + [
+    {scheda: "Obblighi", cosa: "Scaduti, con pagina vuota o non letta", quanti: lunghezza(filtra(attivi, "stato", "scaduto")) + lunghezza(filtra(attivi, "stato", "vuota")) + lunghezza(filtra(attivi, "stato", "errore"))},
+    {scheda: "Obblighi", cosa: "In scadenza entro 30 giorni", quanti: lunghezza(filtra(attivi, "stato", "in_scadenza"))},
+    {scheda: "Obblighi", cosa: "Senza indirizzo della pagina", quanti: lunghezza(filtra(attivi, "stato", "da_configurare"))}]
+se errore
+  mostra "Obblighi: non disponibili ({{errore.messaggio}})."
+fine
+prova
+  esegui trasparenza_sito.contratti come confronto
+  imposta punti = punti + [
+    {scheda: "Contratti pubblicati", cosa: "Contratti che non risultano sul sito", quanti: confronto.conteggi.da_verificare},
+    {scheda: "Contratti pubblicati", cosa: "Contratti pubblicati con qualcosa da correggere", quanti: confronto.conteggi.con_segnalazioni},
+    {scheda: "Contratti pubblicati", cosa: "Contratti senza CIG", quanti: confronto.conteggi.senza_cig}]
+  imposta confronto = nullo
+se errore
+  mostra "Contratti pubblicati: non disponibili ({{errore.messaggio}})."
+fine
+prova
+  esegui trasparenza.elenco_lavori come lavori
+  esegui trasparenza.procedimenti come procedimenti
+  imposta incompleti = 0
+  per ogni p in procedimenti
+    se non vuoto(p.art35_mancanti)
+      imposta incompleti = incompleti + 1
+    fine
+  fine
+  imposta punti = punti + [
+    {scheda: "Verifiche ANAC", cosa: "Analisi non riuscite negli ultimi giorni", quanti: lunghezza(filtra(lavori, "stato", "ERRORE"))},
+    {scheda: "Verifiche ANAC", cosa: "Procedimenti con dati dell'art. 35 mancanti", quanti: incompleti}]
+se errore
+  mostra "Verifiche ANAC: non disponibili ({{errore.messaggio}})."
+fine
+prova
+  esegui anticorruzione.riepilogo come mappatura
+  esegui anticorruzione.proposte parametri {stato: "INVIATA"} come proposte
+  imposta punti = punti + [
+    {scheda: "Anticorruzione", cosa: "Rischi non valutati", quanti: mappatura.totali.rischi_non_valutati},
+    {scheda: "Anticorruzione", cosa: "Proposte in attesa del RPCT", quanti: lunghezza(proposte)}]
+se errore
+  mostra "Anticorruzione: non disponibile ({{errore.messaggio}})."
+fine
+prova
+  esegui performance.elenco_piao come elenco
+  se non vuoto(elenco)
+    imposta anno_ora = massimo(primo(elenco).anno_inizio, minimo(anno(oggi()), primo(elenco).anno_inizio + 2))
+    esegui performance.riepilogo parametri {piao_id: primo(elenco).id, anno: anno_ora} come gruppi
+    imposta punti = punti + [
+      {scheda: "Performance", cosa: "Azioni e misure in ritardo ({{anno_ora}})", quanti: somma(gruppi, "ritardi")},
+      {scheda: "Performance", cosa: "Proposte da decidere ({{anno_ora}})", quanti: somma(gruppi, "proposte")}]
+  fine
+se errore
+  mostra "Performance: non disponibile ({{errore.messaggio}})."
+fine
+imposta aperti = []
+per ogni p in punti
+  se p.quanti > 0
+    imposta aperti = aperti + [p]
+  fine
+fine
+se vuoto(aperti)
+  termina "Niente da sistemare nelle schede che puoi vedere."
+fine
+tabella aperti titolo "Da sistemare in Trasparenza" colonne {"Scheda": "scheda", "Che cosa": "cosa", "Quanti": "quanti"}
+
+
+procedura trasparenza.obblighi.scadenze
+titolo "Obblighi scaduti, in scadenza o da sistemare"
+descrizione "Elenca gli obblighi di pubblicazione che chiedono attenzione, dal più urgente, con il responsabile e che cosa fare."
+pagine trasparenza.obblighi, trasparenza
+permesso mostra
+durata 1
+
+esegui trasparenza_sito.elenco come registro
+imposta fare = {
+  scaduto: ["Scaduto", "Pubblicare i dati del periodo e registrare la data"],
+  vuota: ["Pagina vuota", "La pagina non mostra dati: pubblicarli o correggere l'indirizzo"],
+  errore: ["Pagina non letta", "Controllare l'indirizzo e che il sito risponda"],
+  in_scadenza: ["In scadenza", "Preparare la pubblicazione"],
+  da_controllare: ["Da controllare", "Avviare il controllo o scrivere la data dell'ultima pubblicazione"],
+  da_configurare: ["Manca l'indirizzo", "Scrivere la pagina dove si leggono i dati"]}
+imposta righe = []
+per ogni stato in ["scaduto", "vuota", "errore", "in_scadenza", "da_controllare", "da_configurare"]
+  per ogni ob in ordina(filtra(registro.obblighi, "stato", stato), "scadenza")
+    se ob.attivo
+      imposta righe = righe + [con(ob, {nome_stato: fare[stato][0], che_fare: fare[stato][1], messaggio: ob.controllo.messaggio})]
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "Tutti gli obblighi attivi sono a posto."
+fine
+tabella righe titolo "Obblighi da seguire" colonne {"Obbligo": "titolo", "Stato": "nome_stato", "Entro il": "scadenza", "Giorni": "giorni", "Ultima pubblicazione": "ultima", "Responsabile": "responsabile", "Che cosa fare": "che_fare", "Esito della lettura": "messaggio"}
+mostra "{{lunghezza(righe)}} obblighi da seguire su {{lunghezza(filtra(registro.obblighi, "attivo", vero))}} attivi."
+
+
+procedura trasparenza.obblighi.configura
+titolo "Completa gli obblighi senza indirizzo"
+descrizione "Per ogni obbligo che scegli chiede la pagina del sito, il responsabile e la sua e-mail, poi fa partire la prima lettura."
+pagine trasparenza.obblighi, trasparenza
+permesso usa
+durata 10
+
+esegui trasparenza_sito.elenco come registro
+imposta vuoti = filtra(filtra(registro.obblighi, "stato", "da_configurare"), "attivo", vero)
+se vuoto(vuoti)
+  termina "Ogni obbligo attivo ha già la sua pagina o una data di pubblicazione."
+fine
+apri "trasparenza.obblighi"
+scegli scelti "Quali obblighi vuoi completare adesso?" da vuoti etichetta "{{voce.titolo}}" multiplo obbligatorio
+imposta con_pagina = 0
+imposta ultimo_responsabile = nullo
+imposta ultima_email = nullo
+per ogni ob in scelti
+  mostra "{{ob.titolo}} – {{ob.norma}}"
+  chiedi url testo "Pagina di «{{ob.titolo}}»" formato "^https?://[^ ]+$" aiuto "L'indirizzo della pagina del sito dove si leggono i dati: AURA la rilegge ogni notte. Vuoto: lo salti"
+  se non vuoto(url)
+    chiedi responsabile testo "Responsabile" massimo 150 predefinito ultimo_responsabile
+    chiedi email testo "E-mail del responsabile" formato "^[^@ ]+@[^@ ]+[.][^@ ]+$" predefinito ultima_email aiuto "Riceve il lunedì le scadenze dei suoi obblighi. Facoltativa"
+    prova
+      esegui trasparenza_sito.modifica percorso {id_: ob.id} corpo {url: url, responsabile: responsabile, responsabile_email: email}
+      imposta con_pagina = con_pagina + 1
+      imposta ultimo_responsabile = responsabile
+      imposta ultima_email = email
+    se errore
+      avviso "{{ob.titolo}}: non salvato. {{errore.messaggio}}"
+    fine
+  fine
+fine
+se con_pagina = 0
+  termina "Nessun indirizzo scritto: non è cambiato niente."
+fine
+mostra "{{con_pagina}} obblighi completati. AURA legge le pagine entro qualche minuto: l'esito compare nell'elenco."
+
+
+procedura trasparenza.obblighi.controlla
+titolo "Rileggi adesso le pagine del sito"
+descrizione "Fa rileggere le pagine degli obblighi, aspetta che la lettura finisca e mostra che cosa è cambiato."
+pagine trasparenza.obblighi, trasparenza.contratti
+permesso usa
+durata 10
+
+esegui trasparenza_sito.elenco come prima
+imposta leggibili = []
+per ogni ob in prima.obblighi
+  se ob.attivo e (non vuoto(ob.url) o non vuoto(ob.url_portale))
+    imposta leggibili = leggibili + [ob]
+  fine
+fine
+se vuoto(leggibili)
+  termina "Nessun obbligo ha l'indirizzo della pagina: usa prima «Completa gli obblighi senza indirizzo»."
+fine
+scegli quali "Quali pagine rileggere?" da leggibili valore "id" etichetta "{{voce.titolo}}" multiplo aiuto "Nessuna scelta: tutte"
+se vuoto(quali)
+  esegui trasparenza_sito.controlla corpo {} come chiesti
+  imposta quali = estrai(leggibili, "id")
+altrimenti
+  per ogni id in quali
+    esegui trasparenza_sito.controlla corpo {id: id} come chiesti
+  fine
+fine
+mostra "Lettura chiesta per {{lunghezza(quali)}} pagine: aspetto l'esito."
+prova
+  attendi trasparenza_sito.elenco come dopo finche vuoto(filtra(filtra(dopo.obblighi, "in_attesa", vero), "attivo", vero)) ogni 10 massimo 900
+se errore
+  termina "La lettura non è ancora finita: continua da sola, l'esito comparirà nell'elenco degli obblighi."
+fine
+imposta esiti = {ok: "Letta", vuota: "Senza dati", errore: "Non letta"}
+imposta righe = []
+per ogni id in quali
+  imposta ob = trova(dopo.obblighi, "id", id)
+  imposta p = trova(prima.obblighi, "id", id)
+  imposta righe = righe + [{titolo: ob.titolo, esito: se_vuoto(esiti[testo(ob.controllo.esito)], "Non letta"), prima: p.controllo.elementi, ora: ob.controllo.elementi, ultima: ob.ultima, messaggio: ob.controllo.messaggio}]
+fine
+tabella righe titolo "Esito della lettura" colonne {"Obbligo": "titolo", "Pagina": "esito", "Elementi prima": "prima", "Elementi ora": "ora", "Ultima pubblicazione": "ultima", "Messaggio": "messaggio"}
+
+
+procedura trasparenza.obblighi.pubblicato
+titolo "Registra una pubblicazione appena fatta"
+descrizione "Scrive la data di pubblicazione su uno o più obblighi, per le pagine da cui AURA non ricava la data."
+pagine trasparenza.obblighi
+permesso usa
+durata 2
+
+esegui trasparenza_sito.elenco come registro
+imposta attivi = filtra(registro.obblighi, "attivo", vero)
+se vuoto(attivi)
+  termina "Non ci sono obblighi attivi."
+fine
+scegli scelti "Che cosa è stato pubblicato?" da attivi etichetta "{{voce.titolo}}" multiplo obbligatorio
+chiedi giorno data "Data di pubblicazione" obbligatorio predefinito oggi() massimo oggi()
+chiedi nota testo "Nota" massimo 300 aiuto "Facoltativa, si aggiunge alle note dell'obbligo: per esempio il periodo pubblicato"
+per ogni ob in scelti
+  imposta note = ob.note
+  se non vuoto(nota)
+    imposta note = "{{se_vuoto(ob.note, "")}}\n{{data_it(giorno)}}: {{nota}}"
+  fine
+  esegui trasparenza_sito.modifica percorso {id_: ob.id} corpo {ultima_manuale: giorno, note: note} come salvato
+  se salvato.stato = "scaduto"
+    avviso "{{ob.titolo}}: risulta ancora scaduto. La pubblicazione del {{data_it(giorno)}} è precedente alla fine dell'ultimo periodo."
+  altrimenti
+    mostra "{{ob.titolo}}: pubblicato il {{data_it(salvato.ultima)}}{{se_vuoto(", prossima scadenza " + data_it(salvato.scadenza), "")}}."
+  fine
+fine
+apri "trasparenza.obblighi"
+
+
+procedura trasparenza.obblighi.nuovo
+titolo "Aggiungi un obbligo al registro"
+descrizione "Chiede titolo, norma, frequenza, pagina e responsabile di un obbligo che l'elenco iniziale non ha e lo aggiunge."
+pagine trasparenza.obblighi
+permesso usa
+durata 3
+
+esegui trasparenza_sito.elenco come registro
+chiedi titolo testo "Titolo dell'obbligo" obbligatorio massimo 200
+per ogni ob in registro.obblighi
+  se minuscolo(spazi(ob.titolo)) = minuscolo(spazi(titolo))
+    fallisci "L'obbligo «{{ob.titolo}}» c'è già: aprilo con «Modifica» (se non si vede, premi «Anche non attivi»)."
+  fine
+fine
+chiedi norma testo "Norma" massimo 255 aiuto "Per esempio: Art. 30 d.lgs. 33/2013"
+scegli frequenza "Ogni quanto si pubblica?" da [{v: "tempestivo", etichetta: "Tempestivo"}, {v: "trimestrale", etichetta: "Ogni trimestre"}, {v: "semestrale", etichetta: "Ogni semestre"}, {v: "annuale", etichetta: "Ogni anno"}] valore "v" obbligatorio predefinito "tempestivo"
+chiedi url testo "Pagina dove si leggono i dati" formato "^https?://[^ ]+$" aiuto "Vuota: si può scrivere dopo"
+imposta filtro = nullo
+se non vuoto(url)
+  chiedi filtro testo "Conta solo le righe con" massimo 200 aiuto "Se la pagina è di tutto l'ente: una parola del tuo ufficio; più alternative separate da |. Vuoto: tutte"
+fine
+chiedi responsabile testo "Responsabile" massimo 150
+chiedi email testo "E-mail del responsabile" formato "^[^@ ]+@[^@ ]+[.][^@ ]+$" aiuto "Riceve il lunedì le scadenze. Facoltativa"
+esegui trasparenza_sito.aggiungi corpo {titolo: titolo, norma: norma, frequenza: frequenza, url: url, filtro: filtro, responsabile: responsabile, responsabile_email: email} come nuovo
+apri "trasparenza.obblighi"
+se non vuoto(url)
+  prova
+    esegui trasparenza_sito.controlla corpo {id: nuovo.id}
+    mostra "Obbligo «{{nuovo.titolo}}» aggiunto. La sua pagina viene letta entro qualche minuto."
+  se errore
+    avviso "Obbligo aggiunto, ma la lettura della pagina non è partita: {{errore.messaggio}}"
+  fine
+altrimenti
+  mostra "Obbligo «{{nuovo.titolo}}» aggiunto, senza pagina da leggere."
+fine
+
+
+procedura trasparenza.obblighi.responsabile
+titolo "Assegna un responsabile a più obblighi"
+descrizione "Scrive lo stesso responsabile, con la sua e-mail, su tutti gli obblighi che scegli."
+pagine trasparenza.obblighi
+permesso usa
+durata 2
+
+esegui trasparenza_sito.elenco come registro
+imposta attivi = filtra(registro.obblighi, "attivo", vero)
+imposta senza = []
+per ogni ob in attivi
+  se vuoto(ob.responsabile)
+    imposta senza = senza + [ob.id]
+  fine
+fine
+mostra "{{lunghezza(senza)}} obblighi attivi sono senza responsabile: li trovi già scelti."
+scegli scelti "Obblighi da assegnare" da attivi valore "id" etichetta "{{voce.titolo}} – {{se_vuoto(voce.responsabile, "nessuno")}}" multiplo obbligatorio predefinito senza
+chiedi responsabile testo "Responsabile" obbligatorio massimo 150
+chiedi email testo "E-mail del responsabile" formato "^[^@ ]+@[^@ ]+[.][^@ ]+$" aiuto "Riceve il lunedì le scadenze dei suoi obblighi. Vuota: nessuna e-mail"
+conferma "Assegno a {{responsabile}} {{lunghezza(scelti)}} obblighi, al posto di chi c'è adesso?"
+per ogni id in scelti
+  esegui trasparenza_sito.modifica percorso {id_: id} corpo {responsabile: responsabile, responsabile_email: email}
+fine
+apri "trasparenza.obblighi"
+mostra "{{lunghezza(scelti)}} obblighi assegnati a {{responsabile}}."
+
+
+procedura trasparenza.contratti.da_pubblicare
+titolo "Prepara il foglio dei contratti da pubblicare"
+descrizione "Trova i contratti che non risultano sul sito, segnala i CIG da correggere e prepara il foglio con le colonne del portale."
+pagine trasparenza.contratti, trasparenza
+permesso usa
+durata 2
+
+chiedi anno_dal numero "Contratti dal" obbligatorio predefinito anno(oggi()) minimo 2000 massimo 2099 aiuto "L'anno del contratto da cui cominciare"
+esegui trasparenza_sito.contratti parametri {anno_dal: anno_dal} come esito
+imposta mancano = []
+per ogni e1 in esito.elenchi
+  se non e1.configurato
+    imposta mancano = mancano + [e1.titolo]
+  fine
+fine
+se non vuoto(mancano)
+  avviso "Il confronto non è completo: manca la pagina del sito di {{unisci(mancano, ", ")}}. Si scrive in Obblighi."
+fine
+se vuoto(esito.da_verificare)
+  termina "Tutti i contratti con CIG dal {{anno_dal}} risultano sul sito ({{esito.conteggi.contratti}} controllati)."
+fine
+tabella esito.da_verificare titolo "Contratti che non risultano sul sito" colonne {"Contratto": "codice", "Oggetto": "oggetto", "CIG": "cig", "Operatore": "operatore", "Determina": "determina", "Da controllare": "segnalazioni"}
+esegui trasparenza_sito.esporta parametri {anno_dal: anno_dal} come foglio
+scarica foglio "Contratti da pubblicare {{data_it(oggi())}}"
+mostra "{{lunghezza(esito.da_verificare)}} contratti da verificare. Nel foglio ci sono solo quelli con un CIG valido: completa gli operatori consultati e il collegamento alla piattaforma, poi caricalo sul portale."
+
+
+procedura trasparenza.contratti.segnalazioni
+titolo "Errori da correggere sul sito"
+descrizione "Elenca i contratti pubblicati con qualcosa che non torna e le righe del sito con CIG mancante, sbagliato o ripetuto."
+pagine trasparenza.contratti
+permesso mostra
+durata 1
+
+chiedi anno_dal numero "Contratti dal" obbligatorio predefinito 2024 minimo 2000 massimo 2099
+esegui trasparenza_sito.contratti parametri {anno_dal: anno_dal} come esito
+se esito.conteggi.righe_sito = 0
+  termina "AURA non ha ancora letto nessuna riga dal sito: completa le pagine in Obblighi e avvia la lettura."
+fine
+se vuoto(esito.con_segnalazioni) e vuoto(esito.righe_da_controllare)
+  termina "Nessun errore nelle {{esito.conteggi.righe_sito}} righe lette dal sito."
+fine
+se non vuoto(esito.con_segnalazioni)
+  tabella esito.con_segnalazioni titolo "Contratti pubblicati da correggere" colonne {"Contratto": "codice", "Oggetto": "oggetto", "CIG": "cig", "Che cosa non va": "segnalazioni"}
+fine
+se non vuoto(esito.righe_da_controllare)
+  tabella esito.righe_da_controllare titolo "Righe del sito da controllare" colonne {"CIG": "cig", "Oggetto": "oggetto", "Elenco": "elenco", "Data": "data", "Che cosa non va": "segnalazioni", "Pagina": "link_dettaglio"}
+  mostra "Le righe del sito sono di tutti gli uffici: correggi quelle del tuo."
+fine
+
+
+procedura trasparenza.contratti.senza_cig
+titolo "Aggiungi il CIG ai contratti che non l'hanno"
+descrizione "Mostra i contratti senza CIG e, uno per uno, chiede il codice, lo controlla e lo scrive nel contratto."
+pagine trasparenza.contratti
+permesso usa
+durata 5
+
+chiedi anno_dal numero "Contratti dal" obbligatorio predefinito 2024 minimo 2000 massimo 2099
+esegui trasparenza_sito.contratti parametri {anno_dal: anno_dal} come esito
+imposta senza = esito.senza_cig
+se vuoto(senza)
+  termina "Tutti i contratti dal {{anno_dal}} hanno il CIG."
+fine
+tabella senza titolo "Contratti senza CIG" colonne {"Contratto": "codice", "Oggetto": "oggetto", "Categoria": "categoria_nome", "Operatore": "operatore", "Importo": "importo", "RUP": "rup"}
+scegli scelti "Di quali conosci il CIG?" da senza etichetta "{{voce.codice}} – {{voce.oggetto}}" multiplo aiuto "Nessuna scelta: ti basta l'elenco"
+imposta scritti = 0
+per ogni c in scelti
+  chiedi cig testo "CIG di {{c.codice}} – {{c.oggetto}}" formato "^[A-Za-z0-9]{10}$" aiuto "Dieci caratteri. Vuoto: salti questo contratto"
+  se non vuoto(cig)
+    prova
+      esegui contratti.nuovo_cig percorso {contratto_id: c.contratto_id} corpo {cig: maiuscolo(cig), tipo: "principale"}
+      imposta scritti = scritti + 1
+    se errore
+      avviso "{{c.codice}}: CIG {{maiuscolo(cig)}} non scritto. {{errore.messaggio}}"
+    fine
+  fine
+fine
+mostra "CIG scritti: {{scritti}}. Contratti ancora senza: {{lunghezza(senza) - scritti}}. Quelli non soggetti si segnano con «Segna i contratti da non pubblicare»."
+
+
+procedura trasparenza.contratti.escludi
+titolo "Segna i contratti da non pubblicare"
+descrizione "Toglie dal confronto i contratti che scegli, con un motivo che resta scritto (per esempio: pubblicato da un altro ente)."
+pagine trasparenza.contratti
+permesso usa
+durata 3
+
+chiedi anno_dal numero "Contratti dal" obbligatorio predefinito 2024 minimo 2000 massimo 2099
+esegui trasparenza_sito.contratti parametri {anno_dal: anno_dal} come esito
+imposta possibili = esito.da_verificare + esito.senza_cig
+se vuoto(possibili)
+  termina "Nessun contratto da verificare o senza CIG: non c'è niente da escludere."
+fine
+scegli scelti "Contratti da non pubblicare" da possibili valore "contratto_id" etichetta "{{voce.codice}} – {{voce.oggetto}} ({{se_vuoto(unisci(voce.cig, ", "), "senza CIG")}})" multiplo obbligatorio
+scegli motivo "Motivo" da ["Pubblicato dalla centrale di committenza", "Pubblicato da un altro ufficio dell'ente", "Contratto non soggetto a pubblicazione", "Altro"] obbligatorio
+se motivo = "Altro"
+  chiedi motivo testo "Scrivi il motivo" obbligatorio massimo 255
+fine
+per ogni id in scelti
+  esegui trasparenza_sito.escludi percorso {contratto_id: id} corpo {motivo: motivo}
+fine
+apri "trasparenza.contratti"
+mostra "{{lunghezza(scelti)}} contratti esclusi dal confronto. Si riammettono dalla vista degli esclusi."
+
+
+procedura trasparenza.contratti.esclusi
+titolo "Rivedi i contratti esclusi"
+descrizione "Mostra i contratti segnati da non pubblicare, con il motivo e chi l'ha scritto, e riammette quelli che scegli."
+pagine trasparenza.contratti
+permesso usa
+durata 2
+
+esegui trasparenza_sito.contratti parametri {anno_dal: 2000} come esito
+imposta esclusi = esito.esclusi
+se vuoto(esclusi)
+  termina "Nessun contratto è escluso dal confronto."
+fine
+tabella esclusi titolo "Contratti esclusi" colonne {"Contratto": "codice", "Oggetto": "oggetto", "CIG": "cig", "Motivo": "motivo", "Escluso da": "escluso_da"}
+scegli scelti "Quali riammetti nel confronto?" da esclusi valore "contratto_id" etichetta "{{voce.codice}} – {{voce.motivo}}" multiplo aiuto "Nessuna scelta: restano tutti esclusi"
+per ogni id in scelti
+  esegui trasparenza_sito.riammetti percorso {contratto_id: id}
+fine
+mostra "Contratti riammessi: {{lunghezza(scelti)}}. Restano esclusi: {{lunghezza(esclusi) - lunghezza(scelti)}}."
+
+
+procedura trasparenza.contratti.cerca
+titolo "Controlla se un CIG è pubblicato"
+descrizione "Cerca un CIG o delle parole dell'oggetto nelle righe lette dal sito, di tutti gli uffici."
+pagine trasparenza.contratti
+permesso mostra
+durata 1
+
+chiedi cerca testo "CIG o parole dell'oggetto" obbligatorio massimo 200
+esegui trasparenza_sito.cerca_sito parametri {q: cerca} come trovate
+se trovate.totale = 0
+  esegui trasparenza_sito.contratti come esito
+  imposta letti = []
+  per ogni e1 in esito.elenchi
+    imposta letti = letti + [{titolo: e1.titolo, letto: se_vuoto(data_it(e1.controllato_il), "mai letta")}]
+  fine
+  tabella letti titolo "Elenchi del sito e ultima lettura" colonne {"Elenco": "titolo", "Letto il": "letto"}
+  termina "Nessuna riga con «{{cerca}}» fra le {{esito.conteggi.righe_sito}} lette dal sito. Se la pubblicazione è recente, fai rileggere le pagine."
+fine
+tabella trovate.righe titolo "Righe del sito con «{{cerca}}»" colonne {"CIG": "cig", "Oggetto": "oggetto", "Elenco": "elenco", "Data": "data", "Pagina": "link_dettaglio", "Banca dati ANAC": "link_bdncp"}
+mostra "{{trovate.totale}} righe trovate."

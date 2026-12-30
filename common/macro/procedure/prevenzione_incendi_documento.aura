@@ -1,0 +1,575 @@
+# Prev. incendi: Documento di strategia e Riferimenti. Firma e riapertura dell'edizione, RTA e utente che firma restano a mano.
+
+procedura prevenzione_incendi.documento.edizione_nuova
+titolo "Prepara l'edizione nuova del documento"
+descrizione "Crea la bozza dell'anno con i testi dell'edizione precedente o con i capitoli predefiniti, compila l'intestazione, fa verificare i piani di emergenza e mostra che cosa sistemare."
+pagine "prevenzione_incendi.documento#Edizioni", prevenzione_incendi.documento, prevenzione_incendi
+permesso usa
+durata 5
+
+apri "prevenzione_incendi.documento"
+esegui prevenzione_documento.edizioni come d
+imposta partenze = [{id: nullo, nome: "Capitoli predefiniti di AURA"}]
+imposta ultima = primo(d.edizioni)
+per ogni x in d.edizioni
+  imposta partenze = partenze + [{id: x.id, nome: "Edizione {{x.anno}} rev. {{x.revisione}} ({{x.stato}})"}]
+fine
+imposta anno_proposto = anno(oggi())
+se ultima
+  imposta anno_proposto = ultima.anno + 1
+fine
+chiedi anno_ed numero "Anno del documento" obbligatorio predefinito anno_proposto minimo 2000 massimo 2100
+scegli da_ed "Da quali testi parto?" da partenze etichetta "{{voce.nome}}" obbligatorio predefinito ultimo(filtra(partenze, "id", ultima.id))
+conferma "Creo in bozza l'edizione {{anno_ed}} partendo da: {{da_ed.nome}}?"
+esegui prevenzione_documento.nuova corpo {anno: anno_ed, da: da_ed.id} come nuova
+chiama prevenzione_incendi.documento.intestazione con {edizione_id: nuova.id}
+conferma "Verifico adesso se i piani di emergenza delle sedi sono ancora validi?" come piani_adesso
+se piani_adesso
+  chiama prevenzione_incendi.piani.verifica con {edizione: nuova.anno}
+altrimenti
+  avviso "Prima della firma esegui «Verifica se i piani di emergenza sono ancora validi»."
+fine
+chiama prevenzione_incendi.documento.controlli con {edizione_id: nuova.id}
+mostra "Edizione {{nuova.anno}} rev. {{nuova.revisione}} creata in bozza. Prosegui con «Scrivi o correggi un capitolo»."
+
+
+procedura prevenzione_incendi.documento.intestazione
+titolo "Compila codice, revisione e responsabile del documento"
+descrizione "Aggiorna l'intestazione di un'edizione in bozza: codice, revisione, data, titolo e responsabile tecnico antincendio."
+pagine "prevenzione_incendi.documento#Edizioni", prevenzione_incendi.documento
+permesso usa
+durata 2
+parametri edizione_id
+
+se edizione_id = nullo
+  esegui prevenzione_documento.edizioni come d
+  imposta bozze = []
+  per ogni x in d.edizioni
+    se x.stato != "Firmata"
+      imposta bozze = bozze + [x]
+    fine
+  fine
+  se vuoto(bozze)
+    termina "Non ci sono edizioni in bozza."
+  fine
+  scegli edizione_id "Edizione" da bozze valore "id" etichetta "{{voce.anno}} rev. {{voce.revisione}} – {{voce.stato}}" obbligatorio predefinito bozze[0].id
+fine
+esegui patrimonio.scheda percorso {tabella: "pi_edizioni", id_: edizione_id} come x
+esegui patrimonio.elenco percorso {tabella: "pi_gruppo"} parametri {"f.ruolo": "RTA", "f.al": "_vuoto", per_pagina: 100} come rta
+chiedi codice testo "Codice del documento" massimo 40 predefinito x.riga.codice
+chiedi revisione testo "Revisione" massimo 10 predefinito x.riga.revisione
+chiedi giorno data "Data della revisione" predefinito x.riga.data_revisione aiuto "Vuota: AURA mette la data della firma"
+chiedi titolo_doc testo "Titolo" massimo 200 predefinito x.riga.titolo aiuto "Vuoto: il titolo predefinito"
+chiedi responsabile testo "Responsabile tecnico antincendio" massimo 150 predefinito se_vuoto(x.riga.responsabile, rta.righe[0].nome) aiuto "Il nome che compare nel documento. Chi può firmare in AURA lo decide l'amministratore"
+esegui patrimonio.modifica percorso {tabella: "pi_edizioni", id_: edizione_id} corpo {codice: codice, revisione: revisione, data_revisione: giorno, titolo: titolo_doc, responsabile: responsabile}
+mostra "Intestazione dell'edizione {{x.riga.anno}} aggiornata."
+
+
+procedura prevenzione_incendi.documento.controlli
+titolo "Che cosa sistemare prima della firma"
+descrizione "Elenca errori e avvisi di un'edizione divisi per scheda da correggere: testi incompleti, scadenze superate, squadre e stime che non tornano."
+pagine "prevenzione_incendi.documento#Controlli", prevenzione_incendi.documento, "prevenzione_incendi.documento#Testi"
+permesso mostra
+durata 1
+parametri edizione_id
+
+se edizione_id = nullo
+  esegui prevenzione_documento.edizioni come d
+  se vuoto(d.edizioni)
+    termina "Nessuna edizione: creane una con «Prepara l'edizione nuova del documento»."
+  fine
+  scegli edizione_id "Edizione" da d.edizioni valore "id" etichetta "{{voce.anno}} rev. {{voce.revisione}} – {{voce.stato}}" obbligatorio predefinito d.edizioni[0].id
+fine
+esegui prevenzione_documento.controlli percorso {id_: edizione_id} come c
+se c.edizione.congelata
+  termina "L'edizione {{c.edizione.anno}} è firmata: i controlli non servono più."
+fine
+se vuoto(c.controlli)
+  mostra "Nessun problema: l'edizione {{c.edizione.anno}} è pronta per la firma."
+altrimenti
+  imposta dove = [{tabella: "pi_testi", nome: "Testi del documento"}, {tabella: "pi_edizioni", nome: "Edizioni: codice, revisione e responsabile"}, {tabella: "pi_strutture", nome: "Adeguamento → Piano delle strutture"}, {tabella: "pi_sgsa", nome: "SGSA → Squadre e CGE"}, {tabella: "pi_addetti", nome: "SGSA → Addetti"}, {tabella: "pi_formazione", nome: "SGSA → Formazione ed esercitazioni"}, {tabella: "pi_stime", nome: "Programma e risorse → Stime comunicate"}, {tabella: "pi_finanziamenti", nome: "Programma e risorse → Finanziamenti"}, {tabella: "pi_spese_sgsa", nome: "Programma e risorse → Spese SGSA"}, {tabella: "pi_scadenze_legge", nome: "Riferimenti → Scadenze di legge"}, {tabella: "pi_riferimenti", nome: "Riferimenti → Norme e procedure"}, {tabella: "pi_gruppo", nome: "Riferimenti → Gruppo di lavoro"}]
+  per ogni t in unici(estrai(c.controlli, "tabella"))
+    imposta nome = se_vuoto(trova(dove, "tabella", t).nome, "Altri dati")
+    tabella filtra(c.controlli, "tabella", t) titolo "{{nome}}" colonne {"Gravità": "gravita", "Che cosa correggere": "messaggio"}
+  fine
+  mostra "Edizione {{c.edizione.anno}}: {{c.errori}} errori da correggere e {{lunghezza(c.controlli) - c.errori}} avvisi da leggere."
+fine
+restituisci c
+
+
+procedura prevenzione_incendi.documento.testo
+titolo "Scrivi o correggi un capitolo"
+descrizione "Mostra il testo di un capitolo dell'edizione in bozza, lo aggiorna e dice subito se restano problemi in quel capitolo."
+pagine "prevenzione_incendi.documento#Testi", prevenzione_incendi.documento
+permesso usa
+durata 5
+
+esegui prevenzione_documento.edizioni come d
+imposta bozze = []
+per ogni x in d.edizioni
+  se x.stato != "Firmata"
+    imposta bozze = bozze + [x]
+  fine
+fine
+se vuoto(bozze)
+  termina "Non ci sono edizioni in bozza. I testi di un'edizione firmata non si modificano."
+fine
+scegli ed "Edizione" da bozze etichetta "{{voce.anno}} rev. {{voce.revisione}}" obbligatorio predefinito bozze[0]
+esegui patrimonio.elenco percorso {tabella: "pi_testi"} parametri {"f.edizione_id": ed.id, per_pagina: 1000, ordina: "ordine"} come testi
+esegui prevenzione_documento.controlli percorso {id_: ed.id} come c
+imposta con_problemi = []
+per ogni p in filtra(c.controlli, "tabella", "pi_testi")
+  imposta con_problemi = con_problemi + [p.id]
+fine
+imposta voci = []
+per ogni t in testi.righe
+  imposta segno = ""
+  se t.id in con_problemi
+    imposta segno = " – da correggere"
+  altrimenti se vuoto(t.testo)
+    imposta segno = " – vuoto"
+  fine
+  imposta voci = voci + [{id: t.id, nome: "{{t.codice}} {{t.titolo}}{{segno}}", testo: t.testo, titolo: t.titolo}]
+fine
+se vuoto(voci)
+  termina "L'edizione non ha capitoli: aggiungine uno con «Aggiungi un capitolo»."
+fine
+imposta altro = vero
+mentre altro
+  scegli cap "Capitolo" da voci etichetta "{{voce.nome}}" obbligatorio
+  per ogni p in filtra(c.controlli, "id", cap.id)
+    se p.tabella = "pi_testi"
+      avviso p.messaggio
+    fine
+  fine
+  chiedi titolo_cap testo "Titolo" obbligatorio massimo 200 predefinito cap.titolo
+  chiedi nuovo testo_lungo "Testo" predefinito cap.testo aiuto "I segnaposto fra doppie parentesi graffe si riempiono da soli con i dati: lasciali come sono"
+  esegui patrimonio.modifica percorso {tabella: "pi_testi", id_: cap.id} corpo {titolo: titolo_cap, testo: nuovo}
+  esegui prevenzione_documento.controlli percorso {id_: ed.id} come c
+  imposta restano = 0
+  per ogni p in c.controlli
+    se p.tabella = "pi_testi" e p.id = cap.id
+      imposta restano = restano + 1
+      avviso p.messaggio
+    fine
+  fine
+  mostra "Capitolo salvato. Problemi rimasti in questo capitolo: {{restano}}."
+  chiedi altro si_no "Correggi un altro capitolo?" predefinito falso
+fine
+
+
+procedura prevenzione_incendi.documento.capitolo_nuovo
+titolo "Aggiungi un capitolo"
+descrizione "Inserisce un capitolo nell'edizione in bozza subito dopo quello che scegli, con codice, livello e testo."
+pagine "prevenzione_incendi.documento#Testi"
+permesso usa
+durata 3
+
+esegui prevenzione_documento.edizioni come d
+imposta bozze = []
+per ogni x in d.edizioni
+  se x.stato != "Firmata"
+    imposta bozze = bozze + [x]
+  fine
+fine
+se vuoto(bozze)
+  termina "Non ci sono edizioni in bozza."
+fine
+scegli ed "Edizione" da bozze etichetta "{{voce.anno}} rev. {{voce.revisione}}" obbligatorio predefinito bozze[0]
+esegui patrimonio.elenco percorso {tabella: "pi_testi"} parametri {"f.edizione_id": ed.id, per_pagina: 1000, ordina: "ordine"} come testi
+imposta posto = 10
+imposta livello_vicino = 1
+se testi.righe
+  scegli dopo_di "Dopo quale capitolo?" da testi.righe etichetta "{{voce.codice}} {{voce.titolo}}" obbligatorio predefinito ultimo(testi.righe)
+  # i capitoli sono numerati di dieci in dieci: si sta a metà, senza spostare gli altri
+  imposta seguenti = []
+  per ogni t in testi.righe
+    se t.ordine != nullo e t.ordine > se_vuoto(dopo_di.ordine, 0)
+      imposta seguenti = seguenti + [t.ordine]
+    fine
+  fine
+  imposta posto = se_vuoto(dopo_di.ordine, 0) + 10
+  se seguenti
+    imposta posto = intero((se_vuoto(dopo_di.ordine, 0) + minimo(seguenti)) / 2)
+  fine
+  imposta livello_vicino = se_vuoto(dopo_di.livello, 1)
+  se seguenti e posto = dopo_di.ordine
+    avviso "Fra i due capitoli non c'è più posto: il nuovo avrà lo stesso ordine. Sistemalo con «Aggiungi o togli capitoli»."
+  fine
+fine
+chiedi codice testo "Codice" obbligatorio massimo 40 aiuto "Per esempio 3.2"
+se trova(testi.righe, "codice", codice)
+  avviso "Il codice {{codice}} c'è già in questa edizione: controlla che sia voluto."
+fine
+chiedi titolo_cap testo "Titolo" obbligatorio massimo 200
+chiedi livello numero "Livello" obbligatorio minimo 1 massimo 6 predefinito livello_vicino aiuto "1 per un capitolo, 2 per un paragrafo"
+chiedi nuovo testo_lungo "Testo"
+conferma "Aggiungo «{{codice}} {{titolo_cap}}» all'edizione {{ed.anno}}?"
+esegui patrimonio.crea percorso {tabella: "pi_testi"} corpo {edizione_id: ed.id, codice: codice, titolo: titolo_cap, livello: livello, testo: nuovo, ordine: posto}
+mostra "Capitolo aggiunto."
+
+
+procedura prevenzione_incendi.documento.word
+titolo "Scarica il documento in Word"
+descrizione "Prepara il file Word di un'edizione con i dati di adesso, o con quelli della firma se è firmata, e dice quanti problemi restano."
+pagine "prevenzione_incendi.documento#Anteprima", prevenzione_incendi.documento, "prevenzione_incendi.documento#Edizioni"
+permesso usa
+durata 2
+
+esegui prevenzione_documento.edizioni come d
+se vuoto(d.edizioni)
+  termina "Nessuna edizione: creane una con «Prepara l'edizione nuova del documento»."
+fine
+scegli ed "Edizione" da d.edizioni etichetta "{{voce.anno}} rev. {{voce.revisione}} – {{voce.stato}}" obbligatorio predefinito d.edizioni[0]
+esegui prevenzione_documento.controlli percorso {id_: ed.id} come c
+se c.errori > 0
+  avviso "Restano {{c.errori}} errori da correggere: il file è una bozza. Il dettaglio è in «Che cosa sistemare prima della firma»."
+fine
+esegui prevenzione_documento.word percorso {id_: ed.id} come documento
+scarica documento
+apri "prevenzione_incendi.documento#Anteprima"
+mostra "Documento {{ed.anno}} pronto."
+
+
+procedura prevenzione_incendi.documento.sommario
+titolo "Sommario e dimensione dei capitoli"
+descrizione "Elenca i capitoli di un'edizione con la lunghezza del testo e li confronta con un'altra: capitoli vuoti, nuovi, cambiati o rimasti uguali."
+pagine "prevenzione_incendi.documento#Anteprima", "prevenzione_incendi.documento#Testi"
+permesso mostra
+durata 1
+
+esegui prevenzione_documento.edizioni come d
+se vuoto(d.edizioni)
+  termina "Nessuna edizione."
+fine
+scegli ed "Edizione" da d.edizioni etichetta "{{voce.anno}} rev. {{voce.revisione}} – {{voce.stato}}" obbligatorio predefinito d.edizioni[0]
+scegli confronto "La confronto con" da d.edizioni etichetta "{{voce.anno}} rev. {{voce.revisione}} – {{voce.stato}}" aiuto "Facoltativo: di solito l'edizione dell'anno prima"
+esegui patrimonio.elenco percorso {tabella: "pi_testi"} parametri {"f.edizione_id": ed.id, per_pagina: 1000, ordina: "ordine"} come testi
+imposta vecchi = []
+se confronto
+  esegui patrimonio.elenco percorso {tabella: "pi_testi"} parametri {"f.edizione_id": confronto.id, per_pagina: 1000} come altri
+  imposta vecchi = altri.righe
+fine
+imposta righe = []
+imposta vuoti = 0
+imposta uguali = 0
+per ogni t in testi.righe
+  imposta esito = ""
+  se vuoto(t.testo)
+    imposta esito = "vuoto"
+    imposta vuoti = vuoti + 1
+  altrimenti se confronto
+    imposta prima = trova(vecchi, "codice", t.codice)
+    se prima = nullo
+      imposta esito = "nuovo"
+    altrimenti se testo(prima.testo) = testo(t.testo)
+      imposta esito = "uguale"
+      imposta uguali = uguali + 1
+    altrimenti
+      imposta esito = "cambiato"
+    fine
+  fine
+  imposta righe = righe + [{codice: t.codice, titolo: t.titolo, caratteri: lunghezza(t.testo), esito: esito}]
+fine
+tabella righe titolo "Capitoli dell'edizione {{ed.anno}}" colonne {"Codice": "codice", "Titolo": "titolo", "Caratteri": "caratteri", "Confronto": "esito"}
+mostra "Capitoli: {{lunghezza(righe)}}, vuoti {{vuoti}}, uguali all'altra edizione {{uguali}}."
+
+
+procedura prevenzione_incendi.documento.prepara_firma
+titolo "Porta l'edizione alla firma"
+descrizione "Ripete i controlli, prepara il Word da rileggere e porta il responsabile tecnico alla pagina: la firma si mette a mano."
+pagine prevenzione_incendi.documento, "prevenzione_incendi.documento#Controlli", "prevenzione_incendi.documento#Edizioni", "prevenzione_incendi.documento#Anteprima"
+permesso usa
+durata 5
+
+esegui prevenzione_documento.edizioni come d
+imposta bozze = []
+per ogni x in d.edizioni
+  se x.stato != "Firmata"
+    imposta bozze = bozze + [x]
+  fine
+fine
+se vuoto(bozze)
+  termina "Non ci sono edizioni da firmare."
+fine
+scegli ed "Edizione" da bozze etichetta "{{voce.anno}} rev. {{voce.revisione}}" obbligatorio predefinito bozze[0]
+chiama prevenzione_incendi.documento.controlli con {edizione_id: ed.id} come c
+se c.errori > 0
+  termina "Ci sono ancora {{c.errori}} errori: correggili e rilancia questa procedura."
+fine
+esegui prevenzione_documento.word percorso {id_: ed.id} come documento
+scarica documento
+istruzione "Rileggi il Word e gli avvisi della tabella. Quando il documento va bene premi «Fatto»."
+apri "prevenzione_incendi.documento#Edizioni"
+se d.puo_firmare
+  istruzione "Nella scheda dell'edizione {{ed.anno}} premi «Firma», controlla la data e conferma. Da quel momento i dati del documento restano congelati."
+altrimenti
+  istruzione "La firma spetta al responsabile tecnico antincendio in carica: avvisalo che l'edizione {{ed.anno}} è pronta in Documento di strategia → Edizioni, pulsante «Firma»."
+fine
+esegui prevenzione_documento.edizioni come dopo
+se trova(dopo.edizioni, "id", ed.id).congelata
+  mostra "Edizione {{ed.anno}} firmata."
+altrimenti
+  mostra "L'edizione {{ed.anno}} risulta ancora in bozza."
+fine
+
+
+procedura prevenzione_incendi.documento.avvisi_struttura
+titolo "Correggi i testi delle strutture segnalate"
+descrizione "Passa le strutture del documento con problemi nel testo, mostra il motivo e aggiorna il testo di quelle scelte."
+pagine "prevenzione_incendi.documento#Controlli"
+permesso usa
+durata 5
+
+esegui prevenzione_documento.edizioni come d
+imposta bozze = []
+per ogni x in d.edizioni
+  se x.stato != "Firmata"
+    imposta bozze = bozze + [x]
+  fine
+fine
+se vuoto(bozze)
+  termina "Non ci sono edizioni in bozza da controllare."
+fine
+scegli ed "Edizione" da bozze etichetta "{{voce.anno}} rev. {{voce.revisione}}" obbligatorio predefinito bozze[0]
+esegui prevenzione_documento.controlli percorso {id_: ed.id} come c
+imposta segnalati = []
+per ogni p in c.controlli
+  se p.tabella = "pi_strutture" e p.campo = "descrizione"
+    imposta segnalati = segnalati + [p]
+  fine
+fine
+se vuoto(segnalati)
+  termina "I testi delle strutture non hanno problemi."
+fine
+esegui patrimonio.elenco percorso {tabella: "pi_strutture"} parametri {per_pagina: 1000} come strutture
+imposta da_fare = []
+per ogni sid in unici(estrai(segnalati, "id"))
+  imposta s = trova(strutture.righe, "id", sid)
+  imposta da_fare = da_fare + [{id: sid, nome: s.denominazione, testo: s.descrizione, motivi: unisci(estrai(filtra(segnalati, "id", sid), "messaggio"), "; ")}]
+fine
+tabella da_fare titolo "Strutture da correggere" colonne {"Struttura": "nome", "Motivo": "motivi"}
+scegli scelte "Quali correggo adesso?" da da_fare etichetta "{{voce.nome}}" multiplo obbligatorio
+per ogni s in scelte
+  avviso s.motivi
+  chiedi nuovo testo_lungo "{{s.nome}}: testo per il documento" predefinito s.testo
+  esegui patrimonio.modifica percorso {tabella: "pi_strutture", id_: s.id} corpo {descrizione: nuovo}
+fine
+esegui prevenzione_documento.controlli percorso {id_: ed.id} come dopo
+mostra "Testi aggiornati: {{lunghezza(scelte)}}. Errori dell'edizione: prima {{c.errori}}, adesso {{dopo.errori}}."
+
+
+# ------------------------------------------------------------------------------------------------------- Riferimenti
+
+procedura prevenzione_incendi.riferimenti.scadenze
+titolo "Prossime scadenze di legge e strutture coinvolte"
+descrizione "Le scadenze dell'adeguamento da oggi in avanti, con i giorni che mancano e le strutture che non hanno ancora raggiunto lo step."
+pagine prevenzione_incendi.riferimenti, "prevenzione_incendi.riferimenti#Scadenze di legge"
+permesso mostra
+durata 1
+
+esegui prevenzione_sgsa.scadenze_legge come d
+se vuoto(d.scadenze)
+  termina "Nessuna scadenza di legge futura in elenco: controlla che ci siano le ultime proroghe."
+fine
+esegui patrimonio.elenco percorso {tabella: "pi_strutture"} parametri {per_pagina: 1000} come strutture
+imposta righe = []
+per ogni x in d.scadenze
+  imposta indietro = []
+  per ogni s in filtra(strutture.righe, "tipologia", x.tipologia)
+    imposta suo = x.percorso = "Tutti" e s.percorso != "Progetto ante 2015" o x.percorso = s.percorso
+    se suo e x.step <= 4 e non (s.stato in ["Adeguata", "Non soggetta"]) e se_vuoto(s.step_raggiunto, 0) < x.step
+      imposta indietro = indietro + [s.denominazione]
+    fine
+  fine
+  imposta righe = righe + [con(x, {quante: lunghezza(indietro), quali: unisci(indietro, ", ")})]
+fine
+tabella righe titolo "Scadenze di legge" colonne {"Scadenza": "{{data_it(voce.scadenza)}}", "Giorni": "giorni", "Tipologia": "tipologia", "Percorso": "percorso", "Step": "step", "Requisito": "requisito", "Fonte": "norma", "Strutture indietro": "quante", "Quali": "quali"}
+imposta dubbie = filtra(d.scadenze, "da_verificare", vero)
+se dubbie
+  avviso "Scadenze da verificare sul testo della norma: {{lunghezza(dubbie)}}. Usa «Verifica le scadenze di legge dubbie»."
+fine
+
+
+procedura prevenzione_incendi.riferimenti.scadenze_verifica
+titolo "Verifica le scadenze di legge dubbie"
+descrizione "Passa le scadenze segnate da verificare: confermi la data letta sulla norma o la correggi, e il segno si toglie."
+pagine "prevenzione_incendi.riferimenti#Scadenze di legge", prevenzione_incendi.riferimenti
+permesso usa
+durata 5
+
+esegui patrimonio.elenco percorso {tabella: "pi_scadenze_legge"} parametri {"f.da_verificare": "1", per_pagina: 1000, ordina: "scadenza"} come d
+se vuoto(d.righe)
+  termina "Nessuna scadenza da verificare."
+fine
+scegli scelte "Scadenze da verificare" da d.righe etichetta "{{data_it(voce.scadenza)}}: {{voce.tipologia}}, {{voce.percorso}}, step {{voce.step}}" multiplo obbligatorio
+imposta fatte = 0
+per ogni x in scelte
+  chiedi letta si_no "{{x.tipologia}}, {{x.percorso}}, step {{x.step}}: hai letto la data sulla norma?" predefinito falso aiuto "{{se_vuoto(x.norma, "Fonte non indicata")}}. No: resta da verificare"
+  se letta
+    chiedi giorno data "Data scritta nella norma" obbligatorio predefinito x.scadenza
+    chiedi norma testo "Fonte" obbligatorio massimo 200 predefinito x.norma
+    esegui patrimonio.modifica percorso {tabella: "pi_scadenze_legge", id_: x.id} corpo {scadenza: giorno, norma: norma, da_verificare: falso}
+    imposta fatte = fatte + 1
+  fine
+fine
+mostra "Scadenze verificate: {{fatte}} su {{lunghezza(d.righe)}}."
+
+
+procedura prevenzione_incendi.riferimenti.proroga
+titolo "Registra una proroga delle scadenze di legge"
+descrizione "Sposta alla nuova data le scadenze scelte e ricorda quella precedente: il documento segnalerà i testi che citano la data vecchia."
+pagine "prevenzione_incendi.riferimenti#Scadenze di legge"
+permesso usa
+durata 3
+
+esegui patrimonio.elenco percorso {tabella: "pi_scadenze_legge"} parametri {per_pagina: 1000, ordina: "scadenza"} come d
+se vuoto(d.righe)
+  termina "Non ci sono scadenze di legge."
+fine
+chiedi norma testo "Norma che proroga" obbligatorio massimo 200 aiuto "Con articolo e data, per esempio «D.L. n. … del …, art. …»"
+scegli scelte "Scadenze prorogate" da d.righe etichetta "{{data_it(voce.scadenza)}}: {{voce.tipologia}}, {{voce.percorso}}, step {{voce.step}}" multiplo obbligatorio
+imposta cambi = []
+per ogni x in scelte
+  chiedi nuova data "{{x.tipologia}}, step {{x.step}} (oggi {{data_it(x.scadenza)}}): nuova data" obbligatorio minimo x.scadenza
+  imposta cambi = cambi + [{id: x.id, nome: "{{x.tipologia}}, {{x.percorso}}, step {{x.step}}", prima: x.scadenza, dopo: nuova}]
+fine
+tabella cambi titolo "Proroghe da scrivere" colonne {"Scadenza": "nome", "Data attuale": "{{data_it(voce.prima)}}", "Nuova data": "{{data_it(voce.dopo)}}"}
+conferma "Sposto {{lunghezza(cambi)}} scadenze? Cambiano fabbisogno, albero e controlli del documento."
+per ogni x in cambi
+  esegui patrimonio.modifica percorso {tabella: "pi_scadenze_legge", id_: x.id} corpo {scadenza: x.dopo, scadenza_precedente: x.prima, norma: norma, da_verificare: falso}
+fine
+mostra "Scadenze prorogate: {{lunghezza(cambi)}}."
+
+
+procedura prevenzione_incendi.riferimenti.norma_nuova
+titolo "Aggiungi una norma, una procedura o un atto"
+descrizione "Inserisce il riferimento citato nel documento, dopo aver controllato che non ci sia già."
+pagine "prevenzione_incendi.riferimenti#Norme e procedure", prevenzione_incendi.riferimenti
+permesso usa
+durata 2
+
+scegli tipo "Tipo" da ["Norma", "Procedura aziendale", "Atto"] obbligatorio
+chiedi codice testo "Codice o estremi" obbligatorio massimo 120 aiuto "Per esempio «D.M. 19/03/2015» o il codice della procedura"
+esegui patrimonio.elenco percorso {tabella: "pi_riferimenti"} parametri {"f.tipo": tipo, per_pagina: 1000, ordina: "ordine"} come presenti
+imposta posto = 0
+per ogni x in presenti.righe
+  se minuscolo(spazi(x.codice)) = minuscolo(spazi(codice))
+    fallisci "«{{x.codice}}» c'è già: {{se_vuoto(x.titolo, "senza titolo")}}. Correggilo nella tabella."
+  fine
+  imposta posto = massimo(posto, se_vuoto(x.ordine, 0))
+fine
+chiedi titolo_rif testo "Titolo" massimo 500
+chiedi giorno data "Data"
+chiedi documento testo "Documento o indirizzo" massimo 400 aiuto "Percorso del file o pagina web ufficiale"
+conferma "Aggiungo «{{codice}}» fra i riferimenti ({{tipo}})?"
+esegui patrimonio.crea percorso {tabella: "pi_riferimenti"} corpo {tipo: tipo, codice: codice, titolo: titolo_rif, data: giorno, documento: documento, ordine: posto + 1}
+mostra "Riferimento aggiunto in fondo al suo gruppo."
+
+
+procedura prevenzione_incendi.riferimenti.norme_controllo
+titolo "Trova i riferimenti incompleti"
+descrizione "Norme, procedure e atti senza titolo, data o documento, da completare prima di pubblicare l'elenco nel documento di strategia."
+pagine "prevenzione_incendi.riferimenti#Norme e procedure", prevenzione_incendi.riferimenti
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "pi_riferimenti"} parametri {per_pagina: 1000, ordina: "tipo"} come d
+imposta righe = []
+per ogni x in d.righe
+  imposta note = []
+  se vuoto(x.titolo)
+    imposta note = note + ["titolo"]
+  fine
+  se vuoto(x.data)
+    imposta note = note + ["data"]
+  fine
+  se vuoto(x.documento)
+    imposta note = note + ["documento o indirizzo"]
+  fine
+  se note
+    imposta righe = righe + [{tipo: x.tipo, codice: x.codice, titolo: x.titolo, manca: unisci(note, ", ")}]
+  fine
+fine
+se vuoto(righe)
+  termina "Riferimenti controllati: {{d.totale}}. Non manca niente."
+fine
+tabella righe titolo "Riferimenti da completare" colonne {"Tipo": "tipo", "Codice": "codice", "Titolo": "titolo", "Che cosa manca": "manca"}
+mostra "Da completare: {{lunghezza(righe)}} su {{d.totale}}."
+
+
+procedura prevenzione_incendi.gruppo.nuovo
+titolo "Aggiungi un componente al gruppo di lavoro"
+descrizione "Registra nome, unità operativa, ruolo e data di inizio. Il responsabile tecnico (RTA) e l'utente che firma li indica l'amministratore."
+pagine "prevenzione_incendi.riferimenti#Gruppo di lavoro", prevenzione_incendi.riferimenti
+permesso usa
+durata 2
+
+chiedi nome testo "Nome e cognome" obbligatorio massimo 150
+scegli ruolo "Ruolo" da [{r: "Componente", nome: "Componente"}, {r: "RSGSA", nome: "RSGSA, responsabile del sistema di gestione"}, {r: "Direttore", nome: "Direttore"}, {r: "RTA", nome: "RTA, responsabile tecnico antincendio"}] valore "r" etichetta "{{voce.nome}}" obbligatorio predefinito "Componente"
+se ruolo = "RTA"
+  apri "prevenzione_incendi.riferimenti#Gruppo di lavoro"
+  istruzione "Il responsabile tecnico antincendio è chi firma il documento: lo inserisce a mano un amministratore in questa tabella, con ruolo RTA e il suo utente di AURA."
+  termina "Procedura finita: niente è stato scritto."
+fine
+esegui patrimonio.elenco percorso {tabella: "pi_gruppo"} parametri {"f.al": "_vuoto", per_pagina: 1000} come gruppo
+se trova(gruppo.righe, "nome", nome)
+  conferma "{{nome}} è già nel gruppo in carica: lo aggiungo lo stesso con il ruolo {{ruolo}}?"
+fine
+chiedi unita testo "Unità operativa" massimo 200
+chiedi dal data "In carica dal" obbligatorio predefinito oggi()
+esegui patrimonio.crea percorso {tabella: "pi_gruppo"} corpo {nome: nome, ruolo: ruolo, unita: unita, dal: dal}
+mostra "Componente aggiunto. In carica adesso: {{gruppo.totale + 1}}."
+
+
+procedura prevenzione_incendi.gruppo.uscita
+titolo "Registra chi lascia il gruppo di lavoro"
+descrizione "Scrive la data di fine per i componenti scelti: restano nell'elenco «Tutti» e nelle edizioni passate."
+pagine "prevenzione_incendi.riferimenti#Gruppo di lavoro"
+permesso usa
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "pi_gruppo"} parametri {"f.al": "_vuoto", per_pagina: 1000, ordina: "ordine"} come gruppo
+imposta altri = []
+per ogni x in gruppo.righe
+  se x.ruolo != "RTA"
+    imposta altri = altri + [x]
+  fine
+fine
+se vuoto(altri)
+  termina "Nel gruppo in carica non c'è nessuno da far uscire. Il responsabile tecnico lo cambia l'amministratore."
+fine
+scegli scelti "Chi lascia il gruppo?" da altri etichetta "{{voce.nome}} ({{se_vuoto(voce.ruolo, "senza ruolo")}})" multiplo obbligatorio aiuto "Il responsabile tecnico (RTA) non è in elenco: lo cambia l'amministratore"
+chiedi al data "Ultimo giorno in carica" obbligatorio predefinito oggi()
+conferma "Chiudo l'incarico di {{unisci(estrai(scelti, "nome"), ", ")}} al {{data_it(al)}}?"
+per ogni x in scelti
+  esegui patrimonio.modifica percorso {tabella: "pi_gruppo", id_: x.id} corpo {al: al}
+fine
+mostra "Componenti usciti: {{lunghezza(scelti)}}."
+
+
+procedura prevenzione_incendi.gruppo.controllo
+titolo "Controlla il gruppo di lavoro"
+descrizione "Mostra chi è in carica per ruolo e segnala se mancano il responsabile tecnico, il suo utente o il responsabile del SGSA."
+pagine "prevenzione_incendi.riferimenti#Gruppo di lavoro", prevenzione_incendi.riferimenti
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "pi_gruppo"} parametri {per_pagina: 1000, ordina: "ordine"} come gruppo
+imposta attivi = []
+per ogni x in gruppo.righe
+  se (x.dal = nullo o x.dal <= oggi()) e (x.al = nullo o x.al >= oggi())
+    imposta attivi = attivi + [x]
+  fine
+fine
+tabella attivi titolo "In carica" colonne {"Nome": "nome", "Ruolo": "ruolo", "Unità operativa": "unita", "Dal": "{{data_it(voce.dal)}}", "Al": "{{data_it(voce.al)}}"}
+imposta rta = filtra(attivi, "ruolo", "RTA")
+se vuoto(rta)
+  avviso "Manca il responsabile tecnico antincendio (RTA): senza di lui il documento non si firma. Lo indica l'amministratore."
+altrimenti se vuoto(rta[0].utente)
+  avviso "Il responsabile tecnico non ha un utente di AURA: non può firmare. Lo indica l'amministratore."
+fine
+se vuoto(filtra(attivi, "ruolo", "RSGSA"))
+  avviso "Manca il responsabile del sistema di gestione (RSGSA)."
+fine
+mostra "In carica: {{lunghezza(attivi)}} su {{gruppo.totale}} in elenco."

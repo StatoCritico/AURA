@@ -1,0 +1,679 @@
+# Le schede di un contratto aperto: Dati, CIG e CUP, Ordini di lavoro, Ruoli, Ruoli coperti, Cronologia, Documenti, Nuovi impianti, Storico.
+
+procedura contratti.scheda.completa
+titolo "Completa i dati di un contratto"
+descrizione "Chiede solo i dati che mancano (tipo, operatore, RUP, importo, date, CPV, classificazione) e li salva tutti insieme."
+pagine "contratti.contratti#Dati"
+permesso usa
+durata 3
+
+chiama contratti.contratti.trova con {per_altri: vero} come c
+esegui contratti.riferimenti come rif
+imposta dati = {}
+se vuoto(c.tipo_contratto_id)
+  scegli tipo "Tipo di contratto" da rif.tipi valore "id" etichetta "{{voce.sigla}} – {{voce.nome}}"
+  imposta dati = con(dati, {tipo_contratto_id: tipo})
+fine
+se vuoto(c.operatore_id) e c.macro != "accordo_quadro"
+  chiedi cerca_op testo "Operatore economico" aiuto "Nome o partita IVA; vuoto: lo aggiungi dopo"
+  se non vuoto(cerca_op)
+    esegui contratti.autocompleta_operatori parametri {q: cerca_op} come ops
+    scegli operatore "Operatore" da ops.operatori valore "id" etichetta "{{voce.denominazione}} {{voce.partita_iva}}"
+    imposta dati = con(dati, {operatore_id: operatore})
+  fine
+fine
+se vuoto(c.rup_email)
+  scegli rup "RUP" da rif.rup valore "email" etichetta "{{voce.nome}}"
+  imposta dati = con(dati, {rup_email: rup})
+fine
+se vuoto(c.importo)
+  chiedi importo numero "Importo contrattuale in euro, IVA esclusa" minimo 0
+  imposta dati = con(dati, {importo: importo})
+fine
+se vuoto(c.data_inizio)
+  chiedi inizio data "Inizio"
+  imposta dati = con(dati, {data_inizio: inizio})
+fine
+se vuoto(c.data_fine)
+  chiedi fine_contratto data "Fine"
+  imposta dati = con(dati, {data_fine: fine_contratto})
+fine
+se vuoto(c.cpv)
+  esegui cpv.suggerisci corpo {testo: se_vuoto(c.oggetto_esteso, c.titolo), natura: c.natura, usa_modello: falso} come proposti
+  scegli cpv "Codice CPV" da proposti.proposte valore "codice" etichetta "{{voce.codice}} – {{voce.descrizione}}" aiuto "Proposti dall'oggetto; nessuna scelta: lo cerchi nella scheda"
+  imposta dati = con(dati, {cpv: cpv})
+fine
+se vuoto(c.classificazione_id)
+  scegli classificazione "Classificazione" da rif.classificazioni valore "id" etichetta "{{voce.sigla}} – {{voce.nome}}"
+  imposta dati = con(dati, {classificazione_id: classificazione})
+fine
+imposta da_salvare = {}
+imposta righe = []
+per ogni k in chiavi(dati)
+  se non vuoto(dati[k])
+    imposta da_salvare = con(da_salvare, {"{{k}}": dati[k]})
+    imposta righe = righe + [{campo: k}]
+  fine
+fine
+se vuoto(da_salvare)
+  termina "{{c.codice}}: niente da salvare."
+fine
+esegui contratti.modifica_contratto percorso {contratto_id: c.id} corpo da_salvare come fatto
+mostra "{{fatto.codice}} aggiornato: {{lunghezza(righe)}} dati scritti."
+
+
+procedura contratti.scheda.riepilogo
+titolo "Riepilogo di un contratto per una riunione"
+descrizione "Mette insieme dati, CIG e CUP, ordini di lavoro o applicativi, ruoli e prossime scadenze di un contratto."
+pagine "contratti.contratti#Dati", "contratti.contratti#Storico", "contratti.contratti#Ruoli", "contratti.contratti#Documenti"
+permesso mostra
+durata 1
+
+chiama contratti.contratti.trova con {per_altri: vero} come c
+tabella [c] titolo "{{c.codice}} – {{c.titolo}}" colonne {"Fase": "stato", "RUP": "rup", "Assistente": "assistente_rup", "Operatore": "operatore", "Importo €": "importo", "Inizio": "{{data_it(voce.data_inizio)}}", "Fine": "{{data_it(voce.data_fine)}}", "DEC/DL": "dec_nome", "CSE": "cse_nome", "CIG": "cig", "CUP": "cup"}
+se c.macro = "accordo_quadro"
+  esegui contratti.applicativi percorso {contratto_id: c.id} come figli
+  tabella figli.contratti titolo "Contratti applicativi" colonne {"Codice": "codice", "Titolo": "titolo", "Importo €": "importo", "Ordinato €": "odl_ordinato", "Residuo €": "odl_residuo"}
+altrimenti se "ordini_lavoro" in c.schede
+  esegui contratti.elenco_ordini percorso {contratto_id: c.id} come odl
+  tabella odl.ordini titolo "Ordini di lavoro" colonne {"OdL": "nome", "Oggetto": "oggetto", "Stato": "stato", "Importo €": "importo", "Fine": "{{data_it(voce.data_fine)}}"}
+  mostra "Ordinato {{euro(odl.ordinato)}}, residuo {{se_vuoto(euro(odl.residuo), "non calcolabile")}}."
+fine
+esegui contratti.elenco_ruoli percorso {contratto_id: c.id} come ruoli
+se non vuoto(ruoli.ruoli)
+  tabella ruoli.ruoli titolo "Chi lavora sul contratto" colonne {"Ruolo": "tipo_ruolo", "Chi": "{{se_vuoto(voce.collega, voce.titolo)}}", "Incarico": "contratto.codice"}
+fine
+prova
+  esegui contratti.cronologia percorso {contratto_id: c.id} come cronologia
+  imposta prossime = []
+  per ogni x in cronologia.eventi
+    se x.futura
+      imposta prossime = prossime + [x]
+    fine
+  fine
+  se non vuoto(prossime)
+    tabella prossime titolo "Prossime date" colonne {"Data": "data_testo", "Che cosa": "descrizione"}
+  fine
+se errore
+  avviso "Cronologia non disponibile: {{errore.messaggio}}"
+fine
+
+
+procedura contratti.cig.aggiungi
+titolo "Aggiungi un CIG a un contratto"
+descrizione "Controlla il codice, propone la correzione se è scritto male, verifica che non sia di un altro contratto e lo collega."
+pagine "contratti.contratti#CIG e CUP", "contratti.contratti#Dati"
+permesso usa
+durata 2
+
+chiama contratti.contratti.trova con {per_altri: vero} come c
+esegui contratti.elenco_cig percorso {contratto_id: c.id} come suoi
+tabella suoi.cig titolo "CIG di {{c.codice}}" colonne {"CIG": "cig", "Tipo": "tipo", "Stato": "stato"}
+imposta buono = falso
+mentre non buono
+  chiedi cig testo "Nuovo CIG" obbligatorio massimo 12
+  esegui contratti.cerca_cig percorso {codice: cig} come esito
+  se non vuoto(esito.contratto)
+    avviso "Il CIG {{esito.cig}} è già del contratto {{esito.contratto.codice}} – {{esito.contratto.titolo}}."
+  altrimenti se esito.valido
+    imposta buono = vero
+  altrimenti
+    avviso "{{esito.messaggio}}"
+    se non vuoto(esito.correzioni)
+      scegli corretto "Volevi scrivere uno di questi?" da esito.correzioni aiuto "Nessuna scelta: lo riscrivi. Controlla sul portale ANAC prima di accettare"
+      se non vuoto(corretto)
+        imposta cig = corretto
+        imposta buono = vero
+      fine
+    fine
+  fine
+fine
+imposta tipo_proposto = "derivato"
+se vuoto(suoi.principale)
+  imposta tipo_proposto = "principale"
+fine
+scegli tipo "Tipo" da suoi.tipi obbligatorio predefinito tipo_proposto aiuto "Il principale è uno solo: quello di prima perde il tipo"
+scegli piattaforma "Piattaforma" da suoi.piattaforme
+chiedi importo numero "Importo del CIG in euro" minimo 0
+esegui contratti.nuovo_cig percorso {contratto_id: c.id} corpo {cig: cig, tipo: tipo, piattaforma: piattaforma, importo: importo} come nuovo
+per ogni a in nuovo.avvisi
+  avviso "{{a}}"
+fine
+mostra "CIG {{nuovo.cig}} collegato a {{c.codice}} come {{tipo}}."
+
+
+procedura contratti.cup.collega
+titolo "Collega un CUP a uno o più contratti"
+descrizione "Controlla il formato del CUP, lo crea se è nuovo e lo collega ai contratti scelti."
+pagine "contratti.contratti#CIG e CUP"
+permesso usa
+durata 2
+
+chiedi codice testo "CUP" obbligatorio formato "^[A-Z][0-9]{2}[A-Z][0-9]{11}$" aiuto "Una lettera, due cifre, una lettera e undici cifre"
+esegui contratti.elenco_cup parametri {q: codice} come noti
+imposta descrizione = nullo
+imposta finanziamento = nullo
+se vuoto(noti.cup)
+  chiedi descrizione testo "Descrizione del progetto" aiuto "Il CUP è nuovo in AURA"
+  esegui contratti.riferimenti come rif
+  scegli finanziamento "Finanziamento" da rif.finanziamenti valore "codice" etichetta "{{voce.nome}}"
+altrimenti
+  mostra "CUP già in archivio: {{noti.cup[0].descrizione}}, usato da {{noti.cup[0].contratti}} contratti."
+fine
+chiedi cerca testo "Contratti a cui collegarlo" obbligatorio aiuto "Codice o parole dell'oggetto"
+esegui contratti.elenco_contratti parametri {q: cerca, limit: 100} come trovati
+scegli scelti "Contratti" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" multiplo obbligatorio
+imposta fatti = 0
+per ogni c in scelti
+  prova
+    esegui contratti.collega_cup_contratto percorso {contratto_id: c.id} corpo {codice: codice, descrizione: descrizione, finanziamento: finanziamento, principale: vuoto(c.cup)}
+    imposta fatti = fatti + 1
+  se errore
+    avviso "{{c.codice}}: {{errore.messaggio}}"
+  fine
+fine
+mostra "CUP {{codice}} collegato a {{fatti}} contratti."
+
+
+procedura contratti.cig.controllo
+titolo "Controlla tutti i CIG"
+descrizione "Trova i CIG con il codice di controllo che non torna e i contratti affidati che non ne hanno uno."
+pagine "contratti.contratti#CIG e CUP", contratti.contratti
+permesso mostra
+durata 1
+
+chiama contratti.contratti.elenco con {per_altri: vero} come tutti
+imposta righe = []
+imposta con_cig = 0
+per ogni c in tutti
+  se vuoto(c.cig)
+    se non c.chiuso e c.fase in ["affidamento", "esecuzione", "sospensione", "collaudo", "verifica", "consegna"]
+      imposta righe = righe + [{codice: c.codice, titolo: c.titolo, cig: "", problema: "Affidato ma senza CIG", correzioni: ""}]
+    fine
+  altrimenti
+    imposta con_cig = con_cig + 1
+    se c.cig_valido = falso
+      esegui contratti.cerca_cig percorso {codice: c.cig} come esito
+      imposta righe = righe + [{codice: c.codice, titolo: c.titolo, cig: c.cig, problema: esito.messaggio, correzioni: unisci(esito.correzioni, ", ")}]
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "{{con_cig}} CIG controllati: tutti a posto."
+fine
+tabella righe titolo "CIG da verificare" colonne {"Contratto": "codice", "Titolo": "titolo", "CIG": "cig", "Che cosa risulta": "problema", "Possibili correzioni": "correzioni"}
+mostra "Controllati {{con_cig}} CIG principali. Il codice giusto si legge sul portale ANAC."
+
+
+procedura contratti.odl.nuovo
+titolo "Nuovo ordine di lavoro"
+descrizione "Crea l'ordine con il numero successivo, sede, importo e date, dopo aver controllato il residuo del contratto."
+pagine "contratti.contratti#Ordini di lavoro", "contratti.contratti#Contratti applicativi"
+permesso usa
+durata 3
+
+chiama contratti.contratti.trova con {per_altri: vero} come c
+se non ("ordini_lavoro" in c.schede)
+  fallisci "{{c.codice}} non ha ordini di lavoro: negli accordi quadro si danno nei contratti applicativi, nei servizi professionali ci sono i ruoli."
+fine
+esegui contratti.elenco_ordini percorso {contratto_id: c.id} come odl
+se vuoto(odl.residuo)
+  avviso "{{c.codice}} non ha l'importo: il residuo non si controlla."
+altrimenti
+  mostra "{{c.codice}}: {{odl.ordini_validi}} ordini per {{euro(odl.ordinato)}}, residuo {{euro(odl.residuo)}}."
+fine
+chiedi oggetto testo_lungo "Lavori da eseguire" obbligatorio
+scegli sede "Sede" da odl.sedi valore "id" etichetta "{{voce.etichetta}}"
+chiedi importo numero "Importo in euro, IVA esclusa" obbligatorio minimo 0
+se non vuoto(odl.residuo) e importo > se_vuoto(odl.residuo, 0)
+  conferma "L'ordine supera il residuo di {{euro(importo - odl.residuo)}}. Continuo lo stesso?"
+fine
+scegli categoria "Categoria" da odl.categorie
+chiedi inizio data "Inizio lavori" predefinito oggi()
+chiedi fine_lavori data "Fine lavori" minimo inizio
+esegui contratti.nuovo_ordine percorso {contratto_id: c.id} corpo {oggetto: oggetto, sede_id: sede, importo: importo, categoria: categoria, data_emissione: oggi(), data_avvio: inizio, data_fine: fine_lavori, stato: "emesso", cup: c.cup, rup_nome: c.rup} come nuovo
+mostra "{{nuovo.nome}} creato. L'atto si scrive da Atti → Crea atto, scegliendo questo contratto e questo ordine."
+
+
+procedura contratti.odl.serie
+titolo "Stesso ordine di lavoro per più sedi"
+descrizione "Crea un ordine per ogni sede scelta con lo stesso oggetto, chiedendo solo l'importo di ognuna."
+pagine "contratti.contratti#Ordini di lavoro"
+permesso usa
+durata 5
+
+chiama contratti.contratti.trova con {per_altri: vero} come c
+se non ("ordini_lavoro" in c.schede)
+  fallisci "{{c.codice}} non ha ordini di lavoro."
+fine
+esegui contratti.elenco_ordini percorso {contratto_id: c.id} come odl
+chiedi oggetto testo "Lavori da eseguire" obbligatorio aiuto "Uguale per tutte; in fondo AURA aggiunge il nome della sede"
+scegli sedi "Sedi" da odl.sedi multiplo obbligatorio
+chiedi inizio data "Inizio lavori" predefinito oggi()
+chiedi fine_lavori data "Fine lavori" minimo inizio
+imposta nuovi = []
+per ogni s in sedi
+  chiedi importo numero "{{s.etichetta}}: importo in euro" minimo 0 aiuto "Vuoto: lo scrivi dopo"
+  imposta nuovi = nuovi + [{sede_id: s.id, sede: s.etichetta, importo: importo}]
+fine
+imposta totale = somma(nuovi, "importo")
+tabella nuovi titolo "Ordini da creare su {{c.codice}}" colonne {"Sede": "sede", "Importo €": "importo"}
+se non vuoto(odl.residuo) e totale > se_vuoto(odl.residuo, 0)
+  avviso "Il totale supera il residuo di {{euro(totale - odl.residuo)}}."
+fine
+conferma "Creo {{lunghezza(nuovi)}} ordini per {{euro(totale)}}?"
+imposta creati = []
+per ogni n in nuovi
+  esegui contratti.nuovo_ordine percorso {contratto_id: c.id} corpo {oggetto: "{{oggetto}} – {{n.sede}}", sede_id: n.sede_id, importo: n.importo, data_emissione: oggi(), data_avvio: inizio, data_fine: fine_lavori, stato: "emesso", cup: c.cup, rup_nome: c.rup} come nuovo
+  imposta creati = creati + [nuovo.nome]
+fine
+mostra "Creati: {{unisci(creati, ", ")}}."
+
+
+procedura contratti.odl.concludi
+titolo "Aggiorna lo stato degli ordini di lavoro finiti"
+descrizione "Mostra gli ordini con la fine lavori passata e non ancora conclusi, e segna conclusi quelli che scegli."
+pagine "contratti.contratti#Ordini di lavoro"
+permesso usa
+durata 2
+
+chiama contratti.contratti.trova con {per_altri: vero} come c
+esegui contratti.elenco_ordini percorso {contratto_id: c.id} come odl
+imposta aperti = []
+imposta scaduti = []
+per ogni o_ in odl.ordini
+  se non (o_.stato in ["concluso", "annullato"])
+    imposta aperti = aperti + [o_]
+    se o_.data_fine < oggi()
+      imposta scaduti = scaduti + [o_.id]
+    fine
+  fine
+fine
+se vuoto(aperti)
+  termina "{{c.codice}}: nessun ordine di lavoro aperto."
+fine
+tabella aperti titolo "Ordini aperti" colonne {"OdL": "nome", "Oggetto": "oggetto", "Stato": "stato", "Fine": "{{data_it(voce.data_fine)}}", "Importo €": "importo"}
+scegli scelti "Ordini finiti" da aperti valore "id" etichetta "{{voce.nome}} – {{voce.oggetto}} (fine {{se_vuoto(data_it(voce.data_fine), "senza data")}})" multiplo obbligatorio predefinito scaduti aiuto "Proposti: quelli con la fine già passata"
+conferma "Segno conclusi {{lunghezza(scelti)}} ordini di lavoro?"
+per ogni x in scelti
+  esegui contratti.modifica_ordine percorso {ordine_id: x} corpo {stato: "concluso"}
+fine
+mostra "{{lunghezza(scelti)}} ordini segnati conclusi."
+
+
+procedura contratti.ruoli.squadra
+titolo "Assegna direttore dei lavori, coordinatore e DEC"
+descrizione "Per un contratto chiede in un passaggio solo le figure che mancano, interne o con l'incarico del professionista."
+pagine "contratti.contratti#Ruoli", "contratti.contratti#Dati"
+permesso usa
+durata 3
+
+chiama contratti.contratti.trova con {per_altri: vero} come c
+esegui contratti.elenco_ruoli percorso {contratto_id: c.id} come ora
+se non vuoto(ora.ruoli)
+  tabella ora.ruoli titolo "Ruoli già assegnati" colonne {"Ruolo": "tipo_ruolo", "Chi": "{{se_vuoto(voce.collega, voce.titolo)}}", "Incarico": "contratto.codice"}
+fine
+esegui contratti.riferimenti come rif
+scegli figure "Figure da assegnare" da rif.tipi_ruolo multiplo obbligatorio
+imposta fatti = 0
+per ogni f in figure
+  scegli chi "{{f}}: chi è?" da [{v: "interno", etichetta: "Un collega"}, {v: "incarico", etichetta: "Un professionista con un incarico già registrato"}] valore "v" obbligatorio predefinito "interno"
+  se chi = "interno"
+    chiedi nome testo "{{f}}: nome e cognome del collega" obbligatorio massimo 100
+    esegui contratti.nuovo_ruolo percorso {contratto_id: c.id} corpo {titolo: "{{f}} {{c.codice}}", tipo_ruolo: f, collega: nome}
+    imposta fatti = fatti + 1
+  altrimenti
+    esegui contratti.elenco_contratti parametri {categoria: "I|E", limit: 200} come incarichi
+    scegli incarico "{{f}}: incarico del professionista" da incarichi.contratti valore "id" etichetta "{{voce.codice}} – {{voce.titolo}} ({{voce.operatore}})" aiuto "Se non c'è, registralo prima come contratto di categoria I"
+    se non vuoto(incarico)
+      esegui contratti.nuovo_ruolo percorso {contratto_id: c.id} corpo {titolo: "{{f}} {{c.codice}}", tipo_ruolo: f, contratto_id: incarico}
+      imposta fatti = fatti + 1
+    fine
+  fine
+fine
+mostra "{{fatti}} ruoli assegnati su {{c.codice}}."
+
+
+procedura contratti.ruoli.scoperti
+titolo "Lavori in corso senza direttore o coordinatore"
+descrizione "Controlla i contratti di lavori e servizi in esecuzione e segnala chi non ha DL, CSE o DEC, né fra i ruoli né nella scheda."
+pagine "contratti.contratti#Ruoli", "contratti.contratti#Ruoli coperti"
+permesso mostra
+durata 3
+
+chiama contratti.contratti.elenco con {per_altri: vero} come tutti
+imposta righe = []
+imposta visti = 0
+per ogni x in tutti
+  se x.fase = "esecuzione" e x.categoria in ["L", "S"] e x.macro != "accordo_quadro"
+    imposta visti = visti + 1
+    esegui contratti.leggi_contratto percorso {contratto_id: x.id} come c
+    esegui contratti.elenco_ruoli percorso {contratto_id: x.id} come r
+    imposta nomi = minuscolo(unisci(estrai(r.ruoli, "tipo_ruolo"), "; "))
+    imposta manca = []
+    se x.categoria = "L"
+      se vuoto(c.dec_nome) e non contiene(nomi, "direttore dei lavori")
+        imposta manca = manca + ["direttore dei lavori"]
+      fine
+      se vuoto(c.cse_nome) e non contiene(nomi, "sicurezza in esecuzione") e non contiene(nomi, "sicurezza in fase di esecuzione")
+        imposta manca = manca + ["coordinatore della sicurezza"]
+      fine
+    altrimenti se vuoto(c.dec_nome) e non contiene(nomi, "esecuzione")
+      imposta manca = manca + ["DEC"]
+    fine
+    se non vuoto(manca)
+      imposta righe = righe + [{codice: x.codice, titolo: x.titolo, rup: x.rup, manca: unisci(manca, ", ")}]
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "I {{visti}} contratti in esecuzione hanno le loro figure."
+fine
+tabella righe titolo "Figure mancanti" colonne {"Codice": "codice", "Titolo": "titolo", "RUP": "rup", "Manca": "manca"}
+mostra "Il coordinatore serve solo con più imprese in cantiere: verifica caso per caso."
+
+
+procedura contratti.ruoli.coperto
+titolo "Collega un incarico ai contratti che serve"
+descrizione "Dal contratto di un professionista: sceglie il ruolo e i lavori serviti, e registra tutti i collegamenti in una volta."
+pagine "contratti.contratti#Ruoli coperti", "contratti.contratti#Ruoli"
+permesso usa
+durata 3
+
+chiedi cerca testo "Incarico del professionista" obbligatorio aiuto "Codice, professionista o parole dell'oggetto"
+esegui contratti.elenco_contratti parametri {categoria: "I|E", q: cerca, limit: 100} come incarichi
+scegli i "Incarico" da incarichi.contratti etichetta "{{voce.codice}} – {{voce.titolo}} ({{voce.operatore}})" obbligatorio predefinito incarichi.contratti[0]
+esegui contratti.elenco_ruoli percorso {contratto_id: i.id} come ora
+se non vuoto(ora.ruoli_mappati)
+  tabella ora.ruoli_mappati titolo "Già coperti" colonne {"Ruolo": "tipo_ruolo", "Contratto servito": "contratto_servito.codice", "Titolo": "contratto_servito.titolo"}
+fine
+esegui contratti.riferimenti come rif
+scegli ruolo "Ruolo" da rif.tipi_ruolo obbligatorio
+chiama contratti.contratti.elenco con {per_altri: vero} come tutti
+imposta possibili = []
+per ogni x in tutti
+  se non x.chiuso e x.macro != "accordo_quadro" e non (x.categoria in ["I", "E", "U"])
+    imposta possibili = possibili + [x]
+  fine
+fine
+scegli serviti "Contratti serviti" da possibili etichetta "{{voce.codice}} – {{voce.titolo}}" multiplo obbligatorio
+conferma "Collego {{i.codice}} come {{ruolo}} a {{unisci(estrai(serviti, "codice"), ", ")}}?"
+per ogni s in serviti
+  esegui contratti.nuovo_ruolo percorso {contratto_id: i.id} parametri {mappato: 1} corpo {titolo: "{{ruolo}} {{s.codice}}", tipo_ruolo: ruolo, contratto_servito_id: s.id}
+fine
+mostra "{{lunghezza(serviti)}} contratti serviti dall'incarico {{i.codice}}."
+
+
+procedura contratti.ruoli.incarichi
+titolo "Incarichi dei professionisti e lavori che seguono"
+descrizione "Elenca gli incarichi non chiusi con i contratti serviti e segnala quelli senza nessun collegamento o con i lavori già finiti."
+pagine "contratti.contratti#Ruoli coperti"
+permesso mostra
+durata 2
+
+chiama contratti.contratti.elenco con {per_altri: vero} come tutti
+imposta righe = []
+per ogni x in tutti
+  se non x.chiuso e x.categoria in ["I", "E"]
+    esegui contratti.elenco_ruoli percorso {contratto_id: x.id} come r
+    imposta serviti = []
+    imposta aperti = 0
+    per ogni k in r.ruoli_mappati
+      se non vuoto(k.contratto_servito)
+        imposta serviti = serviti + [k.contratto_servito.codice]
+        imposta s = trova(tutti, "id", k.contratto_servito.id)
+        se s.chiuso = falso
+          imposta aperti = aperti + 1
+        fine
+      fine
+    fine
+    imposta nota = ""
+    se vuoto(serviti)
+      imposta nota = "nessun contratto collegato"
+    altrimenti se aperti = 0
+      imposta nota = "lavori serviti già chiusi: si può chiudere"
+    fine
+    imposta righe = righe + [{codice: x.codice, titolo: x.titolo, operatore: x.operatore, importo: x.importo, serviti: unisci(unici(serviti), ", "), nota: nota}]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun incarico professionale aperto."
+fine
+tabella righe titolo "Incarichi aperti" colonne {"Incarico": "codice", "Titolo": "titolo", "Professionista": "operatore", "Importo €": "importo", "Contratti serviti": "serviti", "Da vedere": "nota"}
+
+
+procedura contratti.cronologia.scarica
+titolo "Scarica la cronologia di un contratto"
+descrizione "Prepara il documento con tutti gli eventi, le fonti e le scadenze, in Word o Excel: utile per relazioni e contenziosi."
+pagine "contratti.contratti#Cronologia", "contratti.contratti#Documenti"
+permesso usa
+durata 1
+
+chiama contratti.contratti.trova con {per_altri: vero} come c
+scegli formato "Formato" da [{v: "docx", etichetta: "Word"}, {v: "xlsx", etichetta: "Excel"}, {v: "ods", etichetta: "LibreOffice"}, {v: "csv", etichetta: "CSV"}] valore "v" obbligatorio predefinito "docx"
+esegui contratti.cronologia percorso {contratto_id: c.id} parametri {formato: formato} come documento
+scarica documento "Cronologia {{c.codice}}"
+
+
+procedura contratti.cronologia.lacune
+titolo "Periodi senza documenti e date che non tornano"
+descrizione "Segnala nella storia di un contratto i periodi lunghi senza eventi, le date in conflitto fra due fonti e le scadenze indicative."
+pagine "contratti.contratti#Cronologia", "contratti.contratti#Storico"
+permesso mostra
+durata 1
+
+chiama contratti.contratti.trova con {per_altri: vero} come c
+chiedi soglia numero "Segnala i vuoti oltre quanti giorni" obbligatorio predefinito 90 minimo 7 massimo 3650
+esegui contratti.cronologia percorso {contratto_id: c.id} parametri {soglia_lacune: soglia} come cronologia
+mostra "{{c.codice}}: {{cronologia.riepilogo.eventi}} eventi, {{cronologia.riepilogo.lacune}} periodi scoperti, {{cronologia.riepilogo.conflitti}} date in conflitto."
+per ogni a in cronologia.avvisi
+  avviso "{{a}}"
+fine
+se non vuoto(cronologia.lacune)
+  tabella cronologia.lacune titolo "Periodi senza eventi" colonne {"Dal": "{{data_it(voce.dal)}}", "Al": "{{data_it(voce.al)}}", "Giorni": "giorni"}
+fine
+imposta dubbi = []
+imposta scadenze = []
+per ogni x in cronologia.eventi
+  se non vuoto(x.conflitto)
+    imposta dubbi = dubbi + [x]
+  fine
+  se x.indicativa
+    imposta scadenze = scadenze + [x]
+  fine
+fine
+se non vuoto(dubbi)
+  tabella dubbi titolo "Date in conflitto" colonne {"Data": "data_testo", "Evento": "descrizione", "Conflitto": "conflitto"}
+fine
+se non vuoto(scadenze)
+  tabella scadenze titolo "Scadenze indicative" colonne {"Data": "data_testo", "Che cosa": "descrizione"}
+fine
+
+
+procedura contratti.cronologia.date
+titolo "Scrivi le date che mancano nella storia di un contratto"
+descrizione "Chiede avvio, determina, stipula, inizio e fine se non ci sono: con queste date la cronologia diventa completa."
+pagine "contratti.contratti#Cronologia"
+permesso usa
+durata 2
+
+chiama contratti.contratti.trova con {per_altri: vero} come c
+imposta dati = {}
+per ogni k in [{campo: "data_avvio_procedura", nome: "Avvio della procedura"}, {campo: "determina_data", nome: "Data della determina"}, {campo: "data_stipula", nome: "Stipula"}, {campo: "data_inizio", nome: "Inizio"}, {campo: "data_fine", nome: "Fine"}]
+  se vuoto(c[k.campo])
+    chiedi giorno data "{{k.nome}}" aiuto "Vuoto: non si conosce o non serve"
+    se non vuoto(giorno)
+      imposta dati = con(dati, {"{{k.campo}}": giorno})
+    fine
+  fine
+fine
+se vuoto(dati)
+  termina "{{c.codice}}: nessuna data da aggiungere."
+fine
+esegui contratti.modifica_contratto percorso {contratto_id: c.id} corpo dati
+mostra "{{c.codice}}: aggiunte {{lunghezza(chiavi(dati))}} date."
+
+
+procedura contratti.documenti.cerca
+titolo "Cerca una frase nei documenti di un contratto"
+descrizione "Cerca il testo esatto dentro i file della cartella del contratto e mostra dove si trova."
+pagine "contratti.contratti#Documenti"
+permesso mostra
+durata 1
+
+chiama contratti.contratti.trova con {per_altri: vero} come c
+chiedi parole testo "Testo da cercare" obbligatorio minimo 3 aiuto "Le parole nell'ordine in cui sono scritte, per esempio: penale giornaliera"
+esegui ricerca_documenti.cerca parametri {testo: parole, contratto_id: c.id, limite: 20} come trovati
+se vuoto(trovati.risultati)
+  mostra "«{{parole}}» non si trova nei documenti letti di {{c.codice}}."
+altrimenti
+  tabella trovati.risultati titolo "«{{parole}}» in {{c.codice}}" colonne {"Documento": "nome", "Fase": "fase", "Pagina": "pagina", "Testo": "estratto"}
+fine
+mostra "Documenti cercati: {{trovati.copertura.indicizzati}} su {{trovati.copertura.totale}}."
+se non trovati.copertura.completa
+  avviso "La ricerca è parziale: {{trovati.copertura.in_attesa}} documenti in attesa di lettura, {{trovati.copertura.ocr_incompleto}} scansioni senza testo, {{trovati.copertura.falliti}} non leggibili."
+fine
+
+
+procedura contratti.documenti.copertura
+titolo "Quali contratti hanno i documenti leggibili"
+descrizione "Per i contratti aperti dice quanti file della cartella AURA ha letto: chi ne ha zero ha la cartella vuota o non collegata."
+pagine "contratti.contratti#Documenti"
+permesso mostra
+durata 1
+
+esegui ricerca_documenti.contratti come con_documenti
+chiama contratti.contratti.elenco con {per_altri: vero} come tutti
+imposta righe = []
+imposta senza = 0
+per ogni c in filtra(tutti, "chiuso", falso)
+  imposta d = trova(con_documenti, "id", c.id)
+  imposta quanti = 0
+  se non vuoto(d)
+    imposta quanti = d.documenti
+  altrimenti
+    imposta senza = senza + 1
+  fine
+  imposta righe = righe + [{codice: c.codice, titolo: c.titolo, fase: c.fase, documenti: quanti}]
+fine
+se vuoto(righe)
+  termina "Nessun contratto aperto."
+fine
+tabella ordina(righe, "documenti") titolo "Documenti letti per contratto" colonne {"Codice": "codice", "Titolo": "titolo", "Fase": "fase", "Documenti": "documenti"}
+mostra "{{senza}} contratti aperti su {{lunghezza(righe)}} non hanno documenti letti: controlla la cartella nella loro scheda, «Percorso della cartella»."
+
+
+procedura contratti.impianti.aperti
+titolo "Adempimenti ancora aperti degli impianti installati"
+descrizione "Per tutti i contratti, o per uno, elenca che cosa resta da fare per gli impianti nuovi: denunce, verifiche, iscrizioni."
+pagine "contratti.contratti#Nuovi impianti"
+permesso mostra
+durata 1
+
+chiedi solo_uno si_no "Vuoi vedere un contratto solo?" predefinito vero
+imposta contratto = nullo
+se solo_uno
+  chiama contratti.contratti.trova con {per_altri: vero} come c
+  imposta contratto = c.id
+fine
+esegui manutenzione.nuovi_elenco parametri {contratto_id: contratto, aperti: 1} come nuovi
+imposta righe = []
+per ogni i in nuovi.impianti
+  per ogni a in filtra(i.adempimenti, "stato", "da fare")
+    imposta righe = righe + [{contratto: i.contratto.codice, impianto: i.etichetta, sede: i.sede, cosa: a.che_cosa, termine: a.termine, scaduto: a.scaduto}]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun adempimento aperto."
+fine
+tabella ordina(righe, "termine") titolo "Da fare" colonne {"Entro": "{{data_it(voce.termine)}}", "Che cosa": "cosa", "Impianto": "impianto", "Sede": "sede", "Contratto": "contratto", "Scaduto": "{{voce.scaduto}}"}
+mostra "{{lunghezza(righe)}} adempimenti aperti, {{lunghezza(filtra(righe, "scaduto", vero))}} già scaduti."
+
+
+procedura contratti.impianti.registra
+titolo "Registra un impianto installato da un contratto"
+descrizione "Da sede, tipo e potenza AURA ricava gli adempimenti obbligatori (INAIL, CRITER, Vigili del fuoco…) e li mette in elenco con la scadenza."
+pagine "contratti.contratti#Nuovi impianti"
+permesso usa
+durata 4
+
+chiama contratti.contratti.trova con {per_altri: vero} come c
+esegui manutenzione.nuovi_opzioni come opzioni
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.dismessa": "0", limite: 5000} come sedi
+scegli sede "Sede" da sedi.voci valore "id" obbligatorio
+scegli tipo "Tipo di impianto" da opzioni.tipi obbligatorio
+scegli operazione "Intervento" da opzioni.operazioni obbligatorio predefinito "installato"
+chiedi descrizione testo "Descrizione" aiuto "Marca, modello, dove si trova"
+chiedi fine_lavori data "Fine dei lavori"
+chiedi esercizio data "Messa in esercizio" aiuto "Da questa data partono molti termini"
+imposta dati = {contratto_id: c.id, sede_id: sede, tipo: tipo.chiave, operazione: operazione, descrizione: descrizione, data_fine_lavori: fine_lavori, data_esercizio: esercizio}
+per ogni k in tipo.campi
+  imposta campo = opzioni.campi[k]
+  se non vuoto(campo.opzioni)
+    scegli scelto "{{campo.etichetta}}" da campo.opzioni
+    imposta dati = con(dati, {"{{k}}": scelto})
+  altrimenti se campo.tipo in ["numero", "intero"]
+    chiedi quanto numero "{{campo.etichetta}}" minimo 0
+    imposta dati = con(dati, {"{{k}}": quanto})
+  fine
+fine
+esegui manutenzione.nuovi_proposta corpo dati come proposta
+se vuoto(proposta.adempimenti)
+  mostra "Per questi dati non risultano adempimenti."
+altrimenti
+  tabella proposta.adempimenti titolo "Adempimenti che nascono" colonne {"Che cosa": "che_cosa", "Entro": "{{data_it(voce.termine)}}", "Quando": "quando", "Norma": "norma", "Registro": "titolo_registro"}
+fine
+conferma "Registro l'impianto su {{c.codice}} con {{lunghezza(proposta.adempimenti)}} adempimenti da fare?"
+esegui manutenzione.nuovi_crea corpo con(dati, {adempimenti: []}) come nuovo
+mostra "{{nuovo.etichetta}} registrato: {{nuovo.aperti}} adempimenti aperti. Si seguono qui e in Manutenzione → Nuovi impianti."
+
+
+procedura contratti.impianti.collega
+titolo "Collega a un contratto gli impianti già registrati"
+descrizione "Trova gli impianti nuovi senza contratto e li assegna al contratto che li ha installati."
+pagine "contratti.contratti#Nuovi impianti"
+permesso usa
+durata 2
+
+esegui manutenzione.nuovi_elenco come nuovi
+imposta liberi = []
+per ogni i in nuovi.impianti
+  se vuoto(i.contratto)
+    imposta liberi = liberi + [{id: i.id, nome: i.etichetta, sede: i.sede}]
+  fine
+fine
+se vuoto(liberi)
+  termina "Tutti gli impianti nuovi hanno il loro contratto."
+fine
+chiama contratti.contratti.trova con {per_altri: vero} come c
+scegli scelti "Impianti installati con {{c.codice}}" da liberi valore "id" etichetta "{{voce.nome}} – {{voce.sede}}" multiplo obbligatorio
+per ogni x in scelti
+  esegui manutenzione.nuovi_contratto percorso {impianto_id: x} corpo {contratto_id: c.id}
+fine
+mostra "{{lunghezza(scelti)}} impianti collegati a {{c.codice}}."
+
+
+procedura contratti.storico.modifiche
+titolo "Chi ha cambiato un contratto e che cosa"
+descrizione "Mostra le modifiche di un contratto dal giorno che scegli, anche di un solo utente, in una tabella da scaricare."
+pagine "contratti.contratti#Storico"
+permesso mostra
+durata 1
+
+chiama contratti.contratti.trova con {per_altri: vero} come c
+esegui contratti.storico percorso {contratto_id: c.id} come storico
+se vuoto(storico.storico)
+  termina "{{c.codice}} non è mai stato modificato."
+fine
+chiedi dal data "Dal giorno" aiuto "Vuoto: tutta la storia"
+scegli chi "Utente" da unici(estrai(storico.storico, "utente")) aiuto "Nessuna scelta: tutti"
+imposta righe = []
+per ogni x in storico.storico
+  se (vuoto(dal) o x.il >= se_vuoto(dal, "")) e (vuoto(chi) o x.utente = chi)
+    imposta righe = righe + [x]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessuna modifica con questi filtri."
+fine
+tabella righe titolo "Modifiche di {{c.codice}}" colonne {"Quando": "{{data_it(voce.il)}}", "Utente": "utente", "Campo": "campo", "Prima": "prima", "Dopo": "dopo"}

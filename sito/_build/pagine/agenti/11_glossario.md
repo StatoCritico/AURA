@@ -11,6 +11,9 @@
 | Ente | l'azienda sanitaria o l'ente pubblico che usa AURA; un'installazione può servire più enti |
 | Ambito | raggruppamento territoriale delle sedi dell'ente |
 | Sede | immobile o terreno dell'ente; può essere divisa in padiglioni |
+| Sede o padiglione in costruzione | utilizzabile in tutte le pagine ma escluso dalle rendicontazioni |
+| Procedura guidata | lavoro già pronto, avviato dal pulsante «Procedure» |
+| Macro | testo, un'istruzione per riga, che descrive una procedura (Strumenti → Macro) |
 | Padiglione | parte di una sede (edificio o corpo) |
 | IFC | formato aperto dei modelli BIM (buildingSMART), letto da AURA |
 | Spazio carta | editor del foglio di una tavola: finestre sul modello, ognuna nella sua scala, con cartiglio |

@@ -205,6 +205,8 @@ class ImportazioneOperatori(unittest.TestCase):
 
         esito, operatori = asyncio.run(esegui())
         self.assertEqual((esito["creati"], esito["aggiornati"]), (1, 1))
+        self.assertEqual([(d["nome"], d["nuovo"]) for d in esito["differenze"]], [("Edilcostruzioni Romagna S.r.l.", False), ("Mario Bianchi", True)])
+        self.assertEqual([c["campo"] for c in esito["differenze"][0]["cambi"]], ["denominazione", "pec"])
         self.assertEqual(esito["scartati"][0]["riga"], 4)
         self.assertIn("tipo non valido", esito["scartati"][0]["motivo"])
         b = operatori["Mario Bianchi"]

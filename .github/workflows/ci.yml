@@ -93,6 +93,7 @@ jobs:
           python test_bim_api.py
           python test_bim_ontologia_api.py
           python test_acdat_api.py
+          python test_macro_api.py
       - name: Test del worker
         working-directory: worker/tests
         run: |

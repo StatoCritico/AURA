@@ -377,6 +377,19 @@ class AnticorruzioneNeiPacchetti(unittest.IsolatedAsyncioTestCase):
             self.assertLessEqual({p.codice for p in pacchetto.procedimenti if p.ambito == "PROVINCIA"}, standard)
             self.assertEqual(r.errori, [])
 
+    async def test_azienda_sanitaria(self):
+        """Senza processi classificati per le aziende sanitarie arrivano solo i trasversali, e lo si dice."""
+        from common.models import AcProcedimento, AcProcesso
+
+        pacchetto = leggi_pacchetto(self.file)
+        trasversali = {o.codice for o in pacchetto.di_tipo("processo") if o.ambito is None}
+        async with AsyncSession(self.motore, expire_on_commit=False) as db:
+            r = await importa(db, ENTE, pacchetto, ambito="AZIENDA_SANITARIA")
+            await db.commit()
+            self.assertEqual(set(await db.scalars(select(AcProcesso.codice))), trasversali)
+            self.assertEqual(set(await db.scalars(select(AcProcedimento.standard))), {p.codice for p in pacchetto.procedimenti if p.ambito is None})
+            self.assertTrue(any(f"{len(trasversali)} trasversali" in a for a in r.avvisi), r.avvisi)
+
     async def test_area_mancante(self):
         file = {**self.file, "anticorruzione/aree.yaml": "aree: []\n"}
         with self.assertRaises(PacchettoNonValido):

@@ -21,7 +21,7 @@ lead: I dati dell'energia di ogni sede: attestati, impianti, contatori, consumi,
 <h2 id="ape">APE</h2>
 <p>Gli attestati di prestazione energetica, anche più d'uno per sede. Se la scadenza è vuota AURA la calcola: redazione più dieci anni.</p>
 <h3 id="ape-copertura">Copertura delle sedi</h3>
-<p>Tutte le sedi con la superficie interna (o lorda, se manca), l'obbligo (da 250 m²) e la situazione: valido, in scadenza entro 12 mesi, da aggiornare, mancante. Se la superficie manca, la sede è «da verificare».</p>
+<p>Tutte le sedi con la superficie interna (o lorda, se manca), l'obbligo (da 250 m²) e la situazione: valido, in scadenza entro 12 mesi, da aggiornare, mancante. Se la superficie manca, la sede è «da verificare». Le <a href="@/guida/patrimonio.html#sedi-in-costruzione">sedi in costruzione</a> non contano.</p>
 <h3 id="ape-padiglioni">Padiglioni autonomi</h3>
 <p>Un padiglione che è un edificio a sé per l'energia (contatori, APE e diagnosi suoi) si segna in <a href="@/guida/patrimonio.html#padiglioni">Patrimonio → Padiglioni</a> con <strong>Autonomo per l'energia</strong> e la sua superficie. Nell'APE, nella diagnosi, nei contatori, negli impianti e negli interventi scegli il <strong>Padiglione</strong>: quel documento vale solo per lui, non per la sede. Nella copertura il padiglione ha una riga sua, rientrata sotto la sede. Nei file da importare basta una colonna «padiglione» con il codice o il nome.</p>
 
@@ -76,7 +76,7 @@ lead: I dati dell'energia di ogni sede: attestati, impianti, contatori, consumi,
 <p>Un mese per riga, con intervalli attesi e presenti, totale, massimo e fasce F1, F2, F3.</p>
 
 <h2 id="utenze">Utenze</h2>
-<p>Le convenzioni di fornitura: centrale di committenza, lotto, fornitore, CIG, durata.</p>
+<p>Le convenzioni di fornitura: centrale di committenza, lotto, fornitore, CIG, durata. Dal giorno dopo la fine AURA le segna scadute da sola.</p>
 <h3 id="utenze-punti">Punti</h3>
 <p>I contatori serviti da ogni convenzione.</p>
 <h3 id="utenze-moduli">Moduli di adesione</h3>
@@ -95,10 +95,10 @@ lead: I dati dell'energia di ogni sede: attestati, impianti, contatori, consumi,
 <h2 id="arera">ARERA</h2>
 <p>I dati dell'Anagrafica operatori e il termine per comunicare le variazioni.</p>
 <h3 id="arera-raccolte">Indagini, produzione e contributo</h3>
-<p>Le scadenze delle raccolte annuali, i dati di produzione di ogni impianto con i controlli e i dati per compilare i modelli del contributo, che calcola il portale di ARERA. Le scadenze vanno controllate sul sito di ARERA prima di usarle.</p>
+<p>Le scadenze delle raccolte annuali, i dati di produzione di ogni impianto (senza le <a href="@/guida/patrimonio.html#sedi-in-costruzione">sedi in costruzione</a>) con i controlli e i dati per compilare i modelli del contributo, che calcola il portale di ARERA. Le scadenze vanno controllate sul sito di ARERA prima di usarle.</p>
 
 <h2 id="rendicontazioni">Rendicontazioni</h2>
-<p><strong>Regione</strong> è il registro delle comunicazioni annuali: anno, scadenza, stato, data di invio e file.</p>
+<p><strong>Regione</strong> è il registro delle comunicazioni annuali: anno, scadenza, stato, data di invio e file. Ricorda anche le <a href="@/guida/patrimonio.html#sedi-in-costruzione">sedi in costruzione</a> da lasciare fuori.</p>
 
 <h2 id="collegamenti">Collegamenti</h2>
 <p>Indirizzo e accesso delle piattaforme Elyx ed Ento. La lettura dei dati si attiverà quando i fornitori daranno la documentazione delle loro API; per ora si salvano le impostazioni e si prova se il sito risponde.</p>

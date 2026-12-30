@@ -48,9 +48,12 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects import mysql
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, synonym
+
+from common.patrimonio.codici_sede import AIUTO_PADIGLIONE, AIUTO_SEDE, FORMATO_PADIGLIONE, FORMATO_SEDE, MASSIMO_AMBITO
 
 # BIGINT UNSIGNED in MySQL; INTEGER su SQLite (solo così l'id si numera da solo)
 ID = BigInteger().with_variant(mysql.BIGINT(unsigned=True), "mysql").with_variant(Integer(), "sqlite")
@@ -68,6 +71,8 @@ class BaseDati(DeclarativeBase):
 
 # colonne della prevenzione incendi (migrazione 0132): facoltative finché la migrazione non è eseguita
 PI = "pi_0132"
+COSTRUZIONE = "0231_sedi_costruzione"
+COSTRUZIONE_PAD = "0232_padiglioni_costruzione"
 CE = "catasto_ente_0133"  # 22/12/2026: colonne della tabella catasto con i dati dell'Agenzia
 
 
@@ -118,14 +123,14 @@ _ETICHETTA_GESTIONALE = f"Censito in {_NOME_GESTIONALE}" if _NOME_GESTIONALE els
 
 
 class Ambito(_Sistema, BaseDati):
-    """Ambiti territoriali dell'ente (numero 1-9 = primo carattere del codice delle sedi)."""
+    """Ambiti territoriali dell'ente (numero da 1 a 99 = inizio del codice delle sedi)."""
 
     __tablename__ = "ambiti"
     __table_args__ = (UniqueConstraint("numero", name="uq_ambiti_numero"),)
 
     id: Mapped[int] = _id()
     numero: Mapped[int] = mapped_column(SmallInteger, info=_i(
-        "Numero", aiuto="Da 1 a 6. E' il primo carattere del codice sede", minimo=1, massimo=6))
+        "Numero", aiuto="Da 1 a 99. E' l'inizio del codice delle sue sedi", minimo=1, massimo=MASSIMO_AMBITO))
     nome: Mapped[str] = mapped_column(String(100), info=_i("Nome"))
     descrizione: Mapped[str | None] = mapped_column(Text, info=_i("Descrizione", tipo="testo_lungo"))
     centro_costo: Mapped[str | None] = mapped_column(String(20), info=_i("Centro di costo"))
@@ -157,14 +162,14 @@ class Comune(_Sistema, BaseDati):
 
 
 class Sede(_Sistema, BaseDati):
-    """Sedi (comprensori): edifici, terreni e raggruppamenti territoriali, codice NXXX."""
+    """Sedi (comprensori): edifici, terreni e raggruppamenti territoriali, codice NXXX (common/patrimonio/codici_sede.py)."""
 
     __tablename__ = "sedi"
     __table_args__ = (UniqueConstraint("codice", name="uq_sedi_codice"),)
 
     id: Mapped[int] = _id()
     codice: Mapped[str] = mapped_column(String(10), info=_i(
-        "Codice", formato=r"^[1-6][A-Z0-9]{3}$", aiuto="NXXX. Il primo carattere e' il numero dell'ambito"))
+        "Codice", formato=FORMATO_SEDE, aiuto=AIUTO_SEDE))
     denominazione: Mapped[str] = mapped_column(String(200), info=_i("Denominazione"))
     tipo: Mapped[str] = mapped_column(String(20), info=_i("Tipo", tipo="scelta", opzioni=list(TIPI_SEDE)))
     ambito_id: Mapped[int] = _fk("ambiti", "Ambito", nullable=False)
@@ -181,6 +186,13 @@ class Sede(_Sistema, BaseDati):
     localita: Mapped[str | None] = mapped_column(String(100), info=_i("Località"))
     in_manutenzione: Mapped[bool | None] = mapped_column(Boolean, info=_i("In manutenzione"))
     dismessa: Mapped[bool] = mapped_column(Boolean, default=False, info=_i("Dismessa"))
+    # 26/12/2026 (0231, common/patrimonio/in_costruzione.py): si usa ovunque, ma resta fuori dalle rendicontazioni. Differite:
+    # un select(Sede) non le chiede e funziona anche prima della migrazione; le legge scrittura.seleziona, se ci sono
+    in_costruzione: Mapped[bool | None] = mapped_column(Boolean, server_default=text("0"), deferred=True, deferred_raiseload=True, info=_i(
+        "In costruzione", facoltativa=COSTRUZIONE,
+        aiuto="Sì = si usa in tutte le pagine, ma non entra nelle rendicontazioni e nei documenti ufficiali. Non insieme a Dismessa"))
+    fine_lavori_prevista: Mapped[date | None] = mapped_column(Date, deferred=True, deferred_raiseload=True, info=_i(
+        "Fine lavori prevista", facoltativa=COSTRUZIONE, aiuto="Facoltativa, per le sedi in costruzione. Alla data il segno non si toglie da solo: AURA avvisa il RUP"))
     # v10 (decisione dell'utente del 29/11/2026): campo apposito, non si ricava da tipo o possesso
     da_reddito: Mapped[bool | None] = mapped_column(Boolean, info=_i(
         "Immobile da reddito", facoltativa="v10",
@@ -293,7 +305,7 @@ class Padiglione(_Sistema, BaseDati):
 
     id: Mapped[int] = _id()
     codice: Mapped[str] = mapped_column(String(10), info=_i(
-        "Codice", formato=r"^[1-6][A-Z0-9]{6}$", aiuto="NXXXZZZ: codice sede (4) + 3 caratteri"))
+        "Codice", formato=FORMATO_PADIGLIONE, aiuto=AIUTO_PADIGLIONE))
     sede_id: Mapped[int] = _fk("sedi", "Sede", nullable=False)
     nome: Mapped[str | None] = mapped_column(String(100), info=_i("Nome"))
     descrizione: Mapped[str | None] = mapped_column(String(255), info=_i("Descrizione"))
@@ -301,6 +313,12 @@ class Padiglione(_Sistema, BaseDati):
     localita: Mapped[str | None] = mapped_column(String(100), info=_i("Località"))
     comune_id: Mapped[int | None] = _fk("comuni", "Comune")
     centro_costo: Mapped[str | None] = mapped_column(String(20), info=_i("Centro di costo"))
+    # 30/12/2026 (0232): come per la sede, ma vale solo per il padiglione e ciò che gli è collegato
+    in_costruzione: Mapped[bool | None] = mapped_column(Boolean, server_default=text("0"), deferred=True, deferred_raiseload=True, info=_i(
+        "In costruzione", facoltativa=COSTRUZIONE_PAD,
+        aiuto="Sì = si usa in tutte le pagine, ma lui e ciò che gli è collegato non entrano nelle rendicontazioni; la sede ci resta"))
+    fine_lavori_prevista: Mapped[date | None] = mapped_column(Date, deferred=True, deferred_raiseload=True, info=_i(
+        "Fine lavori prevista", facoltativa=COSTRUZIONE_PAD, aiuto="Facoltativa, per i padiglioni in costruzione. Alla data il segno non si toglie da solo: AURA avvisa il RUP"))
     # 23/12/2026 (0152): edificio con energia propria (APE, diagnosi, contatori), valutato da solo nella copertura
     energia_autonoma: Mapped[bool | None] = mapped_column(Boolean, info=_i(
         "Autonomo per l'energia", facoltativa=PAD_ENERGIA, aiuto="Sì se ha un suo APE, una sua diagnosi e contatori suoi"))

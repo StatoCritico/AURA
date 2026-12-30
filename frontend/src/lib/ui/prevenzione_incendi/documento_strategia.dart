@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
 import '../../util/download.dart';
+import '../comune/avviso_costruzione.dart';
 import '../comuni.dart';
 import '../patrimonio/navigazione.dart';
 import '../patrimonio/pagina_tabella.dart';
@@ -658,9 +659,15 @@ class _Anteprima extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Letti(
         leggi: () => api.get('$percorsoStrategia/edizioni/${edizione['id']}/anteprima'),
-        mostra: (dati) => BlocchiDocumento(
-          intestazione: dati['intestazione'] as Map<String, dynamic>,
-          blocchi: (dati['blocchi'] as List).cast<Map<String, dynamic>>(),
-        ),
+        // le sedi in costruzione escluse si dicono sopra il foglio, mai dentro
+        mostra: (dati) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          AvvisoCostruzione(dati['in_costruzione'], margine: const EdgeInsets.fromLTRB(16, 8, 16, 4)),
+          Expanded(
+            child: BlocchiDocumento(
+              intestazione: dati['intestazione'] as Map<String, dynamic>,
+              blocchi: (dati['blocchi'] as List).cast<Map<String, dynamic>>(),
+            ),
+          ),
+        ]),
       );
 }

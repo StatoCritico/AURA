@@ -101,11 +101,11 @@ _TRIGGER_SQLITE = [
             AND NOT EXISTS (SELECT 1 FROM rup WHERE lower(rup.email) = lower(NEW.rup_email))
        BEGIN SELECT RAISE(ABORT, 'RUP non presente nella tabella RUP: sceglierlo dall elenco (rup_email)'); END""",
     """CREATE TRIGGER trg_sedi_coerenza_ins BEFORE INSERT ON sedi
-       WHEN CAST(substr(NEW.codice, 1, 1) AS INTEGER) <> (SELECT numero FROM ambiti WHERE id = NEW.ambito_id)
-       BEGIN SELECT RAISE(ABORT, 'Codice sede incoerente con l ambito: il primo carattere deve essere il numero dell ambito'); END""",
+       WHEN CAST(substr(NEW.codice, 1, length(NEW.codice) - 3) AS INTEGER) <> (SELECT numero FROM ambiti WHERE id = NEW.ambito_id)
+       BEGIN SELECT RAISE(ABORT, 'Codice sede incoerente con l ambito: deve cominciare con il numero dell ambito, seguito da 3 caratteri'); END""",
     """CREATE TRIGGER trg_padiglioni_coerenza_ins BEFORE INSERT ON padiglioni
-       WHEN substr(NEW.codice, 1, 4) <> (SELECT codice FROM sedi WHERE id = NEW.sede_id)
-       BEGIN SELECT RAISE(ABORT, 'Codice padiglione incoerente con la sede: i primi 4 caratteri devono coincidere con il codice della sede'); END""",
+       WHEN substr(NEW.codice, 1, length(NEW.codice) - 3) <> (SELECT codice FROM sedi WHERE id = NEW.sede_id)
+       BEGIN SELECT RAISE(ABORT, 'Codice padiglione incoerente con la sede: deve essere il codice della sede seguito da 3 caratteri'); END""",
 ] + [
     f"""CREATE TRIGGER trg_contratti_storico_{campo} AFTER UPDATE OF {campo} ON contratti
         WHEN NEW.{campo} IS NOT OLD.{campo}

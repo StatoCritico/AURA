@@ -73,7 +73,8 @@ class _Server {
       final voci = Map<String, dynamic>.from(g['voci'] as Map);
       for (final e in (corpo['voci'] as Map<String, dynamic>).entries) {
         final schede = schedeDi(e.key);
-        for (final k in schede.isEmpty ? [e.key] : [for (final s in schede) s.chiave]) {
+        // come l'API: una principale porta con sé le schede e la sua riga «Macro»
+        for (final k in schede.isEmpty ? [e.key] : [for (final v in vociMenu) if (v.principale == e.key) v.chiave]) {
           voci[k] = e.value;
         }
       }
@@ -114,6 +115,26 @@ String _testoCella(WidgetTester tester, String cella) {
 }
 
 void main() {
+  testWidgets('riga «Macro» in fondo a ogni voce: si cambia da sola, segue la voce e non la fa diventare «Misto»', (tester) async {
+    final server = await _apri(tester);
+    await tester.tap(find.text('Espandi tutto'));
+    await tester.pumpAndSettle();
+    for (final p in vociMenu.where((v) => v.isPrincipale && v.chiave != 'home')) {
+      expect(find.byKey(Key('riga-${p.chiave}.macro')), findsOneWidget, reason: p.chiave);
+      expect(vociMenu.where((v) => v.principale == p.chiave).last.chiave, '${p.chiave}.macro');
+    }
+    expect(find.byKey(const Key('riga-home.macro')), findsNothing);
+    expect(find.text('Patrimonio (${schedeDi('patrimonio').length})'), findsOneWidget);
+    final prima = _testoCella(tester, 'cella-TECNICI-patrimonio');
+    await _scegli(tester, 'cella-TECNICI-patrimonio.macro', 'Inattivo');
+    expect(server.corpi.last, {'voci': {'patrimonio.macro': 'inattivo'}});
+    expect(_testoCella(tester, 'cella-TECNICI-patrimonio.macro'), 'Inattivo');
+    expect(_testoCella(tester, 'cella-TECNICI-patrimonio'), prima);
+    await _scegli(tester, 'cella-TECNICI-patrimonio', 'Usa');
+    expect(_testoCella(tester, 'cella-TECNICI-patrimonio.macro'), 'Usa');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('gruppi in colonna, voci principali in riga, espandi e comprimi tutto', (tester) async {
     await _apri(tester);
     // colonne: i gruppi, nell'ordine

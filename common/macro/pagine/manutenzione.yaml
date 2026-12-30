@@ -1,0 +1,121 @@
+# Sottoschede di Manutenzione. Non sono sottomenu: i gruppi della barra (Sedi, Impianti elettrici…: hanno solo voci del menu), i filtri e le
+# finestre di Fascicolo (tutte le scadenze o una sede), l'elenco e la mappa di Sedi, le cartelle aperte dentro «Documenti».
+sottopagine:
+  - pagina: "manutenzione.nuovi_impianti#Interventi"
+    file: manutenzione/nuovi_impianti_page.dart
+  - pagina: "manutenzione.nuovi_impianti#Tutti gli adempimenti"
+    file: manutenzione/nuovi_impianti_page.dart
+  - pagina: "manutenzione.autorizzazioni#AUA ed emissioni"
+    file: manutenzione/autorizzazioni_page.dart
+  - pagina: "manutenzione.autorizzazioni#AUA ed emissioni#Titoli"
+    file: manutenzione/aua_page.dart
+  - pagina: "manutenzione.autorizzazioni#AUA ed emissioni#Impianti"
+    file: manutenzione/aua_page.dart
+  - pagina: "manutenzione.autorizzazioni#AUA ed emissioni#Analisi"
+    file: manutenzione/aua_page.dart
+  - pagina: "manutenzione.autorizzazioni#AUA ed emissioni#Potenza per sede"
+    file: manutenzione/aua_page.dart
+  - pagina: "manutenzione.autorizzazioni#AUA ed emissioni#Documenti"
+    file: manutenzione/documenti_cartella.dart
+  - pagina: "manutenzione.autorizzazioni#Scarichi, fosse e pozzi"
+    file: manutenzione/autorizzazioni_page.dart
+  - pagina: "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Titoli"
+    file: manutenzione/scarichi_page.dart
+  - pagina: "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Scarichi e fosse"
+    file: manutenzione/scarichi_page.dart
+  - pagina: "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Autocontrolli"
+    file: manutenzione/scarichi_page.dart
+  - pagina: "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Pozzi"
+    file: manutenzione/scarichi_page.dart
+  - pagina: "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Prelievi"
+    file: manutenzione/scarichi_page.dart
+  - pagina: "manutenzione.ascensori#Impianti"
+    file: manutenzione/impianti_tecnici_page.dart
+  - pagina: "manutenzione.ascensori#Documenti"
+    file: manutenzione/documenti_cartella.dart
+  - pagina: "manutenzione.terra#Impianti"
+    file: manutenzione/impianti_tecnici_page.dart
+  - pagina: "manutenzione.terra#Documenti"
+    file: manutenzione/documenti_cartella.dart
+  - pagina: "manutenzione.atex#Luoghi"
+    file: manutenzione/manutenzione_page.dart
+  - pagina: "manutenzione.atex#Documenti"
+    file: manutenzione/documenti_cartella.dart
+  - pagina: "manutenzione.illum#Impianti"
+    file: manutenzione/impianti_tecnici_page.dart
+  - pagina: "manutenzione.illum#Documenti"
+    file: manutenzione/documenti_cartella.dart
+  - pagina: "manutenzione.irai#Impianti"
+    file: manutenzione/impianti_tecnici_page.dart
+  - pagina: "manutenzione.irai#Documenti"
+    file: manutenzione/documenti_cartella.dart
+  - pagina: "manutenzione.quadri#Quadri"
+    file: manutenzione/manutenzione_page.dart
+  - pagina: "manutenzione.quadri#Documenti"
+    file: manutenzione/documenti_cartella.dart
+  - pagina: "manutenzione.scariche_atm#Valutazioni"
+    file: manutenzione/impianti_tecnici_page.dart
+  - pagina: "manutenzione.scariche_atm#Impianti di protezione"
+    file: manutenzione/impianti_tecnici_page.dart
+  - pagina: "manutenzione.scariche_atm#Documenti"
+    file: manutenzione/documenti_cartella.dart
+  - pagina: "manutenzione.ups_ge#Macchine"
+    file: manutenzione/manutenzione_page.dart
+  - pagina: "manutenzione.ups_ge#Documenti"
+    file: manutenzione/documenti_cartella.dart
+  - pagina: "manutenzione.inail#Pratiche CIVA"
+    file: manutenzione/manutenzione_page.dart
+  - pagina: "manutenzione.inail#Documenti"
+    file: manutenzione/documenti_cartella.dart
+  - pagina: "manutenzione.ped#Attrezzature"
+    file: manutenzione/manutenzione_page.dart
+  - pagina: "manutenzione.ped#Documenti"
+    file: manutenzione/documenti_cartella.dart
+  - pagina: "manutenzione.sollevamento#Apparecchi"
+    file: manutenzione/manutenzione_page.dart
+  - pagina: "manutenzione.sollevamento#Documenti"
+    file: manutenzione/documenti_cartella.dart
+  - pagina: "manutenzione.criter#Impianti"
+    file: manutenzione/criter_page.dart
+  - pagina: "manutenzione.criter#Generatori"
+    file: manutenzione/criter_page.dart
+  - pagina: "manutenzione.criter#Controlli"
+    file: manutenzione/criter_page.dart
+  - pagina: "manutenzione.fgas#Apparecchiature"
+    file: manutenzione/manutenzione_page.dart
+  - pagina: "manutenzione.fgas#Dichiarazioni annuali"
+    file: manutenzione/manutenzione_page.dart
+  - pagina: "manutenzione.fgas#Documenti"
+    file: manutenzione/documenti_cartella.dart
+  - pagina: "manutenzione.uta#UTA"
+    file: manutenzione/manutenzione_page.dart
+  - pagina: "manutenzione.uta#Documenti"
+    file: manutenzione/documenti_cartella.dart
+  - pagina: "manutenzione.locali_medici#Planimetrie e verbali"
+    file: manutenzione/locali_medici_page.dart
+  - pagina: "manutenzione.locali_medici#Documenti"
+    file: manutenzione/documenti_cartella.dart
+  - pagina: "manutenzione.acqua#Impianti idrici"
+    file: manutenzione/acqua_page.dart
+  - pagina: "manutenzione.acqua#Valutazioni"
+    file: manutenzione/acqua_page.dart
+  - pagina: "manutenzione.acqua#Campagne"
+    file: manutenzione/acqua_page.dart
+  - pagina: "manutenzione.acqua#Campioni"
+    file: manutenzione/acqua_page.dart
+  - pagina: "manutenzione.acqua#Misure"
+    file: manutenzione/acqua_page.dart
+  - pagina: "manutenzione.acqua#Importa rapporti"
+    file: manutenzione/acqua_page.dart
+  - pagina: "manutenzione.acqua#Documenti"
+    file: manutenzione/documenti_cartella.dart
+  - pagina: "manutenzione.registro_eventi#Eventi"
+    file: manutenzione/registro_eventi_page.dart
+  - pagina: "manutenzione.registro_eventi#Interventi ed esiti"
+    file: manutenzione/registro_eventi_page.dart
+  - pagina: "manutenzione.registro_eventi#Registro in Excel"
+    file: manutenzione/registro_eventi_page.dart
+  - pagina: "manutenzione.referenti#Referenti"
+    file: manutenzione/referenti_page.dart
+  - pagina: "manutenzione.referenti#Richieste di sottoscrizione"
+    file: manutenzione/referenti_page.dart

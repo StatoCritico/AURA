@@ -1,0 +1,238 @@
+# Energia: cabine di media tensione, depositi di carburante e serbatoi.
+
+procedura energia.cabine_depositi.deposito
+titolo "Registra un deposito di carburante con i serbatoi"
+descrizione "Crea il deposito e i suoi serbatoi in una volta sola e dice subito quale adempimento verso le dogane è dovuto."
+pagine energia.cabine_depositi, "energia.cabine_depositi#Depositi"
+permesso usa
+durata 6
+
+apri "energia.cabine_depositi#Depositi"
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.dismessa": "0", limite: 5000} come sedi
+scegli sede_id "Sede" da sedi.voci valore "id" obbligatorio
+chiedi descrizione testo "Descrizione" obbligatorio massimo 200 aiuto "Per esempio: deposito gruppi elettrogeni. Un solo deposito per i serbatoi della stessa area: le capacità si sommano"
+scegli tipo "Tipo" da ["deposito (gruppi elettrogeni, centrali)", "distributore privato (rifornisce automezzi)"] obbligatorio predefinito "deposito (gruppi elettrogeni, centrali)"
+chiedi quanti numero "Quanti serbatoi ha?" obbligatorio predefinito 1 minimo 1 massimo 20
+esegui patrimonio.crea percorso {tabella: "mt_depositi"} corpo {sede_id: sede_id, descrizione: descrizione, tipo: tipo, stato: "in esercizio"} come deposito
+imposta n = 1
+mentre n <= quanti
+  chiedi capacita numero "Serbatoio {{n}}: capacità (m³)" obbligatorio minimo 0.001 massimo 100000 aiuto "Quella geometrica. 1.000 litri = 1 m³"
+  scegli prodotto "Serbatoio {{n}}: prodotto" da ["gasolio", "gasolio per riscaldamento", "olio combustibile", "benzina", "GPL per combustione", "olio lubrificante", "prodotto denaturato", "altro prodotto energetico"] obbligatorio predefinito "gasolio"
+  scegli uso "Serbatoio {{n}}: uso" da ["gruppo elettrogeno", "centrale termica", "gruppo elettrogeno e centrale", "automezzi", "altro"]
+  scegli posizione "Serbatoio {{n}}: posizione" da ["interrato", "fuori terra"] obbligatorio predefinito "interrato"
+  chiedi installato data "Serbatoio {{n}}: installato il" massimo oggi()
+  chiedi tenuta data "Serbatoio {{n}}: ultima prova di tenuta" massimo oggi() aiuto "Vuota se non è mai stata fatta: la prossima si conta dall'installazione"
+  esegui patrimonio.crea percorso {tabella: "mt_depositi_serbatoi"} corpo {deposito_id: deposito.id, descrizione: "Serbatoio {{intero(n)}}", capacita_m3: capacita, prodotto: prodotto, uso: uso, posizione: posizione, stato: "in esercizio", installato_il: installato, ultima_tenuta: tenuta}
+  imposta n = n + 1
+fine
+esegui patrimonio.scheda percorso {tabella: "mt_depositi", id_: deposito.id} come esito
+mostra "Deposito registrato: {{esito.riga.capacita_m3}} m³. Adempimento verso le dogane: {{esito.riga.adempimento}}."
+se non vuoto(esito.riga.da_fare)
+  avviso "Da sistemare: {{esito.riga.da_fare}}."
+fine
+se non vuoto(esito.riga.prossimo_termine)
+  mostra "Prossimo termine {{data_it(esito.riga.prossimo_termine)}}: {{esito.riga.termine_di}}."
+fine
+
+
+procedura energia.cabine_depositi.cabina
+titolo "Registra una cabina di media tensione"
+descrizione "Chiede sede, POD, potenza, protezioni e dichiarazione di adeguatezza e segnala subito che cosa manca."
+pagine "energia.cabine_depositi#Cabine MT", energia.cabine_depositi
+permesso usa
+durata 4
+
+apri "energia.cabine_depositi#Cabine MT"
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.dismessa": "0", limite: 5000} come sedi
+scegli sede_id "Sede" da sedi.voci valore "id" obbligatorio
+esegui patrimonio.elenco percorso {tabella: "energia_contatori"} parametri {"f.sede_id": sede_id, "f.vettore": "Energia elettrica", "f.stato": "attivo", per_pagina: 200} come contatori
+imposta k = nullo
+se non vuoto(contatori.righe)
+  scegli k "Contatore della cabina" da contatori.righe etichetta "{{voce.codice}} {{voce.descrizione}} {{voce.classe_tensione}}" aiuto "Da qui AURA prende POD, distributore e potenza"
+fine
+chiedi descrizione testo "Descrizione" obbligatorio massimo 200 predefinito "Cabina MT"
+chiedi ubicazione testo "Ubicazione" massimo 150
+chiedi pod testo "POD" formato "^[Ii][Tt][0-9]{3}[Ee][0-9]{8}$" predefinito k.codice
+chiedi distributore testo "Distributore" massimo 100 predefinito k.distributore
+chiedi tensione numero "Tensione (kV)" minimo 1 massimo 400 predefinito 15
+chiedi potenza numero "Potenza disponibile (kW)" minimo 0 predefinito k.potenza_disponibile_kw
+scegli requisiti "Requisiti" da ["ordinari (dispositivo e protezione generale)", "semplificati (IMS con fusibili o interruttore a olio ridotto)"] obbligatorio predefinito "ordinari (dispositivo e protezione generale)" aiuto "Semplificati solo fino a 400 kW"
+chiedi protezione testo "Protezione generale" massimo 150 aiuto "Marca, modello del relè, regolazioni"
+chiedi del data "Protezione generale installata il" massimo oggi()
+scegli interfaccia "Protezione di interfaccia" da ["assente", "esterna", "integrata con autotest"] obbligatorio predefinito "assente" aiuto "Serve solo con impianti di produzione, per esempio il fotovoltaico"
+scegli adeguatezza "Dichiarazione di adeguatezza" da ["da fare", "inviata al distributore", "revocata", "non necessaria (connessione chiesta dopo il 16/11/2006)"] obbligatorio predefinito "da fare"
+imposta dichiarata = nullo
+se adeguatezza = "inviata al distributore"
+  chiedi dichiarata data "Dichiarazione del" obbligatorio massimo oggi()
+fine
+esegui patrimonio.crea percorso {tabella: "mt_cabine"} corpo {sede_id: sede_id, descrizione: descrizione, ubicazione: ubicazione, stato: "in esercizio", pod: pod, distributore: distributore, tensione_kv: tensione, potenza_kw: potenza, requisiti: requisiti, protezione_generale: protezione, pg_installata_il: del, interfaccia: interfaccia, adeguatezza: adeguatezza, adeguatezza_del: dichiarata} come cabina
+se vuoto(cabina.da_fare)
+  mostra "Cabina registrata: non manca niente."
+altrimenti
+  avviso "Cabina registrata. Da sistemare: {{cabina.da_fare}}."
+fine
+
+
+procedura energia.cabine_depositi.adeguatezza
+titolo "Controlla e registra le dichiarazioni di adeguatezza"
+descrizione "Elenca le cabine senza dichiarazione valida, che pagano il corrispettivo CTS e non hanno indennizzi, e registra quelle inviate al distributore."
+pagine "energia.cabine_depositi#Cabine MT", energia.cabine_depositi
+permesso usa
+durata 3
+
+esegui patrimonio.elenco percorso {tabella: "mt_cabine"} parametri {"f.stato": "in esercizio|in allestimento|fermo", per_pagina: 1000} come cabine
+imposta aperte = []
+per ogni c in cabine.righe
+  se non vuoto(c.da_fare)
+    imposta aperte = aperte + [con(c, {sede: cabine.etichette.sede_id[testo(c.sede_id)]})]
+  fine
+fine
+se vuoto(aperte)
+  termina "Niente da sistemare nelle {{cabine.totale}} cabine."
+fine
+tabella aperte titolo "Cabine da sistemare" colonne {"Sede": "sede", "Cabina": "descrizione", "POD": "pod", "Potenza kW": "potenza_kw", "Da sistemare": "da_fare"}
+scegli inviate "Per quali hai mandato la dichiarazione?" da aperte etichetta "{{voce.sede}} – {{voce.descrizione}} {{voce.pod}}" multiplo aiuto "Vuoto se nessuna: resta l'elenco qui sopra"
+se vuoto(inviate)
+  termina "Restano da sistemare {{lunghezza(aperte)}} cabine."
+fine
+chiedi quando data "Data della dichiarazione" obbligatorio predefinito oggi() massimo oggi()
+per ogni c in inviate
+  esegui patrimonio.modifica percorso {tabella: "mt_cabine", id_: c.id} corpo {adeguatezza: "inviata al distributore", adeguatezza_del: quando}
+fine
+mostra "Dichiarazione del {{data_it(quando)}} registrata per {{lunghezza(inviate)}} cabine."
+
+
+procedura energia.cabine_depositi.dogane
+titolo "Controlla gli adempimenti dei depositi verso le dogane"
+descrizione "Per ogni deposito mostra capacità, adempimento dovuto, prossimo termine e che cosa manca: comunicazione, licenza, registro o prospetto annuale."
+pagine "energia.cabine_depositi#Depositi", energia.cabine_depositi, "energia.cabine_depositi#Serbatoi"
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "mt_depositi"} parametri {"f.stato": "in esercizio|in allestimento|fermo", per_pagina: 1000} come depositi
+se vuoto(depositi.righe)
+  termina "Non ci sono depositi in uso."
+fine
+imposta righe = []
+imposta aperti = 0
+imposta passati = 0
+per ogni d in depositi.righe
+  imposta righe = righe + [con(d, {sede: depositi.etichette.sede_id[testo(d.sede_id)]})]
+  se non vuoto(d.da_fare)
+    imposta aperti = aperti + 1
+  fine
+  se d.prossimo_termine < oggi()
+    imposta passati = passati + 1
+  fine
+fine
+tabella ordina(righe, "prossimo_termine") titolo "Depositi di carburante" colonne {"Sede": "sede", "Deposito": "descrizione", "Capacità m³": "capacita_m3", "Adempimento": "adempimento", "Prossimo termine": "{{data_it(voce.prossimo_termine)}}", "Che cosa scade": "termine_di", "Da sistemare": "da_fare"}
+mostra "{{aperti}} depositi da sistemare su {{lunghezza(righe)}}; {{passati}} con un termine già passato."
+
+
+procedura energia.cabine_depositi.prospetto
+titolo "Registra il prospetto annuale o la comunicazione alle dogane"
+descrizione "Segna per più depositi insieme il prospetto annuale inviato, oppure scrive comunicazione, licenza e registro di un deposito."
+pagine "energia.cabine_depositi#Depositi", energia.cabine_depositi
+permesso usa
+durata 3
+
+esegui patrimonio.elenco percorso {tabella: "mt_depositi"} parametri {"f.stato": "in esercizio|in allestimento|fermo", per_pagina: 1000} come depositi
+imposta dovuti = []
+per ogni d in depositi.righe
+  se non vuoto(d.adempimento) e d.adempimento != "nessuno"
+    imposta dovuti = dovuti + [con(d, {sede: depositi.etichette.sede_id[testo(d.sede_id)]})]
+  fine
+fine
+se vuoto(dovuti)
+  termina "Nessun deposito ha adempimenti verso le dogane."
+fine
+scegli cosa "Che cosa registri?" da ["Il prospetto annuale inviato", "La comunicazione o la licenza di un deposito"] obbligatorio predefinito "Il prospetto annuale inviato"
+se cosa = "Il prospetto annuale inviato"
+  chiedi anno_dati numero "Anno del prospetto" obbligatorio minimo 2020 massimo anno(oggi()) - 1 predefinito anno(oggi()) - 1 aiuto "L'anno dei consumi, già concluso: si manda entro febbraio dell'anno dopo"
+  scegli scelti "Depositi con il prospetto inviato" da dovuti etichetta "{{voce.sede}} – {{voce.descrizione}} (ultimo: {{se_vuoto(voce.prospetto_anno, "nessuno")}})" multiplo obbligatorio
+  per ogni d in scelti
+    esegui patrimonio.modifica percorso {tabella: "mt_depositi", id_: d.id} corpo {prospetto_anno: intero(anno_dati)}
+  fine
+  termina "Prospetto {{intero(anno_dati)}} registrato per {{lunghezza(scelti)}} depositi."
+fine
+scegli d "Deposito" da dovuti etichetta "{{voce.sede}} – {{voce.descrizione}}: {{voce.adempimento}}" obbligatorio
+chiedi ufficio testo "Ufficio delle dogane" massimo 100 predefinito d.ufficio
+chiedi presentata data "Comunicazione o denuncia del" massimo oggi() predefinito d.presentata_il
+chiedi ditta testo "Codice identificativo o licenza" massimo 60 predefinito d.codice_ditta
+chiedi licenza data "Licenza del" massimo oggi() predefinito d.licenza_del
+scegli registro "Registro di carico e scarico" da ["non tenuto", "cartaceo", "informatico"] obbligatorio predefinito d.registro
+chiedi dove testo "Dove si trova il registro" massimo 150 predefinito d.registro_dove
+esegui patrimonio.modifica percorso {tabella: "mt_depositi", id_: d.id} corpo {ufficio: ufficio, presentata_il: presentata, codice_ditta: ditta, licenza_del: licenza, registro: registro, registro_dove: dove} come fatto
+se vuoto(fatto.da_fare)
+  mostra "Dati salvati: il deposito è a posto."
+altrimenti
+  avviso "Dati salvati. Resta da sistemare: {{fatto.da_fare}}."
+fine
+
+
+procedura energia.cabine_depositi.tenuta
+titolo "Registra le prove di tenuta dei serbatoi"
+descrizione "Mostra i serbatoi con la prova scaduta o vicina e scrive data ed esito per quelli provati; la prossima data la calcola AURA."
+pagine "energia.cabine_depositi#Serbatoi", energia.cabine_depositi
+permesso usa
+durata 3
+
+esegui patrimonio.elenco percorso {tabella: "mt_depositi_serbatoi"} parametri {"f.stato": "in esercizio|in allestimento|fermo", per_pagina: 1000} come serbatoi
+se vuoto(serbatoi.righe)
+  termina "Non ci sono serbatoi in uso."
+fine
+imposta limite = aggiungi_mesi(oggi(), 6)
+imposta vicini = []
+imposta altri = []
+per ogni s in serbatoi.righe
+  imposta r = con(s, {deposito: serbatoi.etichette.deposito_id[testo(s.deposito_id)]})
+  se vuoto(s.prossima_tenuta) o s.prossima_tenuta <= limite o s.esito_tenuta = "negativo"
+    imposta vicini = vicini + [r]
+  altrimenti
+    imposta altri = altri + [r]
+  fine
+fine
+se non vuoto(vicini)
+  tabella ordina(vicini, "prossima_tenuta") titolo "Prove scadute, entro sei mesi, negative o senza data" colonne {"Deposito": "deposito", "Serbatoio": "descrizione", "Ultima prova": "{{data_it(voce.ultima_tenuta)}}", "Esito": "esito_tenuta", "Prossima": "{{data_it(voce.prossima_tenuta)}}"}
+fine
+scegli provati "Quali serbatoi sono stati provati?" da vicini + altri etichetta "{{voce.deposito}} – {{voce.descrizione}} (prossima: {{se_vuoto(data_it(voce.prossima_tenuta), "da fissare")}})" multiplo aiuto "In cima quelli con la prova più urgente. Vuoto se nessuno"
+se vuoto(provati)
+  termina "Nessuna prova registrata. Da provare entro sei mesi: {{lunghezza(vicini)}} serbatoi."
+fine
+chiedi quando data "Data della prova" obbligatorio predefinito oggi() massimo oggi()
+per ogni s in provati
+  scegli esito "Esito di {{s.deposito}} – {{s.descrizione}}" da ["positivo", "negativo"] obbligatorio predefinito "positivo"
+  esegui patrimonio.modifica percorso {tabella: "mt_depositi_serbatoi", id_: s.id} corpo {ultima_tenuta: quando, esito_tenuta: esito} come fatto
+  mostra "{{s.deposito}} – {{s.descrizione}}: prossima prova entro il {{data_it(fatto.prossima_tenuta)}}."
+  se esito = "negativo"
+    avviso "Prova negativa: il serbatoio va messo fuori uso o riparato. Aggiorna il suo stato nella tabella."
+  fine
+fine
+
+
+procedura energia.cabine_depositi.serbatoio
+titolo "Aggiungi un serbatoio a un deposito"
+descrizione "Aggiunge un serbatoio a un deposito esistente e avvisa se la nuova capacità cambia l'adempimento verso le dogane."
+pagine "energia.cabine_depositi#Serbatoi", "energia.cabine_depositi#Depositi"
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "mt_depositi"} parametri {"f.stato": "in esercizio|in allestimento|fermo", per_pagina: 1000} come depositi
+se vuoto(depositi.righe)
+  termina "Non ci sono depositi: usa «Registra un deposito di carburante con i serbatoi»."
+fine
+scegli d "Deposito" da depositi.righe etichetta "{{depositi.etichette.sede_id[testo(voce.sede_id)]}} – {{voce.descrizione}} ({{se_vuoto(voce.capacita_m3, 0)}} m³)" obbligatorio
+chiedi descrizione testo "Descrizione del serbatoio" obbligatorio massimo 200 aiuto "Per esempio serbatoio 2, matricola"
+chiedi capacita numero "Capacità (m³)" obbligatorio minimo 0.001 massimo 100000 aiuto "Quella geometrica. 1.000 litri = 1 m³"
+scegli prodotto "Prodotto" da ["gasolio", "gasolio per riscaldamento", "olio combustibile", "benzina", "GPL per combustione", "olio lubrificante", "prodotto denaturato", "altro prodotto energetico"] obbligatorio predefinito "gasolio"
+scegli uso "Uso" da ["gruppo elettrogeno", "centrale termica", "gruppo elettrogeno e centrale", "automezzi", "altro"]
+scegli posizione "Posizione" da ["interrato", "fuori terra"] obbligatorio predefinito "interrato"
+scegli parete "Parete" da ["singola", "doppia"]
+chiedi installato data "Installato il" massimo oggi()
+chiedi tenuta data "Ultima prova di tenuta" massimo oggi()
+esegui patrimonio.crea percorso {tabella: "mt_depositi_serbatoi"} corpo {deposito_id: d.id, descrizione: descrizione, capacita_m3: capacita, prodotto: prodotto, uso: uso, posizione: posizione, parete: parete, stato: "in esercizio", installato_il: installato, ultima_tenuta: tenuta}
+esegui patrimonio.scheda percorso {tabella: "mt_depositi", id_: d.id} come dopo
+mostra "Serbatoio aggiunto: il deposito arriva a {{dopo.riga.capacita_m3}} m³."
+se se_vuoto(dopo.riga.adempimento, "nessuno") != se_vuoto(d.adempimento, "nessuno")
+  avviso "L'adempimento verso le dogane cambia: da «{{se_vuoto(d.adempimento, "nessuno")}}» a «{{dopo.riga.adempimento}}»."
+fine

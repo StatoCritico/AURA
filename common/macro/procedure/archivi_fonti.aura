@@ -1,0 +1,802 @@
+# Archivi: situazione generale, pacchetti, percorsi, aggiornamenti e monitor convenzioni.
+
+procedura archivi.controllo_generale
+titolo "Controlla che tutti gli archivi siano aggiornati"
+descrizione "In un colpo solo: norme, CPV, contratti collettivi, banche dati, pagine sorvegliate e server MCP, con quello che non va e dove si rimedia."
+pagine archivi, archivi.aggiornamenti
+permesso mostra
+durata 1
+
+imposta righe = []
+esegui archivi.fonti come f
+per ogni x in f.fonti
+  imposta nota = "a posto"
+  se non x.attiva
+    imposta nota = "disattivata"
+  altrimenti se x.ultimo_esito = "ERRORE" o x.ultimo_esito = "PARZIALE"
+    imposta nota = "ultimo aggiornamento non riuscito: {{x.ultimo_messaggio}}"
+  altrimenti se x.aggiornabile e x.ultima_esecuzione = nullo e x.ultimo_avvio = nullo
+    imposta nota = "mai aggiornata"
+  altrimenti se x.aggiornabile e giorni_fra(se_vuoto(x.ultima_esecuzione.eseguito_il, x.ultimo_avvio), oggi()) > 3
+    imposta nota = "ferma da {{giorni_fra(se_vuoto(x.ultima_esecuzione.eseguito_il, x.ultimo_avvio), oggi())}} giorni"
+  fine
+  imposta righe = righe + [{che: x.nome, quando: se_vuoto(x.ultima_esecuzione.eseguito_il, x.ultimo_avvio), nota: nota, dove: "Archivi → Aggiornamenti"}]
+fine
+prova
+  esegui cpv.stato come v
+  imposta righe = righe + [{che: "Vocabolario CPV", quando: v.modificato_il, nota: se_vuoto(v.versione, "mai caricato"), dove: "Archivi → Aggiornamenti"}]
+se errore
+  imposta righe = righe + [{che: "Vocabolario CPV", quando: nullo, nota: errore.messaggio, dove: "Archivi → Aggiornamenti"}]
+fine
+esegui ccnl.stato come k
+imposta righe = righe + [{che: "Contratti collettivi (CNEL)", quando: k.modificato_il, nota: se_vuoto(k.versione, "mai caricati"), dove: "Archivi → Aggiornamenti"}]
+esegui anac.stato come a
+imposta righe = righe + [{che: "Copia dei contratti ANAC", quando: a.ultimo_scaricamento, nota: se_vuoto(a.messaggio, "mai scaricata"), dove: "Archivi → Server MCP → Contratti pubblici (ANAC)"}]
+esegui archivi.monitor_pagine come m
+imposta guaste = lunghezza(filtra(m.pagine, "ultimo_esito", "ERRORE"))
+imposta righe = righe + [{che: "Pagine sorvegliate ({{lunghezza(m.pagine)}})", quando: nullo, nota: "{{guaste}} non raggiungibili", dove: "Archivi → Monitor convenzioni"}]
+esegui archivi.server_mcp come s
+per ogni x in s.server
+  se x.attivo e x.ultimo_esito = "ERRORE"
+    imposta righe = righe + [{che: "Server MCP {{x.nome}}", quando: x.ultima_prova, nota: x.ultimo_messaggio, dove: "Archivi → Server MCP"}]
+  fine
+fine
+tabella righe titolo "Stato degli archivi" colonne {"Che cosa": "che", "Ultimo aggiornamento": "quando", "Situazione": "nota", "Dove": "dove"}
+
+
+procedura archivi.lavori_recenti
+titolo "Che cosa ha fatto il server negli ultimi giorni"
+descrizione "Gli ultimi scaricamenti e importazioni con chi li ha chiesti, quanto sono durati e perché qualcuno non è riuscito."
+pagine archivi, "archivi.aggiornamenti#Fonti", archivi.censimento_mef
+permesso mostra
+durata 1
+
+esegui archivi.lavori come lavori
+se vuoto(lavori)
+  termina "Nessun lavoro registrato."
+fine
+scegli quali "Quali lavori?" da ["Solo quelli non riusciti", "In attesa o in corso", "Tutti"] obbligatorio predefinito "Tutti"
+imposta righe = []
+per ogni l in lavori
+  se quali = "Tutti" o (quali = "Solo quelli non riusciti" e l.stato = "ERRORE") o (quali = "In attesa o in corso" e (l.stato = "IN_CODA" o l.stato = "IN_CORSO"))
+    imposta righe = righe + [{tipo: l.tipo, che: se_vuoto(l.richiesta.tipologia, se_vuoto(l.richiesta.fonte, l.richiesta.file)), stato: l.stato, chiesto: l.created_at, finito: l.completato_il, esito: se_vuoto(l.errore, l.risultato.messaggio)}]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun lavoro di questo tipo fra gli ultimi {{lunghezza(lavori)}}."
+fine
+tabella righe titolo "Lavori" colonne {"Lavoro": "tipo", "Dati": "che", "Stato": "stato", "Chiesto il": "chiesto", "Finito il": "finito", "Esito": "esito"}
+imposta fermi = 0
+per ogni l in lavori
+  se l.stato = "IN_CODA" e giorni_fra(l.created_at, oggi()) >= 1
+    imposta fermi = fermi + 1
+  fine
+fine
+se fermi > 0
+  avviso "{{fermi}} lavori aspettano da più di un giorno: probabilmente il servizio che li esegue (worker) è fermo. Avvisa chi gestisce il server."
+fine
+
+
+procedura archivi.pacchetti.importa
+titolo "Importa un pacchetto di modelli e checklist"
+descrizione "Analizza lo ZIP, mostra che cosa è nuovo, aggiornato o in conflitto con le tue modifiche, fa decidere e poi importa."
+pagine archivi.pacchetti, archivi
+permesso usa
+durata 5
+
+apri "archivi.pacchetti"
+carica pacchetto "Pacchetto" tipi "zip" obbligatorio aiuto "Lo ZIP dei modelli standard o quello esportato da un'altra installazione di AURA"
+prova
+  esegui pacchetti.carica file {file: pacchetto} come p
+se errore
+  fallisci "Il pacchetto non si può leggere: {{errore.messaggio}}"
+fine
+imposta voci = p.analisi_json
+imposta da_vedere = []
+per ogni v in voci
+  se v.stato != "INVARIATO" e v.stato != "ALLINEATO"
+    imposta da_vedere = da_vedere + [v]
+  fine
+fine
+mostra "{{p.nome}} {{p.versione}}: {{lunghezza(voci)}} oggetti, {{lunghezza(filtra(voci, "stato", "NUOVO"))}} nuovi, {{lunghezza(filtra(voci, "stato", "AGGIORNABILE"))}} da aggiornare, {{lunghezza(filtra(voci, "stato", "CONFLITTO"))}} in conflitto."
+se vuoto(da_vedere)
+  esegui pacchetti.annulla percorso {pacchetto_id: p.id}
+  termina "L'ente ha già tutto quello che c'è nel pacchetto: non serve importarlo."
+fine
+tabella da_vedere titolo "Che cosa cambierebbe" colonne {"Tipo": "tipo", "Codice": "codice", "Titolo": "titolo", "Stato": "stato", "Proposta": "azione", "Nota": "nota"}
+imposta decisioni = {}
+imposta conflitti = filtra(da_vedere, "stato", "CONFLITTO")
+se non vuoto(conflitti)
+  scegli sostituire "Modificati sia da voi sia nello standard: quali sostituisco con lo standard?" da conflitti etichetta "{{voce.codice}} – {{voce.titolo}}" multiplo aiuto "Quelli che non scegli restano come li avete modificati"
+  per ogni v in sostituire
+    imposta decisioni = con(decisioni, {"{{v.chiave}}": "applica"})
+  fine
+fine
+imposta nuovi = filtra(da_vedere, "stato", "NUOVO")
+se non vuoto(nuovi)
+  scegli esclusi "Novità da NON importare" da nuovi etichetta "{{voce.codice}} – {{voce.titolo}}" multiplo aiuto "Vuoto: si importano tutte"
+  per ogni v in esclusi
+    imposta decisioni = con(decisioni, {"{{v.chiave}}": "mantieni"})
+  fine
+fine
+imposta tolti = filtra(da_vedere, "stato", "RIMOSSO")
+se non vuoto(tolti)
+  scegli spegnere "Non più nello standard: quali disattivo?" da tolti etichetta "{{voce.codice}} – {{voce.titolo}}" multiplo
+  per ogni v in spegnere
+    imposta decisioni = con(decisioni, {"{{v.chiave}}": "disattiva"})
+  fine
+fine
+esegui pacchetti.importa_pacchetto percorso {pacchetto_id: p.id} corpo {decisioni: decisioni} come fatto
+imposta r = fatto.resoconto_json
+mostra "Importato: {{lunghezza(r.applicati)}} applicati, {{lunghezza(r.mantenuti)}} mantenuti, {{lunghezza(r.disattivati)}} disattivati."
+per ogni x in r.errori
+  avviso "{{x}}"
+fine
+per ogni x in r.avvisi
+  avviso "{{x}}"
+fine
+
+
+procedura archivi.pacchetti.in_sospeso
+titolo "Riprendi o annulla i pacchetti caricati e mai importati"
+descrizione "Trova i pacchetti analizzati e lasciati a metà: per ognuno si importa con le scelte proposte o si annulla."
+pagine archivi.pacchetti
+permesso usa
+durata 3
+
+esegui pacchetti.elenco come tutti
+imposta sospesi = filtra(tutti, "stato", "ANALIZZATO")
+se vuoto(sospesi)
+  se vuoto(tutti)
+    termina "Non è mai stato caricato un pacchetto: comincia con «Importa un pacchetto di modelli e checklist»."
+  fine
+  tabella tutti titolo "Pacchetti già importati o annullati" colonne {"Pacchetto": "nome", "Versione": "versione", "Stato": "stato", "Caricato il": "created_at", "Importato il": "importato_il"}
+  termina "Nessun pacchetto in sospeso."
+fine
+scegli p "Pacchetto" da sospesi etichetta "{{voce.nome}} {{voce.versione}}, caricato il {{data_it(voce.created_at)}}" obbligatorio
+imposta cambiano = []
+per ogni v in p.analisi_json
+  se v.azione = "applica" o v.azione = "disattiva"
+    imposta cambiano = cambiano + [v]
+  fine
+fine
+tabella cambiano titolo "Che cosa farebbe adesso" colonne {"Tipo": "tipo", "Codice": "codice", "Titolo": "titolo", "Stato": "stato", "Azione": "azione"}
+scegli che "Che cosa faccio?" da ["Importa con le scelte proposte", "Annulla il pacchetto", "Decido nella pagina"] obbligatorio
+se che = "Importa con le scelte proposte"
+  esegui pacchetti.importa_pacchetto percorso {pacchetto_id: p.id} corpo {decisioni: {}} come fatto
+  mostra "Importato: {{lunghezza(fatto.resoconto_json.applicati)}} oggetti applicati, {{lunghezza(fatto.resoconto_json.errori)}} errori."
+altrimenti se che = "Annulla il pacchetto"
+  esegui pacchetti.annulla percorso {pacchetto_id: p.id}
+  mostra "Pacchetto annullato: i modelli dell'ente non sono cambiati."
+altrimenti
+  apri "archivi.pacchetti"
+  mostra "Il pacchetto è nell'elenco «Pacchetti caricati»: aprilo per decidere oggetto per oggetto."
+fine
+
+
+procedura archivi.pacchetti.esporta
+titolo "Fai una copia dei modelli e delle checklist dell'ente"
+descrizione "Scarica in uno ZIP tutta la configurazione attiva, da conservare prima di un aggiornamento o da portare in un'altra installazione."
+pagine archivi.pacchetti
+permesso usa
+durata 1
+
+esegui pacchetti.esporta_configurazione come copia
+scarica copia
+esegui pacchetti.elenco come tutti
+imposta importati = filtra(tutti, "stato", "IMPORTATO")
+se non vuoto(importati)
+  mostra "Ultimo pacchetto importato: {{importati[0].nome}} {{importati[0].versione}}, il {{data_it(importati[0].importato_il)}}."
+fine
+mostra "Per tornare a questa configurazione si importa lo ZIP con «Importa un pacchetto di modelli e checklist», scegliendo di sostituire i conflitti."
+
+
+procedura archivi.percorsi.controlla
+titolo "Controlla le cartelle dell'archivio e crea quelle che mancano"
+descrizione "Verifica che la condivisione dei file sia montata, elenca le cartelle di ogni funzione e crea quelle che non ci sono."
+pagine archivi.percorsi, "bim.configurazione#Cartelle", archivi
+permesso usa
+durata 2
+
+apri "archivi.percorsi"
+esegui gruppi.percorsi come p
+tabella p.percorsi titolo "Cartelle in {{p.radice}}" colonne {"Funzione": "etichetta", "Cartella": "sottocartella", "Esiste": "{{voce.esiste}}", "Cambiata dall'ente": "{{voce.personalizzata}}"}
+se non p.radice_esiste
+  fallisci "La cartella {{p.radice}} non è raggiungibile dal server: la condivisione non è montata. Va montata da chi gestisce il server (variabile {{p.variabile}})."
+fine
+imposta mancano = filtra(p.percorsi, "esiste", falso)
+se vuoto(mancano)
+  termina "Tutte le cartelle esistono."
+fine
+mostra "Mancano: {{unisci(estrai(mancano, "sottocartella"), ", ")}}."
+prova
+  esegui gruppi.crea_cartelle come fatto
+se errore
+  fallisci "Le cartelle non sono state create: {{errore.messaggio}}"
+fine
+mostra "Create {{lunghezza(fatto.create)}} cartelle."
+
+
+procedura archivi.percorsi.cambia
+titolo "Sposta una funzione in un'altra cartella dell'archivio"
+descrizione "Cambia la cartella usata da catasto, energia, visure, BIM o fatture, controlla che esista e ricorda che cosa va spostato a mano."
+pagine archivi.percorsi, "bim.configurazione#Cartelle"
+permesso usa
+durata 3
+
+esegui gruppi.percorsi come p
+imposta spostabili = []
+per ogni x in p.percorsi
+  se x.chiave != "contratti"
+    imposta spostabili = spostabili + [x]
+  fine
+fine
+scegli funzione "Funzione" da spostabili etichetta "{{voce.etichetta}}: adesso «{{voce.sottocartella}}»" obbligatorio
+chiedi cartella testo "Nuova cartella" obbligatorio predefinito funzione.predefinita massimo 200 aiuto "Relativa a {{p.radice}}, anche su più livelli (per esempio TECNICO/BIM). Per tornare a quella standard lascia {{funzione.predefinita}}"
+se cartella = funzione.sottocartella
+  termina "È già questa la cartella: non cambia niente."
+fine
+se funzione.esiste
+  avviso "I file già presenti in «{{funzione.sottocartella}}» non si spostano da soli: dopo il cambio vanno copiati a mano nella cartella nuova, altrimenti AURA non li trova più."
+fine
+prova
+  esegui gruppi.aggiorna_percorsi corpo {sottocartelle: {"{{funzione.chiave}}": cartella}} come nuovo
+se errore
+  fallisci "La cartella non va bene: {{errore.messaggio}}"
+fine
+imposta adesso = trova(nuovo.percorsi, "chiave", funzione.chiave)
+apri "archivi.percorsi"
+se adesso.esiste
+  mostra "Fatto: {{funzione.etichetta}} usa {{adesso.percorso}}."
+altrimenti
+  mostra "Fatto, ma la cartella {{adesso.percorso}} non esiste ancora: creala con «Controlla le cartelle dell'archivio e crea quelle che mancano»."
+fine
+
+
+procedura archivi.percorsi.cerca_modelli
+titolo "Cerca i file IFC sparsi nelle cartelle dell'archivio"
+descrizione "Guarda le sottocartelle di quella che indichi e dice dove sono i modelli IFC non ancora caricati nel BIM."
+pagine archivi.percorsi, "bim.configurazione#Cartelle"
+permesso usa
+durata 2
+
+chiedi cartella testo "Cartella da cui partire" aiuto "Relativa all'archivio, per esempio 26/L. Vuoto: la cartella principale. Si guardano al massimo 300 cartelle"
+esegui bim.elenco_modelli come modelli
+imposta nomi = []
+per ogni m in modelli
+  imposta nomi = nomi + estrai(m.versioni, "nome_file")
+fine
+imposta da_vedere = [se_vuoto(cartella, "")]
+imposta righe = []
+imposta n = 0
+mentre n < lunghezza(da_vedere) e n < 300
+  imposta qui = da_vedere[n]
+  imposta n = n + 1
+  prova
+    esegui bim.sfoglia_archivio parametri {cartella: qui} come d
+    per ogni f in d.file
+      imposta righe = righe + [{cartella: se_vuoto(d.cartella, "(principale)"), nome: f.nome, mb: arrotonda(f.dimensione / 1048576, 1), caricato: f.nome in nomi}]
+    fine
+    per ogni c in d.cartelle
+      se d.cartella != ""
+        imposta da_vedere = da_vedere + ["{{d.cartella}}/{{c}}"]
+      altrimenti
+        imposta da_vedere = da_vedere + [c]
+      fine
+    fine
+  se errore
+    avviso "«{{qui}}» non si può leggere: {{errore.messaggio}}"
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun file IFC nelle {{n}} cartelle guardate."
+fine
+tabella righe titolo "File IFC trovati" colonne {"Cartella": "cartella", "File": "nome", "MB": "mb", "Già nel BIM (stesso nome)": "{{voce.caricato}}"}
+se n < lunghezza(da_vedere)
+  avviso "Guardate {{n}} cartelle su {{lunghezza(da_vedere)}}: riparti da una sottocartella per vedere le altre."
+fine
+mostra "Per caricarne uno: «Carica un modello IFC che è già nell'archivio»."
+
+
+procedura archivi.aggiornamenti.norme
+titolo "Aggiorna adesso le norme da Normattiva"
+descrizione "Avvia l'aggiornamento senza aspettare la notte, lo segue fino alla fine e dice quanti articoli sono cambiati."
+pagine "archivi.aggiornamenti#Fonti", archivi.aggiornamenti
+permesso usa
+durata 5
+
+apri "archivi.aggiornamenti#Fonti"
+esegui archivi.fonti come f
+imposta aggiornabili = filtra(f.fonti, "aggiornabile", vero)
+se vuoto(aggiornabili)
+  termina "Nessuna fonte ha un aggiornamento automatico."
+fine
+scegli fonte "Fonte" da aggiornabili etichetta "{{voce.nome}}, ultimo esito: {{se_vuoto(voce.ultimo_esito, "mai aggiornata")}}" obbligatorio predefinito aggiornabili[0]
+se non fonte.attiva
+  conferma "La fonte è disattivata: la riattivo?"
+  esegui archivi.modifica_fonte percorso {fonte_id: fonte.id} corpo {attiva: vero}
+fine
+esegui archivi.aggiorna_ora percorso {fonte_id: fonte.id} come lavoro
+mostra "Aggiornamento avviato."
+attendi archivi.lavoro percorso {lavoro_id: lavoro.id} come lavoro finche lavoro.stato = "COMPLETATA" o lavoro.stato = "ERRORE" ogni 10 massimo 3600
+se lavoro.stato = "ERRORE"
+  fallisci "L'aggiornamento non è riuscito: {{lavoro.errore}}. Se Normattiva non risponde, AURA riprova da sola stanotte."
+fine
+esegui archivi.fonti come f
+imposta x = trova(f.fonti, "id", fonte.id)
+mostra "{{se_vuoto(lavoro.risultato.messaggio, "Aggiornamento concluso")}}. Atti modificati: {{se_vuoto(x.ultima_esecuzione.atti_modificati, 0)}}, articoli aggiornati: {{se_vuoto(x.ultima_esecuzione.articoli_aggiornati, 0)}}."
+
+
+procedura archivi.aggiornamenti.cpv
+titolo "Aggiorna il vocabolario CPV"
+descrizione "Dal repository di AURA o dal file ufficiale di TED: controlla la versione, importa e dice quanti codici sono cambiati."
+pagine "archivi.aggiornamenti#Fonti", archivi.aggiornamenti
+permesso usa
+durata 4
+
+esegui cpv.stato come prima
+mostra "Adesso: {{prima.codici}} codici, versione {{se_vuoto(prima.versione, "mai caricata")}}."
+scegli da_dove "Da dove?" da [{nome: "repository", etichetta: "Versione pubblicata con AURA (la scarica il server)"}, {nome: "file", etichetta: "File scaricato da TED"}] valore "nome" obbligatorio predefinito "repository"
+se da_dove = "file"
+  carica vocabolario "File del vocabolario" tipi "xml, xlsx, xls, csv, zip" obbligatorio aiuto "Si trova su {{prima.fonte_ted}}. L'XML ha tutte le lingue"
+  prova
+    esegui cpv.importa file {file: vocabolario} come dopo
+  se errore
+    fallisci "Il file non è stato importato: {{errore.messaggio}}"
+  fine
+altrimenti
+  esegui cpv.aggiorna come r
+  mostra "{{r.messaggio}}."
+  attendi cpv.stato come dopo finche dopo.in_corso = nullo ogni 10 massimo 1200
+fine
+imposta u = dopo.ultimo
+se u.stato = "errore"
+  fallisci "Non riuscito: {{u.messaggio}}"
+fine
+apri "archivi.aggiornamenti#Fonti"
+mostra "{{se_vuoto(u.messaggio, "Fatto")}}. Codici: {{dopo.codici}}; aggiunti {{se_vuoto(u.aggiunti, 0)}}, modificati {{se_vuoto(u.modificati, 0)}}, ritirati {{se_vuoto(u.ritirati, 0)}}."
+
+
+procedura archivi.aggiornamenti.ccnl
+titolo "Aggiorna i contratti collettivi del CNEL"
+descrizione "Scarica l'elenco dal CNEL o prende i file Excel scaricati da te, poi dice quanti contratti sono vigenti."
+pagine "archivi.aggiornamenti#Fonti", archivi.aggiornamenti
+permesso usa
+durata 4
+
+esegui ccnl.stato come prima
+mostra "Adesso: {{prima.contratti}} contratti, versione {{se_vuoto(prima.versione, "mai caricata")}}."
+scegli da_dove "Da dove?" da [{nome: "cnel", etichetta: "Dal sito del CNEL (li scarica il server)"}, {nome: "file", etichetta: "Dai file Excel scaricati da me"}] valore "nome" obbligatorio predefinito "cnel"
+se da_dove = "file"
+  carica fogli "File del CNEL" tipi "xlsx" multiplo obbligatorio aiuto "Fino a tre: riepilogo dei testi depositati, CCNL di settore vigenti, informazioni per le stazioni appaltanti. Pagina: {{prima.pagina_cnel}}"
+  prova
+    esegui ccnl.importa file {file: fogli} come dopo
+  se errore
+    fallisci "I file non sono stati importati: {{errore.messaggio}}"
+  fine
+altrimenti
+  esegui ccnl.aggiorna come r
+  mostra "{{r.messaggio}}."
+  attendi ccnl.stato come dopo finche dopo.in_corso = nullo ogni 10 massimo 1200
+fine
+se dopo.ultimo.stato = "errore"
+  fallisci "Non riuscito: {{dopo.ultimo.messaggio}}. Puoi scaricare i file a mano da {{prima.pagina_cnel}} e ripetere scegliendo i file."
+fine
+apri "archivi.aggiornamenti#Fonti"
+mostra "Contratti: {{dopo.contratti}}, di cui {{dopo.validi}} vigenti e {{dopo.di_settore}} di settore."
+
+
+procedura archivi.aggiornamenti.nuova_fonte
+titolo "Aggiungi un promemoria per una fonte da controllare a mano"
+descrizione "Registra nell'elenco un sito o un documento che l'ufficio aggiorna da sé, con l'indirizzo e la frequenza."
+pagine "archivi.aggiornamenti#Fonti"
+permesso usa
+durata 2
+
+chiedi nome testo "Nome della fonte" obbligatorio minimo 2 massimo 200 aiuto "Per esempio «Prezzario regionale»"
+chiedi url testo "Indirizzo" massimo 500 formato "^https?://" aiuto "Comincia con https://. Facoltativo"
+chiedi frequenza testo "Ogni quanto si controlla" massimo 200 aiuto "Per esempio «a gennaio» o «ogni tre mesi»"
+chiedi descrizione testo_lungo "A che cosa serve"
+esegui archivi.fonti come f
+se trova(f.fonti, "nome", nome) != nullo
+  termina "La fonte «{{nome}}» c'è già."
+fine
+chiedi codice testo "Codice" obbligatorio formato "^[a-z0-9_\-]{2,40}$" aiuto "Breve e senza spazi, minuscole e cifre: per esempio prezzario_regione"
+conferma "Aggiungo «{{nome}}»? Per avere un avviso automatico quando una pagina cambia usa invece il monitor delle convenzioni."
+esegui archivi.aggiungi_fonte corpo {codice: codice, nome: nome, url: url, tipo: "ALTRO", descrizione: descrizione, pianificazione: frequenza}
+apri "archivi.aggiornamenti#Fonti"
+mostra "Fonte aggiunta."
+
+
+procedura archivi.temi.nuovo
+titolo "Fai sorvegliare un argomento normativo"
+descrizione "Crea un tema con parole chiave e articoli collegati: AURA cerca le novità su Normattiva e ti avvisa. Fa subito il primo controllo."
+pagine "archivi.aggiornamenti#Temi sorvegliati", archivi.aggiornamenti, "archivi.aggiornamenti#I miei avvisi normativi"
+permesso usa
+durata 4
+
+esegui monitoraggio.temi come t
+se non vuoto(t.temi)
+  tabella t.temi titolo "Temi già sorvegliati" colonne {"Tema": "nome", "Parole chiave": "parole_chiave", "Ogni giorni": "frequenza_giorni", "Iscritti": "iscritti"}
+fine
+chiedi nome testo "Nome del tema" obbligatorio minimo 2 massimo 200 aiuto "Per esempio «Prevenzione incendi ospedali»"
+chiedi parole testo_lungo "Parole da cercare" obbligatorio massimo 4000 aiuto "Una ricerca per riga, per esempio: prevenzione incendi strutture sanitarie"
+esegui norme.elenco_norme come norme
+imposta norme_scelte = []
+se non vuoto(norme)
+  scegli norme_scelte "Norme della libreria da tenere d'occhio" da norme etichetta "{{voce.citazione}}" multiplo aiuto "Facoltativo: AURA avvisa quando cambiano"
+fine
+imposta collegate = []
+per ogni n in norme_scelte
+  chiedi articolo testo "Articolo di {{n.citazione}}" massimo 30 aiuto "Solo il numero, per esempio 50 o 2-bis. Vuoto: tutto l'atto"
+  imposta collegate = collegate + [{urn: n.urn, articolo: articolo}]
+fine
+scegli ogni "Ogni quanto" da [{n: 1, etichetta: "Ogni giorno"}, {n: 7, etichetta: "Ogni settimana"}, {n: 30, etichetta: "Ogni mese"}] valore "n" obbligatorio predefinito 7
+conferma "Creo il tema «{{nome}}»? Ti ci iscrivo in automatico."
+esegui monitoraggio.tema_crea corpo {nome: nome, parole_chiave: parole, frequenza_giorni: ogni, norme: collegate} come tema
+esegui monitoraggio.tema_controlla percorso {tema_id: tema.id}
+apri "archivi.aggiornamenti#Temi sorvegliati"
+prova
+  attendi monitoraggio.temi come t finche trova(t.temi, "id", tema.id).da_controllare = falso ogni 10 massimo 600
+  imposta fatto = trova(t.temi, "id", tema.id)
+  mostra "Primo controllo: {{se_vuoto(fatto.ultimo_messaggio, "fatto")}}."
+se errore
+  mostra "Il primo controllo è ancora in coda: il risultato arriva nella scheda e fra i tuoi avvisi."
+fine
+
+
+procedura archivi.temi.valuta_novita
+titolo "Valuta le novità dei temi sorvegliati"
+descrizione "Raccoglie le novità ancora da valutare di tutti i temi e segna quali contano davvero per l'ufficio."
+pagine "archivi.aggiornamenti#Temi sorvegliati", archivi.aggiornamenti
+permesso usa
+durata 5
+
+esegui monitoraggio.temi come t
+se vuoto(t.temi)
+  termina "Nessun tema sorvegliato: creane uno con «Fai sorvegliare un argomento normativo»."
+fine
+imposta da_valutare = []
+per ogni x in t.temi
+  esegui monitoraggio.tema_novita percorso {tema_id: x.id} parametri {limite: 200} come r
+  per ogni n in r.novita
+    se n.materiale = nullo
+      imposta da_valutare = da_valutare + [con(n, {tema: x.nome})]
+    fine
+  fine
+fine
+se vuoto(da_valutare)
+  termina "Le novità sono già tutte valutate."
+fine
+tabella da_valutare titolo "Novità da valutare" colonne {"Tema": "tema", "Tipo": "tipo_testo", "Novità": "titolo", "Data": "data", "Dettaglio": "dettaglio"}
+scegli importanti "Quali riguardano il nostro lavoro?" da da_valutare etichetta "{{voce.tema}}: {{voce.titolo}} ({{data_it(voce.data)}})" multiplo
+imposta motivo = nullo
+se non vuoto(importanti)
+  chiedi motivo testo "Perché sono importanti" massimo 1000 aiuto "Facoltativo: resta accanto a ogni novità"
+fine
+chiedi altre si_no "Le altre {{lunghezza(da_valutare) - lunghezza(importanti)}} le segno come non importanti?" predefinito falso aiuto "Rispondi no per lasciarle da valutare"
+imposta ids = estrai(importanti, "id")
+imposta segnate = 0
+per ogni n in da_valutare
+  se n.id in ids
+    esegui monitoraggio.novita_correggi percorso {novita_id: n.id} corpo {materiale: vero, motivazione: motivo}
+    imposta segnate = segnate + 1
+  altrimenti se altre
+    esegui monitoraggio.novita_correggi percorso {novita_id: n.id} corpo {materiale: falso}
+    imposta segnate = segnate + 1
+  fine
+fine
+apri "archivi.aggiornamenti#Temi sorvegliati"
+mostra "{{segnate}} novità valutate."
+
+
+procedura archivi.temi.controlla
+titolo "Controlla subito i temi sorvegliati"
+descrizione "Trova i temi fermi o non riusciti e rifà adesso il giro di quelli scelti, senza aspettare la data prevista."
+pagine "archivi.aggiornamenti#Temi sorvegliati"
+permesso usa
+durata 5
+
+esegui monitoraggio.temi come t
+imposta attivi = filtra(t.temi, "attivo", vero)
+se vuoto(attivi)
+  termina "Nessun tema attivo."
+fine
+imposta fermi = []
+per ogni x in attivi
+  se x.ultimo_giro = nullo o x.ultimo_esito != "OK"
+    imposta fermi = fermi + [x.id]
+  fine
+fine
+tabella attivi titolo "Temi attivi" colonne {"Tema": "nome", "Ultimo giro": "ultimo_giro", "Esito": "ultimo_esito", "Messaggio": "ultimo_messaggio"}
+scegli scelti "Temi da controllare adesso" da attivi valore "id" etichetta "{{voce.nome}} ({{se_vuoto(data_it(voce.ultimo_giro), "mai controllato")}})" multiplo obbligatorio predefinito fermi
+per ogni x in scelti
+  esegui monitoraggio.tema_controlla percorso {tema_id: x}
+fine
+attendi monitoraggio.temi come t finche vuoto(filtra(t.temi, "da_controllare", vero)) ogni 10 massimo 1800
+imposta esiti = []
+per ogni x in t.temi
+  se x.id in scelti
+    imposta esiti = esiti + [x]
+  fine
+fine
+tabella esiti titolo "Esito" colonne {"Tema": "nome", "Esito": "ultimo_esito", "Messaggio": "ultimo_messaggio"}
+
+
+procedura archivi.temi.rassegna
+titolo "Prepara la rassegna delle novità normative"
+descrizione "Mette insieme le novità di tutti i temi dal giorno scelto, da scaricare e girare ai colleghi."
+pagine archivi.aggiornamenti, "archivi.aggiornamenti#Temi sorvegliati"
+permesso mostra
+durata 1
+
+chiedi dal data "Novità dal" obbligatorio predefinito aggiungi_mesi(oggi(), -1) massimo oggi()
+chiedi solo_importanti si_no "Solo quelle importanti?" predefinito falso
+esegui monitoraggio.temi come t
+imposta righe = []
+per ogni x in t.temi
+  esegui monitoraggio.tema_novita percorso {tema_id: x.id} parametri {limite: 500} come r
+  per ogni n in r.novita
+    se n.giro_il >= dal e (non solo_importanti o n.materiale = vero)
+      imposta giudizio = "da valutare"
+      se n.materiale = vero
+        imposta giudizio = "importante"
+      altrimenti se n.materiale = falso
+        imposta giudizio = "non importante"
+      fine
+      imposta righe = righe + [{tema: x.nome, tipo: n.tipo_testo, titolo: n.titolo, data: n.data, giudizio: giudizio, motivo: n.motivazione, trovata: n.giro_il}]
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "Nessuna novità dal {{data_it(dal)}}."
+fine
+tabella righe titolo "Novità normative dal {{data_it(dal)}}" colonne {"Tema": "tema", "Tipo": "tipo", "Novità": "titolo", "Data": "data", "Giudizio": "giudizio", "Motivo": "motivo", "Trovata il": "trovata"}
+mostra "{{lunghezza(righe)}} novità su {{lunghezza(t.temi)}} temi."
+
+
+procedura archivi.avvisi.leggi
+titolo "Leggi i miei avvisi e segnali come letti"
+descrizione "Mostra gli avvisi normativi ancora da leggere con il loro testo e, se vuoi, li segna tutti come letti."
+pagine "archivi.aggiornamenti#I miei avvisi normativi"
+permesso mostra
+durata 2
+
+esegui monitoraggio.avvisi come a
+imposta nuovi = filtra(a.avvisi, "letto_il", nullo)
+se vuoto(nuovi)
+  termina "Nessun avviso da leggere."
+fine
+per ogni x in nuovi
+  mostra "{{data_it(x.created_at)}} – {{x.oggetto}}\n{{x.testo}}"
+fine
+se a.da_leggere > lunghezza(nuovi)
+  mostra "Ce ne sono altri {{a.da_leggere - lunghezza(nuovi)}} più vecchi."
+fine
+chiedi letti si_no "Li segno tutti come letti?" predefinito vero
+se letti
+  esegui monitoraggio.avvisi_letti come r
+  mostra "{{r.segnati}} avvisi segnati come letti."
+fine
+
+
+procedura archivi.avvisi.scegli_temi
+titolo "Scegli di quali temi ricevere gli avvisi"
+descrizione "Iscrive ai temi che ti interessano e toglie quelli che non ti servono, e accende gli avvisi se erano spenti."
+pagine "archivi.aggiornamenti#I miei avvisi normativi", "archivi.aggiornamenti#Temi sorvegliati"
+permesso mostra
+durata 2
+
+esegui monitoraggio.temi come t
+se vuoto(t.temi)
+  termina "Nell'ente non c'è ancora nessun tema sorvegliato: lo crea chi può modificare Archivi → Aggiornamenti."
+fine
+scegli voluti "Temi di cui vuoi gli avvisi" da t.temi valore "id" etichetta "{{voce.nome}}: {{se_vuoto(voce.descrizione, voce.parole_chiave)}}" multiplo predefinito estrai(filtra(t.temi, "iscritto", vero), "id")
+imposta aggiunti = 0
+imposta da_togliere = []
+per ogni x in t.temi
+  se x.id in voluti e non x.iscritto
+    esegui monitoraggio.tema_iscriviti percorso {tema_id: x.id}
+    imposta aggiunti = aggiunti + 1
+  altrimenti se x.iscritto e non (x.id in voluti)
+    imposta da_togliere = da_togliere + [x]
+  fine
+fine
+per ogni x in da_togliere
+  esegui monitoraggio.tema_disiscriviti percorso {tema_id: x.id}
+fine
+esegui monitoraggio.preferenze come p
+se non p.avvisi_normativi
+  chiedi accendi si_no "Gli avvisi normativi sono spenti: li accendo?" predefinito vero aiuto "Arrivano per e-mail e nella Home"
+  se accendi
+    esegui monitoraggio.preferenze_salva corpo {avvisi_normativi: vero}
+  fine
+fine
+mostra "Iscritto a {{aggiunti}} temi nuovi, tolto da {{lunghezza(da_togliere)}}."
+
+
+procedura archivi.avvisi.preferenze
+titolo "Accendi o spegni gli avvisi sulle norme che usi"
+descrizione "Decide se ricevere un'e-mail e un avviso nella Home quando cambia una norma citata nei tuoi atti."
+pagine "archivi.aggiornamenti#I miei avvisi normativi"
+permesso mostra
+durata 1
+
+esegui monitoraggio.avvisi come a
+esegui monitoraggio.temi come t
+mostra "Avvisi da leggere: {{a.da_leggere}}. Temi a cui sei iscritto: {{lunghezza(filtra(t.temi, "iscritto", vero))}}."
+chiedi accesi si_no "Vuoi gli avvisi quando cambia una norma citata nei tuoi atti o un tema a cui sei iscritto?" predefinito a.preferenze.avvisi_normativi
+se accesi = a.preferenze.avvisi_normativi
+  termina "L'impostazione è già questa."
+fine
+esegui monitoraggio.preferenze_salva corpo {avvisi_normativi: accesi}
+se accesi
+  mostra "Avvisi accesi."
+altrimenti
+  mostra "Avvisi spenti: le novità restano visibili in Archivi → Aggiornamenti."
+fine
+
+
+procedura archivi.monitor.nuova_pagina
+titolo "Fatti avvisare quando cambia una pagina web"
+descrizione "Aggiunge una convenzione, un bando o una pagina di un ente da controllare ogni notte e prova subito che si legga."
+pagine archivi.monitor_convenzioni, archivi
+permesso usa
+durata 3
+
+apri "archivi.monitor_convenzioni"
+chiedi url testo "Indirizzo della pagina" obbligatorio massimo 1000 formato "^https?://" aiuto "Copialo dal browser. Deve essere una pagina pubblica, senza accesso"
+esegui archivi.monitor_pagine come m
+se trova(m.pagine, "url", url) != nullo
+  termina "Questa pagina è già sorvegliata: «{{trova(m.pagine, "url", url).titolo}}»."
+fine
+chiedi titolo testo "Nome" obbligatorio minimo 2 massimo 200 aiuto "Per esempio «Consip – Energia elettrica»"
+chiedi filtro testo "Solo il tratto che contiene" massimo 200 aiuto "Una parola vicina alla parte che interessa, per non ricevere avvisi inutili. Facoltativo"
+chiedi destinatari testo "E-mail da avvisare" aiuto "Separate da virgola"
+chiedi note testo_lungo "Note"
+conferma "Aggiungo «{{titolo}}» alle pagine sorvegliate?"
+prova
+  esegui archivi.monitor_aggiungi corpo {titolo: titolo, url: url, filtro: filtro, destinatari: destinatari, note: note} come pagina
+se errore
+  fallisci "La pagina non è stata aggiunta: {{errore.messaggio}}"
+fine
+mostra "Aggiunta: la leggo per la prima volta."
+prova
+  attendi archivi.monitor_pagine come m finche trova(m.pagine, "id", pagina.id).da_controllare = falso ogni 10 massimo 300
+  imposta p = trova(m.pagine, "id", pagina.id)
+  se p.ultimo_esito = "ERRORE"
+    avviso "La pagina non si legge: {{p.ultimo_errore}}. Controlla l'indirizzo o togli il filtro."
+  altrimenti
+    mostra "La pagina si legge: da stanotte AURA avvisa se cambia."
+  fine
+se errore
+  mostra "Il primo controllo è ancora in coda: guarda più tardi l'esito nella scheda."
+fine
+
+
+procedura archivi.monitor.novita
+titolo "Vedi quali pagine sorvegliate sono cambiate"
+descrizione "Mostra le pagine cambiate di recente con le differenze, quelle non raggiungibili e quelle sospese."
+pagine archivi.monitor_convenzioni
+permesso mostra
+durata 1
+
+chiedi giorni numero "Cambiate negli ultimi giorni" obbligatorio predefinito 30 minimo 1 massimo 3650
+esegui archivi.monitor_pagine come m
+se vuoto(m.pagine)
+  termina "Nessuna pagina sorvegliata."
+fine
+imposta cambiate = []
+per ogni p in m.pagine
+  se p.ultima_modifica != nullo
+    se giorni_fra(p.ultima_modifica, oggi()) <= giorni
+      imposta cambiate = cambiate + [p]
+    fine
+  fine
+fine
+se vuoto(cambiate)
+  mostra "Nessuna pagina è cambiata negli ultimi {{giorni}} giorni."
+altrimenti
+  tabella cambiate titolo "Pagine cambiate" colonne {"Pagina": "titolo", "Cambiata il": "ultima_modifica", "Che cosa è cambiato": "differenze", "Indirizzo": "url"}
+fine
+imposta guaste = filtra(m.pagine, "ultimo_esito", "ERRORE")
+se non vuoto(guaste)
+  tabella guaste titolo "Pagine che non si leggono" colonne {"Pagina": "titolo", "Errore": "ultimo_errore", "Ultimo controllo": "ultimo_controllo", "Indirizzo": "url"}
+fine
+mostra "{{lunghezza(m.pagine)}} pagine sorvegliate, {{lunghezza(filtra(m.pagine, "attiva", falso))}} sospese."
+
+
+procedura archivi.monitor.controlla_ora
+titolo "Controlla subito le pagine sorvegliate"
+descrizione "Rilegge adesso le pagine scelte, senza aspettare la notte, e dice quali sono cambiate."
+pagine archivi.monitor_convenzioni
+permesso usa
+durata 4
+
+esegui archivi.monitor_pagine come m
+imposta attive = filtra(m.pagine, "attiva", vero)
+se vuoto(attive)
+  termina "Nessuna pagina attiva da controllare."
+fine
+scegli scelte "Pagine" da attive valore "id" etichetta "{{voce.titolo}} (ultimo controllo {{se_vuoto(data_it(voce.ultimo_controllo), "mai")}})" multiplo obbligatorio predefinito estrai(attive, "id")
+imposta avviate = []
+per ogni x in scelte
+  prova
+    esegui archivi.monitor_controlla_ora percorso {pagina_id: x}
+    imposta avviate = avviate + [x]
+  se errore
+    avviso "{{trova(attive, "id", x).titolo}}: {{errore.messaggio}}"
+  fine
+fine
+attendi archivi.monitor_pagine come m finche vuoto(filtra(m.pagine, "da_controllare", vero)) ogni 10 massimo 900
+imposta esiti = []
+per ogni p in m.pagine
+  se p.id in avviate
+    imposta esiti = esiti + [p]
+  fine
+fine
+apri "archivi.monitor_convenzioni"
+tabella esiti titolo "Esito" colonne {"Pagina": "titolo", "Esito": "ultimo_esito", "Differenze": "differenze", "Errore": "ultimo_errore"}
+
+
+procedura archivi.monitor.destinatari
+titolo "Cambia chi riceve gli avvisi delle pagine sorvegliate"
+descrizione "Aggiunge o sostituisce gli indirizzi e-mail su più pagine insieme, e trova quelle che non avvisano nessuno."
+pagine archivi.monitor_convenzioni
+permesso usa
+durata 2
+
+esegui archivi.monitor_pagine come m
+se vuoto(m.pagine)
+  termina "Nessuna pagina sorvegliata."
+fine
+imposta senza = []
+per ogni p in m.pagine
+  se vuoto(p.destinatari)
+    imposta senza = senza + [p]
+  fine
+fine
+mostra "{{lunghezza(senza)}} pagine non hanno destinatari."
+scegli scelte "Pagine" da m.pagine etichetta "{{voce.titolo}}: {{se_vuoto(voce.destinatari, "nessuno")}}" multiplo obbligatorio predefinito senza
+chiedi nuovi testo "Indirizzi e-mail" obbligatorio aiuto "Separati da virgola"
+scegli modo "Come li metto?" da ["Aggiungo a quelli che ci sono", "Sostituisco quelli che ci sono"] obbligatorio
+conferma "Cambio i destinatari di {{lunghezza(scelte)}} pagine?"
+per ogni p in scelte
+  imposta tutti = nuovi
+  se modo = "Aggiungo a quelli che ci sono" e non vuoto(p.destinatari)
+    imposta tutti = p.destinatari + ", " + nuovi
+  fine
+  esegui archivi.monitor_modifica percorso {pagina_id: p.id} corpo {destinatari: tutti}
+fine
+apri "archivi.monitor_convenzioni"
+mostra "Destinatari aggiornati su {{lunghezza(scelte)}} pagine."
+
+
+procedura archivi.monitor.pulizia
+titolo "Sospendi o togli le pagine che non servono più"
+descrizione "Parte dalle pagine non raggiungibili o ferme da più di un anno: le sospende, le riattiva o le elimina."
+pagine archivi.monitor_convenzioni
+permesso usa
+durata 2
+
+esegui archivi.monitor_pagine come m
+se vuoto(m.pagine)
+  termina "Nessuna pagina sorvegliata."
+fine
+imposta proposte = []
+per ogni p in m.pagine
+  se p.ultimo_esito = "ERRORE"
+    imposta proposte = proposte + [p]
+  fine
+fine
+scegli scelte "Pagine" da m.pagine etichetta "{{voce.titolo}} – {{se_vuoto(voce.ultimo_esito, "mai controllata")}}, cambiata {{se_vuoto(data_it(voce.ultima_modifica), "mai")}}" multiplo obbligatorio predefinito proposte
+scegli che "Che cosa faccio?" da ["Sospendo il controllo", "Riattivo il controllo", "Elimino"] obbligatorio
+per ogni p in scelte
+  se che = "Elimino"
+    esegui archivi.monitor_elimina percorso {pagina_id: p.id}
+  altrimenti
+    esegui archivi.monitor_modifica percorso {pagina_id: p.id} corpo {attiva: che = "Riattivo il controllo"}
+  fine
+fine
+apri "archivi.monitor_convenzioni"
+mostra "Fatto su {{lunghezza(scelte)}} pagine."

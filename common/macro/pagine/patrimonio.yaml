@@ -1,0 +1,28 @@
+# Sottoschede di Patrimonio. Le viste Elenco/Scheda della griglia, i modi 2D/3D/Modello della mappa e gli interruttori
+# (In uso / Dismesse, Fabbricati / Terreni) non sono sottomenu. Nella scheda di una sede «Superfici» ha le sue procedure; per
+# «Generale» valgono quelle di Sedi.
+sottopagine:
+  - pagina: "patrimonio.sedi#Immobili"
+    file: patrimonio/patrimonio_page.dart
+  - pagina: "patrimonio.sedi#Terreni"
+    file: patrimonio/patrimonio_page.dart
+  - pagina: "patrimonio.sedi#Immobili da reddito"
+    file: patrimonio/patrimonio_page.dart
+  - pagina: "patrimonio.sedi#Fabbricati dismessi"
+    file: patrimonio/patrimonio_page.dart
+  - pagina: "patrimonio.sedi#Superfici"
+    file: patrimonio/scheda_singola.dart
+  - pagina: "patrimonio.identifica#Mappa"
+    file: patrimonio/identifica_schede.dart
+  - pagina: "patrimonio.identifica#Tabelle"
+    file: patrimonio/identifica_schede.dart
+  - pagina: "patrimonio.identifica#Controlli"
+    file: patrimonio/identifica_schede.dart
+  - pagina: "patrimonio.visure#Accedi"
+    file: patrimonio/visure_page.dart
+  - pagina: "patrimonio.visure#Scarica"
+    file: patrimonio/visure_page.dart
+  - pagina: "patrimonio.visure#Archivio"
+    file: patrimonio/visure_page.dart
+  - pagina: "patrimonio.visure#Allinea dati"
+    file: patrimonio/visure_page.dart

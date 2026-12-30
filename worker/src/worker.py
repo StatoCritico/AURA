@@ -28,6 +28,7 @@ verifica. Ogni minuto il worker:
 - tiene accesa la coda del BIM: conversioni degli IFC, clash, confronti, IDS (bim.py), controlli automatici a ogni versione nuova
   (bim_automazioni.py), e ogni notte confronta le versioni
   della libreria con il registro npm (bim_aggiornamenti.py, e-mail il lunedì solo se ce n'è una nuova);
+- segna scadute le convenzioni di fornitura dell'energia finite (energia.py);
 - raggruppa per persona gli avvisi del BIM (segnalazioni, approvazioni, scadenze) in una sola e-mail (bim_avvisi.py);
 - verifica i collegamenti con gli ACDat esterni all'avvio e ogni giorno, prende segnalazioni e documenti (acdat.py);
 - copia i contratti dell'ente dagli open data di ANAC (anac.py, server MCP mcp-anac);
@@ -45,7 +46,8 @@ verifica. Ogni minuto il worker:
 - avvia il giro dell'assistente specialistico (specialistica.py): quello notturno dopo
   SPECIALISTICA_ORA_NOTTURNA e quelli chiesti con «Aggiorna ora» (anche dalla coda «archivi»);
 - una volta al giorno elimina le copie delle versioni dei documenti più vecchie di
-  AURA_VERSIONI_ANNI anni (R2, common/versioni.pulisci_copie; mai i file della cartella CONTRATTI).
+  AURA_VERSIONI_ANNI anni (R2, common/versioni.pulisci_copie; mai i file della cartella CONTRATTI);
+- ogni ora toglie i file delle macro dopo 7 giorni e le esecuzioni ferme da 90 (common/macro/modelli.py).
 """
 
 from __future__ import annotations
@@ -68,6 +70,7 @@ from common.coda import Coda
 from common.config import Settings
 from common.documenti import PAGINE_SCANSIONATE
 from common.archivi import monitor
+from common.macro.modelli import pulisci as pulisci_macro
 from common.monitoraggio import temi as temi_sorvegliati
 from common.llm import LlmClient
 from common.models import (
@@ -100,6 +103,7 @@ from modello_ia import ControlloModello  # avviso se il modello interno è fermo
 from affitti import LavoriAffitti  # Affitti (23/12/2026)
 from prevenzione_incendi import LavoriPrevenzioneIncendi  # Prev. incendi (21/12/2026)
 from sottoscrizioni import LavoriSottoscrizioni  # Manutenzione, Referenti (25/12/2026)
+from energia import LavoriEnergia  # Energia, convenzioni di fornitura finite (30/12/2026)
 from bim_aggiornamenti import LavoriAggiornamentiBim  # versioni della libreria BIM (24/12/2026)
 from cpv import LavoriCpv
 from contorni import LavoriContorni
@@ -195,6 +199,8 @@ class Worker:
         self.prevenzione = LavoriPrevenzioneIncendi(sessionmaker, settings, getattr(self.contorni, "sessionmaker_dati", None))
         # Manutenzione (25/12/2026): richieste programmate di sottoscrizione dei locali medici
         self.sottoscrizioni = LavoriSottoscrizioni(sessionmaker, settings, documenti, getattr(self.contorni, "sessionmaker_dati", None))
+        # Energia (30/12/2026): le convenzioni di fornitura finite passano a «scaduta»
+        self.energia = LavoriEnergia(getattr(self.contorni, "sessionmaker_dati", None) or sessionmaker)
         # Affitti (23/12/2026): e-mail del lunedì con le scadenze di locazioni, condomini e aste
         self.affitti = LavoriAffitti(sessionmaker, settings, getattr(self.contorni, "sessionmaker_dati", None))
         # Trasparenza (22/12/2026): controllo delle pagine degli obblighi di pubblicazione ed e-mail del lunedì
@@ -664,6 +670,10 @@ class Worker:
         except Exception:
             log.exception("Errore nel controllo delle scadenze antincendio")
         try:
+            await self.energia.controlla()
+        except Exception:
+            log.exception("Errore nella scadenza delle convenzioni di fornitura")
+        try:
             await self.sottoscrizioni.controlla()
         except Exception:
             log.exception("Errore nelle richieste di sottoscrizione")
@@ -729,6 +739,7 @@ class Worker:
         await self.pulisci_ricerche()
         await self.ricerca_documenti.manutenzione()  # A2: avvia il giro periodico, non lo aspetta
         await self.pulisci_versioni()  # R2
+        await self.pulisci_macro()
 
     async def controlla_monitor(self) -> None:
         """Monitor convenzioni (Archivi): pagine segnate ("Controlla ora") e controllo notturno."""
@@ -789,6 +800,21 @@ class Worker:
         except Exception:
             log.exception("Errore nella pulizia del registro dell'IA")
             return None
+
+    _ultima_pulizia_macro = datetime.min
+
+    async def pulisci_macro(self) -> None:
+        """Una volta l'ora: file delle macro oltre 7 giorni, esecuzioni ferme da più di 90 (common/macro/modelli.py)."""
+        if datetime.now() - self._ultima_pulizia_macro < timedelta(hours=1):
+            return
+        self._ultima_pulizia_macro = datetime.now()
+        try:
+            async with self.sessionmaker() as db:
+                file, esecuzioni = await pulisci_macro(db, self.settings.archivio_dir)
+            if file or esecuzioni:
+                log.info("Macro: eliminati %d file e %d esecuzioni scadute", file, esecuzioni)
+        except Exception:
+            log.exception("Errore nella pulizia delle macro")
 
     async def pulisci_versioni(self) -> None:
         """R2 - Una volta al giorno: copie delle versioni dei documenti oltre AURA_VERSIONI_ANNI

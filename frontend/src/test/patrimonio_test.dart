@@ -128,6 +128,19 @@ void main() {
         reason: '$chiamate');
   });
 
+  testWidgets('sedi: filtro in uso o in costruzione', (tester) async {
+    await apri(tester);
+    await tester.tap(find.text('Sedi').first);
+    await tester.pumpAndSettle();
+    expect(chiamate.any((c) => c.contains('f.in_costruzione')), isFalse); // di partenza tutte
+    await tester.tap(find.widgetWithText(DropdownMenu<String>, 'Lavori').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('In costruzione').last);
+    await tester.pumpAndSettle();
+    expect(chiamate.any((c) => c.contains('/patrimonio/sedi?') && c.contains('f.in_costruzione=1')), isTrue);
+    expect(chiamate.any((c) => c.contains('//')), isFalse); // le voci fisse non si chiedono al server
+  });
+
   testWidgets('Vai a scheda: con una riga selezionata apre direttamente la sua scheda', (tester) async {
     await apri(tester);
     await tester.tap(find.text('Ambiti'));

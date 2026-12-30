@@ -207,7 +207,7 @@ Rete, porte e domini in uscita da consentire: https://aura.statocritico.it/insta
   almeno una sua scheda compare; nella matrice la cella della voce mostra «Misto» se le schede hanno permessi
   diversi. Un pulsante **arancio** («non configurata») indica una funzione a cui manca configurazione:
   l'amministratore vede che cosa manca e dove si configura.
-- **Permessi iniziali** dei gruppi diversi da Admin: Strumenti «Usa» per tutti (Visitatori compresi),
+- **Permessi iniziali** dei gruppi diversi da Admin: Strumenti «Usa» per tutti (Visitatori compresi; le righe «Macro» di ogni voce per loro sono «Inattivo», per gli altri «Usa» dove la voce si vede),
   Archivi e Amministrazione «Inattivo», Affitti «Usa» per Patrimonio e «Inattivo» per gli altri, tutto il resto «Mostra». Le schede di BIM partono dal permesso che il gruppo ha su
   Patrimonio → Sedi; BIM → ACDat e BIM → Configurazione solo Admin.
 - **Ruoli interni** derivati dal gruppo (decidono alcune schede di Atti e Trasparenza):
@@ -1468,10 +1468,10 @@ Registro degli obblighi di pubblicazione con le scadenze, confronto dei contratt
 
 ### Strumenti
 
-Strumenti di uso quotidiano per tutti: da PDF a documento modificabile; ricerche senza risposta e feedback.
+Strumenti di uso quotidiano per tutti: da PDF a documento modificabile; ricerche senza risposta e feedback; macro e procedure guidate.
 
 - Guida: https://aura.statocritico.it/guida/strumenti.html
-- Schede (2): Da PDF a documento modificabile, Ricerche e feedback
+- Schede (3): Da PDF a documento modificabile, Ricerche e feedback, Macro
 
 #### Strumenti → Da PDF a documento modificabile
 
@@ -1492,6 +1492,18 @@ Strumenti di uso quotidiano per tutti: da PDF a documento modificabile; ricerche
   - **Senza risposta**: Domande che non hanno trovato risultati. → https://aura.statocritico.it/guida/strumenti.html#feedback-senza-risposta
   - **Feedback**: Giudizi utili / non utili. → https://aura.statocritico.it/guida/strumenti.html#feedback-feedback
   - **Riepilogo**: Ricerche per mese, utenti interni e cittadini. → https://aura.statocritico.it/guida/strumenti.html#feedback-riepilogo
+
+#### Strumenti → Macro
+
+- A cosa serve: Le macro dell'utente, le procedure guidate già pronte di ogni pagina e le esecuzioni.
+- Permesso: `strumenti.macro`
+- Chi la vede: Predefinito «Usa» per tutti i gruppi, «Inattivo» per i Visitatori. Vale per la scheda e per le procedure di Strumenti: «Mostra» solo quelle che leggono, «Inattivo» nessuna. Ogni altra voce ha la sua riga «Macro» nei Gruppi.
+- Comandi: Nuova macro · Duplica · Condividi con l'ente (amministratore) · Prova · Scrivi la bozza · Riprendi
+- Guida: https://aura.statocritico.it/guida/strumenti.html#macro
+- Sotto-schede:
+  - **Le mie macro**: Macro scritte dall'utente o condivise con l'ente; editor con controllo, operazioni, guida e assistente. → https://aura.statocritico.it/guida/strumenti.html#macro-mie
+  - **Procedure**: Le procedure già pronte, per voce del menu: si leggono, si avviano e si duplicano. → https://aura.statocritico.it/guida/strumenti.html#macro-procedure
+  - **Esecuzioni**: Le procedure avviate, con l'esito, e quelle in sospeso da riprendere. → https://aura.statocritico.it/guida/strumenti.html#macro-esecuzioni
 
 ### Amministrazione
 
@@ -1811,6 +1823,12 @@ Gruppi senza fasi predefinite: Altre fasi 61-90 (codici liberi per fasi aggiunte
 - Gerarchia: **ambiti** → **comuni** → **sedi** (immobili, terreni, immobili da reddito, fabbricati
   dismessi) → **padiglioni**; per ogni sede le **unità catastali** (scheda Catasto) e le **superfici**
   (interna, pavimentata, verde, scoperta, catastale).
+- **Sede in costruzione** (campo «In costruzione», con «Fine lavori prevista» facoltativa): si usa in tutte le pagine, ma con padiglioni,
+  impianti e contatori resta fuori dalle rendicontazioni (canoni per la trasparenza, ARERA, CER, copertura APE e diagnosi, accise e IVA,
+  documento di strategia antincendio, emissioni, censimento MEF). Il segno si toglie a mano; da allora la sede entra. Non può essere
+  insieme «Dismessa». I contratti si pubblicano comunque. Anche un solo **padiglione** può esserlo: esce lui, la sede no. Passata la fine lavori,
+  AURA avvisa il RUP all'apertura (1, 2, 3 giorni dopo, poi ogni 30). https://aura.statocritico.it/guida/patrimonio.html#sedi-in-costruzione
+- **Codice della sede** = numero dell'ambito (1-99) + 3 caratteri: `1ABC`, `12ABC`. L'ambito è ciò che resta tolti gli ultimi 3.
 - Nelle tabelle **nessuna riga si cancella: si chiude** (validità). Comandi comuni: Elenco/Scheda singola,
   filtri per colonna, esportazione `.ods`, `.xlsx`, CSV e reimportazione del foglio modificato con anteprima.
 - **Mappa**: ortofoto, confini amministrativi, particelle catastali ed edifici; viste 2D, 3D e Modello. Si apre
@@ -1918,6 +1936,37 @@ somme li calcola AURA, non il modello. Sotto la risposta «Dati letti»: tabelle
 Legge anche i **modelli BIM** (elementi, quantità, scheda di un elemento, segnalazioni, verifiche), con i permessi delle schede di BIM e senza il server MCP:
 sotto la risposta ci sono modello, versione e data. Funziona **solo con un modello interno** che sappia chiamare le funzioni. Per testi, documenti e norme si usa Atti → Assistente.
 https://aura.statocritico.it/guida/index.html#chat-ai · https://aura.statocritico.it/assistente-ai.html#chat-ai
+
+A «che cosa posso fare qui?» o alla descrizione di un lavoro risponde con al più tre **procedure guidate**, ognuna con il pulsante «Avvia» (prima della prima domanda fino a dieci della pagina):
+non le avvia mai da sola. https://aura.statocritico.it/assistente-ai.html#chat-ai-procedure
+
+### Procedure guidate e macro
+
+Pulsante **Procedure**, fra «Guida» e «Chat AI», in ogni voce: 1024 lavori già pronti. AURA esegue i passi con i permessi dell'utente, apre le
+pagine e si ferma per chiedere un dato, una scelta o un file. Prima di eliminare, inviare, pubblicare o sostituire in blocco c'è sempre una
+conferma; firme, approvazioni, password e permessi si fanno a mano («Tocca a te», poi «Fatto»). Chiuso il browser si riprende da «In sospeso».
+In **Strumenti → Macro** (permesso `strumenti.macro`) si leggono, si
+duplicano e si scrivono in un linguaggio in italiano; «Prova» esegue davvero. Esecuzioni conservate 90 giorni, file 7.
+Chi può usarle lo dice la riga «Macro» di ogni voce nei Gruppi: «Usa» tutte, «Mostra» solo quelle che leggono, «Inattivo» nessuna. https://aura.statocritico.it/guida/amministrazione.html#gruppi-macro
+Se un utente chiede come si fa un lavoro, indica prima la procedura e poi i passi a mano. Linguaggio: https://aura.statocritico.it/macro.html · elenco: https://aura.statocritico.it/procedure.html
+
+Quante per voce, con qualche titolo:
+
+- **AURA-Home** (9): Trova un contratto da codice, CIG, ordine di lavoro o parole; Contratti in scadenza; Prepara un nuovo affidamento diretto dal preventivo; Affidamenti in attesa, dal più vecchio; Che cosa devo fare oggi; Scadenze di tutte le aree in un elenco solo → https://aura.statocritico.it/procedure.html#voce-home
+- **Patrimonio** (58): Quanto sono completi i dati di AURA; Registra una sede nuova; Controlla che cosa manca alle sedi; Riepilogo di una sede; Riepilogo degli ambiti: sedi, superfici, cantieri; Verifica che i dati siano pronti per le rendicontazioni → https://aura.statocritico.it/procedure.html#voce-patrimonio
+- **Contratti** (68): Prepara un elenco di contratti da scaricare; Contratti in scadenza; Contratti con dati mancanti; Assegna il RUP a più contratti; Registra un contratto già affidato; A che punto sono le gare → https://aura.statocritico.it/procedure.html#voce-contratti
+- **Atti** (40): Che cosa ho in sospeso negli Atti; Scrivi un atto nuovo, guidato; Completa un atto: solo quello che manca; Quali atti sono da finire e che cosa manca; Trova una frase in tutti i documenti; Controlla un atto già scritto → https://aura.statocritico.it/procedure.html#voce-atti
+- **Procedimento** (44): Crea un quadro economico da Excel; Collega un quadro al contratto; Completa i ruoli di un contratto di lavori; Quali contratti di lavori hanno ruoli scoperti; Che cosa manca a un contratto; A che punto sono tutti i contratti → https://aura.statocritico.it/procedure.html#voce-procedimento
+- **Contabilità** (70): Che cosa c'è da fare in Contabilità; Carica le fatture e sistema quelle dubbie; Abbina le fatture senza contratto; Quali fatture sono da pagare e quando; Carica un computo o una contabilità di PriMus; Registra un SAL dal file di contabilità → https://aura.statocritico.it/procedure.html#voce-contabilita
+- **BIM** (94): Prendi le novità dagli ACDat; Apri una segnalazione e assegnala; Importa le segnalazioni da un file BCF; Sollecita le segnalazioni scadute; Compila la pagina di oggi del giornale dei lavori; Prepara il BIM per il primo uso → https://aura.statocritico.it/procedure.html#voce-bim
+- **Affitti** (68): Che cosa fare questa settimana negli affitti; Prepara gli affitti la prima volta; Crea documenti già compilati per più contratti o aste; Registra un contratto di locazione; Crea le rate dell'anno; Registra incassi e pagamenti delle rate → https://aura.statocritico.it/procedure.html#voce-affitti
+- **Manutenzione** (228): Che cosa scade in tutta la Manutenzione; Trova un impianto per matricola, codice o descrizione; Prepara le cartelle dei documenti; Registra lo stesso impianto in più padiglioni o sedi; Segna impianti fermi, dismessi o di nuovo in esercizio; Sedi con scadenze passate o dati mancanti → https://aura.statocritico.it/procedure.html#voce-manutenzione
+- **Prev. incendi** (79): Che cosa è urgente nella prevenzione incendi; Prepara Prev. incendi la prima volta; Importa la strategia da Excel; Aggiorna una tabella della prevenzione incendi da un foglio; Riepilogo antincendio di una sede; Completa i dati antincendio di una sede → https://aura.statocritico.it/procedure.html#voce-prevenzione_incendi
+- **Energia** (102): Tutte le scadenze dell'energia in un elenco; Prima configurazione di Energia; Importa un foglio di Energia da Excel o CSV; Modifica molte righe insieme con Excel; Riepilogo energetico di una sede; Sedi di un ambito con dati dell'energia da sistemare → https://aura.statocritico.it/procedure.html#voce-energia
+- **Archivi** (63): Scarica il censimento MEF e confrontalo con le sedi; Che cosa è stato preso dalle banche dati e quando; Completa i contratti con i dati di ANAC; Controlla che tutti gli archivi siano aggiornati; Che cosa ha fatto il server negli ultimi giorni; Importa un pacchetto di modelli e checklist → https://aura.statocritico.it/procedure.html#voce-archivi
+- **Trasparenza** (59): Che cosa c'è da fare in Trasparenza; Obblighi scaduti, in scadenza o da sistemare; Completa gli obblighi senza indirizzo; Prepara il foglio dei contratti da pubblicare; Che cosa manca nella mappatura dei rischi; Azioni e misure in ritardo o in scadenza → https://aura.statocritico.it/procedure.html#voce-trasparenza
+- **Strumenti** (17): Trasforma uno o più PDF in documenti modificabili; Ritira le conversioni di oggi; Rimedia alle ricerche che non hanno trovato risposta; Rispondi ai giudizi di cittadini e colleghi; Come vanno le ricerche mese per mese; Scrivi la tua prima macro → https://aura.statocritico.it/procedure.html#voce-strumenti
+- **Amministrazione** (53): Che cosa resta da configurare in AURA; Prima configurazione dell'ente, passo per passo; Controlla percorsi, RAG e posta in una volta; Che cosa non funziona e come si sistema; Importa un pacchetto di modelli; Controllo dell'organizzazione → https://aura.statocritico.it/procedure.html#voce-amministrazione
 
 ### Citazioni verificate
 
@@ -2115,6 +2164,8 @@ il worker va ricostruito (`numpy`, `lazrs`, `pye57`); nessuna variabile nuova. h
   amministratori; per gli altri risultano «in attesa di verifica».
 - La **chat dell'assistente non ha cronologia salvata**: si perde ricaricando la pagina. Vale anche per la Chat AI.
 - La **Chat AI** non modifica dati, non legge i moduli dei RUP non attivati né gli elenchi di referenti e non funziona con il solo modello esterno.
+- Le **macro** non girano da sole né a orario: serve una persona collegata. Non leggono il contenuto di un foglio Excel: i fogli si
+  caricano nelle importazioni di AURA. «Prova» nell'editor scrive davvero.
 - Senza **RAG** l'assistente non legge documenti caricati (resta la chat e lo specialistico sulle fonti
   ufficiali). Senza **embedding** la ricerca è solo per parole. Senza **posta in uscita** AURA non manda email né
   avvisi. Senza **motore di ricerca** configurato non c'è l'integrazione con internet.
@@ -2145,6 +2196,9 @@ il worker va ricostruito (`numpy`, `lazrs`, `pye57`); nessuna variabile nuova. h
 | Ente | l'azienda sanitaria o l'ente pubblico che usa AURA; un'installazione può servire più enti |
 | Ambito | raggruppamento territoriale delle sedi dell'ente |
 | Sede | immobile o terreno dell'ente; può essere divisa in padiglioni |
+| Sede o padiglione in costruzione | utilizzabile in tutte le pagine ma escluso dalle rendicontazioni |
+| Procedura guidata | lavoro già pronto, avviato dal pulsante «Procedure» |
+| Macro | testo, un'istruzione per riga, che descrive una procedura (Strumenti → Macro) |
 | Padiglione | parte di una sede (edificio o corpo) |
 | IFC | formato aperto dei modelli BIM (buildingSMART), letto da AURA |
 | Spazio carta | editor del foglio di una tavola: finestre sul modello, ognuna nella sua scala, con cartiglio |
@@ -2213,7 +2267,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
   Sezioni: 1. Prerequisiti hardware e software `#avvio-prerequisiti` · 2. Installare `#avvio-installare` · 3. Configurare per sommi capi `#avvio-configurare` · 4. Attivare l'Assistente `#avvio-assistente` · 5. Attivare la Mappa `#avvio-mappa` · 6. Generare il primo atto `#avvio-primo-atto` · E ora… `#avvio-e-ora`
 - **Assistente AI** — https://aura.statocritico.it/assistente-ai.html  
   Come funziona l'assistente AI di AURA: chat, documenti, assistente specialistico sulle norme vigenti, citazioni verificate, riservatezza, IA interna ed esterna, MCP.
-  Sezioni: Come funziona `#come-funziona` · Il modello negli affidamenti: CPV, CCNL, importi e motivazione `#contratti` · Chat: scrivere e rivedere testi `#chat` · Chat AI: domande sui dati di AURA `#chat-ai` · Documenti caricati `#documenti` · Argomenti e assistente specialistico `#argomenti-specialistico` · Citazioni verificate `#citazioni` · Sicurezza e riservatezza `#sicurezza` · IA interna ed esterna `#ia-interna-esterna` · RAG dell'ente `#rag` · AURA e il protocollo MCP `#mcp` · Configurazione `#configurazione`
+  Sezioni: Come funziona `#come-funziona` · Il modello negli affidamenti: CPV, CCNL, importi e motivazione `#contratti` · Chat: scrivere e rivedere testi `#chat` · Chat AI: domande sui dati di AURA `#chat-ai` · Bozze delle macro `#bozze-macro` · Documenti caricati `#documenti` · Argomenti e assistente specialistico `#argomenti-specialistico` · Citazioni verificate `#citazioni` · Sicurezza e riservatezza `#sicurezza` · IA interna ed esterna `#ia-interna-esterna` · RAG dell'ente `#rag` · AURA e il protocollo MCP `#mcp` · Configurazione `#configurazione`
 - **Formazione** — https://aura.statocritico.it/formazione.html  
   Deck di slide in PDF per imparare AURA: guide di riferimento sulle funzioni e guide all'uso sui percorsi di lavoro, da proiettare o stampare.
   Sezioni: Guide di riferimento `#riferimento` · Guide all'uso `#uso`
@@ -2285,57 +2339,63 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 
 - **Guida** — https://aura.statocritico.it/guida/index.html  
   La guida di riferimento di AURA: tutte le voci del menu, le schede e le sotto-schede, i permessi Usa, Mostra e Inattivo, la modalità guida e la ricerca.
-  Sezioni: Come è organizzata `#come-e-organizzata` · Permessi e colori dei pulsanti `#permessi-e-colori` · La guida dentro AURA `#modalita-guida` · Chat AI: chiedere i dati ad AURA `#chat-ai` · Come cercare `#come-cercare` · Menu `#menu`
+  Sezioni: Come è organizzata `#come-e-organizzata` · Permessi e colori dei pulsanti `#permessi-e-colori` · La guida dentro AURA `#modalita-guida` · Chat AI: chiedere i dati ad AURA `#chat-ai` · Procedure: i lavori guidati passo per passo `#procedure` · Come cercare `#come-cercare` · Menu `#menu`
 - **AURA-Home** — https://aura.statocritico.it/guida/home.html  
   Guida di AURA-Home: cose da fare, messaggio dell'ente, moduli, menu dell'utente, accesso, permessi Usa e Mostra, guida in linea.
-  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Le parti della pagina `#parti` · Da fare `#da-fare` · I tuoi moduli `#moduli` · Il menu dell'utente `#menu-utente` · Accesso e secondo fattore `#accesso` · Voci, schede e permessi `#permessi` · Guida e suggerimenti `#guida-in-linea` · Elenchi e scheda singola `#elenchi` · I comandi delle tabelle, come in Excel `#comandi-tabelle` · Un collegamento per ogni pagina `#collegamenti` · Vedi anche `#vedi-anche`
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Le parti della pagina `#parti` · Da fare `#da-fare` · I tuoi moduli `#moduli` · Il menu dell'utente `#menu-utente` · Accesso e secondo fattore `#accesso` · Voci, schede e permessi `#permessi` · Guida e suggerimenti `#guida-in-linea` · Elenchi e scheda singola `#elenchi` · I comandi delle tabelle, come in Excel `#comandi-tabelle` · Un collegamento per ogni pagina `#collegamenti` · Procedure guidate `#procedure-guidate` · Vedi anche `#vedi-anche`
 - **Patrimonio** — https://aura.statocritico.it/guida/patrimonio.html  
   Guida di Patrimonio: mappa, sedi e superfici, Identifica, ambiti, comuni, padiglioni, catasto, visure SISTER con SPID o CIE, rendicontazioni.
-  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Vedi anche `#vedi-anche`
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Procedure guidate `#procedure-guidate` · Vedi anche `#vedi-anche`
 - **Contratti** — https://aura.statocritico.it/guida/contratti.html  
   Guida di Contratti: nuovi affidamenti dal modulo del RUP, CPV e CCNL, codici, famiglie, scheda del contratto, ordini di lavoro, ruoli, operatori, RUP.
-  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più I codici dei contratti `#codici-contratto` · Vedi anche `#vedi-anche`
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più I codici dei contratti `#codici-contratto` · Procedure guidate `#procedure-guidate` · Vedi anche `#vedi-anche`
 - **Atti** — https://aura.statocritico.it/guida/atti.html  
   Guida di Atti: i miei atti, nuovo atto, redazione e versioni, assistente con citazioni verificate, fasi 00-99, libreria normativa, controllo atti, modelli e checklist.
-  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Vedi anche `#vedi-anche`
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Procedure guidate `#procedure-guidate` · Vedi anche `#vedi-anche`
 - **Procedimento** — https://aura.statocritico.it/guida/procedimento.html  
   Guida di Procedimento: quadro economico prima dell'appalto, fasi del contratto fatte e saltate, attività, corrispondenza e protocollo, riepilogo con i limiti di spesa, CRE e collaudo, incarichi collegati, adeguamento e revisione dei prezzi.
-  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica`
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Procedure guidate `#procedure-guidate`
 - **Contabilità** — https://aura.statocritico.it/guida/contabilita.html  
   Guida di Contabilità: file XPWE di PriMus, SAL, certificati di pagamento, revisione prezzi, prezzari, fatture elettroniche, liquidazione, riepilogo con i limiti di spesa e collegamento al gestionale contabile.
-  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Procedure guidate `#procedure-guidate` · Vedi anche `#vedi-anche`
 - **BIM** — https://aura.statocritico.it/guida/bim.html  
   Guida di BIM: modelli IFC delle sedi, visualizzatore 3D con classi e sezioni, spazio carta, tavole e stampa massiva in PDF, interferenze, IDS, rilievi, segnalazioni BCF, giornale dei lavori, ACDat.
-  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Procedure guidate `#procedure-guidate` · Vedi anche `#vedi-anche`
 - **Affitti** — https://aura.statocritico.it/guida/affitti.html  
   Guida di Affitti: locazioni attive e passive, rate, arretrati, aggiornamento ISTAT, spese condominiali, resa degli immobili da reddito, aste, scadenze, indagini e documenti già compilati.
-  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica`
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Procedure guidate `#procedure-guidate`
 - **Manutenzione** — https://aura.statocritico.it/guida/manutenzione.html  
   Guida di Manutenzione: edifici con la mappa e lo stato delle scadenze, fascicolo, autorizzazioni e impianti con i loro documenti.
-  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Impianti censiti: come funzionano `#impianti-tecnici` · Vedi anche `#vedi-anche`
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Impianti censiti: come funzionano `#impianti-tecnici` · Procedure guidate `#procedure-guidate` · Vedi anche `#vedi-anche`
 - **Prev. incendi** — https://aura.statocritico.it/guida/prevenzione_incendi.html  
   Guida di Prev. incendi: attività soggette delle sedi (D.P.R. 151/2011), SCIA e rinnovi, scadenze, squadra antincendio delle strutture sanitarie, elenco dell'Allegato I.
-  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Procedure guidate `#procedure-guidate` · Vedi anche `#vedi-anche`
 - **Energia** — https://aura.statocritico.it/guida/energia.html  
   Guida di Energia: scheda energetica di ogni sede, APE e diagnosi, interventi, impianti disegnati sul 3D, contatori, consumi, curve di carico, convenzioni e moduli di adesione, CER, GSE, ARERA.
-  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Dati e cartelle dell'energia `#dati-energia` · Vedi anche `#vedi-anche`
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Dati e cartelle dell'energia `#dati-energia` · Procedure guidate `#procedure-guidate` · Vedi anche `#vedi-anche`
 - **Archivi** — https://aura.statocritico.it/guida/archivi.html  
   Guida di Archivi: pacchetti, censimento MEF, popola da banche dati, aggiornamenti e Normattiva, monitor, server MCP, argomenti, ricerca web, webhook, percorsi.
-  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Procedure guidate `#procedure-guidate` · Vedi anche `#vedi-anche`
 - **Trasparenza** — https://aura.statocritico.it/guida/trasparenza.html  
   Guida di Trasparenza: obblighi di pubblicazione e scadenze, contratti pubblicati e CIG, Verifiche ANAC di Amministrazione trasparente, anticorruzione con i dati dell'art. 35, performance e obiettivi del PIAO.
-  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Procedure guidate `#procedure-guidate` · Vedi anche `#vedi-anche`
 - **Strumenti** — https://aura.statocritico.it/guida/strumenti.html  
-  Guida di Strumenti: da PDF a documento modificabile (Word o OpenDocument), ricerche senza risposta e feedback di utenti e cittadini.
-  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
+  Guida di Strumenti: da PDF a documento modificabile (Word o OpenDocument), ricerche senza risposta e feedback, macro e procedure guidate.
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Procedure guidate `#procedure-guidate` · Vedi anche `#vedi-anche`
 - **Amministrazione** — https://aura.statocritico.it/guida/amministrazione.html  
   Guida di Amministrazione: profilo dell'ente, accesso con Keycloak e Active Directory, strutture, gruppi e permessi, utenti, percorsi, RAG, posta, stato dei servizi, riservatezza, registro IA.
-  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Procedure guidate `#procedure-guidate` · Vedi anche `#vedi-anche`
 
 ### Altre pagine (piè di pagina)
 
+- **Macro e procedure guidate** — https://aura.statocritico.it/macro.html  
+  Il pulsante Procedure di AURA, i lavori già pronti di ogni pagina, le conferme, le macro da scrivere in Strumenti → Macro e la guida completa del linguaggio.
+  Sezioni: In breve `#in-breve` · Eseguire una procedura `#eseguire` · Se ti interrompi o qualcosa va storto `#interruzioni` · Con la Chat AI `#assistente` · Chi le può usare `#permessi` · Scriverne una nuova `#scrivere` · La prima macro `#la-prima-macro` · Le regole di scrittura `#le-regole-di-scrittura` · Fare domande `#fare-domande` · Le operazioni di AURA `#le-operazioni-di-aura` · Decidere e ripetere `#decidere-e-ripetere` · Quando qualcosa va storto `#quando-qualcosa-va-storto` · Una macro dentro l'altra `#una-macro-dentro-l-altra` · Le funzioni `#le-funzioni` · Consigli `#consigli` · Sicurezza `#sicurezza`
+- **Elenco delle procedure guidate** — https://aura.statocritico.it/procedure.html  
+  Tutte le procedure guidate già pronte di AURA, divise per voce e per scheda del menu, con che cosa fanno, quanto durano e se chiedono un file.
+  Sezioni: AURA-Home `#voce-home` · Patrimonio `#voce-patrimonio` · Contratti `#voce-contratti` · Atti `#voce-atti` · Procedimento `#voce-procedimento` · Contabilità `#voce-contabilita` · BIM `#voce-bim` · Affitti `#voce-affitti` · Manutenzione `#voce-manutenzione` · Prev. incendi `#voce-prevenzione_incendi` · Energia `#voce-energia` · Archivi `#voce-archivi` · Trasparenza `#voce-trasparenza` · Strumenti `#voce-strumenti` · Amministrazione `#voce-amministrazione`
 - **Novità** — https://aura.statocritico.it/novita.html  
-  Le novità di AURA mese per mese: tavole in PDF dai modelli BIM, Chat AI sui dati, obblighi di trasparenza e contratti pubblicati, catasto dell'ente e Identifica, prevenzione incendi, permessi per singolo utente, dichiarazioni di conflitto di interessi, Aggiungi contratto, Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
+  Le novità di AURA mese per mese: procedure guidate e macro, sedi in costruzione, tavole in PDF dai modelli BIM, Chat AI sui dati, obblighi di trasparenza e contratti pubblicati, catasto dell'ente e Identifica, prevenzione incendi, permessi per singolo utente, dichiarazioni di conflitto di interessi, Aggiungi contratto, Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
   Sezioni: Dicembre 2026 `#2026-12` · Novembre 2026 `#2026-11`
 - **Licenza** — https://aura.statocritico.it/licenza.html  
   AURA è software libero con licenza GNU AGPL v3 o successiva, con i termini aggiuntivi di attribuzione di atti-pa.
@@ -2351,8 +2411,8 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 Questo file è **generato** dal generatore del sito (`sito/_build/genera.py` con `sito/_build/genera_agenti.py`,
 nel repository https://github.com/StatoCritico/AURA) a ogni rigenerazione del sito, dalle stesse fonti delle pagine:
 
-- `sito/_build/dati/menu.json`: 15 voci, 133 schede, 213 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
-- le 42 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
+- `sito/_build/dati/menu.json`: 15 voci, 134 schede, 216 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
+- le 44 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
 - i testi fissi in `sito/_build/pagine/agenti/*.md` (identità, regole di dominio, assistente, installazione, limiti, glossario, regole per rispondere), scritti dalle schede tecniche delle funzioni (`sito/_build/dati/funzioni.md`) e dalle pagine del sito;
 - `CHANGELOG.md` (codice di AURA): data delle ultime novità;
 - `api/src/strumenti_mcp.py` (codice di AURA): strumenti del server MCP (14);

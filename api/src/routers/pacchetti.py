@@ -48,7 +48,7 @@ class PacchettoOut(Schema):
 class DecisioniIn(BaseModel):
     decisioni: dict[str, str] = {}  # {"modello:CODICE": "applica" | "mantieni" | "disattiva"}
     # tipo di ente: i processi e i procedimenti nuovi dell'altro tipo non si importano
-    ambito: Literal["COMUNE", "PROVINCIA"] | None = None
+    ambito: Literal["COMUNE", "PROVINCIA", "AZIENDA_SANITARIA"] | None = None
 
 
 @bp.get("")

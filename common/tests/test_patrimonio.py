@@ -157,7 +157,7 @@ class Colonne(unittest.TestCase):
         self.assertEqual(c("sedi", "data_affidamento", "31/12/2024"), date(2024, 12, 31))
         self.assertEqual(c("catasto", "foglio", 12.0), "12")
         self.assertEqual(c("sedi", "codice", "1RAV"), "1RAV")
-        self.assertEqual(c("ambiti", "numero", "6"), 6)
+        self.assertEqual((c("ambiti", "numero", "6"), c("ambiti", "numero", 99), c("sedi", "codice", "12ABC")), (6, 99, "12ABC"))
         with self.assertRaises(tabelle.ValoreNonValido) as e:
             c("sedi", "tipo", "castello")
         self.assertIn("Tipo", str(e.exception))
@@ -166,7 +166,7 @@ class Colonne(unittest.TestCase):
             with self.assertRaises(tabelle.ValoreNonValido):
                 c("sedi", campo, valore)
         with self.assertRaises(tabelle.ValoreNonValido):
-            c("ambiti", "numero", 7)  # CHECK numero BETWEEN 1 AND 6
+            c("ambiti", "numero", 100)  # CHECK numero BETWEEN 1 AND 99
         with self.assertRaises(tabelle.ValoreNonValido):
             c("padiglioni", "codice", "1RAV01")  # NXXXZZZ
 

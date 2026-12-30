@@ -1,0 +1,120 @@
+# Patrimonio → Sedi → scheda di una sede → Superfici.
+
+procedura patrimonio.superfici.sede
+titolo "Rivedi tutte le superfici di una sede"
+descrizione "Mostra le superfici che AURA conosce, da dove vengono e che cosa non torna, e aggiorna quelle della sede."
+pagine "patrimonio.sedi#Superfici"
+permesso usa
+durata 3
+
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.dismessa": "0", limite: 5000} come sedi
+scegli sede "Sede" da sedi.voci obbligatorio
+esegui patrimonio.superfici_sede percorso {id_: sede.id} come d
+tabella d.voci titolo "Superfici di {{sede.etichetta}}" colonne {"Superficie": "nome", "m²": "valore", "Righe senza dato": "senza_dato", "Che cosa misura": "misura", "Si modifica in": "fonte"}
+per ogni c in d.controlli
+  avviso c
+fine
+imposta scrivibili = []
+per ogni v in d.voci
+  se non vuoto(v.campo)
+    imposta scrivibili = scrivibili + [v]
+  fine
+fine
+scegli scelte "Quali correggo?" da scrivibili etichetta "{{voce.nome}}: {{se_vuoto(voce.valore, "manca")}}" multiplo aiuto "Nessuna scelta: solo il riepilogo. Le altre si cambiano nella pagina indicata in tabella"
+se vuoto(scelte)
+  termina "Riepilogo pronto: la tabella si scarica."
+fine
+imposta dati = {}
+per ogni v in scelte
+  chiedi mq numero "{{v.nome}} in m²" minimo 0 predefinito v.valore aiuto "{{v.misura}}"
+  imposta dati = con(dati, {"{{v.campo}}": mq})
+fine
+esegui patrimonio.modifica percorso {tabella: "sedi", id_: sede.id} corpo dati
+esegui patrimonio.superfici_sede percorso {id_: sede.id} come dopo
+per ogni c in dopo.controlli
+  avviso c
+fine
+mostra "Superfici aggiornate: {{lunghezza(scelte)}}. Conti che non tornano: {{lunghezza(dopo.controlli)}}."
+
+
+procedura patrimonio.superfici.incoerenze
+titolo "Trova le superfici che non tornano"
+descrizione "Controlla le sedi in uso di un ambito: superfici interne mancanti o più grandi della lorda, padiglioni che sommati superano la sede, terreni che non bastano."
+pagine "patrimonio.sedi#Superfici"
+permesso mostra
+durata 4
+
+esegui patrimonio.voci percorso {tabella: "ambiti"} parametri {limite: 5000} come ambiti
+scegli ambito_id "Ambito" da ambiti.voci valore "id" aiuto "Nessuna scelta: tutto l'ente, ci vuole qualche minuto"
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.ambito_id": ambito_id, "f.dismessa": "0", "f.tipo": "edificio", per_pagina: 1000, ordina: "codice"} come sedi
+se vuoto(sedi.righe)
+  termina "Nessun edificio in uso in questo ambito."
+fine
+imposta righe = []
+imposta con_problemi = 0
+per ogni s in sedi.righe
+  esegui patrimonio.superfici_sede percorso {id_: s.id} come d
+  se d.controlli
+    imposta con_problemi = con_problemi + 1
+  fine
+  per ogni c in d.controlli
+    imposta righe = righe + [{codice: s.codice, sede: s.denominazione, che: c}]
+  fine
+fine
+se vuoto(righe)
+  termina "Le superfici dei {{lunghezza(sedi.righe)}} edifici controllati tornano."
+fine
+tabella righe titolo "Superfici da controllare" colonne {"Codice": "codice", "Sede": "sede", "Che cosa non torna": "che"}
+mostra "{{con_problemi}} edifici su {{lunghezza(sedi.righe)}} hanno qualcosa da controllare. Si correggono con «Rivedi tutte le superfici di una sede»."
+
+
+procedura patrimonio.superfici.da_padiglioni
+titolo "Ricava la superficie della sede dai padiglioni"
+descrizione "Per gli edifici senza superficie interna o lorda somma quelle dei padiglioni, se ci sono tutte, e le scrive dove confermi."
+pagine "patrimonio.sedi#Superfici", patrimonio.padiglioni
+permesso usa
+durata 3
+
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.dismessa": "0", "f.tipo": "edificio", per_pagina: 1000, ordina: "codice"} come sedi
+esegui patrimonio.elenco percorso {tabella: "padiglioni"} parametri {per_pagina: 1000, ordina: "sede_id"} come padiglioni
+se padiglioni.totale > lunghezza(padiglioni.righe)
+  avviso "I padiglioni sono {{padiglioni.totale}}: ne ho letti {{lunghezza(padiglioni.righe)}}. Rilancia la procedura dopo aver scritto le prime sedi."
+fine
+imposta proposte = []
+imposta incomplete = 0
+per ogni s in sedi.righe
+  se vuoto(s.superficie_interna_mq) o vuoto(s.superficie_lorda_mq)
+    imposta suoi = filtra(padiglioni.righe, "sede_id", s.id)
+    imposta interna = nullo
+    imposta lorda = nullo
+    se suoi
+      se vuoto(s.superficie_interna_mq) e non (nullo in estrai(suoi, "superficie_interna_mq"))
+        imposta interna = arrotonda(somma(suoi, "superficie_interna_mq"), 2)
+      fine
+      se vuoto(s.superficie_lorda_mq) e non (nullo in estrai(suoi, "superficie_lorda_mq"))
+        imposta lorda = arrotonda(somma(suoi, "superficie_lorda_mq"), 2)
+      fine
+      se vuoto(interna) e vuoto(lorda)
+        imposta incomplete = incomplete + 1
+      altrimenti
+        imposta proposte = proposte + [{id: s.id, sede: "{{s.codice}} – {{s.denominazione}}", padiglioni: lunghezza(suoi), interna: interna, lorda: lorda}]
+      fine
+    fine
+  fine
+fine
+se vuoto(proposte)
+  termina "Niente da ricavare. Edifici con padiglioni a cui manca qualche superficie: {{incomplete}}."
+fine
+tabella proposte titolo "Superfici ricavate dai padiglioni" colonne {"Sede": "sede", "Padiglioni": "padiglioni", "Interna m²": "interna", "Lorda m²": "lorda"}
+scegli scelte "Su quali sedi le scrivo?" da proposte etichetta "{{voce.sede}}" multiplo predefinito proposte aiuto "Solo dove i padiglioni sono tutto l'edificio"
+per ogni p in se_vuoto(scelte, [])
+  imposta dati = {}
+  se non vuoto(p.interna)
+    imposta dati = con(dati, {superficie_interna_mq: p.interna})
+  fine
+  se non vuoto(p.lorda)
+    imposta dati = con(dati, {superficie_lorda_mq: p.lorda})
+  fine
+  esegui patrimonio.modifica percorso {tabella: "sedi", id_: p.id} corpo dati
+fine
+mostra "Sedi aggiornate: {{lunghezza(se_vuoto(scelte, []))}}. Edifici con padiglioni ancora incompleti: {{incomplete}}."

@@ -27,6 +27,7 @@ from auth.gruppi import richiede_voce
 from common.documenti import DocumentiError
 from common.models import Ente
 from common.dati_ente import scrittura
+from common.patrimonio.in_costruzione import Esclusioni
 from common.prevenzione_incendi import documento as D
 from common.prevenzione_incendi import documento_controlli as C
 from common.prevenzione_incendi import documento_docx as W
@@ -159,8 +160,10 @@ async def nuova():
 @lettura
 async def anteprima(id_: int):
     e = await _edizione(id_)
-    documento, _, _ = await _documento(e)
-    return {"edizione": _vista(e), "intestazione": documento["intestazione"], "blocchi": documento["blocchi"]}
+    documento, dati, _ = await _documento(e)
+    # le sedi in costruzione rimaste fuori si dicono a video; di un'edizione firmata non si sa più niente (e non cambia)
+    fuori = (dati.in_costruzione if dati is not None else Esclusioni()).come_dict()
+    return {"edizione": _vista(e), "intestazione": documento["intestazione"], "blocchi": documento["blocchi"], "in_costruzione": fuori}
 
 
 @bp.get("/edizioni/<int:id_>/controlli")

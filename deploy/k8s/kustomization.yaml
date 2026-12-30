@@ -150,6 +150,11 @@ configMapGenerator:
       - sql/0221_computi_bozze.sql
       - sql/0222_bim_nuvole.sql
       - sql/0223_bim_posizioni.sql
+      - sql/0230_macro.sql
+      - sql/0231_sedi_costruzione.sql
+      - sql/0232_padiglioni_costruzione.sql
+      - sql/0233_ambiti_fino_a_99.sql
+      - sql/0234_impianti_pratica_inail.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL
 

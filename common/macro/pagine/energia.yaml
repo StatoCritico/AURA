@@ -1,0 +1,82 @@
+# Sottoschede di Energia. Viste dello stesso dato, non sottomenu: elenco e scheda singola della griglia di Patrimonio, mappa e scheda della
+# sede in «Sedi», strumenti di disegno in Autoproduzione → Mappa, filtri per attività del GSE.
+# «Da associare» nella pagina porta anche il numero degli impianti: «Da associare (3)». Qui vale il nome senza numero.
+sottopagine:
+  - pagina: "energia.ape#APE"
+    file: energia/edifici.dart
+  - pagina: "energia.ape#Copertura delle sedi"
+    file: energia/edifici.dart
+  - pagina: "energia.diagnosi#Diagnosi"
+    file: energia/edifici.dart
+  - pagina: "energia.diagnosi#Copertura delle sedi"
+    file: energia/edifici.dart
+  - pagina: "energia.interventi#Interventi"
+    file: energia/interventi.dart
+  - pagina: "energia.interventi#Riepilogo"
+    file: energia/interventi.dart
+  - pagina: "energia.autoproduzione#Impianti"
+    file: energia/produzione.dart
+  - pagina: "energia.autoproduzione#Mappa"
+    file: energia/produzione.dart
+  - pagina: "energia.autoproduzione#Da associare"
+    file: energia/produzione.dart
+  - pagina: "energia.contatori#Contatori"
+    file: energia/forniture.dart
+  - pagina: "energia.contatori#Consumi"
+    file: energia/forniture.dart
+  - pagina: "energia.curve#Consulta"
+    file: energia/curve.dart
+  - pagina: "energia.curve#Accedi"
+    file: energia/curve.dart
+  - pagina: "energia.curve#Scarica"
+    file: energia/curve.dart
+  - pagina: "energia.curve#Archivio"
+    file: energia/curve.dart
+  - pagina: "energia.utenze#Convenzioni"
+    file: energia/forniture.dart
+  - pagina: "energia.utenze#Punti"
+    file: energia/forniture.dart
+  - pagina: "energia.utenze#Moduli di adesione"
+    file: energia/forniture.dart
+  - pagina: "energia.cabine_depositi#Cabine MT"
+    file: energia_impianti/cabine_depositi_page.dart
+  - pagina: "energia.cabine_depositi#Depositi"
+    file: energia_impianti/cabine_depositi_page.dart
+  - pagina: "energia.cabine_depositi#Serbatoi"
+    file: energia_impianti/cabine_depositi_page.dart
+  - pagina: "energia.cer#Quadro"
+    file: energia/cer.dart
+  - pagina: "energia.cer#Comunità"
+    file: energia/cer.dart
+  - pagina: "energia.cer#Cabine primarie"
+    file: energia/cer.dart
+  - pagina: "energia.cer#Ruoli"
+    file: energia/cer.dart
+  - pagina: "energia.cer#POD"
+    file: energia/cer.dart
+  - pagina: "energia.gse#Convenzioni"
+    file: energia/gse.dart
+  - pagina: "energia.gse#Conto termico"
+    file: energia/gse.dart
+  - pagina: "energia.gse#CAR"
+    file: energia/gse.dart
+  - pagina: "energia.arera#Anagrafica"
+    file: energia/arera.dart
+  - pagina: "energia.arera#Indagini"
+    file: energia/arera.dart
+  - pagina: "energia.arera#Produzione"
+    file: energia/arera.dart
+  - pagina: "energia.arera#Contributo"
+    file: energia/arera.dart
+  - pagina: "energia.rendicontazioni#Regione"
+    file: energia/arera.dart
+  - pagina: "energia.collegamenti#Elyx"
+    file: energia/collegamenti.dart
+  - pagina: "energia.collegamenti#Ento"
+    file: energia/collegamenti.dart
+  - pagina: "energia.collegamenti#Codici delle sedi"
+    file: energia/collegamenti.dart
+  - pagina: "energia.collegamenti#Codici degli impianti"
+    file: energia/collegamenti.dart
+  - pagina: "energia.collegamenti#Impostazioni"
+    file: energia/collegamenti.dart

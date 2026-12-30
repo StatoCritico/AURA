@@ -69,7 +69,8 @@ class FileSql(unittest.TestCase):
                 continue
             for c in modello.__table__.columns:
                 if (tabella, c.name) in NON_CREATE or facoltativa(c) in ("v11", "pi_0132", "catasto_ente_0133", "0137_ambiti_percorso",
-                                                                         "0152_padiglioni_energia", "0166_ambiti_struttura", "0178_quadro_e_prezzario"):
+                                                                         "0152_padiglioni_energia", "0166_ambiti_struttura", "0178_quadro_e_prezzario",
+                                                                         "0231_sedi_costruzione", "0232_padiglioni_costruzione"):
                     self.assertNotIn(c.name, self.colonne[tabella])
                     continue
                 self.assertIn(c.name, self.colonne[tabella], f"{tabella}.{c.name} ({facoltativa(c) or 'obbligatoria'})")

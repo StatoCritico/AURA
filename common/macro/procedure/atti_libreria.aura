@@ -1,0 +1,339 @@
+# Atti → Libreria normativa: norme, riferimenti, regolamenti dell'ente.
+
+procedura atti.libreria.aggiungi_norma
+titolo "Aggiungi una legge da Normattiva"
+descrizione "Cerca la norma su Normattiva con tipo, data e numero e la mette in libreria, pronta per le citazioni negli atti."
+pagine "atti.libreria#Norme (Normattiva)", atti.libreria
+permesso usa
+durata 2
+
+imposta altra = vero
+mentre altra
+  scegli tipo "Tipo" da [
+    {codice: "legge", nome: "Legge"}, {codice: "decreto legislativo", nome: "Decreto legislativo"}, {codice: "decreto-legge", nome: "Decreto-legge"},
+    {codice: "decreto del presidente della repubblica", nome: "D.P.R."}, {codice: "decreto del presidente del consiglio dei ministri", nome: "D.P.C.M."},
+    {codice: "regio decreto", nome: "Regio decreto"}
+  ] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "decreto legislativo"
+  chiedi data_norma data "Data della norma" obbligatorio massimo oggi() aiuto "La data di emanazione: per il decreto legislativo 31 marzo 2023, n. 36 è 31/03/2023"
+  chiedi numero testo "Numero" obbligatorio formato "^[0-9]{1,6}(-[a-z]{2,12})?$"
+  prova
+    esegui norme.aggiungi_norma corpo {tipo: tipo, data: data_norma, numero: numero} come norma
+    mostra "In libreria: {{norma.citazione}} – {{norma.titolo}}"
+  se errore
+    avviso "Norma non aggiunta: {{errore.messaggio}}. Controlla tipo, data e numero sul testo ufficiale."
+  fine
+  conferma "Aggiungi un'altra norma?" come altra
+fine
+apri "atti.libreria#Norme (Normattiva)"
+mostra "Per citarne un articolo negli atti usa «Salva un riferimento a un articolo»."
+
+
+procedura atti.libreria.riferimento
+titolo "Salva un riferimento a un articolo"
+descrizione "Sceglie norma, articolo, comma e lettera dal testo vigente e salva la citazione già scritta, da inserire negli atti."
+pagine "atti.libreria#Riferimenti", "atti.libreria#Consulta articolo", "atti.libreria#Norme (Normattiva)", atti.libreria
+permesso usa
+durata 2
+
+esegui norme.elenco_norme come norme
+se vuoto(norme)
+  termina "La libreria è vuota: aggiungi prima la norma con «Aggiungi una legge da Normattiva» o «Carica un regolamento»."
+fine
+scegli norma "Norma" da norme etichetta "{{voce.citazione}} – {{voce.titolo}}" obbligatorio
+esegui norme.articoli_in_libreria parametri {urn: norma.urn} come noti
+imposta suggeriti = []
+per ogni a in noti
+  imposta suggeriti = suggeriti + [a.articolo]
+fine
+chiedi articolo testo "Articolo" obbligatorio formato "^[0-9]{1,4}(-[a-z]{2,12})?$" aiuto "Il numero, per esempio 50 o 80-bis. Già letti: {{se_vuoto(unisci(suggeriti, ", "), "nessuno")}}"
+esegui norme.testo_articolo parametri {urn: "{{norma.urn}}~art{{articolo}}"} come testo_art
+mostra "{{testo_art.citazione_atto}}, art. {{testo_art.articolo}} {{testo_art.rubrica}}, in vigore dal {{data_it(testo_art.vigenza_inizio)}}."
+scegli comma "Comma" da testo_art.struttura.commi etichetta "{{voce.numero}}. {{voce.testo}}" aiuto "Vuoto: tutto l'articolo"
+imposta lettera = nullo
+se non vuoto(comma.lettere)
+  scegli lettera "Lettera" da comma.lettere valore "lettera" etichetta "{{voce.lettera}}) {{voce.testo}}" aiuto "Vuoto: tutto il comma"
+fine
+esegui norme.tipologie come tipologie
+scegli per_tipi "Per quali tipi di atto?" da tipologie valore "codice" etichetta "{{voce.descrizione}}" multiplo aiuto "Vuoto: per tutti"
+chiedi note testo "Nota" aiuto "Facoltativa: quando si usa"
+chiedi condiviso si_no "Visibile a tutti?" predefinito falso aiuto "Solo un amministratore può condividere: gli altri salvano un riferimento personale"
+esegui norme.crea_riferimento corpo {urn_atto: norma.urn, articolo: articolo, comma: comma.numero, lettera: lettera, tipologie_atto: se_vuoto(per_tipi, []), note: note, condiviso: condiviso} come rif
+apri "atti.libreria#Riferimenti"
+mostra "Salvato: {{rif.citazione}}"
+
+
+procedura atti.libreria.regolamento
+titolo "Carica un regolamento o una norma dell'ente"
+descrizione "Per i testi che non sono su Normattiva: legge il file, riconosce articoli e commi e ti mostra il risultato prima della conferma."
+pagine "atti.libreria#Regolamenti e altre norme", atti.libreria
+permesso usa
+durata 6
+
+esegui norme_manuali.tipi come tipi
+scegli tipo "Tipo" da tipi valore "codice" etichetta "{{voce.descrizione}}" obbligatorio
+chiedi citazione testo "Come si cita" obbligatorio minimo 3 massimo 255 aiuto "Il nome che scrivi negli atti, per esempio «Regolamento di contabilità»"
+chiedi numero testo "Numero della delibera o dell'atto" obbligatorio massimo 20
+chiedi data_atto data "Data di approvazione" obbligatorio
+chiedi vigenza data "In vigore dal" obbligatorio predefinito data_atto aiuto "Il testo caricato vale da questa data"
+chiedi titolo testo "Titolo completo"
+chiedi altre testo_lungo "Altri nomi con cui è citato" aiuto "Uno per riga: AURA li riconosce negli atti"
+carica documento "Il testo della norma" tipi "pdf, odt, docx, doc" obbligatorio aiuto "Meglio un file con il testo, non una scansione"
+esegui norme_manuali.crea modulo {tipo: tipo, data: data_atto, numero: numero, citazione: citazione, titolo: titolo, denominazioni: altre, vigenza_inizio: vigenza} file {file: documento} come norma
+imposta caricato = norma.testi[0]
+mostra "File ricevuto: AURA sta riconoscendo articoli e commi."
+prova
+  attendi norme_manuali.dettaglio_testo percorso {testo_id: caricato.id} come letto finche letto.stato != "IN_CONVERSIONE" ogni 5 massimo 600
+se errore
+  termina "La lettura è ancora in corso: riprendi fra poco con «Controlla e conferma i testi caricati»."
+fine
+se letto.stato = "ERRORE_CONVERSIONE"
+  fallisci "Il file non si legge: {{letto.errore}}. Prova con un altro formato."
+fine
+se vuoto(letto.anteprima.articoli)
+  avviso "Non ho riconosciuto articoli: ogni articolo deve cominciare con «Art. 1»."
+altrimenti
+  tabella letto.anteprima.articoli titolo "Articoli riconosciuti" colonne {"Articolo": "numero", "Rubrica": "rubrica", "Commi": "{{lunghezza(voce.commi)}}"}
+fine
+apri "atti.libreria#Regolamenti e altre norme"
+istruzione "Apri «{{citazione}}», confronta gli articoli con l'originale, correggi il testo se serve e premi il pulsante di conferma: solo dopo la norma si usa nelle verifiche."
+esegui norme_manuali.dettaglio_testo percorso {testo_id: caricato.id} come fine_lettura
+se fine_lettura.stato = "ATTIVO"
+  mostra "«{{citazione}}» è in vigore in AURA dal {{data_it(fine_lettura.vigenza_inizio)}}."
+altrimenti
+  avviso "Il testo non è ancora confermato: finché resta così non si usa nelle verifiche."
+fine
+
+
+procedura atti.libreria.nuovo_testo
+titolo "Aggiorna un regolamento modificato"
+descrizione "Carica il testo nuovo di una norma già in libreria con la data da cui vale: per gli atti precedenti resta valido il testo vecchio."
+pagine "atti.libreria#Regolamenti e altre norme"
+permesso usa
+durata 5
+
+esegui norme_manuali.elenco come norme
+se vuoto(norme)
+  termina "Non ci sono regolamenti in libreria: usa «Carica un regolamento o una norma dell'ente»."
+fine
+scegli norma "Quale norma è cambiata?" da norme etichetta "{{voce.citazione}} ({{voce.tipo_descrizione}} n. {{voce.numero}})" obbligatorio
+tabella norma.testi titolo "Testi già caricati" colonne {"In vigore dal": "{{data_it(voce.vigenza_inizio)}}", "File": "file_nome", "Stato": "stato"}
+chiedi vigenza data "Il testo nuovo vale dal" obbligatorio predefinito oggi()
+se non vuoto(trova(norma.testi, "vigenza_inizio", vigenza))
+  avviso "C'è già un testo con la stessa data: quando confermi il nuovo, il vecchio viene sostituito."
+fine
+carica documento "Il testo nuovo, completo" tipi "pdf, odt, docx, doc" obbligatorio aiuto "Il regolamento intero aggiornato, non le sole modifiche"
+esegui norme_manuali.nuovo_testo parametri {urn: norma.urn} modulo {vigenza_inizio: vigenza} file {file: documento} come caricato
+prova
+  attendi norme_manuali.dettaglio_testo percorso {testo_id: caricato.id} come letto finche letto.stato != "IN_CONVERSIONE" ogni 5 massimo 600
+se errore
+  termina "La lettura è ancora in corso: riprendi fra poco con «Controlla e conferma i testi caricati»."
+fine
+se letto.stato = "ERRORE_CONVERSIONE"
+  fallisci "Il file non si legge: {{letto.errore}}"
+fine
+mostra "Articoli riconosciuti: {{lunghezza(letto.anteprima.articoli)}}."
+apri "atti.libreria#Regolamenti e altre norme"
+istruzione "Apri «{{norma.citazione}}», controlla il testo dal {{data_it(vigenza)}} e confermalo."
+
+
+procedura atti.libreria.da_confermare
+titolo "Controlla e conferma i testi caricati"
+descrizione "Trova i regolamenti non ancora confermati, con errori o senza un testo in vigore, e ti porta a sistemarli."
+pagine "atti.libreria#Regolamenti e altre norme", atti.libreria
+permesso mostra
+durata 2
+
+esegui norme_manuali.elenco come norme
+se vuoto(norme)
+  termina "Non ci sono regolamenti o altre norme caricate."
+fine
+imposta righe = []
+per ogni n in norme
+  per ogni t in n.testi
+    se t.stato = "DA_CONFERMARE" o t.stato = "IN_CONVERSIONE" o t.stato = "ERRORE_CONVERSIONE"
+      imposta esito = "Da confermare"
+      se t.stato = "IN_CONVERSIONE"
+        imposta esito = "In lettura"
+      altrimenti se t.stato = "ERRORE_CONVERSIONE"
+        imposta esito = "Non si legge: {{t.errore}}"
+      fine
+      imposta righe = righe + [{norma: n.citazione, dal: t.vigenza_inizio, file: t.file_nome, esito: esito}]
+    fine
+  fine
+  se vuoto(filtra(n.testi, "stato", "ATTIVO"))
+    imposta righe = righe + [{norma: n.citazione, dal: nullo, file: "", esito: "Nessun testo in vigore: le verifiche non la leggono"}]
+  fine
+fine
+se vuoto(righe)
+  termina "Tutto a posto: {{lunghezza(norme)}} norme con un testo confermato."
+fine
+tabella righe titolo "Norme da sistemare" colonne {"Norma": "norma", "In vigore dal": "{{data_it(voce.dal)}}", "File": "file", "Che cosa fare": "esito"}
+apri "atti.libreria#Regolamenti e altre norme"
+istruzione "Apri ogni norma dell'elenco, confronta gli articoli con l'originale e conferma il testo, oppure elimina quello che non si legge e ricaricalo."
+
+
+procedura atti.libreria.correggi_norma
+titolo "Correggi nomi o abrogazione di una norma"
+descrizione "Aggiorna come si cita una norma caricata, gli altri nomi con cui è riconosciuta negli atti e la data da cui non vale più."
+pagine "atti.libreria#Regolamenti e altre norme"
+permesso usa
+durata 2
+
+esegui norme_manuali.elenco come norme
+se vuoto(norme)
+  termina "Non ci sono norme caricate dall'ente."
+fine
+scegli norma "Quale norma?" da norme etichetta "{{voce.citazione}} (n. {{voce.numero}})" obbligatorio
+chiedi citazione testo "Come si cita" obbligatorio predefinito norma.citazione minimo 3 massimo 255
+chiedi titolo testo "Titolo completo" predefinito norma.titolo
+imposta nomi = norma.denominazioni
+mostra "Nomi riconosciuti ora: {{unisci(nomi, "; ")}}"
+imposta altro = vero
+mentre altro
+  chiedi nome testo "Un altro nome con cui è citata" aiuto "Vuoto: basta così"
+  se vuoto(nome)
+    imposta altro = falso
+  altrimenti
+    imposta nomi = nomi + [nome]
+  fine
+fine
+chiedi abrogata data "Abrogata dal" predefinito norma.abrogata_dal aiuto "Vuoto: è ancora in vigore"
+esegui norme_manuali.modifica parametri {urn: norma.urn} corpo {citazione: citazione, titolo: titolo, denominazioni: nomi, abrogata_dal: abrogata} come nuova
+apri "atti.libreria#Regolamenti e altre norme"
+mostra "«{{nuova.citazione}}» aggiornata: {{lunghezza(nuova.denominazioni)}} nomi riconosciuti."
+
+
+procedura atti.libreria.consulta
+titolo "Confronta un articolo in due date"
+descrizione "Legge il testo di un articolo in vigore alla data dell'atto e quello di oggi, e dice se nel frattempo è cambiato."
+pagine atti.libreria, "atti.libreria#Consulta articolo", "atti.libreria#Norme (Normattiva)"
+permesso mostra
+durata 1
+
+esegui norme.elenco_norme come norme
+se vuoto(norme)
+  termina "La libreria è vuota: aggiungi prima la norma."
+fine
+scegli norma "Norma" da norme etichetta "{{voce.citazione}} – {{voce.titolo}}" obbligatorio
+chiedi articolo testo "Articolo" obbligatorio formato "^[0-9]{1,4}(-[a-z]{2,12})?$" aiuto "Per esempio 50 o 80-bis"
+chiedi giorno data "Data dell'atto" obbligatorio predefinito oggi() aiuto "Il testo in vigore in quel giorno"
+prova
+  esegui norme.testo_articolo parametri {urn: "{{norma.urn}}~art{{articolo}}", data: giorno} come prima
+se errore
+  termina "Articolo {{articolo}} al {{data_it(giorno)}}: {{errore.messaggio}}"
+fine
+tabella prima.struttura.commi titolo "{{prima.citazione_atto}}, art. {{prima.articolo}} al {{data_it(giorno)}}" colonne {"Comma": "numero", "Testo": "testo"}
+se giorno = oggi()
+  termina "In vigore dal {{data_it(prima.vigenza_inizio)}}."
+fine
+prova
+  esegui norme.testo_articolo parametri {urn: "{{norma.urn}}~art{{articolo}}"} come adesso_art
+se errore
+  termina "Oggi l'articolo non risulta più in vigore: {{errore.messaggio}}"
+fine
+se adesso_art.vigenza_inizio = prima.vigenza_inizio
+  mostra "Il testo non è cambiato: è in vigore dal {{data_it(prima.vigenza_inizio)}}."
+altrimenti
+  tabella adesso_art.struttura.commi titolo "Testo di oggi, in vigore dal {{data_it(adesso_art.vigenza_inizio)}}" colonne {"Comma": "numero", "Testo": "testo"}
+  avviso "L'articolo è cambiato: per l'atto del {{data_it(giorno)}} vale il primo testo."
+fine
+
+
+procedura atti.libreria.riferimenti_vigenti
+titolo "Controlla se i riferimenti sono ancora in vigore"
+descrizione "Rilegge ogni riferimento salvato nel testo di oggi e segnala articoli abrogati, commi spariti o modifiche recenti."
+pagine "atti.libreria#Consulta articolo", "atti.libreria#Riferimenti"
+permesso mostra
+durata 4
+
+esegui norme.elenco_riferimenti come rif
+se vuoto(rif)
+  termina "Non ci sono riferimenti salvati."
+fine
+imposta recente = aggiungi_mesi(oggi(), -12)
+imposta righe = []
+per ogni r in rif
+  prova
+    esegui norme.testo_articolo parametri {urn: "{{r.urn_atto}}~art{{r.articolo}}"} come t
+    imposta nota = ""
+    se non vuoto(r.comma)
+      imposta c = trova(t.struttura.commi, "numero", r.comma)
+      se vuoto(c)
+        imposta nota = "Il comma {{r.comma}} non c'è più"
+      altrimenti se non vuoto(r.lettera) e vuoto(trova(c.lettere, "lettera", r.lettera))
+        imposta nota = "La lettera {{r.lettera}} non c'è più"
+      fine
+    fine
+    se nota = "" e non vuoto(t.vigenza_inizio) e t.vigenza_inizio >= recente
+      imposta nota = "Cambiato il {{data_it(t.vigenza_inizio)}}: rileggi il testo"
+    fine
+  se errore
+    imposta nota = errore.messaggio
+  fine
+  se nota != ""
+    imposta righe = righe + [{citazione: r.citazione, nota: nota}]
+  fine
+fine
+se vuoto(righe)
+  termina "I {{lunghezza(rif)}} riferimenti sono in vigore e senza modifiche negli ultimi dodici mesi."
+fine
+tabella righe titolo "Riferimenti da rivedere" colonne {"Riferimento": "citazione", "Che cosa è successo": "nota"}
+apri "atti.libreria#Riferimenti"
+mostra "{{lunghezza(righe)}} riferimenti da rivedere su {{lunghezza(rif)}}."
+
+
+procedura atti.libreria.riferimenti_doppi
+titolo "Elimina i riferimenti doppi"
+descrizione "Trova le citazioni salvate più di una volta e, dopo la tua conferma, tiene la prima di ognuna."
+pagine "atti.libreria#Riferimenti"
+permesso usa
+durata 1
+
+esegui norme.elenco_riferimenti come rif
+imposta visti = []
+imposta doppi = []
+per ogni r in rif
+  imposta chiave = "{{r.urn_atto}} {{r.articolo}} {{r.comma}} {{r.lettera}}"
+  se chiave in visti
+    imposta doppi = doppi + [r]
+  altrimenti
+    imposta visti = visti + [chiave]
+  fine
+fine
+se vuoto(doppi)
+  termina "Nessun doppione fra i {{lunghezza(rif)}} riferimenti."
+fine
+scegli da_togliere "Quali elimino?" da doppi etichetta "{{voce.citazione}} {{voce.note}}" multiplo predefinito doppi
+se vuoto(da_togliere)
+  termina "Non ho eliminato niente."
+fine
+per ogni r in da_togliere
+  esegui norme.elimina_riferimento percorso {rif_id: r.id}
+fine
+apri "atti.libreria#Riferimenti"
+mostra "{{lunghezza(da_togliere)}} riferimenti doppi eliminati."
+
+
+procedura atti.libreria.aggiornamenti
+titolo "Quando è stata aggiornata la libreria"
+descrizione "Mostra gli ultimi controlli su Normattiva, quanti articoli sono cambiati e gli eventuali errori."
+pagine "atti.libreria#Norme (Normattiva)"
+permesso mostra
+durata 1
+
+esegui norme.elenco_norme come norme
+prova
+  esegui norme.aggiornamenti parametri {limite: 30} come giri
+se errore
+  termina "L'elenco dei controlli lo vede solo l'amministratore ({{errore.messaggio}}). In libreria ci sono {{lunghezza(norme)}} norme."
+fine
+se vuoto(giri)
+  termina "Nessun controllo ancora fatto: {{lunghezza(norme)}} norme in libreria. L'aggiornamento automatico è un servizio separato: chiedi all'amministratore se è acceso."
+fine
+tabella giri titolo "Ultimi controlli" colonne {"Eseguito il": "{{data_it(voce.eseguito_il)}}", "Atti modificati": "atti_modificati", "Articoli aggiornati": "articoli_aggiornati", "Esito": "esito", "Dettaglio": "dettaglio"}
+imposta giorni = giorni_fra(giri[0].eseguito_il, oggi())
+se giorni > 7
+  avviso "L'ultimo controllo è di {{giorni}} giorni fa: avvisa l'amministratore."
+altrimenti
+  mostra "Ultimo controllo {{data_it(giri[0].eseguito_il)}}: {{somma(giri, "articoli_aggiornati")}} articoli aggiornati negli ultimi {{lunghezza(giri)}} giri."
+fine

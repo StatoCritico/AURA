@@ -1,0 +1,32 @@
+# Sottoschede della voce Archivi (frontend/src/lib/ui/archivi).
+# Server MCP e Webhook hanno una scheda per ogni riga del database, con il nome della riga: qui ci sono solo i server con un riquadro proprio
+# (ANAC, SISEPS, Protocollo); per gli altri, e per i webhook, valgono le procedure della scheda che li contiene.
+sottopagine:
+  - pagina: "archivi.popola#Comuni"
+    file: archivi/popola_banche_dati.dart
+  - pagina: "archivi.popola#Sedi"
+    file: archivi/popola_banche_dati.dart
+  - pagina: "archivi.popola#Posizioni (ANNCSU)"
+    file: archivi/popola_banche_dati.dart
+  - pagina: "archivi.popola#Catasto"
+    file: archivi/popola_banche_dati.dart
+  - pagina: "archivi.popola#Contratti"
+    file: archivi/popola_banche_dati.dart
+  - pagina: "archivi.popola#Operatori"
+    file: archivi/popola_banche_dati.dart
+  - pagina: "archivi.aggiornamenti#Fonti"
+    file: archivi/temi_sorvegliati.dart
+  - pagina: "archivi.aggiornamenti#Temi sorvegliati"
+    file: archivi/temi_sorvegliati.dart
+  - pagina: "archivi.aggiornamenti#I miei avvisi normativi"
+    file: archivi/temi_sorvegliati.dart
+  - pagina: "archivi.server_mcp#Contratti pubblici (ANAC)"
+    file: archivi/anac.dart
+  - pagina: "archivi.server_mcp#Dati ospedalieri SISEPS"
+    file: archivi/siseps.dart
+  - pagina: "archivi.server_mcp#Protocollo"
+    file: archivi/server_mcp.dart
+  - pagina: "archivi.argomenti#Fonti per argomento"
+    file: archivi/argomenti.dart
+  - pagina: "archivi.argomenti#Aggiornamento e distribuzione"
+    file: archivi/argomenti.dart

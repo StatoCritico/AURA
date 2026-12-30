@@ -228,7 +228,8 @@ class PianoEmergenza(_Sistema, BaseDati):
     revisione: Mapped[str | None] = _testo("Revisione", 20)
     data: Mapped[date | None] = mapped_column(Date, info=_i("Data"))
     atto: Mapped[str | None] = _testo("Determina di adozione")
-    prossima_revisione: Mapped[date | None] = mapped_column(Date, info=_i("Prossima revisione"))
+    prossima_revisione: Mapped[date | None] = mapped_column(Date, info=_i(
+        "Prossima revisione", aiuto="Facoltativa: solo se la comunica il servizio che gestisce i piani"))
     documento: Mapped[str | None] = _testo("Documento", 400, aiuto="Percorso del file")
 
 

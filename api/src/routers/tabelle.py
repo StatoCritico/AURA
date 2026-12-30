@@ -88,7 +88,7 @@ def _troppo(messaggio: str) -> ErroreApi:
 @autenticato(modulo=None)
 async def scarica():
     d = corpo(TabellaIn)
-    if d.voce not in G.VOCI:
+    if d.voce not in G.VOCI or d.voce in G.RIGHE_MACRO:  # la riga «Macro» non è una pagina
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Voce del menu sconosciuta: {d.voce}")
     await verifica_voce(d.voce, G.USA)
     if (d.persone or d.voce in VOCI_SOLO_ADMIN) and Ruolo.ADMIN not in (utente().ruoli or []):

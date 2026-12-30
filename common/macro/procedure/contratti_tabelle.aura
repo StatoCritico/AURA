@@ -1,0 +1,541 @@
+# Tabelle di riferimento: Tipi di contratto, Codici, Tipi di ruolo, Classificazioni, Categorie; Assistenti.
+
+procedura contratti.tipi.nuovo
+titolo "Aggiungi un tipo di contratto"
+descrizione "Controlla che la sigla sia libera e crea il tipo."
+pagine contratti.tipi
+permesso usa
+durata 1
+
+esegui contratti.elenco_tabella percorso {tabella: "tipi"} come tipi
+tabella tipi.voci titolo "Tipi che ci sono già" colonne {"Sigla": "sigla", "Nome": "nome", "Attivo": "{{voce.attivo}}"}
+chiedi sigla testo "Sigla" obbligatorio formato "^[A-Z0-9]{1,10}$" aiuto "Lettere maiuscole e cifre. AQ, CA, BG e GS sono riservate: decidono il codice del contratto"
+imposta gia = trova(tipi.voci, "sigla", sigla)
+se non vuoto(gia)
+  se gia.attivo
+    termina "Il tipo {{sigla}} c'è già: {{gia.nome}}."
+  fine
+  conferma "Il tipo {{sigla}} – {{gia.nome}} c'è già ma è chiuso. Lo riapro?"
+  esegui contratti.modifica_voce percorso {tabella: "tipi", voce_id: gia.id} corpo {attivo: vero}
+  termina "Tipo {{sigla}} riaperto."
+fine
+chiedi nome testo "Nome" obbligatorio massimo 100
+chiedi note testo_lungo "Note" aiuto "Quando si usa"
+esegui contratti.nuova_voce percorso {tabella: "tipi"} corpo {sigla: sigla, denominazione: nome, note: note}
+apri "contratti.tipi"
+mostra "Tipo {{sigla}} – {{nome}} aggiunto: i suoi contratti compaiono fra i Diretti."
+
+
+procedura contratti.tipi.uso
+titolo "Quanti contratti usa ogni tipo"
+descrizione "Conta contratti aperti e chiusi per tipo e mostra quelli senza tipo e i tipi che nessuno usa più."
+pagine contratti.tipi, contratti.categorie
+permesso mostra
+durata 1
+
+esegui contratti.elenco_tabella percorso {tabella: "tipi"} come tipi
+chiama contratti.contratti.elenco con {per_altri: vero} come tutti
+imposta righe = []
+per ogni t in tipi.voci
+  imposta suoi = filtra(tutti, "tipo_id", t.id)
+  imposta righe = righe + [{sigla: t.sigla, nome: t.nome, attivo: t.attivo, contratti: lunghezza(suoi), aperti: lunghezza(filtra(suoi, "chiuso", falso)), importo: arrotonda(somma(suoi, "importo"), 2)}]
+fine
+imposta senza = lunghezza(filtra(tutti, "tipo_id", nullo))
+tabella ordina(righe, "contratti", vero) titolo "Contratti per tipo" colonne {"Sigla": "sigla", "Nome": "nome", "Attivo": "{{voce.attivo}}", "Contratti": "contratti", "Aperti": "aperti", "Importo €": "importo"}
+se senza > 0
+  avviso "{{senza}} contratti non hanno il tipo: si assegna con «Assegna il tipo ai contratti che non ce l'hanno»."
+fine
+
+
+procedura contratti.tipi.assegna
+titolo "Assegna il tipo ai contratti che non ce l'hanno"
+descrizione "Mostra i contratti senza tipo e scrive lo stesso tipo a tutti quelli che scegli."
+pagine contratti.tipi
+permesso usa
+durata 2
+
+chiama contratti.contratti.elenco con {per_altri: vero} come tutti
+imposta senza = filtra(tutti, "tipo_id", nullo)
+se vuoto(senza)
+  termina "Tutti i contratti hanno il tipo."
+fine
+esegui contratti.riferimenti come rif
+imposta possibili = []
+per ogni t in rif.tipi
+  se non (t.sigla in ["AQ", "CA", "BG", "GS"])
+    imposta possibili = possibili + [t]
+  fine
+fine
+scegli tipo "Tipo da assegnare" da possibili etichetta "{{voce.sigla}} – {{voce.nome}}" obbligatorio aiuto "Accordi quadro, applicativi, gare e global non sono in elenco: il loro codice nasce dal tipo e si decide creando il contratto"
+scegli scelti "Contratti senza tipo" da senza etichetta "{{voce.codice}} – {{voce.titolo}}" multiplo obbligatorio
+conferma "Assegno {{tipo.nome}} a {{lunghezza(scelti)}} contratti?"
+per ogni c in scelti
+  esegui contratti.modifica_contratto percorso {contratto_id: c.id} corpo {tipo_contratto_id: tipo.id}
+fine
+mostra "Fatto: ne restano {{lunghezza(senza) - lunghezza(scelti)}} senza tipo."
+
+
+procedura contratti.codici.nuovo
+titolo "Registra un nuovo codice degli appalti o un correttivo"
+descrizione "Aggiunge la nuova versione con la data di entrata in vigore e chiude quella di prima al giorno precedente."
+pagine contratti.codici
+permesso usa
+durata 2
+
+esegui contratti.elenco_tabella percorso {tabella: "codici"} come codici
+tabella codici.voci titolo "Codici in archivio" colonne {"Codice": "codice", "Nome": "denominazione", "Dal": "{{data_it(voce.vigenza_inizio)}}", "Al": "{{data_it(voce.vigenza_fine)}}"}
+chiedi sigla testo "Sigla breve" obbligatorio massimo 20 aiuto "Come le altre dell'elenco: per esempio D36C"
+se non vuoto(trova(codici.voci, "codice", sigla))
+  fallisci "Il codice {{sigla}} c'è già."
+fine
+chiedi nome testo "Denominazione" obbligatorio massimo 255
+chiedi dal data "In vigore dal" obbligatorio
+chiedi riferimento testo "Riferimento normativo" massimo 255
+imposta aperti = []
+per ogni k in codici.voci
+  se vuoto(k.vigenza_fine) e k.vigenza_inizio < dal
+    imposta aperti = aperti + [k]
+  fine
+fine
+imposta precedente = nullo
+se non vuoto(aperti)
+  scegli precedente "Sostituisce" da aperti etichetta "{{voce.codice}} – {{voce.denominazione}}" predefinito aperti[-1] aiuto "Il codice scelto si chiude al {{data_it(aggiungi_giorni(dal, -1))}}"
+fine
+conferma "Registro {{sigla}} in vigore dal {{data_it(dal)}}? I contratti già nati tengono il loro codice."
+esegui contratti.nuova_voce percorso {tabella: "codici"} corpo {codice: sigla, denominazione: nome, vigenza_inizio: dal, riferimento_normativo: riferimento}
+se non vuoto(precedente)
+  esegui contratti.modifica_voce percorso {tabella: "codici", voce_id: precedente.id} corpo {vigenza_fine: aggiungi_giorni(dal, -1)}
+fine
+apri "contratti.codici"
+mostra "Codice {{sigla}} registrato. I modelli di atto per il nuovo codice si preparano in Atti → Modelli."
+
+
+procedura contratti.codici.controllo
+titolo "Controlla le vigenze e i contratti senza codice"
+descrizione "Trova periodi scoperti o sovrapposti fra i codici e i contratti che non hanno il codice o ne hanno uno non vigente alla loro nascita."
+pagine contratti.codici
+permesso mostra
+durata 1
+
+esegui contratti.elenco_tabella percorso {tabella: "codici"} come codici
+imposta voci = ordina(codici.voci, "vigenza_inizio")
+imposta problemi = []
+imposta prima = nullo
+per ogni k in voci
+  se vuoto(k.vigenza_inizio)
+    imposta problemi = problemi + [{dove: k.codice, che: "Manca la data di inizio"}]
+  altrimenti
+    se non vuoto(prima)
+      se vuoto(prima.vigenza_fine) o prima.vigenza_fine >= k.vigenza_inizio
+        imposta problemi = problemi + [{dove: "{{prima.codice}} e {{k.codice}}", che: "Vigenze sovrapposte"}]
+      altrimenti se aggiungi_giorni(prima.vigenza_fine, 1) < k.vigenza_inizio
+        imposta problemi = problemi + [{dove: "{{prima.codice}} e {{k.codice}}", che: "Periodo scoperto dal {{data_it(prima.vigenza_fine)}} al {{data_it(k.vigenza_inizio)}}"}]
+      fine
+    fine
+    imposta prima = k
+  fine
+fine
+se vuoto(problemi)
+  mostra "Le vigenze dei {{lunghezza(voci)}} codici sono in ordine."
+altrimenti
+  tabella problemi titolo "Vigenze da sistemare" colonne {"Codici": "dove", "Che cosa": "che"}
+fine
+chiama contratti.contratti.elenco con {per_altri: vero} come tutti
+imposta righe = []
+per ogni c in tutti
+  imposta nascita = se_vuoto(c.avvio, se_vuoto(c.determina, c.inizio))
+  imposta k = trova(voci, "id", c.codice_appalti_id)
+  se vuoto(k)
+    imposta righe = righe + [{codice: c.codice, titolo: c.titolo, nascita: nascita, assegnato: "", nota: "senza codice"}]
+  altrimenti se non vuoto(nascita)
+    se nascita < se_vuoto(k.vigenza_inizio, "0000") o nascita > se_vuoto(k.vigenza_fine, "9999")
+      imposta righe = righe + [{codice: c.codice, titolo: c.titolo, nascita: nascita, assegnato: k.codice, nota: "non vigente alla nascita"}]
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "Tutti i {{lunghezza(tutti)}} contratti hanno il codice giusto."
+fine
+tabella righe titolo "Contratti da verificare" colonne {"Contratto": "codice", "Titolo": "titolo", "Nascita": "{{data_it(voce.nascita)}}", "Codice assegnato": "assegnato", "Che cosa risulta": "nota"}
+
+
+procedura contratti.codici.assegna
+titolo "Assegna il codice degli appalti ai contratti che non ce l'hanno"
+descrizione "Per ogni contratto senza codice propone quello vigente alla data di avvio, determina o inizio e lo scrive dopo la conferma."
+pagine contratti.codici, "contratti.contratti#Dati"
+permesso usa
+durata 2
+
+esegui contratti.elenco_tabella percorso {tabella: "codici"} come codici
+chiama contratti.contratti.elenco con {per_altri: vero} come tutti
+imposta proposte = []
+imposta senza_data = 0
+per ogni c in filtra(tutti, "codice_appalti_id", nullo)
+  imposta nascita = se_vuoto(c.avvio, se_vuoto(c.determina, c.inizio))
+  se vuoto(nascita)
+    imposta senza_data = senza_data + 1
+  altrimenti
+    imposta giusto = nullo
+    per ogni k in codici.voci
+      se nascita >= se_vuoto(k.vigenza_inizio, "9999") e nascita <= se_vuoto(k.vigenza_fine, "9999")
+        imposta giusto = k
+      fine
+    fine
+    se non vuoto(giusto)
+      imposta proposte = proposte + [{id: c.id, codice: c.codice, titolo: c.titolo, nascita: nascita, codice_id: giusto.id, nome: giusto.codice}]
+    fine
+  fine
+fine
+se senza_data > 0
+  avviso "{{senza_data}} contratti senza codice non hanno nemmeno una data: scrivila con «Scrivi le date che mancano nella storia di un contratto»."
+fine
+se vuoto(proposte)
+  termina "Nessun codice da assegnare."
+fine
+tabella proposte titolo "Codici proposti" colonne {"Contratto": "codice", "Titolo": "titolo", "Nascita": "{{data_it(voce.nascita)}}", "Codice": "nome"}
+scegli scelti "Contratti da aggiornare" da proposte etichetta "{{voce.codice}} → {{voce.nome}}" multiplo obbligatorio
+per ogni x in scelti
+  esegui contratti.modifica_contratto percorso {contratto_id: x.id} corpo {codice_appalti_id: x.codice_id}
+fine
+mostra "Codice assegnato a {{lunghezza(scelti)}} contratti."
+
+
+procedura contratti.tipi_ruolo.importa
+titolo "Porta in archivio i tipi di ruolo che mancano"
+descrizione "Mostra i ruoli usati nei contratti e quelli di riferimento che non sono ancora nella tabella, e aggiunge quelli che scegli. Solo per l'amministratore."
+pagine contratti.tipi_ruolo
+permesso usa
+durata 2
+
+esegui contratti.importa_tipi_ruolo percorso {tabella: "tipi-ruolo"} corpo {conferma: falso} come anteprima
+se non anteprima.importabile
+  fallisci "Non si può importare: {{anteprima.motivo}}"
+fine
+se vuoto(anteprima.voci)
+  termina "La tabella ha già tutti i {{anteprima.gia_presenti}} tipi di ruolo."
+fine
+tabella anteprima.voci titolo "Tipi di ruolo che mancano" colonne {"Nome": "nome", "Sigla": "codice", "Da dove": "stato", "Usato da": "ruoli"}
+scegli scelti "Quali aggiungo?" da anteprima.voci valore "nome" etichetta "{{voce.nome}}" multiplo obbligatorio
+esegui contratti.importa_tipi_ruolo percorso {tabella: "tipi-ruolo"} corpo {conferma: vero, nomi: scelti} come fatto
+apri "contratti.tipi_ruolo"
+mostra "Aggiunti {{fatto.aggiunti}} tipi di ruolo."
+
+
+procedura contratti.tipi_ruolo.nuovo
+titolo "Aggiungi un tipo di ruolo"
+descrizione "Aggiunge un ruolo all'elenco che si sceglie nei contratti, dopo aver controllato che non ci sia con un nome simile."
+pagine contratti.tipi_ruolo
+permesso usa
+durata 1
+
+esegui contratti.elenco_tabella percorso {tabella: "tipi-ruolo"} come tabella_ruoli
+se tabella_ruoli.sola_lettura
+  fallisci "La tabella dei tipi di ruolo non c'è in questo archivio: la crea l'amministratore."
+fine
+chiedi nome testo "Nome del ruolo" obbligatorio massimo 100
+imposta simili = []
+per ogni r in tabella_ruoli.voci
+  se contiene(r.nome, nome) o contiene(nome, r.nome)
+    imposta simili = simili + [r]
+  fine
+fine
+se non vuoto(simili)
+  tabella simili titolo "Ruoli con un nome simile" colonne {"Nome": "nome", "Sigla": "codice", "Dove": "stato"}
+  conferma "Lo aggiungo lo stesso?"
+fine
+chiedi sigla testo "Sigla" massimo 20 aiuto "Vuota: la ricava AURA dal nome"
+imposta dati = {nome: nome}
+se non vuoto(sigla)
+  imposta dati = {nome: nome, codice: sigla}
+fine
+esegui contratti.nuova_voce percorso {tabella: "tipi-ruolo"} corpo dati
+apri "contratti.tipi_ruolo"
+mostra "Ruolo «{{nome}}» aggiunto."
+
+
+procedura contratti.tipi_ruolo.uso
+titolo "Quali ruoli si usano davvero"
+descrizione "Elenca i tipi di ruolo con il numero di assegnazioni e segnala quelli usati ma non in tabella, di solito doppioni scritti in un altro modo."
+pagine contratti.tipi_ruolo, "contratti.contratti#Ruoli"
+permesso mostra
+durata 1
+
+esegui contratti.elenco_tabella percorso {tabella: "tipi-ruolo"} come ruoli
+tabella ordina(ruoli.voci, "ruoli", vero) titolo "Tipi di ruolo" colonne {"Nome": "nome", "Sigla": "codice", "Assegnazioni": "ruoli", "Dove": "stato"}
+imposta fuori = []
+per ogni r in ruoli.voci
+  se r.dove = "ruoli"
+    imposta fuori = fuori + [r.nome]
+  fine
+fine
+se vuoto(fuori)
+  mostra "Tutti i ruoli usati sono nella tabella."
+altrimenti
+  avviso "Usati ma non in tabella: {{unisci(fuori, ", ")}}. Aggiungili con «Porta in archivio i tipi di ruolo che mancano» o correggi i ruoli nei contratti."
+fine
+
+
+procedura contratti.classificazioni.nuova
+titolo "Aggiungi una classificazione"
+descrizione "Crea la classificazione con sigla, criterio e posto nell'elenco."
+pagine contratti.classificazioni
+permesso usa
+durata 1
+
+esegui contratti.elenco_tabella percorso {tabella: "classificazioni"} come c
+tabella c.voci titolo "Classificazioni che ci sono già" colonne {"Ordine": "ordine", "Sigla": "sigla", "Nome": "nome", "Criterio": "criterio"}
+chiedi sigla testo "Sigla" obbligatorio formato "^[A-Z0-9]{1,10}$"
+se non vuoto(trova(c.voci, "sigla", sigla))
+  fallisci "La sigla {{sigla}} c'è già, anche se fosse chiusa: scegline un'altra."
+fine
+chiedi nome testo "Nome" obbligatorio massimo 100
+chiedi criterio testo_lungo "Quando si usa" aiuto "Aiuta i colleghi a scegliere la classificazione giusta"
+chiedi ordine numero "Posto nell'elenco" predefinito se_vuoto(massimo(c.voci, "ordine"), 0) + 10 minimo 0 massimo 32000
+esegui contratti.nuova_voce percorso {tabella: "classificazioni"} corpo {sigla: sigla, denominazione: nome, criterio: criterio, ordine: intero(ordine)}
+apri "contratti.classificazioni"
+mostra "Classificazione {{sigla}} – {{nome}} aggiunta."
+
+
+procedura contratti.classificazioni.assegna
+titolo "Classifica i contratti ancora da classificare"
+descrizione "Cerca per parole fra i contratti senza classificazione (per esempio «antincendio») e la scrive a tutti quelli che scegli."
+pagine contratti.classificazioni, contratti.contratti
+permesso usa
+durata 3
+
+esegui contratti.riferimenti come rif
+chiama contratti.contratti.elenco con {per_altri: vero} come tutti
+imposta senza = filtra(tutti, "classificazione_id", nullo)
+se vuoto(senza)
+  termina "Tutti i contratti sono classificati."
+fine
+mostra "{{lunghezza(senza)}} contratti senza classificazione su {{lunghezza(tutti)}}."
+imposta altri = vero
+imposta fatti = 0
+mentre altri
+  scegli cl "Classificazione" da rif.classificazioni etichetta "{{voce.sigla}} – {{voce.nome}}" obbligatorio aiuto "Poi scegli i contratti"
+  chiedi parola testo "Cerca nei titoli" aiuto "Una parola del titolo; vuoto: tutti"
+  imposta possibili = []
+  per ogni x in senza
+    se vuoto(parola) o contiene(x.titolo, se_vuoto(parola, ""))
+      imposta possibili = possibili + [x]
+    fine
+  fine
+  scegli scelti "Contratti per {{cl.nome}}" da possibili etichetta "{{voce.codice}} – {{voce.titolo}}" multiplo
+  imposta ids = estrai(scelti, "id")
+  per ogni x in scelti
+    esegui contratti.modifica_contratto percorso {contratto_id: x.id} corpo {classificazione_id: cl.id}
+  fine
+  imposta fatti = fatti + lunghezza(scelti)
+  imposta restano = []
+  per ogni x in senza
+    se non (x.id in ids)
+      imposta restano = restano + [x]
+    fine
+  fine
+  imposta senza = restano
+  imposta altri = falso
+  se non vuoto(senza)
+    chiedi altri si_no "Ne restano {{lunghezza(senza)}}: continui con un'altra classificazione?" predefinito falso
+  fine
+fine
+mostra "Classificati {{fatti}} contratti."
+
+
+procedura contratti.classificazioni.importi
+titolo "Quanto si spende per ogni classificazione"
+descrizione "Somma gli importi dei contratti per classificazione e anno, senza contare due volte gli applicativi dentro gli accordi quadro."
+pagine contratti.classificazioni, contratti.categorie
+permesso mostra
+durata 1
+
+esegui contratti.riferimenti come rif
+esegui contratti.anni_contratti come anni
+scegli anno_scelto "Anno" da anni.anni aiuto "Nessuna scelta: tutti gli anni"
+chiama contratti.contratti.elenco con {per_altri: vero} come tutti
+imposta validi = []
+per ogni c in tutti
+  se c.macro != "accordo_quadro" e c.fase != "revoca" e (vuoto(anno_scelto) o c.anno = anno_scelto)
+    imposta validi = validi + [c]
+  fine
+fine
+imposta righe = []
+per ogni k in rif.classificazioni + [{id: nullo, sigla: "", nome: "Senza classificazione"}]
+  imposta suoi = filtra(validi, "classificazione_id", k.id)
+  se non vuoto(suoi)
+    imposta righe = righe + [{sigla: k.sigla, nome: k.nome, contratti: lunghezza(suoi), importo: arrotonda(somma(suoi, "importo"), 2), senza: lunghezza(filtra(suoi, "importo", nullo))}]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun contratto in questo periodo."
+fine
+tabella ordina(righe, "importo", vero) titolo "Importi per classificazione" colonne {"Sigla": "sigla", "Classificazione": "nome", "Contratti": "contratti", "Importo €": "importo", "Senza importo": "senza"}
+mostra "Totale {{euro(somma(righe, "importo"))}} per {{lunghezza(validi)}} contratti. Gli accordi quadro non si contano: contano i loro applicativi."
+
+
+procedura contratti.categorie.riepilogo
+titolo "Contratti per categoria e anno"
+descrizione "Conta i contratti e somma gli importi di ogni categoria nell'anno che scegli, confrontati con l'anno prima."
+pagine contratti.categorie, contratti
+permesso mostra
+durata 1
+
+esegui contratti.riferimenti come rif
+esegui contratti.anni_contratti come anni
+se vuoto(anni.anni)
+  termina "Non ci sono contratti."
+fine
+scegli anno_scelto "Anno" da anni.anni obbligatorio predefinito anni.anni[0]
+chiama contratti.contratti.elenco con {per_altri: vero} come tutti
+imposta ora = filtra(tutti, "anno", anno_scelto)
+imposta prima = filtra(tutti, "anno", anno_scelto - 1)
+imposta righe = []
+per ogni k in rif.categorie
+  imposta a = filtra(ora, "categoria", k.codice)
+  imposta b = filtra(prima, "categoria", k.codice)
+  se lunghezza(a) + lunghezza(b) > 0
+    imposta righe = righe + [{categoria: "{{k.codice}} – {{k.nome}}", ora: lunghezza(a), importo: arrotonda(somma(a, "importo"), 2), prima: lunghezza(b), importo_prima: arrotonda(somma(b, "importo"), 2)}]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun contratto nel {{anno_scelto}} né nell'anno prima."
+fine
+tabella righe titolo "Contratti {{anno_scelto}}" colonne {"Categoria": "categoria", "Contratti": "ora", "Importo €": "importo", "Contratti anno prima": "prima", "Importo anno prima €": "importo_prima"}
+mostra "Gli accordi quadro e i loro applicativi sono contati tutti e due."
+
+
+procedura contratti.categorie.numerazione
+titolo "Controlla i numeri dei contratti di un anno"
+descrizione "Trova i numeri saltati nei codici di ogni categoria e dice quale sarà il prossimo."
+pagine contratti.categorie
+permesso mostra
+durata 1
+
+esegui contratti.riferimenti come rif
+esegui contratti.anni_contratti come anni
+se vuoto(anni.anni)
+  termina "Non ci sono contratti."
+fine
+scegli anno_scelto "Anno" da anni.anni obbligatorio predefinito anni.anni[0]
+esegui contratti.elenco_contratti parametri {anno: anno_scelto, storico: 1, limit: 1000} come esito
+imposta righe = []
+imposta anno_testo = testo(anno_scelto)
+per ogni k in rif.categorie
+  imposta presi = []
+  imposta inizio = "{{anno_testo[2]}}{{anno_testo[3]}}{{k.codice}}"
+  per ogni c in esito.contratti
+    se c.categoria = k.codice e non vuoto(c.progressivo) e contiene(se_vuoto(c.codice, ""), inizio)
+      imposta presi = presi + [c.progressivo]
+    fine
+  fine
+  se non vuoto(presi)
+    imposta ultimo = massimo(presi)
+    imposta saltati = []
+    imposta n = 1
+    mentre n < ultimo e lunghezza(saltati) < 100
+      se non (n in presi)
+        imposta saltati = saltati + [n]
+      fine
+      imposta n = n + 1
+    fine
+    imposta righe = righe + [{categoria: "{{k.codice}} – {{k.nome}}", quanti: lunghezza(presi), ultimo: ultimo, prossimo: ultimo + 1, saltati: unisci(saltati, ", ")}]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun codice numerato nel {{anno_scelto}}."
+fine
+tabella righe titolo "Numerazione {{anno_scelto}}" colonne {"Categoria": "categoria", "Contratti": "quanti", "Ultimo numero": "ultimo", "Prossimo": "prossimo", "Numeri saltati": "saltati"}
+mostra "Sono contati anche i contratti chiusi: un numero saltato non si riusa da solo."
+
+
+procedura contratti.assistenti.associa
+titolo "Associa un assistente al RUP di un contratto"
+descrizione "Mostra i contratti senza assistente e ti porta alla pagina con le indicazioni: dà poteri sugli atti, quindi lo confermi tu."
+pagine contratti.assistenti
+permesso usa
+durata 2
+
+esegui contratti_assistenti.elenco come dati
+se non dati.disponibile
+  fallisci "{{dati.messaggio}}"
+fine
+se vuoto(dati.contratti)
+  termina "{{se_vuoto(dati.messaggio, "Non hai contratti a cui associare un assistente.")}}"
+fine
+imposta senza = []
+per ogni c in dati.contratti
+  se vuoto(c.assistente_email)
+    imposta senza = senza + [c]
+  fine
+fine
+se vuoto(senza)
+  termina "Tutti i tuoi contratti hanno già un assistente: per cambiarlo usa la pagina Assistenti."
+fine
+scegli scelti "Contratti" da senza etichetta "{{voce.codice}} – {{voce.titolo}} (RUP {{voce.rup}})" multiplo obbligatorio
+scegli chi "Assistente" da dati.rup etichetta "{{voce.nome}}" obbligatorio aiuto "Si sceglie fra i RUP attivi"
+apri "contratti.assistenti"
+per ogni c in scelti
+  istruzione "Premi «Associa», scegli il contratto {{c.codice}} – {{c.titolo}} e l'assistente {{chi.nome}}, poi conferma. Quando hai finito premi Fatto."
+fine
+esegui contratti_assistenti.elenco come dopo
+imposta riusciti = 0
+per ogni c in scelti
+  imposta x = trova(dopo.contratti, "id", c.id)
+  se non vuoto(x.assistente_email)
+    imposta riusciti = riusciti + 1
+  altrimenti
+    avviso "{{c.codice}} non ha ancora l'assistente."
+  fine
+fine
+mostra "{{riusciti}} contratti su {{lunghezza(scelti)}} hanno adesso l'assistente."
+
+
+procedura contratti.assistenti.controllo
+titolo "Assistenti da confermare o non più attivi"
+descrizione "Elenca le associazioni con un avviso: RUP cambiato dopo la nomina, o assistente che non è più fra i RUP attivi."
+pagine contratti.assistenti
+permesso mostra
+durata 1
+
+esegui contratti_assistenti.elenco come dati
+se non dati.disponibile
+  fallisci "{{dati.messaggio}}"
+fine
+imposta righe = []
+per ogni a in dati.associazioni
+  se non vuoto(a.avvisi)
+    imposta righe = righe + [con(a, {testo: unisci(a.avvisi, "; ")})]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun problema: {{lunghezza(dati.associazioni)}} associazioni controllate."
+fine
+tabella righe titolo "Associazioni da rivedere" colonne {"Contratto": "codice", "Titolo": "titolo", "RUP": "rup", "Assistente": "assistente", "Che cosa risulta": "testo"}
+apri "contratti.assistenti"
+istruzione "Per ogni riga dell'elenco: conferma lo stesso assistente, cambialo o toglilo con i pulsanti della pagina. Poi premi Fatto."
+
+
+procedura contratti.assistenti.carico
+titolo "Chi assiste chi, e su quanti contratti"
+descrizione "Riepiloga per ogni assistente RUP seguiti e numero di contratti, e quanti contratti sono ancora senza."
+pagine contratti.assistenti
+permesso mostra
+durata 1
+
+esegui contratti_assistenti.elenco come dati
+se non dati.disponibile
+  fallisci "{{dati.messaggio}}"
+fine
+se non vuoto(dati.come_assistente)
+  tabella dati.come_assistente titolo "Contratti in cui sei tu l'assistente" colonne {"Contratto": "codice", "Titolo": "titolo", "RUP": "rup", "Fase": "stato"}
+fine
+se vuoto(dati.associazioni)
+  termina "Nessun assistente associato ai {{lunghezza(dati.contratti)}} contratti che puoi vedere qui."
+fine
+imposta righe = []
+per ogni m in unici(estrai(dati.associazioni, "assistente_email"))
+  imposta suoi = filtra(dati.associazioni, "assistente_email", m)
+  imposta righe = righe + [{chi: suoi[0].assistente, quanti: lunghezza(suoi), rup: unisci(unici(estrai(suoi, "rup")), ", ")}]
+fine
+tabella ordina(righe, "quanti", vero) titolo "Assistenti" colonne {"Assistente": "chi", "Contratti": "quanti", "RUP seguiti": "rup"}
+mostra "Senza assistente: {{lunghezza(dati.contratti) - lunghezza(dati.associazioni)}} contratti."

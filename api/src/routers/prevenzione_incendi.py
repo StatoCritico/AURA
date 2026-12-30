@@ -17,7 +17,9 @@ from sqlalchemy import func, select
 from auth.gruppi import richiede_voce
 from deps import db, db_dati, ente_id, richiede_ente_dati
 from web import ErroreApi
+from common.dati_ente import scrittura
 from common.dati_ente.modelli import Comune, Padiglione, Sede
+from common.patrimonio.in_costruzione import segnata
 from common.prevenzione_incendi import attivita as A
 from common.prevenzione_incendi import calcoli as C
 from common.prevenzione_incendi.modelli import AttivitaPI, Fase2015, PraticaPI, SedeAttivitaPI
@@ -74,7 +76,7 @@ async def riepilogo(sede_id: int):
     attività soggette con lo storico delle pratiche, posti letto proposti da SISEPS."""
     richiede_ente_dati()
     s = db_dati()
-    sede = await s.get(Sede, sede_id)
+    sede = await scrittura.leggi(s, Sede, sede_id)
     if sede is None or sede.valido_al is not None:
         raise ErroreApi(HTTPStatus.NOT_FOUND, "Sede non trovata")
     comune = await s.get(Comune, sede.comune_id) if sede.comune_id else None
@@ -104,7 +106,8 @@ async def riepilogo(sede_id: int):
     sanitaria = any(r["numero"] == 68 and r["stato"] != "cessata" for r in attivita)
     return {
         "sede": {"id": sede.id, "codice": sede.codice, "denominazione": sede.denominazione,
-                 "comune": comune.denominazione if comune else None, "provincia": comune.provincia if comune else None},
+                 "comune": comune.denominazione if comune else None, "provincia": comune.provincia if comune else None,
+                 "in_costruzione": segnata(sede)},
         "dati": dati,
         "comando_vvf": C.comando_vvf(comune.provincia if comune else None),
         "rtv_v11": {"quota": C.classe_quota(sede.altezza_ai, sede.quota_min_piani),

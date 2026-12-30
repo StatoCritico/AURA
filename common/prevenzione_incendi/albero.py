@@ -16,6 +16,7 @@ from collections.abc import Callable, Iterable
 from datetime import date, timedelta
 from typing import Any
 
+from common.patrimonio.in_costruzione import segnata
 from common.prevenzione_incendi import calcoli as C
 from common.prevenzione_incendi import strategia as S
 
@@ -155,6 +156,7 @@ def costruisci(*, ambiti, sedi, padiglioni, attivita, strutture, valuta: Callabl
             _stato_struttura(s, bool(sanitarie), oggi, giorni)
         rami[sede.ambito_id].append({
             "id": sede.id, "codice": sede.codice, "denominazione": sede.denominazione, "dismessa": bool(sede.dismessa),
+            "in_costruzione": segnata(sede),
             "stato": peggiore(n["stato"] for n in (*strut, *att)),
             "strutture": strut, "attivita": [*sole, *(a for a in att if not a["sanitaria"])]})  # fmt: skip
     uscita = [{"id": a.id, "numero": a.numero, "nome": a.nome, "stato": peggiore(s["stato"] for s in rami[a.id]),

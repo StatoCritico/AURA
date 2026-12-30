@@ -1,0 +1,193 @@
+# Manutenzione → Referenti e richieste di sottoscrizione. Le e-mail le manda AURA (worker), solo per le date che l'utente conferma qui.
+
+procedura manutenzione.referenti.nuovo
+titolo "Registra un referente"
+descrizione "Chiede sede, ruolo, nome ed e-mail di chi firma o decide; per i locali medici si può poi programmare la richiesta di sottoscrizione."
+pagine "manutenzione.referenti#Referenti", manutenzione.referenti
+permesso usa
+durata 3
+
+apri "manutenzione.referenti#Referenti"
+chiama manutenzione.comune.nuovo con {tabella: "mt_referenti", nome: "il referente", valori: {attivo: vero}, obbligatori: ["ruolo"], campi: ["ruolo", "nome", "qualifica", "reparto", "email", "telefono", "attivo"]} come referente
+se referente.ruolo = "classificazione dei locali medici"
+  mostra "Per mandargli le planimetrie da firmare avvia «Programma le richieste di sottoscrizione»."
+fine
+
+
+procedura manutenzione.referenti.controlla
+titolo "Sedi senza referente o con dati mancanti"
+descrizione "Confronta sedi con locali medici o impianti idrici e referenti: dice dove manca chi firma e chi non ha l'e-mail."
+pagine manutenzione.referenti, "manutenzione.referenti#Referenti"
+permesso mostra
+durata 1
+
+apri "manutenzione.referenti"
+esegui patrimonio.elenco percorso {tabella: "mt_referenti"} parametri {"f.attivo": 1, per_pagina: 1000} come referenti
+imposta elenco = []
+per ogni r in referenti.righe
+  se vuoto(r.email)
+    imposta elenco = elenco + [{sede: referenti.etichette.sede_id[r.sede_id], che: "{{r.nome}} ({{r.ruolo}}): manca l'e-mail"}]
+  fine
+fine
+per ogni controllo in [{tabella: "mt_locali_medici", ruolo: "classificazione dei locali medici", nome: "locali medici"}, {tabella: "mt_acqua_impianti", ruolo: "team locale legionella (TLL)", nome: "impianti idrici"}]
+  imposta suoi = filtra(referenti.righe, "ruolo", controllo.ruolo)
+  prova
+    esegui patrimonio.elenco percorso {tabella: controllo.tabella} parametri {per_pagina: 1000} come righe
+    per ogni chiave in chiavi(righe.etichette.sede_id)
+      se vuoto(trova(suoi, "sede_id", chiave))
+        imposta elenco = elenco + [{sede: righe.etichette.sede_id[chiave], che: "Ha {{controllo.nome}} ma nessun referente per: {{controllo.ruolo}}"}]
+      fine
+    fine
+  se errore
+    avviso "Non controllato ({{controllo.nome}}): {{errore.messaggio}}"
+  fine
+fine
+se vuoto(elenco)
+  termina "Tutte le sedi con locali medici o impianti idrici hanno il loro referente."
+fine
+tabella ordina(elenco, "sede") titolo "Referenti da sistemare" colonne {"Sede": "sede", "Che cosa manca": "che"}
+
+
+procedura manutenzione.referenti.sostituisci
+titolo "Sostituisci un referente"
+descrizione "Quando cambia il responsabile: registra il nuovo con gli stessi incarichi e toglie dagli attivi il precedente, in tutte le sedi scelte."
+pagine "manutenzione.referenti#Referenti", manutenzione.referenti
+permesso usa
+durata 3
+
+esegui patrimonio.elenco percorso {tabella: "mt_referenti"} parametri {"f.attivo": 1, per_pagina: 1000, ordina: "nome"} come referenti
+se referenti.totale = 0
+  termina "Non c'è nessun referente attivo."
+fine
+scegli vecchio "Chi viene sostituito?" da unici(estrai(referenti.righe, "nome")) obbligatorio
+scegli incarichi "In quali incarichi?" da filtra(referenti.righe, "nome", vecchio) etichetta "{{referenti.etichette.sede_id[voce.sede_id]}} – {{voce.ruolo}} {{voce.reparto}}" multiplo obbligatorio predefinito filtra(referenti.righe, "nome", vecchio)
+chiedi nome testo "Nome e cognome del nuovo referente" obbligatorio massimo 100
+chiedi qualifica testo "Qualifica" massimo 100
+chiedi email testo "E-mail" formato "^[^@ ]+@[^@ ]+[.][^@ ]+$"
+chiedi telefono testo "Telefono" massimo 40
+conferma "Sostituisco {{vecchio}} con {{nome}} in {{lunghezza(incarichi)}} incarichi? Le richieste programmate del precedente non partono più."
+per ogni r in incarichi
+  esegui patrimonio.crea percorso {tabella: "mt_referenti"} corpo {sede_id: r.sede_id, padiglione_id: r.padiglione_id, ruolo: r.ruolo, reparto: r.reparto, nome: nome, qualifica: qualifica, email: email, telefono: telefono, attivo: vero, ogni_mesi: r.ogni_mesi}
+  esegui patrimonio.modifica percorso {tabella: "mt_referenti", id_: r.id} corpo {attivo: falso, prossima_richiesta: nullo}
+fine
+mostra "Fatto: {{lunghezza(incarichi)}} incarichi passati a {{nome}}. Le richieste di sottoscrizione vanno programmate di nuovo."
+
+
+procedura manutenzione.referenti.importa
+titolo "Importa o aggiorna i referenti da un foglio"
+descrizione "Dà il foglio con i dati di oggi o vuoto, lo ricarica, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.referenti#Referenti"
+permesso usa
+durata 10
+
+avviso "Una data nella colonna «Prossima richiesta il» fa partire un'e-mail quel giorno: lasciala vuota se non vuoi l'invio."
+chiama manutenzione.comune.importa con {tabella: "mt_referenti", nome: "Referenti"}
+
+
+procedura manutenzione.referenti.programma
+titolo "Programma le richieste di sottoscrizione"
+descrizione "Mostra i referenti dei locali medici con le planimetrie da firmare e fissa per quelli scelti la data in cui AURA manda l'e-mail."
+pagine "manutenzione.referenti#Richieste di sottoscrizione", manutenzione.referenti, "manutenzione.referenti#Referenti"
+permesso usa
+durata 3
+
+esegui patrimonio.elenco percorso {tabella: "mt_referenti"} parametri {"f.ruolo": "classificazione dei locali medici", "f.attivo": 1, per_pagina: 1000} come referenti
+imposta pronti = []
+imposta senza = []
+per ogni r in referenti.righe
+  se vuoto(r.email)
+    imposta senza = senza + ["{{r.nome}} ({{referenti.etichette.sede_id[r.sede_id]}})"]
+  altrimenti
+    esegui patrimonio.elenco percorso {tabella: "mt_locali_medici"} parametri {"f.sede_id": r.sede_id, "f.padiglione_id": r.padiglione_id, "f.reparto": r.reparto, "f.tipo": "planimetria", "f.superato": 0, "f.sottoscritto_il": "_vuoto", per_pagina: 1} come planimetrie
+    imposta pronti = pronti + [con(r, {da_firmare: planimetrie.totale})]
+  fine
+fine
+se non vuoto(senza)
+  avviso "Senza e-mail, esclusi: {{unisci(senza)}}."
+fine
+se vuoto(pronti)
+  termina "Nessun referente dei locali medici con l'e-mail: registralo o completalo nella scheda «Referenti»."
+fine
+scegli scelti "A chi mandare la richiesta?" da pronti etichetta "{{voce.nome}} – {{referenti.etichette.sede_id[voce.sede_id]}} {{voce.reparto}} – {{voce.da_firmare}} planimetrie da firmare – programmata: {{se_vuoto(data_it(voce.prossima_richiesta), "no")}}" multiplo obbligatorio
+chiedi quando data "Data dell'invio" obbligatorio predefinito aggiungi_giorni(oggi(), 1) minimo oggi() aiuto "Le e-mail partono dalle 7 di quel giorno"
+chiedi mesi numero "Ripetere ogni quanti mesi?" minimo 1 massimo 120 predefinito 12 aiuto "Vuoto: una volta sola"
+conferma "Il {{data_it(quando)}} AURA manderà un'e-mail con il modulo e le planimetrie a: {{unisci(estrai(scelti, "email"))}}. Confermi?"
+per ogni r in scelti
+  esegui patrimonio.modifica percorso {tabella: "mt_referenti", id_: r.id} corpo {prossima_richiesta: quando, ogni_mesi: mesi}
+fine
+mostra "Richieste programmate: {{lunghezza(scelti)}}. Per fermarne una togli la data «Prossima richiesta il» del referente prima di quel giorno."
+
+
+procedura manutenzione.referenti.firmate
+titolo "Registra i moduli firmati arrivati"
+descrizione "Scegli la richiesta, scrivi data della firma e protocollo, allega il modulo: le planimetrie non cambiate risultano sottoscritte."
+pagine "manutenzione.referenti#Richieste di sottoscrizione", manutenzione.referenti
+permesso usa
+durata 3
+
+apri "manutenzione.referenti#Richieste di sottoscrizione"
+esegui patrimonio.elenco percorso {tabella: "mt_sottoscrizioni"} parametri {"f.stato": "inviata", per_pagina: 1000} come inviate
+se inviate.totale = 0
+  termina "Nessuna richiesta inviata in attesa di firma."
+fine
+imposta altro = vero
+imposta fatte = []
+mentre altro
+  imposta restano = []
+  per ogni r in inviate.righe
+    se non contiene(fatte, r.id)
+      imposta restano = restano + [r]
+    fine
+  fine
+  scegli richiesta "Modulo arrivato da" da restano etichetta "{{inviate.etichette.referente_id[voce.referente_id]}} – {{inviate.etichette.sede_id[voce.sede_id]}} – inviata il {{data_it(voce.inviata_il)}}" obbligatorio
+  chiama manutenzione.comune.salva con {tabella: "mt_sottoscrizioni", riga_id: richiesta.id, campi: ["sottoscritta_il", "protocollo"], valori: {sottoscritta_il: oggi()}, obbligatori: ["sottoscritta_il", "protocollo"], domanda: "Registro il modulo firmato arrivato all'ufficio?"} come dopo
+  mostra "Planimetrie che risultano sottoscritte: {{se_vuoto(dopo.confermati, 0)}} su {{se_vuoto(dopo.n_planimetrie, 0)}}."
+  chiama manutenzione.comune.documento con {tabella: "mt_sottoscrizioni", riga_id: richiesta.id, tipo: "ricevuta", prima: vero}
+  imposta fatte = fatte + [richiesta.id]
+  imposta altro = falso
+  se lunghezza(restano) > 1
+    chiedi altro si_no "È arrivato un altro modulo?" predefinito falso
+  fine
+fine
+
+
+procedura manutenzione.referenti.in_attesa
+titolo "Richieste senza risposta o non partite"
+descrizione "Elenca le richieste inviate e non firmate con i solleciti fatti, quelle non inviate con il motivo e quelle da inviare."
+pagine "manutenzione.referenti#Richieste di sottoscrizione", manutenzione.referenti
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "mt_sottoscrizioni"} parametri {"f.stato": "da inviare|inviata|non inviata", per_pagina: 1000, ordina: "programmata_il"} come aperte
+se aperte.totale = 0
+  termina "Nessuna richiesta in sospeso."
+fine
+imposta elenco = []
+per ogni r in aperte.righe
+  imposta attesa = nullo
+  se non vuoto(r.inviata_il)
+    imposta attesa = giorni_fra(r.inviata_il, oggi())
+  fine
+  imposta elenco = elenco + [con(r, {referente: aperte.etichette.referente_id[r.referente_id], sede: aperte.etichette.sede_id[r.sede_id], attesa: attesa})]
+fine
+tabella elenco titolo "Richieste in sospeso" colonne {"Sede": "sede", "Referente": "referente", "Stato": "stato", "Da inviare il": "{{data_it(voce.programmata_il)}}", "Giorni di attesa": "attesa", "Solleciti": "solleciti", "Prossimo sollecito": "{{data_it(voce.sollecito_il)}}", "Motivo": "errore"}
+mostra "In attesa di firma: {{lunghezza(filtra(aperte.righe, "stato", "inviata"))}}. Non inviate: {{lunghezza(filtra(aperte.righe, "stato", "non inviata"))}}. Dopo due solleciti AURA non scrive più: serve una telefonata."
+
+
+procedura manutenzione.referenti.riprova
+titolo "Rimanda le richieste non partite"
+descrizione "Mostra perché ogni richiesta non è partita e, corretto il problema, la rimette fra quelle da inviare."
+pagine "manutenzione.referenti#Richieste di sottoscrizione"
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "mt_sottoscrizioni"} parametri {"f.stato": "non inviata", per_pagina: 1000} come ferme
+se ferme.totale = 0
+  termina "Nessuna richiesta è rimasta indietro."
+fine
+scegli scelte "Richieste da rimandare" da ferme.righe etichetta "{{ferme.etichette.referente_id[voce.referente_id]}} – {{ferme.etichette.sede_id[voce.sede_id]}} – {{voce.errore}}" multiplo obbligatorio aiuto "Correggi prima l'e-mail o le planimetrie, se il motivo è quello"
+conferma "AURA proverà di nuovo a mandare {{lunghezza(scelte)}} e-mail, oggi o domattina dalle 7. Confermi?"
+per ogni r in scelte
+  esegui patrimonio.modifica percorso {tabella: "mt_sottoscrizioni", id_: r.id} corpo {stato: "da inviare", programmata_il: oggi()}
+fine
+mostra "Richieste rimesse in partenza: {{lunghezza(scelte)}}. Domani controlla l'esito con «Richieste senza risposta o non partite»."

@@ -654,7 +654,8 @@ async def esporta_operatori():
 async def importa_operatori():
     """Importa gli operatori da un CSV (campo "file"; separatore ; , o tab; anche xlsx e ods) nella
     tabella: crea i nuovi e aggiorna quelli riconosciuti da partita IVA, codice
-    fiscale o denominazione. Le righe sbagliate si scartano con il motivo."""
+    fiscale o denominazione. Le righe sbagliate si scartano con il motivo. `conferma` = 1 scrive, altrimenti è
+    l'anteprima delle differenze."""
     file = file_caricato()
     nome = file.filename or "operatori.csv"
     if not nome.lower().endswith((".csv", ".txt", ".xlsx", ".ods")):
@@ -672,6 +673,10 @@ async def importa_operatori():
     except DBAPIError as e:
         await s.rollback()
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database ha rifiutato gli operatori: {messaggio_errore(e)}") from e
+    esito["scritto"] = request.form.get("conferma") == "1"
+    if not esito["scritto"]:
+        await s.rollback()
+        return esito
     audit(db(), utente(), "contratti.operatori", "-", "IMPORTA",
           {"file": nome, "creati": esito["creati"], "aggiornati": esito["aggiornati"], "scartati": len(esito["scartati"])})  # fmt: skip
     await _salva(s, db())
@@ -2783,10 +2788,11 @@ async def elenco_ordini(contratto_id: int):
 async def _sedi_scelta() -> list[dict]:
     """Sedi non dismesse per la scelta della sede dell'OdL: id, codice e denominazione."""
     from common.dati_ente.modelli import Sede
+    from common.patrimonio.in_costruzione import SUFFISSO, segnata
 
     s = _nb()
     q = (await scrittura.seleziona(s, Sede)).order_by(Sede.codice)
-    return [{"id": x.id, "etichetta": f"{x.codice} {x.denominazione or ''}".strip()}
+    return [{"id": x.id, "etichetta": f"{x.codice} {x.denominazione or ''}".strip() + (SUFFISSO if segnata(x) else "")}
             for x in await s.scalars(q) if not x.dismessa]
 
 

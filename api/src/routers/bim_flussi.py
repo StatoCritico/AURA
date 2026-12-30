@@ -3,6 +3,7 @@ avvisi delle segnalazioni, revisione e approvazione di versioni e serie di tavol
 
 - `GET /cronologia?sede_id=&modello_id=&persona=&dal=&al=` · `POST /cronologia/confronti` {versione_id} · `GET /cronologia/confronti/<id>`
 - `PATCH /versioni/<id>/nota` {nota} · `GET /elementi/<guid>/storia?versione=|modello_id=&prima_di=`
+- `POST /segnalazioni/<id>/commenti/<commento>/email` {destinatari?, conferma?}: un proprio commento per e-mail
 - `GET /utenti?q=&per=segnalazioni|versione|serie`
 - `GET /segnalazioni/<id>/archivio?cartella=` (solo cartelle della sede e del contratto) · `POST /segnalazioni/<id>/documenti` {percorso} o file (campo `file`) ·
   `GET|DELETE /segnalazioni/<id>/documenti/<documento>`
@@ -32,14 +33,15 @@ from common import gruppi as G
 from common import percorsi
 from common.atti_aura import cartella_derivata, relativa_contratti
 from common.bim import archivio as A
+from common.bim import avvisi as AV
 from common.bim import flussi as F
 from common.bim import verifiche as V
-from common.bim.modelli import ERRORE, IN_CODA, PRONTO, BimImpostazioni, BimModello, BimSegnalazione, BimVerifica, BimVersione, adesso, impostazioni_ente
+from common.bim.modelli import ERRORE, IN_CODA, PRONTO, BimCommento, BimImpostazioni, BimModello, BimSegnalazione, BimVerifica, BimVersione, adesso, impostazioni_ente
 from common.bim.modelli_flussi import BimApprovazione, BimApprovazionePasso, BimAvvisoPreferenza, BimSegnalazioneDocumento, BimSegnalazioneStorico
 from common.dati_ente.modelli import Ambito, Contratto, Sede
 from common.models import Ruolo, User
 from common.patrimonio import cartelle_visure as CV
-from common.posta import config_ente, indirizzo_valido
+from common.posta import accoda, config_ente, indirizzo_app, indirizzo_valido
 from deps import audit, db, ente, ente_id, impostazioni, richiede_ente_dati, utente
 from routers import bim as B
 from web import ErroreApi, corpo, file_caricato, nessun_contenuto
@@ -258,6 +260,54 @@ async def utenti():
             continue
         fuori.append({"id": u.id, "nome": F.nome(u), "utente": u.username, "ufficio": u.ufficio, "accesso": livello != G.INATTIVO})
     return fuori[:20]
+
+
+# --- commento inviato per e-mail (30/12/2026) --------------------------------------------------------------------
+
+
+class EmailCommentoIn(BaseModel):
+    destinatari: list[Annotated[str, Field(min_length=1, max_length=36)]] | None = Field(None, max_length=20)  # User.id; assenti: l'assegnatario
+    conferma: bool = False
+
+
+@bp.post("/segnalazioni/<id_>/commenti/<commento_id>/email")
+@B._voce("usa", "cantiere")
+async def commento_email(id_: str, commento_id: str):
+    """Manda per e-mail un proprio commento all'assegnatario o agli utenti scelti. Senza `conferma` è l'anteprima: oggetto, testo e
+    destinatari, con chi non può riceverla. Solo l'autore del commento."""
+    s = await B._segnalazione(id_)
+    dati = corpo(EmailCommentoIn)
+    c = await db().scalar(select(BimCommento).where(BimCommento.id == commento_id, BimCommento.segnalazione_id == s.id))
+    if c is None:
+        raise ErroreApi(HTTPStatus.NOT_FOUND, "Commento non trovato")
+    if c.autore != utente().username:
+        raise ErroreApi(HTTPStatus.FORBIDDEN, "Solo chi ha scritto il commento può inviarlo per e-mail")
+    ids = list(dict.fromkeys(dati.destinatari if dati.destinatari is not None else [s.assegnato_id] if s.assegnato_id else []))
+    trovati = {u.id: u for u in (await db().scalars(select(User).where(User.id.in_(ids), User.ente_id == ente_id(), User.attivo.is_(True)))).all()} if ids else {}
+    if dati.destinatari is not None and len(trovati) != len(ids):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Una delle persone scelte non è un utente attivo di AURA")
+    fuori = []
+    for u in (trovati[i] for i in ids if i in trovati):
+        valido = indirizzo_valido(u.email)
+        fuori.append({"id": u.id, "nome": F.nome(u), "email": u.email if valido else None, "problema": None if valido else "non ha un indirizzo e-mail in AURA",
+                      "accesso": await G.permesso_utente(db(), u, "bim.cantiere") != G.INATTIVO})  # fmt: skip
+    oggetto, testo = AV.email_commento(s, c, utente(), await indirizzo_app(db(), ente()))
+    posta = config_ente(ente().smtp_json) is not None
+    esito = {"destinatari": fuori, "oggetto": oggetto, "testo": testo, "posta": posta, "inviata": False}
+    if not dati.conferma:
+        return esito
+    if not posta:
+        raise ErroreApi(HTTPStatus.CONFLICT, "La posta in uscita dell'ente non è configurata (Amministrazione → Organizzazione)")
+    if not fuori:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Scegli almeno un destinatario")
+    if senza := [x["nome"] for x in fuori if x["problema"]]:
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Senza un indirizzo e-mail in AURA: {', '.join(senza)}")
+    accoda(db(), ente(), [x["email"] for x in fuori], oggetto, testo, origine="bim_commento")
+    a_chi = ", ".join(x["nome"] for x in fuori)
+    db().add(BimSegnalazioneStorico(segnalazione_id=s.id, campo="email", prima=c.testo[:500], dopo=a_chi, utente=utente().username, quando=adesso()))
+    audit(db(), utente(), "bim_segnalazione", s.id, "EMAIL_COMMENTO", {"commento": c.id, "a": a_chi})
+    await db().commit()
+    return esito | {"inviata": True}
 
 
 # --- documenti delle segnalazioni ------------------------------------------------------------------------------

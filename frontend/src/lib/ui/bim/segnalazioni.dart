@@ -9,6 +9,7 @@ import '../scarica_tabella.dart';
 import 'api_bim.dart';
 import 'avvisi_preferenze.dart';
 import 'bacheca.dart';
+import 'commento_email.dart';
 import 'comuni_bim.dart';
 import 'immagine_dati.dart';
 import 'sedi.dart';
@@ -513,6 +514,18 @@ class _DettaglioSegnalazioneState extends State<DettaglioSegnalazione> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(testoDi(c['testo'])),
                 subtitle: Text([testoDi(c['autore']), dataOra(c['data'])].where((x) => x.isNotEmpty).join(' · ')),
+                trailing: c['mio'] != true
+                    ? null
+                    : AzioneModifica(
+                        child: IconButton(
+                          key: ValueKey('commento-email-${c['id']}'),
+                          tooltip: 'Invia come e-mail',
+                          icon: const Icon(Icons.forward_to_inbox_outlined),
+                          onPressed: () async {
+                            if (await inviaCommento(context, s, c) && mounted) _carica();
+                          },
+                        ),
+                      ),
               ),
             const SizedBox(height: 8),
             AzioneModifica(

@@ -1,0 +1,1330 @@
+# Amministrazione → Organizzazione: profilo, strutture, gruppi, utenti, RUP, destinatari delle e-mail, dati per gli atti.
+# Gruppi, permessi, ruoli, utenti nuovi e password: sempre a mano, nella pagina; qui controlli prima e dopo.
+
+procedura amministrazione.organizzazione.controllo
+titolo "Controllo dell'organizzazione"
+descrizione "Trova utenti senza gruppo, struttura o e-mail, strutture senza responsabile o recapiti e avvisi che non arrivano a nessuno."
+pagine "amministrazione#Organizzazione", amministrazione
+permesso mostra
+durata 1
+
+esegui gruppi.elenco_utenti come utenti
+esegui gruppi.elenco_gruppi come gruppi
+esegui ente.elenco_strutture come strutture
+esegui gruppi.email_destinatari come avvisi
+imposta visitatori = trova(gruppi.gruppi, "codice", "VISITATORI")
+imposta gruppi = nullo
+imposta senza_gruppo = []
+imposta senza_struttura = []
+imposta senza_email = []
+per ogni u in filtra(utenti, "attivo", vero)
+  imposta nome = se_vuoto(u.nome_completo, u.username)
+  se u.gruppo_id = visitatori.id
+    imposta senza_gruppo = senza_gruppo + [nome]
+  fine
+  se vuoto(u.struttura_id)
+    imposta senza_struttura = senza_struttura + [nome]
+  fine
+  se vuoto(u.email)
+    imposta senza_email = senza_email + [nome]
+  fine
+fine
+imposta senza_responsabile = []
+imposta senza_recapiti = []
+per ogni s in filtra(strutture, "attiva", vero)
+  se vuoto(s.responsabile)
+    imposta senza_responsabile = senza_responsabile + [s.codice]
+  fine
+  se vuoto(s.telefono) o (vuoto(s.peo) e vuoto(s.pec))
+    imposta senza_recapiti = senza_recapiti + [s.codice]
+  fine
+fine
+imposta senza_nessuno = []
+per ogni t in avvisi.tipi
+  se vuoto(t.effettivi)
+    imposta senza_nessuno = senza_nessuno + [t.nome]
+  fine
+fine
+imposta righe = []
+per ogni x in [
+    {cosa: "Utenti attivi ancora in Visitatori", chi: senza_gruppo, dove: "Utenti"},
+    {cosa: "Utenti attivi senza struttura", chi: senza_struttura, dove: "Strutture organizzative"},
+    {cosa: "Utenti attivi senza e-mail", chi: senza_email, dove: "Utenti"},
+    {cosa: "Strutture senza responsabile", chi: senza_responsabile, dove: "Dati strutture"},
+    {cosa: "Strutture senza telefono o e-mail", chi: senza_recapiti, dove: "Dati strutture"},
+    {cosa: "Avvisi per e-mail che non arrivano a nessuno", chi: senza_nessuno, dove: "Destinatari delle e-mail"}]
+  se non vuoto(x.chi)
+    imposta righe = righe + [con(x, {quanti: lunghezza(x.chi)})]
+  fine
+fine
+mostra "{{lunghezza(utenti)}} utenti, {{lunghezza(strutture)}} strutture."
+se vuoto(strutture)
+  avviso "Non c'è ancora nessuna struttura: usa «Importa le strutture da un foglio»."
+fine
+se vuoto(righe)
+  termina "Non c'è niente da sistemare."
+fine
+tabella righe titolo "Da sistemare" colonne {"Che cosa": "cosa", "Quanti": "quanti", "Quali": "chi", "Dove": "dove"}
+
+
+# --- Profilo dell'ente ---------------------------------------------------------------------
+
+procedura amministrazione.profilo.completa
+titolo "Completa il profilo dell'ente"
+descrizione "Chiede solo i dati che mancano: codice fiscale, territorio, caratteristiche, assistenza e dichiarazione di accessibilità."
+pagine amministrazione.profilo
+permesso usa
+durata 3
+
+esegui ente.profilo come p
+imposta dati = {}
+se vuoto(p.codice_fiscale)
+  chiedi v testo "Codice fiscale dell'ente" formato "^([0-9]{11}|[A-Za-z0-9]{16})$" aiuto "11 cifre"
+  se non vuoto(v)
+    imposta dati = con(dati, {codice_fiscale: v})
+  fine
+fine
+se vuoto(p.territorio)
+  chiedi v testo "Nome breve del territorio" massimo 100 aiuto "Compare in Patrimonio e nella Mappa: per esempio il nome della provincia"
+  se non vuoto(v)
+    imposta dati = con(dati, {territorio: v})
+  fine
+fine
+se vuoto(p.caratteristiche)
+  chiedi v testo_lungo "Caratteristiche dell'amministrazione" massimo 10000 aiuto "Che ente è, quanto è grande, che cosa fa: l'intelligenza artificiale lo usa nelle verifiche di trasparenza"
+  se non vuoto(v)
+    imposta dati = con(dati, {caratteristiche: v})
+  fine
+fine
+se vuoto(p.assistenza)
+  chiedi v testo_lungo "A chi si chiede aiuto?" massimo 2000 aiuto "Per esempio: per assistenza scrivi a supporto@ente.it"
+  se non vuoto(v)
+    imposta dati = con(dati, {assistenza: v})
+  fine
+fine
+se vuoto(p.dichiarazione_accessibilita)
+  chiedi v testo "Indirizzo della dichiarazione di accessibilità" formato "^https?://[^ ]+$" massimo 500 aiuto "Quella pubblicata sul modulo AGID. Facoltativo"
+  se non vuoto(v)
+    imposta dati = con(dati, {dichiarazione_accessibilita: v})
+  fine
+fine
+se vuoto(dati)
+  mostra "Nessun dato nuovo da salvare."
+altrimenti
+  esegui ente.aggiorna_profilo corpo dati come p
+  mostra "Profilo aggiornato: {{lunghezza(chiavi(dati))}} dati salvati."
+fine
+se non p.logo
+  mostra "Manca il logo: si carica con «Carica il logo dell'ente»."
+fine
+
+
+procedura amministrazione.profilo.messaggio
+titolo "Scrivi o togli il messaggio nella Home"
+descrizione "Mostra il messaggio che vedono tutti gli utenti nella pagina iniziale e lo sostituisce o lo toglie."
+pagine amministrazione.profilo, amministrazione
+permesso usa
+durata 1
+
+esegui ente.profilo come p
+se vuoto(p.benvenuto)
+  mostra "Adesso nella Home non c'è nessun messaggio."
+altrimenti
+  mostra "Messaggio attuale:\n{{p.benvenuto}}"
+fine
+chiedi messaggio testo_lungo "Messaggio per tutti gli utenti" massimo 2000 predefinito p.benvenuto aiuto "Per esempio una scadenza o un'interruzione del servizio. Vuoto: lo tolgo"
+se se_vuoto(messaggio, "") = se_vuoto(p.benvenuto, "")
+  termina "Il messaggio è rimasto com'era."
+fine
+esegui ente.aggiorna_profilo corpo {benvenuto: se_vuoto(messaggio, "")} come dopo
+se vuoto(dopo.benvenuto)
+  mostra "Messaggio tolto."
+altrimenti
+  mostra "Messaggio pubblicato: gli utenti lo vedono aprendo la Home. Ricordati di toglierlo quando non serve più."
+fine
+
+
+procedura amministrazione.profilo.logo
+titolo "Carica il logo dell'ente"
+descrizione "Mette il logo usato in testa ai documenti generati da AURA, al posto di quello che c'è."
+pagine amministrazione.profilo
+permesso usa
+durata 1
+
+esegui ente.profilo come p
+se p.logo
+  esegui ente.logo come attuale
+  scarica attuale "Logo attuale"
+  mostra "C'è già un logo: ti ho messo qui una copia."
+fine
+carica file "Il logo" tipi "png, jpg, jpeg" obbligatorio aiuto "PNG o JPEG, al massimo 2 MB. Meglio con lo sfondo bianco o trasparente"
+esegui ente.carica_logo file {file: file}
+apri "amministrazione.profilo"
+mostra "Logo caricato: compare nei documenti generati da adesso."
+
+
+procedura amministrazione.profilo.mappa
+titolo "Centra la mappa sulle sedi dell'ente"
+descrizione "Calcola il riquadro d'apertura della mappa dalle coordinate delle sedi in uso e lo salva nel profilo."
+pagine amministrazione.profilo
+permesso usa
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.dismessa": "0", per_pagina: 1000} come sedi
+imposta punti = []
+per ogni s in sedi.righe
+  se non vuoto(s.latitudine) e non vuoto(s.longitudine)
+    imposta punti = punti + [{lat: numero(s.latitudine), lon: numero(s.longitudine)}]
+  fine
+fine
+se vuoto(punti)
+  termina "Nessuna sede ha le coordinate: si aggiungono in Patrimonio → Sedi."
+fine
+imposta margine = 0.05
+imposta sud = arrotonda(minimo(punti, "lat") - margine, 4)
+imposta nord = arrotonda(massimo(punti, "lat") + margine, 4)
+imposta ovest = arrotonda(minimo(punti, "lon") - margine, 4)
+imposta est = arrotonda(massimo(punti, "lon") + margine, 4)
+mostra "{{lunghezza(punti)}} sedi con coordinate su {{sedi.totale}}. Riquadro: da {{sud}}, {{ovest}} a {{nord}}, {{est}}."
+se nord - sud > 3 o est - ovest > 3
+  avviso "Il riquadro è molto grande: forse una sede ha le coordinate sbagliate."
+fine
+esegui ente.aggiorna_profilo corpo {mappa_riquadro: [[sud, ovest], [nord, est]]}
+mostra "Fatto: la Mappa si apre sul territorio delle sedi."
+
+
+# --- Strutture -----------------------------------------------------------------------------
+
+procedura amministrazione.strutture.importa
+titolo "Importa le strutture da un foglio"
+descrizione "Scarica il foglio con le strutture di oggi, lo ricarica dopo le tue modifiche, mostra le differenze e scrive solo se confermi."
+pagine amministrazione.strutture, "amministrazione#Organizzazione#Dati strutture", "amministrazione#Organizzazione"
+permesso usa
+durata 10
+
+esegui ente.elenco_strutture come prima
+mostra "In AURA ci sono {{lunghezza(prima)}} strutture."
+chiedi serve si_no "Ti serve il foglio da compilare, con i dati di oggi?" predefinito vero
+se serve
+  esegui ente.esporta_strutture come foglio
+  scarica foglio "Strutture {{data_it(oggi())}}"
+  istruzione "Apri il foglio e modificalo. Colonne: codice, descrizione, padre (il codice della struttura superiore, vuoto per quelle in cima), telefono, fax, peo, pec, sede, responsabile, qualifica. Senza la colonna «padre» la gerarchia non cambia. Le righe con un codice nuovo si aggiungono, quelle che togli restano in AURA."
+fine
+avviso "Vale quello che c'è nel foglio: una cella vuota in una colonna di recapiti cancella il dato in AURA. Per questo parti sempre dal foglio con i dati di oggi."
+carica modificato "Il foglio compilato" tipi "xlsx, ods, csv" obbligatorio aiuto "Al massimo 2 MB"
+prova
+  esegui ente.importa_strutture file {file: modificato} come anteprima
+se errore
+  imposta problemi = []
+  per ogni m in dividi(errore.messaggio, ";")
+    imposta problemi = problemi + [{testo: m}]
+  fine
+  tabella problemi titolo "Da correggere nel foglio (al massimo 20 per volta)" colonne {"Problema": "testo"}
+  fallisci "Il foglio non va bene, niente è cambiato. Correggi e riparti."
+fine
+per ogni a in anteprima.avvisi
+  avviso a
+fine
+imposta nomi = {padre: "struttura superiore", peo: "e-mail", pec: "PEC"}
+imposta righe = []
+per ogni d in anteprima.differenze
+  se d.nuova
+    imposta righe = righe + [{codice: d.codice, descrizione: d.descrizione, che: "Nuova", prima: "", dopo: ""}]
+  altrimenti
+    per ogni c in d.cambi
+      imposta righe = righe + [{codice: d.codice, descrizione: d.descrizione, che: se_vuoto(nomi[c.campo], c.campo), prima: c.prima, dopo: c.dopo}]
+    fine
+  fine
+fine
+se vuoto(righe) e vuoto(anteprima.avvisi)
+  termina "Il foglio è uguale ai dati di AURA: non c'è niente da scrivere."
+fine
+tabella righe titolo "Che cosa cambierà" colonne {"Codice": "codice", "Struttura": "descrizione", "Modifica": "che", "Oggi": "prima", "Nel foglio": "dopo"}
+esegui ente.importa_strutture file {file: modificato} modulo {conferma: 1} come fatto
+mostra "Strutture nuove: {{fatto.create}}. Aggiornate: {{fatto.aggiornate - fatto.invariate}}. Uguali: {{fatto.invariate}}."
+apri "amministrazione.strutture"
+
+
+procedura amministrazione.strutture.nuova
+titolo "Aggiungi una struttura"
+descrizione "Chiede codice, nome, posizione nell'albero e recapiti, e se vuoi assegna subito gli utenti."
+pagine amministrazione.strutture, "amministrazione#Organizzazione#Dati strutture"
+permesso usa
+durata 3
+
+esegui ente.elenco_strutture come strutture
+chiedi codice testo "Codice" obbligatorio massimo 50
+mentre non vuoto(trova(strutture, "codice", codice))
+  avviso "Il codice {{codice}} è già di «{{trova(strutture, "codice", codice).descrizione}}»."
+  chiedi codice testo "Un altro codice" obbligatorio massimo 50
+fine
+chiedi descrizione testo "Nome della struttura" obbligatorio massimo 255
+scegli padre_id "Sta sotto" da strutture valore "id" etichetta "{{voce.codice}} – {{voce.descrizione}}" aiuto "Nessuna scelta: è in cima"
+chiedi responsabile testo "Responsabile" massimo 255
+chiedi qualifica testo "Qualifica del responsabile" massimo 255
+chiedi telefono testo "Telefono" massimo 50
+chiedi peo testo "E-mail" formato "^[^@ ]+@[^@ ]+[.][^@ ]+$"
+chiedi pec testo "PEC" formato "^[^@ ]+@[^@ ]+[.][^@ ]+$"
+chiedi sede testo "Indirizzo della sede" massimo 255
+conferma "Creo la struttura {{codice}} – {{descrizione}}?"
+esegui ente.crea_struttura corpo {codice: codice, descrizione: descrizione, padre_id: padre_id, ordine: lunghezza(strutture) + 1, responsabile: responsabile, qualifica: qualifica, telefono: telefono, peo: peo, pec: pec, sede: sede} come nuova
+esegui gruppi.elenco_utenti come utenti
+imposta liberi = []
+per ogni u in filtra(utenti, "attivo", vero)
+  se vuoto(u.struttura_id)
+    imposta liberi = liberi + [u]
+  fine
+fine
+imposta scelti = []
+se non vuoto(liberi)
+  scegli scelti "Chi ci lavora, fra gli utenti senza struttura?" da liberi etichetta "{{se_vuoto(voce.nome_completo, voce.username)}}" multiplo aiuto "Facoltativo"
+fine
+per ogni u in scelti
+  esegui gruppi.sposta_in_struttura percorso {utente_id: u.id} corpo {struttura_id: nuova.id}
+fine
+mostra "Struttura {{nuova.codice}} creata con {{lunghezza(scelti)}} utenti."
+
+
+procedura amministrazione.strutture.assegna_utenti
+titolo "Assegna gli utenti alle strutture"
+descrizione "Prende gli utenti attivi senza struttura e li mette, a gruppi, nella struttura che scegli."
+pagine amministrazione.strutture, amministrazione.utenti
+permesso usa
+durata 5
+
+esegui ente.elenco_strutture come tutte
+imposta strutture = filtra(tutte, "attiva", vero)
+se vuoto(strutture)
+  termina "Non ci sono strutture attive: creale o importale prima."
+fine
+esegui gruppi.elenco_utenti come utenti
+imposta liberi = []
+per ogni u in filtra(utenti, "attivo", vero)
+  se vuoto(u.struttura_id)
+    imposta liberi = liberi + [u]
+  fine
+fine
+se vuoto(liberi)
+  termina "Tutti gli utenti attivi hanno una struttura."
+fine
+mostra "{{lunghezza(liberi)}} utenti senza struttura. La struttura decide che cosa vedono in Anticorruzione e Performance."
+imposta assegnati = 0
+imposta ancora = vero
+mentre ancora
+  scegli s "Struttura" da strutture etichetta "{{voce.codice}} – {{voce.descrizione}}" obbligatorio
+  scegli scelti "Chi ci lavora?" da liberi etichetta "{{se_vuoto(voce.nome_completo, voce.username)}}" multiplo obbligatorio
+  per ogni u in scelti
+    esegui gruppi.sposta_in_struttura percorso {utente_id: u.id} corpo {struttura_id: s.id}
+  fine
+  imposta assegnati = assegnati + lunghezza(scelti)
+  imposta fatti = estrai(scelti, "id")
+  imposta restano = []
+  per ogni u in liberi
+    se u.id non in fatti
+      imposta restano = restano + [u]
+    fine
+  fine
+  imposta liberi = restano
+  imposta ancora = falso
+  se non vuoto(liberi)
+    chiedi ancora si_no "Restano {{lunghezza(liberi)}} utenti: continuo con un'altra struttura?" predefinito vero
+  fine
+fine
+mostra "{{assegnati}} utenti assegnati, {{lunghezza(liberi)}} ancora senza struttura."
+
+
+procedura amministrazione.strutture.mancanti
+titolo "Recapiti mancanti delle strutture"
+descrizione "Elenca le strutture attive senza responsabile, qualifica, telefono, e-mail, PEC o sede: servono per pubblicare i procedimenti."
+pagine "amministrazione#Organizzazione#Dati strutture", amministrazione.strutture
+permesso mostra
+durata 1
+
+esegui ente.elenco_strutture come tutte
+imposta strutture = filtra(tutte, "attiva", vero)
+se vuoto(strutture)
+  termina "Non ci sono strutture attive."
+fine
+imposta campi = [{k: "responsabile", n: "responsabile"}, {k: "qualifica", n: "qualifica"}, {k: "telefono", n: "telefono"}, {k: "peo", n: "e-mail"}, {k: "pec", n: "PEC"}, {k: "sede", n: "sede"}, {k: "orari", n: "orari"}]
+imposta righe = []
+per ogni s in strutture
+  imposta note = []
+  per ogni c in campi
+    se vuoto(s[c.k])
+      imposta note = note + [c.n]
+    fine
+  fine
+  se non vuoto(note)
+    imposta righe = righe + [{codice: s.codice, descrizione: s.descrizione, manca: unisci(note, ", "), quanti: lunghezza(note)}]
+  fine
+fine
+se vuoto(righe)
+  termina "Le {{lunghezza(strutture)}} strutture attive hanno tutti i recapiti."
+fine
+tabella ordina(righe, "quanti", vero) titolo "Strutture da completare" colonne {"Codice": "codice", "Struttura": "descrizione", "Che cosa manca": "manca"}
+mostra "{{lunghezza(righe)}} strutture su {{lunghezza(strutture)}}. Una alla volta si completano con «Completa i recapiti delle strutture», molte insieme con «Importa le strutture da un foglio»."
+
+
+procedura amministrazione.strutture.recapiti
+titolo "Completa i recapiti delle strutture"
+descrizione "Per ogni struttura che scegli chiede solo i recapiti che mancano e gli orari di apertura."
+pagine "amministrazione#Organizzazione#Dati strutture"
+permesso usa
+durata 5
+
+esegui ente.elenco_strutture come tutte
+imposta incomplete = []
+per ogni s in filtra(tutte, "attiva", vero)
+  se vuoto(s.responsabile) o vuoto(s.qualifica) o vuoto(s.telefono) o vuoto(s.peo) o vuoto(s.pec) o vuoto(s.sede)
+    imposta incomplete = incomplete + [s]
+  fine
+fine
+se vuoto(incomplete)
+  termina "Tutte le strutture attive hanno i recapiti."
+fine
+scegli scelte "Quali strutture completi?" da incomplete etichetta "{{voce.codice}} – {{voce.descrizione}}" multiplo obbligatorio
+imposta campi = [
+  {k: "responsabile", n: "Responsabile"},
+  {k: "qualifica", n: "Qualifica del responsabile"},
+  {k: "telefono", n: "Telefono"},
+  {k: "peo", n: "E-mail"},
+  {k: "pec", n: "PEC"},
+  {k: "sede", n: "Indirizzo della sede"}]
+imposta fatte = 0
+per ogni s in scelte
+  imposta nuova = s
+  per ogni c in campi
+    se vuoto(s[c.k])
+      se c.k in ["peo", "pec"]
+        chiedi v testo "{{c.n}} di {{s.codice}} – {{s.descrizione}}" formato "^[^@ ]+@[^@ ]+[.][^@ ]+$" aiuto "Vuoto: resta da completare"
+      altrimenti se c.k = "telefono"
+        chiedi v testo "{{c.n}} di {{s.codice}} – {{s.descrizione}}" massimo 50 aiuto "Vuoto: resta da completare"
+      altrimenti
+        chiedi v testo "{{c.n}} di {{s.codice}} – {{s.descrizione}}" massimo 255 aiuto "Vuoto: resta da completare"
+      fine
+      imposta nuova = con(nuova, {"{{c.k}}": v})
+    fine
+  fine
+  se vuoto(s.orari)
+    chiedi giorni testo "Giorni di apertura di {{s.codice}}" massimo 100 aiuto "Per esempio: lunedì e giovedì. Vuoto: nessun orario"
+    se non vuoto(giorni)
+      chiedi dalle testo "Dalle" obbligatorio formato "^[0-9]{1,2}[:.][0-9]{2}$" predefinito "09:00"
+      chiedi alle testo "Alle" obbligatorio formato "^[0-9]{1,2}[:.][0-9]{2}$" predefinito "12:30"
+      imposta nuova = con(nuova, {orari: [{giorni: giorni, ora_inizio: dalle, ora_fine: alle}]})
+    fine
+  fine
+  prova
+    esegui ente.aggiorna_struttura percorso {struttura_id: s.id} corpo nuova
+    imposta fatte = fatte + 1
+  se errore
+    avviso "{{s.codice}}: non salvata. {{errore.messaggio}}"
+  fine
+fine
+mostra "{{fatte}} strutture aggiornate."
+
+
+procedura amministrazione.strutture.responsabile
+titolo "Cambia il responsabile di più strutture"
+descrizione "Quando cambia un dirigente scrive nome, qualifica e recapiti nuovi su tutte le strutture che dirige."
+pagine "amministrazione#Organizzazione#Dati strutture"
+permesso usa
+durata 2
+
+esegui ente.elenco_strutture come tutte
+imposta strutture = filtra(tutte, "attiva", vero)
+se vuoto(strutture)
+  termina "Non ci sono strutture attive."
+fine
+imposta nomi = []
+per ogni s in strutture
+  se non vuoto(s.responsabile)
+    imposta nomi = nomi + [s.responsabile]
+  fine
+fine
+imposta scelte_prima = []
+se non vuoto(nomi)
+  scegli uscente "Chi c'era prima?" da ordina(unici(nomi)) aiuto "Le sue strutture risultano già scelte. Nessuna scelta: le scegli tu"
+  se non vuoto(uscente)
+    imposta scelte_prima = estrai(filtra(strutture, "responsabile", uscente), "id")
+  fine
+fine
+scegli scelte "Strutture da aggiornare" da strutture valore "id" etichetta "{{voce.codice}} – {{voce.descrizione}} ({{se_vuoto(voce.responsabile, "nessuno")}})" multiplo obbligatorio predefinito scelte_prima
+chiedi nuovo testo "Nuovo responsabile" obbligatorio massimo 255
+chiedi qualifica testo "Qualifica" massimo 255 aiuto "Vuota: resta quella di prima"
+chiedi telefono testo "Telefono" massimo 50 aiuto "Vuoto: resta quello di prima"
+chiedi peo testo "E-mail" formato "^[^@ ]+@[^@ ]+[.][^@ ]+$" aiuto "Vuota: resta quella di prima"
+conferma "Scrivo {{nuovo}} come responsabile di {{lunghezza(scelte)}} strutture?"
+per ogni id in scelte
+  imposta s = trova(strutture, "id", id)
+  esegui ente.aggiorna_struttura percorso {struttura_id: id} corpo con(s, {responsabile: nuovo, qualifica: se_vuoto(qualifica, s.qualifica), telefono: se_vuoto(telefono, s.telefono), peo: se_vuoto(peo, s.peo)})
+fine
+mostra "{{lunghezza(scelte)}} strutture aggiornate. I recapiti nuovi valgono subito anche nei procedimenti. Se {{nuovo}} è anche RUP, controlla la scheda RUP."
+
+
+# --- Gruppi --------------------------------------------------------------------------------
+
+procedura amministrazione.gruppi.controllo
+titolo "Controlla gruppi e permessi"
+descrizione "Trova gruppi vuoti, gruppi che non vedono niente, chi può modificare l'Amministrazione e quanti utenti sono ancora in Visitatori."
+pagine amministrazione.gruppi, "amministrazione.gruppi#Gruppi"
+permesso mostra
+durata 1
+
+esegui gruppi.elenco_gruppi come g
+imposta righe = []
+per ogni x in g.gruppi
+  imposta usa = 0
+  imposta vede = 0
+  imposta admin = []
+  per ogni k in chiavi(x.voci)
+    se x.voci[k] = "usa"
+      imposta usa = usa + 1
+      se contiene(k, "amministrazione.")
+        imposta admin = admin + [trova(g.voci, "chiave", k).etichetta]
+      fine
+    altrimenti se x.voci[k] = "mostra"
+      imposta vede = vede + 1
+    fine
+  fine
+  imposta note = []
+  se x.utenti = 0 e x.codice != "VISITATORI"
+    imposta note = note + ["nessun utente"]
+  fine
+  se x.codice = "VISITATORI" e x.utenti > 0
+    imposta note = note + ["{{x.utenti}} utenti da mettere in un gruppo"]
+  fine
+  se usa + vede = 0
+    imposta note = note + ["non vede niente"]
+  fine
+  se non vuoto(admin) e x.codice != "ADMIN"
+    imposta note = note + ["può modificare in Amministrazione: {{unisci(admin, ", ")}}"]
+  fine
+  se x.codice = "ADMIN" e x.utenti < 2
+    imposta note = note + ["un solo amministratore: meglio averne almeno due"]
+  fine
+  imposta righe = righe + [{gruppo: x.nome, utenti: x.utenti, usa: usa, vede: vede, ruoli: x.ruoli, note: unisci(note, "; ")}]
+fine
+tabella righe titolo "Gruppi" colonne {"Gruppo": "gruppo", "Utenti": "utenti", "Voci che usa": "usa", "Voci che vede": "vede", "Ruoli interni": "ruoli", "Da guardare": "note"}
+
+
+procedura amministrazione.gruppi.chi_usa
+titolo "Chi può vedere o modificare una voce"
+descrizione "Per una voce del menu dice che permesso ha ogni gruppo e quali utenti hanno un permesso personale diverso."
+pagine amministrazione.gruppi, "amministrazione.gruppi#Singoli utenti", "amministrazione.gruppi#Gruppi"
+permesso mostra
+durata 2
+
+esegui gruppi.elenco_gruppi come g
+imposta voci = []
+per ogni v in filtra(g.voci, "memorizzata", vero)
+  imposta nome = v.etichetta
+  se non vuoto(v.principale)
+    imposta nome = "{{trova(g.voci, "chiave", v.principale).etichetta}} → {{v.etichetta}}"
+  fine
+  imposta voci = voci + [{chiave: v.chiave, etichetta: nome}]
+fine
+scegli v "Quale voce?" da voci etichetta "{{voce.etichetta}}" obbligatorio
+imposta nomi = {usa: "Usa", mostra: "Mostra", inattivo: "Inattivo"}
+imposta righe = []
+per ogni x in g.gruppi
+  imposta righe = righe + [{gruppo: x.nome, permesso: nomi[se_vuoto(x.voci[v.chiave], "inattivo")], utenti: x.utenti}]
+fine
+tabella righe titolo "{{v.etichetta}}: permesso dei gruppi" colonne {"Gruppo": "gruppo", "Permesso": "permesso", "Utenti": "utenti"}
+esegui gruppi.elenco_utenti come utenti
+imposta diversi = []
+per ogni u in filtra(utenti, "attivo", vero)
+  esegui gruppi.voci_personali percorso {utente_id: u.id} come p
+  se non p.bloccato e p.voci[v.chiave] != "gruppo"
+    imposta diversi = diversi + [{utente: se_vuoto(u.nome_completo, u.username), gruppo: p.gruppo.nome, del_gruppo: nomi[p.del_gruppo[v.chiave]], suo: nomi[p.voci[v.chiave]]}]
+  fine
+fine
+se vuoto(diversi)
+  mostra "Nessun utente ha un permesso personale su questa voce."
+altrimenti
+  tabella diversi titolo "Utenti con un permesso personale" colonne {"Utente": "utente", "Gruppo": "gruppo", "Dal gruppo avrebbe": "del_gruppo", "Ha": "suo"}
+fine
+
+
+procedura amministrazione.gruppi.confronta
+titolo "Confronta i permessi di due gruppi"
+descrizione "Mette fianco a fianco le sole voci su cui due gruppi hanno permessi diversi."
+pagine "amministrazione.gruppi#Gruppi", amministrazione.gruppi
+permesso mostra
+durata 1
+
+esegui gruppi.elenco_gruppi come g
+scegli a "Primo gruppo" da g.gruppi etichetta "{{voce.nome}}" obbligatorio
+imposta altri = []
+per ogni x in g.gruppi
+  se x.id != a.id
+    imposta altri = altri + [x]
+  fine
+fine
+scegli b "Secondo gruppo" da altri etichetta "{{voce.nome}}" obbligatorio
+imposta nomi = {usa: "Usa", mostra: "Mostra", inattivo: "Inattivo"}
+imposta righe = []
+per ogni v in filtra(g.voci, "memorizzata", vero)
+  se a.voci[v.chiave] != b.voci[v.chiave]
+    imposta righe = righe + [{principale: se_vuoto(trova(g.voci, "chiave", v.principale).etichetta, v.etichetta), scheda: v.etichetta, primo: nomi[a.voci[v.chiave]], secondo: nomi[b.voci[v.chiave]]}]
+  fine
+fine
+mostra "A = {{a.nome}} (ruoli: {{se_vuoto(unisci(a.ruoli, ", "), "nessuno")}}). B = {{b.nome}} (ruoli: {{se_vuoto(unisci(b.ruoli, ", "), "nessuno")}})."
+se vuoto(righe)
+  termina "I due gruppi hanno gli stessi permessi."
+fine
+tabella righe titolo "{{a.nome}} e {{b.nome}}: permessi diversi" colonne {"Voce": "principale", "Scheda": "scheda", "A": "primo", "B": "secondo"}
+
+
+procedura amministrazione.gruppi.nuovo
+titolo "Prepara un gruppo nuovo"
+descrizione "Ti aiuta a scegliere da quale gruppo copiare, ti porta a crearlo e controlla che cosa può fare quello che hai creato."
+pagine amministrazione.gruppi, "amministrazione.gruppi#Gruppi"
+permesso usa
+durata 5
+
+esegui gruppi.elenco_gruppi come g
+chiedi nome testo "Nome del gruppo nuovo" obbligatorio massimo 100
+per ogni x in g.gruppi
+  se minuscolo(x.nome) = minuscolo(nome)
+    fallisci "Il gruppo «{{x.nome}}» c'è già."
+  fine
+fine
+imposta modelli_g = []
+per ogni x in g.gruppi
+  se x.codice != "ADMIN"
+    imposta modelli_g = modelli_g + [x]
+  fine
+fine
+scegli modello "A quale gruppo somiglia di più?" da modelli_g etichetta "{{voce.nome}} ({{voce.utenti}} utenti)" aiuto "Nessuna scelta: parte con i permessi iniziali"
+apri "amministrazione.gruppi"
+se vuoto(modello)
+  istruzione "Premi «Nuovo gruppo», scrivi «{{nome}}» e salva. Poi nella sua colonna scegli, voce per voce, Usa, Mostra o Inattivo: i permessi li dai solo tu. Quando hai finito torna qui."
+altrimenti
+  istruzione "Apri le azioni del gruppo «{{modello.nome}}» (i tre puntini in cima alla colonna), premi «Duplica…», scrivi «{{nome}}» e salva: copia permessi e ruoli interni. Poi cambia nella sua colonna le voci diverse. I permessi li dai solo tu. Quando hai finito torna qui."
+fine
+esegui gruppi.elenco_gruppi come dopo
+imposta creato = trova(dopo.gruppi, "nome", nome)
+se vuoto(creato)
+  termina "Il gruppo «{{nome}}» non c'è: non è stato creato, o ha un altro nome."
+fine
+imposta righe = []
+per ogni v in filtra(dopo.voci, "memorizzata", vero)
+  se creato.voci[v.chiave] = "usa"
+    imposta righe = righe + [{principale: se_vuoto(trova(dopo.voci, "chiave", v.principale).etichetta, v.etichetta), scheda: v.etichetta}]
+  fine
+fine
+tabella righe titolo "Che cosa può modificare «{{nome}}»" colonne {"Voce": "principale", "Scheda": "scheda"}
+mostra "Gruppo creato. Ruoli interni: {{se_vuoto(unisci(creato.ruoli, ", "), "nessuno")}}. Ora gli utenti si spostano nel gruppo da Utenti."
+
+
+procedura amministrazione.gruppi.eccezioni
+titolo "Utenti con permessi personali"
+descrizione "Passa in rassegna gli utenti attivi ed elenca tutte le eccezioni ai permessi del loro gruppo."
+pagine "amministrazione.gruppi#Singoli utenti", amministrazione.gruppi
+permesso mostra
+durata 2
+
+esegui gruppi.elenco_gruppi come g
+imposta voci = g.voci
+imposta g = nullo
+esegui gruppi.elenco_utenti come utenti
+imposta nomi = {usa: "Usa", mostra: "Mostra", inattivo: "Inattivo"}
+imposta righe = []
+per ogni u in filtra(utenti, "attivo", vero)
+  esegui gruppi.voci_personali percorso {utente_id: u.id} come p
+  se non p.bloccato
+    per ogni k in chiavi(p.voci)
+      se p.voci[k] != "gruppo"
+        imposta v = trova(voci, "chiave", k)
+        imposta nota = ""
+        se p.voci[k] = p.del_gruppo[k]
+          imposta nota = "Uguale al gruppo: si può togliere"
+        fine
+        imposta righe = righe + [{utente: se_vuoto(u.nome_completo, u.username), gruppo: p.gruppo.nome, menu: se_vuoto(trova(voci, "chiave", v.principale).etichetta, ""), scheda: v.etichetta, del_gruppo: nomi[p.del_gruppo[k]], suo: nomi[p.voci[k]], nota: nota}]
+      fine
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun utente ha permessi personali: valgono quelli dei gruppi."
+fine
+tabella righe titolo "Permessi personali" colonne {"Utente": "utente", "Gruppo": "gruppo", "Voce": "menu", "Scheda": "scheda", "Dal gruppo": "del_gruppo", "Personale": "suo", "Nota": "nota"}
+mostra "{{lunghezza(righe)}} eccezioni di {{lunghezza(unici(estrai(righe, "utente")))}} utenti."
+
+
+procedura amministrazione.gruppi.personale
+titolo "Dai o togli un permesso a una sola persona"
+descrizione "Mostra che cosa può fare un utente, ti porta a cambiare il permesso di una voce e controlla il risultato."
+pagine "amministrazione.gruppi#Singoli utenti"
+permesso usa
+durata 3
+
+esegui gruppi.elenco_utenti come utenti
+scegli u "Di chi?" da filtra(utenti, "attivo", vero) etichetta "{{se_vuoto(voce.nome_completo, voce.username)}}" obbligatorio
+imposta chi = se_vuoto(u.nome_completo, u.username)
+esegui gruppi.voci_personali percorso {utente_id: u.id} come prima
+se prima.bloccato
+  termina "{{chi}} è nel gruppo {{prima.gruppo.nome}}, che può fare tutto: non ha permessi personali."
+fine
+esegui gruppi.elenco_gruppi come g
+imposta nomi = {usa: "Usa", mostra: "Mostra", inattivo: "Inattivo", gruppo: "Da gruppo"}
+imposta righe = []
+per ogni v in filtra(g.voci, "memorizzata", vero)
+  imposta righe = righe + [{chiave: v.chiave, menu: se_vuoto(trova(g.voci, "chiave", v.principale).etichetta, v.etichetta), scheda: v.etichetta, permesso: nomi[prima.effettivi[v.chiave]], origine: nomi[prima.voci[v.chiave]]}]
+fine
+tabella righe titolo "{{chi}} – gruppo {{prima.gruppo.nome}}" colonne {"Voce": "menu", "Scheda": "scheda", "Può": "permesso", "Permesso personale": "origine"}
+scegli v "Quale voce cambi?" da righe etichetta "{{voce.menu}} → {{voce.scheda}}: {{voce.permesso}}" aiuto "Nessuna scelta: ti basta l'elenco"
+se vuoto(v)
+  termina
+fine
+apri "amministrazione.gruppi#Singoli utenti"
+istruzione "Cerca e scegli «{{chi}}» a sinistra. Nella riga «{{v.menu}} → {{v.scheda}}» scegli Usa, Mostra, Inattivo o «Da gruppo» per togliere l'eccezione. Si salva subito; il permesso lo dai solo tu. Poi torna qui."
+esegui gruppi.voci_personali percorso {utente_id: u.id} come dopo
+mostra "{{v.menu}} → {{v.scheda}}: prima {{nomi[prima.effettivi[v.chiave]]}}, ora {{nomi[dopo.effettivi[v.chiave]]}}. Vale dal prossimo accesso di {{chi}}."
+
+
+# --- Destinatari delle e-mail --------------------------------------------------------------
+
+procedura amministrazione.destinatari.riepilogo
+titolo "Chi riceve gli avvisi di AURA"
+descrizione "Per ogni tipo di avviso dice chi lo riceve davvero e segnala quelli che non arrivano a nessuno o a chi non ha l'e-mail."
+pagine "amministrazione#Organizzazione#Destinatari delle e-mail", amministrazione.posta
+permesso mostra
+durata 1
+
+esegui gruppi.email_destinatari come d
+esegui ente.configurazione_posta come posta
+se non posta.configurata
+  avviso "La posta in uscita non è configurata: nessuno di questi avvisi parte."
+fine
+imposta righe = []
+per ogni t in d.tipi
+  imposta nota = []
+  se vuoto(t.effettivi)
+    imposta nota = nota + ["non lo riceve nessuno"]
+  altrimenti se vuoto(t.utenti)
+    imposta nota = nota + ["nessuno scelto: va al gruppo di riserva"]
+  fine
+  imposta senza = []
+  per ogni u in t.effettivi
+    se vuoto(u.email)
+      imposta senza = senza + [u.nome]
+    fine
+  fine
+  se non vuoto(senza)
+    imposta nota = nota + ["senza e-mail: {{unisci(senza, ", ")}}"]
+  fine
+  imposta righe = righe + [{nome: t.nome, a_chi: estrai(t.effettivi, "nome"), nota: unisci(nota, "; "), descrizione: t.descrizione}]
+fine
+tabella righe titolo "Avvisi e destinatari" colonne {"Avviso": "nome", "Lo ricevono": "a_chi", "Da guardare": "nota", "Che cos'è": "descrizione"}
+
+
+procedura amministrazione.destinatari.imposta
+titolo "Scegli chi riceve un avviso"
+descrizione "Per uno o più tipi di avviso fa scegliere le persone, partendo da quelle di adesso, e controlla che abbiano l'e-mail."
+pagine "amministrazione#Organizzazione#Destinatari delle e-mail"
+permesso usa
+durata 3
+
+esegui gruppi.email_destinatari come d
+esegui gruppi.elenco_utenti come utenti
+imposta attivi = filtra(utenti, "attivo", vero)
+scegli tipi "Quali avvisi?" da d.tipi etichetta "{{voce.nome}} – {{se_vuoto(unisci(estrai(voce.effettivi, "nome"), ", "), "nessuno")}}" multiplo obbligatorio
+per ogni t in tipi
+  se t.codice = "liquidazioni"
+    # chi è scelto qui apre anche la pagina «Da liquidare»: è un permesso, lo dà una persona
+    apri "amministrazione#Organizzazione#Destinatari delle e-mail"
+    istruzione "«{{t.nome}}» non è solo un avviso: chi è scelto può aprire Contabilità → Liquidazione → Da liquidare. Sceglilo tu nella scheda «{{t.nome}}» e premi «Salva»."
+  altrimenti
+    imposta possibili = t.candidati
+    se possibili = nullo
+      imposta possibili = attivi
+    fine
+    se vuoto(possibili)
+      avviso "{{t.nome}}: si sceglie solo nel gruppo {{t.solo_gruppo}}, che non ha utenti attivi."
+    altrimenti
+      mostra "{{t.nome}}: {{t.descrizione}}"
+      scegli scelti "Chi riceve «{{t.nome}}»?" da possibili etichetta "{{se_vuoto(voce.nome_completo, voce.username)}} – {{se_vuoto(voce.email, "SENZA E-MAIL")}}" valore "id" multiplo predefinito t.utenti aiuto "Nessuna scelta: va al gruppo di riserva"
+      esegui gruppi.imposta_email_destinatari percorso {tipo: t.codice} corpo {utenti: scelti} come d
+      mostra "{{t.nome}}: ora lo ricevono {{se_vuoto(unisci(estrai(trova(d.tipi, "codice", t.codice).effettivi, "nome"), ", "), "nessuno")}}."
+    fine
+  fine
+fine
+
+
+procedura amministrazione.destinatari.sostituisci
+titolo "Sostituisci una persona in tutti gli avvisi"
+descrizione "Quando qualcuno va via o cambia ufficio mette un collega al suo posto, o lo toglie, in tutti gli avvisi in cui è scelto."
+pagine "amministrazione#Organizzazione#Destinatari delle e-mail"
+permesso usa
+durata 2
+
+esegui gruppi.email_destinatari come d
+imposta tutti = []
+per ogni t in d.tipi
+  imposta tutti = tutti + t.utenti
+fine
+se vuoto(tutti)
+  termina "Nessuna persona è scelta per gli avvisi: vanno tutti ai gruppi di riserva."
+fine
+esegui gruppi.elenco_utenti come utenti
+imposta presenti = []
+per ogni u in utenti
+  se u.id in tutti
+    imposta presenti = presenti + [u]
+  fine
+fine
+scegli via "Chi va sostituito?" da presenti etichetta "{{se_vuoto(voce.nome_completo, voce.username)}}" obbligatorio
+imposta altri = []
+per ogni u in filtra(utenti, "attivo", vero)
+  se u.id != via.id
+    imposta altri = altri + [u]
+  fine
+fine
+scegli nuovo "Chi prende il suo posto?" da altri etichetta "{{se_vuoto(voce.nome_completo, voce.username)}} – {{se_vuoto(voce.email, "SENZA E-MAIL")}}" aiuto "Nessuna scelta: lo tolgo e basta"
+imposta a_mano = []
+imposta cambiati = 0
+per ogni t in d.tipi
+  se via.id in t.utenti
+    se t.codice = "liquidazioni"
+      imposta a_mano = a_mano + [t.nome]
+    altrimenti
+      imposta lista = []
+      per ogni id in t.utenti
+        se id != via.id
+          imposta lista = lista + [id]
+        fine
+      fine
+      se non vuoto(nuovo) e nuovo.id non in lista
+        imposta lista = lista + [nuovo.id]
+      fine
+      prova
+        esegui gruppi.imposta_email_destinatari percorso {tipo: t.codice} corpo {utenti: lista}
+        imposta cambiati = cambiati + 1
+      se errore
+        avviso "{{t.nome}}: non cambiato. {{errore.messaggio}}"
+      fine
+    fine
+  fine
+fine
+mostra "Avvisi cambiati: {{cambiati}}."
+se non vuoto(a_mano)
+  apri "amministrazione#Organizzazione#Destinatari delle e-mail"
+  istruzione "Resta «{{unisci(a_mano, ", ")}}»: chi è scelto lì può aprire anche la pagina delle fatture da liquidare, quindi cambialo tu nella sua scheda e premi «Salva»."
+fine
+
+
+# --- Utenti --------------------------------------------------------------------------------
+
+procedura amministrazione.utenti.controllo
+titolo "Controlla gli utenti"
+descrizione "Elenca gli utenti attivi da sistemare: senza gruppo, senza e-mail, senza struttura, mai entrati o fermi da mesi."
+pagine amministrazione.utenti, amministrazione.accesso, amministrazione
+permesso mostra
+durata 1
+
+chiedi mesi numero "Dopo quanti mesi senza accessi un utente è da rivedere?" obbligatorio predefinito 12 minimo 1 massimo 60
+esegui gruppi.elenco_utenti come utenti
+esegui gruppi.elenco_gruppi come gruppi
+esegui ente.elenco_strutture come strutture
+imposta limite = aggiungi_mesi(oggi(), 0 - mesi)
+imposta righe = []
+per ogni u in filtra(utenti, "attivo", vero)
+  imposta gruppo = trova(gruppi.gruppi, "id", u.gruppo_id)
+  imposta note = []
+  se gruppo.codice = "VISITATORI"
+    imposta note = note + ["da mettere in un gruppo"]
+  fine
+  se vuoto(u.email)
+    imposta note = note + ["senza e-mail"]
+  fine
+  se vuoto(u.struttura_id)
+    imposta note = note + ["senza struttura"]
+  altrimenti se trova(strutture, "id", u.struttura_id).attiva = falso
+    imposta note = note + ["struttura non più attiva"]
+  fine
+  se vuoto(u.ultimo_accesso)
+    imposta note = note + ["mai entrato"]
+  altrimenti se giorni_fra(u.ultimo_accesso, limite) > 0
+    imposta note = note + ["fermo dal {{data_it(u.ultimo_accesso)}}"]
+  fine
+  se non vuoto(note)
+    imposta righe = righe + [{utente: se_vuoto(u.nome_completo, u.username), username: u.username, gruppo: gruppo.nome, note: unisci(note, ", ")}]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun utente da sistemare su {{lunghezza(utenti)}}."
+fine
+tabella righe titolo "Utenti da sistemare" colonne {"Utente": "utente", "Nome utente": "username", "Gruppo": "gruppo", "Da sistemare": "note"}
+mostra "{{lunghezza(righe)}} utenti su {{lunghezza(utenti)}}. Chi non serve più si disattiva con «Chiudi l'accesso di chi va via»."
+
+
+procedura amministrazione.utenti.nuovo
+titolo "Fai entrare una persona nuova"
+descrizione "Controlla che non ci sia già, ti porta a crearla o a darle il gruppo, poi la assegna alla struttura e agli avvisi."
+pagine amministrazione.utenti
+permesso usa
+durata 5
+
+esegui gruppi.elenco_utenti come utenti
+esegui ente.accesso come accesso
+chiedi nome testo "Nome e cognome" obbligatorio massimo 255
+imposta gia = []
+per ogni u in utenti
+  se contiene(se_vuoto(u.nome_completo, u.username), nome)
+    imposta gia = gia + [con(u, {titolo: se_vuoto(u.nome_completo, u.username)})]
+  fine
+fine
+imposta u = nullo
+se non vuoto(gia)
+  scegli u "C'è già un utente con questo nome: è lui?" da gia etichetta "{{voce.titolo}} ({{voce.username}})" aiuto "Nessuna scelta: è un'altra persona"
+fine
+imposta di_rete = non vuoto(accesso.ldap) o accesso.keycloak.attivo
+se vuoto(u) e di_rete
+  scegli modo "Come entrerà?" da [{v: "rete", etichetta: "Con le credenziali di rete dell'ente"}, {v: "app", etichetta: "Con un utente dell'app (chi non ha le credenziali di rete)"}] valore "v" obbligatorio predefinito "rete"
+  se modo = "rete"
+    termina "Non serve crearlo: fallo entrare una volta con le sue credenziali di rete. Comparirà in Visitatori; poi riparti da qui per dargli gruppo e struttura."
+  fine
+fine
+apri "amministrazione.utenti"
+se vuoto(u)
+  imposta parti = dividi(minuscolo(spazi(nome)), " ")
+  istruzione "Scegli al centro il gruppo della persona, poi premi «Nuovo utente dell'app». Nome utente: per esempio «{{primo(parti)}}.{{ultimo(parti)}}». Nome e cognome: «{{nome}}». Scrivi l'e-mail e una password provvisoria, che comunichi tu a voce: AURA la farà cambiare al primo accesso. Salva e torna qui."
+altrimenti
+  istruzione "Scegli «{{u.titolo}}» fra i Visitatori a sinistra, il suo gruppo al centro, e premi la freccia che lo sposta nel gruppo. Se è già nel gruppo giusto vai avanti. Il gruppo decide che cosa può fare: lo scegli tu."
+fine
+esegui gruppi.elenco_utenti come dopo
+imposta vecchi = estrai(utenti, "id")
+imposta trovato = nullo
+se vuoto(u)
+  per ogni x in dopo
+    se x.id non in vecchi
+      imposta trovato = x
+    fine
+  fine
+altrimenti
+  imposta trovato = trova(dopo, "id", u.id)
+fine
+se vuoto(trovato)
+  termina "Non vedo un utente nuovo: non è stato creato."
+fine
+imposta chi = se_vuoto(trovato.nome_completo, trovato.username)
+se vuoto(trovato.email)
+  avviso "{{chi}} non ha l'e-mail: non riceverà gli avvisi. Si aggiunge con la matita in Utenti."
+fine
+esegui ente.elenco_strutture come strutture
+scegli struttura_id "In quale struttura lavora {{chi}}?" da filtra(strutture, "attiva", vero) valore "id" etichetta "{{voce.codice}} – {{voce.descrizione}}" predefinito trovato.struttura_id
+se non vuoto(struttura_id) e struttura_id != trovato.struttura_id
+  esegui gruppi.sposta_in_struttura percorso {utente_id: trovato.id} corpo {struttura_id: struttura_id}
+fine
+esegui gruppi.elenco_gruppi come gruppi
+mostra "{{chi}} è pronto: gruppo {{trova(gruppi.gruppi, "id", trovato.gruppo_id).nome}}. Per gli avvisi via e-mail usa «Scegli chi riceve un avviso»."
+
+
+procedura amministrazione.utenti.uscita
+titolo "Chiudi l'accesso di chi va via"
+descrizione "Mostra dove compare la persona (avvisi, struttura, RUP), la toglie dagli avvisi, ti porta a disattivarla e controlla."
+pagine amministrazione.utenti, "amministrazione#Organizzazione"
+permesso usa
+durata 5
+
+esegui gruppi.elenco_utenti come utenti
+imposta attivi = filtra(utenti, "attivo", vero)
+scegli u "Chi va via?" da attivi etichetta "{{se_vuoto(voce.nome_completo, voce.username)}}" obbligatorio
+imposta chi = se_vuoto(u.nome_completo, u.username)
+esegui gruppi.email_destinatari come d
+imposta righe = []
+imposta avvisi = []
+per ogni t in d.tipi
+  se u.id in t.utenti
+    imposta avvisi = avvisi + [t]
+    imposta righe = righe + [{dove: "Avviso per e-mail", cosa: t.nome}]
+  fine
+fine
+esegui ente.elenco_strutture come strutture
+per ogni s in strutture
+  se non vuoto(s.responsabile) e s.responsabile = u.nome_completo
+    imposta righe = righe + [{dove: "Responsabile di struttura", cosa: "{{s.codice}} – {{s.descrizione}}"}]
+  fine
+fine
+prova
+  se non vuoto(u.email)
+    esegui contratti.riferimenti come rif
+    imposta rup = trova(rif.rup, "email", u.email)
+    imposta rif = nullo
+    se non vuoto(rup)
+      imposta righe = righe + [{dove: "RUP", cosa: "È nell'elenco dei RUP: i suoi contratti vanno passati a un collega"}]
+    fine
+  fine
+se errore
+  mostra "Elenco dei RUP non letto: {{errore.messaggio}}"
+fine
+se vuoto(righe)
+  mostra "{{chi}} non compare negli avvisi, fra i responsabili di struttura né fra i RUP."
+altrimenti
+  tabella righe titolo "Dove compare {{chi}}" colonne {"Dove": "dove", "Che cosa": "cosa"}
+fine
+per ogni t in avvisi
+  se t.codice != "liquidazioni"
+    imposta lista = []
+    per ogni id in t.utenti
+      se id != u.id
+        imposta lista = lista + [id]
+      fine
+    fine
+    esegui gruppi.imposta_email_destinatari percorso {tipo: t.codice} corpo {utenti: lista}
+  fine
+fine
+apri "amministrazione.utenti"
+istruzione "Trova «{{chi}}» in Utenti, premi la matita «Modifica», spegni «Attivo» e salva: non potrà più entrare e le sue sessioni si chiudono. Quello che ha fatto resta nei registri. Poi torna qui."
+esegui gruppi.elenco_utenti come dopo
+se trova(dopo, "id", u.id).attivo
+  avviso "{{chi}} è ancora attivo."
+altrimenti
+  mostra "{{chi}} non può più entrare."
+fine
+se non vuoto(trova(righe, "dove", "Responsabile di struttura"))
+  mostra "Resta da cambiare il responsabile delle sue strutture: «Cambia il responsabile di più strutture»."
+fine
+
+
+# --- RUP -----------------------------------------------------------------------------------
+
+procedura amministrazione.rup.importa
+titolo "Importa o aggiorna i RUP da un elenco"
+descrizione "Legge un elenco in Word, Excel, LibreOffice o CSV, mostra chi è nuovo, chi cambia e che cosa non torna, e scrive le righe che scegli."
+pagine amministrazione.rup
+permesso usa
+durata 10
+
+scegli modalita "Che cosa vuoi fare?" da [{v: "importazione", etichetta: "Aggiungere i RUP nuovi e completare quelli presenti"}, {v: "aggiornamento", etichetta: "Aggiornare solo i RUP presenti, riconosciuti dal nome"}] valore "v" obbligatorio predefinito "importazione"
+esegui contratti.impostazioni_import_rup come regole
+imposta modello = regole.modello
+se modalita = "importazione" e vuoto(modello)
+  chiedi modello testo "Come sono fatte le e-mail dell'ente?" massimo 200 formato "[{](nome|cognome)[}][^@]*@[A-Za-z0-9.-]+$" aiuto "Serve per proporre l'e-mail di chi nell'elenco non l'ha: per esempio {nome}.{cognome}@ente.it. Vuoto: valgono solo quelle scritte nell'elenco"
+fine
+carica file "L'elenco dei RUP" tipi "docx, doc, odt, xlsx, xls, ods, csv" obbligatorio aiuto "Al massimo 10 MB. Nei fogli: una colonna per nome, cognome, titolo, e-mail, luogo e data di nascita, codice fiscale, unità operativa"
+esegui contratti.anteprima_import_rup modulo {modalita: modalita, modello: se_vuoto(modello, "")} file {file: file} come a
+imposta nomi = {nuovo: "Nuovo", aggiorna: "Da aggiornare", invariato: "Uguale", da_sistemare: "Da sistemare", non_riconosciuto: "Non riconosciuto", non_presente: "Non presente in AURA"}
+imposta righe = []
+imposta pronte = []
+per ogni r in a.righe
+  # codice fiscale e data di nascita non si mostrano: solo il nome dei campi che cambiano
+  imposta proposti = []
+  imposta cambia_email = falso
+  per ogni d in r.differenze
+    se d.proposta
+      imposta proposti = proposti + [d.campo]
+    fine
+    se d.campo = "email" e r.azione = "aggiorna"
+      imposta cambia_email = vero
+    fine
+  fine
+  imposta riga = {indice: r.indice, nome: "{{se_vuoto(r.dati.cognome, "")}} {{se_vuoto(r.dati.nome, "")}}", email: r.dati.email, azione: nomi[r.azione], campi: proposti, cambia: estrai(r.differenze, "etichetta"), note: estrai(r.avvisi, "testo"), cambia_email: cambia_email, rup_id: r.rup_id, dati: r.dati}
+  imposta righe = righe + [riga]
+  se r.selezionata
+    imposta pronte = pronte + [riga]
+  fine
+fine
+imposta nome_file = a.file
+imposta a = nullo
+se vuoto(righe)
+  termina "Nel file non ho trovato nessun RUP."
+fine
+tabella righe titolo "Righe lette" colonne {"N.": "indice", "Cognome e nome": "nome", "E-mail": "email", "Che cosa farei": "azione", "Dati che cambiano": "cambia", "Da controllare": "note"}
+se vuoto(pronte)
+  termina "Nessuna riga pronta da scrivere. Quelle da sistemare si correggono una per una nella finestra «Importa o aggiorna RUP» della pagina RUP."
+fine
+scegli scelte "Quali righe scrivo?" da pronte etichetta "{{voce.indice}}. {{voce.nome}} – {{voce.azione}}" multiplo obbligatorio predefinito pronte
+imposta righe = nullo
+imposta da_scrivere = []
+per ogni r in scelte
+  imposta campi = r.campi
+  se modalita = "aggiornamento" e "email" in campi
+    conferma "{{r.nome}} cambia e-mail: passano alla nuova anche i suoi contratti. Va bene?" come accetta
+    se non accetta
+      imposta campi = []
+      per ogni c in r.campi
+        se c != "email"
+          imposta campi = campi + [c]
+        fine
+      fine
+    fine
+  altrimenti se r.cambia_email e "email" non in campi
+    mostra "{{r.nome}}: l'elenco ha un'altra e-mail; tengo quella di AURA."
+  fine
+  imposta da_scrivere = da_scrivere + [{indice: r.indice, rup_id: r.rup_id, dati: r.dati, campi: campi}]
+fine
+imposta scelte = nullo
+imposta pronte = nullo
+# tutte o nessuna: la conferma la chiede il motore
+esegui contratti.conferma_import_rup corpo {file: nome_file, modalita: modalita, righe: da_scrivere} come fatto
+imposta da_scrivere = nullo
+apri "amministrazione.rup"
+mostra "RUP nuovi: {{fatto.nuovi}}. Aggiornati: {{fatto.aggiornati}}. Già uguali: {{fatto.invariati}}. Contratti passati a una nuova e-mail: {{fatto.contratti_aggiornati}}. Chi non era nell'elenco è rimasto com'era."
+
+
+procedura amministrazione.rup.controllo
+titolo "RUP da sistemare"
+descrizione "Trova doppioni, RUP non attivi con contratti in corso, contratti con un RUP che non è in elenco e RUP senza titolo per la firma."
+pagine amministrazione.rup
+permesso mostra
+durata 2
+
+esegui contratti.riferimenti come rif
+imposta rup = rif.rup
+imposta rif = nullo
+se vuoto(rup)
+  termina "Non c'è ancora nessun RUP: usa «Importa o aggiorna i RUP da un elenco»."
+fine
+# a pagine: i contratti possono essere migliaia
+imposta contratti_rup = []
+imposta letti = 0
+imposta ancora = vero
+mentre ancora
+  esegui contratti.elenco_contratti parametri {limit: 300, offset: letti} come pagina
+  per ogni c in pagina.contratti
+    se non vuoto(c.rup_email)
+      imposta contratti_rup = contratti_rup + [{codice: c.codice, email: minuscolo(c.rup_email)}]
+    fine
+  fine
+  imposta letti = letti + lunghezza(pagina.contratti)
+  imposta ancora = lunghezza(pagina.contratti) = 300 e letti < 5000
+fine
+imposta pagina = nullo
+imposta righe = []
+imposta visti = []
+imposta note_email = []
+per ogni r in rup
+  imposta indirizzo = minuscolo(se_vuoto(r.email, ""))
+  imposta note_email = note_email + [indirizzo]
+  # Mario Rossi e Rossi Mario sono la stessa persona
+  imposta chiave = unisci(ordina(dividi(minuscolo(spazi(r.nome)), " ")), " ")
+  se chiave in visti
+    imposta righe = righe + [{chi: r.nome, problema: "Forse è inserito due volte", fare: "Nella pagina RUP: «Unisci RUP…»"}]
+  fine
+  imposta visti = visti + [chiave]
+  imposta suoi = lunghezza(filtra(contratti_rup, "email", indirizzo))
+  se r.attivo = falso e suoi > 0
+    imposta righe = righe + [{chi: r.nome, problema: "Non attivo, ma ha {{suoi}} contratti", fare: "Passare i contratti a un altro RUP"}]
+  fine
+  se r.attivo != falso e vuoto(r.nome_firma)
+    imposta righe = righe + [{chi: r.nome, problema: "Manca il titolo per la firma", fare: "«Aggiorna titolo e unità operativa di un RUP»"}]
+  fine
+fine
+per ogni x in unici(estrai(contratti_rup, "email"))
+  se x non in note_email
+    imposta righe = righe + [{chi: x, problema: "È nei contratti {{unisci(estrai(filtra(contratti_rup, "email", x), "codice"), ", ")}} ma non è fra i RUP", fare: "Aggiungerlo, o correggere il contratto"}]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun problema: {{lunghezza(rup)}} RUP e {{letti}} contratti controllati."
+fine
+tabella righe titolo "RUP da sistemare" colonne {"RUP": "chi", "Problema": "problema", "Che cosa fare": "fare"}
+
+
+procedura amministrazione.rup.aggiorna
+titolo "Aggiorna titolo e unità operativa di un RUP"
+descrizione "Cambia titolo, qualifica, forma del testo e strutture di un RUP: sono i dati che escono negli atti."
+pagine amministrazione.rup
+permesso usa
+durata 2
+
+esegui contratti.riferimenti come rif
+imposta rup = rif.rup
+imposta rif = nullo
+se vuoto(rup)
+  termina "Non c'è ancora nessun RUP."
+fine
+scegli r "Quale RUP?" da rup etichetta "{{voce.nome}} – {{voce.email}}" obbligatorio
+imposta dati = {}
+chiedi titolo testo "Titolo" massimo 20 aiuto "Per esempio Ing., Arch., Geom. Vuoto: resta com'è"
+se non vuoto(titolo)
+  imposta dati = con(dati, {titolo: titolo})
+fine
+chiedi qualifica testo "Qualifica" massimo 150 aiuto "Per esempio Dirigente ingegnere. Vuota: resta com'è"
+se non vuoto(qualifica)
+  imposta dati = con(dati, {qualifica: qualifica})
+fine
+scegli forma "Forma del testo negli atti" da [{v: "maschile", etichetta: "Il sottoscritto"}, {v: "femminile", etichetta: "La sottoscritta"}] valore "v" aiuto "Nessuna scelta: resta com'è"
+se non vuoto(forma)
+  imposta dati = con(dati, {forma: forma})
+fine
+esegui ente.elenco_strutture come tutte
+imposta strutture = filtra(tutte, "attiva", vero)
+se non vuoto(strutture)
+  chiedi cambia si_no "Cambi anche le strutture in cui lavora?" predefinito falso aiuto "Le strutture che scegli sostituiscono tutte quelle di adesso"
+  se cambia
+    scegli principale "Struttura principale" da strutture valore "id" etichetta "{{voce.codice}} – {{voce.descrizione}}" obbligatorio
+    scegli interim "Strutture ad interim" da strutture valore "id" etichetta "{{voce.codice}} – {{voce.descrizione}}" multiplo aiuto "Facoltative"
+    imposta unita = [{struttura_id: principale, interim: falso}]
+    per ogni i in interim
+      se i != principale
+        imposta unita = unita + [{struttura_id: i, interim: vero}]
+      fine
+    fine
+    imposta dati = con(dati, {unita: unita})
+  fine
+fine
+se vuoto(dati)
+  termina "Nessun dato scritto: non è cambiato niente."
+fine
+conferma "Aggiorno {{r.nome}}? Cambiano: {{unisci(chiavi(dati), ", ")}}."
+esegui contratti.modifica_rup percorso {rup_id: r.id} corpo dati
+mostra "{{r.nome}} aggiornato: gli atti nuovi usano i dati nuovi. Codice fiscale e data di nascita si scrivono solo nella pagina RUP."
+
+
+procedura amministrazione.rup.passa_contratti
+titolo "Contratti di un RUP da passare a un collega"
+descrizione "Elenca i contratti di un RUP che lascia l'incarico e scrive il nuovo RUP su quelli che scegli."
+pagine amministrazione.rup
+permesso usa
+durata 5
+
+esegui contratti.riferimenti come rif
+imposta rup = rif.rup
+imposta rif = nullo
+se lunghezza(rup) < 2
+  termina "Servono almeno due RUP."
+fine
+scegli da_chi "Chi lascia?" da rup etichetta "{{voce.nome}} – {{voce.email}}" obbligatorio
+esegui contratti.elenco_contratti parametri {rup_email: da_chi.email, limit: 300} come suoi
+se vuoto(suoi.contratti)
+  termina "{{da_chi.nome}} non ha contratti in corso."
+fine
+tabella suoi.contratti titolo "Contratti di {{da_chi.nome}}" colonne {"Contratto": "codice", "Oggetto": "titolo", "CIG": "cig", "Fase": "stato", "Fine": "data_fine"}
+se lunghezza(suoi.contratti) < suoi.totale
+  avviso "Sono {{suoi.totale}}: qui i primi {{lunghezza(suoi.contratti)}}. Ripeti la procedura per gli altri."
+fine
+imposta altri = []
+per ogni r in rup
+  se r.id != da_chi.id e r.attivo != falso
+    imposta altri = altri + [r]
+  fine
+fine
+scegli a_chi "Chi prende il suo posto?" da altri etichetta "{{voce.nome}} – {{voce.email}}" obbligatorio
+scegli scelti "Quali contratti passano?" da suoi.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" multiplo obbligatorio predefinito suoi.contratti
+conferma "Passo {{lunghezza(scelti)}} contratti da {{da_chi.nome}} a {{a_chi.nome}}? La nomina del nuovo RUP va fatta con il suo atto."
+imposta fatti = 0
+per ogni c in scelti
+  prova
+    esegui contratti.modifica_contratto percorso {contratto_id: c.id} corpo {rup_email: a_chi.email}
+    imposta fatti = fatti + 1
+  se errore
+    avviso "{{c.codice}}: {{errore.messaggio}}"
+  fine
+fine
+mostra "{{fatti}} contratti passati a {{a_chi.nome}}."
+
+
+# --- Dati per gli atti ---------------------------------------------------------------------
+
+procedura amministrazione.dati_atti.completa
+titolo "Completa i dati che si ripetono negli atti"
+descrizione "Chiede solo i dati dell'ente ancora vuoti che i modelli attivi usano, compresa la partita IVA, e il formato dei documenti."
+pagine amministrazione.dati_atti, amministrazione
+permesso usa
+durata 5
+
+esegui modelli.dati_ente come d
+imposta valori = se_vuoto(d.valori, {})
+imposta nuovi = 0
+per ogni c in d.campi
+  se c.nome != "partita_iva" e vuoto(valori[c.nome])
+    chiedi v testo_lungo "{{c.etichetta}}" aiuto "{{se_vuoto(c.aiuto, "Si ripete in tutti gli atti")}}. Vuoto: lo completi dopo"
+    se non vuoto(v)
+      imposta valori = con(valori, {"{{c.nome}}": v})
+      imposta nuovi = nuovi + 1
+    fine
+  fine
+fine
+imposta piva = nullo
+se vuoto(d.partita_iva)
+  chiedi piva testo "Partita IVA dell'ente" formato "^(IT)?[0-9]{11}$" aiuto "Serve per riconoscere le fatture intestate ad altri e per i moduli dell'energia"
+fine
+scegli formato "Formato dei documenti che AURA scrive da sola" da [{v: "docx", etichetta: "Word (.docx)"}, {v: "odt", etichetta: "LibreOffice (.odt)"}, {v: "pdf", etichetta: "PDF"}] valore "v" obbligatorio predefinito d.formato_documenti
+se nuovi = 0 e vuoto(piva) e formato = d.formato_documenti
+  mostra "Nessun dato nuovo da salvare."
+altrimenti
+  se nuovi > 0 o formato != d.formato_documenti
+    esegui modelli.aggiorna_dati_ente corpo {valori: valori, formato_documenti: formato} come d
+    mostra "Salvato."
+  fine
+  se non vuoto(piva)
+    prova
+      esegui modelli.aggiorna_dati_ente corpo {partita_iva: piva} come d
+      mostra "Partita IVA salvata."
+    se errore
+      avviso "{{errore.messaggio}}. Riparti per riscriverla: il resto è già salvato."
+    fine
+  fine
+fine
+imposta mancano = []
+per ogni c in d.campi
+  se vuoto(d.valori[c.nome]) e c.nome != "partita_iva"
+    imposta mancano = mancano + [c.etichetta]
+  fine
+fine
+se vuoto(d.carta_intestata)
+  imposta mancano = mancano + ["carta intestata"]
+fine
+se vuoto(mancano)
+  mostra "I dati per gli atti sono completi."
+altrimenti
+  mostra "Mancano ancora: {{unisci(mancano, ", ")}}."
+fine
+
+
+procedura amministrazione.dati_atti.carta
+titolo "Carica la carta intestata"
+descrizione "Scarica quella di adesso come copia, carica la nuova in Word o LibreOffice e controlla che AURA la sappia usare."
+pagine amministrazione.dati_atti
+permesso usa
+durata 3
+
+esegui modelli.dati_ente come d
+se non vuoto(d.carta_intestata)
+  esegui modelli.scarica_carta come attuale
+  scarica attuale "Carta intestata attuale"
+  mostra "Adesso si usa «{{d.carta_intestata}}»: ti ho messo qui una copia."
+fine
+mostra "Basta la carta dell'ufficio com'è: AURA aggiunge da sola i punti in cui scrivere l'atto. Se vuoi che nome, telefono ed e-mail cambino con la struttura del RUP, scrivi nel file questi segnaposto fra doppie parentesi graffe: {{unisci(d.segnaposto_unita, ", ")}}."
+carica file "La carta intestata" tipi "docx, odt" obbligatorio
+prova
+  esegui modelli.carica_carta file {file: file} come dopo
+se errore
+  fallisci "La carta non è stata caricata, resta quella di prima. {{errore.messaggio}}"
+fine
+apri "amministrazione.dati_atti"
+mostra "Carta «{{dopo.carta_intestata}}» caricata: vale per gli atti generati da adesso. Generane uno di prova e controlla margini e logo."
+
+
+procedura amministrazione.dati_atti.revisione
+titolo "Rivedi i dati degli atti a inizio anno"
+descrizione "Mostra i dati dell'ente usati negli atti (delibere di programmazione, bilancio…) e aggiorna quelli che scegli."
+pagine amministrazione.dati_atti
+permesso usa
+durata 5
+
+esegui modelli.dati_ente come d
+imposta righe = []
+per ogni c in d.campi
+  se c.nome != "partita_iva"
+    imposta righe = righe + [{nome: c.nome, etichetta: c.etichetta, valore: d.valori[c.nome], aiuto: c.aiuto}]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun modello attivo usa dati dell'ente: prima si importa un pacchetto di modelli."
+fine
+tabella righe titolo "Dati usati negli atti" colonne {"Dato": "etichetta", "Valore": "valore"}
+scegli scelti "Quali sono cambiati?" da righe etichetta "{{voce.etichetta}}: {{se_vuoto(voce.valore, "vuoto")}}" multiplo aiuto "Per esempio le delibere del nuovo esercizio. Nessuna scelta: va tutto bene"
+se vuoto(scelti)
+  termina "Nessun dato da cambiare."
+fine
+imposta valori = se_vuoto(d.valori, {})
+per ogni c in scelti
+  chiedi v testo_lungo "{{c.etichetta}}" predefinito c.valore aiuto "{{se_vuoto(c.aiuto, "Vuoto: lo tolgo")}}"
+  imposta valori = con(valori, {"{{c.nome}}": v})
+fine
+esegui modelli.aggiorna_dati_ente corpo {valori: valori}
+mostra "{{lunghezza(scelti)}} dati aggiornati: valgono per gli atti nuovi, non per quelli già generati."

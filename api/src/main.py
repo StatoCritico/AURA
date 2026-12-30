@@ -36,6 +36,7 @@ from routers import archivi  # AURA: Archivi (aggiornamenti, censimento MEF)
 from routers import atti  # AURA: fasi e I miei atti
 from routers import patrimonio  # AURA
 from routers import patrimonio_visure  # AURA: Patrimonio → Visure da SISTER (accesso SPID/CIE, scarico)
+from routers import patrimonio_cantieri  # AURA: promemoria della fine lavori dei cantieri (30/12/2026)
 from routers import patrimonio_catasto  # AURA: Identifica in tre schede e catasto dell'ente (22/12/2026)
 from routers import trasparenza_sito  # AURA: Trasparenza → Obblighi e Contratti pubblicati (22/12/2026)
 from routers import affitti  # AURA: Affitti (23/12/2026)
@@ -60,6 +61,7 @@ from routers import configurazione  # AURA: configurazione delle voci del menu (
 from routers import webhook  # AURA: Archivi → Webhook (Bitrix24)
 from routers import specialistica  # AURA: assistente specialistico per argomenti
 from routers import chat_ai  # AURA: Chat AI sui dati, su ogni pagina
+from routers import macro_bozza  # AURA: bozze delle macro scritte dal modello interno
 from routers import ricerca_documenti  # A2: ricerca nel testo dei documenti
 from routers import versioni  # R2 (MikeOSS): cronologia delle versioni dei documenti
 from routers import strumenti_mcp as strumenti_mcp_esterni  # AURA A5: strumenti MCP e approvazioni
@@ -74,6 +76,7 @@ from routers import tabelle  # AURA: scaricamento di ogni tabella in xlsx, ods, 
 from routers import cpv  # AURA: vocabolario CPV e assistenza nella scelta del codice
 from routers import bim  # AURA: BIM (modelli IFC, segnalazioni BCF, verifiche, giornale dei lavori)
 from routers import acdat  # AURA: BIM, collegamenti con ACDat esterni (OpenCDE)
+from routers import macro  # AURA: macro e procedure guidate (common/macro)
 from routers import bim_ontologia  # AURA: BIM, classi openBIM e ontologia dell\'ente
 from routers import bim_coordinamento  # AURA: BIM, gruppi di elementi, matrici, raggruppamento e ricontrollo delle interferenze
 from routers import bim_automazioni  # AURA: BIM, controlli automatici a ogni nuova versione, archivio degli IDS
@@ -272,6 +275,7 @@ def create_app(
     app.register_blueprint(webhook.bp)  # AURA: Archivi → Webhook
     app.register_blueprint(specialistica.bp)  # AURA: assistente specialistico per argomenti
     app.register_blueprint(chat_ai.bp)  # AURA: Chat AI sui dati
+    app.register_blueprint(macro_bozza.bp)  # AURA: bozze delle macro
     app.register_blueprint(ricerca_documenti.bp)  # A2: ricerca nel testo dei documenti
     app.register_blueprint(versioni.bp)  # R2 (MikeOSS): cronologia delle versioni
     app.register_blueprint(strumenti_mcp_esterni.bp)  # AURA A5: strumenti MCP e approvazioni
@@ -279,6 +283,7 @@ def create_app(
     app.register_blueprint(ccnl.bp)  # AURA: CCNL (Archivio del CNEL) e proposte per gli affidamenti
     app.register_blueprint(secondo_fattore.bp)  # AURA S1: secondo fattore degli amministratori
     app.register_blueprint(patrimonio_visure.bp)  # AURA: Patrimonio → Visure da SISTER
+    app.register_blueprint(patrimonio_cantieri.bp)  # AURA: fine lavori dei cantieri
     app.register_blueprint(patrimonio_catasto.bp)  # AURA: Identifica e catasto dell'ente
     app.register_blueprint(tabelle.bp)  # AURA: scaricamento delle tabelle
     app.register_blueprint(cpv.bp)  # AURA: vocabolario CPV (common/cpv/)
@@ -319,6 +324,8 @@ def create_app(
     app.register_blueprint(bim_codici.bp)  # AURA: BIM (codici di locali e asset)
     app.register_blueprint(bim_nuvole.bp)  # AURA: BIM (rilievi)
     app.register_blueprint(acdat.bp)  # AURA: BIM → ACDat (common/acdat)
+
+    app.register_blueprint(macro.bp)  # AURA: macro e procedure guidate
 
     log.info(
         "API avviata: LLM %s (%s), documenti %s, log %s",

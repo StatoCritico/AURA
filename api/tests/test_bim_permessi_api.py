@@ -55,7 +55,7 @@ async def oggetti(url: str, base, codice: str, sede: int, contratto: int) -> dic
         m, versioni = modello(db, base, e, sede, "Riservato", [[elemento(1, "IfcWall", "Muro")], [elemento(1, "IfcWall", "Muro 2")]])
         await db.flush()
         esiti = [{"chiave": "k1", "tipo": "rigido", "distanza_mm": -5, "a": {"modello": 0, "guid": f"{1:022d}"}, "b": {"modello": 0, "guid": f"{2:022d}"}}]
-        x = {k: nuovo() for k in ("caricamento", "vista", "ricerca", "segnalazione", "documento", "clash", "confronto", "ricontrollo", "giornale", "allegato", "gruppo",
+        x = {k: nuovo() for k in ("caricamento", "vista", "ricerca", "segnalazione", "documento", "commento", "clash", "confronto", "ricontrollo", "giornale", "allegato", "gruppo",
                                   "matrice", "ids", "automazione", "lente", "serie", "tavola", "revisione", "cartiglio", "stampa", "nuvola")}  # fmt: skip
         comuni = {"ente_id": e, "creato_da": chi}
         verifica = {**comuni, "versioni": versioni, "stato": "pronto", "riepilogo": {}, "esiti": V.comprimi(esiti)}
@@ -83,6 +83,7 @@ async def oggetti(url: str, base, codice: str, sede: int, contratto: int) -> dic
         await db.flush()
         db.add_all([
             M.BimEsitoStato(verifica_id=x["clash"], chiave="k1", segnalazione_id=x["segnalazione"]),
+            M.BimCommento(id=x["commento"], segnalazione_id=x["segnalazione"], testo="Riservato", autore=chi),
             BimSegnalazioneDocumento(id=x["documento"], segnalazione_id=x["segnalazione"], origine="allegato", nome="d.pdf", tipo="application/pdf", percorso="_segnalazioni/d.pdf"),
             M.BimGiornaleAllegato(id=x["allegato"], giornale_id=x["giornale"], nome="a.pdf", tipo="application/pdf", dimensione=1, sha256="0", percorso="_giornale/a.pdf"),
             BimMatriceProva(verifica_id=x["clash"], matrice_id=x["matrice"], coppia="c1", creato_il=ora),
@@ -141,7 +142,7 @@ class Permessi(unittest.TestCase):
             self.assertIn(testa, per, "rotta nuova: aggiungere un oggetto di prova")
         id_ = o[per[testa]] if testa in per else "1"
         for a, b in {"<id_>": id_, "<tipo>": "locali" if "/codici" in r else "versione", "<int:n>": "0", "<chiave>": "k1", "<allegato_id>": o["allegato"], "<coppia>": "c1",
-                     "<documento>": o["documento"], "<guid>": f"{1:022d}", "<impronta>": "i" * 36, "<int:da>": "0", "<int:a>": "12", "<tavola_id>": o["tavola"]}.items():  # fmt: skip
+                     "<documento>": o["documento"], "<guid>": f"{1:022d}", "<impronta>": "i" * 36, "<int:da>": "0", "<int:a>": "12", "<tavola_id>": o["tavola"], "<commento_id>": o["commento"]}.items():  # fmt: skip
             r = r.replace(a, b)
         self.assertNotIn("<", r)
         return P + r

@@ -49,7 +49,7 @@ async def produzioni():
             "da_controllare": [{"id": r["riga"].id, "impianto": nome_impianto(r["impianto"]), "controlli": r["controlli"]}
                                for r in d["righe"] if r["controlli"]],
             "mancanti": [nome_impianto(o) for o in d["mancanti"]],
-            "totali": {k: float(v) for k, v in d["totali"].items()}}  # fmt: skip
+            "totali": {k: float(v) for k, v in d["totali"].items()}, "in_costruzione": d["in_costruzione"]}  # fmt: skip
 
 
 @bp.post("/produzioni/prepara")

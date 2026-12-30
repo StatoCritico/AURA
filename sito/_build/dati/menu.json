@@ -3166,7 +3166,7 @@
    "chiave": "strumenti",
    "etichetta": "Strumenti",
    "icona": "build",
-   "descrizione": "Strumenti di uso quotidiano per tutti: da PDF a documento modificabile; ricerche senza risposta e feedback.",
+   "descrizione": "Strumenti di uso quotidiano per tutti: da PDF a documento modificabile; ricerche senza risposta e feedback; macro e procedure guidate.",
    "fonte": "frontend/src/lib/ui/strumenti/strumenti_page.dart",
    "schede": [
     {
@@ -3213,6 +3213,41 @@
        "chiave": "riepilogo",
        "etichetta": "Riepilogo",
        "descrizione": "Ricerche per mese, utenti interni e cittadini."
+      }
+     ]
+    },
+    {
+     "chiave": "macro",
+     "etichetta": "Macro",
+     "permesso": "strumenti.macro",
+     "icona_material": "playlist_play",
+     "descrizione": "Le macro dell'utente, le procedure guidate già pronte di ogni pagina e le esecuzioni.",
+     "chi": "Predefinito «Usa» per tutti i gruppi, «Inattivo» per i Visitatori. Vale per la scheda e per le procedure di Strumenti: «Mostra» solo quelle che leggono, «Inattivo» nessuna. Ogni altra voce ha la sua riga «Macro» nei Gruppi.",
+     "comandi": [
+      "Nuova macro",
+      "Duplica",
+      "Condividi con l'ente (amministratore)",
+      "Prova",
+      "Scrivi la bozza",
+      "Riprendi"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "mie",
+       "etichetta": "Le mie macro",
+       "descrizione": "Macro scritte dall'utente o condivise con l'ente; editor con controllo, operazioni, guida e assistente."
+      },
+      {
+       "chiave": "procedure",
+       "etichetta": "Procedure",
+       "descrizione": "Le procedure già pronte, per voce del menu: si leggono, si avviano e si duplicano."
+      },
+      {
+       "chiave": "esecuzioni",
+       "etichetta": "Esecuzioni",
+       "descrizione": "Le procedure avviate, con l'esito, e quelle in sospeso da riprendere."
       }
      ]
     }

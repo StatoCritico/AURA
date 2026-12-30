@@ -271,24 +271,33 @@ async def trova_operatore(db: AsyncSession, dati: dict, escluso: int | None = No
 
 async def importa_operatori(db: AsyncSession, utente: str | None, righe: Iterable[dict[str, str]]) -> dict:
     """Crea o aggiorna gli operatori delle righe nella tabella (i campi vuoti non
-    cancellano quelli presenti). Non fa il commit. Esito: {creati, aggiornati, scartati}."""
+    cancellano quelli presenti). Non fa il commit. Esito: {creati, aggiornati, invariati, scartati, differenze}: chi vuole solo
+    l'anteprima annulla la transazione."""
     validi, scarti = operatori_da_righe(righe)
-    creati = aggiornati = 0
-    for _, dati in validi:
+    creati = aggiornati = invariati = 0
+    differenze = []
+    for n, dati in validi:
         esistente = await trova_operatore(db, dati)
         if esistente is None:
             dati.setdefault("tipo", None)
             dati["tipo"] = dati["tipo"] or tipo_predefinito(dati)
             await scrittura.inserisci(db, Operatore, utente, dati)
             creati += 1
+            differenze.append({"riga": n, "nome": dati.get("denominazione"), "nuovo": True,
+                               "cambi": [{"campo": k, "prima": None, "dopo": v} for k, v in dati.items() if v is not None and k != "denominazione"]})
         else:
-            for k, v in dati.items():
-                if v is not None and k != "tipo":
-                    setattr(esistente, k, v)
+            cambi = [{"campo": k, "prima": getattr(esistente, k), "dopo": v} for k, v in dati.items()
+                     if v is not None and k != "tipo" and getattr(esistente, k) != v]  # fmt: skip
+            if not cambi:
+                invariati += 1
+                continue
+            differenze.append({"riga": n, "nome": esistente.denominazione, "nuovo": False, "cambi": cambi})
+            for c in cambi:
+                setattr(esistente, c["campo"], c["dopo"])
             scrittura.segna_modifica(esistente, utente)
             aggiornati += 1
         await db.flush()
-    return {"creati": creati, "aggiornati": aggiornati, "scartati": scarti}
+    return {"creati": creati, "aggiornati": aggiornati, "invariati": invariati, "scartati": scarti, "differenze": differenze}
 
 
 # --- Codice degli appalti ---------------------------------------------------------------------

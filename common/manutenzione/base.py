@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import String
@@ -104,6 +104,8 @@ class ConDocumenti:
 def data(v: Any) -> date | None:
     if v in (None, ""):
         return None
+    if isinstance(v, datetime):  # una data e ora non si confronta con una data
+        return v.date()
     return v if isinstance(v, date) else date.fromisoformat(str(v)[:10])
 
 

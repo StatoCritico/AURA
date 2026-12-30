@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
+import '../comune/avviso_costruzione.dart';
 import '../comuni.dart';
-import '../energia/sottoschede.dart' show dataItaliana, numeroItaliano;
+import '../energia/sottoschede.dart' show numeroItaliano;
 import '../patrimonio/pagina_tabella.dart';
 import 'comuni_pi.dart';
 import 'squadra.dart';
@@ -48,7 +49,7 @@ class SgsaAntincendio extends StatelessWidget {
           (schede, c) => FormazioneAntincendio(schede: schede, controller: c),
         ),
         SottoschedaPI(
-          const Scheda.testo('Piani di emergenza', suggerimento: 'Revisioni, determine e prossime revisioni'),
+          const Scheda.testo('Piani di emergenza', suggerimento: 'Revisioni e determine, con l\'esito delle verifiche di validità'),
           tabelle: const ['pi_piani_emergenza'],
           (schede, c) => PaginaTabella(
             tabella: 'pi_piani_emergenza',
@@ -82,6 +83,7 @@ class RiepilogoSquadre extends StatelessWidget {
           final incoerenti = (d['incoerenti'] as List).cast<Map<String, dynamic>>();
           final senza = d['senza_numero'] as int;
           return [
+            AvvisoCostruzione(d['in_costruzione']),
             for (final r in incoerenti)
               RigaApribile(
                 '${r['denominazione']}: tecnici e sanitari ${(r['errori'] as List).join(', ')}',
@@ -156,7 +158,8 @@ class _FormazioneAntincendioState extends State<FormazioneAntincendio> {
       );
 }
 
-/// Sedi soggette a SGSA senza piano di emergenza e piani con la revisione passata.
+/// Sedi soggette a SGSA senza piano di emergenza. Nessuna scadenza a tempo: i piani li gestisce un altro servizio e se sono
+/// ancora validi si controlla quando si rivede il documento di strategia.
 class ControlloPiani extends StatelessWidget {
   const ControlloPiani({super.key});
 
@@ -165,9 +168,9 @@ class ControlloPiani extends StatelessWidget {
         carica: _leggi(context, 'sgsa/piani'),
         contenuto: (context, d) {
           final senza = (d['senza_piano'] as List).cast<Map<String, dynamic>>();
-          final vecchi = (d['da_rivedere'] as List).cast<Map<String, dynamic>>();
           final sedi = d['sedi'] as int;
           return [
+            AvvisoCostruzione(d['in_costruzione']),
             if (sedi == 0) const Text('Nessuna sede in Squadre e CGE: il controllo dei piani parte da lì.'),
             if (sedi > 0 && senza.isEmpty)
               Text(sedi == 1 ? 'La sede soggetta a SGSA ha il piano di emergenza.' : 'Tutte le $sedi sedi soggette a SGSA hanno il piano di emergenza.'),
@@ -176,17 +179,7 @@ class ControlloPiani extends StatelessWidget {
               for (final s in senza)
                 RigaApribile('${s['sede']}', icona: Icons.warning_amber_outlined, colore: coloreAvviso(context)),
             ],
-            if (vecchi.isNotEmpty) ...[
-              Text('Revisione passata: ${vecchi.length}', style: Theme.of(context).textTheme.titleSmall),
-              for (final p in vecchi)
-                RigaApribile(
-                  '${p['sede']}: revisione prevista il ${dataItaliana(p['prossima_revisione'])} '
-                  '(${traGiorni(p['giorni'] as int)})',
-                  icona: Icons.error_outline,
-                  colore: Theme.of(context).colorScheme.error,
-                  onTap: apriRiga(context, 'pi_piani_emergenza', p['id'] as int?),
-                ),
-            ],
+            if (sedi > 0) const Text('Se un piano è ancora valido si controlla quando si rivede il documento di strategia: l\'esito è nella nota del piano.'),
           ];
         },
       );

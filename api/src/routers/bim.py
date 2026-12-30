@@ -72,6 +72,7 @@ from common.dati_ente.modelli import Ambito, Comune, Contratto, Padiglione, Sede
 from common.documenti import DocumentiError
 from common.models import Ruolo
 from common.patrimonio import mappa as MAPPA
+from common.patrimonio.in_costruzione import segnata
 from common.relazioni import html_relazione
 
 log = logging.getLogger("atti_api.bim")
@@ -217,7 +218,7 @@ async def sedi():
                             Sede.indirizzo.ilike(p, escape="\\"), Sede.localita.ilike(p, escape="\\"), Sede.comune_id.in_(comuni)))  # fmt: skip
     righe = (await dbn.scalars(q.order_by(Sede.codice).limit(2000))).all()
     comuni = await _righe(Comune, {s.comune_id for s in righe if s.comune_id})
-    return [{"id": s.id, "codice": s.codice, "nome": s.denominazione,
+    return [{"id": s.id, "codice": s.codice, "nome": s.denominazione, "in_costruzione": segnata(s),
              "comune": comuni[s.comune_id].denominazione if s.comune_id in comuni else None,
              "ambito": ambiti[s.ambito_id].nome if s.ambito_id in ambiti else None, "ambito_id": s.ambito_id,
              "comune_id": s.comune_id, "livello": s.categoria if s.categoria in ("ospedale", "distretto") else "territorio",
@@ -961,7 +962,7 @@ def _segnalazione_out(s: BimSegnalazione, commenti: int = 0) -> dict[str, Any]:
 
 
 def _commento_out(c: BimCommento) -> dict[str, Any]:
-    return {k: _iso(getattr(c, k)) for k in ("id", "guid", "testo", "vista_guid", "autore", "data")}
+    return {k: _iso(getattr(c, k)) for k in ("id", "guid", "testo", "vista_guid", "autore", "data")} | {"mio": c.autore == utente().username}
 
 
 async def _segnalazione(id_: str) -> BimSegnalazione:

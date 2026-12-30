@@ -1,0 +1,786 @@
+# Trasparenza → Verifiche ANAC: analisi, schede, documenti salvati, lavori, procedimenti dell'art. 35.
+
+procedura trasparenza.verifiche_anac.pagina
+titolo "Verifica una pagina di Amministrazione trasparente"
+descrizione "Confronta una pagina del sito con gli schemi ANAC che scegli, aspetta il risultato e lo salva fra i documenti. Controlla anche più sezioni insieme."
+pagine trasparenza.verifiche_anac, "trasparenza.verifiche_anac#Analisi", trasparenza
+permesso usa
+durata 15
+
+esegui trasparenza.schemi come schemi
+scegli schema "Che obbligo riguarda la pagina?" da schemi etichetta "{{voce.articolo}} – {{voce.titolo}}" obbligatorio
+imposta schemi = nullo
+imposta controlli = [{id: schema.id, titolo: schema.titolo}]
+se non vuoto(schema.audit)
+  scegli scelti "Quali parti dello schema vuoi controllare?" da schema.audit etichetta "{{voce.titolo}}" multiplo obbligatorio aiuto "Una analisi per ogni parte"
+  imposta controlli = scelti
+  imposta scelti = nullo
+fine
+imposta schema = nullo
+chiedi url testo "Indirizzo della pagina" obbligatorio formato "^https?://[^ ]+$" massimo 2000
+chiedi documenti si_no "Leggo anche i documenti collegati alla pagina?" predefinito vero aiuto "Più completo ma più lento: fino a 10 documenti"
+chiedi pubblicazione data "Data di pubblicazione dei dati" aiuto "Se la conosci: serve per dire se la pubblicazione è tempestiva" massimo oggi()
+chiedi note testo_lungo "Note per l'analisi" massimo 5000 aiuto "Facoltative: per esempio che cosa manca di proposito"
+imposta avviati = []
+per ogni c in controlli
+  esegui trasparenza.nuova_analisi corpo {controllo: c.id, url: url, analizza_documenti: documenti, max_documenti: 10, note: se_vuoto(note, ""), data_pubblicazione: se_vuoto(data_it(pubblicazione), "")} come lavoro
+  imposta avviati = avviati + [{id: lavoro.id, titolo: lavoro.titolo}]
+fine
+mostra "{{lunghezza(avviati)}} analisi avviate. Aspetto il risultato: se chiudi, continuano e le ritrovi in «Analisi avviate»."
+imposta esiti = []
+per ogni a in avviati
+  prova
+    attendi trasparenza.lavoro percorso {lavoro_id: a.id} come fatto finche fatto.stato in ["COMPLETATA", "ERRORE"] ogni 10 massimo 1800
+    se fatto.stato = "COMPLETATA"
+      esegui trasparenza.salva_documento corpo {descrizione: "Analisi {{a.titolo}} del {{data_it(oggi())}}", html: fatto.risultato.html, tipo: "ANALISI"} come documento
+      imposta esiti = esiti + [{titolo: a.titolo, esito: se_vuoto(documento.esito, "vedi il documento"), nota: "Salvata fra i Risultati"}]
+    altrimenti
+      imposta esiti = esiti + [{titolo: a.titolo, esito: "Non riuscita", nota: fatto.errore}]
+    fine
+  se errore
+    imposta esiti = esiti + [{titolo: a.titolo, esito: "Non pronta", nota: errore.messaggio}]
+  fine
+  imposta fatto = nullo
+fine
+tabella esiti titolo "Esito delle analisi" colonne {"Controllo": "titolo", "Esito": "esito", "Nota": "nota"}
+mostra "Il giudizio è una proposta dell'intelligenza artificiale: apri i documenti in Risultati e verificali prima di usarli."
+
+
+procedura trasparenza.verifiche_anac.documenti
+titolo "Verifica dei documenti prima di pubblicarli"
+descrizione "Carichi i file da pubblicare, scegli lo schema ANAC e ottieni l'analisi di che cosa manca, salvata fra i documenti."
+pagine "trasparenza.verifiche_anac#Analisi", trasparenza.verifiche_anac
+permesso usa
+durata 10
+
+esegui trasparenza.schemi come schemi
+scegli schema "Che obbligo riguardano i documenti?" da schemi etichetta "{{voce.articolo}} – {{voce.titolo}}" obbligatorio
+imposta schemi = nullo
+imposta controllo = schema.id
+se non vuoto(schema.audit)
+  scegli controllo "Quale parte dello schema?" da schema.audit valore "id" etichetta "{{voce.titolo}}" obbligatorio
+fine
+imposta schema = nullo
+carica file "I documenti da verificare" tipi "pdf, doc, docx, odt, xls, xlsx, ods, csv, xml, json" multiplo obbligatorio aiuto "Al massimo 10 file"
+chiedi adozione data "Data di adozione dell'atto" aiuto "Facoltativa" massimo oggi()
+chiedi note testo_lungo "Note per l'analisi" massimo 5000
+esegui trasparenza.nuova_analisi modulo {controllo: controllo, dati: {controllo: controllo, note: se_vuoto(note, ""), data_adozione: se_vuoto(data_it(adozione), "")}} file {file: file} come lavoro
+mostra "Analisi avviata: {{lavoro.titolo}}. Se chiudi, continua e la ritrovi in «Analisi avviate»."
+prova
+  attendi trasparenza.lavoro percorso {lavoro_id: lavoro.id} come fatto finche fatto.stato in ["COMPLETATA", "ERRORE"] ogni 10 massimo 1800
+se errore
+  termina "L'analisi non è ancora pronta: la trovi in «Analisi avviate»."
+fine
+se fatto.stato = "ERRORE"
+  fallisci "Analisi non riuscita: {{fatto.errore}}. Puoi riprovarla da «Analisi avviate»."
+fine
+esegui trasparenza.salva_documento corpo {descrizione: "Analisi {{lavoro.titolo}} del {{data_it(oggi())}}", html: fatto.risultato.html, tipo: "ANALISI"} come documento
+apri "trasparenza.verifiche_anac#Risultati"
+mostra "Analisi salvata fra i Risultati{{se_vuoto(", esito: " + documento.esito, "")}}. Verificala prima di pubblicare: è una proposta dell'intelligenza artificiale."
+
+
+procedura trasparenza.verifiche_anac.scheda
+titolo "Compila una scheda ANAC da pubblicare"
+descrizione "Fa le domande dello schema che scegli, una riga alla volta, genera la scheda, la salva e la prepara in Word o PDF."
+pagine "trasparenza.verifiche_anac#Schede", trasparenza.verifiche_anac
+permesso usa
+durata 10
+
+esegui trasparenza.schemi come schemi
+scegli schema "Quale scheda?" da schemi etichetta "{{voce.articolo}} – {{voce.titolo}}" obbligatorio
+imposta schemi = nullo
+imposta parametri_scelti = {}
+per ogni p in schema.parametri
+  scegli valore "{{p.etichetta}}" da p.opzioni valore "valore" etichetta "{{voce.etichetta}}" obbligatorio
+  imposta parametri_scelti = con(parametri_scelti, {"{{p.id}}": valore})
+fine
+# le sezioni previste per i parametri scelti; quelle con elenchi dentro le righe si compilano nella pagina
+imposta sezioni = []
+imposta a_pagina = []
+per ogni s in schema.sezioni
+  imposta prevista = vero
+  per ogni k in chiavi(s.visibile_se)
+    se parametri_scelti[k] non in s.visibile_se[k]
+      imposta prevista = falso
+    fine
+  fine
+  se prevista
+    se "elenco" in estrai(s.campi, "tipo") o "iban" in estrai(s.campi, "tipo")
+      imposta a_pagina = a_pagina + [s.titolo]
+    altrimenti
+      imposta sezioni = sezioni + [s]
+    fine
+  fine
+fine
+se non vuoto(a_pagina)
+  mostra "Da compilare nella pagina Schede, perché hanno elenchi dentro le righe o conti: {{unisci(a_pagina, "; ")}}."
+fine
+se vuoto(sezioni)
+  apri "trasparenza.verifiche_anac#Schede"
+  termina "Questa scheda si compila nella pagina: scegli il documento in «Tipo di documento» e, se i dati sono già sul sito, usa «Precompila da pagina web o documento»."
+fine
+scegli sezione "Quale sezione?" da sezioni etichetta "{{voce.titolo}}" obbligatorio
+imposta sezioni = nullo
+imposta righe = []
+imposta ancora = vero
+mentre ancora
+  mostra "{{sezione.etichetta_elemento}} {{lunghezza(righe) + 1}}"
+  imposta riga = {}
+  per ogni c in sezione.campi
+    imposta visibile = vero
+    per ogni k in chiavi(c.visibile_se)
+      se se_vuoto(riga[k], parametri_scelti[k]) non in c.visibile_se[k]
+        imposta visibile = falso
+      fine
+    fine
+    se visibile
+      imposta valore = nullo
+      imposta nome_campo = c.etichetta
+      se c.obbligatorio
+        imposta nome_campo = "{{c.etichetta}} *"
+      fine
+      imposta da_chiedere = vero
+      mentre da_chiedere
+        se c.tipo = "scelta"
+          imposta opzioni = c.opzioni
+          se non vuoto(c.opzioni_da)
+            imposta opzioni = c.opzioni_per[riga[c.opzioni_da]]
+          fine
+          scegli valore "{{nome_campo}}" da opzioni aiuto "{{c.descrizione}}"
+        altrimenti se c.tipo = "data"
+          chiedi valore data "{{nome_campo}}" aiuto "{{c.descrizione}}"
+          se non vuoto(valore)
+            imposta pezzi = dividi(data_it(valore), "/")
+            imposta valore = unisci(pezzi, c.separatore_data)
+          fine
+        altrimenti se c.tipo = "testo_lungo"
+          chiedi valore testo_lungo "{{nome_campo}}" aiuto "{{c.descrizione}}"
+        altrimenti se c.tipo = "url"
+          chiedi valore testo "{{nome_campo}}" formato "^https?://[^ ]+$" aiuto "{{c.descrizione}} Indirizzo che comincia con http:// o https://"
+        altrimenti se c.tipo = "importo"
+          chiedi valore testo "{{nome_campo}}" formato "^-?(0|[1-9][0-9]{0,2}([.][0-9]{3}){0,5}),[0-9]{2}$" aiuto "{{c.descrizione}} Per esempio 1.234,56"
+        altrimenti se c.tipo = "email"
+          chiedi valore testo "{{nome_campo}}" formato "^[^@ ]+@[^@ ]+[.][A-Za-z]{2,20}$" aiuto "{{c.descrizione}} Per esempio ufficio@esempio.it"
+        altrimenti se c.tipo = "telefono"
+          chiedi valore testo "{{nome_campo}}" formato "^[+]?[0-9][0-9 ./-]{4,20}$" aiuto "{{c.descrizione}} Solo cifre e spazi"
+        altrimenti se c.tipo = "anno"
+          chiedi valore testo "{{nome_campo}}" formato "^(19|20)[0-9]{2}$" aiuto "{{c.descrizione}} Quattro cifre"
+        altrimenti
+          chiedi valore testo "{{nome_campo}}" aiuto "{{c.descrizione}}"
+        fine
+        imposta da_chiedere = c.obbligatorio e vuoto(valore)
+        se da_chiedere
+          avviso "«{{c.etichetta}}» è obbligatorio."
+        fine
+      fine
+      se non vuoto(valore)
+        imposta riga = con(riga, {"{{c.id}}": valore})
+      fine
+    fine
+  fine
+  imposta righe = righe + [riga]
+  imposta ancora = falso
+  se sezione.ripetibile
+    chiedi ancora si_no "Aggiungo un'altra riga ({{sezione.etichetta_elemento}})?" predefinito falso
+  fine
+fine
+imposta dati = {pdf_type: schema.id, ambito_soggettivo: "TENUTO", parametri: parametri_scelti, sezione: sezione.id, righe: righe}
+prova
+  esegui trasparenza.genera_scheda corpo dati come scheda
+se errore
+  tabella righe titolo "Dati scritti finora" colonne {"Dati": "{{testo(voce)}}"}
+  fallisci "La scheda non si può generare. {{errore.messaggio}}"
+fine
+chiedi nome testo "Nome del documento" obbligatorio predefinito "{{sezione.titolo}} {{data_it(oggi())}}" massimo 200
+esegui trasparenza.salva_documento corpo {descrizione: nome, html: scheda.html, tipo: "SCHEDA", dati_schema: dati} come documento
+mostra "Scheda «{{nome}}» salvata fra i Risultati."
+scegli formato "Ti serve anche il file?" da [{v: "docx", etichetta: "Word"}, {v: "pdf", etichetta: "PDF"}] valore "v" aiuto "Nessuna scelta: no"
+se non vuoto(formato)
+  esegui trasparenza.esporta corpo {html: scheda.html, nome: nome, formato: formato} come foglio
+  scarica foglio "{{nome}}"
+fine
+apri "trasparenza.verifiche_anac#Risultati"
+
+
+procedura trasparenza.verifiche_anac.precompila
+titolo "Prepara una scheda dai dati già pubblicati"
+descrizione "Legge una pagina o dei documenti, ne ricava i dati dello schema che scegli e genera la scheda, da rivedere prima di pubblicarla."
+pagine "trasparenza.verifiche_anac#Schede"
+permesso usa
+durata 10
+
+esegui trasparenza.schemi come schemi
+scegli schema "Quale scheda?" da schemi etichetta "{{voce.articolo}} – {{voce.titolo}}" obbligatorio
+imposta schemi = nullo
+imposta variante = nullo
+se non vuoto(schema.audit)
+  scegli variante "Quale parte dello schema?" da schema.audit valore "id" etichetta "{{voce.titolo}}" obbligatorio
+fine
+scegli fonte "Da dove prendo i dati?" da [{v: "pagina", etichetta: "Da una pagina del sito"}, {v: "file", etichetta: "Da documenti che carico"}] valore "v" obbligatorio predefinito "pagina"
+se fonte = "pagina"
+  chiedi url testo "Indirizzo della pagina" obbligatorio formato "^https?://[^ ]+$" massimo 2000
+  esegui trasparenza.nuova_estrazione corpo {schema_id: schema.id, variante: variante, url: url, analizza_documenti: vero} come lavoro
+altrimenti
+  carica file "I documenti" tipi "pdf, doc, docx, odt, xls, xlsx, ods, csv, xml, json" multiplo obbligatorio aiuto "Al massimo 10 file"
+  esegui trasparenza.nuova_estrazione modulo {schema_id: schema.id, dati: {schema_id: schema.id, variante: variante}} file {file: file} come lavoro
+fine
+mostra "Lettura avviata: ci vuole qualche minuto."
+attendi trasparenza.lavoro percorso {lavoro_id: lavoro.id} come fatto finche fatto.stato in ["COMPLETATA", "ERRORE"] ogni 10 massimo 1800
+se fatto.stato = "ERRORE"
+  fallisci "Lettura non riuscita: {{fatto.errore}}"
+fine
+imposta dati = fatto.risultato.dati
+per ogni a in fatto.risultato.avvisi
+  avviso "{{a}}"
+fine
+se vuoto(dati.sezione) o vuoto(dati.righe)
+  apri "trasparenza.verifiche_anac#Schede"
+  termina "Non ho trovato dati da mettere nella scheda: compilala nella pagina Schede."
+fine
+# una tabella con le sole colonne che hanno un valore, con i nomi dello schema
+imposta sezione = trova(schema.sezioni, "id", dati.sezione)
+imposta letti = []
+imposta n = 0
+per ogni r in dati.righe
+  imposta n = n + 1
+  per ogni c in sezione.campi
+    se non vuoto(r[c.id])
+      imposta letti = letti + [{n: n, campo: c.etichetta, valore: testo(r[c.id])}]
+    fine
+  fine
+fine
+tabella letti titolo "Dati letti: {{sezione.titolo}}" colonne {"Riga": "n", "Dato": "campo", "Valore": "valore"}
+conferma "I dati li ha trascritti l'intelligenza artificiale: li hai confrontati con l'originale e genero la scheda?"
+prova
+  esegui trasparenza.genera_scheda corpo dati come scheda
+se errore
+  apri "trasparenza.verifiche_anac#Schede"
+  termina "Mancano dei dati: {{errore.messaggio}}\nCompleta la scheda nella pagina con «Precompila da pagina web o documento», che ripete la lettura e ti lascia correggere."
+fine
+esegui trasparenza.salva_documento corpo {descrizione: "{{sezione.titolo}} {{data_it(oggi())}}", html: scheda.html, tipo: "SCHEDA", dati_schema: dati} come documento
+apri "trasparenza.verifiche_anac#Risultati"
+mostra "Scheda «{{documento.descrizione}}» salvata fra i Risultati: aprila per ritoccarla e scaricarla."
+
+
+procedura trasparenza.verifiche_anac.scheda_procedimenti
+titolo "Genera la scheda dei procedimenti (art. 35)"
+descrizione "Prende i procedimenti già completi in AURA, genera la scheda ANAC dell'art. 35, la salva e scarica anche i dati aperti."
+pagine "trasparenza.verifiche_anac#Schede", "trasparenza.verifiche_anac#Procedimenti"
+permesso usa
+durata 3
+
+esegui trasparenza.procedimenti_mappatura come tutti
+se vuoto(tutti)
+  termina "In AURA non c'è ancora nessun procedimento: importali o creali prima."
+fine
+imposta pronti = []
+imposta incompleti = []
+per ogni p in tutti
+  se vuoto(p.mancanti)
+    imposta pronti = pronti + [p]
+  altrimenti
+    imposta incompleti = incompleti + [p]
+  fine
+fine
+se non vuoto(incompleti)
+  tabella incompleti titolo "Procedimenti da completare prima" colonne {"Codice": "codice", "Procedimento": "denominazione", "Che cosa manca": "mancanti"}
+fine
+se vuoto(pronti)
+  termina "Nessun procedimento è completo: usa «Completa i dati di un procedimento»."
+fine
+scegli scelti "Procedimenti da mettere nella scheda" da pronti etichetta "{{voce.codice}} – {{voce.denominazione}}" multiplo obbligatorio predefinito pronti
+imposta dati = {pdf_type: "ART_35", ambito_soggettivo: "TENUTO", parametri: {}, sezione: "PROCEDIMENTI", righe: estrai(scelti, "elemento")}
+esegui trasparenza.genera_scheda corpo dati come scheda
+imposta nome = "Tipologie di procedimento {{data_it(oggi())}}"
+esegui trasparenza.salva_documento corpo {descrizione: nome, html: scheda.html, tipo: "SCHEDA", dati_schema: dati}
+esegui trasparenza.esporta_scheda parametri {formato: "csv", nome: "procedimenti-art-35"} corpo dati come aperti
+scarica aperti "Procedimenti art. 35 dati aperti"
+apri "trasparenza.verifiche_anac#Risultati"
+mostra "Scheda «{{nome}}» con {{lunghezza(scelti)}} procedimenti salvata fra i Risultati. Restano fuori {{lunghezza(incompleti)}} procedimenti incompleti."
+
+
+procedura trasparenza.verifiche_anac.scarica
+titolo "Scarica più documenti in una volta"
+descrizione "Prepara in Word o PDF i documenti salvati che scegli, uno dopo l'altro."
+pagine "trasparenza.verifiche_anac#Risultati", trasparenza.verifiche_anac
+permesso usa
+durata 3
+
+esegui trasparenza.elenco_documenti come documenti
+se vuoto(documenti)
+  termina "Non ci sono documenti salvati."
+fine
+scegli scelti "Quali documenti?" da documenti etichetta "{{data_it(voce.updated_at)}} – {{voce.descrizione}}" multiplo obbligatorio aiuto "Dal più recente"
+scegli formato "In che formato?" da [{v: "docx", etichetta: "Word"}, {v: "pdf", etichetta: "PDF"}] valore "v" obbligatorio predefinito "pdf"
+imposta fatti = 0
+per ogni d in scelti
+  esegui trasparenza.documento percorso {documento_id: d.id} come pieno
+  prova
+    esegui trasparenza.esporta corpo {html: pieno.html, nome: d.descrizione, formato: formato} come foglio
+    scarica foglio "{{d.descrizione}}"
+    imposta fatti = fatti + 1
+  se errore
+    avviso "{{d.descrizione}}: non convertito. {{errore.messaggio}}"
+  fine
+fine
+mostra "{{fatti}} documenti pronti su {{lunghezza(scelti)}}."
+
+
+procedura trasparenza.verifiche_anac.verbale
+titolo "Prepara il verbale di validazione"
+descrizione "Mette insieme le analisi e le schede che scegli in un verbale da completare e far firmare a chi valida."
+pagine "trasparenza.verifiche_anac#Risultati"
+permesso usa
+durata 3
+
+esegui trasparenza.elenco_documenti come documenti
+imposta utili = []
+per ogni d in documenti
+  se d.tipo != "VERBALE"
+    imposta utili = utili + [d]
+  fine
+fine
+se vuoto(utili)
+  termina "Non ci sono analisi o schede salvate da mettere nel verbale."
+fine
+scegli scelti "Documenti del verbale, dal più recente" da utili valore "id" etichetta "{{data_it(voce.updated_at)}} – {{voce.descrizione}}{{se_vuoto(" (" + voce.esito + ")", "")}}" multiplo obbligatorio
+esegui trasparenza.verbale corpo {documenti: scelti} come verbale
+chiedi nome testo "Nome del verbale" obbligatorio predefinito "Verbale di validazione {{data_it(oggi())}}" massimo 255
+esegui trasparenza.salva_documento corpo {descrizione: nome, html: verbale.html, tipo: "VERBALE"}
+prova
+  esegui trasparenza.esporta corpo {html: verbale.html, nome: nome, formato: "docx"} come foglio
+  scarica foglio "{{nome}}"
+se errore
+  avviso "Il file Word non è pronto: {{errore.messaggio}} Il verbale è comunque salvato."
+fine
+apri "trasparenza.verifiche_anac#Risultati"
+mostra "Verbale «{{nome}}» salvato con {{lunghezza(scelti)}} documenti. Va completato e firmato da chi valida: AURA non lo firma."
+
+
+procedura trasparenza.verifiche_anac.esiti
+titolo "Riepilogo degli esiti delle verifiche"
+descrizione "Elenca i documenti salvati con tipo, esito, autore e data, e dice quanti sono da rifare perché vecchi."
+pagine "trasparenza.verifiche_anac#Risultati", "trasparenza.verifiche_anac#Analisi avviate"
+permesso mostra
+durata 1
+
+esegui trasparenza.elenco_documenti come documenti
+se vuoto(documenti)
+  termina "Non ci sono documenti salvati."
+fine
+chiedi mesi numero "Dopo quanti mesi una verifica è da rifare?" obbligatorio predefinito 12 minimo 1 massimo 60
+imposta limite = aggiungi_mesi(oggi(), 0 - mesi)
+imposta righe = []
+imposta vecchie = 0
+per ogni d in documenti
+  imposta stato = "Recente"
+  se d.tipo = "ANALISI" e giorni_fra(d.created_at, limite) > 0
+    imposta stato = "Da rifare"
+    imposta vecchie = vecchie + 1
+  fine
+  imposta righe = righe + [con(d, {stato: stato})]
+fine
+tabella righe titolo "Documenti e verifiche" colonne {"Documento": "descrizione", "Tipo": "tipo", "Esito": "esito", "Autore": "autore", "Creato il": "created_at", "Situazione": "stato"}
+mostra "{{lunghezza(documenti)}} documenti, {{vecchie}} analisi più vecchie di {{mesi}} mesi."
+
+
+procedura trasparenza.verifiche_anac.riprova
+titolo "Riprova le analisi non riuscite"
+descrizione "Mostra perché le analisi si sono fermate, rimette in coda quelle che scegli e aspetta il risultato."
+pagine "trasparenza.verifiche_anac#Analisi avviate", "trasparenza.verifiche_anac#Analisi"
+permesso usa
+durata 10
+
+esegui trasparenza.elenco_lavori come lavori
+imposta ferme = filtra(lavori, "stato", "ERRORE")
+se vuoto(ferme)
+  imposta attive = lunghezza(filtra(lavori, "stato", "IN_CODA")) + lunghezza(filtra(lavori, "stato", "IN_CORSO"))
+  termina "Nessuna analisi non riuscita. In coda o in corso: {{attive}}."
+fine
+tabella ferme titolo "Analisi non riuscite" colonne {"Analisi": "titolo", "Fonte": "fonte", "Avviata il": "created_at", "Motivo": "errore"}
+scegli scelte "Quali riprovo?" da ferme etichetta "{{voce.titolo}} – {{voce.fonte}}" multiplo obbligatorio predefinito ferme aiuto "Se il motivo è un indirizzo sbagliato conviene una nuova analisi"
+imposta ripartite = []
+per ogni l in scelte
+  prova
+    esegui trasparenza.riprova_lavoro percorso {lavoro_id: l.id}
+    imposta ripartite = ripartite + [l]
+  se errore
+    avviso "{{l.titolo}}: {{errore.messaggio}}"
+  fine
+fine
+per ogni l in ripartite
+  prova
+    attendi trasparenza.lavoro percorso {lavoro_id: l.id} come fatto finche fatto.stato in ["COMPLETATA", "ERRORE"] ogni 10 massimo 1800
+    se fatto.stato = "COMPLETATA"
+      mostra "{{l.titolo}}: riuscita. Si apre da «Analisi avviate»."
+    altrimenti
+      avviso "{{l.titolo}}: ancora non riuscita. {{fatto.errore}}"
+    fine
+  se errore
+    mostra "{{l.titolo}}: ancora in lavorazione."
+  fine
+  imposta fatto = nullo
+fine
+
+
+procedura trasparenza.verifiche_anac.archivia
+titolo "Salva le analisi finite e svuota l'elenco"
+descrizione "Salva fra i documenti le analisi concluse che scegli e, se vuoi, le toglie dall'elenco di quelle avviate."
+pagine "trasparenza.verifiche_anac#Analisi avviate"
+permesso usa
+durata 3
+
+esegui trasparenza.elenco_lavori come lavori
+imposta finite = filtra(lavori, "stato", "COMPLETATA")
+se vuoto(finite)
+  termina "Nessuna analisi conclusa nell'elenco."
+fine
+scegli scelte "Quali analisi salvo fra i documenti?" da finite etichetta "{{data_it(voce.completato_il)}} – {{voce.titolo}} – {{voce.fonte}}" multiplo obbligatorio
+imposta salvate = []
+per ogni l in scelte
+  esegui trasparenza.lavoro percorso {lavoro_id: l.id} come pieno
+  prova
+    esegui trasparenza.salva_documento corpo {descrizione: "Analisi {{l.titolo}} del {{data_it(l.completato_il)}}", html: pieno.risultato.html, tipo: "ANALISI"}
+    imposta salvate = salvate + [l]
+  se errore
+    avviso "{{l.titolo}}: non salvata. {{errore.messaggio}}"
+  fine
+  imposta pieno = nullo
+fine
+mostra "{{lunghezza(salvate)}} analisi salvate fra i Risultati."
+chiedi togli si_no "Le tolgo dall'elenco delle analisi avviate?" predefinito vero
+se togli
+  per ogni l in salvate
+    esegui trasparenza.elimina_lavoro percorso {lavoro_id: l.id}
+  fine
+fine
+apri "trasparenza.verifiche_anac#Risultati"
+
+
+procedura trasparenza.procedimenti.mancanti
+titolo "Dati mancanti dei procedimenti (art. 35)"
+descrizione "Elenca i procedimenti incompleti con che cosa manca, e quali dati mancano più spesso."
+pagine "trasparenza.verifiche_anac#Procedimenti", "trasparenza.anticorruzione#Catalogo", trasparenza.verifiche_anac
+permesso mostra
+durata 1
+
+esegui trasparenza.procedimenti_mappatura come tutti
+se vuoto(tutti)
+  termina "Non c'è ancora nessun procedimento."
+fine
+imposta incompleti = []
+imposta voci = []
+per ogni p in tutti
+  se non vuoto(p.mancanti)
+    imposta incompleti = incompleti + [con(p, {quanti: lunghezza(p.mancanti), elemento: nullo})]
+    imposta voci = voci + p.mancanti
+  fine
+fine
+se vuoto(incompleti)
+  termina "I {{lunghezza(tutti)}} procedimenti hanno tutti i dati dell'art. 35."
+fine
+imposta frequenti = []
+per ogni m in unici(voci)
+  imposta quante = 0
+  per ogni p in incompleti
+    se m in p.mancanti
+      imposta quante = quante + 1
+    fine
+  fine
+  imposta frequenti = frequenti + [{dato: m, quante: quante}]
+fine
+tabella ordina(incompleti, "quanti", vero) titolo "Procedimenti incompleti" colonne {"Codice": "codice", "Procedimento": "denominazione", "Struttura": "struttura", "Dati mancanti": "quanti", "Quali": "mancanti"}
+tabella ordina(frequenti, "quante", vero) titolo "Dati che mancano più spesso" colonne {"Dato": "dato", "Procedimenti": "quante"}
+mostra "{{lunghezza(incompleti)}} procedimenti incompleti su {{lunghezza(tutti)}}. Telefono, PEC e responsabile degli uffici vengono dalle strutture: se mancano a tanti, completali in Amministrazione → Organizzazione → Dati strutture."
+
+
+procedura trasparenza.procedimenti.completa
+titolo "Completa i dati di un procedimento"
+descrizione "Chiede solo i dati principali che mancano a un procedimento (uffici, termine, norma, tutele) e li salva."
+pagine "trasparenza.verifiche_anac#Procedimenti", "trasparenza.anticorruzione#Catalogo"
+permesso usa
+durata 5
+
+# con l'anticorruzione attiva i procedimenti li scrive il RPCT nel suo catalogo: stesso archivio, rotta diversa
+esegui trasparenza.pubblicazione_procedimenti come gestione
+esegui trasparenza.procedimenti come procedimenti
+imposta incompleti = []
+per ogni p in procedimenti
+  se non vuoto(p.art35_mancanti)
+    imposta incompleti = incompleti + [con(p, {scheda_art35: nullo})]
+  fine
+fine
+imposta procedimenti = nullo
+se vuoto(incompleti)
+  termina "Nessun procedimento da completare."
+fine
+scegli p "Quale procedimento?" da incompleti etichetta "{{voce.codice}} – {{voce.denominazione}} (mancano {{lunghezza(voce.art35_mancanti)}} dati)" obbligatorio
+imposta incompleti = nullo
+esegui ente.elenco_strutture come tutte
+imposta strutture = filtra(tutte, "attiva", vero)
+imposta a35 = se_vuoto(p.art35, {})
+mostra "Mancano: {{unisci(p.art35_mancanti, "; ")}}"
+imposta si_o_no = [{v: "SI", etichetta: "Sì"}, {v: "NO", etichetta: "No"}]
+imposta struttura_id = p.struttura_id
+se vuoto(struttura_id)
+  scegli struttura_id "Ufficio responsabile dell'istruttoria" da strutture valore "id" etichetta "{{voce.codice}} – {{voce.descrizione}}" aiuto "Telefono, e-mail e PEC si prendono dai recapiti della struttura"
+fine
+imposta termine = p.termine_conclusione
+se vuoto(termine)
+  chiedi termine testo "Termine di conclusione" massimo 255 aiuto "Per esempio: 30 giorni dalla domanda"
+fine
+imposta norma = p.norma_riferimento
+se vuoto(norma)
+  chiedi norma testo_lungo "Riferimenti normativi"
+fine
+imposta descrizione = p.descrizione
+se vuoto(descrizione)
+  chiedi descrizione testo_lungo "Breve descrizione del procedimento"
+fine
+se vuoto(a35.tipologia)
+  chiedi v testo "Tipologia di procedimento" massimo 255
+  imposta a35 = con(a35, {tipologia: v})
+fine
+se vuoto(a35.istanza_di_parte)
+  scegli v "Comincia con una domanda dell'interessato?" da si_o_no valore "v"
+  imposta a35 = con(a35, {istanza_di_parte: v})
+fine
+se a35.istanza_di_parte = "SI"
+  se vuoto(a35.ist_struttura_id)
+    scegli v "Ufficio per informazioni e domande" da strutture valore "id" etichetta "{{voce.codice}} – {{voce.descrizione}}" predefinito struttura_id
+    imposta a35 = con(a35, {ist_struttura_id: v})
+  fine
+  se vuoto(a35.ist_modulistica)
+    chiedi v testo "Indirizzo della pagina con la modulistica" formato "^https?://[^ ]+$" massimo 2048
+    imposta a35 = con(a35, {ist_modulistica: v})
+  fine
+fine
+se vuoto(a35.modalita_info)
+  chiedi v testo_lungo "Come si hanno informazioni su una pratica in corso?" massimo 5000
+  imposta a35 = con(a35, {modalita_info: v})
+fine
+se vuoto(a35.dichiarazione_sostitutiva)
+  scegli v "Il provvedimento si può sostituire con una dichiarazione dell'interessato?" da si_o_no valore "v"
+  imposta a35 = con(a35, {dichiarazione_sostitutiva: v})
+fine
+se vuoto(a35.silenzio_assenso)
+  scegli v "Vale il silenzio assenso?" da si_o_no valore "v"
+  imposta a35 = con(a35, {silenzio_assenso: v})
+fine
+se vuoto(a35.strumenti_tutela)
+  chiedi v testo_lungo "Strumenti di tutela dell'interessato" massimo 5000 aiuto "Per esempio: ricorso al TAR entro 60 giorni"
+  imposta a35 = con(a35, {strumenti_tutela: v})
+fine
+se vuoto(a35.servizio_online_link) e vuoto(a35.servizio_online_tempi)
+  chiedi v testo "Indirizzo del servizio online" formato "^https?://[^ ]+$" massimo 2048 aiuto "Vuoto se non c'è ancora"
+  imposta a35 = con(a35, {servizio_online_link: v})
+  se vuoto(v)
+    chiedi v testo "Quando sarà disponibile il servizio online?" massimo 500
+    imposta a35 = con(a35, {servizio_online_tempi: v})
+  fine
+fine
+se vuoto(a35.sost_struttura_id)
+  scegli v "Ufficio di chi ha il potere sostitutivo" da strutture valore "id" etichetta "{{voce.codice}} – {{voce.descrizione}}" aiuto "Chi interviene se il termine non è rispettato: nome, qualifica e recapiti si prendono dalla struttura"
+  imposta a35 = con(a35, {sost_struttura_id: v})
+fine
+se vuoto(a35.sost_attivazione)
+  chiedi v testo_lungo "Come si attiva il potere sostitutivo?" massimo 5000
+  imposta a35 = con(a35, {sost_attivazione: v})
+fine
+imposta nuovo = {denominazione: p.denominazione, descrizione: descrizione, termine_conclusione: termine, norma_riferimento: norma, struttura_id: struttura_id, art35: a35}
+se gestione.con_iter
+  esegui anticorruzione.aggiorna_procedimento percorso {procedimento_id: p.id} corpo nuovo come fatto
+altrimenti
+  esegui trasparenza.aggiorna_procedimento percorso {procedimento_id: p.id} corpo nuovo come fatto
+fine
+se vuoto(fatto.art35_mancanti)
+  mostra "{{p.codice}} – {{p.denominazione}}: ora è completo."
+altrimenti
+  mostra "{{p.codice}} salvato. Mancano ancora: {{unisci(fatto.art35_mancanti, "; ")}}. I recapiti si completano nella struttura (Amministrazione → Organizzazione → Dati strutture)."
+fine
+
+
+procedura trasparenza.procedimenti.nuovo
+titolo "Aggiungi un procedimento"
+descrizione "Controlla che il procedimento non ci sia già, lo crea con l'ufficio, il termine e la norma, e dice che cosa resta da completare."
+pagine "trasparenza.verifiche_anac#Procedimenti", "trasparenza.anticorruzione#Catalogo"
+permesso usa
+durata 3
+
+esegui trasparenza.pubblicazione_procedimenti come gestione
+esegui trasparenza.procedimenti come procedimenti
+imposta nomi = []
+per ogni p in procedimenti
+  imposta nomi = nomi + [{codice: p.codice, denominazione: p.denominazione}]
+fine
+imposta procedimenti = nullo
+chiedi denominazione testo "Denominazione del procedimento" obbligatorio massimo 500
+imposta simili = []
+per ogni parola in dividi(minuscolo(denominazione), " ")
+  se lunghezza(parola) > 5
+    per ogni n in nomi
+      se contiene(n.denominazione, parola)
+        imposta simili = simili + [n]
+      fine
+    fine
+  fine
+fine
+se non vuoto(simili)
+  tabella unici(simili) titolo "Procedimenti con parole in comune" colonne {"Codice": "codice", "Procedimento": "denominazione"}
+  conferma "Ci sono procedimenti che gli somigliano: ne creo comunque uno nuovo?"
+fine
+esegui ente.elenco_strutture come strutture
+scegli struttura_id "Ufficio responsabile" da filtra(strutture, "attiva", vero) valore "id" etichetta "{{voce.codice}} – {{voce.descrizione}}"
+chiedi termine testo "Termine di conclusione" massimo 255 aiuto "Per esempio: 30 giorni dalla domanda"
+chiedi norma testo_lungo "Riferimenti normativi"
+chiedi descrizione testo_lungo "Breve descrizione"
+imposta nuovo = {denominazione: denominazione, descrizione: descrizione, termine_conclusione: termine, norma_riferimento: norma, struttura_id: struttura_id}
+se gestione.con_iter
+  esegui anticorruzione.crea_procedimento corpo nuovo come fatto
+altrimenti
+  esegui trasparenza.crea_procedimento corpo nuovo come fatto
+fine
+mostra "Creato {{fatto.codice}} – {{fatto.denominazione}}. Per pubblicarlo mancano {{lunghezza(fatto.art35_mancanti)}} dati: usa «Completa i dati di un procedimento»."
+
+
+procedura trasparenza.procedimenti.importa
+titolo "Importa i procedimenti dal sito o da un documento"
+descrizione "Legge i procedimenti da una pagina o da file, propone quali sono nuovi e quali aggiornano quelli presenti, e salva quelli che scegli."
+pagine "trasparenza.verifiche_anac#Procedimenti", "trasparenza.anticorruzione#Catalogo", trasparenza.anticorruzione
+permesso usa
+durata 15
+
+esegui trasparenza.pubblicazione_procedimenti come gestione
+scegli fonte "Da dove leggo i procedimenti?" da [{v: "pagina", etichetta: "Dalla pagina «Tipologie di procedimento» del sito"}, {v: "file", etichetta: "Da documenti che carico"}] valore "v" obbligatorio predefinito "pagina"
+se fonte = "pagina"
+  chiedi url testo "Indirizzo della pagina" obbligatorio formato "^https?://[^ ]+$" massimo 2000
+  imposta richiesta = {url: url, segui_link: vero, analizza_documenti: vero}
+  se gestione.con_iter
+    esegui anticorruzione.importa_procedimenti corpo richiesta come lavoro
+  altrimenti
+    esegui trasparenza.importa_procedimenti corpo richiesta come lavoro
+  fine
+altrimenti
+  carica file "I documenti con i procedimenti" tipi "pdf, doc, docx, odt, xls, xlsx, ods, csv, xml, json" multiplo obbligatorio aiuto "Al massimo 10 file"
+  se gestione.con_iter
+    esegui anticorruzione.importa_procedimenti modulo {dati: {}} file {file: file} come lavoro
+  altrimenti
+    esegui trasparenza.importa_procedimenti modulo {dati: {}} file {file: file} come lavoro
+  fine
+fine
+mostra "Lettura avviata: ci vuole qualche minuto."
+se gestione.con_iter
+  attendi anticorruzione.importazione_procedimenti percorso {lavoro_id: lavoro.id} come letti finche letti.stato in ["COMPLETATA", "ERRORE"] ogni 10 massimo 1800
+altrimenti
+  attendi trasparenza.importazione_procedimenti percorso {lavoro_id: lavoro.id} come letti finche letti.stato in ["COMPLETATA", "ERRORE"] ogni 10 massimo 1800
+fine
+se letti.stato = "ERRORE"
+  fallisci "Lettura non riuscita: {{letti.errore}}"
+fine
+per ogni a in letti.avvisi
+  avviso "{{a}}"
+fine
+se vuoto(letti.procedimenti)
+  termina "Non ho trovato procedimenti."
+fine
+esegui trasparenza.procedimenti come presenti
+imposta righe = []
+imposta n = 0
+per ogni t in letti.procedimenti
+  imposta n = n + 1
+  imposta gia = trova(presenti, "id", t.procedimento_id)
+  imposta azione = "Nuovo"
+  se non vuoto(gia)
+    imposta azione = "Aggiorna {{gia.codice}}"
+  fine
+  imposta righe = righe + [{n: n, denominazione: t.elemento.denominazione, azione: azione, ufficio: se_vuoto(t.uffici.uff_resp_struttura_id.nome, t.uffici.struttura_id.nome), dati: t}]
+fine
+imposta letti = nullo
+tabella righe titolo "Procedimenti letti" colonne {"N.": "n", "Procedimento": "denominazione", "Che cosa farei": "azione", "Ufficio nel documento": "ufficio"}
+mostra "I dati li ha trascritti l'intelligenza artificiale: controllali con l'originale. Nei procedimenti da aggiornare si riempiono solo i dati vuoti."
+scegli scelti "Quali salvo?" da righe etichetta "{{voce.n}}. {{voce.denominazione}} – {{voce.azione}}" multiplo obbligatorio predefinito righe
+conferma "Salvo {{lunghezza(scelti)}} procedimenti?"
+imposta righe = nullo
+imposta campi = ["tipologia", "istanza_di_parte", "ist_modulistica", "modalita_info", "dichiarazione_sostitutiva", "silenzio_assenso", "strumenti_tutela", "servizio_online_link", "servizio_online_tempi", "link_pagamenti", "sost_nominativo", "sost_qualifica", "sost_attivazione"]
+imposta creati = 0
+imposta aggiornati = 0
+imposta scartati = []
+per ogni r in scelti
+  imposta x = r.dati.elemento
+  imposta u = r.dati.uffici
+  imposta gia = se_vuoto(trova(presenti, "id", r.dati.procedimento_id), {})
+  imposta a35 = se_vuoto(gia.art35, {})
+  per ogni c in campi
+    se vuoto(a35[c]) e non vuoto(x[c])
+      imposta a35 = con(a35, {"{{c}}": x[c]})
+    fine
+  fine
+  per ogni c in ["uff_resp_struttura_id", "uff_finale_struttura_id", "ist_struttura_id", "sost_struttura_id"]
+    se vuoto(a35[c]) e non vuoto(u[c].struttura_id)
+      imposta a35 = con(a35, {"{{c}}": u[c].struttura_id})
+    fine
+  fine
+  imposta nuovo = {denominazione: se_vuoto(gia.denominazione, x.denominazione), descrizione: se_vuoto(gia.descrizione, x.descrizione), termine_conclusione: se_vuoto(gia.termine_conclusione, x.termine_conclusione), norma_riferimento: se_vuoto(gia.norma_riferimento, x.riferimenti_normativi), struttura_id: se_vuoto(gia.struttura_id, u.struttura_id.struttura_id), art35: a35}
+  prova
+    se vuoto(gia)
+      se gestione.con_iter
+        esegui anticorruzione.crea_procedimento corpo nuovo
+      altrimenti
+        esegui trasparenza.crea_procedimento corpo nuovo
+      fine
+      imposta creati = creati + 1
+    altrimenti
+      se gestione.con_iter
+        esegui anticorruzione.aggiorna_procedimento percorso {procedimento_id: gia.id} corpo nuovo
+      altrimenti
+        esegui trasparenza.aggiorna_procedimento percorso {procedimento_id: gia.id} corpo nuovo
+      fine
+      imposta aggiornati = aggiornati + 1
+    fine
+  se errore
+    imposta scartati = scartati + [{denominazione: r.denominazione, motivo: errore.messaggio}]
+  fine
+fine
+se non vuoto(scartati)
+  tabella scartati titolo "Procedimenti non salvati" colonne {"Procedimento": "denominazione", "Motivo": "motivo"}
+fine
+mostra "Procedimenti nuovi: {{creati}}. Aggiornati: {{aggiornati}}. Non salvati: {{lunghezza(scartati)}}. Per vedere che cosa manca usa «Dati mancanti dei procedimenti»."
+
+
+procedura trasparenza.procedimenti.pubblica
+titolo "Controlla i procedimenti prima di renderli pubblici"
+descrizione "Dice se la pagina pubblica dei procedimenti è accesa, quali procedimenti sono incompleti e come accenderla o spegnerla."
+pagine "trasparenza.verifiche_anac#Procedimenti"
+permesso usa
+durata 3
+
+esegui trasparenza.pubblicazione_procedimenti come prima
+esegui trasparenza.procedimenti_mappatura come tutti
+imposta incompleti = []
+per ogni p in tutti
+  se non vuoto(p.mancanti)
+    imposta incompleti = incompleti + [{codice: p.codice, denominazione: p.denominazione, mancanti: p.mancanti}]
+  fine
+fine
+imposta stato = "spenta"
+se prima.procedimenti_attiva
+  imposta stato = "accesa"
+fine
+mostra "La pagina pubblica è {{stato}}. Procedimenti: {{lunghezza(tutti)}}, incompleti: {{lunghezza(incompleti)}}."
+se non vuoto(incompleti)
+  tabella incompleti titolo "Si pubblicherebbero incompleti" colonne {"Codice": "codice", "Procedimento": "denominazione", "Che cosa manca": "mancanti"}
+fine
+chiedi cambia si_no "Vuoi cambiare la pubblicazione?" predefinito falso
+se non cambia
+  termina
+fine
+apri "trasparenza.verifiche_anac#Procedimenti"
+istruzione "La pubblicazione la decide una persona. Nella scheda Procedimenti, fra i pulsanti dell'elenco, usa «Pubblica i procedimenti (art. 35)» («Procedimenti pubblicati» se è già accesa) e conferma. Poi torna qui."
+esegui trasparenza.pubblicazione_procedimenti come dopo
+se dopo.procedimenti_attiva = prima.procedimenti_attiva
+  avviso "La pubblicazione è ancora com'era."
+altrimenti se dopo.procedimenti_attiva
+  mostra "La pagina dei procedimenti ora è pubblica, all'indirizzo {{dopo.percorso_procedimenti}} di questo sito."
+altrimenti
+  mostra "La pagina dei procedimenti ora è spenta."
+fine

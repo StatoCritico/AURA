@@ -3,6 +3,38 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 30/12/2026 – Procedure guidate, linguaggio macro e sedi in costruzione
+
+- **Pulsante «Procedure»** in tutte le voci, fra «Guida» e «Chat AI»: le procedure della scheda aperta, la ricerca fra tutte, l'esecuzione passo per passo
+  con domande, scelte, file, conferme e passi a mano. Chiuso il browser si riprende da dove era (`frontend/src/lib/ui/procedure/`).
+- **1.024 procedure già pronte** in 425 pagine (voci, schede e sottoschede), da 3 a 10 per pagina: inserimenti, importazioni guidate, controlli di ciò che manca o scade,
+  documenti, prima configurazione (`common/macro/procedure/*.aura`, pagine in `common/macro/pagine/*.yaml`).
+- **Linguaggio macro** in italiano, un'istruzione per riga (`common/macro/guida.md`). Le operazioni sono 1.136 rotte dell'API, con la sessione e i permessi di chi
+  avvia. Eliminazioni, invii, pubblicazioni e sostituzioni in blocco si confermano sempre; firme, approvazioni, password, chiavi e permessi si fanno solo a mano.
+- **Strumenti → Macro**: macro proprie, condivise dall'amministratore (anche solo con alcuni gruppi), editor con controllo, catalogo delle operazioni, guida e «Prova»;
+  esecuzioni conservate 90 giorni, file 7.
+- **Permessi per voce**: in fondo a ogni voce principale di Gruppi e Singoli utenti la riga «Macro» (`<voce>.macro`): Usa tutte le procedure, Mostra solo quelle che
+  leggono, Inattivo nessuna e niente pulsante. Le bozze scritte dal modello interno chiedono anche `atti.macro` (Registro IA: «Bozze delle macro»).
+- **Chat AI**: prima della prima domanda fino a 10 procedure della pagina con «Avvia», sotto una risposta al più 3; non le esegue.
+- **Sedi e padiglioni in costruzione**: campi «In costruzione» e «Fine lavori prevista», filtro «Lavori», segno sulla mappa e negli elenchi. Si usano in tutte le pagine ma
+  restano fuori dalle rendicontazioni, che dicono che cosa hanno escluso (`common/patrimonio/in_costruzione.py`, uscite in `progettazione/aura_sedi_costruzione.md`; un test
+  fallisce se una rendicontazione nuova non decide). Per un padiglione restano fuori lui e ciò che gli è collegato, la sede no.
+- **Fine lavori passata**: avviso al RUP del cantiere quando apre AURA, 1, 2 e 3 giorni dopo la data e poi ogni 30, con «Aggiorna la data» e «Chiudi il cantiere»; senza un
+  RUP va ad Amministrativi e Admin (`common/patrimonio/cantieri.py`).
+- **Ambiti da 1 a 99**: codice della sede = numero dell'ambito + 3 caratteri (`1ABC`, `12ABC`); i codici di oggi non cambiano (`common/patrimonio/codici_sede.py`).
+- **INAIL per impianto**: colonna facoltativa «Pratica INAIL» in PED, Apparecchi di sollevamento e Impianti di terra; il controllo guarda ogni impianto e raggruppa per sede.
+- **Importazione di strutture e operatori**: anteprima delle differenze, poi conferma, anche nell'app (`conferma=1`: API e app si aggiornano insieme). Senza la colonna «padre»
+  la gerarchia delle strutture resta.
+- **BIM**: un proprio commento a una segnalazione si invia per e-mail, con destinatari, anteprima e traccia nello storico.
+- **Piani di emergenza**: «Prossima revisione» facoltativa; la validità si controlla quando si rivede il documento di strategia.
+- **Corretto**: con il tasto destro su una tabella si apriva anche il menu del browser (su Windows); Manutenzione, «Sottoscritta il» su una richiesta già inviata dava errore
+  interno; nuovi affidamenti, un CPV inesistente o di raggruppamento è rifiutato già all'invio del RUP; Energia, potenza impegnata confrontata solo fino a 16,5 kW, convenzioni di
+  fornitura scadute dal giorno dopo la fine, curve «da registrare» se manca solo l'indice; Affitti → Rendimento, comodati fuori dal confronto con il mercato.
+- Pacchetti: tipo di ente «Azienda sanitaria». Carattere **Roboto Mono** (Apache 2.0) per l'editor. Documenti: `progettazione/aura_macro.md`, `aura_sedi_costruzione.md`,
+  `aura_chat_ai.md`.
+- Migrazioni **0230-0234**, da eseguire prima delle versioni nuove; nessuna variabile nuova; rebuild api, worker e frontend. Istruzioni:
+  `deploy/datitec/aggiornamenti/2026-12-30_macro_e_sedi_in_costruzione.md`.
+
 ## 30/12/2026 – Tabelle con i comandi di Excel, un collegamento per ogni pagina, superfici delle sedi
 
 - **Comandi di Excel** nella barra sopra le tabelle, nel tasto destro e sulla tastiera: taglia, copia (anche con le intestazioni), incolla, riempi in basso e

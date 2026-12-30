@@ -1,0 +1,875 @@
+# BIM: sedi, modelli, visualizzatore, Esplora e verifica del progetto.
+
+procedura bim.modelli.da_archivio
+titolo "Carica un modello IFC che è già nell'archivio"
+descrizione "Sfoglia le cartelle dell'archivio fino al file IFC, crea il modello nella sede e aspetta che sia pronto da aprire."
+pagine bim.modelli, "bim.modelli#Modelli", bim.sedi, bim
+permesso usa
+durata 5
+
+apri "bim.modelli"
+esegui bim.sedi come sedi
+scegli sede "Sede" da sedi etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio
+
+# si scende di cartella in cartella, finché non si sceglie un file
+imposta cartella = ""
+imposta scelto = nullo
+mentre scelto = nullo
+  esegui bim.sfoglia_archivio parametri {cartella: cartella} come dentro
+  imposta voci = []
+  se cartella != ""
+    imposta voci = voci + [{tipo: "su", nome: "", etichetta: "← Torna alla cartella principale"}]
+  fine
+  per ogni f in dentro.file
+    imposta voci = voci + [{tipo: "file", nome: f.nome, etichetta: "File: {{f.nome}} ({{arrotonda(f.dimensione / 1048576, 1)}} MB)"}]
+  fine
+  per ogni c in dentro.cartelle
+    imposta voci = voci + [{tipo: "cartella", nome: c, etichetta: "Cartella: {{c}}"}]
+  fine
+  se vuoto(voci)
+    termina "L'archivio non ha cartelle né file IFC: controlla BIM → Configurazione → Cartelle."
+  fine
+  scegli voce_scelta "Contenuto di «{{se_vuoto(cartella, "archivio")}}»" da voci etichetta "{{voce.etichetta}}" obbligatorio aiuto "Scegli una cartella per entrarci o un file .ifc o .ifczip da caricare"
+  se voce_scelta.tipo = "su"
+    imposta cartella = ""
+  altrimenti se voce_scelta.tipo = "cartella"
+    imposta cartella = cartella + "/" + voce_scelta.nome
+    se dentro.cartella = ""
+      imposta cartella = voce_scelta.nome
+    fine
+  altrimenti
+    imposta scelto = voce_scelta.nome
+  fine
+fine
+imposta file_ifc = scelto
+se cartella != ""
+  imposta file_ifc = "{{cartella}}/{{scelto}}"
+fine
+
+chiedi titolo testo "Titolo del modello" obbligatorio predefinito dividi(scelto, ".")[0] massimo 255 aiuto "Il nome con cui lo riconoscerai negli elenchi, per esempio «Impianti meccanici»"
+scegli disciplina "Disciplina" da [{nome: "architettonico", etichetta: "Architettonico"}, {nome: "strutturale", etichetta: "Strutturale"}, {nome: "meccanico", etichetta: "Meccanico"}, {nome: "elettrico", etichetta: "Elettrico"}, {nome: "antincendio", etichetta: "Antincendio"}, {nome: "idrico", etichetta: "Idrico"}, {nome: "coordinato", etichetta: "Coordinato"}, {nome: "altro", etichetta: "Altro"}] valore "nome" obbligatorio
+scegli fase "Fase" da [{nome: "stato_di_fatto", etichetta: "Stato di fatto"}, {nome: "progetto", etichetta: "Progetto"}, {nome: "as_built", etichetta: "As built"}] valore "nome" obbligatorio predefinito "stato_di_fatto"
+esegui patrimonio.voci_contratti come contratti
+scegli contratto_id "Contratto" da contratti.voci valore "id" aiuto "Facoltativo: il contratto con cui il modello è stato fatto"
+conferma "Creo il modello «{{titolo}}» nella sede {{sede.codice}} con il file {{file_ifc}}? L'originale resta dov'è: AURA ne fa una copia."
+esegui bim.nuovo_modello corpo {titolo: titolo, sede_id: sede.id, contratto_id: contratto_id, disciplina: disciplina, fase: fase} come modello
+prova
+  esegui bim.nuova_versione percorso {id_: modello.id} corpo {percorso: file_ifc} come versione
+se errore
+  fallisci "Il modello «{{titolo}}» è stato creato, ma il file non è stato preso: {{errore.messaggio}}. Aggiungilo dalla pagina Modelli: «Azioni sul modello» → «Nuova versione dall'archivio»."
+fine
+mostra "File preso: ora AURA lo converte. Con modelli grandi ci vogliono alcuni minuti: puoi chiudere e riprendere dopo."
+attendi bim.leggi_versione percorso {id_: versione.id} come versione finche versione.stato = "pronto" o versione.stato = "errore" ogni 10 massimo 3600
+se versione.stato = "errore"
+  fallisci "La conversione non è riuscita: {{versione.errore}}"
+fine
+mostra "«{{titolo}}» è pronto: {{versione.statistiche.elementi}} elementi, schema {{versione.schema_ifc}}. Si apre da Modelli con «Apri»."
+
+
+procedura bim.modelli.nuova_versione
+titolo "Aggiungi una versione a un modello e vedi che cosa è cambiato"
+descrizione "Prende dall'archivio il file aggiornato, aspetta la conversione e lo confronta con la versione di prima."
+pagine bim.modelli, "bim.modelli#Modelli", "bim.modelli#Cronologia", bim.verifica
+permesso usa
+durata 5
+
+apri "bim.modelli"
+esegui bim.elenco_modelli come modelli
+se vuoto(modelli)
+  termina "Non c'è ancora nessun modello: comincia con «Carica un modello IFC che è già nell'archivio»."
+fine
+scegli modello "Modello da aggiornare" da modelli etichetta "{{voce.titolo}} – {{se_vuoto(voce.sede, "senza sede")}} (v{{se_vuoto(voce.ultima_versione.numero, 0)}})" obbligatorio
+chiedi cartella testo "Cartella dell'archivio con il file nuovo" aiuto "Per esempio 26/L/26L01_XX_Lavori/BIM. Vuoto: la cartella principale. Per un file sul tuo computer usa «Nuova versione dal computer» nel menu del modello"
+esegui bim.sfoglia_archivio parametri {cartella: se_vuoto(cartella, "")} come dentro
+se vuoto(dentro.file)
+  se non vuoto(dentro.cartelle)
+    scegli sotto "Qui non ci sono file IFC: in quale sottocartella?" da dentro.cartelle obbligatorio
+    imposta cartella = sotto
+    se dentro.cartella != ""
+      imposta cartella = "{{dentro.cartella}}/{{sotto}}"
+    fine
+    esegui bim.sfoglia_archivio parametri {cartella: cartella} come dentro
+  fine
+fine
+se vuoto(dentro.file)
+  termina "In «{{se_vuoto(cartella, "archivio")}}» non ci sono file IFC."
+fine
+scegli nome "File" da dentro.file valore "nome" etichetta "{{voce.nome}} ({{arrotonda(voce.dimensione / 1048576, 1)}} MB)" obbligatorio
+imposta file_ifc = nome
+se dentro.cartella != ""
+  imposta file_ifc = "{{dentro.cartella}}/{{nome}}"
+fine
+conferma "Aggiungo {{nome}} come versione {{se_vuoto(modello.ultima_versione.numero, 0) + 1}} di «{{modello.titolo}}»?"
+esegui bim.nuova_versione percorso {id_: modello.id} corpo {percorso: file_ifc} come versione
+attendi bim.leggi_versione percorso {id_: versione.id} come versione finche versione.stato = "pronto" o versione.stato = "errore" ogni 10 massimo 3600
+se versione.stato = "errore"
+  fallisci "La conversione non è riuscita: {{versione.errore}}"
+fine
+mostra "La versione {{versione.numero}} è pronta."
+imposta precedenti = filtra(modello.versioni, "stato", "pronto")
+se vuoto(precedenti)
+  termina "Non c'è una versione precedente pronta con cui confrontarla."
+fine
+esegui bim.nuova_verifica corpo {tipo: "confronto", titolo: "{{modello.titolo}}: versione {{precedenti[0].numero}} → {{versione.numero}}", sede_id: modello.sede_id, versioni: [precedenti[0].id, versione.id]} come verifica
+attendi bim.leggi_verifica percorso {id_: verifica.id} parametri {pagina: 1, per_pagina: 1000} come esito finche esito.stato = "pronto" o esito.stato = "errore" ogni 5 massimo 1800
+se esito.stato = "errore"
+  fallisci "Il confronto non è riuscito: {{esito.errore}}"
+fine
+tabella esito.esiti titolo "Che cosa cambia fra la versione {{precedenti[0].numero}} e la {{versione.numero}}" colonne {"Cambiamento": "tipo", "Classe": "classe", "Elemento": "nome", "GUID": "guid"}
+mostra "{{esito.totale}} differenze. Il confronto resta in BIM → Verifica progetto."
+
+
+procedura bim.modelli.dal_computer
+titolo "Prepara la scheda di un modello e carica l'IFC dal tuo computer"
+descrizione "Crea il modello con sede, padiglione, contratto e disciplina, ti guida nel caricamento del file e controlla la conversione."
+pagine bim.modelli, "bim.modelli#Modelli"
+permesso usa
+durata 6
+
+esegui bim.sedi come sedi
+scegli sede "Sede" da sedi etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio
+esegui bim.elenco_modelli parametri {sede_id: sede.id} come presenti
+se non vuoto(presenti)
+  tabella presenti titolo "Modelli che la sede ha già" colonne {"Titolo": "titolo", "Disciplina": "disciplina", "Fase": "fase", "Versione": "ultima_versione.numero"}
+  conferma "La sede ha già {{lunghezza(presenti)}} modelli. Ne serve uno nuovo? Per un file aggiornato basta una nuova versione di quello che c'è."
+fine
+chiedi titolo testo "Titolo del modello" obbligatorio massimo 255
+scegli disciplina "Disciplina" da ["architettonico", "strutturale", "meccanico", "elettrico", "antincendio", "idrico", "coordinato", "altro"] obbligatorio
+scegli fase "Fase" da [{nome: "stato_di_fatto", etichetta: "Stato di fatto"}, {nome: "progetto", etichetta: "Progetto"}, {nome: "as_built", etichetta: "As built"}] valore "nome" obbligatorio predefinito "stato_di_fatto"
+esegui patrimonio.voci percorso {tabella: "padiglioni"} parametri {"f.sede_id": sede.id, limite: 5000} come padiglioni
+imposta padiglione_id = nullo
+se non vuoto(padiglioni.voci)
+  scegli padiglione_id "Padiglione" da padiglioni.voci valore "id" aiuto "Facoltativo: lascia vuoto se il modello riguarda tutta la sede"
+fine
+esegui patrimonio.voci_contratti come contratti
+scegli contratto_id "Contratto" da contratti.voci valore "id" aiuto "Facoltativo"
+conferma "Creo il modello «{{titolo}}» nella sede {{sede.codice}} – {{sede.nome}}?"
+esegui bim.nuovo_modello corpo {titolo: titolo, sede_id: sede.id, padiglione_id: padiglione_id, contratto_id: contratto_id, disciplina: disciplina, fase: fase} come modello
+apri "bim.modelli"
+istruzione "1. In alto, accanto al nome della sede, premi «Cambia» e scegli {{sede.codice}} – {{sede.nome}}.\n2. Nel riquadro «{{titolo}}» apri il menu «Azioni sul modello» e scegli «Nuova versione dal computer».\n3. Scegli il file .ifc o .ifczip e aspetta che il caricamento arrivi in fondo senza chiudere la pagina.\n4. Poi premi «Fatto»."
+esegui bim.leggi_modello percorso {id_: modello.id} come modello
+se modello.ultima_versione = nullo
+  termina "La scheda di «{{titolo}}» è pronta, ma il file non è ancora arrivato: si può caricare quando vuoi dal menu del modello."
+fine
+attendi bim.leggi_versione percorso {id_: modello.ultima_versione.id} come versione finche versione.stato = "pronto" o versione.stato = "errore" ogni 10 massimo 3600
+se versione.stato = "errore"
+  fallisci "La conversione non è riuscita: {{versione.errore}}"
+fine
+mostra "«{{titolo}}» è pronto: {{versione.statistiche.elementi}} elementi."
+
+
+procedura bim.modelli.schede_in_serie
+titolo "Prepara le schede dei modelli per più sedi"
+descrizione "Crea in una volta le schede ancora senza file, una per disciplina in ogni sede scelta: utile prima di una campagna di rilievo o di una consegna."
+pagine bim.sedi, bim.modelli
+permesso usa
+durata 3
+
+esegui bim.sedi come sedi
+scegli scelte "Sedi" da sedi etichetta "{{voce.codice}} – {{voce.nome}} ({{voce.modelli}} modelli)" multiplo obbligatorio
+scegli discipline "Discipline" da ["architettonico", "strutturale", "meccanico", "elettrico", "antincendio", "idrico", "coordinato"] multiplo obbligatorio predefinito ["architettonico"]
+scegli fase "Fase" da [{nome: "stato_di_fatto", etichetta: "Stato di fatto"}, {nome: "progetto", etichetta: "Progetto"}, {nome: "as_built", etichetta: "As built"}] valore "nome" obbligatorio predefinito "stato_di_fatto"
+esegui patrimonio.voci_contratti come contratti
+scegli contratto_id "Contratto" da contratti.voci valore "id" aiuto "Facoltativo: lo stesso per tutte le schede"
+esegui bim.elenco_modelli come presenti
+imposta da_creare = []
+imposta saltate = 0
+per ogni s in scelte
+  imposta suoi = filtra(filtra(presenti, "sede_id", s.id), "fase", fase)
+  per ogni d in discipline
+    se vuoto(filtra(suoi, "disciplina", d))
+      imposta da_creare = da_creare + [{sede_id: s.id, sede: "{{s.codice}} – {{s.nome}}", disciplina: d, titolo: "{{s.codice}} {{d}}"}]
+    altrimenti
+      imposta saltate = saltate + 1
+    fine
+  fine
+fine
+se vuoto(da_creare)
+  termina "Le sedi scelte hanno già tutti questi modelli."
+fine
+tabella da_creare titolo "Schede da creare" colonne {"Sede": "sede", "Titolo": "titolo", "Disciplina": "disciplina"}
+conferma "Creo {{lunghezza(da_creare)}} schede? Quelle già presenti ({{saltate}}) non si toccano."
+per ogni m in da_creare
+  esegui bim.nuovo_modello corpo {titolo: m.titolo, sede_id: m.sede_id, contratto_id: contratto_id, disciplina: m.disciplina, fase: fase}
+fine
+apri "bim.modelli"
+mostra "{{lunghezza(da_creare)}} schede create. Il file si aggiunge a ognuna dal menu «Azioni sul modello»."
+
+
+procedura bim.modelli.da_sistemare
+titolo "Trova i modelli da sistemare"
+descrizione "Elenca i modelli senza file, con la conversione non riuscita, senza sede o senza contratto e, se vuoi, rimette in coda le conversioni."
+pagine bim.modelli, "bim.modelli#Modelli", "bim.configurazione#Installazione", bim.visualizzatore
+permesso usa
+durata 2
+
+esegui bim.elenco_modelli come modelli
+imposta problemi = []
+imposta fallite = []
+per ogni m in modelli
+  imposta note = []
+  se m.ultima_versione = nullo
+    imposta note = note + ["manca il file IFC"]
+  altrimenti se m.ultima_versione.stato = "errore"
+    imposta note = note + ["conversione non riuscita: {{m.ultima_versione.errore}}"]
+    imposta fallite = fallite + [{id: m.ultima_versione.id, titolo: m.titolo, sede: m.sede, errore: m.ultima_versione.errore}]
+  altrimenti se m.ultima_versione.stato != "pronto"
+    imposta note = note + ["conversione in attesa dal {{data_it(m.ultima_versione.creato_il)}}"]
+  fine
+  se m.sede_id = nullo
+    imposta note = note + ["senza sede"]
+  fine
+  se m.contratto_id = nullo e m.fase != "stato_di_fatto"
+    imposta note = note + ["senza contratto"]
+  fine
+  se non vuoto(note)
+    imposta problemi = problemi + [{titolo: m.titolo, sede: m.sede, problema: unisci(note, "; ")}]
+  fine
+fine
+se vuoto(problemi)
+  termina "Tutto a posto: {{lunghezza(modelli)}} modelli controllati."
+fine
+tabella problemi titolo "Modelli da sistemare" colonne {"Modello": "titolo", "Sede": "sede", "Che cosa manca": "problema"}
+apri "bim.modelli"
+se vuoto(fallite)
+  termina "I dati che mancano si completano dal menu «Azioni sul modello» → «Modifica i dati»."
+fine
+scegli rifare "Conversioni da ripetere" da fallite etichetta "{{voce.titolo}} – {{voce.sede}}: {{voce.errore}}" multiplo predefinito fallite aiuto "Serve se il servizio era spento o è stato aggiornato. Un file danneggiato va invece chiesto di nuovo a chi l'ha fatto"
+per ogni v in rifare
+  esegui bim.riconverti percorso {id_: v.id}
+fine
+mostra "{{lunghezza(rifare)}} conversioni rimesse in coda: lo stato si aggiorna nella pagina Modelli."
+
+
+procedura bim.modelli.completa_dati
+titolo "Collega i modelli alla sede e al contratto"
+descrizione "Prende i modelli senza sede o senza contratto e li completa insieme, con la stessa sede e lo stesso contratto."
+pagine "bim.modelli#Modelli", bim.modelli
+permesso usa
+durata 3
+
+esegui bim.elenco_modelli come modelli
+imposta mancanti = []
+per ogni m in modelli
+  se m.sede_id = nullo o m.contratto_id = nullo
+    imposta mancanti = mancanti + [m]
+  fine
+fine
+se vuoto(mancanti)
+  termina "Tutti i modelli hanno già sede e contratto."
+fine
+scegli scelti "Modelli da completare" da mancanti etichetta "{{voce.titolo}} (sede: {{se_vuoto(voce.sede, "manca")}}; contratto: {{se_vuoto(voce.contratto, "manca")}})" multiplo obbligatorio
+imposta senza_sede = filtra(scelti, "sede_id", nullo)
+imposta sede_id = nullo
+se non vuoto(senza_sede)
+  esegui bim.sedi come sedi
+  scegli sede_id "Sede per i {{lunghezza(senza_sede)}} modelli che non l'hanno" da sedi valore "id" etichetta "{{voce.codice}} – {{voce.nome}}"
+fine
+imposta contratto_id = nullo
+se non vuoto(filtra(scelti, "contratto_id", nullo))
+  esegui patrimonio.voci_contratti come contratti
+  scegli contratto_id "Contratto per quelli che non l'hanno" da contratti.voci valore "id"
+fine
+se sede_id = nullo e contratto_id = nullo
+  termina "Non hai scelto né una sede né un contratto: non è cambiato niente."
+fine
+conferma "Aggiorno {{lunghezza(scelti)}} modelli? Le sedi e i contratti già indicati restano come sono."
+per ogni m in scelti
+  esegui bim.modifica_modello percorso {id_: m.id} corpo {sede_id: se_vuoto(m.sede_id, sede_id), contratto_id: se_vuoto(m.contratto_id, contratto_id)}
+fine
+apri "bim.modelli"
+mostra "{{lunghezza(scelti)}} modelli aggiornati."
+
+
+procedura bim.sedi.copertura
+titolo "Quali sedi hanno il modello BIM e quali no"
+descrizione "Per ogni sede dell'ambito scelto dice quali discipline ci sono, con quale versione, e che cosa manca. L'elenco si scarica."
+pagine bim.sedi, bim
+permesso mostra
+durata 1
+
+esegui bim.sedi come sedi
+imposta nomi = []
+per ogni n in unici(estrai(sedi, "ambito"))
+  se n != nullo
+    imposta nomi = nomi + [n]
+  fine
+fine
+scegli ambito "Ambito" da nomi aiuto "Vuoto: tutti gli ambiti"
+esegui bim.elenco_modelli come modelli
+imposta righe = []
+imposta coperte = 0
+per ogni s in sedi
+  se ambito = nullo o s.ambito = ambito
+    imposta suoi = filtra(modelli, "sede_id", s.id)
+    imposta pronte = []
+    per ogni m in suoi
+      se m.ultima_versione.stato = "pronto"
+        imposta pronte = pronte + ["{{m.disciplina}} v{{m.ultima_versione.numero}}"]
+      fine
+    fine
+    se non vuoto(pronte)
+      imposta coperte = coperte + 1
+    fine
+    imposta righe = righe + [{codice: s.codice, nome: s.nome, comune: s.comune, schede: lunghezza(suoi), pronti: unisci(pronte, ", ")}]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessuna sede in questo ambito."
+fine
+tabella righe titolo "Modelli BIM per sede" colonne {"Codice": "codice", "Sede": "nome", "Comune": "comune", "Schede": "schede", "Modelli pronti": "pronti"}
+mostra "{{coperte}} sedi su {{lunghezza(righe)}} hanno almeno un modello pronto."
+
+
+procedura bim.sedi.riepilogo
+titolo "La situazione BIM di una sede"
+descrizione "Modelli, segnalazioni aperte, ultime verifiche e progetti ACDat della sede, in un colpo solo."
+pagine bim, bim.sedi, bim.visualizzatore
+permesso mostra
+durata 1
+
+esegui bim.sedi parametri {con_modelli: 1} come sedi
+se vuoto(sedi)
+  termina "Nessuna sede ha ancora un modello."
+fine
+scegli sede "Sede" da sedi etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio
+esegui bim.elenco_modelli parametri {sede_id: sede.id} come modelli
+tabella modelli titolo "Modelli di {{sede.codice}}" colonne {"Titolo": "titolo", "Disciplina": "disciplina", "Fase": "fase", "Contratto": "contratto", "Versione": "ultima_versione.numero", "Stato": "ultima_versione.stato", "Elementi": "ultima_versione.statistiche.elementi"}
+esegui bim.elenco_segnalazioni parametri {sede_id: sede.id} come segnalazioni
+imposta aperte = []
+per ogni s in segnalazioni
+  se s.stato != "Risolta" e s.stato != "Chiusa"
+    imposta aperte = aperte + [s]
+  fine
+fine
+se vuoto(aperte)
+  mostra "Nessuna segnalazione aperta."
+altrimenti
+  tabella aperte titolo "Segnalazioni aperte" colonne {"N.": "numero", "Titolo": "titolo", "Tipo": "tipo", "Priorità": "priorita", "Assegnata a": "assegnato_a", "Scadenza": "scadenza"}
+fine
+prova
+  esegui bim.elenco_verifiche parametri {sede_id: sede.id} come verifiche
+  tabella verifiche titolo "Verifiche" colonne {"Titolo": "titolo", "Tipo": "tipo", "Stato": "stato", "Fatta il": "creato_il", "Da": "creato_da"}
+  esegui acdat.elenco_progetti parametri {sede_id: sede.id} come progetti
+  se non vuoto(progetti)
+    tabella progetti titolo "Progetti ACDat" colonne {"Progetto": "nome", "ACDat": "collegamento", "Aggiornato il": "allineato_il", "Esito": "esito"}
+  fine
+se errore
+  mostra "Verifiche e ACDat non si vedono con i permessi del tuo gruppo."
+fine
+
+
+procedura bim.visualizzatore.apri_sede
+titolo "Prepara i modelli di una sede da aprire insieme"
+descrizione "Controlla quali modelli sono pronti, rimette in coda quelli non riusciti e ti porta al visualizzatore con le istruzioni per aprirli insieme."
+pagine bim.visualizzatore, bim.sedi
+permesso usa
+durata 3
+
+esegui bim.sedi parametri {con_modelli: 1} come sedi
+se vuoto(sedi)
+  termina "Nessuna sede ha ancora un modello: caricane uno da BIM → Modelli."
+fine
+scegli sede "Sede" da sedi etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio
+esegui bim.elenco_modelli parametri {sede_id: sede.id} come modelli
+imposta pronti = []
+imposta falliti = []
+imposta megabyte = 0
+per ogni m in modelli
+  se m.ultima_versione.stato = "pronto"
+    imposta pronti = pronti + [m.titolo]
+    imposta megabyte = megabyte + m.ultima_versione.dimensione / 1048576
+  altrimenti se m.ultima_versione.stato = "errore"
+    imposta falliti = falliti + [m]
+  fine
+fine
+tabella modelli titolo "Modelli di {{sede.codice}}" colonne {"Titolo": "titolo", "Disciplina": "disciplina", "Versione": "ultima_versione.numero", "Stato": "ultima_versione.stato"}
+se non vuoto(falliti)
+  conferma "{{lunghezza(falliti)}} modelli hanno la conversione non riuscita: la ripeto?" come rifai
+  se rifai
+    per ogni m in falliti
+      esegui bim.riconverti percorso {id_: m.ultima_versione.id}
+    fine
+  fine
+fine
+se vuoto(pronti)
+  termina "Nessun modello di questa sede è pronto: riprova quando la conversione è finita."
+fine
+se megabyte > 500
+  avviso "I modelli pronti pesano {{arrotonda(megabyte)}} MB: con un computer poco potente aprine uno o due per volta."
+fine
+apri "bim.visualizzatore"
+istruzione "1. In alto premi «Cambia» e scegli {{sede.codice}} – {{sede.nome}}.\n2. Premi «Scegli i modelli» (o «Modelli» se ce n'è già uno aperto) e spunta quelli che ti servono: {{unisci(pronti, ", ")}}.\n3. Seleziona un elemento per vederne le proprietà; con «Segnala» apri una segnalazione proprio su quell'elemento.\n4. Quando hai finito premi «Fatto»."
+esegui bim.elenco_segnalazioni parametri {sede_id: sede.id, stato: "Aperta"} come aperte
+mostra "La sede ha {{lunghezza(aperte)}} segnalazioni aperte: si vedono in BIM → Cantiere e BCF."
+
+
+procedura bim.visualizzatore.viste_salvate
+titolo "Riordina le viste salvate"
+descrizione "Elenca le viste salvate dal visualizzatore, tue e condivise, ed elimina quelle che non servono più."
+pagine bim.visualizzatore
+permesso usa
+durata 2
+
+esegui bim.sedi come sedi
+esegui bim.elenco_bim_viste come viste
+se vuoto(viste)
+  termina "Non ci sono viste salvate: si salvano dal visualizzatore, dopo aver inquadrato e nascosto quello che serve."
+fine
+imposta righe = []
+per ogni v in viste
+  imposta s = trova(sedi, "id", v.sede_id)
+  imposta righe = righe + [{id: v.id, titolo: v.titolo, sede: se_vuoto(s.nome, "—"), chi: v.creato_da, quando: v.creato_il, mia: v.mia, condivisa: v.condivisa}]
+fine
+tabella righe titolo "Viste salvate" colonne {"Vista": "titolo", "Sede": "sede", "Salvata da": "chi", "Il": "quando", "Condivisa": "condivisa"}
+imposta mie = filtra(righe, "mia", vero)
+se vuoto(mie)
+  termina "Sono tutte di altri: le può eliminare solo chi le ha salvate."
+fine
+scegli via "Viste tue da eliminare" da mie etichetta "{{voce.titolo}} – {{voce.sede}}, del {{data_it(voce.quando)}}" multiplo
+per ogni v in via
+  esegui bim.elimina_bim_viste percorso {id_: v.id}
+fine
+mostra "{{lunghezza(via)}} viste eliminate."
+
+
+procedura bim.esplora.abaco
+titolo "Prepara l'abaco di porte, finestre o altri elementi"
+descrizione "Scegli i modelli e la classe (porte, finestre, locali, terminali…) e le proprietà da riportare: AURA fa l'elenco e lo scarica in Excel."
+pagine bim.esplora
+permesso usa
+durata 3
+
+apri "bim.esplora"
+esegui bim.sedi parametri {con_modelli: 1} come sedi
+se vuoto(sedi)
+  termina "Nessuna sede ha ancora un modello."
+fine
+scegli sede "Sede" da sedi etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio
+esegui bim.elenco_modelli parametri {sede_id: sede.id} come modelli_sede
+imposta pronte = []
+per ogni m in modelli_sede
+  imposta v = trova(m.versioni, "stato", "pronto")
+  se v != nullo
+    imposta pronte = pronte + [{id: v.id, titolo: m.titolo, numero: v.numero, sede_id: m.sede_id}]
+  fine
+fine
+se vuoto(pronte)
+  termina "Nessun modello di questa sede è pronto."
+fine
+scegli versione "Modello" da pronte etichetta "{{voce.titolo}} (v{{voce.numero}})" obbligatorio
+esegui bim.campi_versione percorso {id_: versione.id} come campi
+imposta classi = []
+per ogni c in chiavi(campi.classi)
+  imposta classi = classi + [{nome: c}]
+fine
+scegli classe "Che cosa elencare" da classi valore "nome" obbligatorio aiuto "Le classi IFC che il modello contiene: IFCDOOR sono le porte, IFCWINDOW le finestre, IFCSPACE i locali"
+# le proprietà del modello, come le vuole Esplora: pset.<gruppo>.<proprietà>
+imposta colonne_note = []
+per ogni p in chiavi(campi.pset)
+  per ogni n in campi.pset[p]
+    imposta colonne_note = colonne_note + [{campo: "pset.{{p}}.{{n}}", etichetta: "{{n}} ({{p}})"}]
+  fine
+fine
+per ogni q in campi.quantita
+  imposta colonne_note = colonne_note + [{campo: "quantita.{{q}}", etichetta: "Quantità: {{q}}"}]
+fine
+scegli altre "Altre colonne oltre a nome, tipo, codice, piano e materiale" da colonne_note valore "campo" multiplo aiuto "Al massimo 50"
+imposta colonne = ["classe", "nome", "tipo", "codice", "piano", "materiale"] + altre
+imposta filtri = [{campo: "classe", op: "=", valore: classe}]
+esegui bim.esplora corpo {versioni: [versione.id], filtri: filtri, raggruppa: "tipo", per_pagina: 1000, colonne: colonne} come trovati
+se trovati.totale = 0
+  termina "Nessun elemento {{classe}} in questo modello."
+fine
+tabella trovati.gruppi titolo "{{classe}} per tipo" colonne {"Tipo": "{{se_vuoto(voce.valore, "senza tipo")}}", "Quanti": "conteggio"}
+esegui bim.esporta_ricerca parametri {formato: "xlsx"} corpo {versioni: [versione.id], filtri: filtri, colonne: colonne} come foglio
+scarica foglio "Abaco {{classe}} {{sede.codice}}"
+mostra "{{trovati.totale}} elementi nel foglio, con il GUID di ognuno."
+
+
+procedura bim.esplora.quantita
+titolo "Somma le quantità di un modello per piano, tipo o materiale"
+descrizione "Aree, volumi e lunghezze degli elementi scelti, raggruppati come preferisci: un controllo veloce del computo."
+pagine bim.esplora, bim.verifica
+permesso mostra
+durata 2
+
+esegui bim.sedi parametri {con_modelli: 1} come sedi
+se vuoto(sedi)
+  termina "Nessuna sede ha ancora un modello."
+fine
+scegli sede "Sede" da sedi etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio
+esegui bim.elenco_modelli parametri {sede_id: sede.id} come modelli_sede
+imposta pronte = []
+per ogni m in modelli_sede
+  imposta v = trova(m.versioni, "stato", "pronto")
+  se v != nullo
+    imposta pronte = pronte + [{id: v.id, titolo: m.titolo, numero: v.numero, sede_id: m.sede_id}]
+  fine
+fine
+se vuoto(pronte)
+  termina "Nessun modello di questa sede è pronto."
+fine
+scegli versioni "Modelli" da pronte valore "id" etichetta "{{voce.titolo}} (v{{voce.numero}})" multiplo obbligatorio
+esegui bim.campi_versione percorso {id_: versioni[0]} come campi
+se vuoto(campi.quantita)
+  termina "Il modello non contiene quantità: chi lo ha fatto deve esportarle nell'IFC (Base Quantities)."
+fine
+scegli classi "Classi" da chiavi(campi.classi) multiplo aiuto "Vuoto: tutti gli elementi"
+scegli quantita "Quantità da sommare" da campi.quantita obbligatorio
+scegli raggruppa "Raggruppate per" da [{nome: "piano", etichetta: "Piano"}, {nome: "tipo", etichetta: "Tipo"}, {nome: "materiale", etichetta: "Materiale"}, {nome: "classe", etichetta: "Classe"}] valore "nome" obbligatorio predefinito "piano"
+imposta filtri = []
+per ogni c in classi
+  imposta filtri = filtri + [{campo: "classe", op: "=", valore: c}]
+fine
+esegui bim.esplora corpo {versioni: versioni, filtri: filtri, modo: "uno", raggruppa: raggruppa, per_pagina: 1} come esito
+imposta righe = []
+imposta totale = 0
+per ogni g in esito.gruppi
+  imposta n = se_vuoto(g.quantita[quantita], 0)
+  imposta totale = totale + n
+  imposta righe = righe + [{gruppo: se_vuoto(g.valore, "(non indicato)"), elementi: g.conteggio, valore: arrotonda(n, 3)}]
+fine
+tabella righe titolo "{{quantita}} per {{raggruppa}}" colonne {"Gruppo": "gruppo", "Elementi": "elementi", "Somma": "valore"}
+mostra "Totale {{quantita}}: {{arrotonda(totale, 3)}} su {{esito.totale}} elementi, nell'unità di misura del modello."
+se raggruppa = "materiale"
+  avviso "Un elemento con più materiali conta in ognuno: il totale può essere più alto del vero."
+fine
+
+
+procedura bim.esplora.proprieta_mancanti
+titolo "Trova gli elementi a cui manca una proprietà"
+descrizione "Per esempio le porte senza resistenza al fuoco: elenca gli elementi incompleti, li scarica da mandare al progettista e salva la ricerca."
+pagine bim.esplora, bim.verifica
+permesso usa
+durata 3
+
+esegui bim.sedi parametri {con_modelli: 1} come sedi
+se vuoto(sedi)
+  termina "Nessuna sede ha ancora un modello."
+fine
+scegli sede "Sede" da sedi etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio
+esegui bim.elenco_modelli parametri {sede_id: sede.id} come modelli_sede
+imposta pronte = []
+per ogni m in modelli_sede
+  imposta v = trova(m.versioni, "stato", "pronto")
+  se v != nullo
+    imposta pronte = pronte + [{id: v.id, titolo: m.titolo, numero: v.numero, sede_id: m.sede_id}]
+  fine
+fine
+se vuoto(pronte)
+  termina "Nessun modello di questa sede è pronto."
+fine
+scegli versione "Modello" da pronte etichetta "{{voce.titolo}} (v{{voce.numero}})" obbligatorio
+esegui bim.campi_versione percorso {id_: versione.id} come campi
+scegli classe "Elementi da controllare" da chiavi(campi.classi) obbligatorio
+chiedi proprieta testo "Proprietà che deve esserci" obbligatorio predefinito "FireRating" aiuto "Il nome nell'IFC, senza il gruppo. FireRating è la resistenza al fuoco, IsExternal dice se è esterno"
+imposta filtri = [{campo: "classe", op: "=", valore: classe}, {campo: "pset.*.{{proprieta}}", op: "manca"}]
+esegui bim.esplora corpo {versioni: [versione.id], filtri: filtri, per_pagina: 1000, colonne: ["classe", "nome", "tipo", "codice", "piano"]} come mancano
+esegui bim.esplora corpo {versioni: [versione.id], filtri: [{campo: "classe", op: "=", valore: classe}], per_pagina: 1} come tutti
+se mancano.totale = 0
+  termina "Tutti i {{tutti.totale}} elementi {{classe}} hanno la proprietà {{proprieta}}."
+fine
+tabella mancano.righe titolo "{{classe}} senza {{proprieta}}" colonne {"Nome": "nome", "Tipo": "tipo", "Codice": "codice", "Piano": "piano", "GUID": "guid"}
+mostra "La proprietà manca a {{mancano.totale}} elementi su {{tutti.totale}}."
+esegui bim.esporta_ricerca parametri {formato: "xlsx"} corpo {versioni: [versione.id], filtri: filtri, colonne: ["classe", "nome", "tipo", "codice", "piano"]} come foglio
+scarica foglio "{{classe}} senza {{proprieta}} {{sede.codice}}"
+conferma "Salvo la ricerca, per ripeterla sulle prossime versioni?" come salvo
+se salvo
+  chiedi condivisa si_no "La vedono anche i colleghi?" predefinito vero
+  esegui bim.nuova_bim_ricerche corpo {titolo: "{{classe}} senza {{proprieta}}", dati: {filtri: filtri, modo: "tutti"}, condivisa: condivisa}
+  mostra "Ricerca salvata in BIM → Esplora."
+fine
+apri "bim.esplora"
+
+
+procedura bim.esplora.ripeti_ricerca
+titolo "Ripeti una ricerca salvata su più modelli"
+descrizione "Applica una ricerca già salvata ai modelli pronti delle sedi scelte e dice quanti elementi trova in ognuno."
+pagine bim.esplora
+permesso mostra
+durata 2
+
+esegui bim.elenco_bim_ricerche come ricerche
+se vuoto(ricerche)
+  termina "Non ci sono ricerche salvate: salvane una da BIM → Esplora o con «Trova gli elementi a cui manca una proprietà»."
+fine
+scegli ricerca "Ricerca" da ricerche etichetta "{{voce.titolo}} ({{voce.creato_da}})" obbligatorio
+se vuoto(ricerca.dati.filtri)
+  termina "La ricerca «{{ricerca.titolo}}» non ha filtri che si possano ripetere da qui: aprila in Esplora."
+fine
+esegui bim.elenco_modelli come modelli_sede
+imposta ultime = []
+per ogni m in modelli_sede
+  imposta v = trova(m.versioni, "stato", "pronto")
+  se v != nullo
+    imposta ultime = ultime + [{id: v.id, titolo: m.titolo, numero: v.numero, sede_id: m.sede_id}]
+  fine
+fine
+se vuoto(ultime)
+  termina "Nessun modello è pronto."
+fine
+scegli modelli "Modelli in cui cercare" da ultime etichetta "{{voce.titolo}} (v{{voce.numero}})" multiplo obbligatorio predefinito ultime
+imposta righe = []
+imposta totale = 0
+per ogni m in modelli
+  esegui bim.esplora corpo {versioni: [m.id], filtri: ricerca.dati.filtri, modo: se_vuoto(ricerca.dati.modo, "tutti"), per_pagina: 1} come r
+  imposta totale = totale + r.totale
+  imposta righe = righe + [{modello: m.titolo, versione: m.numero, trovati: r.totale}]
+fine
+tabella righe titolo "«{{ricerca.titolo}}» nei modelli" colonne {"Modello": "modello", "Versione": "versione", "Elementi trovati": "trovati"}
+mostra "{{totale}} elementi in {{lunghezza(modelli)}} modelli."
+
+
+procedura bim.verifica.interferenze
+titolo "Cerca le interferenze fra due discipline"
+descrizione "Confronta due modelli della stessa sede, elenca gli elementi che si compenetrano o sono troppo vicini e ne fa segnalazioni da assegnare."
+pagine bim.verifica, "bim.verifica#Verifiche", bim
+permesso usa
+durata 6
+
+apri "bim.verifica"
+esegui bim.sedi parametri {con_modelli: 1} come sedi
+se vuoto(sedi)
+  termina "Nessuna sede ha ancora un modello."
+fine
+scegli sede "Sede" da sedi etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio
+esegui bim.elenco_modelli parametri {sede_id: sede.id} come modelli
+imposta pronti = []
+per ogni m in modelli
+  se m.ultima_versione.stato = "pronto"
+    imposta pronti = pronti + [{id: m.ultima_versione.id, titolo: "{{m.titolo}} ({{m.disciplina}}, v{{m.ultima_versione.numero}})"}]
+  fine
+fine
+se vuoto(pronti)
+  termina "Nessun modello di questa sede è pronto."
+fine
+scegli primo "Primo modello" da pronti etichetta "{{voce.titolo}}" obbligatorio
+scegli secondo "Secondo modello" da pronti etichetta "{{voce.titolo}}" obbligatorio predefinito ultimo(pronti) aiuto "Lo stesso di prima per cercare le interferenze dentro un solo modello"
+scegli tipo "Che cosa cercare" da [{nome: "rigido", etichetta: "Elementi che si compenetrano"}, {nome: "distanza", etichetta: "Elementi troppo vicini"}, {nome: "duplicati", etichetta: "Elementi doppi, uno sull'altro"}] valore "nome" obbligatorio predefinito "rigido"
+chiedi tolleranza numero "Tolleranza (mm)" obbligatorio predefinito 10 minimo 0 massimo 10000 aiuto "Le compenetrazioni più piccole non si segnalano"
+imposta distanza = 0
+se tipo = "distanza"
+  chiedi distanza numero "Distanza minima richiesta (mm)" obbligatorio predefinito 50 minimo 1 massimo 100000
+fine
+imposta versioni = unici([primo.id, secondo.id])
+imposta parametri_verifica = {gruppi: {a: {modelli: [primo.id], filtro: {classi: []}}, b: {modelli: [secondo.id], filtro: {classi: []}}}, tipo: tipo, tolleranza_mm: tolleranza, distanza_mm: distanza, escludi_stesso_elemento: vero}
+esegui bim.nuova_verifica corpo {tipo: "clash", titolo: "{{primo.titolo}} / {{secondo.titolo}}", sede_id: sede.id, versioni: versioni, parametri: parametri_verifica} come verifica
+mostra "Ricerca avviata: con modelli grandi ci vogliono alcuni minuti."
+attendi bim.leggi_verifica percorso {id_: verifica.id} parametri {pagina: 1, per_pagina: 1000} come esito finche esito.stato = "pronto" o esito.stato = "errore" ogni 10 massimo 3600
+se esito.stato = "errore"
+  fallisci "La ricerca non è riuscita: {{esito.errore}}"
+fine
+se vuoto(esito.esiti)
+  termina "Nessuna interferenza trovata. La verifica resta nell'elenco."
+fine
+tabella esito.esiti titolo "Interferenze trovate" colonne {"Elemento A": "a.nome", "Classe A": "a.classe", "Elemento B": "b.nome", "Classe B": "b.classe", "Distanza mm": "distanza_mm"}
+se esito.totale > lunghezza(esito.esiti)
+  avviso "Sono {{esito.totale}}: qui vedi le prime {{lunghezza(esito.esiti)}}. Se sono troppe, ripeti la ricerca con una tolleranza più alta."
+fine
+scegli scelti "Interferenze di cui aprire una segnalazione" da esito.esiti etichetta "{{voce.a.nome}} – {{voce.b.nome}} ({{voce.distanza_mm}} mm)" multiplo aiuto "Le altre restano negli esiti della verifica. Al massimo 200"
+se vuoto(scelti)
+  termina "Nessuna segnalazione aperta: gli esiti restano in Verifica progetto."
+fine
+chiedi assegnato testo "A chi assegnarle" aiuto "Nome o e-mail di chi deve risolverle. Facoltativo"
+scegli priorita "Priorità" da ["Alta", "Media", "Bassa"] predefinito "Media"
+esegui bim.segnala_esiti percorso {id_: verifica.id} corpo {chiavi: estrai(scelti, "chiave"), assegnato_a: assegnato, priorita: priorita} come fatte
+apri "bim.cantiere#Segnalazioni"
+mostra "{{lunghezza(fatte.create)}} segnalazioni aperte, ognuna con la vista sugli elementi."
+
+
+procedura bim.verifica.confronto
+titolo "Confronta due versioni di un modello"
+descrizione "Dice quali elementi sono stati aggiunti, tolti o modificati fra due versioni e scarica l'elenco."
+pagine "bim.verifica#Verifiche", bim.verifica, "bim.modelli#Cronologia"
+permesso usa
+durata 4
+
+esegui bim.elenco_modelli come modelli
+imposta confrontabili = []
+per ogni m in modelli
+  imposta pronte = filtra(m.versioni, "stato", "pronto")
+  se lunghezza(pronte) > 1
+    imposta confrontabili = confrontabili + [{titolo: m.titolo, sede: m.sede, sede_id: m.sede_id, versioni: pronte}]
+  fine
+fine
+se vuoto(confrontabili)
+  termina "Serve un modello con almeno due versioni pronte."
+fine
+scegli modello "Modello" da confrontabili etichetta "{{voce.titolo}} – {{voce.sede}} ({{lunghezza(voce.versioni)}} versioni)" obbligatorio
+scegli prima "Versione di prima" da modello.versioni etichetta "Versione {{voce.numero}} del {{data_it(voce.creato_il)}}" obbligatorio predefinito modello.versioni[1]
+scegli dopo "Versione nuova" da modello.versioni etichetta "Versione {{voce.numero}} del {{data_it(voce.creato_il)}}" obbligatorio predefinito modello.versioni[0]
+se prima.id = dopo.id
+  fallisci "Hai scelto due volte la versione {{prima.numero}}: servono due versioni diverse."
+fine
+esegui bim.nuova_verifica corpo {tipo: "confronto", titolo: "{{modello.titolo}}: versione {{prima.numero}} → {{dopo.numero}}", sede_id: modello.sede_id, versioni: [prima.id, dopo.id]} come verifica
+attendi bim.leggi_verifica percorso {id_: verifica.id} parametri {pagina: 1, per_pagina: 1000} come esito finche esito.stato = "pronto" o esito.stato = "errore" ogni 5 massimo 1800
+se esito.stato = "errore"
+  fallisci "Il confronto non è riuscito: {{esito.errore}}"
+fine
+apri "bim.verifica"
+se vuoto(esito.esiti)
+  termina "Le due versioni hanno gli stessi elementi."
+fine
+imposta righe = []
+per ogni es in esito.esiti
+  imposta campi = []
+  per ogni c in es.campi
+    imposta campi = campi + ["{{c.campo}}: {{c.prima}} → {{c.dopo}}"]
+  fine
+  imposta righe = righe + [{tipo: es.tipo, classe: es.classe, nome: es.nome, campi: unisci(campi, "; "), guid: es.guid}]
+fine
+tabella righe titolo "Dalla versione {{prima.numero}} alla {{dopo.numero}}" colonne {"Cambiamento": "tipo", "Classe": "classe", "Elemento": "nome", "Che cosa cambia": "campi", "GUID": "guid"}
+mostra "{{lunghezza(filtra(esito.esiti, "tipo", "aggiunto"))}} aggiunti, {{lunghezza(filtra(esito.esiti, "tipo", "tolto"))}} tolti, {{lunghezza(filtra(esito.esiti, "tipo", "modificato"))}} modificati fra i {{lunghezza(esito.esiti)}} mostrati (in tutto {{esito.totale}})."
+
+
+procedura bim.verifica.ontologia
+titolo "Controlla che il modello abbia i dati richiesti"
+descrizione "Confronta gli elementi del modello con le classi e le proprietà obbligatorie dell'ente, mostra che cosa manca e salva l'esito fra le verifiche."
+pagine bim.verifica, "bim.verifica#Verifiche", "bim.configurazione#Ontologia"
+permesso usa
+durata 3
+
+esegui bim.elenco_modelli come modelli_sede
+imposta pronte = []
+per ogni m in modelli_sede
+  imposta v = trova(m.versioni, "stato", "pronto")
+  se v != nullo
+    imposta pronte = pronte + [{id: v.id, titolo: m.titolo, numero: v.numero, sede_id: m.sede_id}]
+  fine
+fine
+se vuoto(pronte)
+  termina "Nessun modello è pronto."
+fine
+scegli versione "Modello" da pronte etichetta "{{voce.titolo}} (v{{voce.numero}})" obbligatorio
+prova
+  esegui bim_ontologia.controlla corpo {versione_id: versione.id} come esito
+se errore
+  se errore.stato = 409
+    apri "bim.configurazione#Ontologia"
+    termina "{{errore.messaggio}}."
+  fine
+  fallisci "Il controllo non è riuscito: {{errore.messaggio}}"
+fine
+imposta r = esito.riepilogo
+mostra "Elementi: {{r.elementi}}. Riconosciuti dalle classi dell'ente: {{r.coperti}} ({{se_vuoto(r.percentuale_coperti, 0)}}%). In regola: {{r.conformi}} ({{se_vuoto(r.percentuale_conformi, 0)}}% dei riconosciuti)."
+tabella esito.classi titolo "Per classe dell'ente" colonne {"Codice": "codice", "Classe": "nome", "Elementi": "elementi", "In regola": "conformi"}
+se vuoto(esito.mancanze)
+  mostra "Non manca nessuna proprietà obbligatoria."
+altrimenti
+  tabella esito.mancanze titolo "Che cosa manca" colonne {"Classe dell'ente": "classe_ente", "Elemento": "nome", "Gruppo": "pset", "Proprietà": "proprieta", "Problema": "motivo", "Valore": "valore", "GUID": "guid"}
+fine
+conferma "Salvo l'esito fra le verifiche? Da lì puoi aprire una segnalazione per ogni mancanza." come salvo
+se salvo
+  esegui bim.nuova_verifica corpo {tipo: "dati", titolo: "Ontologia: {{versione.titolo}} (v{{versione.numero}})", sede_id: versione.sede_id, versioni: [versione.id], riepilogo: esito.riepilogo, esiti: esito.mancanze}
+  apri "bim.verifica"
+  mostra "Esito salvato in BIM → Verifica progetto."
+fine
+
+
+procedura bim.verifica.valuta_esiti
+titolo "Smista gli esiti nuovi di una verifica"
+descrizione "Prende gli esiti ancora da guardare: quelli da risolvere diventano segnalazioni, gli altri si segnano accettati o ignorati con una nota."
+pagine bim.verifica, "bim.verifica#Verifiche", "bim.cantiere#Segnalazioni"
+permesso usa
+durata 5
+
+esegui bim.elenco_verifiche come verifiche
+imposta finite = filtra(verifiche, "stato", "pronto")
+se vuoto(finite)
+  termina "Non c'è nessuna verifica finita."
+fine
+scegli verifica "Verifica" da finite etichetta "{{voce.titolo}} – {{voce.tipo}}, {{data_it(voce.creato_il)}}" obbligatorio
+esegui bim.leggi_verifica percorso {id_: verifica.id} parametri {stato: "nuovo", pagina: 1, per_pagina: 1000} come esito
+se vuoto(esito.esiti)
+  termina "Tutti gli esiti di «{{verifica.titolo}}» sono già stati valutati."
+fine
+imposta voci = []
+per ogni es in esito.esiti
+  se es.segnalazione_id = nullo
+    imposta nome_esito = "{{se_vuoto(es.classe, "")}} {{se_vuoto(es.nome, es.guid)}} {{se_vuoto(es.motivo, se_vuoto(es.tipo, ""))}}"
+    se es.a != nullo
+      imposta nome_esito = "{{se_vuoto(es.a.nome, es.a.classe)}} – {{se_vuoto(es.b.nome, es.b.classe)}} ({{es.distanza_mm}} mm)"
+    fine
+    imposta voci = voci + [{chiave: es.chiave, etichetta: spazi(nome_esito)}]
+  fine
+fine
+se vuoto(voci)
+  termina "Gli esiti nuovi hanno già tutti una segnalazione."
+fine
+mostra "{{lunghezza(voci)}} esiti da valutare."
+scegli gravi "Da risolvere: apro una segnalazione" da voci multiplo aiuto "Al massimo 200 per volta"
+se non vuoto(gravi)
+  chiedi assegnato testo "A chi assegnare le segnalazioni" aiuto "Nome o e-mail. Facoltativo"
+  scegli priorita "Priorità" da ["Alta", "Media", "Bassa"] predefinito "Media"
+  esegui bim.segnala_esiti percorso {id_: verifica.id} corpo {chiavi: estrai(gravi, "chiave"), assegnato_a: assegnato, priorita: priorita} come fatte
+  mostra "{{lunghezza(fatte.create)}} segnalazioni aperte."
+fine
+imposta resto = []
+per ogni v in voci
+  se trova(gravi, "chiave", v.chiave) = nullo
+    imposta resto = resto + [v]
+  fine
+fine
+se non vuoto(resto)
+  scegli chiudere "Degli altri, quali non sono un problema?" da resto multiplo aiuto "Quelli che non scegli restano nuovi"
+  se non vuoto(chiudere)
+    scegli stato "Come li segno" da [{nome: "accettato", etichetta: "Accettati (va bene così)"}, {nome: "ignorato", etichetta: "Ignorati (falso allarme)"}] valore "nome" obbligatorio
+    chiedi nota testo "Motivo" obbligatorio massimo 5000 aiuto "Resta accanto a ogni esito: chi ripete la verifica saprà perché"
+    per ogni v in chiudere
+      esegui bim.stato_esito percorso {id_: verifica.id, chiave: v.chiave} corpo {stato: stato, nota: nota}
+    fine
+    mostra "{{lunghezza(chiudere)}} esiti segnati."
+  fine
+fine
+apri "bim.verifica"
+
+
+procedura bim.verifica.ripeti
+titolo "Ripeti una verifica sulle versioni più recenti"
+descrizione "Rifà la stessa ricerca di interferenze sulle ultime versioni dei modelli e tiene gli esiti già accettati o ignorati."
+pagine bim.verifica, "bim.verifica#Verifiche"
+permesso usa
+durata 5
+
+esegui bim.elenco_verifiche parametri {tipo: "clash"} come verifiche
+imposta finite = filtra(verifiche, "stato", "pronto")
+se vuoto(finite)
+  termina "Non c'è nessuna ricerca di interferenze finita da ripetere."
+fine
+scegli vecchia "Verifica da ripetere" da finite etichetta "{{voce.titolo}}, {{data_it(voce.creato_il)}}" obbligatorio
+esegui bim.elenco_modelli come modelli
+imposta versioni = []
+imposta nuove = []
+per ogni id_vecchia in vecchia.versioni
+  imposta trovata = nullo
+  per ogni m in modelli
+    se trova(m.versioni, "id", id_vecchia) != nullo
+      imposta trovata = trova(m.versioni, "stato", "pronto")
+      se trovata.id != id_vecchia
+        imposta nuove = nuove + ["{{m.titolo}} v{{trovata.numero}}"]
+      fine
+    fine
+  fine
+  se trovata = nullo
+    fallisci "Un modello di questa verifica non c'è più: avviane una nuova con «Cerca le interferenze fra due discipline»."
+  fine
+  imposta versioni = versioni + [trovata.id]
+fine
+se vuoto(nuove)
+  conferma "I modelli non hanno versioni più recenti di quelle già verificate. La ripeto lo stesso?"
+altrimenti
+  mostra "Versioni nuove: {{unisci(nuove, ", ")}}."
+fine
+imposta p = vecchia.parametri
+esegui bim.nuova_verifica corpo {tipo: "clash", titolo: vecchia.titolo, sede_id: vecchia.sede_id, versioni: versioni, parametri: {gruppi: p.gruppi, tipo: p.tipo, tolleranza_mm: p.tolleranza_mm, distanza_mm: p.distanza_mm, massimo: p.massimo, escludi_stesso_elemento: p.escludi_stesso_elemento}, riprende: vecchia.id} come verifica
+attendi bim.leggi_verifica percorso {id_: verifica.id} parametri {stato: "nuovo", pagina: 1, per_pagina: 1000} come esito finche esito.stato = "pronto" o esito.stato = "errore" ogni 10 massimo 3600
+se esito.stato = "errore"
+  fallisci "La ricerca non è riuscita: {{esito.errore}}"
+fine
+apri "bim.verifica"
+se vuoto(esito.esiti)
+  termina "Nessun esito nuovo: quelli di prima sono risolti o già valutati."
+fine
+tabella esito.esiti titolo "Esiti nuovi" colonne {"Elemento A": "a.nome", "Elemento B": "b.nome", "Distanza mm": "distanza_mm"}
+mostra "{{esito.totale}} esiti ancora da valutare: smistali con «Smista gli esiti nuovi di una verifica»."

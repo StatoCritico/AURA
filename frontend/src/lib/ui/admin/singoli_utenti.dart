@@ -4,7 +4,7 @@ import '../../stato/voci_menu.dart';
 import '../../stato/percorso.dart';
 import '../comuni.dart';
 import '../scarica_tabella.dart';
-import 'gruppi.dart' show permessiGruppi;
+import 'gruppi.dart' show SegnoMacro, permessiGruppi;
 import 'tre_colonne.dart';
 
 /// AURA – Amministrazione → Organizzazione → Gruppi → «Singoli utenti» (21/12/2026): permessi personali voce per voce. Per ogni
@@ -132,11 +132,13 @@ class _SingoliUtentiPageState extends State<SingoliUtentiPage> {
     List<VocePermessi> schedeDi(VocePermessi p) => [for (final v in vociMenu) if (v.principale == p.chiave) v];
 
     Widget scelta(List<String> chiavi) {
-      final valori = {for (final k in chiavi) voci[k] as String? ?? daGruppo};
+      // la riga «Macro» segue la scelta sulla voce ma non la fa diventare «Misto»
+      final contano = chiavi.length == 1 ? chiavi : [for (final k in chiavi) if (!vociSoloMacro.contains(k)) k];
+      final valori = {for (final k in contano) voci[k] as String? ?? daGruppo};
       final valore = valori.length == 1 ? valori.single : null;
       final inInvio = chiavi.any(_inInvio.contains);
       String nome(String p) => permessiGruppi[p]?.$2 ?? p;
-      final delG = {for (final k in chiavi) delGruppo[k] as String? ?? 'mostra'};
+      final delG = {for (final k in contano) delGruppo[k] as String? ?? 'mostra'};
       return SizedBox(
         width: 260,
         child: DropdownButton<String>(
@@ -205,7 +207,15 @@ class _SingoliUtentiPageState extends State<SingoliUtentiPage> {
         for (final s in schedeDi(p))
           Padding(
             padding: const EdgeInsets.only(left: 24),
-            child: Row(children: [Expanded(child: Text(s.etichetta)), scelta([s.chiave])]),
+            child: Row(children: [
+              Expanded(
+                child: Row(children: [
+                  Flexible(child: Text(s.etichetta)),
+                  if (s.rigaMacro || s.chiave == 'strumenti.macro') ...[const SizedBox(width: 4), const SegnoMacro()],
+                ]),
+              ),
+              scelta([s.chiave]),
+            ]),
           ),
         const Divider(height: 12),
       ],

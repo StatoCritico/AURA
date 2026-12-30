@@ -98,6 +98,7 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
   String _comune = '';
   final _livelli = {1, 2}; // categorie accese: in partenza ospedali e distretto (richiesta dell'utente, 28/12/2026)
   bool _dismessi = false;
+  String _costruzione = ''; // '' tutte, 'no' in uso, 'si' in costruzione
   String _ordine = _superficie;
   bool _crescente = false;
   int? _scelta;
@@ -178,6 +179,8 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
 
   static bool _dismesso(Map<String, dynamic> s) => s['dismessa'] == true || s['dismesso'] == true;
 
+  static bool _inCostruzione(Map<String, dynamic> s) => s['in_costruzione'] == true;
+
   static String _testo(Map<String, dynamic> s, String campo) {
     final v = s[campo];
     if (campo == _superficie) return _numero(v) == null ? '' : NumberFormat('#,##0.##', 'it_IT').format(_numero(v));
@@ -218,6 +221,7 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
     final elenco = [
       for (final s in _sedi)
         if ((_dismessi || !_dismesso(s)) &&
+            (_costruzione.isEmpty || _inCostruzione(s) == (_costruzione == 'si')) &&
             (_ambito.isEmpty || _testo(s, 'ambito') == _ambito) &&
             (_comune.isEmpty || _testo(s, 'comune') == _comune) &&
             _livelli.contains(MappaPatrimonioLivelli.categoria(s)) &&
@@ -476,7 +480,12 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
               SizedBox(
                 width: 22,
                 child: posizione
-                    ? null
+                    ? (_inCostruzione(s)
+                        ? Tooltip(
+                            message: 'In costruzione: fuori dalle rendicontazioni',
+                            child: Icon(Icons.construction_outlined, size: 16, color: Colors.orange.shade800),
+                          )
+                        : null)
                     : Tooltip(
                         message: 'Senza coordinate: non è sulla mappa',
                         child: Icon(Icons.location_off_outlined, size: 16, color: tema.colorScheme.outline),
@@ -561,6 +570,18 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
                 selected: _livelli.contains(livello),
                 onSelected: (v) => setState(() => v ? _livelli.add(livello) : _livelli.remove(livello)),
               ),
+            SegmentedButton<String>(
+              key: const ValueKey('edifici-costruzione'),
+              showSelectedIcon: false,
+              style: const ButtonStyle(visualDensity: VisualDensity.compact),
+              segments: const [
+                ButtonSegment(value: '', label: Text('Tutte')),
+                ButtonSegment(value: 'no', label: Text('In uso')),
+                ButtonSegment(value: 'si', label: Text('In costruzione')),
+              ],
+              selected: {_costruzione},
+              onSelectionChanged: (v) => setState(() => _costruzione = v.first),
+            ),
             FilterChip(
               key: const ValueKey('edifici-dismessi'),
               label: const Text('Anche dismessi'),
@@ -592,14 +613,14 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
               intestazioni: [
                 for (final c in _colonne) c.$2,
                 if (_stato != null) 'Scadenze',
-                'Latitudine', 'Longitudine', 'Dismesso',
+                'Latitudine', 'Longitudine', 'Dismesso', 'In costruzione',
               ],
               righe: () => [
                 for (final s in righe)
                   [
                     for (final c in _colonne) c.$1 == _superficie ? _numero(s[c.$1]) : _testo(s, c.$1),
                     if (_stato != null) _dismesso(s) ? null : _stato!.di(s['id'] as int).testo,
-                    s['lat'], s['lon'], _dismesso(s),
+                    s['lat'], s['lon'], _dismesso(s), _inCostruzione(s),
                   ],
               ],
             ),

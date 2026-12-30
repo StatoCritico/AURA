@@ -1,0 +1,267 @@
+# Operatori economici.
+
+procedura contratti.operatori.nuovo
+titolo "Aggiungi un operatore economico"
+descrizione "Prima cerca se c'è già, con partita IVA, codice fiscale o nome; poi chiede PEC, indirizzo e, per i professionisti, l'ordine."
+pagine contratti.operatori
+permesso usa
+durata 2
+
+chiedi piva testo "Partita IVA" formato "^[0-9]{11}$" aiuto "Undici cifre; vuota se ha solo il codice fiscale"
+chiedi nome testo "Denominazione" obbligatorio massimo 200
+imposta simili = []
+se non vuoto(piva)
+  esegui contratti.elenco_operatori parametri {q: piva, limit: 5} come uguali
+  se non vuoto(uguali.operatori)
+    termina "C'è già: {{uguali.operatori[0].denominazione}}, partita IVA {{piva}}."
+  fine
+fine
+esegui contratti.autocompleta_operatori parametri {q: nome} come vicini
+se non vuoto(vicini.operatori)
+  tabella vicini.operatori titolo "Operatori con un nome simile" colonne {"Denominazione": "denominazione", "Partita IVA": "partita_iva", "Località": "localita"}
+  conferma "Non è nessuno di questi: continuo?"
+fine
+scegli tipo "Tipo" da ["impresa", "professionista", "ente"] obbligatorio predefinito "impresa"
+chiedi cf testo "Codice fiscale" predefinito piva formato "^([A-Z0-9]{16}|[0-9]{11})$"
+chiedi pec testo "PEC" massimo 150 formato "^[^@ ]+@[^@ ]+$"
+chiedi indirizzo testo "Indirizzo" massimo 200
+chiedi localita testo "Località" massimo 100
+imposta ordine = nullo
+imposta iscrizione = nullo
+se tipo = "professionista"
+  chiedi ordine testo "Ordine professionale" massimo 100 aiuto "Per esempio: Ingegneri di e la provincia"
+  chiedi iscrizione testo "Numero di iscrizione" massimo 30
+fine
+esegui contratti.nuovo_operatore corpo {denominazione: nome, tipo: tipo, partita_iva: piva, codice_fiscale: cf, pec: pec, indirizzo: indirizzo, localita: localita, ordine_professionale: ordine, numero_iscrizione: iscrizione} come nuovo
+apri "contratti.operatori"
+mostra "{{nuovo.denominazione}} aggiunto."
+
+
+procedura contratti.operatori.importa
+titolo "Importa un elenco di operatori da un foglio"
+descrizione "Scarica il modello se serve, carica il foglio, mostra chi è nuovo, che cosa cambia e quali righe sono scartate, e scrive solo se confermi."
+pagine contratti.operatori
+permesso usa
+durata 5
+
+chiedi serve si_no "Ti serve il modello da compilare?" predefinito falso
+se serve
+  esegui contratti.esporta_operatori parametri {modello: 1, formato: "xlsx"} come modello
+  scarica modello "Modello operatori"
+  istruzione "Compila il foglio: una riga per operatore, senza cambiare i titoli. La denominazione è obbligatoria; il tipo è impresa, professionista o ente. Salva e premi Fatto."
+fine
+carica foglio "Foglio degli operatori" tipi "xlsx, ods, csv" obbligatorio aiuto "Chi c'è già si riconosce da partita IVA, codice fiscale o nome e si aggiorna; le celle vuote non cancellano niente"
+esegui contratti.importa_operatori file {file: foglio} come esito
+imposta righe = []
+per ogni d in esito.differenze
+  se d.nuovo
+    imposta righe = righe + [{riga: d.riga, nome: d.nome, che: "Nuovo", prima: "", dopo: ""}]
+  altrimenti
+    per ogni c in d.cambi
+      imposta righe = righe + [{riga: d.riga, nome: d.nome, che: c.campo, prima: c.prima, dopo: c.dopo}]
+    fine
+  fine
+fine
+se non vuoto(esito.scartati)
+  tabella esito.scartati titolo "Righe scartate: correggile e ricarica solo quelle" colonne {"Riga del foglio": "riga", "Motivo": "motivo"}
+fine
+se vuoto(righe)
+  termina "Niente da scrivere: {{esito.invariati}} operatori del foglio sono già uguali in AURA, {{lunghezza(esito.scartati)}} righe scartate."
+fine
+tabella righe titolo "Che cosa cambierà" colonne {"Riga del foglio": "riga", "Operatore": "nome", "Modifica": "che", "Oggi": "prima", "Nel foglio": "dopo"}
+esegui contratti.importa_operatori file {file: foglio} modulo {conferma: 1} come esito
+mostra "Nuovi: {{esito.creati}}. Aggiornati: {{esito.aggiornati}}. Uguali: {{esito.invariati}}. Scartati: {{lunghezza(esito.scartati)}}."
+apri "contratti.operatori"
+
+
+procedura contratti.operatori.dati_mancanti
+titolo "Operatori con dati mancanti"
+descrizione "Trova chi ha contratti aperti ma non ha PEC, partita IVA, codice fiscale o indirizzo, che servono negli atti."
+pagine contratti.operatori
+permesso mostra
+durata 1
+
+chiama contratti.contratti.elenco con {per_altri: vero} come tutti
+imposta attivi = unici(estrai(filtra(tutti, "chiuso", falso), "operatore_id"))
+imposta tutti = nullo
+imposta righe = []
+imposta visti = 0
+imposta letti = 0
+imposta altri = vero
+mentre altri
+  esegui contratti.elenco_operatori parametri {limit: 200, offset: letti} come elenco
+  per ogni o_ in elenco.operatori
+    se o_.id in attivi
+      imposta visti = visti + 1
+      imposta note = []
+      per ogni k in [{campo: "pec", nome: "PEC"}, {campo: "indirizzo", nome: "indirizzo"}, {campo: "localita", nome: "località"}]
+        se vuoto(o_[k.campo])
+          imposta note = note + [k.nome]
+        fine
+      fine
+      se vuoto(o_.partita_iva) e vuoto(o_.codice_fiscale)
+        imposta note = note + ["partita IVA o codice fiscale"]
+      fine
+      se o_.tipo = "professionista" e vuoto(o_.numero_iscrizione)
+        imposta note = note + ["iscrizione all'ordine"]
+      fine
+      se non vuoto(note)
+        imposta righe = righe + [{nome: o_.denominazione, tipo: o_.tipo, manca: unisci(note, ", ")}]
+      fine
+    fine
+  fine
+  imposta letti = letti + 200
+  imposta altri = letti < elenco.totale
+fine
+se vuoto(righe)
+  termina "I {{visti}} operatori con contratti aperti hanno tutti i dati."
+fine
+tabella righe titolo "Operatori da completare" colonne {"Operatore": "nome", "Tipo": "tipo", "Che cosa manca": "manca"}
+mostra "{{lunghezza(righe)}} da completare su {{visti}} con contratti aperti."
+
+
+procedura contratti.operatori.doppioni
+titolo "Trova gli operatori doppi"
+descrizione "Cerca operatori con la stessa partita IVA, lo stesso codice fiscale o quasi lo stesso nome, con il numero di contratti di ognuno."
+pagine contratti.operatori
+permesso mostra
+durata 2
+
+imposta chiavi_tutte = []
+imposta letti = 0
+imposta altri = vero
+mentre altri
+  esegui contratti.elenco_operatori parametri {limit: 200, offset: letti} come elenco
+  imposta blocco = []
+  per ogni o_ in elenco.operatori
+    imposta nome = " {{spazi(unisci(dividi(unisci(dividi(minuscolo(o_.denominazione), "."), ""), ","), " "))}} "
+    per ogni forma in [" srl ", " srls ", " spa ", " snc ", " sas "]
+      imposta nome = unisci(dividi(nome, forma), " ")
+    fine
+    imposta blocco = blocco + [{k: "n:{{spazi(nome)}}", id: o_.id, nome: o_.denominazione}]
+    per ogni codice in unici([o_.partita_iva, o_.codice_fiscale])
+      se non vuoto(codice)
+        imposta blocco = blocco + [{k: "i:{{codice}}", id: o_.id, nome: o_.denominazione}]
+      fine
+    fine
+  fine
+  imposta chiavi_tutte = chiavi_tutte + blocco
+  imposta letti = letti + 200
+  imposta altri = letti < elenco.totale
+fine
+imposta doppi = []
+imposta prima = {}
+per ogni x in ordina(chiavi_tutte, "k")
+  se x.k = prima.k e x.id != prima.id
+    imposta doppi = doppi + [{a: prima.id, primo: prima.nome, b: x.id, secondo: x.nome}]
+  altrimenti
+    imposta prima = x
+  fine
+fine
+imposta chiavi_tutte = nullo
+chiama contratti.contratti.elenco con {per_altri: vero} come tutti
+imposta righe = []
+per ogni d in unici(doppi)
+  imposta righe = righe + [{primo: d.primo, contratti_primo: lunghezza(filtra(tutti, "operatore_id", d.a)), secondo: d.secondo, contratti_secondo: lunghezza(filtra(tutti, "operatore_id", d.b))}]
+fine
+se vuoto(righe)
+  termina "Nessun doppione fra {{elenco.totale}} operatori."
+fine
+tabella righe titolo "Possibili doppioni" colonne {"Operatore": "primo", "Contratti": "contratti_primo", "Somiglia a": "secondo", "Contratti di questo": "contratti_secondo"}
+mostra "Per unirli usa «Passa i contratti da un operatore a un altro»."
+
+
+procedura contratti.operatori.unisci
+titolo "Passa i contratti da un operatore a un altro"
+descrizione "Serve per i doppioni e le fusioni: sposta tutti i contratti sul nuovo operatore e, se vuoi, chiude quello vecchio."
+pagine contratti.operatori
+permesso usa
+durata 3
+
+chiedi cerca_vecchio testo "Operatore da lasciare" obbligatorio aiuto "Nome o partita IVA"
+esegui contratti.elenco_operatori parametri {q: cerca_vecchio, limit: 100} come primi
+scegli vecchio "Operatore da lasciare" da primi.operatori etichetta "{{voce.denominazione}} {{voce.partita_iva}}" obbligatorio
+chiedi cerca_nuovo testo "Operatore che resta" obbligatorio aiuto "Nome o partita IVA"
+esegui contratti.elenco_operatori parametri {q: cerca_nuovo, limit: 100} come secondi
+imposta altri = []
+per ogni x in secondi.operatori
+  se x.id != vecchio.id
+    imposta altri = altri + [x]
+  fine
+fine
+scegli nuovo "Operatore che resta" da altri etichetta "{{voce.denominazione}} {{voce.partita_iva}}" obbligatorio
+esegui contratti.elenco_contratti parametri {operatore_id: vecchio.id, limit: 1000} come suoi
+imposta scelti = []
+se vuoto(suoi.contratti)
+  mostra "{{vecchio.denominazione}} non ha contratti."
+altrimenti
+  scegli scelti "Contratti da spostare" da suoi.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" multiplo obbligatorio predefinito suoi.contratti
+  conferma "Sposto {{lunghezza(scelti)}} contratti da {{vecchio.denominazione}} a {{nuovo.denominazione}}?"
+fine
+per ogni c in scelti
+  esegui contratti.modifica_contratto percorso {contratto_id: c.id} corpo {operatore_id: nuovo.id}
+fine
+se lunghezza(scelti) = lunghezza(suoi.contratti)
+  chiedi chiudi si_no "Chiudo {{vecchio.denominazione}}?" predefinito vero aiuto "Non si cancella: non si può più scegliere"
+  se chiudi
+    esegui contratti.elimina_operatore percorso {operatore_id: vecchio.id}
+  fine
+fine
+mostra "Spostati {{lunghezza(scelti)}} contratti su {{nuovo.denominazione}}."
+
+
+procedura contratti.operatori.rotazione
+titolo "Affidamenti per operatore, per il principio di rotazione"
+descrizione "Conta affidamenti diretti e importi di ogni operatore negli ultimi anni e segnala chi ne ha avuti più di uno nella stessa categoria."
+pagine contratti.operatori, contratti.proposte, contratti
+permesso mostra
+durata 1
+
+chiedi anni_indietro numero "Quanti anni guardo?" obbligatorio predefinito 3 minimo 1 massimo 10
+chiama contratti.contratti.elenco con {famiglia: "diretto", per_altri: vero} come tutti
+imposta da_anno = anno(oggi()) - anni_indietro + 1
+imposta validi = []
+per ogni c in tutti
+  se c.anno >= da_anno e non vuoto(c.operatore_id) e c.fase != "revoca" e c.categoria != "U"
+    imposta validi = validi + [c]
+  fine
+fine
+imposta righe = []
+per ogni id in unici(estrai(validi, "operatore_id"))
+  imposta suoi = filtra(validi, "operatore_id", id)
+  per ogni k in unici(estrai(suoi, "categoria"))
+    imposta stessi = ordina(filtra(suoi, "categoria", k), "codice", vero)
+    imposta nota = ""
+    se lunghezza(stessi) > 1
+      imposta nota = "più affidamenti nella stessa categoria"
+    fine
+    imposta righe = righe + [{operatore: stessi[0].operatore, categoria: k, quanti: lunghezza(stessi), importo: arrotonda(somma(stessi, "importo"), 2), ultimo: stessi[0].codice, nota: nota}]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun affidamento diretto dal {{da_anno}}."
+fine
+tabella ordina(righe, "quanti", vero) titolo "Affidamenti diretti dal {{da_anno}}" colonne {"Operatore": "operatore", "Categoria": "categoria", "Affidamenti": "quanti", "Importo €": "importo", "Ultimo": "ultimo", "Da vedere": "nota"}
+mostra "È un aiuto: la rotazione si valuta sui due affidamenti consecutivi nello stesso settore (art. 49 D.Lgs. 36/2023), con le eccezioni di legge."
+
+
+procedura contratti.operatori.scheda
+titolo "Tutti i contratti di un operatore"
+descrizione "Dati dell'operatore, contratti aperti e chiusi e importo totale, da scaricare."
+pagine contratti.operatori
+permesso mostra
+durata 1
+
+chiedi cerca testo "Operatore" obbligatorio aiuto "Nome, partita IVA, codice fiscale o località"
+esegui contratti.elenco_operatori parametri {q: cerca, limit: 100} come trovati
+se vuoto(trovati.operatori)
+  termina "Nessun operatore con «{{cerca}}»."
+fine
+scegli scelto "Operatore" da trovati.operatori etichetta "{{voce.denominazione}} {{voce.partita_iva}} {{voce.localita}}" obbligatorio predefinito trovati.operatori[0]
+tabella [scelto] titolo "{{scelto.denominazione}}" colonne {"Tipo": "tipo", "Partita IVA": "partita_iva", "Codice fiscale": "codice_fiscale", "PEC": "pec", "Indirizzo": "indirizzo", "Località": "localita"}
+esegui contratti.elenco_contratti parametri {operatore_id: scelto.id, limit: 1000} come suoi
+se vuoto(suoi.contratti)
+  termina "Nessun contratto con {{scelto.denominazione}}."
+fine
+tabella suoi.contratti titolo "Contratti" colonne {"Codice": "codice", "Titolo": "titolo", "Fase": "stato", "RUP": "rup", "Importo €": "importo", "Inizio": "{{data_it(voce.data_inizio)}}", "Fine": "{{data_it(voce.data_fine)}}"}
+mostra "{{suoi.totale}} contratti per {{euro(somma(suoi.contratti, "importo"))}}."

@@ -1,0 +1,136 @@
+# Patrimonio: procedure di esempio, modello di stile per le altre.
+
+procedura patrimonio.sedi.nuova
+titolo "Registra una sede nuova"
+descrizione "Chiede l'ambito, il codice e i dati principali, controlla che il codice sia libero e crea la sede."
+pagine patrimonio.sedi, "patrimonio.sedi#Immobili", patrimonio
+permesso usa
+durata 3
+
+apri "patrimonio.sedi"
+esegui patrimonio.voci percorso {tabella: "ambiti"} parametri {limite: 5000} come ambiti
+scegli ambito_id "Ambito" da ambiti.voci valore "id" obbligatorio
+
+# il codice è il numero dell'ambito (1-99) e tre caratteri
+esegui patrimonio.scheda percorso {tabella: "ambiti", id_: ambito_id} come ambito
+chiedi codice testo "Codice della sede" obbligatorio formato "^[1-9][0-9]?[A-Z0-9]{3}$" aiuto "{{ambito.riga.numero}} (il numero dell'ambito) e tre lettere maiuscole o cifre"
+mentre "{{codice}}" != "{{ambito.riga.numero}}{{codice[-3]}}{{codice[-2]}}{{codice[-1]}}"
+  avviso "Il codice {{codice}} non va bene: per l'ambito {{ambito.riga.nome}} deve cominciare con {{ambito.riga.numero}}."
+  chiedi codice testo "Codice della sede" obbligatorio formato "^[1-9][0-9]?[A-Z0-9]{3}$"
+fine
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.codice": codice, storico: 1} come uguali
+se uguali.totale > 0
+  fallisci "Il codice {{codice}} è già della sede «{{uguali.righe[0].denominazione}}»: scegline un altro."
+fine
+
+chiedi nome testo "Denominazione" obbligatorio massimo 200
+scegli tipo "Tipo" da ["edificio", "terreno"] obbligatorio predefinito "edificio"
+scegli categoria "Categoria" da ["ospedale", "distretto", "supporto", "territorio", "terreno"]
+esegui patrimonio.voci percorso {tabella: "comuni"} parametri {"f.ambito_id": ambito_id, limite: 5000} come comuni
+scegli comune_id "Comune" da comuni.voci valore "id"
+chiedi indirizzo testo "Indirizzo"
+
+conferma "Creo la sede {{codice}} – {{nome}}?"
+esegui patrimonio.crea percorso {tabella: "sedi"} corpo {codice: codice, denominazione: nome, tipo: tipo, categoria: categoria, ambito_id: ambito_id, comune_id: comune_id, indirizzo: indirizzo} come sede
+mostra "Sede {{codice}} – {{nome}} creata. La trovi nell'elenco delle sedi."
+
+
+procedura patrimonio.sedi.dati_mancanti
+titolo "Controlla che cosa manca alle sedi"
+descrizione "Elenca le sedi attive senza indirizzo, comune, coordinate o superficie, da completare nella scheda."
+pagine patrimonio.sedi, "patrimonio.sedi#Immobili", patrimonio.mappa, patrimonio
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.dismessa": "0", per_pagina: 1000, ordina: "codice"} come sedi
+imposta mancanti = []
+per ogni s in sedi.righe
+  se s.tipo != "raggruppamento"
+    imposta note = []
+    se vuoto(s.indirizzo) e s.tipo = "edificio"
+      imposta note = note + ["indirizzo"]
+    fine
+    se vuoto(s.comune_id)
+      imposta note = note + ["comune"]
+    fine
+    se vuoto(s.latitudine) o vuoto(s.longitudine)
+      imposta note = note + ["coordinate"]
+    fine
+    se vuoto(s.superficie_interna_mq) e s.tipo = "edificio"
+      imposta note = note + ["superficie interna"]
+    fine
+    se non vuoto(note)
+      imposta mancanti = mancanti + [{codice: s.codice, denominazione: s.denominazione, manca: unisci(note, ", ")}]
+    fine
+  fine
+fine
+se vuoto(mancanti)
+  termina "Non manca niente: {{sedi.totale}} sedi controllate."
+fine
+tabella mancanti titolo "Sedi da completare" colonne {"Codice": "codice", "Denominazione": "denominazione", "Che cosa manca": "manca"}
+apri "patrimonio.sedi"
+mostra "{{lunghezza(mancanti)}} sedi da completare: apri la scheda di ognuna scegliendo la riga e poi «Vai a scheda»."
+
+
+procedura patrimonio.sedi.riepilogo
+titolo "Riepilogo di una sede"
+descrizione "Dati principali, padiglioni e unità catastali di una sede, da leggere o scaricare."
+pagine patrimonio.sedi, "patrimonio.sedi#Immobili", "patrimonio.sedi#Immobili da reddito", patrimonio.padiglioni, patrimonio.catasto, patrimonio
+permesso mostra
+durata 1
+
+chiedi cerca testo "Codice o nome della sede" aiuto "Anche solo una parte. Vuoto: tutte le sedi"
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {q: cerca, per_pagina: 1000, ordina: "codice"} come sedi
+se vuoto(sedi.righe)
+  termina "Nessuna sede con «{{cerca}}»."
+fine
+scegli sede "Sede" da sedi.righe etichetta "{{voce.codice}} – {{voce.denominazione}}" obbligatorio
+tabella [sede] titolo "{{sede.codice}} – {{sede.denominazione}}" colonne {"Tipo": "tipo", "Categoria": "categoria", "Indirizzo": "indirizzo", "Località": "localita", "Superficie interna m²": "superficie_interna_mq", "Possesso": "possesso"}
+esegui patrimonio.elenco percorso {tabella: "padiglioni"} parametri {"f.sede_id": sede.id, per_pagina: 1000} come padiglioni
+tabella padiglioni.righe titolo "Padiglioni" colonne {"Codice": "codice", "Nome": "nome", "Indirizzo": "indirizzo"}
+esegui patrimonio.elenco percorso {tabella: "catasto"} parametri {"f.sede_id": sede.id, per_pagina: 1000} come catasto
+tabella catasto.righe titolo "Unità catastali" colonne {"Foglio": "foglio", "Particella": "particella", "Subalterno": "subalterno", "Categoria": "categoria"}
+
+
+procedura patrimonio.sedi.importa_foglio
+titolo "Aggiorna sedi, padiglioni, comuni, ambiti o catasto da un foglio"
+descrizione "Scarica il foglio con i dati di oggi, lo ricarica dopo le tue modifiche, mostra le differenze e le applica se confermi."
+pagine patrimonio.sedi, patrimonio.padiglioni, patrimonio.comuni, patrimonio.ambiti, patrimonio.catasto
+permesso usa
+durata 10
+
+scegli tabella_scelta "Che cosa vuoi aggiornare?" da [{nome: "sedi", etichetta: "Sedi"}, {nome: "padiglioni", etichetta: "Padiglioni"}, {nome: "comuni", etichetta: "Comuni"}, {nome: "ambiti", etichetta: "Ambiti"}, {nome: "catasto", etichetta: "Unità catastali"}] valore "nome" obbligatorio
+chiedi serve si_no "Ti serve il foglio con i dati di oggi?" predefinito vero
+se serve
+  esegui patrimonio.esporta percorso {tabella: tabella_scelta} parametri {formato: "xlsx"} come foglio
+  scarica foglio "{{tabella_scelta}} {{data_it(oggi())}}"
+  istruzione "Modifica il foglio in Excel e salvalo. Non toccare la colonna ID: le righe senza ID diventano nuove."
+fine
+carica modificato "Il foglio modificato" tipi "xlsx, ods, csv" obbligatorio
+esegui patrimonio.importa percorso {tabella: tabella_scelta} file {file: modificato} come anteprima
+se anteprima.errori
+  tabella anteprima.errori titolo "Errori da correggere nel foglio" colonne {"Riga": "riga", "Colonna": "campo", "Errore": "messaggio"}
+  fallisci "Il foglio ha {{lunghezza(anteprima.errori)}} errori: correggilo e riparti."
+fine
+se anteprima.conteggi.modificate + anteprima.conteggi.nuove = 0
+  termina "Il foglio è uguale ai dati di AURA: non c'è niente da aggiornare."
+fine
+tabella anteprima.modificate titolo "Righe che cambiano" colonne {"Riga del foglio": "riga", "Voce": "etichetta", "Valori prima e dopo": "differenze"}
+mostra "Righe da modificare: {{anteprima.conteggi.modificate}}. Righe nuove: {{anteprima.conteggi.nuove}}."
+# con conferma: 1 AURA scrive: il motore chiede sempre conferma da solo
+esegui patrimonio.importa percorso {tabella: tabella_scelta} modulo {conferma: 1} file {file: modificato} come fatto
+se non fatto.applicata
+  fallisci "Il foglio non è stato applicato: nel frattempo i dati sono cambiati. Riparti dall'inizio."
+fine
+se tabella_scelta = "sedi"
+  apri "patrimonio.sedi"
+altrimenti se tabella_scelta = "padiglioni"
+  apri "patrimonio.padiglioni"
+altrimenti se tabella_scelta = "comuni"
+  apri "patrimonio.comuni"
+altrimenti se tabella_scelta = "ambiti"
+  apri "patrimonio.ambiti"
+altrimenti
+  apri "patrimonio.catasto"
+fine
+mostra "Aggiornamento fatto: {{fatto.conteggi.modificate}} righe modificate, {{fatto.conteggi.nuove}} nuove."

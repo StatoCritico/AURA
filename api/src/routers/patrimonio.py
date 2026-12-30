@@ -40,8 +40,9 @@ import httpx
 from common.models import Ruolo, Struttura, User
 from common.dati_ente import scrittura
 from common.dati_ente.db import colonne_presenti, messaggio_errore
-from common.dati_ente.modelli import Catasto, Comune, Operatore, Rup, Sede
+from common.dati_ente.modelli import Catasto, Comune, Operatore, Padiglione, Rup, Sede
 from common.patrimonio import allinea, archivio_catasto, belfiore, contorni, fogli, identifica, mappa, tabelle
+from common.patrimonio import in_costruzione as IC
 from common.patrimonio import suggerimenti as SUG
 from common.patrimonio import superfici as SUP
 from common.patrimonio import tetti as falde_tetti
@@ -333,6 +334,25 @@ async def descrizione():
     return uscita
 
 
+@bp.get("/in-costruzione")
+@lettura
+async def sedi_in_costruzione():
+    """Sedi e padiglioni in costruzione (fuori dalle rendicontazioni) e, per ogni rendicontazione conosciuta, se le esclude e perché."""
+    richiede_ente_dati()
+    s = db_dati()
+    es = await IC.esclusioni(s)
+    aperte, aperti = [set((await s.scalars((await scrittura.seleziona(s, m)).with_only_columns(m.id))).all()) if quali else set()
+                      for m, quali in ((Sede, es.sedi), (Padiglione, es.padiglioni))]  # fmt: skip
+    for i in es.sedi:
+        if i in aperte:
+            es.tiene(i)
+    for i, p in es.padiglioni.items():
+        if i in aperti:
+            es.tiene(p["sede_id"], i)
+    return {**es.come_dict(), "nota": IC.NOTA, "nota_padiglioni": IC.NOTA_PADIGLIONE, "attiva": await IC.presente(s),
+            "rendicontazioni": [{"nome": r.nome, "decisione": r.decisione, "motivo": r.motivo} for r in IC.RENDICONTAZIONI]}  # fmt: skip
+
+
 # --------------------------------------------------------------------------- mappa
 
 @bp.get("/mappa/config")
@@ -394,7 +414,7 @@ async def mappa_sedi():
     return {"sedi": [{
         "id": s.id, "codice": s.codice, "denominazione": s.denominazione, "lat": lat, "lon": lon,
         "tipo": tipo, "tipo_originale": s.tipo, "invertite": esito == "invertite",
-        "categoria": s.categoria, "possesso": s.possesso, "dismessa": bool(s.dismessa),
+        "categoria": s.categoria, "possesso": s.possesso, "dismessa": bool(s.dismessa), "in_costruzione": IC.segnata(s),
         "superficie_interna_mq": None if s.superficie_interna_mq is None else float(s.superficie_interna_mq),
         # nomi della versione precedente della mappa
         "tipologia": tipo, "dismesso": bool(s.dismessa),
@@ -1185,7 +1205,7 @@ async def visure_sedi():
     for u in unita:
         righe[u.sede_id] = righe.get(u.sede_id, 0) + 1
     return {"sedi": [{
-        "id": s.id, "codice": s.codice, "etichetta": tabelle.etichetta("sedi", s), "dismessa": s.dismessa,
+        "id": s.id, "codice": s.codice, "etichetta": tabelle.etichetta("sedi", s), "dismessa": s.dismessa, "in_costruzione": IC.segnata(s),
         "dismesso": s.dismessa, "tipo": s.tipo, "tipologia": s.tipo,
         "comune": etichette["comune_id"].get(str(s.comune_id)), "ambito": etichette["ambito_id"].get(str(s.ambito_id)),
         "ambito_id": s.ambito_id, "ambito_numero": ambiti[s.ambito_id].numero if s.ambito_id in ambiti else None,
@@ -1524,6 +1544,8 @@ async def _regole_pi(tabella: str, valori: dict[str, Any], o) -> dict[str, Any]:
     """Prevenzione incendi (21/12/2026): numero e prossimo rinnovo dell'attività della sede, una sola attività per
     tipo nella sede, sottoclasse e categoria della pratica (common/prevenzione_incendi/attivita.py)."""
     try:
+        if tabella in ("sedi", "padiglioni"):
+            return IC.controlla(valori, o)
         if tabella == "sedi_attivita_pi":
             return await PIA.prepara_attivita_sede(db_dati(), valori, o)
         if tabella == "pi_pratiche" and o is None:
@@ -1538,9 +1560,22 @@ async def _regole_pi(tabella: str, valori: dict[str, Any], o) -> dict[str, Any]:
             return await REGISTRI_MT[tabella].prepara(db_dati(), valori, o)
         if tabella in REGISTRI:
             return await _registro(tabella).prepara(db_dati(), tabella, valori, o)
-    except (PIA.RegolaViolata, RegolaRegistro, EN.RegolaViolata) as e:
+    except (PIA.RegolaViolata, RegolaRegistro, EN.RegolaViolata, IC.RegolaViolata) as e:
         raise ErroreApi(HTTPStatus.CONFLICT, str(e)) from e
     return valori
+
+
+def _registra_costruzione(tabella: str, id_: int, prima: bool, dopo: bool, fine: Any = None) -> None:
+    """Il segno «in costruzione» messo o tolto resta nel registro delle attività: da quel momento la sede (o il padiglione) esce dalle
+    rendicontazioni o ci rientra."""
+    if prima != dopo:
+        audit(db(), utente(), tabella, str(id_), "IN_COSTRUZIONE" if dopo else "FINE_COSTRUZIONE",
+              {"in_costruzione": dopo, **({IC.FINE: tabelle.serializza(fine)} if fine else {})})  # fmt: skip
+
+
+def _sessioni(tabella: str) -> tuple:
+    """Sessioni da salvare insieme: per sedi e padiglioni anche quella di AURA, che ha il registro delle attività."""
+    return (_sessione(tabella), db()) if tabella in ("sedi", "padiglioni") else (_sessione(tabella),)
 
 
 async def _dopo_registro(tabella: str, id_: int, eliminata: Any = None) -> None:
@@ -1581,7 +1616,10 @@ async def _dopo(tabella: str, o, prima: dict[str, Any] | None = None) -> None:
 
 async def _crea_con_regole(tabella: str, valori: dict[str, Any]) -> int:
     """Riga nuova (scheda, griglia o foglio) con le regole della sua area. I registri della manutenzione: poi [_dopo_registro]."""
-    nuovo_id = await _crea(tabella, await _regole_pi(tabella, valori, None))
+    valori = await _regole_pi(tabella, valori, None)
+    nuovo_id = await _crea(tabella, valori)
+    if tabella in ("sedi", "padiglioni"):
+        _registra_costruzione(tabella, nuovo_id, False, IC.segnata(valori), valori.get(IC.FINE))
     if tabella in REGISTRI or tabella == "pi_pratiche":
         await _dopo(tabella, await _oggetto(tabella, nuovo_id))
     return nuovo_id
@@ -1589,7 +1627,10 @@ async def _crea_con_regole(tabella: str, valori: dict[str, Any]) -> int:
 
 async def _modifica_con_regole(tabella: str, o, valori: dict[str, Any]) -> None:
     prima = PIA.foto_pratica(o) if tabella == "pi_pratiche" else None
+    era = tabella in ("sedi", "padiglioni") and IC.segnata(o)
     _modifica(tabella, o, await _regole_pi(tabella, valori, o))
+    if tabella in ("sedi", "padiglioni"):
+        _registra_costruzione(tabella, o.id, era, IC.segnata(o), valori.get(IC.FINE))
     await _dopo(tabella, o, prima)
 
 
@@ -1676,8 +1717,8 @@ async def elenco(tabella: str):
 @bp.get(f"/<{TABELLE}:tabella>/voci")
 @lettura
 async def voci(tabella: str):
-    """id ed etichetta per i selettori e "Vai a scheda…" (q, f.<campo>, limite ≤ 500)."""
-    limite = min(500, max(1, int(request.args.get("limite", 200) or 200)))
+    """id ed etichetta per i selettori e "Vai a scheda…" (q, f.<campo>, limite ≤ 5000)."""
+    limite = min(5000, max(1, int(request.args.get("limite", 200) or 200)))
     presenti = await _presenti(tabella)
     q = tabelle.ordina(await _query(tabella, presenti=presenti), tabella, None, None, presenti).limit(limite)
     oggetti = (await _sessione(tabella).scalars(q)).all()
@@ -1814,7 +1855,7 @@ async def crea(tabella: str):
         await _sessione(tabella).rollback()
         raise ErroreApi(HTTPStatus.CONFLICT if "già usato" in messaggio_errore(e) else HTTPStatus.UNPROCESSABLE_ENTITY,
                         f"Il database ha rifiutato la riga: {messaggio_errore(e)}") from e  # fmt: skip
-    await _commit(_sessione(tabella))
+    await _commit(*_sessioni(tabella))
     return await _rileggi(tabella, nuovo_id, presenti), HTTPStatus.CREATED
 
 
@@ -1830,7 +1871,7 @@ async def modifica(tabella: str, id_: int):
     _rifiuta(errori)
     await _modifica_con_regole(tabella, o, valori)
     await _dopo_registro(tabella, id_)
-    await _commit(_sessione(tabella))
+    await _commit(*_sessioni(tabella))
     return await _rileggi(tabella, id_, presenti)
 
 
@@ -1895,7 +1936,7 @@ async def blocco(tabella: str):
     except DBAPIError as e:
         await sessione.rollback()
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database ha rifiutato le modifiche: {messaggio_errore(e)}") from e
-    await _commit(sessione)
+    await _commit(*_sessioni(tabella))
     return {"modificate": len(da_modificare), "create": create, "eliminate": len(da_eliminare)}
 
 
@@ -1986,7 +2027,8 @@ async def importa(tabella: str):
             m = MODELLI.get(rif) or SOLO_RIFERIMENTI[rif]
             q = (await scrittura.seleziona(db_dati(), m)) if tabella_dei_dati(rif) else select(m).where(m.ente_id == ente_id())
             oggetti = (await _sessione(rif).scalars(q)).all()
-            nomi[c["campo"]] = {n.lower(): x.id for x, n in zip(oggetti, await _nomi(rif, oggetti), strict=True)}
+            # il nome vale con e senza «(in costruzione)»: il segno può cambiare fra l'esportazione e l'importazione
+            nomi[c["campo"]] = {n.lower().removesuffix(IC.SUFFISSO): x.id for x, n in zip(oggetti, await _nomi(rif, oggetti), strict=True)}
             if rif in ("sedi", "padiglioni"):  # basta anche il solo codice
                 nomi[c["campo"]] |= {x.codice.lower(): x.id for x in oggetti if x.codice}
     errori: list[dict] = []
@@ -2000,7 +2042,7 @@ async def importa(tabella: str):
             (nomi_rif if nome else valori)[campo] = r[i] if i < len(r) else None
         for campo, testo in nomi_rif.items():
             if valori.get(campo) in (None, "") and testo not in (None, ""):
-                trovato = nomi.get(campo, {}).get(str(testo).strip().lower())
+                trovato = nomi.get(campo, {}).get(str(testo).strip().lower().removesuffix(IC.SUFFISSO))
                 if trovato is None:
                     errori.append({"riga": n, "campo": campo, "messaggio": f"Riga {n}: «{testo}» non trovato"})
                 valori[campo] = trovato
@@ -2047,6 +2089,6 @@ async def importa(tabella: str):
     except DBAPIError as e:
         await sessione.rollback()
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Il database ha rifiutato le modifiche: {messaggio_errore(e)}") from e
-    await _commit(sessione)
+    await _commit(*_sessioni(tabella))
     anteprima["applicata"] = True
     return anteprima

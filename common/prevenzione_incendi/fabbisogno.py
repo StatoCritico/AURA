@@ -150,11 +150,20 @@ async def leggi(sessione, oggi: date | None = None) -> dict[str, Any]:
     """[calcola] sui dati del database (`db_dati()`)."""
     from sqlalchemy import select
 
+    from common.patrimonio.in_costruzione import esclusioni
     from common.prevenzione_incendi import strategia as S
 
+    es = await esclusioni(sessione)
     dati = [list((await sessione.scalars(select(m).where(m.valido_al.is_(None)).order_by(m.id))).all())
             for m in (S.Struttura, S.InterventoPI, S.Stima, S.ScadenzaLegge)]  # fmt: skip
-    return calcola(*dati, await ambiti_delle_sedi(sessione), oggi)
+    # senza le strutture delle sedi e dei padiglioni in costruzione (e quindi senza i loro interventi) e senza gli interventi dei
+    # lotti di un padiglione in costruzione
+    dati[0] = es.filtra(dati[0])
+    if es.padiglioni:
+        rimaste = {s.id for s in dati[0]}
+        lotti = {i.id: i.padiglione_id for i in await sessione.scalars(select(S.Lotto).where(S.Lotto.valido_al.is_(None), S.Lotto.struttura_id.in_(rimaste)))}
+        dati[1] = [i for i in dati[1] if es.tiene(None, lotti.get(i.lotto_id))]
+    return calcola(*dati, await ambiti_delle_sedi(sessione), oggi) | {"in_costruzione": es.come_dict()}
 
 
 def per_json(v: Any) -> Any:

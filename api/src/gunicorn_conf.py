@@ -35,3 +35,18 @@ loglevel = (
     if os.environ.get("LOG_LEVEL", "INFO").upper() == "DEBUG"
     else os.environ.get("LOG_LEVEL", "INFO").lower()
 )
+
+
+def post_worker_init(worker) -> None:
+    """Le procedure guidate si leggono in sottofondo appena parte il processo (qualche secondo), non alla prima richiesta."""
+    import threading
+
+    def leggi() -> None:
+        try:
+            from macro_procedure import prepara
+
+            prepara(worker.wsgi)
+        except Exception:  # noqa: BLE001 - è solo un anticipo: alla prima richiesta si riprova
+            worker.log.exception("Procedure guidate non lette in anticipo")
+
+    threading.Thread(target=leggi, name="macro-procedure", daemon=True).start()

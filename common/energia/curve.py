@@ -146,6 +146,9 @@ async def punti(sessione, sede_id: int | None = None) -> dict[str, Punto]:
 
 # --------------------------------------------------------------------------- archiviazione
 
+DA_REGISTRARE, REGISTRATO = "da registrare", "registrato"  # misure uguali a quelle del file, ma il mese non è nell'indice
+
+
 async def registra(sessione, radice: Path, punto: Punto, grandezza: str, serie: CD.Serie, fonte: str,
                    utente: str, *, prova: bool = False, sostituisci: bool = False, passo: int = CD.PASSO) -> list[dict[str, Any]]:  # fmt: skip
     """Scrive nell'archivio i mesi di `serie` e aggiorna l'indice; con `prova` dice solo che cosa cambierebbe.
@@ -187,7 +190,11 @@ async def registra(sessione, radice: Path, punto: Punto, grandezza: str, serie: 
             completa, impronta, cambiata = CD.scrivi_mese(radice, punto.codice, grandezza, mese, nuova, not da_capo)
         r = CD.riepiloga(completa, mese, passo_mese)
         rettificati = diversi - conservati
-        esiti.append({"mese": mese, "esito": "nuovo" if not vecchia and not da_capo else "aggiornato" if cambiata else "invariato",
+        # il file del mese c'è ma l'indice no (database ripristinato): confermando si rimette, quindi non è «invariato»
+        esito = "nuovo" if not vecchia and not da_capo else "aggiornato" if cambiata else "invariato"
+        if esito == "invariato" and (riga is None or riga.valido_al is not None):
+            esito = DA_REGISTRARE if prova else REGISTRATO
+        esiti.append({"mese": mese, "esito": esito,
                       "presenti": r.presenti, "attesi": r.attesi, "totale": float(r.totale), "rettificati": rettificati,
                       "conservati": conservati, "passo": passo_mese,
                       "avviso": "le misure quartorarie sostituiscono quelle orarie" if da_capo and passo < p_vecchio else avviso})  # fmt: skip

@@ -518,6 +518,7 @@ class _AlberoAdeguamentoState extends State<AlberoAdeguamento> {
       dettagli: [
         s.foglie.isEmpty ? 'nessuna attività censita' : '${s.foglie.length} attività',
         if (s.dati['dismessa'] == true) 'sede dismessa',
+        if (s.dati['in_costruzione'] == true) 'in costruzione',
         if (avvisi > 0) '$avvisi da controllare',
       ].join(' · '),
       stato: s.stato,

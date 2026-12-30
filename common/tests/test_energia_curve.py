@@ -213,6 +213,13 @@ class Indice(unittest.IsolatedAsyncioTestCase):
         self.assertFalse((self.radice / "curve").exists())
         await self._registra(due)
         self.assertEqual([e["esito"] for e in await self._registra(due)], ["invariato", "invariato"])
+        # il file c'è ma l'indice no (database ripristinato): l'anteprima dice che c'è da registrare
+        riga = (await self.s.scalars(select(C.Curva).where(C.Curva.mese == "2026-04"))).one()
+        await self.s.delete(riga)
+        await self.s.flush()
+        self.assertEqual([e["esito"] for e in await self._registra(due, prova=True)], ["da registrare", "invariato"])
+        self.assertEqual([e["esito"] for e in await self._registra(due)], ["registrato", "invariato"])
+        self.assertEqual([e["esito"] for e in await self._registra(due, prova=True)], ["invariato", "invariato"])
         e = await self._registra({next(iter(mese_intero("2026-05"))): Decimal(7)})
         self.assertEqual((e[0]["esito"], e[0]["rettificati"], e[0]["presenti"]), ("aggiornato", 1, 2976))
         punti = await C.punti(self.s)

@@ -1,0 +1,297 @@
+# Riepilogo economico e certificati finali (Procedimento → Riepilogo e CRE e collaudo; la scheda Riepilogo è anche in Contabilità).
+
+procedura procedimento.riepilogo.da_controllare
+titolo "Quali contratti hanno i conti che non tornano"
+descrizione "Controlla tutti i contratti ed elenca quelli con fatture oltre il limite, voci mancanti o importi diversi, con il motivo."
+pagine contabilita.riepilogo, procedimento.riepilogo, contabilita, procedimento
+permesso mostra
+durata 2
+
+imposta righe = []
+imposta pagina = 1
+imposta continua = vero
+mentre continua
+  esegui contabilita_fatture.panoramica parametri {semaforo: "errore,attenzione", pagina: pagina, per_pagina: 200} come p
+  imposta righe = righe + p.contratti
+  imposta pagina = pagina + 1
+  imposta continua = lunghezza(righe) < p.totale e non vuoto(p.contratti)
+fine
+se vuoto(righe)
+  termina "Nessun contratto con conti da controllare."
+fine
+tabella righe titolo "Contratti da controllare" colonne {"Contratto": "codice", "Titolo": "titolo", "RUP": "rup_email", "Contratto e varianti €": "{{euro(voce.aggiornato)}}", "Fatturato €": "{{euro(voce.fatturato)}}", "Esito": "semaforo", "Che cosa": "{{unisci(voce.problemi, "; ")}}"}
+apri "contabilita.riepilogo"
+mostra "{{lunghezza(righe)}} contratti da controllare, {{lunghezza(filtra(righe, "semaforo", "errore"))}} con un errore."
+
+
+procedura procedimento.riepilogo.contratto
+titolo "Situazione economica di un contratto"
+descrizione "Affidato, contabilizzato, fatturato, pagato e residui di un contratto, con i controlli e il documento da scaricare."
+pagine procedimento.riepilogo, contabilita.riepilogo
+permesso mostra
+durata 1
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui contabilita_fatture.scheda_contratto percorso {contratto_id: contratto.id} come s
+imposta a = s.avanzamento
+tabella [a] titolo "{{contratto.codice}} – {{contratto.titolo}}" colonne {"Contratto e varianti €": "{{euro(voce.aggiornato)}}", "Contabilizzato €": "{{euro(voce.contabilizzato)}}", "Certificato €": "{{euro(voce.certificato)}}", "Fatturato €": "{{euro(voce.fatturato)}}", "Pagato €": "{{euro(voce.pagato)}}", "Da fatturare €": "{{euro(voce.residui.da_fatturare)}}", "Da pagare €": "{{euro(voce.residui.da_pagare)}}"}
+tabella s.riepilogo.gruppi titolo "Limiti" colonne {"Gruppo": "nome", "Limite €": "{{euro(voce.importo)}}", "Impegnato €": "{{euro(voce.impegnato)}}", "Fatturato €": "{{euro(voce.fatturato)}}", "Residuo €": "{{euro(voce.residuo)}}"}
+imposta note = []
+per ogni v in s.riepilogo.verifiche + s.quadratura
+  se v.esito = "errore" o v.esito = "attenzione"
+    imposta note = note + [v]
+  fine
+fine
+se vuoto(note)
+  mostra "I conti tornano."
+altrimenti
+  tabella note titolo "Da controllare" colonne {"Controllo": "titolo", "Esito": "esito", "Spiegazione": "spiegazione"}
+fine
+scegli formato "Scarico il documento?" da [{codice: "no", nome: "No"}, {codice: "pdf", nome: "PDF"}, {codice: "xlsx", nome: "Excel"}, {codice: "csv", nome: "Solo le fatture, CSV"}] valore "codice" etichetta "{{voce.nome}}" predefinito "no"
+se non vuoto(formato) e formato != "no"
+  prova
+    esegui contabilita_fatture.documento_avanzamento percorso {contratto_id: contratto.id} parametri {formato: formato} come documento
+    scarica documento
+  se errore
+    avviso "Non scaricato: {{errore.messaggio}}"
+  fine
+fine
+
+
+procedura procedimento.riepilogo.classifica
+titolo "Metti ogni fattura nella sua voce del quadro"
+descrizione "Mostra le fatture senza voce o con una voce proposta da AURA e ti fa scegliere quella giusta."
+pagine procedimento.riepilogo, contabilita.riepilogo
+permesso usa
+durata 4
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui contabilita_fatture.scheda_contratto percorso {contratto_id: contratto.id} come s
+imposta incerte = []
+per ogni f in s.riepilogo.fatture
+  se vuoto(f.voce) o f.origine != "scelta"
+    imposta incerte = incerte + [f]
+  fine
+fine
+se vuoto(incerte)
+  termina "Tutte le {{lunghezza(s.riepilogo.fatture)}} fatture hanno una voce scelta dall'ufficio."
+fine
+tabella incerte titolo "Fatture da classificare" colonne {"Fattura": "numero", "Data": "{{data_it(voce.data)}}", "Fornitore": "fornitore", "Importo €": "{{euro(voce.importo)}}", "Voce proposta": "{{voce.voce}} {{voce.descrizione}}"}
+scegli scelte "Quali sistemo?" da incerte etichetta "{{voce.numero}} – {{voce.fornitore}}, {{euro(voce.importo)}}: {{se_vuoto(voce.voce, "nessuna voce")}}" multiplo obbligatorio predefinito incerte
+imposta fatte = 0
+per ogni f in scelte
+  scegli codice "Fattura {{f.numero}} di {{f.fornitore}}, {{euro(f.importo)}}" da s.voci_possibili valore "codice" etichetta "{{voce.codice}} {{voce.descrizione}}" predefinito f.voce aiuto "Vuoto: lascio quella proposta da AURA"
+  se non vuoto(codice)
+    esegui contabilita_fatture.classifica_quota percorso {quota_id: f.id} corpo {voce: codice}
+    imposta fatte = fatte + 1
+  fine
+fine
+apri "contabilita.riepilogo"
+mostra "{{fatte}} fatture classificate."
+
+
+procedura procedimento.riepilogo.incarichi
+titolo "Conta gli incarichi nel quadro dei lavori"
+descrizione "Per ogni incarico o servizio collegato ai lavori conferma la voce del quadro e la parte che riguarda questo contratto."
+pagine procedimento.riepilogo, contabilita.riepilogo
+permesso usa
+durata 3
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui contabilita_fatture.scheda_contratto percorso {contratto_id: contratto.id} come s
+se vuoto(s.collegati)
+  termina "Nessun incarico collegato: si collegano in Procedimento → Collegamenti."
+fine
+tabella s.collegati titolo "Incarichi collegati" colonne {"Incarico": "codice", "Chi": "operatore", "Ruoli": "{{unisci(voce.ruoli, ", ")}}", "Importo €": "{{euro(voce.importo)}}", "Voce": "voce", "Parte %": "percentuale", "Confermato": "confermato", "Escluso": "escluso"}
+scegli scelti "Quali confermo o correggo?" da s.collegati etichetta "{{voce.codice}} – {{voce.operatore}}" multiplo obbligatorio predefinito filtra(s.collegati, "confermato", falso)
+per ogni x in scelti
+  chiedi conta si_no "{{x.codice}} ({{x.operatore}}) va contato in questi lavori?" predefinito non x.escluso
+  se conta
+    scegli voce_q "Voce del quadro per {{x.codice}}" da s.voci_possibili valore "codice" etichetta "{{voce.codice}} {{voce.descrizione}}" obbligatorio predefinito x.voce
+    chiedi parte numero "Quale parte riguarda questi lavori, in %?" obbligatorio predefinito numero(x.percentuale) minimo 0.01 massimo 100 aiuto "100 se l'incarico è solo per questi lavori"
+    esegui contabilita_fatture.scrivi_collegato percorso {contratto_id: contratto.id, collegato_id: x.id} corpo {voce: voce_q, percentuale: parte, escluso: falso}
+  altrimenti
+    esegui contabilita_fatture.scrivi_collegato percorso {contratto_id: contratto.id, collegato_id: x.id} corpo {voce: x.voce, percentuale: x.percentuale, escluso: vero}
+  fine
+fine
+apri "contabilita.riepilogo"
+mostra "{{lunghezza(scelti)}} incarichi confermati."
+
+
+procedura procedimento.riepilogo.avanzamento
+titolo "Scarica l'avanzamento economico dei contratti"
+descrizione "Prepara per anno, RUP o fase l'elenco con contabilizzato, fatturato, pagato e residui di ogni contratto."
+pagine procedimento.riepilogo, contabilita.riepilogo
+permesso usa
+durata 1
+
+esegui contabilita_fatture.panoramica parametri {per_pagina: 1} come p
+scegli anno_c "Anno dei contratti" da p.anni aiuto "Vuoto: tutti"
+scegli rup "RUP" da p.rup aiuto "Vuoto: tutti"
+scegli stato "Fase" da p.fasi aiuto "Vuoto: tutte"
+chiedi con_dati si_no "Solo quelli con quadro, SAL o fatture?" predefinito vero
+esegui contabilita_fatture.panoramica parametri {anno: anno_c, rup: rup, stato: stato, con_dati: con_dati, per_pagina: 200} come r
+se r.totale = 0
+  termina "Nessun contratto con questi filtri."
+fine
+mostra "{{r.totale}} contratti: contratto e varianti {{euro(r.somme.aggiornato)}}, fatturato {{euro(r.somme.fatturato)}}, pagato {{euro(r.somme.pagato)}}."
+scegli formato "Formato" da ["xlsx", "ods", "pdf", "csv"] obbligatorio predefinito "xlsx"
+esegui contabilita_fatture.esporta_panoramica parametri {anno: anno_c, rup: rup, stato: stato, con_dati: con_dati, formato: formato} come foglio
+scarica foglio
+
+
+procedura procedimento.certificato.prepara
+titolo "Prepara il CRE o il certificato finale"
+descrizione "Chiede consegna, ultimazione e importo finale proponendo le date trovate nei documenti, dice quale certificato serve e crea la bozza."
+pagine procedimento.certificato, procedimento
+permesso usa
+durata 6
+
+esegui procedimento.contratti come contratti
+se vuoto(contratti)
+  termina "Non ci sono contratti: si registrano in Contratti."
+fine
+scegli contratto "Contratto" da contratti etichetta "{{voce.etichetta}}" obbligatorio aiuto "Si cerca per codice, oggetto o parole"
+esegui procedimento.certificato percorso {contratto_id: contratto.id} come c
+se vuoto(c.certificato)
+  termina "Per questo contratto non serve un certificato finale."
+fine
+mostra "Serve: {{c.certificato.nome}}. {{c.certificato.motivo}} {{c.certificato.chi}}, {{c.certificato.termine}} ({{c.certificato.riferimento}})."
+chiedi consegna data "Data di consegna o avvio" predefinito se_vuoto(c.dati.data_consegna, c.proposte.data_consegna.data) aiuto "Proposta da: {{se_vuoto(c.proposte.data_consegna.fonte, "nessun documento")}}"
+chiedi ultimazione data "Data di ultimazione" obbligatorio predefinito se_vuoto(c.dati.data_ultimazione, c.proposte.data_ultimazione.data) minimo se_vuoto(consegna, "1990-01-01") aiuto "Proposta da: {{se_vuoto(c.proposte.data_ultimazione.fonte, "nessun documento")}}"
+chiedi sospensione numero "Giorni di sospensione" predefinito se_vuoto(c.dati.giorni_sospensione, 0) minimo 0 massimo 20000
+chiedi proroga numero "Giorni di proroga" predefinito se_vuoto(c.dati.giorni_proroga, 0) minimo 0 massimo 20000
+chiedi finale numero "Importo finale, senza IVA" predefinito c.importo_finale minimo 0 aiuto "Dal conto finale. Vuoto: lo scrivi dopo"
+imposta esclusioni = nullo
+se c.esclusioni_richieste
+  imposta esclusioni = {}
+  per ogni x in c.esclusioni
+    chiedi vale si_no "{{x.testo}}?" predefinito se_vuoto(x.valore, falso) aiuto "Se uno di questi casi vale, serve il collaudo"
+    imposta esclusioni = con(esclusioni, {"{{x.chiave}}": vale})
+  fine
+fine
+esegui procedimento.salva_certificato percorso {contratto_id: contratto.id} corpo {data_consegna: consegna, data_ultimazione: ultimazione, giorni_sospensione: intero(sospensione), giorni_proroga: intero(proroga), importo_finale: finale, esclusioni: esclusioni} come c
+mostra "{{c.certificato.nome}}: entro il {{se_vuoto(data_it(c.certificato.scadenza), "termine del contratto")}}."
+se c.tempo.ritardo > 0
+  avviso "{{c.tempo.ritardo}} giorni di ritardo: {{c.tempo.effettivi}} impiegati, {{c.tempo.concessi}} concessi. Valuta le penali."
+fine
+imposta mancano = filtra(c.controlli, "esito", falso)
+se non vuoto(mancano)
+  tabella mancano titolo "Manca prima del certificato" colonne {"Che cosa": "nome", "Dove si sistema": "dove"}
+fine
+imposta adatti = filtra(c.modelli, "adatto", vero)
+se vuoto(adatti)
+  apri "procedimento.certificato"
+  termina "Dati salvati. Non c'è un modello per questo certificato: l'amministratore lo installa con il pacchetto dei certificati."
+fine
+conferma "Creo la bozza del certificato?" come va
+se non va
+  apri "procedimento.certificato"
+  termina "Dati salvati."
+fine
+scegli modello "Modello" da adatti etichetta "{{voce.titolo}}" obbligatorio predefinito adatti[0]
+esegui bozze.crea corpo {modello_id: modello.id, contratto_id: contratto.id, fase_id: modello.fase_id, data_atto: oggi()} come bozza
+chiama atti.miei_atti.completa con {bozza_id: bozza.id}
+
+
+procedura procedimento.certificato.scadenze
+titolo "Quali certificati finali sono in scadenza"
+descrizione "Cerca i contratti con i lavori finiti e senza certificato, con il termine di legge e i giorni che restano."
+pagine procedimento.certificato, procedimento
+permesso mostra
+durata 4
+
+esegui procedimento.contratti come contratti
+imposta righe = []
+imposta senza_data = []
+per ogni k in contratti
+  se k.stato != "chiusura" e k.stato != "revoca" e k.stato != "istruttoria" e k.stato != "pianificazione"
+    esegui procedimento.certificato percorso {contratto_id: k.id} come c
+    se non vuoto(c.certificato) e vuoto(c.dati.data_certificato)
+      se non vuoto(c.certificato.scadenza)
+        imposta righe = righe + [{contratto: k.etichetta, certificato: c.certificato.nome, ultimazione: c.dati.data_ultimazione, scadenza: c.certificato.scadenza, giorni: giorni_fra(oggi(), c.certificato.scadenza), bozza: lunghezza(c.bozze)}]
+      altrimenti se k.stato = "collaudo" o k.stato = "verifica" o k.stato = "consegna"
+        imposta senza_data = senza_data + [k]
+      fine
+    fine
+  fine
+fine
+se non vuoto(senza_data)
+  tabella senza_data titolo "Lavori verso la fine senza data di ultimazione" colonne {"Contratto": "etichetta", "Fase": "stato"}
+fine
+se vuoto(righe)
+  termina "Nessun certificato in scadenza fra i contratti con la data di ultimazione."
+fine
+tabella ordina(righe, "scadenza") titolo "Certificati da fare" colonne {"Contratto": "contratto", "Certificato": "certificato", "Ultimazione": "{{data_it(voce.ultimazione)}}", "Entro il": "{{data_it(voce.scadenza)}}", "Giorni che restano": "giorni", "Bozze": "bozza"}
+apri "procedimento.certificato"
+mostra "{{lunghezza(righe)}} certificati da fare. Un numero di giorni negativo vuol dire termine passato."
+
+
+procedura procedimento.certificato.controlli
+titolo "Che cosa manca per chiudere un contratto"
+descrizione "Controlla documenti, date, ruoli e conto finale prima del CRE o del collaudo e dice dove sistemare ogni punto."
+pagine procedimento.certificato
+permesso mostra
+durata 1
+
+esegui procedimento.contratti come contratti
+se vuoto(contratti)
+  termina "Non ci sono contratti: si registrano in Contratti."
+fine
+scegli contratto "Contratto" da contratti etichetta "{{voce.etichetta}}" obbligatorio aiuto "Si cerca per codice, oggetto o parole"
+esegui procedimento.certificato percorso {contratto_id: contratto.id} come c
+imposta righe = []
+per ogni x in c.controlli
+  se x.esito != vero
+    imposta esito = "Manca"
+    se x.esito = nullo
+      imposta esito = "Da controllare"
+    fine
+    imposta righe = righe + [con(x, {che: esito})]
+  fine
+fine
+se vuoto(righe)
+  termina "C'è tutto: puoi preparare «{{c.certificato.nome}}»."
+fine
+tabella righe titolo "Prima del certificato" colonne {"Che cosa": "nome", "Situazione": "che", "Dove si sistema": "dove"}
+mostra "{{lunghezza(righe)}} punti da sistemare su {{lunghezza(c.controlli)}}."
+
+
+procedura procedimento.certificato.registra
+titolo "Registra il certificato emesso"
+descrizione "Scrive la data del certificato firmato, così il contratto esce dalle scadenze."
+pagine procedimento.certificato
+permesso usa
+durata 1
+
+esegui procedimento.contratti come contratti
+se vuoto(contratti)
+  termina "Non ci sono contratti: si registrano in Contratti."
+fine
+scegli contratto "Contratto" da contratti etichetta "{{voce.etichetta}}" obbligatorio aiuto "Si cerca per codice, oggetto o parole"
+esegui procedimento.certificato percorso {contratto_id: contratto.id} come c
+se vuoto(c.dati.data_ultimazione)
+  termina "Prima serve la data di ultimazione: usa «Prepara il CRE o il certificato finale»."
+fine
+chiedi giorno data "Data del certificato" obbligatorio predefinito se_vuoto(c.dati.data_certificato, oggi()) minimo c.dati.data_ultimazione
+esegui procedimento.salva_certificato percorso {contratto_id: contratto.id} corpo {data_certificato: giorno} come c
+apri "procedimento.certificato"
+se non vuoto(c.certificato.scadenza) e giorno > c.certificato.scadenza
+  avviso "Il certificato è oltre il termine del {{data_it(c.certificato.scadenza)}}."
+fine
+mostra "Certificato del {{data_it(giorno)}} registrato."

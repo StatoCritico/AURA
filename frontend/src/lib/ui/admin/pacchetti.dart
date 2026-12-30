@@ -48,7 +48,7 @@ class _PacchettiPageState extends State<PacchettiPage> {
   bool _vuoto = false; // nessun modello, specificità o checklist: sistema appena installato
   Map<String, dynamic>? _analisi; // pacchetto caricato e analizzato, in attesa di decisione
   final Map<String, String> _decisioni = {};
-  String? _ambito; // tipo di ente (COMUNE, PROVINCIA): i processi nuovi dell'altro tipo non si importano
+  String? _ambito; // tipo di ente (COMUNE, PROVINCIA, AZIENDA_SANITARIA): i processi nuovi degli altri tipi non si importano
   bool _mostraInvariati = false;
   bool _inCorso = false;
 
@@ -197,18 +197,24 @@ class _PacchettiPageState extends State<PacchettiPage> {
           if (conAmbito) ...[
             const SizedBox(height: 8),
             Text('Il pacchetto ha processi e procedimenti dei soli comuni o delle sole province: indica il tipo di ente '
-                'per non importare quelli dell\'altro tipo.', style: tema.textTheme.bodySmall),
+                'per non importare quelli degli altri tipi.', style: tema.textTheme.bodySmall),
             const SizedBox(height: 4),
             SegmentedButton<String?>(
               segments: const [
                 ButtonSegment(value: 'COMUNE', label: Text('Comune')),
                 ButtonSegment(value: 'PROVINCIA', label: Text('Provincia o città metropolitana')),
+                ButtonSegment(value: 'AZIENDA_SANITARIA', label: Text('Azienda sanitaria')),
                 ButtonSegment(value: null, label: Text('Tutti')),
               ],
               selected: {_ambito},
               showSelectedIcon: false,
               onSelectionChanged: (s) => _scegliAmbito(s.first, voci),
             ),
+            if (_ambito == 'AZIENDA_SANITARIA' && !voci.any((v) => v['ambito'] == _ambito)) ...[
+              const SizedBox(height: 4),
+              Text('Il pacchetto non ha processi propri delle aziende sanitarie: si importano quelli trasversali, comuni a tutti gli enti. '
+                  'Poi si rivedono e si aggiungono quelli sanitari.', style: tema.textTheme.bodySmall),
+            ],
           ],
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
@@ -240,7 +246,7 @@ class _PacchettiPageState extends State<PacchettiPage> {
               leading: Icon(_stati[v['stato']]?.$2 ?? Icons.help_outline,
                   color: v['stato'] == 'CONFLITTO' ? tema.colorScheme.error : null),
               title: Text('${_tipi[v['tipo']] ?? v['tipo']}: ${v['titolo']}'
-                  '${switch (v['ambito']) { 'COMUNE' => ' (solo comuni)', 'PROVINCIA' => ' (solo province)', _ => '' }}'),
+                  '${switch (v['ambito']) { 'COMUNE' => ' (solo comuni)', 'PROVINCIA' => ' (solo province)', 'AZIENDA_SANITARIA' => ' (solo aziende sanitarie)', _ => '' }}'),
               subtitle: Text('${v['codice']} · ${_stati[v['stato']]?.$1 ?? v['stato']}'
                   '${v['versione_ente'] != null ? ' · versione dell\'ente v${v['versione_ente']}' : ''}\n'
                   '${v['nota']}'),

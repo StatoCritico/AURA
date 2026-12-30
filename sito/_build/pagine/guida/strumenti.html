@@ -1,10 +1,10 @@
 <!--meta
 titolo: Strumenti
-descrizione: Guida di Strumenti: da PDF a documento modificabile (Word o OpenDocument), ricerche senza risposta e feedback di utenti e cittadini.
+descrizione: Guida di Strumenti: da PDF a documento modificabile (Word o OpenDocument), ricerche senza risposta e feedback, macro e procedure guidate.
 lead: Funzioni di uso quotidiano per gli uffici: i documenti restano nei sistemi dell'ente.
 -->
 <h2 id="panoramica">A cosa serve</h2>
-<p class="chi">Chi la vede: Strumenti parte <span class="perm usa">Usa</span> per tutti i gruppi, Visitatori compresi. L'amministratore può cambiarlo in <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Organizzazione → Gruppi</a>.</p>
+<p class="chi">Chi la vede: Strumenti parte <span class="perm usa">Usa</span> per tutti i gruppi, Visitatori compresi; solo <a href="#macro">Macro</a> per i Visitatori è <span class="perm inattivo">Inattivo</span>. L'amministratore può cambiarlo in <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Organizzazione → Gruppi</a>.</p>
 <p>Strumenti contiene funzioni di uso quotidiano che non riguardano un contratto o una sede. Tutto avviene sui server dell'ente: non serve caricare i documenti su servizi esterni.</p>
 
 <h2 id="da-pdf">Da PDF a documento modificabile</h2>
@@ -30,7 +30,26 @@ lead: Funzioni di uso quotidiano per gli uffici: i documenti restano nei sistemi
 <p>Le ricerche per mese, separate fra <strong>Utenti interni</strong> e <strong>Cittadini</strong>, con la percentuale di ricerche che hanno trovato qualcosa e le pagine giudicate non utili. <span class="tasto">CSV</span> scarica i dati.</p>
 <div class="nota"><p><strong>Conservazione.</strong> Le ricerche si conservano per 12 mesi (valore predefinito, modificabile dall'installazione). Le pagine pubbliche limitano il numero di ricerche per indirizzo, per evitare abusi.</p></div>
 
+<h2 id="macro">Macro</h2>
+<p class="chi">Permesso <code>strumenti.macro</code>. Parte <span class="perm usa">Usa</span> per tutti i gruppi tranne i Visitatori. Vale per questa scheda e per le procedure di Strumenti: ogni altra voce ha la <a href="@/guida/amministrazione.html#gruppi-macro">sua riga Macro</a>.</p>
+<p>Una macro è un testo con un'istruzione per riga: apre pagine, legge e scrive dati, fa domande, chiede file e si ferma per le conferme. Il linguaggio e l'uso delle procedure sono in <a href="@/macro.html">Macro e procedure guidate</a>.</p>
+<!-- figura: macro/strumenti-macro.webp | Strumenti, scheda Macro: Le mie macro, Procedure ed Esecuzioni, con il campo Cerca, Nuova macro e le procedure divise per voce | Strumenti → Macro, le procedure già pronte -->
+<h3 id="macro-mie">Le mie macro</h3>
+<p>Quelle scritte da te e quelle condivise con l'ente. <span class="tasto">Nuova macro</span> apre l'editor; nel menu di ogni riga ci sono <span class="tasto">Modifica</span>, <span class="tasto">Duplica</span> ed <span class="tasto">Elimina</span>. L'amministratore ha anche <span class="tasto">Condividi con l'ente</span>: la macro compare a tutti nelle pagine a cui è collegata, e ognuno la esegue con i propri permessi.</p>
+<p>Nell'editor gli errori compaiono mentre scrivi, con il numero di riga. A fianco ci sono:</p>
+<ul>
+<li><strong>Operazioni</strong>: tutto ciò che una macro può fare in AURA, con la ricerca; un clic inserisce la riga nel testo;</li>
+<li><strong>Guida</strong>: il linguaggio, con esempi;</li>
+<li><strong>Assistente</strong>: descrivi il lavoro e <span class="tasto">Scrivi la bozza</span> prepara il testo. Serve un modello linguistico interno e <span class="perm usa">Usa</span> anche sulla riga Macro di Atti. La bozza non si salva e non si esegue da sola.</li>
+</ul>
+<div class="attenzione"><p><strong>«Prova» scrive davvero.</strong> Esegue il testo anche se non è salvato, e le modifiche restano in AURA come dopo un'esecuzione normale.</p></div>
+<h3 id="macro-procedure">Procedure</h3>
+<p>Quelle già pronte, divise per voce del menu: si leggono, si avviano e si duplicano. Non si modificano: si cambia la copia. L'elenco è anche <a href="@/procedure.html">in questo sito</a>.</p>
+<h3 id="macro-esecuzioni">Esecuzioni</h3>
+<p>Le procedure che hai avviato, con l'esito. <span class="tasto">Riprendi</span> continua quelle in sospeso da dove erano. Quelle concluse si cancellano dopo 90 giorni, i loro file dopo 7: scarica prima ciò che ti serve.</p>
+
 <h2 id="vedi-anche">Vedi anche</h2>
 <ul>
+<li><a href="@/macro.html">Macro e procedure guidate</a> e l'<a href="@/procedure.html">elenco delle procedure</a>.</li>
 <li><a href="@/guida/trasparenza.html#anticorruzione-mappatura">Trasparenza → Mappatura</a>: le pagine pubbliche da cui arrivano le ricerche dei cittadini.</li>
 </ul>

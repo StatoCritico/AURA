@@ -160,14 +160,23 @@ async def scadenze(sessione: AsyncSession, entro_giorni: int | None = 365, oggi:
     q = q.order_by(SedeAttivitaPI.prossimo_rinnovo)
     if entro_giorni is not None:
         q = q.where(SedeAttivitaPI.prossimo_rinnovo <= oggi + timedelta(days=entro_giorni))
-    return [_scadenza(r, oggi) for r in (await sessione.execute(q)).all()]
+    return await _con_cantieri(sessione, [_scadenza(r, oggi) for r in (await sessione.execute(q)).all()])
 
 
 async def senza_scadenza(sessione: AsyncSession) -> list[dict[str, Any]]:
     """Attività attive senza prossimo rinnovo (manca la data della SCIA, del CPI o del rinnovo): non compaiono in [scadenze]."""
     q = _righe_scadenze().where(SedeAttivitaPI.stato == "attiva", SedeAttivitaPI.prossimo_rinnovo.is_(None))
     q = q.order_by(SedeAttivitaPI.sede_id, SedeAttivitaPI.numero)
-    return [_scadenza(r, date.today()) for r in (await sessione.execute(q)).all()]
+    return await _con_cantieri(sessione, [_scadenza(r, date.today()) for r in (await sessione.execute(q)).all()])
+
+
+async def _con_cantieri(sessione: AsyncSession, righe: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Le scadenze di un cantiere sono vere e restano in elenco (e nell'e-mail interna), riconoscibili."""
+    from common.patrimonio.in_costruzione import SUFFISSO, Esclusioni, esclusioni
+
+    es = await esclusioni(sessione) if righe else Esclusioni()
+    return [r | {"in_costruzione": es.fuori(r["sede_id"], r["padiglione_id"]), "sede": r["sede"] + (SUFFISSO if r["sede_id"] in es.sedi else "")}
+            for r in righe]  # fmt: skip
 
 
 def _righe_scadenze():
@@ -185,7 +194,7 @@ def _scadenza(riga, oggi: date) -> dict[str, Any]:
     sa, a, sede_id, codice, denominazione, num_pos, provincia = riga
     d = sa.prossimo_rinnovo
     return {
-        "id": sa.id, "sede_id": sede_id, "sede": f"{codice} – {denominazione}", "codice": a.codice,
+        "id": sa.id, "sede_id": sede_id, "padiglione_id": sa.padiglione_id, "sede": f"{codice} – {denominazione}", "codice": a.codice,
         "attivita": a.descrizione[:160], "descrizione": sa.descrizione, "tipo_permesso": sa.tipo_permesso,
         "riferimenti": sa.riferimenti, "num_pos": num_pos, "comando": C.comando_vvf(provincia),
         "prossimo_rinnovo": d.isoformat() if d else None, "giorni": (d - oggi).days if d else None,

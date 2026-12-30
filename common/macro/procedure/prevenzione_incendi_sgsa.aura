@@ -1,0 +1,870 @@
+# Prev. incendi: SGSA (squadre, addetti, formazione, piani, eventi) e Programma e risorse.
+
+procedura prevenzione_incendi.squadra.riesame
+titolo "Riesame annuale del SGSA"
+descrizione "Raccoglie in un colpo solo squadre, addetti, piani di emergenza, formazione, eventi e spese dell'anno, pronti da scaricare per il riesame."
+pagine prevenzione_incendi.squadra
+permesso mostra
+durata 1
+
+chiedi anno_r numero "Anno" obbligatorio predefinito anno(oggi()) minimo 2000 massimo 2100
+esegui prevenzione_sgsa.squadre come s
+esegui prevenzione_sgsa.piani come p
+esegui prevenzione_sgsa.formazione parametri {anno: anno_r} come f
+esegui patrimonio.elenco percorso {tabella: "pi_addetti"} parametri {per_pagina: 1, ordina: "data", verso: "desc"} come addetti
+esegui patrimonio.elenco percorso {tabella: "pi_eventi"} parametri {per_pagina: 1000, ordina: "data"} come eventi
+chiama prevenzione_incendi.comune.senza_cantieri con {righe: eventi.righe} come contati
+imposta dell_anno = []
+imposta non_segnalati = 0
+per ogni x in contati
+  se anno(x.data) = anno_r
+    imposta dell_anno = dell_anno + [con(x, {sede: eventi.etichette.sede_id[x.sede_id]})]
+    se x.gravita != "Falso allarme" e non x.segnalato_regione
+      imposta non_segnalati = non_segnalati + 1
+    fine
+  fine
+fine
+imposta voci = [
+  {nome: "Strutture con la squadra", valore: s.totale.strutture},
+  {nome: "Strutture senza numero di addetti", valore: s.senza_numero},
+  {nome: "Strutture con i turni che non tornano", valore: lunghezza(s.incoerenti)},
+  {nome: "Addetti designati (ultimo totale)", valore: addetti.righe[0].totale},
+  {nome: "Sedi senza piano di emergenza", valore: lunghezza(p.senza_piano)},
+  {nome: "Edizioni di corsi svolte", valore: f.totale.edizioni_svolte},
+  {nome: "Edizioni di corsi previste", valore: f.totale.edizioni_previste},
+  {nome: "Eventi dell'anno", valore: lunghezza(dell_anno)},
+  {nome: "Eventi da inserire nel portale regionale", valore: non_segnalati}
+]
+tabella voci titolo "SGSA {{anno_r}}" colonne {"Voce": "nome", "Valore": "valore"}
+se dell_anno
+  tabella dell_anno titolo "Eventi {{anno_r}}" colonne {"Data": "{{data_it(voce.data)}}", "Sede": "sede", "Gravità": "gravita", "Causa": "causa"}
+fine
+se f.tipi
+  tabella f.tipi titolo "Formazione {{anno_r}}" colonne {"Tipo": "tipo", "Edizioni previste": "edizioni_previste", "Edizioni svolte": "edizioni_svolte", "Costo previsto €": "costo_previsto", "Costo sostenuto €": "costo_sostenuto"}
+fine
+mostra "Costo della formazione {{anno_r}}: {{euro(f.totale.costo_sostenuto)}} su {{euro(f.totale.costo_previsto)}} previsti."
+
+
+procedura prevenzione_incendi.squadra.nuova
+titolo "Registra la squadra di una sede"
+descrizione "Propone il numero di componenti calcolato dai dati della sede, chiede turni e centro di gestione delle emergenze e crea la riga in Squadre e CGE."
+pagine "prevenzione_incendi.squadra#Squadre e CGE", prevenzione_incendi.squadra, "prevenzione_incendi.squadra#Calcolo squadra"
+permesso usa
+durata 4
+
+apri "prevenzione_incendi.squadra"
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.tipo": "edificio", "f.dismessa": "0", limite: 5000} come sedi
+scegli sede_id "Sede" da sedi.voci valore "id" obbligatorio
+esegui prevenzione_incendi.riepilogo percorso {sede_id: sede_id} come r
+esegui patrimonio.elenco percorso {tabella: "pi_sgsa"} parametri {"f.sede_id": sede_id, per_pagina: 1000} come presenti
+se presenti.righe
+  tabella presenti.righe titolo "La sede ha già" colonne {"Nome": "denominazione", "Addetti squadra": "addetti_squadra", "Locale CGE": "locale_cge"}
+  conferma "Aggiungo un'altra struttura della stessa sede?"
+fine
+se r.squadra.componenti != nullo
+  mostra "Dal calcolo del D.M. 19/3/2015 servono {{r.squadra.componenti}} componenti, oltre agli addetti di compartimento."
+altrimenti
+  avviso "Il calcolo della squadra non è completo: mancano dati della sede. Puoi scrivere il numero a mano."
+fine
+esegui patrimonio.voci percorso {tabella: "pi_strutture"} parametri {"f.sede_id": sede_id, limite: 5000} come strutture
+imposta struttura_id = nullo
+se strutture.voci
+  scegli struttura_id "Struttura del piano di adeguamento" da strutture.voci valore "id" predefinito strutture.voci[0].id aiuto "Collega la squadra alla struttura del documento"
+fine
+chiedi nome testo "Nome nel documento" obbligatorio massimo 200 predefinito r.sede.denominazione
+chiedi ospedale si_no "È un ospedale?" predefinito r.dati.posti_letto > 25
+chiedi addetti numero "Addetti della squadra" minimo 0 massimo 200 predefinito r.squadra.componenti
+chiedi tecnici_g numero "Di giorno: tecnici" minimo 0 massimo 200 aiuto "Tecnici e sanitari insieme devono fare il totale della squadra"
+chiedi sanitari_g numero "Di giorno: sanitari e amministrativi" minimo 0 massimo 200
+chiedi tecnici_n numero "Di notte: tecnici" minimo 0 massimo 200
+chiedi sanitari_n numero "Di notte: sanitari e amministrativi" minimo 0 massimo 200
+chiedi compartimento numero "Addetti di compartimento" minimo 0 massimo 1000
+chiedi cge testo "Locale del centro di gestione delle emergenze (CGE)" massimo 200
+se addetti != nullo e tecnici_g != nullo e sanitari_g != nullo e tecnici_g + sanitari_g != addetti
+  avviso "Di giorno {{tecnici_g}} + {{sanitari_g}} non fa {{addetti}}: AURA lo segnalerà nei controlli del documento."
+fine
+se addetti != nullo e tecnici_n != nullo e sanitari_n != nullo e tecnici_n + sanitari_n != addetti
+  avviso "Di notte {{tecnici_n}} + {{sanitari_n}} non fa {{addetti}}: AURA lo segnalerà nei controlli del documento."
+fine
+conferma "Registro la squadra di «{{nome}}»?"
+esegui patrimonio.crea percorso {tabella: "pi_sgsa"} corpo {sede_id: sede_id, struttura_id: struttura_id, denominazione: nome, ospedale: ospedale, addetti_squadra: addetti, tecnici_giorno: tecnici_g, sanitari_giorno: sanitari_g, tecnici_notte: tecnici_n, sanitari_notte: sanitari_n, addetti_compartimento: compartimento, locale_cge: cge}
+mostra "Squadra registrata."
+
+
+procedura prevenzione_incendi.squadra.confronto
+titolo "Confronta le squadre con il calcolo di legge"
+descrizione "Per ogni struttura in Squadre e CGE confronta gli addetti scritti con i componenti calcolati dai dati della sede e segnala le differenze."
+pagine "prevenzione_incendi.squadra#Calcolo squadra", "prevenzione_incendi.squadra#Squadre e CGE", prevenzione_incendi.squadra
+permesso mostra
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "pi_sgsa"} parametri {per_pagina: 1000, ordina: "sede_id"} come squadre
+se vuoto(squadre.righe)
+  termina "Non ci sono squadre: registrale con «Registra la squadra di una sede»."
+fine
+imposta righe = []
+per ogni sid in unici(estrai(squadre.righe, "sede_id"))
+  imposta sue = filtra(squadre.righe, "sede_id", sid)
+  esegui prevenzione_incendi.riepilogo percorso {sede_id: sid} come r
+  imposta scritti = somma(sue, "addetti_squadra")
+  imposta calcolo = r.squadra.componenti
+  imposta esito = "calcolo incompleto: mancano dati della sede"
+  se vuoto(filtra(sue, "addetti_squadra", nullo)) = falso
+    imposta esito = "manca il numero degli addetti"
+  altrimenti se calcolo != nullo
+    imposta esito = "uguale al calcolo"
+    se scritti > calcolo
+      imposta esito = "{{scritti - calcolo}} in più"
+    altrimenti se scritti < calcolo
+      imposta esito = "{{calcolo - scritti}} in meno"
+    fine
+  fine
+  imposta righe = righe + [{sede: "{{r.sede.codice}} – {{r.sede.denominazione}}", scritti: scritti, calcolo: calcolo, esito: esito}]
+fine
+tabella righe titolo "Squadre e calcolo" colonne {"Sede": "sede", "Addetti scritti": "scritti", "Componenti calcolati": "calcolo", "Confronto": "esito"}
+mostra "Sedi confrontate: {{lunghezza(righe)}}. I dati che mancano al calcolo si scrivono con «Completa i dati antincendio di una sede»."
+
+
+procedura prevenzione_incendi.squadra.completa
+titolo "Completa squadre e centri di gestione"
+descrizione "Passa le strutture senza numero di addetti, senza addetti di compartimento, senza locale CGE o con turni che non tornano, e chiede solo i dati da sistemare."
+pagine "prevenzione_incendi.squadra#Squadre e CGE", prevenzione_incendi.squadra
+permesso usa
+durata 5
+
+esegui patrimonio.elenco percorso {tabella: "pi_sgsa"} parametri {per_pagina: 1000, ordina: "denominazione"} come squadre
+esegui prevenzione_sgsa.squadre come riepilogo
+imposta da_fare = []
+per ogni x in squadre.righe
+  imposta note = []
+  se x.addetti_squadra = nullo
+    imposta note = note + ["addetti della squadra"]
+  fine
+  se x.addetti_compartimento = nullo
+    imposta note = note + ["addetti di compartimento"]
+  fine
+  se vuoto(x.locale_cge)
+    imposta note = note + ["locale CGE"]
+  fine
+  imposta turni = trova(riepilogo.incoerenti, "id", x.id)
+  se turni
+    imposta note = note + ["turni: {{unisci(turni.errori, ", ")}}"]
+  fine
+  se note
+    imposta da_fare = da_fare + [con(x, {manca: unisci(note, "; "), turni: turni != nullo})]
+  fine
+fine
+se vuoto(da_fare)
+  termina "Tutte le {{squadre.totale}} strutture sono complete."
+fine
+tabella da_fare titolo "Strutture da completare" colonne {"Struttura": "denominazione", "Che cosa manca": "manca"}
+scegli scelte "Quali completi adesso?" da da_fare etichetta "{{voce.denominazione}}: {{voce.manca}}" multiplo obbligatorio
+per ogni x in scelte
+  imposta corpo = {}
+  se x.addetti_squadra = nullo o x.turni
+    chiedi addetti numero "{{x.denominazione}}: addetti della squadra" minimo 0 massimo 200 predefinito x.addetti_squadra
+    chiedi tecnici_g numero "{{x.denominazione}}, di giorno: tecnici" minimo 0 massimo 200 predefinito x.tecnici_giorno
+    chiedi sanitari_g numero "{{x.denominazione}}, di giorno: sanitari e amministrativi" minimo 0 massimo 200 predefinito x.sanitari_giorno
+    chiedi tecnici_n numero "{{x.denominazione}}, di notte: tecnici" minimo 0 massimo 200 predefinito x.tecnici_notte
+    chiedi sanitari_n numero "{{x.denominazione}}, di notte: sanitari e amministrativi" minimo 0 massimo 200 predefinito x.sanitari_notte
+    imposta corpo = {addetti_squadra: addetti, tecnici_giorno: tecnici_g, sanitari_giorno: sanitari_g, tecnici_notte: tecnici_n, sanitari_notte: sanitari_n}
+  fine
+  se x.addetti_compartimento = nullo
+    chiedi compartimento numero "{{x.denominazione}}: addetti di compartimento" minimo 0 massimo 1000
+    imposta corpo = con(corpo, {addetti_compartimento: compartimento})
+  fine
+  se vuoto(x.locale_cge)
+    chiedi cge testo "{{x.denominazione}}: locale CGE" massimo 200
+    imposta corpo = con(corpo, {locale_cge: cge})
+  fine
+  esegui patrimonio.modifica percorso {tabella: "pi_sgsa", id_: x.id} corpo corpo
+fine
+esegui prevenzione_sgsa.squadre come dopo
+mostra "Strutture aggiornate: {{lunghezza(scelte)}}. Senza numero di addetti ne restano {{dopo.senza_numero}}, con i turni da correggere {{lunghezza(dopo.incoerenti)}}."
+
+
+procedura prevenzione_incendi.squadra.simula
+titolo "Calcola la squadra con valori di prova"
+descrizione "Per una sede nuova o un progetto: chiede altezza, compartimento, scale, posti letto e rivelazione e calcola i componenti senza salvare niente."
+pagine "prevenzione_incendi.squadra#Calcolo squadra"
+permesso mostra
+durata 1
+
+chiedi altezza numero "Altezza antincendio (m)" obbligatorio minimo 0 massimo 200 aiuto "0 se l'edificio ha un solo piano"
+chiedi comparto numero "Compartimento antincendio più grande (m²)" obbligatorio minimo 0
+chiedi posti numero "Posti letto" obbligatorio minimo 0 predefinito 0
+chiedi scale si_no "Le scale sono almeno protette?" obbligatorio predefinito vero
+chiedi irai si_no "Rivelazione incendi in tutti i locali?" obbligatorio predefinito vero
+esegui prevenzione_incendi.calcola_squadra parametri {altezza_ai: altezza, max_comparto: comparto, posti_letto: posti, scale_protette: scale, irai_full: irai} come attuale
+imposta casi = [con(attuale, {caso: "Con questi valori"})]
+# lo stesso edificio con la protezione migliorata: dice quanto vale l'investimento
+se non scale o non irai
+  esegui prevenzione_incendi.calcola_squadra parametri {altezza_ai: altezza, max_comparto: comparto, posti_letto: posti, scale_protette: vero, irai_full: vero} come migliore
+  imposta casi = casi + [con(migliore, {caso: "Con scale protette e rivelazione completa"})]
+fine
+tabella casi titolo "Squadra antincendio (A + B + C) × D" colonne {"Caso": "caso", "A compartimento": "a", "B altezza": "b", "C posti letto": "c", "D rivelazione": "d", "Componenti": "componenti"}
+per ogni n in attuale.note
+  mostra n
+fine
+mostra "Servono {{attuale.componenti}} componenti oltre agli addetti di compartimento (D.M. 19/3/2015, Titolo V). Niente è stato salvato."
+
+
+procedura prevenzione_incendi.addetti.aggiorna
+titolo "Aggiorna il totale degli addetti designati"
+descrizione "Registra il nuovo totale degli addetti antincendio con la data e l'atto di designazione, e lo confronta con il precedente. Senza nomi."
+pagine "prevenzione_incendi.squadra#Addetti", prevenzione_incendi.squadra
+permesso usa
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "pi_addetti"} parametri {per_pagina: 1000, ordina: "data", verso: "desc"} come addetti
+imposta ultimo = primo(addetti.righe)
+se ultimo
+  mostra "Ultimo totale: {{ultimo.totale}} addetti al {{data_it(ultimo.data)}}."
+fine
+chiedi giorno data "Data del totale" obbligatorio predefinito oggi() massimo oggi()
+chiedi totale numero "Addetti designati" obbligatorio minimo 0 massimo 100000
+chiedi atto testo "Atto di designazione" massimo 200 aiuto "Per esempio «Determina n. 12 del 10/01/2026»"
+conferma "Registro {{totale}} addetti al {{data_it(giorno)}}?"
+esegui patrimonio.crea percorso {tabella: "pi_addetti"} corpo {data: giorno, totale: totale, atto: atto}
+se ultimo
+  mostra "Registrato. Differenza dal totale precedente: {{totale - ultimo.totale}}."
+altrimenti
+  mostra "Registrato."
+fine
+
+
+procedura prevenzione_incendi.addetti.controllo
+titolo "Gli addetti designati bastano per le squadre?"
+descrizione "Mette a confronto l'ultimo totale degli addetti con la somma di squadre e compartimenti e mostra l'andamento nel tempo."
+pagine "prevenzione_incendi.squadra#Addetti", "prevenzione_incendi.squadra#Squadre e CGE"
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "pi_addetti"} parametri {per_pagina: 1000, ordina: "data", verso: "desc"} come addetti
+esegui prevenzione_sgsa.squadre come s
+tabella [con(s.ospedali, {nome: "Ospedali"}), con(s.altre, {nome: "Altre strutture"}), con(s.totale, {nome: "Totale"})] titolo "Addetti previsti da squadre e compartimenti" colonne {"Gruppo": "nome", "Strutture": "strutture", "Addetti squadra": "squadra", "Addetti compartimento": "compartimento"}
+se vuoto(addetti.righe)
+  termina "Non c'è ancora un totale degli addetti: registralo con «Aggiorna il totale degli addetti designati»."
+fine
+tabella addetti.righe titolo "Addetti designati nel tempo" colonne {"Data": "{{data_it(voce.data)}}", "Addetti": "totale", "Atto": "atto"}
+imposta servono = s.totale.squadra + s.totale.compartimento
+imposta ci_sono = addetti.righe[0].totale
+se ci_sono < servono
+  avviso "Gli addetti designati ({{ci_sono}}) sono meno di quelli previsti ({{servono}}), senza contare turni e assenze."
+altrimenti
+  mostra "Addetti designati {{ci_sono}}, previsti {{servono}} per un solo turno: con turni e assenze ne servono di più."
+fine
+se s.senza_numero > 0
+  avviso "Strutture senza numero di addetti: {{s.senza_numero}}. Il confronto è incompleto."
+fine
+
+
+procedura prevenzione_incendi.formazione.nuovo
+titolo "Aggiungi corsi ed esercitazioni all'anno"
+descrizione "Registra uno dopo l'altro i corsi previsti con ore, edizioni e costi, e mostra il totale dell'anno."
+pagine "prevenzione_incendi.squadra#Formazione ed esercitazioni", prevenzione_incendi.squadra, "prevenzione_incendi.squadra#Addetti"
+permesso usa
+durata 4
+
+chiedi anno_corsi numero "Anno" obbligatorio predefinito anno(oggi()) minimo 2000 massimo 2100
+imposta altro = vero
+mentre altro
+  scegli tipo "Tipo" da ["Corso abilitante", "Aggiornamento", "Esercitazione"] obbligatorio
+  chiedi corso testo "Nome del corso o dell'esercitazione" obbligatorio massimo 200
+  chiedi codice testo "Codice del corso" massimo 60
+  chiedi ore numero "Ore" minimo 0 massimo 500
+  chiedi previste numero "Edizioni previste" minimo 0 massimo 1000 predefinito 1
+  chiedi costo numero "Costo previsto per tutte le edizioni (€)" minimo 0
+  esegui patrimonio.crea percorso {tabella: "pi_formazione"} corpo {anno: anno_corsi, tipo: tipo, corso: corso, codice: codice, ore: ore, edizioni_previste: previste, costo_previsto: costo}
+  chiedi altro si_no "Aggiungo un altro corso?" predefinito falso
+fine
+esegui prevenzione_sgsa.formazione parametri {anno: anno_corsi} come f
+tabella f.tipi titolo "Formazione {{anno_corsi}}" colonne {"Tipo": "tipo", "Edizioni previste": "edizioni_previste", "Edizioni svolte": "edizioni_svolte", "Costo previsto €": "costo_previsto", "Costo sostenuto €": "costo_sostenuto"}
+mostra "Costo previsto per il {{anno_corsi}}: {{euro(f.totale.costo_previsto)}}."
+
+
+procedura prevenzione_incendi.formazione.consuntivo
+titolo "Scrivi il consuntivo della formazione"
+descrizione "Per ogni corso dell'anno chiede edizioni svolte e costo sostenuto, poi confronta previsto e svolto."
+pagine "prevenzione_incendi.squadra#Formazione ed esercitazioni"
+permesso usa
+durata 5
+
+chiedi anno_corsi numero "Anno" obbligatorio predefinito anno(oggi()) minimo 2000 massimo 2100
+esegui patrimonio.elenco percorso {tabella: "pi_formazione"} parametri {"f.anno": anno_corsi, per_pagina: 1000} come corsi
+se vuoto(corsi.righe)
+  termina "Nel {{anno_corsi}} non ci sono corsi: aggiungili con «Aggiungi corsi ed esercitazioni all'anno»."
+fine
+imposta aperti = []
+per ogni x in corsi.righe
+  se x.edizioni_svolte = nullo o x.costo_sostenuto = nullo
+    imposta aperti = aperti + [x]
+  fine
+fine
+scegli scelti "Corsi da aggiornare" da corsi.righe etichetta "{{voce.corso}} ({{voce.tipo}}): svolte {{se_vuoto(voce.edizioni_svolte, "?")}} su {{se_vuoto(voce.edizioni_previste, "?")}}" multiplo obbligatorio predefinito aperti aiuto "Quelli senza consuntivo sono già scelti"
+per ogni x in scelti
+  chiedi svolte numero "{{x.corso}}: edizioni svolte" minimo 0 massimo 1000 predefinito se_vuoto(x.edizioni_svolte, x.edizioni_previste)
+  chiedi costo numero "{{x.corso}}: costo sostenuto (€)" minimo 0 predefinito se_vuoto(x.costo_sostenuto, x.costo_previsto)
+  esegui patrimonio.modifica percorso {tabella: "pi_formazione", id_: x.id} corpo {edizioni_svolte: svolte, costo_sostenuto: costo}
+fine
+esegui prevenzione_sgsa.formazione parametri {anno: anno_corsi} come f
+tabella f.tipi titolo "Formazione {{anno_corsi}}" colonne {"Tipo": "tipo", "Edizioni previste": "edizioni_previste", "Edizioni svolte": "edizioni_svolte", "Costo previsto €": "costo_previsto", "Costo sostenuto €": "costo_sostenuto"}
+mostra "Svolte {{f.totale.edizioni_svolte}} edizioni su {{f.totale.edizioni_previste}}, sostenuti {{euro(f.totale.costo_sostenuto)}} su {{euro(f.totale.costo_previsto)}}."
+
+
+procedura prevenzione_incendi.formazione.anno_nuovo
+titolo "Prepara il piano formativo dell'anno nuovo"
+descrizione "Copia i corsi scelti da un anno all'altro con le edizioni e i costi previsti, senza creare doppioni."
+pagine "prevenzione_incendi.squadra#Formazione ed esercitazioni", "prevenzione_incendi.programma#Spese SGSA"
+permesso usa
+durata 2
+
+chiedi da_anno numero "Copio i corsi dell'anno" obbligatorio predefinito anno(oggi()) minimo 2000 massimo 2099
+chiedi a_anno numero "Nell'anno" obbligatorio predefinito da_anno + 1 minimo da_anno + 1 massimo 2100
+esegui patrimonio.elenco percorso {tabella: "pi_formazione"} parametri {"f.anno": da_anno, per_pagina: 1000} come vecchi
+esegui patrimonio.elenco percorso {tabella: "pi_formazione"} parametri {"f.anno": a_anno, per_pagina: 1000} come nuovi
+imposta presenti = []
+per ogni x in nuovi.righe
+  imposta presenti = presenti + ["{{x.tipo}}|{{minuscolo(x.corso)}}"]
+fine
+imposta da_copiare = []
+per ogni x in vecchi.righe
+  se non ("{{x.tipo}}|{{minuscolo(x.corso)}}" in presenti)
+    imposta da_copiare = da_copiare + [x]
+  fine
+fine
+se vuoto(da_copiare)
+  termina "Non c'è niente da copiare: nel {{da_anno}} non ci sono corsi, o nel {{a_anno}} ci sono già tutti."
+fine
+scegli scelti "Corsi da ripetere nel {{a_anno}}" da da_copiare etichetta "{{voce.corso}} ({{voce.tipo}}), {{se_vuoto(voce.edizioni_previste, 0)}} edizioni, {{euro(voce.costo_previsto)}}" multiplo obbligatorio predefinito da_copiare
+conferma "Creo {{lunghezza(scelti)}} corsi nel {{a_anno}}?"
+per ogni x in scelti
+  esegui patrimonio.crea percorso {tabella: "pi_formazione"} corpo {anno: a_anno, tipo: x.tipo, corso: x.corso, codice: x.codice, ore: x.ore, edizioni_previste: x.edizioni_previste, costo_previsto: x.costo_previsto}
+fine
+mostra "Corsi creati nel {{a_anno}}: {{lunghezza(scelti)}}. Il costo previsto entra da solo in Programma e risorse → Spese SGSA."
+
+
+procedura prevenzione_incendi.piani.nuovo
+titolo "Registra un piano di emergenza o una sua revisione"
+descrizione "Propone il numero di revisione successivo, chiede data e determina. Da fare quando il servizio che gestisce i piani ne comunica uno nuovo."
+pagine "prevenzione_incendi.squadra#Piani di emergenza", prevenzione_incendi.squadra
+permesso usa
+durata 2
+
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.tipo": "edificio", "f.dismessa": "0", limite: 5000} come sedi
+scegli sede "Sede" da sedi.voci obbligatorio
+esegui patrimonio.elenco percorso {tabella: "pi_piani_emergenza"} parametri {"f.sede_id": sede.id, per_pagina: 1000, ordina: "data", verso: "desc"} come piani
+imposta proposta = "00"
+se piani.righe
+  tabella piani.righe titolo "Piani della sede" colonne {"Revisione": "revisione", "Data": "{{data_it(voce.data)}}", "Determina": "atto", "Prossima revisione": "{{data_it(voce.prossima_revisione)}}"}
+  imposta proposta = nullo
+  per ogni n in [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    se piani.righe[0].revisione = "0{{n - 1}}"
+      imposta proposta = "0{{n}}"
+    fine
+  fine
+fine
+chiedi revisione testo "Revisione" obbligatorio massimo 20 predefinito proposta
+chiedi giorno data "Data del piano" obbligatorio predefinito oggi() massimo oggi()
+chiedi atto testo "Determina di adozione" massimo 200
+chiedi prossima data "Prossima revisione" minimo giorno aiuto "Facoltativa: solo se l'ha comunicata il servizio che gestisce i piani. Non fa partire avvisi"
+conferma "Registro il piano di emergenza rev. {{revisione}} della sede {{sede.etichetta}}?"
+esegui patrimonio.crea percorso {tabella: "pi_piani_emergenza"} corpo {sede_id: sede.id, revisione: revisione, data: giorno, atto: atto, prossima_revisione: prossima}
+mostra "Piano registrato. Se è ancora valido si controlla quando si rivede il documento di strategia."
+
+
+procedura prevenzione_incendi.piani.controllo
+titolo "Controlla i piani di emergenza"
+descrizione "Sedi soggette a SGSA senza piano e, per le altre, il piano in vigore con l'esito dell'ultima verifica."
+pagine "prevenzione_incendi.squadra#Piani di emergenza", prevenzione_incendi.squadra
+permesso mostra
+durata 1
+
+esegui prevenzione_sgsa.piani come d
+se d.sedi = 0
+  termina "Nessuna sede in Squadre e CGE: il controllo dei piani parte da lì."
+fine
+tabella d.senza_piano titolo "Sedi senza piano di emergenza" colonne {"Sede": "sede"}
+tabella d.piani titolo "Piano più recente di ogni sede" colonne {"Sede": "sede", "Revisione": "revisione", "Data": "{{data_it(voce.data)}}", "Determina": "atto", "Note e verifiche": "note"}
+mostra "Sedi soggette a SGSA: {{d.sedi}}. Senza piano: {{lunghezza(d.senza_piano)}}. Se un piano è ancora valido si controlla con «Verifica se i piani di emergenza sono ancora validi», quando si rivede il documento di strategia."
+
+
+procedura prevenzione_incendi.piani.verifica
+titolo "Verifica se i piani di emergenza sono ancora validi"
+descrizione "Per ogni piano chiede se vale ancora, o se va segnalato al servizio che lo gestisce, e scrive l'esito nella nota del piano. Si fa quando si rivede il documento di strategia."
+pagine "prevenzione_incendi.squadra#Piani di emergenza", "prevenzione_incendi.documento#Edizioni"
+permesso usa
+durata 5
+parametri edizione
+
+esegui prevenzione_sgsa.piani come d
+se vuoto(d.piani)
+  mostra "Nessun piano di emergenza registrato: non c'è niente da verificare."
+  restituisci {verificati: 0, segnalati: 0}
+fine
+imposta frase = "Verifica del {{data_it(oggi())}}"
+se non vuoto(edizione)
+  imposta frase = "{{frase}} per l'edizione {{edizione}} del documento di strategia"
+fine
+tabella d.piani titolo "Piani di emergenza da verificare" colonne {"Sede": "sede", "Revisione": "revisione", "Data": "{{data_it(voce.data)}}", "Determina": "atto", "Note e verifiche": "note"}
+scegli modo "Come li verifichi?" da [{valore: "elenco", etichetta: "In un elenco: indico solo quelli non più validi"}, {valore: "uno", etichetta: "Uno per uno"}] valore "valore" obbligatorio predefinito "uno"
+imposta esiti = []
+se modo = "elenco"
+  scegli saltati "Piani che non verifichi adesso" da d.piani etichetta "{{voce.sede}}, rev. {{voce.revisione}}" multiplo
+  scegli superati "Piani non più validi, da segnalare al servizio" da d.piani etichetta "{{voce.sede}}, rev. {{voce.revisione}}" multiplo
+  conferma "Tutti gli altri piani risultano ancora validi. Lo scrivo nella nota di ognuno?"
+fine
+imposta validi = 0
+imposta segnalati = []
+per ogni p in d.piani
+  imposta valido = nullo
+  se modo = "elenco"
+    se non (p.id in estrai(se_vuoto(saltati, []), "id"))
+      imposta valido = non (p.id in estrai(se_vuoto(superati, []), "id"))
+    fine
+  altrimenti
+    scegli risposta "{{p.sede}}: il piano rev. {{p.revisione}} del {{data_it(p.data)}} è ancora valido?" da [{valido: vero, etichetta: "Sì"}, {valido: falso, etichetta: "No, segnalato al servizio"}] etichetta "{{voce.etichetta}}" aiuto "Nessuna scelta: resta da verificare"
+    imposta valido = risposta.valido
+  fine
+  se valido != nullo
+    imposta esito = "ancora valido"
+    se non valido
+      imposta esito = "non più valido, segnalato al servizio"
+      imposta segnalati = segnalati + [p]
+    altrimenti
+      imposta validi = validi + 1
+    fine
+    imposta nota = "{{frase}}: {{esito}}."
+    se non vuoto(p.note)
+      imposta nota = "{{p.note}}\n{{nota}}"
+    fine
+    esegui patrimonio.modifica percorso {tabella: "pi_piani_emergenza", id_: p.id} corpo {note: nota}
+  fine
+fine
+se segnalati
+  tabella segnalati titolo "Piani da segnalare al servizio" colonne {"Sede": "sede", "Revisione": "revisione", "Data": "{{data_it(voce.data)}}"}
+  avviso "AURA non manda la segnalazione: scarica la tabella e trasmettila al servizio che gestisce i piani."
+fine
+mostra "Piani ancora validi: {{validi}}. Da segnalare: {{lunghezza(segnalati)}}. Non verificati: {{lunghezza(d.piani) - validi - lunghezza(segnalati)}}."
+restituisci {verificati: validi + lunghezza(segnalati), segnalati: lunghezza(segnalati)}
+
+
+procedura prevenzione_incendi.eventi.registra
+titolo "Registra un incendio o un falso allarme"
+descrizione "Raccoglie sede, data, gravità, causa e gestione dell'evento, e ricorda l'inserimento nel portale regionale."
+pagine "prevenzione_incendi.squadra#Eventi", prevenzione_incendi.squadra
+permesso usa
+durata 3
+
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.dismessa": "0", limite: 5000} come sedi
+scegli sede "Sede" da sedi.voci obbligatorio
+esegui patrimonio.voci percorso {tabella: "padiglioni"} parametri {"f.sede_id": sede.id, limite: 5000} come padiglioni
+imposta padiglione_id = nullo
+se padiglioni.voci
+  scegli padiglione_id "Padiglione" da padiglioni.voci valore "id"
+fine
+chiedi giorno data "Data dell'evento" obbligatorio predefinito oggi() massimo oggi()
+scegli gravita "Gravità" da ["Principio di incendio", "Incendio contenuto", "Incendio esteso", "Falso allarme"] obbligatorio
+chiedi descrizione testo_lungo "Che cosa è successo" obbligatorio aiuto "Senza nomi di persone"
+chiedi causa testo "Causa" massimo 200
+chiedi gestione testo_lungo "Come è stato gestito"
+imposta segnalato = nullo
+se gravita != "Falso allarme"
+  chiedi segnalato si_no "È già inserito nel portale regionale?" predefinito falso
+fine
+conferma "Registro l'evento del {{data_it(giorno)}} nella sede {{sede.etichetta}}?"
+esegui patrimonio.crea percorso {tabella: "pi_eventi"} corpo {sede_id: sede.id, padiglione_id: padiglione_id, data: giorno, gravita: gravita, descrizione: descrizione, causa: causa, gestione: gestione, segnalato_regione: segnalato}
+mostra "Evento registrato."
+se segnalato = falso
+  avviso "Va ancora inserito nel portale regionale: poi segnalo con «Segna gli eventi inseriti nel portale regionale»."
+fine
+
+
+procedura prevenzione_incendi.eventi.regione
+titolo "Segna gli eventi inseriti nel portale regionale"
+descrizione "Elenca incendi e principi di incendio non ancora segnalati alla Regione e spunta quelli che hai inserito nel portale."
+pagine "prevenzione_incendi.squadra#Eventi"
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "pi_eventi"} parametri {"f.gravita": "Principio di incendio|Incendio contenuto|Incendio esteso", per_pagina: 1000, ordina: "data"} come eventi
+chiama prevenzione_incendi.comune.senza_cantieri con {righe: eventi.righe} come contati
+imposta aperti = []
+per ogni x in contati
+  se non x.segnalato_regione
+    imposta aperti = aperti + [con(x, {sede: eventi.etichette.sede_id[x.sede_id]})]
+  fine
+fine
+se vuoto(aperti)
+  termina "Tutti gli eventi risultano inseriti nel portale regionale."
+fine
+tabella aperti titolo "Da inserire nel portale regionale" colonne {"Data": "{{data_it(voce.data)}}", "Sede": "sede", "Gravità": "gravita", "Che cosa è successo": "descrizione", "Causa": "causa", "Gestione": "gestione"}
+istruzione "Inserisci gli eventi nel portale della Regione con i dati della tabella, che puoi scaricare. Poi torna qui."
+scegli fatti "Quali hai inserito?" da aperti etichetta "{{data_it(voce.data)}} {{voce.sede}}: {{voce.gravita}}" multiplo aiuto "Nessuna scelta: non cambio niente"
+per ogni x in fatti
+  esegui patrimonio.modifica percorso {tabella: "pi_eventi", id_: x.id} corpo {segnalato_regione: vero}
+fine
+mostra "Eventi segnati come inseriti: {{lunghezza(fatti)}} su {{lunghezza(aperti)}}."
+
+
+procedura prevenzione_incendi.eventi.riepilogo
+titolo "Riepilogo degli eventi per anno e gravità"
+descrizione "Conta incendi e falsi allarmi di ogni anno e le sedi più colpite: serve per il documento di strategia e il riesame del SGSA, quindi senza le sedi in costruzione."
+pagine "prevenzione_incendi.squadra#Eventi"
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "pi_eventi"} parametri {per_pagina: 1000, ordina: "data", verso: "desc"} come eventi
+se vuoto(eventi.righe)
+  termina "Non ci sono eventi registrati."
+fine
+chiama prevenzione_incendi.comune.senza_cantieri con {righe: eventi.righe} come contati
+imposta con_anno = []
+per ogni x in contati
+  imposta con_anno = con_anno + [{anno_evento: anno(x.data), gravita: x.gravita, sede_id: x.sede_id}]
+fine
+imposta righe = []
+per ogni a in unici(estrai(con_anno, "anno_evento"))
+  imposta suoi = filtra(con_anno, "anno_evento", a)
+  imposta righe = righe + [{a: a, principi: lunghezza(filtra(suoi, "gravita", "Principio di incendio")), contenuti: lunghezza(filtra(suoi, "gravita", "Incendio contenuto")), estesi: lunghezza(filtra(suoi, "gravita", "Incendio esteso")), falsi: lunghezza(filtra(suoi, "gravita", "Falso allarme")), tutti: lunghezza(suoi)}]
+fine
+tabella righe titolo "Eventi per anno" colonne {"Anno": "a", "Principi di incendio": "principi", "Contenuti": "contenuti", "Estesi": "estesi", "Falsi allarmi": "falsi", "Totale": "tutti"}
+imposta sedi = []
+per ogni sid in unici(estrai(con_anno, "sede_id"))
+  imposta sedi = sedi + [{sede: eventi.etichette.sede_id[sid], n: lunghezza(filtra(con_anno, "sede_id", sid))}]
+fine
+tabella ordina(sedi, "n", vero) titolo "Eventi per sede" colonne {"Sede": "sede", "Eventi": "n"}
+
+
+# ------------------------------------------------------------------------------------------------ Programma e risorse
+
+procedura prevenzione_incendi.programma.quadro
+titolo "Quante risorse mancano per finire l'adeguamento"
+descrizione "Mette insieme fabbisogno, finanziamenti e spese del SGSA e calcola quanto resta senza copertura, in tutto e per la prossima scadenza."
+pagine prevenzione_incendi.programma
+permesso mostra
+durata 1
+
+esegui prevenzione_strategia.fabbisogno come f
+esegui prevenzione_sgsa.finanziamenti come d
+esegui prevenzione_sgsa.spese come s
+esegui patrimonio.elenco percorso {tabella: "pi_interventi"} parametri {"f.finanziamento_id": "_vuoto", per_pagina: 1000} come liberi
+imposta scoperto = 0
+per ogni x in liberi.righe
+  se x.stato != "Completato" e non x.compreso_altrove
+    imposta scoperto = scoperto + se_vuoto(x.importo, 0)
+  fine
+fine
+imposta voci = [
+  {nome: "Fabbisogno degli interventi da fare", importo: f.totali.totale},
+  {nome: "di cui ospedali", importo: f.totali.ospedali},
+  {nome: "di cui territorio", importo: f.totali.territorio},
+  {nome: "Interventi da fare senza finanziamento", importo: scoperto},
+  {nome: "Finanziamenti in elenco", importo: d.importo},
+  {nome: "Impegnato sui finanziamenti", importo: d.impegnato}
+]
+imposta corrente = trova(s.anni, "anno", anno(oggi()))
+se corrente
+  imposta voci = voci + [{nome: "SGSA {{corrente.anno}}, previsto con la formazione", importo: corrente.totale_previsto}, {nome: "SGSA {{corrente.anno}}, sostenuto con la formazione", importo: corrente.totale_sostenuto}]
+fine
+tabella voci titolo "Quadro delle risorse al {{data_it(oggi())}}" colonne {"Voce": "nome", "Importo €": "importo"}
+per ogni x in f.per_scadenza
+  se x.scadenza != nullo e x.scaduta
+    avviso "Interventi per {{euro(x.totale)}} servivano per la scadenza del {{data_it(x.scadenza)}}, già passata."
+  fine
+fine
+se f.totali.senza_importo > 0
+  avviso "Interventi senza importo: {{f.totali.senza_importo}}. I totali sono più bassi del vero."
+fine
+mostra "Resta senza finanziamento: {{euro(scoperto)}}."
+
+
+procedura prevenzione_incendi.programma.fabbisogno
+titolo "Riepilogo del fabbisogno per l'adeguamento"
+descrizione "Costo degli interventi da fare per scadenza di legge, ambito e struttura, con il confronto fra stime comunicate e schede."
+pagine "prevenzione_incendi.programma#Fabbisogno", prevenzione_incendi.programma, "prevenzione_incendi.programma#Stime comunicate"
+permesso mostra
+durata 1
+
+esegui prevenzione_strategia.fabbisogno come f
+se f.totali.interventi = 0
+  termina "Nessun intervento da fare in Adeguamento → Interventi e costi."
+fine
+tabella f.per_scadenza titolo "Per scadenza di legge" colonne {"Scadenza": "{{se_vuoto(data_it(voce.scadenza), "Senza scadenza di legge")}}", "Step": "{{unisci(voce.step, ", ")}}", "Ospedali €": "ospedali", "Territorio €": "territorio", "Totale €": "totale", "Interventi": "interventi", "Senza importo": "senza_importo"}
+tabella f.per_ambito titolo "Per ambito" colonne {"Ambito": "ambito", "Ospedali €": "ospedali", "Territorio €": "territorio", "Totale €": "totale", "Interventi": "interventi"}
+tabella f.per_struttura titolo "Per struttura" colonne {"Struttura": "struttura", "Tipologia": "tipologia", "Stato": "stato", "Totale €": "totale", "Interventi": "interventi"}
+imposta attuali = filtra(f.stime, "attuale", vero)
+se attuali
+  tabella attuali titolo "Stime comunicate e importi delle schede" colonne {"Voce": "voce", "Tipologia": "tipologia", "Step": "step", "Comunicato €": "importo", "Dalle schede €": "calcolato", "Differenza €": "differenza"}
+fine
+mostra "Fabbisogno: {{euro(f.totali.totale)}} per {{f.totali.interventi}} interventi."
+se f.senza_importo
+  avviso "Interventi senza importo: {{lunghezza(f.senza_importo)}}. Il fabbisogno vero è più alto: usa «Completa gli importi degli interventi»."
+fine
+se f.compresi_altrove
+  mostra "Non sommati, perché già compresi in un'altra struttura: {{lunghezza(f.compresi_altrove)}} interventi."
+fine
+
+
+procedura prevenzione_incendi.programma.finanziamento_nuovo
+titolo "Registra un finanziamento"
+descrizione "Inserisce il finanziamento con fonte, importo e stato e, se vuoi, gli collega subito gli interventi da fare."
+pagine "prevenzione_incendi.programma#Finanziamenti", prevenzione_incendi.programma
+permesso usa
+durata 3
+
+chiedi nome testo "Nome del finanziamento" obbligatorio massimo 200
+chiedi codice testo "Codice" massimo 60 aiuto "Codice della scheda o del programma, se c'è"
+chiedi fonte testo "Fonte" massimo 150 aiuto "Per esempio Stato, Regione, bilancio dell'ente"
+chiedi anno_f numero "Anno" predefinito anno(oggi()) minimo 2000 massimo 2100
+chiedi importo numero "Importo (€)" minimo 0
+scegli stato "Stato" da ["Richiesto", "Ammesso", "Assegnato", "Concluso"] obbligatorio predefinito "Richiesto"
+conferma "Registro «{{nome}}» per {{euro(importo)}}?"
+esegui patrimonio.crea percorso {tabella: "pi_finanziamenti"} corpo {nome: nome, codice: codice, fonte: fonte, anno: anno_f, importo: importo, stato: stato} come nuovo
+mostra "Finanziamento registrato."
+chiedi collega si_no "Colleghi adesso degli interventi?" predefinito falso
+se collega
+  chiama prevenzione_incendi.programma.finanziamento_collega con {finanziamento_id: nuovo.id}
+fine
+
+
+procedura prevenzione_incendi.programma.finanziamento_collega
+titolo "Collega gli interventi a un finanziamento"
+descrizione "Assegna in una volta più interventi allo stesso finanziamento e mostra quanto resta da impegnare."
+pagine "prevenzione_incendi.programma#Finanziamenti", "prevenzione_incendi.adeguamento#Interventi e costi", prevenzione_incendi.programma
+permesso usa
+durata 2
+parametri finanziamento_id
+
+esegui prevenzione_sgsa.finanziamenti come prima
+se vuoto(prima.finanziamenti)
+  termina "Non ci sono finanziamenti: registrane uno con «Registra un finanziamento»."
+fine
+se finanziamento_id = nullo
+  scegli finanziamento_id "Finanziamento" da prima.finanziamenti valore "id" etichetta "{{voce.nome}}: residuo {{se_vuoto(euro(voce.residuo), "non calcolabile, manca l'importo")}}" obbligatorio
+fine
+esegui patrimonio.elenco percorso {tabella: "pi_interventi"} parametri {"f.finanziamento_id": "_vuoto", per_pagina: 1000} come interventi
+imposta liberi = []
+per ogni x in interventi.righe
+  se x.stato != "Completato" e non x.compreso_altrove
+    imposta liberi = liberi + [x]
+  fine
+fine
+se vuoto(liberi)
+  termina "Tutti gli interventi da fare hanno già un finanziamento."
+fine
+scegli scelti "Interventi da collegare" da liberi etichetta "{{interventi.etichette.struttura_id[voce.struttura_id]}}: {{voce.descrizione}} – {{se_vuoto(euro(voce.importo), "senza importo")}}" multiplo obbligatorio
+imposta f = trova(prima.finanziamenti, "id", finanziamento_id)
+imposta chiesti = somma(scelti, "importo")
+se f.residuo != nullo e chiesti > f.residuo
+  avviso "Gli interventi scelti valgono {{euro(chiesti)}}, più del residuo di {{euro(f.residuo)}}."
+fine
+conferma "Collego {{lunghezza(scelti)}} interventi a «{{f.nome}}» per {{euro(chiesti)}}?"
+per ogni x in scelti
+  esegui patrimonio.modifica percorso {tabella: "pi_interventi", id_: x.id} corpo {finanziamento_id: finanziamento_id}
+fine
+esegui prevenzione_sgsa.finanziamenti come dopo
+tabella filtra(dopo.finanziamenti, "id", finanziamento_id) titolo "Finanziamento aggiornato" colonne {"Finanziamento": "nome", "Importo €": "importo", "Impegnato €": "impegnato", "Residuo €": "residuo", "Interventi": "interventi"}
+
+
+procedura prevenzione_incendi.programma.residui
+titolo "Quanto resta di ogni finanziamento"
+descrizione "Importo, impegnato e residuo dei finanziamenti, con quelli superati e gli interventi da fare ancora senza copertura."
+pagine "prevenzione_incendi.programma#Finanziamenti", "prevenzione_incendi.programma#Fabbisogno"
+permesso mostra
+durata 1
+
+esegui prevenzione_sgsa.finanziamenti come d
+tabella d.finanziamenti titolo "Finanziamenti" colonne {"Finanziamento": "nome", "Stato": "stato", "Anno": "anno", "Importo €": "importo", "Impegnato €": "impegnato", "Residuo €": "residuo", "Interventi": "interventi", "Senza importo": "senza_importo"}
+per ogni f in d.finanziamenti
+  se f.residuo < 0
+    avviso "«{{f.nome}}» è superato di {{euro(-f.residuo)}}."
+  fine
+fine
+esegui patrimonio.elenco percorso {tabella: "pi_interventi"} parametri {"f.finanziamento_id": "_vuoto", per_pagina: 1000} come interventi
+imposta scoperti = []
+per ogni x in interventi.righe
+  se x.stato != "Completato" e non x.compreso_altrove
+    imposta scoperti = scoperti + [con(x, {struttura: interventi.etichette.struttura_id[x.struttura_id]})]
+  fine
+fine
+se scoperti
+  tabella scoperti titolo "Interventi senza finanziamento" colonne {"Struttura": "struttura", "Intervento": "descrizione", "Step": "step", "Importo €": "importo"}
+fine
+mostra "Impegnati {{euro(d.impegnato)}} su {{euro(d.importo)}}. Senza copertura: {{euro(somma(scoperti, "importo"))}}."
+
+
+procedura prevenzione_incendi.programma.stime_da_fabbisogno
+titolo "Prepara le stime da comunicare dal fabbisogno"
+descrizione "Crea le voci dell'anno (ospedali per step, territorio) con gli importi calcolati dalle schede, da correggere prima di comunicarle."
+pagine "prevenzione_incendi.programma#Stime comunicate", prevenzione_incendi.programma
+permesso usa
+durata 3
+
+chiedi anno_s numero "Anno della comunicazione" obbligatorio predefinito anno(oggi()) minimo 2000 massimo 2100
+chiedi destinatario testo "Comunicate a" massimo 150 aiuto "Per esempio «Regione»"
+esegui prevenzione_strategia.fabbisogno come f
+se f.totali.totale = 0
+  termina "Il fabbisogno è zero: scrivi prima gli importi degli interventi."
+fine
+imposta proposte = []
+per ogni r in f.per_scadenza
+  imposta quando = "scadenza {{data_it(r.scadenza)}}"
+  se r.scadenza = nullo
+    imposta quando = "senza scadenza di legge"
+  fine
+  imposta step = nullo
+  se lunghezza(r.step) = 1
+    imposta step = r.step[0]
+  fine
+  se r.ospedali > 0
+    imposta proposte = proposte + [{voce_testo: "Ospedali, {{quando}}", tipologia: "Ospedali", step: step, importo: r.ospedali}]
+  fine
+  se r.territorio > 0
+    imposta proposte = proposte + [{voce_testo: "Territorio, {{quando}}", tipologia: "Territorio", step: step, importo: r.territorio}]
+  fine
+fine
+esegui patrimonio.elenco percorso {tabella: "pi_stime"} parametri {"f.anno": anno_s, per_pagina: 1000} come presenti
+imposta nuove = []
+per ogni p in proposte
+  se trova(presenti.righe, "voce", p.voce_testo) = nullo
+    imposta nuove = nuove + [p]
+  fine
+fine
+se vuoto(nuove)
+  termina "Le stime del {{anno_s}} ci sono già tutte: correggile nella tabella."
+fine
+tabella nuove titolo "Stime proposte" colonne {"Voce": "voce_testo", "Tipologia": "tipologia", "Step": "step", "Importo €": "importo"}
+scegli scelte "Quali creo?" da nuove etichetta "{{voce.voce_testo}}: {{euro(voce.importo)}}" multiplo obbligatorio predefinito nuove
+chiedi ritocca si_no "Vuoi cambiare gli importi prima di salvarli?" predefinito falso
+per ogni p in scelte
+  imposta importo = p.importo
+  se ritocca
+    chiedi importo numero "{{p.voce_testo}} (€)" obbligatorio minimo 0 predefinito p.importo
+  fine
+  esegui patrimonio.crea percorso {tabella: "pi_stime"} corpo {anno: anno_s, voce: p.voce_testo, tipologia: p.tipologia, step: p.step, importo: importo, destinatario: destinatario}
+fine
+mostra "Stime create: {{lunghezza(scelte)}}. AURA non le invia a nessuno: la comunicazione resta all'ufficio."
+
+
+procedura prevenzione_incendi.programma.stima_nuova
+titolo "Registra una stima già comunicata"
+descrizione "Scrive un importo comunicato ad altri enti e lo confronta subito con quello che risulta dalle schede."
+pagine "prevenzione_incendi.programma#Stime comunicate"
+permesso usa
+durata 2
+
+chiedi anno_s numero "Anno" obbligatorio predefinito anno(oggi()) minimo 2000 massimo 2100
+chiedi nome testo "Voce" obbligatorio massimo 200 aiuto "Come è scritta nella comunicazione"
+scegli tipologia "Riguarda" da ["Ospedali", "Territorio"] aiuto "Nessuna scelta: tutte le strutture"
+chiedi step numero "Step" minimo 1 massimo 5 aiuto "Vuoto: tutti"
+chiedi importo numero "Importo comunicato (€)" obbligatorio minimo 0
+chiedi destinatario testo "Comunicato a" massimo 150
+esegui patrimonio.crea percorso {tabella: "pi_stime"} corpo {anno: anno_s, voce: nome, tipologia: tipologia, step: step, importo: importo, destinatario: destinatario} come nuova
+esegui prevenzione_strategia.fabbisogno come f
+imposta mia = trova(f.stime, "id", nuova.id)
+se mia.calcolato = nullo
+  mostra "Stima registrata. Il confronto si fa solo con l'ultimo anno comunicato."
+altrimenti
+  mostra "Stima registrata: comunicati {{euro(importo)}}, dalle schede risultano {{euro(mia.calcolato)}} (differenza {{euro(mia.differenza)}})."
+fine
+
+
+procedura prevenzione_incendi.programma.spesa_nuova
+titolo "Registra le spese del SGSA"
+descrizione "Aggiunge voci di spesa dell'anno (previste e sostenute, IVA compresa) e mostra il totale con la formazione."
+pagine "prevenzione_incendi.programma#Spese SGSA", prevenzione_incendi.programma
+permesso usa
+durata 3
+
+avviso "I costi dei corsi si leggono da SGSA → Formazione ed esercitazioni: qui non vanno riscritti."
+chiedi anno_s numero "Anno" obbligatorio predefinito anno(oggi()) minimo 2000 massimo 2100
+imposta altro = vero
+mentre altro
+  chiedi nome testo "Voce di spesa" obbligatorio massimo 200 aiuto "Per esempio «Manutenzione estintori» o «Consulenza SGSA»"
+  chiedi previsto numero "Previsto, IVA compresa (€)" minimo 0
+  chiedi sostenuto numero "Sostenuto, IVA compresa (€)" minimo 0 aiuto "Vuoto se la spesa non c'è ancora stata"
+  chiedi descrizione testo "Descrizione" massimo 500
+  esegui patrimonio.crea percorso {tabella: "pi_spese_sgsa"} corpo {anno: anno_s, voce: nome, previsto: previsto, sostenuto: sostenuto, descrizione: descrizione}
+  chiedi altro si_no "Aggiungo un'altra voce?" predefinito falso
+fine
+esegui prevenzione_sgsa.spese come s
+tabella s.anni titolo "Spese SGSA per anno" colonne {"Anno": "anno", "Previsto €": "previsto", "Formazione prevista €": "formazione_prevista", "Totale previsto €": "totale_previsto", "Sostenuto €": "sostenuto", "Formazione sostenuta €": "formazione_sostenuta", "Totale sostenuto €": "totale_sostenuto"}
+
+
+procedura prevenzione_incendi.programma.spese_consuntivo
+titolo "Scrivi quanto è stato speso per il SGSA"
+descrizione "Passa le voci dell'anno senza importo sostenuto, lo chiede e confronta previsto e speso."
+pagine "prevenzione_incendi.programma#Spese SGSA"
+permesso usa
+durata 3
+
+chiedi anno_s numero "Anno" obbligatorio predefinito anno(oggi()) minimo 2000 massimo 2100
+esegui patrimonio.elenco percorso {tabella: "pi_spese_sgsa"} parametri {"f.anno": anno_s, per_pagina: 1000} come spese
+se vuoto(spese.righe)
+  termina "Nel {{anno_s}} non ci sono voci di spesa."
+fine
+scegli scelte "Voci da aggiornare" da spese.righe etichetta "{{voce.voce}}: previsto {{se_vuoto(euro(voce.previsto), "–")}}, sostenuto {{se_vuoto(euro(voce.sostenuto), "–")}}" multiplo obbligatorio predefinito filtra(spese.righe, "sostenuto", nullo) aiuto "Quelle senza importo sostenuto sono già scelte"
+per ogni x in scelte
+  chiedi sostenuto numero "{{x["voce"]}}: sostenuto, IVA compresa (€)" minimo 0 predefinito se_vuoto(x.sostenuto, x.previsto)
+  esegui patrimonio.modifica percorso {tabella: "pi_spese_sgsa", id_: x.id} corpo {sostenuto: sostenuto}
+fine
+esegui prevenzione_sgsa.spese come s
+tabella filtra(s.anni, "anno", anno_s) titolo "Previsto e sostenuto nel {{anno_s}}" colonne {"Previsto €": "previsto", "Sostenuto €": "sostenuto", "Formazione prevista €": "formazione_prevista", "Formazione sostenuta €": "formazione_sostenuta", "Totale sostenuto €": "totale_sostenuto"}
+
+
+procedura prevenzione_incendi.programma.spese_anno_nuovo
+titolo "Prepara le spese previste per l'anno nuovo"
+descrizione "Copia le voci di spesa del SGSA da un anno all'altro, con un aumento in percentuale se serve. Il documento di strategia usa l'anno dopo."
+pagine "prevenzione_incendi.programma#Spese SGSA"
+permesso usa
+durata 2
+
+chiedi da_anno numero "Copio le voci dell'anno" obbligatorio predefinito anno(oggi()) minimo 2000 massimo 2099
+chiedi a_anno numero "Nell'anno" obbligatorio predefinito da_anno + 1 minimo da_anno + 1 massimo 2100
+chiedi aumento numero "Aumento (%)" obbligatorio predefinito 0 minimo -100 massimo 200
+esegui patrimonio.elenco percorso {tabella: "pi_spese_sgsa"} parametri {"f.anno": da_anno, per_pagina: 1000} come vecchie
+esegui patrimonio.elenco percorso {tabella: "pi_spese_sgsa"} parametri {"f.anno": a_anno, per_pagina: 1000} come nuove
+imposta proposte = []
+per ogni x in vecchie.righe
+  imposta base = se_vuoto(x.sostenuto, x.previsto)
+  se base != nullo e trova(nuove.righe, "voce", x["voce"]) = nullo
+    imposta proposte = proposte + [{nome: x["voce"], importo: arrotonda(base * (100 + aumento) / 100, 2), descrizione: x.descrizione}]
+  fine
+fine
+se vuoto(proposte)
+  termina "Non c'è niente da copiare: nel {{da_anno}} mancano gli importi, o le voci del {{a_anno}} ci sono già."
+fine
+tabella proposte titolo "Spese previste {{a_anno}}" colonne {"Voce": "nome", "Previsto €": "importo"}
+scegli scelte "Quali creo?" da proposte etichetta "{{voce.nome}}: {{euro(voce.importo)}}" multiplo obbligatorio predefinito proposte
+conferma "Creo {{lunghezza(scelte)}} voci nel {{a_anno}} per {{euro(somma(scelte, "importo"))}}?"
+per ogni x in scelte
+  esegui patrimonio.crea percorso {tabella: "pi_spese_sgsa"} corpo {anno: a_anno, voce: x.nome, previsto: x.importo, descrizione: x.descrizione}
+fine
+mostra "Voci create nel {{a_anno}}: {{lunghezza(scelte)}}."
+
+
+# --- interne: si usano con «chiama» -------------------------------------------------------
+
+procedura prevenzione_incendi.comune.senza_cantieri
+titolo "Lascia fuori sedi e padiglioni in costruzione"
+descrizione "Per gli elenchi che vanno nel documento di strategia, nel riesame o alla Regione: toglie le righe delle sedi e dei padiglioni in costruzione e lo dice."
+parametri righe
+
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.in_costruzione": "1", per_pagina: 1000} come cantieri
+esegui patrimonio.elenco percorso {tabella: "padiglioni"} parametri {"f.in_costruzione": "1", per_pagina: 1000} come corpi
+se vuoto(cantieri.righe) e vuoto(corpi.righe)
+  restituisci righe
+fine
+imposta fuori = estrai(cantieri.righe, "id")
+imposta corpi_fuori = estrai(corpi.righe, "id")
+imposta buone = []
+per ogni r in righe
+  se non (r.sede_id in fuori) e (vuoto(r.padiglione_id) o non (r.padiglione_id in corpi_fuori))
+    imposta buone = buone + [r]
+  fine
+fine
+se lunghezza(buone) < lunghezza(righe)
+  avviso "{{lunghezza(righe) - lunghezza(buone)}} righe di sedi o padiglioni in costruzione lasciate fuori: entrano quando togli il segno."
+fine
+restituisci buone

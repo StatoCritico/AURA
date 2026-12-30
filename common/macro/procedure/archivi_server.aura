@@ -1,0 +1,837 @@
+# Archivi → Server MCP, Argomenti, Ricerca web, Webhook.
+
+procedura archivi.server_mcp.prova_tutti
+titolo "Prova tutti i server MCP"
+descrizione "Si collega a ogni server attivo, dice quali rispondono e quanti strumenti danno all'assistente, e spiega come rimettere in piedi gli altri."
+pagine archivi.server_mcp, archivi, "bim.configurazione#Server MCP", "archivi.server_mcp#Contratti pubblici (ANAC)", "archivi.server_mcp#Dati ospedalieri SISEPS", "archivi.server_mcp#Protocollo"
+permesso usa
+durata 2
+
+esegui archivi.server_mcp come m
+chiedi anche_spenti si_no "Provo anche quelli spenti?" predefinito falso
+imposta righe = []
+per ogni s in m.server
+  se (s.attivo o anche_spenti) e non vuoto(s.url)
+    prova
+      esegui archivi.prova_server_mcp percorso {server_id: s.id} come r
+      imposta righe = righe + [{nome: s.nome, attivo: s.attivo, esito: r.ultimo_esito, strumenti: lunghezza(r.strumenti), messaggio: r.ultimo_messaggio, dove: r.url}]
+    se errore
+      imposta righe = righe + [{nome: s.nome, attivo: s.attivo, esito: "ERRORE", strumenti: 0, messaggio: errore.messaggio, dove: s.url}]
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun server MCP attivo con un indirizzo."
+fine
+apri "archivi.server_mcp"
+tabella righe titolo "Server MCP" colonne {"Server": "nome", "Attivo": "{{voce.attivo}}", "Esito": "esito", "Strumenti": "strumenti", "Messaggio": "messaggio", "Indirizzo": "dove"}
+imposta rotti = filtra(righe, "esito", "ERRORE")
+se vuoto(rotti)
+  termina "Rispondono tutti."
+fine
+mostra "Non rispondono: {{unisci(estrai(rotti, "nome"), ", ")}}. I server interni si avviano sul server con: docker compose --profile mcp up -d. Se il messaggio parla di accesso negato, va riscritta la chiave nella scheda del server."
+
+
+procedura archivi.server_mcp.attiva
+titolo "Attiva un server MCP, passo per passo"
+descrizione "Scegli il server: ti dice se i dati escono dall'ente, dove scrivere indirizzo e chiave, prova il collegamento e controlla che sia acceso."
+pagine archivi.server_mcp, "bim.configurazione#Server MCP", "archivi.server_mcp#Protocollo"
+permesso usa
+durata 6
+
+esegui archivi.server_mcp come m
+imposta spenti = filtra(m.server, "attivo", falso)
+imposta voci = spenti
+se vuoto(voci)
+  mostra "Sono già tutti attivi: puoi rivedere la configurazione di uno."
+  imposta voci = m.server
+fine
+scegli s "Server" da voci etichetta "{{voce.nome}}: {{se_vuoto(voce.descrizione, "")}}" obbligatorio
+se s.esterno
+  avviso "È un server esterno: le richieste dell'assistente escono dall'ente, passano dal controllo delle uscite e restano nel registro."
+altrimenti
+  mostra "È un server interno: i dati restano nella rete dell'ente."
+fine
+se non vuoto(s.note)
+  mostra "{{s.note}}"
+fine
+apri "archivi.server_mcp"
+istruzione "Lo può fare un amministratore. Apri la scheda «{{s.nome}}».\n1. Controlla l'indirizzo (adesso: {{se_vuoto(s.url, "manca")}}).\n2. Se serve, scrivi la chiave API nell'intestazione {{se_vuoto(s.intestazione, "indicata dal fornitore")}}: AURA la cifra e non la mostra più.\n3. Premi «Salva».\n4. Se il server è interno, chi gestisce il server lo avvia con: docker compose --profile mcp up -d\nPoi premi «Fatto»."
+prova
+  esegui archivi.prova_server_mcp percorso {server_id: s.id} come r
+se errore
+  fallisci "La prova non è partita: {{errore.messaggio}}"
+fine
+se r.ultimo_esito != "OK"
+  fallisci "Il server non risponde: {{r.ultimo_messaggio}}"
+fine
+mostra "Risponde: {{r.ultimo_messaggio}}."
+se non r.attivo
+  istruzione "La prova è riuscita: accendi l'interruttore in alto nella scheda «{{s.nome}}», poi premi «Fatto»."
+fine
+esegui archivi.server_mcp come m
+imposta s = trova(m.server, "id", s.id)
+se s.attivo
+  mostra "«{{s.nome}}» è attivo."
+altrimenti
+  avviso "«{{s.nome}}» risponde ma è ancora spento: l'assistente non lo usa."
+fine
+
+
+procedura archivi.server_mcp.strumenti
+titolo "Rivedi che cosa può fare l'assistente con un server"
+descrizione "Rilegge gli strumenti offerti, mostra quali sono di sola lettura e quali scrivono (e chiedono la tua approvazione) e quali sono spenti."
+pagine archivi.server_mcp, "bim.configurazione#Server MCP"
+permesso usa
+durata 3
+
+esegui archivi.server_mcp come m
+imposta attivi = filtra(m.server, "attivo", vero)
+se vuoto(attivi)
+  termina "Nessun server MCP è attivo."
+fine
+scegli s "Server" da attivi etichetta "{{voce.nome}}" obbligatorio
+prova
+  esegui strumenti_mcp.aggiorna percorso {server_id: s.id} come r
+se errore
+  avviso "L'elenco non si è aggiornato ({{errore.messaggio}}): ti mostro l'ultimo letto."
+  esegui strumenti_mcp.strumenti percorso {server_id: s.id} come r
+fine
+se vuoto(r.strumenti)
+  termina "Il server «{{s.nome}}» non offre strumenti."
+fine
+tabella r.strumenti titolo "Strumenti di {{s.nome}}" colonne {"Strumento": "nome", "A che serve": "descrizione", "Tipo": "classificazione", "Deciso a mano": "{{voce.classificazione_manuale}}", "Attivo": "{{voce.attivo}}"}
+imposta scrivono = filtra(r.strumenti, "classificazione", "scrittura")
+mostra "{{lunghezza(scrivono)}} strumenti possono scrivere: prima di usarli AURA chiede l'approvazione, che scade dopo {{r.scadenza_minuti}} minuti."
+apri "archivi.server_mcp"
+istruzione "Se un tipo non è giusto o uno strumento non serve, un amministratore lo cambia nel riquadro «Strumenti» della scheda «{{s.nome}}» (Lettura/Scrittura e interruttore). Poi premi «Fatto»."
+
+
+procedura archivi.anac.aggiorna
+titolo "Aggiorna la copia dei contratti ANAC"
+descrizione "Chiede lo scaricamento dei CIG dell'ente pubblicati da ANAC e mostra quanti ce ne sono per anno. Da qui passano confronto e completamento dei contratti."
+pagine "archivi.server_mcp#Contratti pubblici (ANAC)", archivi.popola, "archivi.popola#Contratti", "archivi.popola#Operatori"
+permesso usa
+durata 5
+
+esegui anac.stato come s
+se vuoto(s.codice_fiscale)
+  fallisci "Manca il codice fiscale dell'ente: usa «Scegli quali contratti ANAC tenere» o scrivilo nel Profilo dell'ente."
+fine
+se non s.attivo
+  fallisci "La copia è disattivata: si riaccende con «Scegli quali contratti ANAC tenere»."
+fine
+se s.in_corso != nullo
+  mostra "Un aggiornamento è già in corso."
+altrimenti
+  esegui anac.aggiorna_ora come s
+  se s.scaricata
+    mostra "Aggiornamento chiesto: parte entro un minuto."
+  altrimenti
+    mostra "Primo scaricamento chiesto: può durare ore, perché AURA legge tutti gli anni dal {{s.dal_anno}}."
+  fine
+fine
+chiedi aspetto si_no "Aspetto la fine?" predefinito s.scaricata aiuto "Puoi anche chiudere: il lavoro va avanti sul server"
+se aspetto
+  attendi anac.stato come s finche s.in_corso = nullo e s.richiesto_il = nullo ogni 30 massimo 14400
+  se s.esito = "ERRORE"
+    fallisci "L'aggiornamento non è riuscito: {{s.messaggio}}"
+  fine
+fine
+imposta righe = []
+per ogni a in chiavi(s.cig_per_anno)
+  imposta righe = righe + [{anno: a, cig: s.cig_per_anno[a]}]
+fine
+tabella righe titolo "CIG dell'ente in archivio" colonne {"Anno": "anno", "CIG": "cig"}
+mostra "Ultimo scaricamento: {{se_vuoto(data_it(s.ultimo_scaricamento), "mai")}}. Per usarli: «Completa i contratti con i dati di ANAC»."
+
+
+procedura archivi.anac.impostazioni
+titolo "Scegli quali contratti ANAC tenere"
+descrizione "Imposta codice fiscale e primo anno da scaricare, e accende o spegne la copia notturna."
+pagine "archivi.server_mcp#Contratti pubblici (ANAC)"
+permesso usa
+durata 2
+
+esegui anac.stato come s
+chiedi cf testo "Codice fiscale della stazione appaltante" predefinito s.codice_fiscale formato "^[0-9A-Za-z]{11,16}$" aiuto "Vuoto: quello del Profilo dell'ente"
+chiedi dal_anno numero "Dal primo anno" obbligatorio predefinito s.dal_anno minimo 2011 massimo anno(oggi()) aiuto "Più anni vuol dire uno scaricamento più lungo la prima volta"
+chiedi attivo si_no "Tengo la copia aggiornata ogni notte?" predefinito s.attivo
+prova
+  esegui anac.salva_impostazioni corpo {codice_fiscale: se_vuoto(cf, ""), dal_anno: intero(dal_anno), attivo: attivo} come dopo
+se errore
+  fallisci "Non salvato: {{errore.messaggio}}"
+fine
+apri "archivi.server_mcp"
+mostra "Salvato. Per scaricare subito usa «Aggiorna la copia dei contratti ANAC»."
+
+
+procedura archivi.siseps.aggiorna
+titolo "Aggiorna posti letto e degenze da SISEPS"
+descrizione "Controlla se la Regione ha pubblicato dati nuovi, li scarica e mostra gli anni disponibili."
+pagine "archivi.server_mcp#Dati ospedalieri SISEPS"
+permesso usa
+durata 4
+
+esegui siseps.stato come s
+se non s.attivo
+  fallisci "SISEPS è disattivato: si accende con «Imposta l'azienda per i dati SISEPS»."
+fine
+esegui siseps.aggiorna_ora come s
+mostra "Controllo chiesto: parte entro un minuto."
+attendi siseps.stato come s finche s.richiesto_il = nullo e s.in_corso_dal = nullo ogni 15 massimo 1800
+se s.esito = "ERRORE"
+  fallisci "Non riuscito: {{s.messaggio}}"
+fine
+se non vuoto(s.posti_letto)
+  tabella s.posti_letto titolo "Posti letto" colonne {"Anno": "anno", "Rilevazione": "data_rilevazione", "Righe": "righe"}
+fine
+se non vuoto(s.degenze)
+  tabella s.degenze titolo "Giornate di degenza" colonne {"Anno": "anno", "Provvisorio": "{{voce.provvisorio}}", "Righe": "righe"}
+fine
+mostra "Ultima variazione dei dati: {{se_vuoto(data_it(s.ultima_variazione), "sconosciuta")}}."
+
+
+procedura archivi.siseps.abbina
+titolo "Abbina gli ospedali di SISEPS alle sedi"
+descrizione "Fa le proposte per nome e indirizzo, le fa confermare una per una e per gli stabilimenti rimasti chiede la sede."
+pagine "archivi.server_mcp#Dati ospedalieri SISEPS"
+permesso usa
+durata 6
+
+esegui siseps.proponi come r
+mostra "Proposte nuove: {{r.proposte}}."
+imposta proposte = []
+imposta scoperti = []
+per ogni s in r.strutture
+  per ogni a in s.sedi
+    se non a.confermato
+      imposta proposte = proposte + [{id: a.id, etichetta: "{{s.nome}} ({{s.comune}}) → {{a.codice}} – {{a.denominazione}}: {{a.motivo}}"}]
+    fine
+  fine
+  se vuoto(s.sedi) e s.livello = "stabilimento" e s.attiva
+    imposta scoperti = scoperti + [s]
+  fine
+fine
+se non vuoto(proposte)
+  scegli giuste "Quali proposte sono giuste?" da proposte multiplo predefinito proposte aiuto "Quelle che togli vengono cancellate"
+  per ogni p in proposte
+    se trova(giuste, "id", p.id) != nullo
+      esegui siseps.conferma percorso {abbinamento_id: p.id} corpo {confermato: vero}
+    fine
+  fine
+  per ogni p in proposte
+    se trova(giuste, "id", p.id) = nullo
+      esegui siseps.togli percorso {abbinamento_id: p.id}
+    fine
+  fine
+fine
+se vuoto(scoperti)
+  termina "Tutti gli stabilimenti hanno una sede."
+fine
+tabella scoperti titolo "Stabilimenti ancora senza sede" colonne {"Stabilimento": "nome", "Presidio": "presidio", "Comune": "comune", "Indirizzo": "indirizzo", "Pubblica": "{{voce.pubblica}}"}
+esegui siseps.sedi come elenco
+scegli da_fare "Quali abbino adesso?" da scoperti etichetta "{{voce.nome}} – {{voce.comune}}" multiplo aiuto "Quelli privati accreditati di solito non sono sedi dell'ente"
+per ogni s in da_fare
+  scegli sede_id "Sede di {{s.nome}} ({{s.comune}})" da elenco.sedi valore "id" etichetta "{{voce.codice}} – {{voce.denominazione}} ({{voce.comune}})"
+  se sede_id != nullo
+    esegui siseps.abbina percorso {struttura_id: s.id} corpo {sede_id: sede_id}
+  fine
+fine
+apri "archivi.server_mcp"
+mostra "Abbinamenti salvati: posti letto e degenze ora si leggono per sede."
+
+
+procedura archivi.siseps.impostazioni
+titolo "Imposta l'azienda per i dati SISEPS"
+descrizione "Indica come l'azienda si chiama nel portale regionale, quanti anni tenere e se controllare ogni notte."
+pagine "archivi.server_mcp#Dati ospedalieri SISEPS"
+permesso usa
+durata 2
+
+esegui siseps.stato come s
+chiedi azienda testo "Nome o codice dell'azienda in ReportER" predefinito se_vuoto(s.azienda_impostata, s.azienda) massimo 100 aiuto "Come è scritto nel portale della Regione. Vuoto: lo ricavo dal nome dell'ente"
+chiedi anni numero "Anni da tenere" obbligatorio predefinito s.anni_da_tenere minimo 1 massimo 20
+chiedi attivo si_no "Controllo ogni notte se ci sono dati nuovi?" predefinito vero
+esegui siseps.salva_impostazioni corpo {azienda: se_vuoto(azienda, ""), anni: intero(anni), attivo: attivo} come dopo
+se dopo.richiesto_il != nullo
+  mostra "Azienda cambiata: i dati si riscaricano da soli entro qualche minuto."
+altrimenti
+  mostra "Impostazioni salvate."
+fine
+
+
+procedura archivi.protocollo.collega
+titolo "Collega AURA al protocollo informatico"
+descrizione "Che cosa chiedere al fornitore, dove scriverlo e una prova con un numero di protocollo che conosci. AURA legge e basta."
+pagine "archivi.server_mcp#Protocollo", archivi.server_mcp
+permesso usa
+durata 8
+
+esegui protocollo.leggi_impostazioni come i
+se non vuoto(i.url)
+  mostra "Indirizzo di adesso: {{i.url}}. Ultima prova: {{se_vuoto(data_it(i.provato_il), "mai")}}."
+fine
+istruzione "Chiedi a chi gestisce il protocollo:\n- l'indirizzo del web service (WSDL) del protocollo;\n- utente e ruolo con cui AURA può leggere, codice amministrazione e codice AOO;\n- la connessione (CID), se la vostra installazione la usa.\nQuando li hai premi «Fatto»."
+apri "archivi.server_mcp#Protocollo"
+istruzione "Nel riquadro «Collegamento al protocollo» scrivi i dati ricevuti e premi «Salva e prova»."
+prova
+  esegui protocollo.prova corpo {} come r
+se errore
+  fallisci "{{errore.messaggio}}."
+fine
+se non r.ok
+  fallisci "Il protocollo non risponde come previsto: {{r.errore}}"
+fine
+mostra "Il servizio risponde: {{lunghezza(r.operazioni)}} operazioni di lettura disponibili."
+se non vuoto(r.mancanti)
+  avviso "Non offre: {{unisci(r.mancanti, ", ")}}. Alcune ricerche non funzioneranno."
+fine
+chiama archivi.protocollo.prova_numero
+
+
+procedura archivi.protocollo.prova_numero
+titolo "Controlla che un numero di protocollo si trovi"
+descrizione "Cerca un numero che conosci e confronta la data: il modo più veloce per capire se il collegamento funziona davvero."
+pagine "archivi.server_mcp#Protocollo"
+permesso usa
+durata 1
+
+chiedi anno numero "Anno" obbligatorio predefinito anno(oggi()) minimo 1990 massimo anno(oggi())
+chiedi numero numero "Numero di protocollo" obbligatorio minimo 1 aiuto "Uno di cui conosci la data"
+prova
+  esegui protocollo.prova corpo {anno: intero(anno), numero: intero(numero)} come r
+se errore
+  fallisci "{{errore.messaggio}}."
+fine
+se non r.ok
+  fallisci "Il protocollo non risponde: {{r.errore}}"
+fine
+se r.numero.trovato
+  mostra "Trovato: protocollo {{numero}}/{{anno}} del {{data_it(r.numero.data)}} ({{r.numero.verso}}). Se la data è quella giusta il collegamento è a posto."
+altrimenti
+  avviso "Il numero {{numero}}/{{anno}} non si trova. Se esiste, controlla codice amministrazione, codice AOO e ruolo."
+fine
+
+
+procedura archivi.argomenti.situazione
+titolo "Controlla le fonti dell'assistente specialistico"
+descrizione "Per ogni argomento: norme vigenti e abrogate, documenti, bandi aperti, fonti da verificare. Dice dove conviene mettere mano."
+pagine archivi.argomenti, "archivi.argomenti#Fonti per argomento", archivi
+permesso mostra
+durata 1
+
+esegui specialistica.argomenti come argomenti
+se vuoto(argomenti)
+  termina "Non ci sono argomenti: si caricano con il pacchetto degli elenchi, da «Aggiorna gli elenchi delle fonti»."
+fine
+tabella argomenti titolo "Fonti per argomento" colonne {"Argomento": "nome", "Norme vigenti": "conteggi.vigenti", "Abrogate": "conteggi.abrogate", "Documenti": "conteggi.documenti", "Regionali": "conteggi.regionali", "Bandi aperti": "conteggi.bandi_aperti", "Da verificare": "conteggi.da_verificare", "Versione": "versione"}
+esegui specialistica.stato come s
+se s.ultimo_giro = nullo
+  avviso "L'aggiornamento notturno non è mai stato eseguito."
+altrimenti
+  mostra "Ultimo aggiornamento: {{data_it(se_vuoto(s.ultimo_giro.fine, s.ultimo_giro.creato_il))}}, {{se_vuoto(s.ultimo_giro.esito, s.ultimo_giro.stato)}}."
+fine
+imposta n = 0
+per ogni a in argomenti
+  imposta n = n + a.conteggi.da_verificare
+fine
+se n > 0
+  mostra "{{n}} fonti aspettano una verifica: usa «Verifica le fonti nuove dell'assistente»."
+fine
+
+
+procedura archivi.argomenti.verifica_fonti
+titolo "Verifica le fonti nuove dell'assistente"
+descrizione "Mostra le fonti trovate da AURA e non ancora confermate: scegli quali l'assistente può usare, quali sono abrogate e quali togliere."
+pagine "archivi.argomenti#Fonti per argomento", archivi.argomenti
+permesso usa
+durata 5
+
+esegui specialistica.argomenti come argomenti
+imposta con_fonti = []
+per ogni a in argomenti
+  se a.conteggi.da_verificare > 0
+    imposta con_fonti = con_fonti + [a]
+  fine
+fine
+se vuoto(con_fonti)
+  termina "Nessuna fonte da verificare."
+fine
+scegli a "Argomento" da con_fonti etichetta "{{voce.nome}} ({{voce.conteggi.da_verificare}} da verificare)" obbligatorio
+esegui specialistica.fonti percorso {codice: a.codice} parametri {stato: "da_verificare"} come fonti
+tabella fonti titolo "Da verificare in {{a.nome}}" colonne {"Tipo": "tipo", "Estremi": "estremi", "Titolo": "titolo", "Trovata da": "raccoglitore", "Indirizzo": "link"}
+scegli buone "Confermate e vigenti" da fonti etichetta "{{voce.estremi}} – {{se_vuoto(voce.titolo, voce.breve)}}" multiplo aiuto "Apri l'indirizzo dalla tabella se hai un dubbio"
+imposta resto = []
+per ogni f in fonti
+  se trova(buone, "id", f.id) = nullo
+    imposta resto = resto + [f]
+  fine
+fine
+imposta via = []
+se non vuoto(resto)
+  scegli via "Da togliere dall'argomento" da resto etichetta "{{voce.estremi}} – {{se_vuoto(voce.titolo, voce.breve)}}" multiplo aiuto "Non c'entrano o sono doppie. Quelle che non scegli restano da verificare"
+fine
+per ogni f in buone
+  esegui specialistica.modifica_fonte percorso {fonte_id: f.id} corpo {confermata: vero, stato: "vigente"}
+fine
+per ogni f in via
+  esegui specialistica.togli_fonte percorso {fonte_id: f.id}
+fine
+apri "archivi.argomenti#Fonti per argomento"
+mostra "{{lunghezza(buone)}} fonti confermate, {{lunghezza(via)}} tolte, {{lunghezza(resto) - lunghezza(via)}} ancora da verificare."
+
+
+procedura archivi.argomenti.nuova_norma
+titolo "Aggiungi una norma alle fonti dell'assistente"
+descrizione "Registra una legge, una circolare o una norma tecnica nell'argomento giusto, così l'assistente la cita nelle risposte."
+pagine "archivi.argomenti#Fonti per argomento", archivi.argomenti
+permesso usa
+durata 3
+
+esegui specialistica.argomenti come argomenti
+se vuoto(argomenti)
+  termina "Non ci sono argomenti: prima «Aggiorna gli elenchi delle fonti»."
+fine
+scegli a "Argomento" da argomenti etichetta "{{voce.nome}}" obbligatorio
+scegli tipo "Tipo" da [{nome: "legge", etichetta: "Legge"}, {nome: "decreto_legge", etichetta: "Decreto legge"}, {nome: "decreto_legislativo", etichetta: "Decreto legislativo"}, {nome: "dpr", etichetta: "D.P.R."}, {nome: "dpcm", etichetta: "D.P.C.M."}, {nome: "dm", etichetta: "Decreto ministeriale"}, {nome: "regolamento_ue", etichetta: "Regolamento UE"}, {nome: "direttiva_ue", etichetta: "Direttiva UE"}, {nome: "legge_regionale", etichetta: "Legge regionale"}, {nome: "dgr", etichetta: "Delibera di giunta regionale"}, {nome: "circolare", etichetta: "Circolare"}, {nome: "linee_guida", etichetta: "Linee guida"}, {nome: "norma_tecnica", etichetta: "Norma tecnica (UNI, CEI…)"}] valore "nome" obbligatorio
+chiedi estremi testo "Estremi" obbligatorio minimo 3 massimo 500 aiuto "Per esempio: D.M. 3 agosto 2015"
+esegui specialistica.fonti percorso {codice: a.codice} parametri {q: estremi} come uguali
+se non vuoto(uguali)
+  tabella uguali titolo "Fonti simili che ci sono già" colonne {"Estremi": "estremi", "Titolo": "titolo", "Stato": "stato"}
+  conferma "Ne aggiungo comunque una nuova?"
+fine
+chiedi titolo testo_lungo "Titolo" obbligatorio
+chiedi breve testo "Nome breve" massimo 300 aiuto "Come la chiamate in ufficio, per esempio «Codice di prevenzione incendi». Facoltativo"
+chiedi url testo "Indirizzo del testo" formato "^https?://" aiuto "Facoltativo per le norme di Normattiva se scrivi l'URN"
+imposta urn = nullo
+se tipo in ["legge", "decreto_legge", "decreto_legislativo", "dpr", "dpcm", "dm"]
+  chiedi urn testo "URN di Normattiva" formato "^urn:nir:" aiuto "Per esempio urn:nir:stato:decreto.legislativo:2023-03-31;36. Facoltativo: con l'URN il testo si aggiorna da solo"
+fine
+imposta celex = nullo
+se tipo = "regolamento_ue" o tipo = "direttiva_ue"
+  chiedi celex testo "Numero CELEX" aiuto "Si legge su EUR-Lex, per esempio 32016R0679. Facoltativo"
+fine
+imposta regione = nullo
+se tipo = "legge_regionale" o tipo = "dgr"
+  esegui specialistica.regioni come regioni
+  esegui specialistica.leggi_impostazioni come imp
+  scegli regione "Regione" da regioni valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito imp.regione
+fine
+imposta fonte_testo = "altra"
+se non vuoto(urn)
+  imposta fonte_testo = "normattiva"
+altrimenti se non vuoto(celex)
+  imposta fonte_testo = "eurlex"
+fine
+conferma "Aggiungo «{{estremi}}» a {{a.nome}}?"
+prova
+  esegui specialistica.aggiungi_fonte percorso {codice: a.codice} corpo {tipo: tipo, estremi: estremi, titolo: titolo, breve: breve, url: url, urn: urn, celex: celex, fonte: fonte_testo, regione: regione} come nuova
+se errore
+  fallisci "La norma non è stata aggiunta: {{errore.messaggio}}"
+fine
+apri "archivi.argomenti#Fonti per argomento"
+mostra "Aggiunta. L'assistente la trova da subito; il testo si legge al prossimo aggiornamento notturno."
+
+
+procedura archivi.argomenti.bandi
+titolo "Bandi aperti e in scadenza"
+descrizione "Elenca i bandi degli elenchi con scadenza, dotazione e destinatari, dai più vicini, e segna chiusi quelli passati."
+pagine archivi.argomenti, "archivi.argomenti#Fonti per argomento"
+permesso usa
+durata 2
+
+esegui specialistica.argomenti come argomenti
+imposta bandi = []
+imposta scaduti = []
+per ogni a in argomenti
+  esegui specialistica.fonti percorso {codice: a.codice} parametri {tipo: "bando"} come fonti
+  per ogni f in fonti
+    se f.stato_bando != "chiuso"
+      imposta giorni = nullo
+      se non vuoto(f.scadenza)
+        imposta giorni = giorni_fra(oggi(), f.scadenza)
+      fine
+      imposta riga = {id: f.id, argomento: a.nome, estremi: f.estremi, titolo: f.titolo, scadenza: se_vuoto(f.scadenza, "9999-12-31"), giorni: giorni, stato: f.stato_bando, dotazione: f.dotazione, destinatari: unisci(f.destinatari, ", "), link: f.link}
+      se giorni != nullo e se_vuoto(giorni, 0) < 0
+        imposta scaduti = scaduti + [riga]
+      altrimenti
+        imposta bandi = bandi + [riga]
+      fine
+    fine
+  fine
+fine
+se vuoto(bandi) e vuoto(scaduti)
+  termina "Nessun bando aperto negli elenchi."
+fine
+se non vuoto(bandi)
+  tabella ordina(bandi, "scadenza") titolo "Bandi aperti o in arrivo" colonne {"Argomento": "argomento", "Bando": "titolo", "Estremi": "estremi", "Scade fra giorni": "{{se_vuoto(voce.giorni, "senza scadenza")}}", "Dotazione": "dotazione", "Destinatari": "destinatari", "Indirizzo": "link"}
+fine
+se non vuoto(scaduti)
+  scegli chiudere "Bandi con la scadenza passata: quali segno chiusi?" da scaduti etichetta "{{voce.titolo}}, scaduto il {{data_it(voce.scadenza)}}" multiplo predefinito scaduti
+  se non vuoto(chiudere)
+    conferma "Segno chiusi {{lunghezza(chiudere)}} bandi?"
+  fine
+  per ogni b in chiudere
+    esegui specialistica.modifica_fonte percorso {fonte_id: b.id} corpo {stato_bando: "chiuso"}
+  fine
+  mostra "{{lunghezza(chiudere)}} bandi segnati chiusi."
+fine
+
+
+procedura archivi.argomenti.nuovo_bando
+titolo "Registra un bando di finanziamento"
+descrizione "Inserisce titolo, scadenza, dotazione e destinatari: l'assistente lo propone quando si parla di finanziamenti di quell'argomento."
+pagine "archivi.argomenti#Fonti per argomento"
+permesso usa
+durata 3
+
+esegui specialistica.argomenti come argomenti
+se vuoto(argomenti)
+  termina "Non ci sono argomenti: prima «Aggiorna gli elenchi delle fonti»."
+fine
+scegli a "Argomento" da argomenti etichetta "{{voce.nome}}" obbligatorio
+chiedi estremi testo "Ente e numero del bando" obbligatorio minimo 3 massimo 500 aiuto "Per esempio: Regione, bando efficienza energetica 2027"
+chiedi titolo testo_lungo "Titolo" obbligatorio
+chiedi url testo "Pagina del bando" obbligatorio formato "^https?://"
+chiedi apertura data "Apertura delle domande"
+chiedi scadenza data "Scadenza" minimo oggi()
+scegli destinatari "Chi può partecipare" da [{nome: "enti_pubblici", etichetta: "Enti pubblici"}, {nome: "imprese", etichetta: "Imprese"}] valore "nome" multiplo obbligatorio predefinito ["enti_pubblici"] aiuto "L'assistente propone solo quelli aperti agli enti pubblici"
+chiedi programma testo "Programma" massimo 200 aiuto "Per esempio PR FESR o Conto termico. Facoltativo"
+chiedi dotazione testo "Dotazione" massimo 500 aiuto "Per esempio 20 milioni di euro. Facoltativo"
+scegli stato_bando "Stato" da [{nome: "aperto", etichetta: "Aperto"}, {nome: "in_arrivo", etichetta: "In arrivo"}] valore "nome" obbligatorio predefinito "aperto"
+conferma "Aggiungo il bando «{{estremi}}» a {{a.nome}}?"
+prova
+  esegui specialistica.aggiungi_fonte percorso {codice: a.codice} corpo {tipo: "bando", estremi: estremi, titolo: titolo, url: url, apertura: apertura, scadenza: scadenza, destinatari: destinatari, programma: programma, dotazione: dotazione, stato_bando: stato_bando}
+se errore
+  fallisci "Il bando non è stato aggiunto: {{errore.messaggio}}"
+fine
+mostra "Bando registrato: resta fra quelli proposti fino alla scadenza. Per sapere se la pagina cambia, aggiungila anche alle pagine sorvegliate con «Fatti avvisare quando cambia una pagina web»."
+
+
+procedura archivi.argomenti.aggiorna_elenchi
+titolo "Aggiorna gli elenchi delle fonti"
+descrizione "Chiede al server di distribuzione se c'è una versione nuova degli elenchi, la installa e avvia la raccolta dei testi."
+pagine "archivi.argomenti#Aggiornamento e distribuzione", archivi.argomenti
+permesso usa
+durata 5
+
+apri "archivi.argomenti#Aggiornamento e distribuzione"
+esegui specialistica.leggi_server come s
+se vuoto(s.url)
+  termina "Non è impostato il server di distribuzione: usa «Prepara l'assistente specialistico», oppure importa lo ZIP degli elenchi da Archivi → Pacchetti."
+fine
+prova
+  esegui specialistica.controlla_server come s
+se errore
+  fallisci "Il server di distribuzione non risponde: {{errore.messaggio}}"
+fine
+se non vuoto(s.errore)
+  avviso "{{s.errore}}"
+fine
+mostra "Installata: {{se_vuoto(s.versione_installata, "nessuna")}}. Disponibile: {{se_vuoto(s.versione_disponibile, "sconosciuta")}}."
+se s.aggiornamento_disponibile
+  se non vuoto(s.note)
+    mostra "Novità: {{s.note}}"
+  fine
+  prova
+    esegui specialistica.applica_server come r
+    mostra "Installata: {{lunghezza(r.resoconto.applicati)}} elenchi aggiornati, {{lunghezza(r.resoconto.mantenuti)}} mantenuti come li avete modificati."
+    per ogni x in r.resoconto.errori
+      avviso "{{x}}"
+    fine
+  se errore
+    fallisci "L'aggiornamento non è riuscito: {{errore.messaggio}}"
+  fine
+altrimenti
+  mostra "Gli elenchi sono già i più recenti."
+fine
+chiedi raccolgo si_no "Avvio adesso la raccolta dei testi e delle novità?" predefinito s.aggiornamento_disponibile aiuto "Altrimenti parte da sola stanotte"
+se raccolgo
+  chiama archivi.argomenti.giro
+fine
+
+
+procedura archivi.argomenti.giro
+titolo "Raccogli subito testi e novità delle fonti"
+descrizione "Avvia il giro che di solito si fa di notte e dice com'è andato per ogni argomento."
+pagine "archivi.argomenti#Aggiornamento e distribuzione"
+permesso usa
+durata 10
+
+esegui specialistica.aggiorna come g
+mostra "Giro avviato: con molte fonti può durare parecchi minuti."
+attendi specialistica.stato come s finche s.ultimo_giro.stato = "COMPLETATO" o s.ultimo_giro.stato = "ERRORE" ogni 15 massimo 7200
+se s.ultimo_giro.stato = "ERRORE"
+  fallisci "Il giro non è riuscito: {{s.ultimo_giro.esito}}"
+fine
+apri "archivi.argomenti#Aggiornamento e distribuzione"
+mostra "Giro concluso: {{se_vuoto(s.ultimo_giro.esito, "OK")}}."
+esegui specialistica.argomenti come argomenti
+tabella argomenti titolo "Fonti dopo il giro" colonne {"Argomento": "nome", "Norme vigenti": "conteggi.vigenti", "Documenti": "conteggi.documenti", "Passaggi indicizzati": "conteggi.passaggi", "Da verificare": "conteggi.da_verificare"}
+
+
+procedura archivi.argomenti.prima_volta
+titolo "Prepara l'assistente specialistico"
+descrizione "Imposta la regione dell'ente e il server da cui arrivano gli elenchi, poi controlla che ci siano argomenti da usare."
+pagine "archivi.argomenti#Aggiornamento e distribuzione", archivi.argomenti
+permesso usa
+durata 5
+
+esegui specialistica.leggi_impostazioni come imp
+esegui specialistica.regioni come regioni
+scegli regione "Regione dell'ente" da regioni valore "codice" etichetta "{{voce.nome}} (elenchi regionali: {{voce.elenchi}})" obbligatorio predefinito imp.regione aiuto "L'assistente usa le norme nazionali, europee e quelle di questa regione"
+se regione != imp.regione
+  esegui specialistica.imposta_impostazioni corpo {regione: regione}
+  mostra "Regione salvata."
+fine
+esegui specialistica.leggi_server come s
+chiedi url testo "Indirizzo del server di distribuzione degli elenchi" predefinito s.url massimo 500 formato "^https?://" aiuto "Facoltativo: senza, gli elenchi si caricano come pacchetto ZIP"
+se se_vuoto(url, "") != se_vuoto(s.url, "")
+  esegui specialistica.imposta_server corpo {url: se_vuoto(url, "")}
+fine
+esegui specialistica.argomenti come argomenti
+se vuoto(argomenti)
+  se vuoto(url)
+    apri "archivi.pacchetti"
+    mostra "Mancano gli elenchi: importa il loro ZIP con «Importa un pacchetto di modelli e checklist»."
+  altrimenti
+    mostra "Mancano gli elenchi: li prende «Aggiorna gli elenchi delle fonti»."
+  fine
+altrimenti
+  mostra "Pronto: {{lunghezza(argomenti)}} argomenti. Si usano in Atti → Assistente."
+fine
+
+
+procedura archivi.ricerca_web.configura
+titolo "Fai cercare su internet l'assistente"
+descrizione "Aiuta a scegliere il motore, dice dove scrivere chiave o indirizzo e fa una ricerca di prova."
+pagine archivi.ricerca_web
+permesso usa
+durata 6
+
+esegui specialistica.leggi_ricerca_web come r
+se r.disponibile
+  mostra "La ricerca web funziona già con {{r.provider}}: qui la puoi cambiare."
+fine
+scegli motore "Che cosa preferisci?" da [{nome: "SearXNG", etichetta: "SearXNG: gratuito, gira sul server dell'ente"}, {nome: "Brave Search", etichetta: "Brave Search: a pagamento, serve una chiave"}, {nome: "Tavily", etichetta: "Tavily: a pagamento, serve una chiave"}] valore "nome" obbligatorio aiuto "Con tutti e tre la domanda esce su internet: AURA prima toglie i dati personali"
+apri "archivi.ricerca_web"
+se motore = "SearXNG"
+  istruzione "1. Chi gestisce il server avvia il servizio: docker compose --profile ricerca up -d\n2. In «Motore di ricerca» scegli SearXNG, controlla l'indirizzo (di solito quello proposto) e premi «Salva»: l'indirizzo lo cambia solo un amministratore.\n3. Premi «Fatto»."
+altrimenti
+  istruzione "1. Crea un account sul sito di {{motore}} e copia la chiave.\n2. In «Motore di ricerca» scegli {{motore}}, incolla la chiave nella casella e premi «Salva»: AURA la cifra e non la mostra più.\n3. Premi «Fatto»."
+fine
+esegui specialistica.leggi_ricerca_web come r
+se non r.disponibile
+  fallisci "La ricerca web non è ancora configurata: nella pagina non risulta un motore scelto con la sua chiave o il suo indirizzo. Controlla di aver premuto «Salva»."
+fine
+mostra "Motore attivo: {{r.provider}}, al massimo {{r.max_risultati}} risultati."
+chiama archivi.ricerca_web.prova
+
+
+procedura archivi.ricerca_web.prova
+titolo "Prova la ricerca web con una domanda"
+descrizione "Fa una ricerca vera, mostra che cosa è uscito dall'ente e i risultati; se non va, spiega perché."
+pagine archivi.ricerca_web, "archivi.argomenti#Aggiornamento e distribuzione"
+permesso usa
+durata 1
+
+esegui specialistica.leggi_ricerca_web come r
+se non r.disponibile
+  termina "La ricerca web non è configurata: usa «Fai cercare su internet l'assistente»."
+fine
+chiedi domanda testo "Domanda" obbligatorio minimo 2 massimo 400 predefinito "nuovo conto termico enti pubblici requisiti" aiuto "Non scrivere nomi di persone"
+prova
+  esegui specialistica.prova_ricerca_web corpo {domanda: domanda} come e1
+se errore
+  se errore.stato = 403
+    fallisci "Il controllo delle uscite non lascia passare la domanda: {{errore.messaggio}}. Si regola in Amministrazione → Riservatezza."
+  altrimenti
+    fallisci "{{r.provider}} non risponde: {{errore.messaggio}}. Controlla chiave, credito o indirizzo."
+  fine
+fine
+mostra "Domanda inviata: «{{e1.domanda_inviata}}»."
+se vuoto(e1.risultati)
+  termina "Nessun risultato: prova con parole più generali."
+fine
+tabella e1.risultati titolo "Risultati" colonne {"Titolo": "titolo", "Indirizzo": "url", "Estratto": "estratto"}
+
+
+procedura archivi.ricerca_web.siti
+titolo "Controlla da quali siti arrivano le risposte"
+descrizione "Fa qualche ricerca tipica dell'ufficio, conta i siti che escono e dice quali aggiungere ai domini preferiti."
+pagine archivi.ricerca_web
+permesso usa
+durata 3
+
+esegui specialistica.leggi_ricerca_web come r
+se non r.disponibile
+  termina "La ricerca web non è configurata: usa «Fai cercare su internet l'assistente»."
+fine
+scegli domande "Ricerche da fare" da ["regola tecnica prevenzione incendi strutture sanitarie", "conto termico enti pubblici", "affidamento diretto soglia codice contratti", "linee guida legionella strutture sanitarie", "contratto collettivo impiantisti metalmeccanici"] multiplo obbligatorio predefinito ["regola tecnica prevenzione incendi strutture sanitarie", "affidamento diretto soglia codice contratti"] aiuto "Ognuna consuma una ricerca del tuo motore"
+imposta siti = []
+per ogni d in domande
+  prova
+    esegui specialistica.prova_ricerca_web corpo {domanda: d} come e1
+    per ogni x in e1.risultati
+      imposta siti = siti + [dividi(x.url, "/")[2]]
+    fine
+  se errore
+    avviso "«{{d}}»: {{errore.messaggio}}"
+  fine
+fine
+se vuoto(siti)
+  termina "Nessun risultato da contare."
+fine
+imposta righe = []
+per ogni s in unici(siti)
+  imposta n = 0
+  per ogni x in siti
+    se x = s
+      imposta n = n + 1
+    fine
+  fine
+  imposta preferito = falso
+  per ogni d in r.domini_preferiti
+    se contiene(s, d)
+      imposta preferito = vero
+    fine
+  fine
+  imposta righe = righe + [{sito: s, volte: n, preferito: preferito}]
+fine
+tabella ordina(righe, "volte", vero) titolo "Siti usciti" colonne {"Sito": "sito", "Volte": "volte", "Già preferito": "{{voce.preferito}}"}
+apri "archivi.ricerca_web"
+istruzione "Nel riquadro «Domini preferiti» aggiungi i siti affidabili della tabella (o premi «Aggiungi i consigliati») e togli quelli che non servono, poi «Salva»: avranno la precedenza. Quando hai finito premi «Fatto»."
+
+
+procedura archivi.webhook.primo_collegamento
+titolo "Collega Bitrix24, passo per passo"
+descrizione "Crea il webhook nel portale, lo registra in AURA, prova la connessione e controlla i campi prima di qualunque invio."
+pagine archivi.webhook
+permesso usa
+durata 10
+
+esegui webhook.elenco come w
+imposta noti = estrai(w.webhook, "id")
+istruzione "Nel portale Bitrix24, da amministratore: Risorse per sviluppatori → Altro → Webhook in ingresso. Dai i permessi «crm» e «user» e copia l'indirizzo: contiene un codice segreto, non mandarlo per e-mail."
+apri "archivi.webhook"
+istruzione "Premi «Aggiungi webhook», scrivi un nome e incolla l'indirizzo, poi «Aggiungi». Lascia «Esterno» se il portale è in cloud."
+esegui webhook.elenco come w
+imposta nuovo = nullo
+per ogni x in w.webhook
+  se non (x.id in noti)
+    imposta nuovo = x
+  fine
+fine
+se nuovo = nullo
+  se vuoto(w.webhook)
+    termina "Nessun webhook registrato: riparti quando hai l'indirizzo."
+  fine
+  scegli nuovo "Non vedo un webhook nuovo. Continuo con uno che c'è già?" da w.webhook etichetta "{{voce.nome}} ({{voce.portale}})" obbligatorio
+fine
+esegui webhook.prova percorso {webhook_id: nuovo.id} corpo {} come p
+se p.ultimo_esito = "ERRORE"
+  fallisci "La connessione non riesce: {{p.ultimo_messaggio}}"
+fine
+mostra "{{p.ultimo_messaggio}}."
+per ogni a in p.prova.avvisi
+  avviso "{{a}}"
+fine
+se non vuoto(p.prova.entita)
+  tabella p.prova.entita titolo "Processi del portale" colonne {"Codice": "entity_type_id", "Processo": "titolo"}
+fine
+istruzione "Nel riquadro «Mappatura dei campi» controlla l'entità dei contratti e i campi del RUP (quelli giusti sono di tipo utente), poi «Salva mappatura». Lascia ancora spento l'interruttore."
+mostra "Ora fai un'anteprima con «Allinea i RUP su Bitrix24»: non scrive niente finché non confermi."
+
+
+procedura archivi.webhook.allinea
+titolo "Allinea i RUP su Bitrix24"
+descrizione "Confronta i RUP dei contratti di AURA con quelli del portale, mostra le differenze e, se confermi, li aggiorna."
+pagine archivi.webhook
+permesso usa
+durata 5
+
+esegui webhook.elenco come w
+imposta pronti = filtra(w.webhook, "url_impostato", vero)
+se vuoto(pronti)
+  termina "Nessun webhook con un indirizzo: usa «Collega Bitrix24, passo per passo»."
+fine
+scegli x "Portale" da pronti etichetta "{{voce.nome}} ({{voce.portale}})" obbligatorio predefinito pronti[0]
+se non vuoto(x.mappatura_problema)
+  fallisci "La mappatura non è completa: {{x.mappatura_problema}}"
+fine
+imposta uscita = falso
+se x.esterno
+  conferma "Per trovare gli utenti, le e-mail dei RUP vengono cercate in {{x.portale}}, fuori dall'ente. Va bene?"
+  imposta uscita = vero
+fine
+esegui webhook.avvia_giro percorso {webhook_id: x.id} corpo {modalita: "anteprima", conferma_uscita: uscita} come g
+attendi webhook.giro percorso {giro_id: g.id} come g finche g.stato = "COMPLETATO" o g.stato = "ERRORE" ogni 5 massimo 1800
+se g.stato = "ERRORE"
+  fallisci "Il confronto non è riuscito: {{g.messaggio}}"
+fine
+mostra "{{g.messaggio}}"
+imposta da_vedere = []
+per ogni r in g.righe
+  se r.stato != "allineato"
+    imposta da_vedere = da_vedere + [r]
+  fine
+fine
+se vuoto(da_vedere)
+  termina "I RUP sono già allineati."
+fine
+tabella da_vedere titolo "Contratti da allineare o da controllare" colonne {"Contratto": "codice", "RUP": "rup_email", "Stato": "stato", "Nota": "messaggio", "Elemento Bitrix24": "elemento_id"}
+imposta aggiornabili = filtra(g.righe, "stato", "da_aggiornare")
+se vuoto(aggiornabili)
+  termina "Niente da aggiornare: le righe della tabella vanno sistemate a mano (RUP mancante, utente non trovato…)."
+fine
+se non x.attivo
+  apri "archivi.webhook"
+  istruzione "Per scrivere serve il webhook attivo: accendi l'interruttore nella scheda «{{x.nome}}», poi premi «Fatto»."
+fine
+scegli scelti "Contratti da aggiornare sul portale" da aggiornabili valore "contratto_id" etichetta "{{voce.codice}} – {{voce.rup_email}}" multiplo obbligatorio predefinito estrai(aggiornabili, "contratto_id")
+esegui webhook.avvia_giro percorso {webhook_id: x.id} corpo {modalita: "applica", conferma_uscita: uscita, contratti: scelti} come g
+attendi webhook.giro percorso {giro_id: g.id} come g finche g.stato = "COMPLETATO" o g.stato = "ERRORE" ogni 5 massimo 1800
+se g.stato = "ERRORE"
+  fallisci "L'aggiornamento non è riuscito: {{g.messaggio}}"
+fine
+mostra "{{g.messaggio}}"
+per ogni m in g.errori
+  avviso "{{m}}"
+fine
+
+
+procedura archivi.webhook.controlla
+titolo "Controlla il collegamento con Bitrix24"
+descrizione "Prova la connessione e guarda gli ultimi giri: dice se il portale risponde, quali campi mancano e che cosa non è riuscito."
+pagine archivi.webhook
+permesso usa
+durata 2
+
+esegui webhook.elenco come w
+se vuoto(w.webhook)
+  termina "Nessun webhook configurato."
+fine
+per ogni x in w.webhook
+  se non x.url_impostato
+    avviso "{{x.nome}}: manca l'indirizzo."
+  altrimenti
+    esegui webhook.prova percorso {webhook_id: x.id} corpo {} come p
+    mostra "{{x.nome}}: {{p.ultimo_messaggio}}"
+    per ogni a in p.prova.avvisi
+      avviso "{{x.nome}}: {{a}}"
+    fine
+    se non x.attivo
+      mostra "{{x.nome}} è spento: si può fare l'anteprima ma non scrivere."
+    fine
+    esegui webhook.registro percorso {webhook_id: x.id} come r
+    imposta righe = []
+    per ogni g in r.giri
+      imposta righe = righe + [{quando: g.created_at, modalita: g.modalita, origine: g.origine, stato: g.stato, messaggio: g.messaggio, errori: unisci(g.errori, "; ")}]
+    fine
+    se non vuoto(righe)
+      tabella righe titolo "Ultimi giri di {{x.nome}}" colonne {"Quando": "quando", "Tipo": "modalita", "Avviato da": "origine", "Stato": "stato", "Esito": "messaggio", "Errori": "errori"}
+    fine
+  fine
+fine
+apri "archivi.webhook"

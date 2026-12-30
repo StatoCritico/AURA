@@ -1,0 +1,475 @@
+# Prev. incendi: attività soggette, pratiche, scadenze dei rinnovi, documenti dei Vigili del fuoco, elenco del D.P.R. 151.
+
+procedura prevenzione_incendi.attivita.nuova
+titolo "Registra un'attività soggetta"
+descrizione "Aggiunge a una sede un'attività del D.P.R. 151 con permesso e riferimenti, calcola il prossimo rinnovo e, se vuoi, registra anche la pratica."
+pagine "prevenzione_incendi.attivita#Attività delle sedi", prevenzione_incendi.attivita, prevenzione_incendi.elenco, "prevenzione_incendi.attivita#Elenco DPR 151", "prevenzione_incendi.adeguamento#Albero"
+permesso usa
+durata 3
+
+apri "prevenzione_incendi.attivita"
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.dismessa": "0", limite: 5000} come sedi
+scegli sede_id "Sede" da sedi.voci valore "id" obbligatorio
+esegui prevenzione_incendi.riepilogo percorso {sede_id: sede_id} come r
+se r.attivita
+  tabella r.attivita titolo "Attività già registrate nella sede" colonne {"Codice": "codice", "Descrizione": "descrizione", "Stato": "stato", "Prossimo rinnovo": "{{data_it(voce.prossimo_rinnovo)}}"}
+fine
+esegui patrimonio.voci percorso {tabella: "pi_attivita"} parametri {limite: 5000} come elenco
+scegli att "Attività (Allegato I)" da elenco.voci obbligatorio aiuto "Le più usate sono in cima con la stella. Il codice comprende sottoclasse e categoria, per esempio 74.1.A"
+esegui patrimonio.voci percorso {tabella: "padiglioni"} parametri {"f.sede_id": sede_id, limite: 5000} come padiglioni
+imposta padiglione_id = nullo
+se padiglioni.voci
+  scegli padiglione_id "Padiglione" da padiglioni.voci valore "id" aiuto "Serve se la stessa attività c'è in più edifici della sede"
+fine
+chiedi descrizione testo "Descrizione" massimo 200 aiuto "Che cos'è, per esempio «Gruppo elettrogeno sul retro»"
+scegli stato "Stato" da ["attiva", "in progetto"] obbligatorio predefinito "attiva"
+imposta permesso_tipo = nullo
+imposta scia = nullo
+imposta riferimenti = nullo
+se stato = "attiva"
+  scegli permesso_tipo "Titolo" da ["SCIA", "DIA", "CPI"] aiuto "Vuoto se la pratica non è ancora stata trovata"
+  se permesso_tipo
+    chiedi scia data "Data del titolo" obbligatorio massimo oggi() aiuto "Da qui AURA calcola il prossimo rinnovo: 5 anni, 10 per alcune attività"
+    chiedi riferimenti testo "Protocollo o riferimenti" massimo 200
+  fine
+fine
+conferma "Registro {{att.etichetta}} nella sede {{r.sede.codice}}?"
+esegui patrimonio.crea percorso {tabella: "sedi_attivita_pi"} corpo {sede_id: sede_id, padiglione_id: padiglione_id, attivita_id: att.id, descrizione: descrizione, stato: stato} come nuova
+se permesso_tipo
+  # la pratica porta titolo, data e riferimenti sull'attività e ne calcola il rinnovo
+  esegui patrimonio.crea percorso {tabella: "pi_pratiche"} corpo {sede_attivita_id: nuova.id, tipo: permesso_tipo, data: scia, riferimenti: riferimenti}
+fine
+esegui patrimonio.scheda percorso {tabella: "sedi_attivita_pi", id_: nuova.id} come fatta
+se fatta.riga.prossimo_rinnovo
+  mostra "Attività registrata. Prossimo rinnovo: {{data_it(fatta.riga.prossimo_rinnovo)}}."
+altrimenti
+  mostra "Attività registrata, senza scadenza: AURA la calcola quando registri una SCIA, un CPI o un rinnovo."
+fine
+
+
+procedura prevenzione_incendi.attivita.pratica
+titolo "Registra una SCIA, un rinnovo o un'altra pratica"
+descrizione "Scrive la pratica nello storico e aggiorna da sola l'attività: titolo, riferimenti e data del prossimo rinnovo."
+pagine "prevenzione_incendi.attivita#Pratiche", prevenzione_incendi.attivita, "prevenzione_incendi.attivita#Attività delle sedi", prevenzione_incendi
+permesso usa
+durata 2
+
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.dismessa": "0", limite: 5000} come sedi
+scegli sede_id "Sede" da sedi.voci valore "id" obbligatorio
+esegui prevenzione_incendi.riepilogo percorso {sede_id: sede_id} come r
+imposta valide = []
+per ogni a in r.attivita
+  se a.stato != "cessata"
+    imposta valide = valide + [a]
+  fine
+fine
+se vuoto(valide)
+  termina "La sede {{r.sede.codice}} non ha attività soggette: prima usa «Registra un'attività soggetta»."
+fine
+scegli scelte "La pratica riguarda" da valide etichetta "{{voce.codice}} – {{se_vuoto(voce.descrizione, voce.attivita)}}" multiplo obbligatorio aiuto "Una pratica può riguardare più attività: si registra su ognuna"
+scegli tipo "Tipo di pratica" da ["Rinnovo periodico", "SCIA", "CPI", "DIA", "Valutazione progetto", "Variante", "Voltura", "Deroga"] obbligatorio
+chiedi giorno data "Data" obbligatorio predefinito oggi() massimo oggi()
+chiedi riferimenti testo "Protocollo o riferimenti" massimo 200
+chiedi esito testo "Esito" massimo 100 aiuto "Facoltativo, per esempio «parere favorevole con condizioni»"
+conferma "Registro {{tipo}} del {{data_it(giorno)}} per: {{unisci(estrai(scelte, "codice"), ", ")}}?"
+per ogni a in scelte
+  esegui patrimonio.crea percorso {tabella: "pi_pratiche"} corpo {sede_attivita_id: a.id, tipo: tipo, data: giorno, riferimenti: riferimenti, esito: esito}
+fine
+esegui prevenzione_incendi.riepilogo percorso {sede_id: sede_id} come dopo
+tabella dopo.attivita titolo "Attività della sede {{r.sede.codice}} dopo la pratica" colonne {"Codice": "codice", "Titolo": "tipo_permesso", "Riferimenti": "riferimenti", "Ultimo rinnovo": "{{data_it(voce.data_rinnovo)}}", "Prossimo rinnovo": "{{data_it(voce.prossimo_rinnovo)}}"}
+mostra "Pratica registrata."
+
+
+procedura prevenzione_incendi.attivita.cessazione
+titolo "Registra la cessazione di un'attività soggetta"
+descrizione "Per un impianto tolto o un locale che non è più soggetto: scrive la pratica di cessazione e toglie l'attività dalle scadenze."
+pagine "prevenzione_incendi.attivita#Attività delle sedi", "prevenzione_incendi.attivita#Pratiche"
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "sedi_attivita_pi"} parametri {"f.stato": "attiva|in progetto", per_pagina: 1000, ordina: "sede_id"} come attivita
+se vuoto(attivita.righe)
+  termina "Non ci sono attività da cessare."
+fine
+scegli a "Attività" da attivita.righe etichetta "{{attivita.etichette.sede_id[voce.sede_id]}}: {{attivita.etichette.attivita_id[voce.attivita_id]}} {{voce.descrizione}}" obbligatorio
+chiedi giorno data "Data della cessazione" obbligatorio predefinito oggi() massimo oggi()
+chiedi riferimenti testo "Protocollo della comunicazione" massimo 200
+chiedi motivo testo "Motivo" massimo 100 aiuto "Per esempio «centrale termica dismessa»"
+conferma "L'attività {{attivita.etichette.attivita_id[a.attivita_id]}} della sede {{attivita.etichette.sede_id[a.sede_id]}} diventa cessata ed esce dalle scadenze. Continuo?"
+esegui patrimonio.crea percorso {tabella: "pi_pratiche"} corpo {sede_attivita_id: a.id, tipo: "Cessazione", data: giorno, riferimenti: riferimenti, esito: motivo}
+mostra "Attività cessata il {{data_it(giorno)}}. Lo storico resta consultabile."
+
+
+procedura prevenzione_incendi.attivita.controllo
+titolo "Controlla che cosa manca alle attività soggette"
+descrizione "Attività senza titolo, senza riferimenti, senza rinnovo o senza pratiche nello storico, e strutture sanitarie senza l'attività 68."
+pagine prevenzione_incendi.attivita, "prevenzione_incendi.attivita#Pratiche", "prevenzione_incendi.attivita#Attività delle sedi"
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "sedi_attivita_pi"} parametri {"f.stato": "attiva", per_pagina: 1000, ordina: "sede_id"} come attivita
+esegui patrimonio.elenco percorso {tabella: "pi_pratiche"} parametri {per_pagina: 1000} come pratiche
+imposta con_pratica = unici(estrai(pratiche.righe, "sede_attivita_id"))
+imposta righe = []
+per ogni a in attivita.righe
+  imposta note = []
+  se vuoto(a.tipo_permesso)
+    imposta note = note + ["senza titolo"]
+  fine
+  se vuoto(a.riferimenti)
+    imposta note = note + ["senza riferimenti"]
+  fine
+  se vuoto(a.prossimo_rinnovo)
+    imposta note = note + ["senza scadenza"]
+  altrimenti se a.prossimo_rinnovo < oggi()
+    imposta note = note + ["rinnovo scaduto"]
+  fine
+  # con più di 1000 pratiche l'elenco non è completo: il controllo si salta
+  se pratiche.totale <= 1000 e non (a.id in con_pratica)
+    imposta note = note + ["senza pratiche"]
+  fine
+  se note
+    imposta righe = righe + [{sede: attivita.etichette.sede_id[a.sede_id], codice: attivita.etichette.attivita_id[a.attivita_id], descrizione: a.descrizione, note: unisci(note, ", ")}]
+  fine
+fine
+se righe
+  tabella righe titolo "Attività da completare" colonne {"Sede": "sede", "Attività": "codice", "Descrizione": "descrizione", "Che cosa manca": "note"}
+fine
+prova
+  esegui prevenzione_albero.albero_adeguamento come albero
+  imposta senza68 = []
+  per ogni ambito in albero.ambiti
+    per ogni sede in ambito.sedi
+      per ogni s in sede.strutture
+        se s.attivita_68_mancante
+          imposta senza68 = senza68 + [{sede: sede.codice, nome: s.denominazione}]
+        fine
+      fine
+    fine
+  fine
+  se senza68
+    tabella senza68 titolo "Strutture sanitarie senza l'attività 68" colonne {"Sede": "sede", "Struttura": "nome"}
+  fine
+se errore
+  avviso "Controllo dell'attività 68 non riuscito: {{errore.messaggio}}"
+fine
+mostra "{{attivita.totale}} attività controllate, {{lunghezza(righe)}} da completare."
+
+
+procedura prevenzione_incendi.attivita.storico
+titolo "Elenco delle pratiche di un periodo"
+descrizione "Le pratiche registrate fra due date, di tutte le sedi o di un solo tipo, da leggere o scaricare."
+pagine "prevenzione_incendi.attivita#Pratiche"
+permesso mostra
+durata 1
+
+chiedi dal data "Dal" obbligatorio predefinito aggiungi_mesi(oggi(), -12)
+chiedi al data "Al" obbligatorio predefinito oggi() minimo dal
+scegli tipi "Tipi di pratica" da ["SCIA", "DIA", "CPI", "Rinnovo periodico", "Valutazione progetto", "Variante", "Voltura", "Deroga", "Cessazione"] multiplo aiuto "Nessuna scelta: tutti"
+imposta righe = []
+imposta pagina = 1
+imposta altre = vero
+mentre altre
+  esegui patrimonio.elenco percorso {tabella: "pi_pratiche"} parametri {"f.tipo": se_vuoto(unisci(tipi, "|"), nullo), per_pagina: 1000, pagina: pagina, ordina: "data", verso: "desc"} come p
+  per ogni x in p.righe
+    se x.data >= dal e x.data <= al
+      imposta righe = righe + [{attivita: p.etichette.sede_attivita_id[x.sede_attivita_id], codice: x.codice_attivita, tipo: x.tipo, data: x.data, riferimenti: x.riferimenti, esito: x.esito}]
+    fine
+  fine
+  imposta altre = pagina * 1000 < p.totale
+  imposta pagina = pagina + 1
+fine
+se vuoto(righe)
+  termina "Nessuna pratica fra il {{data_it(dal)}} e il {{data_it(al)}}."
+fine
+tabella righe titolo "Pratiche dal {{data_it(dal)}} al {{data_it(al)}}" colonne {"Sede e attività": "attivita", "Codice": "codice", "Tipo": "tipo", "Data": "{{data_it(voce.data)}}", "Riferimenti": "riferimenti", "Esito": "esito"}
+mostra "Pratiche trovate: {{lunghezza(righe)}}."
+
+
+# --------------------------------------------------------------------------------------------------------- Scadenze
+
+procedura prevenzione_incendi.scadenze.elenco
+titolo "Rinnovi in scadenza, divisi per Comando"
+descrizione "Rinnovi periodici scaduti e in arrivo nel periodo scelto, una tabella per ogni Comando dei Vigili del fuoco con la posizione della pratica."
+pagine prevenzione_incendi.scadenze, "prevenzione_incendi.attivita#Scadenze", prevenzione_incendi.attivita, prevenzione_incendi
+permesso mostra
+durata 1
+
+scegli periodo "Periodo" da [{nome: "3 mesi", giorni: 90}, {nome: "6 mesi", giorni: 180}, {nome: "1 anno", giorni: 365}, {nome: "2 anni", giorni: 730}, {nome: "Tutti", giorni: 0}] etichetta "{{voce.nome}}" valore "giorni" predefinito 180 obbligatorio
+esegui prevenzione_incendi.scadenze parametri {entro: periodo} come d
+se vuoto(d.scadenze) e vuoto(d.senza_scadenza)
+  termina "Nessun rinnovo nel periodo scelto."
+fine
+imposta comandi = unici(estrai(d.scadenze, "comando"))
+per ogni c in comandi
+  tabella filtra(d.scadenze, "comando", c) titolo "{{se_vuoto(c, "Comando non indicato: manca il comune della sede")}}" colonne {"Sede": "sede", "Posizione VVF": "num_pos", "Attività": "codice", "Descrizione": "descrizione", "Titolo": "tipo_permesso", "Riferimenti": "riferimenti", "Rinnovo": "{{data_it(voce.prossimo_rinnovo)}}", "Giorni": "giorni"}
+fine
+imposta passate = 0
+per ogni x in d.scadenze
+  se x.giorni < 0
+    imposta passate = passate + 1
+  fine
+fine
+mostra "{{lunghezza(d.scadenze)}} rinnovi, di cui {{passate}} già scaduti."
+se d.senza_scadenza
+  avviso "Altre {{lunghezza(d.senza_scadenza)}} attività non hanno una scadenza: si completano con «Completa le attività senza scadenza»."
+fine
+
+
+procedura prevenzione_incendi.scadenze.rinnova
+titolo "Registra i rinnovi presentati"
+descrizione "Scegli dall'elenco delle scadenze i rinnovi già presentati: AURA scrive le pratiche e sposta in avanti la scadenza."
+pagine "prevenzione_incendi.attivita#Scadenze", prevenzione_incendi.scadenze, prevenzione_incendi.attivita
+permesso usa
+durata 3
+
+esegui prevenzione_incendi.scadenze parametri {entro: 730} come d
+se vuoto(d.scadenze)
+  termina "Nessun rinnovo scaduto o in scadenza nei prossimi due anni."
+fine
+scegli scelti "Rinnovi presentati" da d.scadenze etichetta "{{voce.sede}}: attività {{voce.codice}} {{voce.descrizione}}, scade il {{data_it(voce.prossimo_rinnovo)}}" multiplo obbligatorio
+chiedi stessa si_no "Data e protocollo sono uguali per tutti?" predefinito lunghezza(scelti) = 1
+imposta giorno = nullo
+imposta riferimenti = nullo
+se stessa
+  chiedi giorno data "Data di presentazione" obbligatorio predefinito oggi() massimo oggi()
+  chiedi riferimenti testo "Protocollo o riferimenti" massimo 200
+fine
+imposta fatti = []
+per ogni x in scelti
+  se non stessa
+    chiedi giorno data "{{x.sede}}, attività {{x.codice}}: data di presentazione" obbligatorio predefinito se_vuoto(giorno, oggi()) massimo oggi()
+    chiedi riferimenti testo "{{x.sede}}, attività {{x.codice}}: protocollo" massimo 200
+  fine
+  esegui patrimonio.crea percorso {tabella: "pi_pratiche"} corpo {sede_attivita_id: x.id, tipo: "Rinnovo periodico", data: giorno, riferimenti: riferimenti}
+  esegui patrimonio.scheda percorso {tabella: "sedi_attivita_pi", id_: x.id} come dopo
+  imposta fatti = fatti + [{sede: x.sede, codice: x.codice, prima: x.prossimo_rinnovo, dopo: dopo.riga.prossimo_rinnovo}]
+fine
+tabella fatti titolo "Scadenze aggiornate" colonne {"Sede": "sede", "Attività": "codice", "Scadeva il": "{{data_it(voce.prima)}}", "Ora scade il": "{{data_it(voce.dopo)}}"}
+mostra "Rinnovi registrati: {{lunghezza(fatti)}}."
+
+
+procedura prevenzione_incendi.scadenze.completa
+titolo "Completa le attività senza scadenza"
+descrizione "Passa una alla volta le attività attive di cui manca la data di SCIA, CPI o rinnovo, e calcola la scadenza."
+pagine prevenzione_incendi.scadenze, "prevenzione_incendi.attivita#Scadenze", "prevenzione_incendi.attivita#Attività delle sedi"
+permesso usa
+durata 5
+
+esegui prevenzione_incendi.scadenze parametri {entro: 1} come d
+se vuoto(d.senza_scadenza)
+  termina "Tutte le attività attive hanno la scadenza."
+fine
+mostra "Attività senza scadenza: {{lunghezza(d.senza_scadenza)}}."
+scegli scelte "Quali completi adesso?" da d.senza_scadenza etichetta "{{voce.sede}}: attività {{voce.codice}} {{voce.descrizione}}" multiplo obbligatorio
+imposta fatti = 0
+per ogni x in scelte
+  scegli tipo "{{x.sede}}, attività {{x.codice}}: quale titolo hai trovato?" da ["SCIA", "CPI", "DIA", "Rinnovo periodico"] aiuto "Nessuna scelta: la salto"
+  se tipo
+    chiedi giorno data "Data di {{tipo}}" obbligatorio massimo oggi()
+    chiedi riferimenti testo "Protocollo o riferimenti" massimo 200 predefinito x.riferimenti
+    esegui patrimonio.crea percorso {tabella: "pi_pratiche"} corpo {sede_attivita_id: x.id, tipo: tipo, data: giorno, riferimenti: riferimenti}
+    esegui patrimonio.scheda percorso {tabella: "sedi_attivita_pi", id_: x.id} come dopo
+    imposta fatti = fatti + 1
+    mostra "{{x.sede}}, attività {{x.codice}}: prossimo rinnovo {{data_it(dopo.riga.prossimo_rinnovo)}}."
+  fine
+fine
+mostra "Attività completate: {{fatti}} su {{lunghezza(scelte)}}."
+
+
+# --------------------------------------------------------------------------------------------------- Documenti VVF
+
+procedura prevenzione_incendi.documenti.scarica
+titolo "Trova e scarica i documenti VVF di una sede"
+descrizione "Cerca la sede nelle cartelle VVF degli ambiti, mostra i file della cartella scelta e ti dà quelli che ti servono."
+pagine prevenzione_incendi.documenti
+permesso usa
+durata 2
+
+esegui manutenzione.archivio percorso {materia: "antincendio"} come archivio
+per ogni a in archivio.avvisi
+  avviso a
+fine
+se vuoto(archivio.righe)
+  termina "Nessuna sede riconosciuta nella cartella «{{archivio.cartella}}»: il nome delle cartelle deve contenere il codice della sede."
+fine
+scegli s "Sede" da archivio.righe etichetta "{{voce.codice}} – {{voce.denominazione}} ({{voce.ambito}})" obbligatorio
+imposta file_trovati = se_vuoto(s.file, [])
+se s.cartelle
+  scegli cartella "Cartella" da s.cartelle obbligatorio
+  imposta dentro = vero
+  mentre dentro
+    esegui manutenzione.archivio_sfoglia percorso {materia: "antincendio"} parametri {ambito_id: s.ambito_id, cartella: cartella} come contenuto
+    imposta dentro = falso
+    se contenuto.cartelle
+      scegli sotto "Dentro «{{cartella}}»: apro una sottocartella?" da contenuto.cartelle valore "percorso" etichetta "{{voce.nome}}" aiuto "Nessuna scelta: uso i {{lunghezza(contenuto.file)}} file di questa cartella"
+      se sotto
+        imposta cartella = sotto
+        imposta dentro = vero
+      fine
+    fine
+  fine
+  imposta file_trovati = file_trovati + contenuto.file
+fine
+se vuoto(file_trovati)
+  termina "Nella cartella scelta non ci sono file."
+fine
+tabella file_trovati titolo "File di {{s.codice}}" colonne {"Nome": "nome", "Data": "{{data_it(voce.data)}}", "Percorso": "percorso"}
+scegli scelti "Quali scarico?" da file_trovati etichetta "{{voce.nome}}" multiplo aiuto "Nessuna scelta: mi fermo all'elenco"
+per ogni f in scelti
+  esegui manutenzione.archivio_file percorso {materia: "antincendio"} parametri {ambito_id: s.ambito_id, percorso: f.percorso} come scaricato
+  scarica scaricato
+fine
+mostra "File preparati: {{lunghezza(scelti)}}."
+
+
+procedura prevenzione_incendi.documenti.sedi_senza
+titolo "Trova le sedi soggette senza cartella VVF"
+descrizione "Confronta le attività soggette con le cartelle VVF: sedi senza documenti, cartelle che AURA non sa a quale sede appartengono."
+pagine prevenzione_incendi.documenti, prevenzione_incendi.sedi
+permesso mostra
+durata 1
+
+chiedi rileggi si_no "Rileggo adesso le cartelle?" predefinito falso aiuto "L'elenco si aggiorna da solo ogni quarto d'ora; rileggere può durare un po'"
+se rileggi
+  esegui manutenzione.archivio percorso {materia: "antincendio"} parametri {aggiorna: 1} come archivio
+altrimenti
+  esegui manutenzione.archivio percorso {materia: "antincendio"} come archivio
+fine
+per ogni a in archivio.avvisi
+  avviso a
+fine
+esegui patrimonio.elenco percorso {tabella: "sedi_attivita_pi"} parametri {"f.stato": "attiva|in progetto", per_pagina: 1000} come attivita
+imposta trovate = estrai(archivio.righe, "sede_id")
+imposta senza = []
+per ogni sid in unici(estrai(attivita.righe, "sede_id"))
+  se non (sid in trovate)
+    imposta senza = senza + [{sede: attivita.etichette.sede_id[sid], attivita: lunghezza(filtra(attivita.righe, "sede_id", sid))}]
+  fine
+fine
+tabella ordina(senza, "sede") titolo "Sedi con attività soggette e senza cartella" colonne {"Sede": "sede", "Attività soggette": "attivita"}
+se archivio.altre
+  tabella archivio.altre titolo "Cartelle senza una sede riconosciuta" colonne {"Ambito": "ambito", "Cartella": "cartella"}
+  mostra "Per abbinare una cartella basta scrivere nel suo nome il codice della sede."
+fine
+mostra "Sedi soggette senza cartella: {{lunghezza(senza)}}. Cartelle senza sede: {{lunghezza(archivio.altre)}}."
+
+
+procedura prevenzione_incendi.documenti.scrivi_cartella
+titolo "Scrivi nelle sedi la cartella della pratica VVF"
+descrizione "Per le sedi con una sola cartella VVF riconosciuta riempie il campo «Cartella della pratica VVF», se è vuoto."
+pagine prevenzione_incendi.documenti
+permesso usa
+durata 2
+
+esegui manutenzione.archivio percorso {materia: "antincendio"} come archivio
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.pi_cartella": "_vuoto", per_pagina: 1000} come sedi
+imposta proposte = []
+imposta doppie = 0
+per ogni r in archivio.righe
+  se trova(sedi.righe, "id", r.sede_id)
+    se lunghezza(r.cartelle) = 1
+      imposta proposte = proposte + [{sede_id: r.sede_id, nome: "{{r.codice}} – {{r.denominazione}}", cartella: r.cartelle[0]}]
+    altrimenti
+      imposta doppie = doppie + 1
+    fine
+  fine
+fine
+se vuoto(proposte)
+  termina "Non c'è niente da scrivere. Sedi con più cartelle, da scrivere a mano: {{doppie}}."
+fine
+tabella proposte titolo "Cartelle da scrivere" colonne {"Sede": "nome", "Cartella": "cartella"}
+scegli scelte "Quali scrivo?" da proposte etichetta "{{voce.nome}}: {{voce.cartella}}" multiplo obbligatorio predefinito proposte
+conferma "Scrivo la cartella in {{lunghezza(scelte)}} sedi?"
+per ogni x in scelte
+  esegui patrimonio.modifica percorso {tabella: "sedi", id_: x.sede_id} corpo {pi_cartella: x.cartella}
+fine
+mostra "Sedi aggiornate: {{lunghezza(scelte)}}. Sedi con più cartelle, da scrivere a mano: {{doppie}}."
+
+
+# ---------------------------------------------------------------------------------------------------- Elenco DPR 151
+
+procedura prevenzione_incendi.elenco.cerca
+titolo "Cerca un'attività nell'elenco del D.P.R. 151"
+descrizione "Scrivi una parola (autorimessa, gruppo elettrogeno, ossigeno): mostra codici, soglie, categoria, anni di rinnovo e in quali sedi c'è."
+pagine "prevenzione_incendi.attivita#Elenco DPR 151", prevenzione_incendi.elenco
+permesso mostra
+durata 1
+
+chiedi parola testo "Che cosa cerchi?" obbligatorio aiuto "Una o due parole, oppure il numero dell'attività"
+esegui patrimonio.elenco percorso {tabella: "pi_attivita"} parametri {per_pagina: 1000, ordina: "numero"} come tutte
+# un numero cerca l'attività con quel numero, non le soglie che lo contengono
+imposta solo_numero = non vuoto(filtra(tutte.righe, "numero", parola))
+imposta righe = []
+per ogni x in tutte.righe
+  se testo(x.numero) = parola o contiene("{{x.codice}} {{x.descrizione}} {{x.soglia}}", parola) e non solo_numero
+    imposta righe = righe + [x]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessuna attività con «{{parola}}»: prova con una parola più corta."
+fine
+tabella righe titolo "Attività trovate" colonne {"Codice": "codice", "Categoria": "categoria", "Attività": "descrizione", "Soglia": "soglia", "Rinnovo ogni (anni)": "rinnovo_anni"}
+scegli a "Di quale vuoi vedere le sedi?" da righe etichetta "{{voce.codice}} – {{voce.descrizione}}" aiuto "Nessuna scelta: mi fermo qui"
+se a
+  esegui patrimonio.elenco percorso {tabella: "sedi_attivita_pi"} parametri {"f.attivita_id": a.id, per_pagina: 1000} come sedi
+  tabella sedi.righe titolo "Sedi con l'attività {{a.codice}}" colonne {"Sede": "{{sedi.etichette.sede_id[voce.sede_id]}}", "Descrizione": "descrizione", "Stato": "stato", "Titolo": "tipo_permesso", "Prossimo rinnovo": "{{data_it(voce.prossimo_rinnovo)}}"}
+fine
+
+
+procedura prevenzione_incendi.elenco.uso
+titolo "Quante attività soggette ha l'ente, per tipo"
+descrizione "Conta le attività delle sedi per codice del D.P.R. 151 e categoria, con quelle scadute: utile per il documento di strategia."
+pagine prevenzione_incendi.elenco, "prevenzione_incendi.attivita#Elenco DPR 151", "prevenzione_incendi.attivita#Attività delle sedi"
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "sedi_attivita_pi"} parametri {"f.stato": "attiva|in progetto", per_pagina: 1000} come attivita
+esegui patrimonio.elenco percorso {tabella: "pi_attivita"} parametri {per_pagina: 1000} come elenco
+se vuoto(attivita.righe)
+  termina "Non ci sono attività soggette registrate."
+fine
+chiama prevenzione_incendi.comune.senza_cantieri con {righe: attivita.righe} come contate
+imposta righe = []
+per ogni aid in unici(estrai(contate, "attivita_id"))
+  imposta x = trova(elenco.righe, "id", aid)
+  imposta sue = filtra(contate, "attivita_id", aid)
+  imposta scadute = 0
+  per ogni a in sue
+    se a.prossimo_rinnovo != nullo e a.prossimo_rinnovo < oggi()
+      imposta scadute = scadute + 1
+    fine
+  fine
+  imposta righe = righe + [{numero: x.numero, codice: x.codice, categoria: x.categoria, descrizione: x.descrizione, sedi: lunghezza(unici(estrai(sue, "sede_id"))), attivita: lunghezza(sue), scadute: scadute}]
+fine
+tabella ordina(righe, "numero") titolo "Attività dell'ente" colonne {"Codice": "codice", "Categoria": "categoria", "Attività (Allegato I)": "descrizione", "Sedi": "sedi", "Attività": "attivita", "Rinnovo scaduto": "scadute"}
+mostra "{{lunghezza(contate)}} attività in {{lunghezza(unici(estrai(contate, "sede_id")))}} sedi."
+
+
+procedura prevenzione_incendi.elenco.evidenza
+titolo "Scegli le attività da tenere in evidenza"
+descrizione "Le attività scelte compaiono con la stella in cima ai menu quando si registra un'attività soggetta."
+pagine prevenzione_incendi.elenco
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "pi_attivita"} parametri {per_pagina: 1000, ordina: "numero"} come elenco
+se vuoto(elenco.righe)
+  termina "L'elenco del D.P.R. 151 è vuoto: avvisa chi gestisce AURA."
+fine
+scegli scelte "Attività in evidenza" da elenco.righe etichetta "{{voce.codice}} – {{voce.descrizione}}" multiplo predefinito filtra(elenco.righe, "in_evidenza", vero) aiuto "Quelle di adesso sono già scelte: aggiungi o togli"
+imposta chiavi_scelte = estrai(scelte, "id")
+imposta cambi = []
+per ogni x in elenco.righe
+  se (x.id in chiavi_scelte) != (x.in_evidenza = vero)
+    imposta cambi = cambi + [{id: x.id, codice: x.codice, ora: x.id in chiavi_scelte}]
+  fine
+fine
+se vuoto(cambi)
+  termina "Nessun cambiamento."
+fine
+conferma "Cambio l'evidenza di queste attività: {{unisci(estrai(cambi, "codice"), ", ")}}?"
+per ogni x in cambi
+  esegui patrimonio.modifica percorso {tabella: "pi_attivita", id_: x.id} corpo {in_evidenza: x.ora}
+fine
+mostra "Attività cambiate: {{lunghezza(cambi)}}. In evidenza: {{lunghezza(scelte)}}."

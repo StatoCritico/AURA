@@ -11,6 +11,8 @@ Codice: `common/energia/forniture.py` (tabelle, regole, scheda della sede), `imp
 - `energia_consumi`: per contatore, anno, mese (0 = anno intero) e fonte; sola lettura nella griglia.
 - `energia_convenzioni`, `energia_convenzioni_punti`: adesioni e contatori serviti. `mappatura` ricorda le scelte fatte per
   il modulo. Il contratto di AURA si indica con il codice (la griglia di Patrimonio non ha i contratti fra i riferimenti).
+  Dal 30/12/2026 una convenzione «in adesione» o «attiva» passa a «scaduta» da sola quando la data di fine è passata (worker,
+  `common/energia/forniture.scadi_convenzioni`, e a ogni salvataggio): niente conferma; il giorno della fine vale ancora.
 
 ## Importazioni
 - «Importa da Excel o CSV» (rotta comune): contatori dal foglio dei consumi, da un modulo di adesione compilato, dagli elenchi

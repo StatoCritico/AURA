@@ -45,6 +45,7 @@ punto). Senza scheda si apre quella predefinita. Parametri comuni a tutte le pag
 | `modo=guida` | modalità guida (velo con «Guida: fai clic su una voce o su un controllo…») |
 | `guida=<chiave>` | finestra della guida della sezione (chiavi di `guida.js`: `Mappa`, `Diretti`, `Dati`, `I miei atti`, `Accedi`, `Pacchetti`, `Profilo dell'ente`, `Riferimenti`, `Elenco`, `Immobili`, `Tipi di contratto`) |
 | `tip=<data-ui>` | suggerimento (tooltip) fisso sotto l'elemento con quel `data-ui` |
+| `proc=1`, `proc=elenco`, `proc=conferma` | pulsante «Procedure» nella barra; riquadro con le procedure di Sedi; procedura ferma sulla conferma. Le altre scene non lo mostrano ancora |
 | `messaggio=<testo>` | messaggio in basso (SnackBar) |
 | `stato=cassetto` | cassetto delle voci aperto (finestra sotto i 600 px: menu «hamburger») |
 
@@ -98,7 +99,7 @@ le icone, a 1440 px anche i nomi.
 | `trasparenza/verifiche_anac/<analisi\|avviate>` | Verifiche ANAC |
 | `trasparenza/anticorruzione/elenco` | elenco dei procedimenti; `?stato=art35` (dati per la trasparenza dell'art. 35) |
 | `trasparenza/performance` | obiettivi del PIAO |
-| `strumenti/da_pdf`, `strumenti/feedback` | strumenti |
+| `strumenti/da_pdf`, `strumenti/feedback`, `strumenti/macro` | strumenti; elenco delle procedure guidate |
 | `amministrazione/gruppi` | matrice dei permessi Usa/Mostra/Inattivo/Misto; `?stato=destinatari` (Destinatari delle e-mail), `?aperte=patrimonio,atti`, `?pennello=usa\|mostra\|inattivo`, `?stato=menu_cella` |
 | `amministrazione/accesso` | modi di accesso, Keycloak, Active Directory |
 | `amministrazione/stato_servizi`, `riservatezza`, `registro_ia`, `utenti` | stato dei servizi, controllo delle uscite, registro IA, utenti |

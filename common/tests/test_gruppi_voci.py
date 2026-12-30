@@ -20,6 +20,7 @@ from common import gruppi as G
 SCHEDE_DOPO_0080 = {"amministrazione.stato_servizi", "amministrazione.riservatezza", "amministrazione.rup",
                     "archivi.webhook", "patrimonio.identifica", "archivi.argomenti", "archivi.ricerca_web",
                     "amministrazione.registro_ia",  # S2
+                    *G.MACRO.values(),  # 26 e 30/12/2026: le righe «Macro»
                     "contratti.assistenti", "contratti.proposte", "contratti.presa_in_carico",
                     # 21/12/2026: Manutenzione con le schede, Prev. incendi
                     "manutenzione.sedi", "manutenzione.padiglioni", "prevenzione_incendi.sedi",
@@ -57,7 +58,7 @@ class VociMenu(unittest.TestCase):
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["patrimonio"]][:2], ["Mappa", "Sedi"])
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["contratti"]][0], "Contratti")
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["trasparenza"]], ["Obblighi", "Contratti pubblicati", "Verifiche ANAC", "Anticorruzione", "Performance"])
-        self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["strumenti"]][-1], "Ricerche e feedback")
+        self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["strumenti"]][-2:], ["Ricerche e feedback", "Macro"])
         self.assertEqual(G.SECONDARIE["home"], [])
         # si memorizzano le schede e le principali senza schede
         self.assertEqual(set(G.FOGLIE), {k for k, _, p in G.VOCI_MENU if p} | {"home"})
@@ -97,7 +98,7 @@ class VociMenu(unittest.TestCase):
         # Assistenti (19/12/2026) nasce con il permesso della scheda Contratti (o della vecchia voce)
         self.assertEqual(G.voci_precedenti("contratti.assistenti"), ("contratti.contratti", "contratti"))
         self.assertEqual(G.foglie_di("home"), ["home"])
-        self.assertEqual(G.foglie_di("contratti"), G.SECONDARIE["contratti"])
+        self.assertEqual(G.foglie_di("contratti"), [*G.SECONDARIE["contratti"], "contratti.macro"])
 
     def test_bim(self):
         """24/12/2026: le schede nascono con il permesso di Patrimonio → Sedi; ACDat e Configurazione solo per Admin."""
@@ -212,12 +213,29 @@ class VociMenu(unittest.TestCase):
         coppie = [c for c in coppie if c[0] not in DIVENTATE_PRINCIPALI]
         self.assertEqual(sorted(coppie), sorted((f, G.voce_precedente(f)) for f in G.FOGLIE if f not in SCHEDE_DOPO_0080))
 
+    def test_righe_macro(self):
+        """30/12/2026: una riga «Macro» sotto ogni voce principale tranne AURA-Home, ultima; non è una scheda e non fa comparire la voce."""
+        self.assertEqual(set(G.MACRO), set(G.PRINCIPALI) - {"home"})
+        self.assertEqual(G.RIGHE_MACRO, {f"{p}.macro" for p in G.PRINCIPALI if p not in ("home", "strumenti")})
+        for p, riga in G.MACRO.items():
+            self.assertEqual([k for k, _, x in G.VOCI_MENU if x == p][-1], riga)
+            self.assertEqual(riga in G.SECONDARIE[p], p == "strumenti")
+            self.assertIn(riga, G.foglie_di(p))
+            self.assertIn(riga, G.FOGLIE)
+        tutte = G.con_principali({k: G.USA if k in G.RIGHE_MACRO else G.INATTIVO for k in G.FOGLIE})
+        self.assertEqual((tutte["patrimonio"], tutte["patrimonio.macro"]), (G.INATTIVO, G.USA))
+        for codice, riga, atteso in (("TECNICI", "patrimonio.macro", G.USA), ("TECNICI", "archivi.macro", G.INATTIVO), ("TECNICI", "bim.macro", G.USA),
+                                     ("PATRIMONIO", "affitti.macro", G.USA), ("RUP", "affitti.macro", G.INATTIVO), (G.ADMIN, "archivi.macro", G.USA),
+                                     (G.VISITATORI, "patrimonio.macro", G.INATTIVO), (G.VISITATORI, "strumenti.macro", G.INATTIVO)):  # fmt: skip
+            self.assertEqual(G.permesso_iniziale(codice, riga), atteso, (codice, riga))
+
     def test_permessi_predefiniti(self):
         """1/12/2026: Strumenti «Usa» per tutti, Archivi e Amministrazione «Inattivo» tranne Admin,
         il resto «Mostra»; la migrazione 0081 tocca le stesse voci, una volta sola."""
         for codice in ("VISITATORI", "TECNICI", "NUOVO_GRUPPO"):
             self.assertEqual(G.permesso_iniziale(codice, "strumenti.da_pdf"), G.USA)
             self.assertEqual(G.permesso_iniziale(codice, "strumenti.feedback"), G.USA)
+            self.assertEqual(G.permesso_iniziale(codice, "strumenti.macro"), G.INATTIVO if codice == "VISITATORI" else G.USA)
             self.assertEqual(G.permesso_iniziale(codice, "archivi.popola"), G.INATTIVO)
             self.assertEqual(G.permesso_iniziale(codice, "amministrazione.utenti"), G.INATTIVO)
             self.assertEqual(G.permesso_iniziale(codice, "patrimonio.sedi"), G.MOSTRA)

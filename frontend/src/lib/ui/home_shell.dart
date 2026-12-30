@@ -17,13 +17,22 @@ import 'mcp/richiesta_approvazione.dart'; // A5: richieste di scrittura MCP da a
 import 'bim/bim_page.dart';
 import 'contratti/contratti_page.dart';
 import 'navigazione.dart';
+import 'pagina_aperta.dart';
+import 'percorsi_pagine.dart';
 import 'permessi.dart';
+import 'procedure/modelli.dart' show ProceduraProposta;
+import 'procedure/pannello_procedure.dart';
+import 'procedure/pulsante_procedure.dart';
+import 'procedure/stato_procedure.dart';
+import 'riquadro.dart';
 import 'lavori_in_corso.dart' show motivoInAttesaDiVerifica;
 import 'manutenzione/manutenzione_page.dart';
+import 'patrimonio/cantieri_scaduti.dart';
 import 'patrimonio/patrimonio_page.dart';
 import 'affitti/affitti_page.dart';
 import 'contabilita/contabilita_page.dart';
 import 'energia/energia_page.dart';
+import 'energia/sottoschede.dart' show TabControllerGuardato;
 import 'prevenzione_incendi/importa_strategia.dart';
 import 'prevenzione_incendi/prevenzione_incendi_page.dart';
 import 'procedimento/procedimento_page.dart';
@@ -92,7 +101,7 @@ class _HomeShellState extends State<HomeShell> {
 
   /// Le pagine aperte dalla voce del menu (dettagli, editor): stanno nell'area dei contenuti,
   /// con il menu sempre visibile.
-  late _PagineAperte _pagine = _PagineAperte(_chat.pagineAperte);
+  late _PagineAperte _pagine = _PagineAperte(_pagineAperte);
 
   /// La chat dell'assistente sta qui: resta cambiando voce del menu e si perde all'uscita.
   final _conversazione = ConversazioneAssistente();
@@ -100,9 +109,25 @@ class _HomeShellState extends State<HomeShell> {
   /// Chat AI (25/12/2026): il riquadro con il walkie-talkie e la sua conversazione, su ogni voce.
   final _chat = StatoChatAi();
 
+  /// Procedure guidate (26/12/2026): il riquadro e la procedura in corso, che continua cambiando voce. Uno alla volta con la chat.
+  late final _procedure = StatoProcedure(area: _chat.area)
+    ..suApri = _apriPagina
+    ..suScritto = _aggiornaPagina;
+
+  /// Le procedure ci sono nelle voci con la riga «Macro» attiva nei permessi; una già in corso si porta a termine anche altrove.
+  bool _conProcedure(String voce) => widget.utente.vedeProcedure(voce) || _procedure.occupata;
+
+  void _pagineAperte(int n) {
+    _chat.pagineAperte(n);
+    _procedure.pagineAperte(n);
+  }
+
   @override
   void initState() {
     super.initState();
+    _chat.altro = _procedure;
+    _procedure.altro = _chat;
+    _chat.sottopagina = () => _procedure.pagina.aperta.chiave;
     NavigazioneAura.istanza.addListener(_suNavigazione);
     // AURA: colori dei pulsanti dei menu secondo la configurazione delle funzioni (colori_voci.dart)
     ConfigurazioneVoci.istanza.addListener(_suConfigurazione);
@@ -160,8 +185,9 @@ class _HomeShellState extends State<HomeShell> {
     _seleziona(i, scheda: scheda?.etichetta, arrivo: Arrivo(chiave, pezzi, a.id));
   }
 
-  /// Avvisi per l'amministratore subito dopo l'accesso: gli Amministrativi senza la sigla per i contratti.
-  void _avvisiAccesso(ApiClient api) {
+  /// Avvisi all'apertura, uno dopo l'altro: per l'amministratore appena entrato gli Amministrativi senza la sigla per i contratti;
+  /// per i RUP i cantieri con la fine lavori passata (anche senza un accesso nuovo: i giorni li decide il server).
+  Future<void> _avvisiAccesso(ApiClient api) async {
     if (!mounted) return;
     final bool appena;
     try {
@@ -169,7 +195,14 @@ class _HomeShellState extends State<HomeShell> {
     } on ProviderNotFoundException {
       return;
     }
-    if (appena && widget.utente.isAdmin) avvisaSigleMancanti(context, api);
+    if (appena && widget.utente.isAdmin) await avvisaSigleMancanti(context, api);
+    if (!mounted) return;
+    await avvisaCantieriScaduti(context, api, suChiudi: !widget.utente.vedeProcedure('patrimonio') ? null : (cantiere) => _procedure.proponi(ProceduraProposta(
+          'patrimonio.sedi.chiudi_cantiere',
+          titolo: 'Chiudi il cantiere di una sede o di un padiglione',
+          descrizione: 'Controlla che cosa manca, fa completare i dati e toglie il segno «In costruzione».',
+          valori: {'cantiere': cantiere},
+        )));
   }
 
   /// L'API, se c'è (nei test delle singole pagine può mancare).
@@ -196,6 +229,7 @@ class _HomeShellState extends State<HomeShell> {
       ..suMancante = null
       ..suArrivo = null
       ..esci();
+    _procedure.dispose();
     super.dispose();
   }
 
@@ -222,10 +256,42 @@ class _HomeShellState extends State<HomeShell> {
     if (i >= 0) _seleziona(i, scheda: nome, sottoscheda: sotto, contratto: contratto);
   }
 
-  Future<void> _seleziona(int i, {String? scheda, String? sottoscheda, String? contratto, Arrivo? arrivo}) async {
+  /// `apri "…"` di una procedura guidata: la [pagina] (`energia.arera#Indagini`) a qualsiasi livello. false: la voce non c'è per
+  /// l'utente, non vuole lasciare la pagina aperta, o una scheda non compare.
+  Future<bool> _apriPagina(String pagina) async {
+    final d = DestinazionePagina.da(pagina, widget.utente);
+    if (d == null) return false;
+    final stato = _procedure.pagina;
+    // ci siamo già (e senza un dettaglio aperto sopra): non si ricarica, l'utente può aver scritto qualcosa
+    if (stato.aperta.principale == d.principale && _pagine.pagine <= 1 && inizianoCon(stato.aperta.etichette, d.schede)) return true;
+    final i = _voci.indexWhere((v) => v.chiave == d.principale);
+    if (i < 0 || !await _seleziona(i, scheda: d.scheda, sottoscheda: d.sottoscheda)) return false;
+    await WidgetsBinding.instance.endOfFrame; // la pagina nuova c'è, con le sue barre
+    return mounted && await stato.apri(d.schede);
+  }
+
+  /// Una procedura ha scritto dei dati: la pagina aperta si rilegge, sulla stessa scheda. false: c'è un dettaglio aperto o del
+  /// lavoro non salvato, che andrebbe perso.
+  Future<bool> _aggiornaPagina() async {
+    if (_pagine.pagine > 1 ||
+        _pagine.rotte.any((r) => r.popDisposition == RoutePopDisposition.doNotPop) ||
+        (ResultManager.modificheNonSalvate?.call() ?? false) ||
+        (TabControllerGuardato.guardia?.serve() ?? false)) {
+      return false;
+    }
+    final schede = _procedure.pagina.aperta.etichette;
+    if (!await _seleziona(_indice.clamp(0, _voci.length - 1), scheda: _scheda, sottoscheda: _sottoscheda, contratto: _contrattoAtto)) return false;
+    await WidgetsBinding.instance.endOfFrame;
+    if (mounted) _procedure.pagina.apri(schede).ignore();
+    return true;
+  }
+
+  /// true se la voce si è aperta.
+  Future<bool> _seleziona(int i, {String? scheda, String? sottoscheda, String? contratto, Arrivo? arrivo}) async {
     final voci = _voci;
-    if (i < 0 || i >= voci.length || !voci[i].attiva) return; // voce disattivata o assente
-    if (!await _puoiLasciare()) return;
+    if (i < 0 || i >= voci.length || !voci[i].attiva) return false; // voce disattivata o assente
+    if (!await _puoiLasciare() || !mounted) return false;
+    _procedure.pagina.annullaApertura(); // una scheda che una procedura aspettava di aprire nella pagina lasciata
     PermessoScheda.azzera(); // la voce nuova parte dal suo permesso
     // la configurazione si cambia in Amministrazione e in Archivi: uscendo da lì si rilegge
     // subito (anche la memoria dell'API), altrimenti se è più vecchia di un minuto
@@ -243,10 +309,11 @@ class _HomeShellState extends State<HomeShell> {
       _sottoscheda = sottoscheda;
       _contrattoAtto = contratto;
       _generazione++;
-      _pagine = _PagineAperte(_chat.pagineAperte);
-      _chat.pagineAperte(1);
+      _pagine = _PagineAperte(_pagineAperte);
+      _pagineAperte(1);
     });
     PercorsoAura.istanza.entra(voci[i].chiave, arrivo: arrivo);
+    return true;
   }
 
   /// La pagina della trasparenza può avere un documento non salvato nell'editor: quelli già
@@ -284,7 +351,7 @@ class _HomeShellState extends State<HomeShell> {
     final ricerche = (u.modulo('anticorruzione') || u.modulo('trasparenza')) && u.isAnalisiRicerche;
     // verifiche ANAC (trasparenza di attiPA), anticorruzione e performance, secondo moduli e ruoli
     final trasparenza = AreaTrasparenzaPage.schede(u);
-    final strumenti = u.vedeScheda('strumenti', 'Da PDF a documento modificabile') ||
+    final strumenti = u.vedeScheda('strumenti', 'Da PDF a documento modificabile') || u.vedeScheda('strumenti', 'Macro') ||
         (ricerche && u.vedeScheda('strumenti', 'Ricerche e feedback'));
     final moduli = [
       // AURA: le voci dell'Ufficio tecnico, per tutti gli utenti (secondo i Gruppi)
@@ -629,11 +696,18 @@ class _HomeShellState extends State<HomeShell> {
       ),
     )));
     _chat.pagina = voci[indice].chiave;
+    _procedure.pagina.principale = voci[indice].chiave;
     final conChat = vedeChatAi(widget.utente, voci[indice].chiave);
+    final conProcedure = _conProcedure(voci[indice].chiave);
+    if (!conProcedure && _procedure.aperta) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _procedure.chiudi();
+      });
+    }
     // Il frame centrale: in alto la barra fissa con il nome della macrovoce (sotto, le pagine
     // mettono la loro barra delle schede, anch'essa fissa); scorre solo il contenuto
     final centrale = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _BarraVoce(voce: voci[indice], ente: widget.utente.ente.nome, chat: conChat ? _chat : null),
+      _BarraVoce(voce: voci[indice], ente: widget.utente.ente.nome, chat: conChat ? _chat : null, procedure: conProcedure ? _procedure : null),
       const Divider(height: 1),
       Expanded(child: contenuto),
     ]);
@@ -659,42 +733,53 @@ class _HomeShellState extends State<HomeShell> {
     return Scaffold(
       appBar: AppBar(
         title: Text(voci[indice].etichetta),
-        actions: [const PulsanteCollegamento(), if (conChat) _chatInAlto(), menuUtente],
+        actions: [
+          const PulsanteCollegamento(),
+          if (conProcedure) _inAlto(_procedure, () => PulsanteProcedure(stato: _procedure, soloIcona: true, nellaBarra: false)),
+          if (conChat) _inAlto(_chat, () => PulsanteChatAi(stato: _chat, soloIcona: true, nellaBarra: false)),
+          menuUtente,
+        ],
       ),
       drawer: _pannelloVoci(voci, indice),
       body: _conChat(contenuto, conChat, voci[indice].chiave, misura.width, telefono: true),
     );
   }
 
-  /// L'area della pagina con il riquadro della Chat AI sopra, a destra, quando è aperto: circa un quarto dello
+  /// L'area della pagina con il riquadro della Chat AI o delle Procedure sopra, a destra, quando è aperto: circa un quarto dello
   /// schermo, tutta la larghezza sul telefono. Lo Stack c'è sempre, così aprendo il riquadro la pagina non si ricrea.
   Widget _conChat(Widget pagina, bool conChat, String voce, double schermo, {bool telefono = false}) {
-    if (!conChat) return pagina;
+    final conStato = RegistroPagina(stato: _procedure.pagina, child: _conProcedure(voce) ? Procedure(stato: _procedure, child: pagina) : pagina);
     return LayoutBuilder(
-      builder: (context, vincoli) => Stack(key: _chat.area, fit: StackFit.expand, children: [
-        Positioned.fill(child: ChatAi(stato: _chat, child: pagina)),
-        ListenableBuilder(
-          listenable: _chat,
-          builder: (context, _) => !_chat.aperta
-              ? const SizedBox.shrink()
-              : Positioned(
-                  top: _chat.alto,
-                  right: 0,
-                  bottom: 0,
-                  width: telefono ? vincoli.maxWidth : PannelloChatAi.larghezza(schermo, vincoli.maxWidth),
-                  child: PannelloChatAi(stato: _chat, utente: widget.utente, pagina: voce, chiudiAprendo: telefono),
-                ),
-        ),
-      ]),
+      builder: (context, vincoli) {
+        Widget riquadro(StatoRiquadro stato, Widget Function() pannello) => ListenableBuilder(
+              listenable: stato,
+              builder: (context, _) => !stato.aperta
+                  ? const SizedBox.shrink()
+                  : Positioned(
+                      top: stato.alto,
+                      right: 0,
+                      bottom: 0,
+                      width: telefono ? vincoli.maxWidth : PannelloChatAi.larghezza(schermo, vincoli.maxWidth),
+                      child: pannello(),
+                    ),
+            );
+        return Stack(key: _chat.area, fit: StackFit.expand, children: [
+          Positioned.fill(child: conChat ? ChatAi(stato: _chat, child: conStato) : conStato),
+          // Procedure a disposizione anche della chat, che le può proporre
+          if (conChat)
+            riquadro(_chat, () {
+              final chat = PannelloChatAi(stato: _chat, utente: widget.utente, pagina: voce, chiudiAprendo: telefono);
+              return _conProcedure(voce) ? Procedure(stato: _procedure, child: chat) : chat;
+            }),
+          riquadro(_procedure, () => PannelloProcedure(stato: _procedure, utente: widget.utente, telefono: telefono)),
+        ]);
+      },
     );
   }
 
-  /// Sul telefono, il pulsante nella barra in alto quando la pagina non ha una barra delle schede.
-  Widget _chatInAlto() => ListenableBuilder(
-        listenable: _chat,
-        builder: (context, _) =>
-            _chat.inBarra ? const SizedBox.shrink() : PulsanteChatAi(stato: _chat, soloIcona: true, nellaBarra: false),
-      );
+  /// Sul telefono, un pulsante nella barra in alto quando la pagina non ha una barra delle schede.
+  Widget _inAlto(StatoRiquadro stato, Widget Function() pulsante) =>
+      ListenableBuilder(listenable: stato, builder: (context, _) => stato.inBarra ? const SizedBox.shrink() : pulsante());
 
   /// La voce del menu laterale con il colore del suo stato (colori_voci.dart: Usa blu come
   /// sempre, Mostra verde, non configurata arancio), il puntino arancio se lo è solo qualche
@@ -987,7 +1072,7 @@ class _VoceLaterale extends StatelessWidget {
 /// Barra fissa in alto nel frame centrale: icona e nome della macrovoce aperta, a destra il
 /// nome dell'ente. Non scorre con il contenuto.
 class _BarraVoce extends StatelessWidget {
-  const _BarraVoce({required this.voce, required this.ente, this.chat});
+  const _BarraVoce({required this.voce, required this.ente, this.chat, this.procedure});
 
   final _Voce voce;
   final String ente;
@@ -995,6 +1080,9 @@ class _BarraVoce extends StatelessWidget {
   /// Chat AI: il pulsante sta qui, all'estrema destra, solo quando la pagina non ha una barra delle schede (AURA-Home,
   /// pagine di dettaglio); altrimenti sta in quella, oltre il «Guida». Null: l'utente non la vede.
   final StatoChatAi? chat;
+
+  /// Procedure guidate: il pulsante segue le stesse regole, a sinistra della Chat AI.
+  final StatoProcedure? procedure;
 
   @override
   Widget build(BuildContext context) {
@@ -1023,6 +1111,12 @@ class _BarraVoce extends StatelessWidget {
             ),
             ])),
             const PulsanteCollegamento(),
+            if (procedure case final p?)
+              ListenableBuilder(
+                listenable: p,
+                builder: (context, _) =>
+                    p.inBarra ? const SizedBox.shrink() : PulsanteProcedure(stato: p, soloIcona: true, nellaBarra: false),
+            ),
             if (chat case final c?)
               ListenableBuilder(
                 listenable: c,
@@ -1062,7 +1156,9 @@ class _PagineAperte extends NavigatorObserver {
 
   final rotte = <Route<dynamic>>[];
 
-  void _avvisa() => suCambio(rotte.whereType<PageRoute<dynamic>>().length);
+  int get pagine => rotte.whereType<PageRoute<dynamic>>().length;
+
+  void _avvisa() => suCambio(pagine);
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {

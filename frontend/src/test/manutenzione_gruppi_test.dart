@@ -56,7 +56,7 @@ void main() {
 
   test('ogni scheda dei gruppi ha la sua voce dei permessi, nello stesso ordine', () {
     final schede = [for (final g in ManutenzionePage.gruppi) for (final v in g.$3) v.$2];
-    expect(schede, [for (final v in vociMenu) if (v.principale == 'manutenzione') v.etichetta]);
+    expect(schede, [for (final v in vociMenu) if (v.principale == 'manutenzione' && !v.rigaMacro) v.etichetta]);
     expect([for (final g in ManutenzionePage.gruppi) g.$2],
         ['Sedi', 'Fascicolo', 'Nuovi impianti', 'Autorizzazioni', 'Impianti elettrici', 'Impianti meccanici', 'Sanità', 'Referenti']);
   });

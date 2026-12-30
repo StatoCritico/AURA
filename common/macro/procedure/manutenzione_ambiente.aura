@@ -1,0 +1,581 @@
+# Manutenzione → Autorizzazioni: AUA ed emissioni; scarichi, fosse e pozzi.
+
+procedura manutenzione.autorizzazioni.panoramica
+titolo "Che cosa scade: AUA, emissioni, scarichi e pozzi"
+descrizione "Riunisce in una tabella sola rinnovi dei titoli, analisi, comunicazioni, autocontrolli e prelievi da comunicare."
+pagine manutenzione.autorizzazioni, "manutenzione.autorizzazioni#AUA ed emissioni", "manutenzione.autorizzazioni#Scarichi, fosse e pozzi"
+permesso mostra
+durata 1
+
+apri "manutenzione.autorizzazioni"
+scegli entro "Quali scadenze?" da [{giorni: 90, etichetta: "Passate ed entro 3 mesi"}, {giorni: 180, etichetta: "Passate ed entro 6 mesi"}, {giorni: 365, etichetta: "Passate ed entro un anno"}] valore "giorni" obbligatorio predefinito 180
+imposta fino_al = aggiungi_giorni(oggi(), entro)
+imposta trovate = []
+imposta senza = []
+per ogni registro in [
+  {tabella: "mt_autorizzazioni", nome: "Titoli", campo: "termine_rinnovo", cosa: "chiedere il rinnovo"},
+  {tabella: "mt_emissioni_impianti", nome: "Impianti di combustione", campo: "prossima_scadenza"},
+  {tabella: "mt_scarichi", nome: "Scarichi", campo: "prossima_scadenza"},
+  {tabella: "mt_pozzi", nome: "Pozzi", campo: "prossima_scadenza", cosa: "comunicare i prelievi"}]
+  esegui patrimonio.elenco percorso {tabella: registro.tabella} parametri {per_pagina: 1000, ordina: registro.campo} come righe
+  imposta vuote = 0
+  per ogni r in righe.righe
+    se non (r.stato in ["dismesso", "cessata", "non dovuta"])
+      se vuoto(r[registro.campo])
+        imposta vuote = vuote + 1
+      altrimenti se r[registro.campo] <= fino_al
+        imposta che = se_vuoto(r.descrizione, se_vuoto(r.oggetto, se_vuoto(r.tipo, r.codice_impianto)))
+        imposta trovate = trovate + [{quando: r[registro.campo], giorni: giorni_fra(oggi(), r[registro.campo]), sede: righe.etichette.sede_id[r.sede_id], registro: registro.nome, che: che, cosa: se_vuoto(registro.cosa, r.prossimo_adempimento)}]
+      fine
+    fine
+  fine
+  imposta senza = senza + [{registro: registro.nome, righe: righe.totale, senza: vuote}]
+fine
+tabella ordina(trovate, "quando") titolo "Scadenze passate ed entro il {{data_it(fino_al)}}" colonne {"Scadenza": "{{data_it(voce.quando)}}", "Giorni": "giorni", "Sede": "sede", "Registro": "registro", "Che cosa": "che", "Da fare": "cosa"}
+tabella senza titolo "Righe senza una scadenza" colonne {"Registro": "registro", "Righe": "righe", "Senza data": "senza"}
+mostra "{{lunghezza(trovate)}} scadenze. Una riga senza data non vuol dire che non scada: controlla che cosa manca."
+
+
+procedura manutenzione.autorizzazioni.aua_nuova
+titolo "Registra un'AUA o un'altra autorizzazione alle emissioni"
+descrizione "Chiede sede, atto, rilascio e durata, calcola scadenza e termine del rinnovo e archivia il documento."
+pagine "manutenzione.autorizzazioni#AUA ed emissioni#Titoli", "manutenzione.autorizzazioni#AUA ed emissioni", manutenzione.autorizzazioni
+permesso usa
+durata 4
+
+apri "manutenzione.autorizzazioni#AUA ed emissioni#Titoli"
+chiama manutenzione.comune.nuovo con {tabella: "mt_autorizzazioni", nome: "il titolo", fissi: {materia: "aua"}, valori: {tipo: "AUA", stato: "rilasciata", durata_mesi: 180, anticipo_mesi: 6}, tipo_documento: "autorizzazione", campi: ["tipo", "oggetto", "ente", "stato", "data_presentazione", "protocollo", "atto", "data_rilascio", "durata_mesi", "anticipo_mesi", "titolare", "referente"]} come titolo
+se vuoto(titolo.scadenza)
+  avviso "Senza la data di rilascio e la durata AURA non sa quando scade."
+altrimenti
+  mostra "Scade il {{data_it(titolo.scadenza)}}; il rinnovo va chiesto entro il {{data_it(titolo.termine_rinnovo)}}."
+fine
+
+
+procedura manutenzione.autorizzazioni.scarichi_titolo_nuovo
+titolo "Registra un'autorizzazione allo scarico o la concessione di un pozzo"
+descrizione "Chiede sede, atto, rilascio e durata, e calcola scadenza e termine del rinnovo."
+pagine "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Titoli", "manutenzione.autorizzazioni#Scarichi, fosse e pozzi", manutenzione.autorizzazioni
+permesso usa
+durata 4
+
+apri "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Titoli"
+scegli quale "Che titolo è?" da ["Autorizzazione allo scarico", "Concessione di acqua pubblica (pozzo)", "Altro"] obbligatorio
+chiama manutenzione.comune.nuovo con {tabella: "mt_autorizzazioni", nome: "il titolo", fissi: {materia: "scarichi"}, valori: {tipo: quale, stato: "rilasciata", anticipo_mesi: 12}, campi: ["tipo", "oggetto", "ente", "stato", "data_presentazione", "protocollo", "atto", "data_rilascio", "durata_mesi", "anticipo_mesi", "titolare", "referente"]} come titolo
+se vuoto(titolo.scadenza)
+  avviso "Senza la data di rilascio e la durata AURA non sa quando scade."
+altrimenti
+  mostra "Scade il {{data_it(titolo.scadenza)}}; il rinnovo va chiesto entro il {{data_it(titolo.termine_rinnovo)}}."
+fine
+mostra "Per legarlo ai suoi scarichi o pozzi avvia «Collega scarichi e pozzi al loro titolo»."
+
+
+procedura manutenzione.autorizzazioni.aua_rinnovi
+titolo "AUA e autorizzazioni alle emissioni da rinnovare"
+descrizione "Elenca i titoli alle emissioni per cui il termine del rinnovo è passato o vicino, e quelli senza data."
+pagine "manutenzione.autorizzazioni#AUA ed emissioni#Titoli"
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.scadenze con {tabella: "mt_autorizzazioni", nome: "titoli alle emissioni", campo: "termine_rinnovo", cosa: "atto", filtri: {materia: "aua"}, senza_data: "Titoli senza una scadenza"}
+
+
+procedura manutenzione.autorizzazioni.scarichi_rinnovi
+titolo "Autorizzazioni allo scarico e concessioni da rinnovare"
+descrizione "Elenca i titoli di scarichi e pozzi per cui il termine del rinnovo è passato o vicino, e quelli senza data."
+pagine "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Titoli"
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.scadenze con {tabella: "mt_autorizzazioni", nome: "titoli di scarichi e pozzi", campo: "termine_rinnovo", cosa: "atto", filtri: {materia: "scarichi"}, senza_data: "Titoli senza una scadenza"}
+
+
+procedura manutenzione.autorizzazioni.pratica
+titolo "Aggiorna una pratica: domanda inviata, integrazioni, rilascio, rinnovo"
+descrizione "Scegli il titolo e che cosa è successo: chiede solo i dati di quel passaggio e ricalcola la scadenza."
+pagine "manutenzione.autorizzazioni#AUA ed emissioni#Titoli", "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Titoli", manutenzione.autorizzazioni
+permesso usa
+durata 3
+
+scegli materia "Quale titolo?" da [{chiave: "aua", etichetta: "AUA ed emissioni"}, {chiave: "scarichi", etichetta: "Scarichi, fosse e pozzi"}] valore "chiave" obbligatorio
+chiama manutenzione.comune.riga con {tabella: "mt_autorizzazioni", domanda: "Titolo", filtri: {materia: materia}} come titolo
+esegui patrimonio.scheda percorso {tabella: "mt_autorizzazioni", id_: titolo.id} come attuale
+mostra "Adesso: {{se_vuoto(attuale.riga.stato, "senza stato")}}, scadenza {{se_vuoto(data_it(attuale.riga.scadenza), "non indicata")}}."
+scegli passo "Che cosa è successo?" da [
+  {stato: "presentata", campi: ["data_presentazione", "protocollo", "referente"], etichetta: "Ho presentato la domanda"},
+  {stato: "in integrazione", campi: ["note"], etichetta: "L'ente chiede integrazioni"},
+  {stato: "rilasciata", campi: ["atto", "data_rilascio", "durata_mesi", "scadenza", "anticipo_mesi"], etichetta: "L'atto è stato rilasciato o rinnovato"},
+  {stato: "in rinnovo", campi: ["data_presentazione", "protocollo", "referente"], etichetta: "Ho chiesto il rinnovo"},
+  {stato: "diniego", campi: ["note"], etichetta: "La domanda è stata respinta"},
+  {stato: "cessata", campi: ["note"], etichetta: "Il titolo non serve più"}] obbligatorio
+imposta proposta = attuale.riga
+se passo.stato = "rilasciata"
+  # la scadenza vecchia non vale più: senza, AURA la calcola da rilascio e durata
+  imposta proposta = con(proposta, {atto: nullo, data_rilascio: nullo, scadenza: nullo})
+  mostra "Lascia vuota la scadenza: AURA la calcola da rilascio e durata."
+fine
+se passo.stato in ["presentata", "in rinnovo"]
+  imposta proposta = con(proposta, {data_presentazione: oggi(), protocollo: nullo})
+fine
+chiama manutenzione.comune.salva con {tabella: "mt_autorizzazioni", riga_id: titolo.id, campi: passo.campi, valori: proposta, fissi: {stato: passo.stato}, domanda: "Segno «{{passo.stato}}» il titolo {{titolo.etichetta}}?"} come dopo
+mostra "Titolo aggiornato: {{dopo.stato}}. Scadenza: {{se_vuoto(data_it(dopo.scadenza), "non indicata")}}; rinnovo da chiedere entro: {{se_vuoto(data_it(dopo.termine_rinnovo), "non indicato")}}."
+se materia = "aua"
+  chiama manutenzione.comune.documento con {tabella: "mt_autorizzazioni", riga_id: titolo.id, prima: vero, tipo: "autorizzazione"}
+fine
+
+
+procedura manutenzione.autorizzazioni.importa_titoli
+titolo "Importa o aggiorna i titoli da un foglio"
+descrizione "Dà il foglio di AUA, scarichi e concessioni, lo ricarica dopo le modifiche, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.autorizzazioni#AUA ed emissioni#Titoli", "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Titoli"
+permesso usa
+durata 10
+
+mostra "Il foglio ha tutti i titoli: nella colonna «Materia» scrivi «aua» per le emissioni e «scarichi» per scarichi e pozzi."
+chiama manutenzione.comune.importa con {tabella: "mt_autorizzazioni", nome: "Titoli e autorizzazioni"}
+
+
+procedura manutenzione.autorizzazioni.emissioni_nuovo
+titolo "Registra un impianto di combustione o un punto di emissione"
+descrizione "Chiede tipo, combustibile, potenza e titolo; AURA classifica l'impianto e calcola i termini di adeguamento e le analisi."
+pagine "manutenzione.autorizzazioni#AUA ed emissioni#Impianti", "manutenzione.autorizzazioni#AUA ed emissioni"
+permesso usa
+durata 4
+
+apri "manutenzione.autorizzazioni#AUA ed emissioni#Impianti"
+mostra "La potenza termica è in MW: 1.200 kW = 1,2."
+chiama manutenzione.comune.nuovo con {tabella: "mt_emissioni_impianti", nome: "l'impianto", scelte_sede: ["autorizzazione_id"], fissi: {}, campi: ["sigla", "tipo", "descrizione", "combustibile", "potenza_mw", "uso", "servizio", "data_esercizio", "autorizzazione_id", "frequenza_analisi_mesi", "esenzione_500", "adeguamento", "ubicazione", "codice_impianto"], valori: {servizio: "ordinario"}} come impianto
+mostra "Classificazione: {{se_vuoto(impianto.classificazione, "da definire")}}. Prossima scadenza: {{se_vuoto(data_it(impianto.prossima_scadenza), "nessuna")}} {{impianto.prossimo_adempimento}}"
+se non vuoto(impianto.da_completare)
+  avviso "Da completare: {{impianto.da_completare}}."
+fine
+
+
+procedura manutenzione.autorizzazioni.emissioni_controlla
+titolo "Controlla che cosa manca agli impianti di combustione"
+descrizione "Elenca gli impianti senza potenza, combustibile, uso, messa in esercizio o autorizzazione, e ciò che AURA segnala da sistemare."
+pagine "manutenzione.autorizzazioni#AUA ed emissioni#Impianti"
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.da_completare con {tabella: "mt_emissioni_impianti", nome: "impianti di combustione", nota: "da_completare", campi: ["combustibile", "potenza_mw", "uso", "data_esercizio", "autorizzazione_id"]}
+
+
+procedura manutenzione.autorizzazioni.emissioni_completa
+titolo "Completa i dati mancanti degli impianti di combustione"
+descrizione "Un impianto alla volta chiede solo ciò che manca: combustibile, potenza, uso, messa in esercizio, frequenza delle analisi."
+pagine "manutenzione.autorizzazioni#AUA ed emissioni#Impianti"
+permesso usa
+durata 10
+
+mostra "La potenza termica è in MW: 1.200 kW = 1,2."
+chiama manutenzione.comune.completa con {tabella: "mt_emissioni_impianti", nome: "impianti di combustione", campi: ["combustibile", "potenza_mw", "uso", "data_esercizio", "frequenza_analisi_mesi", "adeguamento"]}
+
+
+procedura manutenzione.autorizzazioni.emissioni_importa
+titolo "Importa o aggiorna gli impianti di combustione da un foglio"
+descrizione "Dà il foglio con i dati di oggi o vuoto, lo ricarica, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.autorizzazioni#AUA ed emissioni#Impianti"
+permesso usa
+durata 10
+
+chiama manutenzione.comune.importa con {tabella: "mt_emissioni_impianti", nome: "Impianti di combustione"}
+
+
+# Assegna un titolo alle righe di [tabella] della stessa sede che non ne hanno.
+procedura manutenzione.comune.assegna_titolo
+titolo "Collega le righe a un titolo"
+parametri tabella, materia, nome
+
+chiama manutenzione.comune.riga con {tabella: "mt_autorizzazioni", domanda: "Titolo", filtri: {materia: materia}, senza_righe: "Non c'è ancora nessun titolo: prima registralo."} come titolo
+esegui patrimonio.scheda percorso {tabella: "mt_autorizzazioni", id_: titolo.id} come scheda
+esegui patrimonio.elenco percorso {tabella: tabella} parametri {"f.sede_id": scheda.riga.sede_id, per_pagina: 1000} come tutte
+imposta libere = []
+per ogni r in tutte.righe
+  se vuoto(r.autorizzazione_id) e r.stato != "dismesso"
+    imposta che = "{{r.sigla}} {{se_vuoto(r.tipo, r.acque)}} {{r.descrizione}} {{r.ubicazione}}"
+    imposta libere = libere + [{id: r.id, etichetta: "{{spazi(che)}} (n. {{r.id}})"}]
+  fine
+fine
+se vuoto(libere)
+  mostra "In questa sede ogni riga ha già il suo titolo ({{nome}}: {{tutte.totale}})."
+  restituisci 0
+fine
+scegli scelte "Che cosa copre questo titolo? ({{nome}})" da libere multiplo aiuto "Solo le righe della sede che non hanno ancora un titolo"
+per ogni x in scelte
+  esegui patrimonio.modifica percorso {tabella: tabella, id_: x.id} corpo {autorizzazione_id: titolo.id}
+fine
+mostra "Collegate al titolo {{titolo.etichetta}}: {{lunghezza(scelte)}} ({{nome}})."
+restituisci lunghezza(scelte)
+
+
+procedura manutenzione.autorizzazioni.emissioni_collega_titolo
+titolo "Collega gli impianti di una sede alla loro AUA"
+descrizione "Scegli il titolo e, in una volta sola, tutti gli impianti che copre."
+pagine "manutenzione.autorizzazioni#AUA ed emissioni#Impianti", "manutenzione.autorizzazioni#AUA ed emissioni#Titoli", "manutenzione.autorizzazioni#AUA ed emissioni"
+permesso usa
+durata 2
+
+chiama manutenzione.comune.assegna_titolo con {tabella: "mt_emissioni_impianti", materia: "aua", nome: "impianti di combustione"}
+
+
+procedura manutenzione.autorizzazioni.scarichi_collega_titolo
+titolo "Collega scarichi e pozzi al loro titolo"
+descrizione "Scegli l'autorizzazione o la concessione e tutti gli scarichi o i pozzi della sede che copre."
+pagine "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Titoli", "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Scarichi e fosse", "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Pozzi"
+permesso usa
+durata 2
+
+scegli che "Che cosa colleghi?" da [{tabella: "mt_scarichi", etichetta: "Scarichi e fosse"}, {tabella: "mt_pozzi", etichetta: "Pozzi"}] obbligatorio
+chiama manutenzione.comune.assegna_titolo con {tabella: che.tabella, materia: "scarichi", nome: minuscolo(che.etichetta)}
+
+
+procedura manutenzione.autorizzazioni.analisi_registra
+titolo "Registra un'analisi alle emissioni"
+descrizione "Scegli l'impianto, scrivi data, esito e rapporto di prova, allega il PDF: AURA calcola la prossima analisi."
+pagine "manutenzione.autorizzazioni#AUA ed emissioni#Analisi", "manutenzione.autorizzazioni#AUA ed emissioni", manutenzione.autorizzazioni
+permesso usa
+durata 3
+
+apri "manutenzione.autorizzazioni#AUA ed emissioni#Analisi"
+chiama manutenzione.comune.riga con {tabella: "mt_emissioni_impianti", domanda: "Impianto analizzato", filtri: {stato: "in esercizio|in allestimento|fermo"}} come impianto
+chiama manutenzione.comune.salva con {tabella: "mt_emissioni_controlli", campi: ["data", "esito", "laboratorio", "rapporto", "note"], valori: {data: oggi()}, obbligatori: ["esito"], fissi: {impianto_id: impianto.id, tipo: "analisi alle emissioni"}, domanda: "Registro l'analisi di {{impianto.etichetta}}?"} come analisi
+esegui patrimonio.scheda percorso {tabella: "mt_emissioni_impianti", id_: impianto.id} come dopo
+se vuoto(dopo.riga.frequenza_analisi_mesi)
+  chiedi mesi numero "Ogni quanti mesi va ripetuta l'analisi?" minimo 1 massimo 600 aiuto "Lo dice l'autorizzazione. Vuoto se non è prevista"
+  se non vuoto(mesi)
+    esegui patrimonio.modifica percorso {tabella: "mt_emissioni_impianti", id_: impianto.id} corpo {frequenza_analisi_mesi: mesi}
+    esegui patrimonio.scheda percorso {tabella: "mt_emissioni_impianti", id_: impianto.id} come dopo
+  fine
+fine
+se non vuoto(dopo.riga.prossima_analisi)
+  mostra "Prossima analisi entro il {{data_it(dopo.riga.prossima_analisi)}}."
+fine
+se analisi.esito = "non conforme"
+  avviso "Analisi non conforme: controlla nell'autorizzazione che cosa va comunicato all'ente ed entro quando."
+fine
+chiama manutenzione.comune.documento con {tabella: "mt_emissioni_controlli", riga_id: analisi.id, tipo: "rapporto di controllo", prima: vero}
+
+
+procedura manutenzione.autorizzazioni.ore_registra
+titolo "Registra le ore di funzionamento comunicate all'ente"
+descrizione "Per gli impianti con l'esenzione delle 500 ore: scrive ore, data e protocollo della comunicazione e sposta avanti la prossima."
+pagine "manutenzione.autorizzazioni#AUA ed emissioni#Analisi"
+permesso usa
+durata 2
+
+chiama manutenzione.comune.riga con {tabella: "mt_emissioni_impianti", domanda: "Impianto", filtri: {stato: "in esercizio|in allestimento|fermo"}} come impianto
+chiama manutenzione.comune.salva con {tabella: "mt_emissioni_controlli", campi: ["data", "ore_operative", "rapporto", "note"], valori: {data: oggi()}, obbligatori: ["ore_operative"], fissi: {impianto_id: impianto.id, tipo: "comunicazione ore di funzionamento"}, domanda: "Registro la comunicazione delle ore di {{impianto.etichetta}}?"} come comunicazione
+se comunicazione.ore_operative > 500
+  avviso "Le ore sono {{comunicazione.ore_operative}}: più di 500 in un anno. L'esenzione si valuta sulla media mobile: controlla con l'ente."
+fine
+esegui patrimonio.scheda percorso {tabella: "mt_emissioni_impianti", id_: impianto.id} come dopo
+mostra "Prossima comunicazione: {{se_vuoto(data_it(dopo.riga.prossima_comunicazione), "nessuna (manca la data dell'atto che riconosce l'esenzione)")}}."
+
+
+procedura manutenzione.autorizzazioni.analisi_da_fare
+titolo "Analisi e comunicazioni da fare"
+descrizione "Elenca le analisi alle emissioni, le comunicazioni delle ore e i termini di adeguamento passati o vicini."
+pagine "manutenzione.autorizzazioni#AUA ed emissioni", "manutenzione.autorizzazioni#AUA ed emissioni#Analisi", "manutenzione.autorizzazioni#AUA ed emissioni#Impianti"
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.scadenze con {tabella: "mt_emissioni_impianti", nome: "emissioni", campo: "prossima_scadenza", cosa: "prossimo_adempimento", senza_data: "Impianti senza una scadenza (frequenza delle analisi o dati mancanti)"}
+
+
+procedura manutenzione.autorizzazioni.potenza_riepilogo
+titolo "Sedi con aggregazioni o potenze da valutare"
+descrizione "Somma la potenza degli impianti di ogni sede e mette in evidenza dove l'aggregazione può cambiare la fascia e dove manca la potenza."
+pagine "manutenzione.autorizzazioni#AUA ed emissioni#Potenza per sede", "manutenzione.autorizzazioni#AUA ed emissioni"
+permesso mostra
+durata 1
+
+esegui manutenzione_ambiente.emissioni_riepilogo come riepilogo
+se vuoto(riepilogo.sedi)
+  termina "Nessun impianto di combustione: registralo o importalo dalla scheda «Impianti»."
+fine
+tabella riepilogo.sedi titolo "Potenza termica per sede" colonne {"Sede": "sede", "Impianti": "impianti", "Medi impianti": "medi", "Potenza (MW)": "potenza_mw", "Senza potenza": "senza_potenza", "Aggregazione da valutare": "aggregazione_da_valutare", "Prossima scadenza": "{{data_it(voce.prossima_scadenza)}}"}
+imposta aggregate = filtra(riepilogo.sedi, "aggregazione_da_valutare", vero)
+se non vuoto(aggregate)
+  avviso "Aggregazione da valutare con l'ente: {{unisci(estrai(aggregate, "sede"), "; ")}}."
+fine
+mostra "Potenza complessiva: {{somma(riepilogo.sedi, "potenza_mw")}} MW in {{lunghezza(riepilogo.sedi)}} sedi. Impianti senza potenza: {{somma(riepilogo.sedi, "senza_potenza")}}."
+
+
+procedura manutenzione.autorizzazioni.potenza_completa
+titolo "Scrivi le potenze che mancano, in kW"
+descrizione "Un impianto alla volta chiede la potenza termica in kW come sulla targa: AURA la converte in MW e rifà la classificazione."
+pagine "manutenzione.autorizzazioni#AUA ed emissioni#Potenza per sede"
+permesso usa
+durata 5
+
+esegui patrimonio.elenco percorso {tabella: "mt_emissioni_impianti"} parametri {"f.potenza_mw": "_vuoto", per_pagina: 200, ordina: "sede_id"} come senza
+se senza.totale = 0
+  termina "Tutti gli impianti hanno la potenza."
+fine
+imposta avanti = vero
+imposta scritte = 0
+imposta n = 0
+per ogni r in senza.righe
+  imposta n = n + 1
+  se avanti e r.stato != "dismesso"
+    imposta che = spazi("{{r.sigla}} {{r.tipo}} {{r.descrizione}} {{r.ubicazione}}")
+    chiedi kw numero "{{senza.etichette.sede_id[r.sede_id]}}: {{che}} – potenza termica in kW" minimo 0.1 massimo 900000 aiuto "Potenza termica nominale del combustibile (al focolare), dalla targa o dal libretto. Vuota se non si sa"
+    se non vuoto(kw)
+      esegui patrimonio.modifica percorso {tabella: "mt_emissioni_impianti", id_: r.id} corpo {potenza_mw: kw / 1000} come dopo
+      imposta scritte = scritte + 1
+      mostra "{{dopo.potenza_mw}} MW: {{se_vuoto(dopo.classificazione, "classificazione da definire")}}."
+    fine
+    se n < lunghezza(senza.righe)
+      chiedi avanti si_no "Passi al prossimo impianto?" predefinito vero
+    fine
+  fine
+fine
+mostra "Potenze scritte: {{scritte}} su {{senza.totale}}."
+
+
+procedura manutenzione.autorizzazioni.potenza_aggregata
+titolo "Scrivi la potenza aggregata decisa dall'ente"
+descrizione "Quando l'autorità competente ha deciso se gli impianti di una sede si sommano, scrive la potenza aggregata su tutti quelli interessati."
+pagine "manutenzione.autorizzazioni#AUA ed emissioni#Potenza per sede"
+permesso usa
+durata 3
+
+esegui manutenzione_ambiente.emissioni_riepilogo come riepilogo
+imposta possibili = []
+per ogni s in riepilogo.sedi
+  se s.impianti > 1
+    imposta possibili = possibili + [s]
+  fine
+fine
+se vuoto(possibili)
+  termina "Nessuna sede ha più di un impianto di combustione: non c'è niente da aggregare."
+fine
+scegli sede "Sede" da possibili etichetta "{{voce.sede}} – {{voce.impianti}} impianti, {{voce.potenza_mw}} MW" obbligatorio
+esegui patrimonio.elenco percorso {tabella: "mt_emissioni_impianti"} parametri {"f.sede_id": sede.sede_id, per_pagina: 200} come impianti
+scegli scelti "Impianti che si sommano" da impianti.righe etichetta "{{voce.sigla}} {{voce.tipo}} {{voce.descrizione}} – {{se_vuoto(voce.potenza_mw, "senza potenza")}} MW" multiplo obbligatorio aiuto "Come nella decisione dell'autorità competente (artt. 270, 272 e 273-bis D.Lgs. 152/2006)"
+chiedi potenza numero "Potenza aggregata (MW)" obbligatorio predefinito somma(scelti, "potenza_mw") massimo 999
+conferma "Scrivo {{potenza}} MW come potenza aggregata su {{lunghezza(scelti)}} impianti della sede {{sede.sede}}?"
+imposta esito = []
+per ogni i in scelti
+  esegui patrimonio.modifica percorso {tabella: "mt_emissioni_impianti", id_: i.id} corpo {potenza_aggregata_mw: potenza} come dopo
+  imposta esito = esito + [dopo]
+fine
+tabella esito titolo "Classificazione con l'aggregazione" colonne {"Punto": "sigla", "Tipo": "tipo", "Potenza (MW)": "potenza_mw", "Aggregata (MW)": "potenza_aggregata_mw", "Classificazione": "classificazione", "Prossima scadenza": "{{data_it(voce.prossima_scadenza)}}"}
+
+
+procedura manutenzione.autorizzazioni.aua_collega
+titolo "Collega a un'AUA i file già in cartella"
+descrizione "Apre la cartella della sede nell'archivio, fa scegliere atti, domande e ricevute e li collega al titolo senza copiarli."
+pagine "manutenzione.autorizzazioni#AUA ed emissioni#Documenti", "manutenzione.autorizzazioni#AUA ed emissioni"
+permesso usa
+durata 4
+
+chiama manutenzione.comune.collega con {tabella: "mt_autorizzazioni", domanda: "Titolo", filtri: {materia: "aua"}, tipo: "autorizzazione"}
+
+
+procedura manutenzione.autorizzazioni.aua_documento
+titolo "Carica un documento di un'AUA"
+descrizione "Archivia atto, domanda o ricevuta nella cartella della sede e lo collega al titolo, con data e scadenza."
+pagine "manutenzione.autorizzazioni#AUA ed emissioni#Documenti", "manutenzione.autorizzazioni#AUA ed emissioni#Titoli"
+permesso usa
+durata 3
+
+chiama manutenzione.comune.riga con {tabella: "mt_autorizzazioni", domanda: "Titolo", filtri: {materia: "aua"}} come riga
+chiama manutenzione.comune.documento con {tabella: "mt_autorizzazioni", riga_id: riga.id, tipo: "autorizzazione", con_scadenza: vero}
+
+
+procedura manutenzione.autorizzazioni.aua_cartelle
+titolo "Confronta la cartella AUA con i titoli registrati"
+descrizione "Trova le sedi con documenti AUA in cartella ma nessun titolo nel registro, e quelle con il titolo ma senza documenti."
+pagine "manutenzione.autorizzazioni#AUA ed emissioni#Documenti"
+permesso mostra
+durata 2
+
+chiama manutenzione.comune.cartelle con {materia: "aua", tabella: "mt_autorizzazioni", nome: "titoli AUA", filtri: {materia: "aua"}}
+
+
+procedura manutenzione.autorizzazioni.scarico_nuovo
+titolo "Registra uno scarico o una fossa"
+descrizione "Chiede acque, recapito, trattamento e titolo; AURA dice quale titolo serve e quando fare gli autocontrolli."
+pagine "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Scarichi e fosse", "manutenzione.autorizzazioni#Scarichi, fosse e pozzi"
+permesso usa
+durata 3
+
+apri "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Scarichi e fosse"
+chiama manutenzione.comune.nuovo con {tabella: "mt_scarichi", nome: "lo scarico", scelte_sede: ["autorizzazione_id"], campi: ["sigla", "descrizione", "acque", "recapito", "trattamento", "volume_mc", "autorizzazione_id", "autocontrollo_mesi", "ubicazione", "codice_impianto"]} come scarico
+mostra "Titolo richiesto: {{se_vuoto(scarico.titolo, "da definire")}}."
+se non vuoto(scarico.da_completare)
+  avviso "Da completare: {{scarico.da_completare}}."
+fine
+
+
+procedura manutenzione.autorizzazioni.scarichi_controlla
+titolo "Scarichi da completare o senza autorizzazione"
+descrizione "Elenca gli scarichi senza trattamento, titolo o autocontrollo, quando il titolo richiesto li prevede."
+pagine "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Scarichi e fosse", "manutenzione.autorizzazioni#Scarichi, fosse e pozzi"
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.da_completare con {tabella: "mt_scarichi", nome: "scarichi e fosse", nota: "da_completare", campi: ["trattamento", "ubicazione"]}
+
+
+procedura manutenzione.autorizzazioni.scarichi_importa
+titolo "Importa o aggiorna scarichi e fosse da un foglio"
+descrizione "Dà il foglio con i dati di oggi o vuoto, lo ricarica, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Scarichi e fosse"
+permesso usa
+durata 10
+
+chiama manutenzione.comune.importa con {tabella: "mt_scarichi", nome: "Scarichi e fosse"}
+
+
+procedura manutenzione.autorizzazioni.autocontrollo_registra
+titolo "Registra l'autocontrollo di uno scarico"
+descrizione "Scegli lo scarico, scrivi data, esito e laboratorio: AURA calcola quando rifarlo."
+pagine "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Autocontrolli", "manutenzione.autorizzazioni#Scarichi, fosse e pozzi", manutenzione.autorizzazioni
+permesso usa
+durata 2
+
+apri "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Autocontrolli"
+chiama manutenzione.comune.riga con {tabella: "mt_scarichi", domanda: "Scarico", filtri: {stato: "in esercizio|in allestimento|fermo"}} come scarico
+chiama manutenzione.comune.salva con {tabella: "mt_scarichi_interventi", campi: ["data", "esito", "ditta", "documento", "note"], valori: {data: oggi()}, obbligatori: ["esito"], fissi: {scarico_id: scarico.id, tipo: "autocontrollo"}, domanda: "Registro l'autocontrollo di {{scarico.etichetta}}?"} come controllo
+esegui patrimonio.scheda percorso {tabella: "mt_scarichi", id_: scarico.id} come dopo
+se vuoto(dopo.riga.autocontrollo_mesi)
+  chiedi mesi numero "Ogni quanti mesi va ripetuto?" minimo 1 massimo 600 aiuto "Lo dice l'autorizzazione. Vuoto se non è previsto"
+  se non vuoto(mesi)
+    esegui patrimonio.modifica percorso {tabella: "mt_scarichi", id_: scarico.id} corpo {autocontrollo_mesi: mesi}
+    esegui patrimonio.scheda percorso {tabella: "mt_scarichi", id_: scarico.id} come dopo
+  fine
+fine
+mostra "Prossimo autocontrollo: {{se_vuoto(data_it(dopo.riga.prossimo_autocontrollo), "non previsto")}}."
+se controllo.esito = "non conforme"
+  avviso "Autocontrollo non conforme: controlla nell'autorizzazione che cosa va comunicato all'ente ed entro quando."
+fine
+
+
+procedura manutenzione.autorizzazioni.controllo_ente
+titolo "Registra un controllo dell'ente su uno scarico"
+descrizione "Scrive data, esito e verbale di un sopralluogo o di un prelievo fatto dall'autorità di controllo."
+pagine "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Autocontrolli"
+permesso usa
+durata 2
+
+chiama manutenzione.comune.riga con {tabella: "mt_scarichi", domanda: "Scarico controllato", filtri: {stato: "in esercizio|in allestimento|fermo"}} come scarico
+chiama manutenzione.comune.salva con {tabella: "mt_scarichi_interventi", campi: ["data", "ditta", "esito", "documento", "note"], valori: {data: oggi()}, obbligatori: ["ditta"], fissi: {scarico_id: scarico.id, tipo: "controllo dell'ente"}, domanda: "Registro il controllo di {{scarico.etichetta}}?"}
+mostra "Controllo registrato: non sposta la data del prossimo autocontrollo."
+
+
+procedura manutenzione.autorizzazioni.autocontrolli_da_fare
+titolo "Autocontrolli degli scarichi da fare"
+descrizione "Elenca gli scarichi con l'autocontrollo passato o vicino, e quanti non hanno una frequenza."
+pagine "manutenzione.autorizzazioni#Scarichi, fosse e pozzi", "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Autocontrolli", "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Scarichi e fosse"
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.scadenze con {tabella: "mt_scarichi", nome: "autocontrolli degli scarichi", campo: "prossimo_autocontrollo", cosa: "prossimo_adempimento", senza_data: "Scarichi senza autocontrollo programmato"}
+
+
+procedura manutenzione.autorizzazioni.pozzo_nuovo
+titolo "Registra un pozzo"
+descrizione "Chiede uso, profondità, portata, volume concesso e misuratore, e il giorno entro cui comunicare i prelievi ogni anno."
+pagine "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Pozzi", "manutenzione.autorizzazioni#Scarichi, fosse e pozzi"
+permesso usa
+durata 4
+
+apri "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Pozzi"
+chiama manutenzione.comune.nuovo con {tabella: "mt_pozzi", nome: "il pozzo", scelte_sede: ["autorizzazione_id"], campi: ["descrizione", "pratica", "autorizzazione_id", "uso", "profondita_m", "portata_ls", "volume_annuo_mc", "misuratore", "matricola_misuratore", "comunicazione_entro", "primo_anno", "ubicazione"], valori: {primo_anno: anno(oggi())}} come pozzo
+mostra "Prossima comunicazione dei prelievi: {{se_vuoto(data_it(pozzo.prossima_scadenza), "manca il giorno entro cui comunicarli")}}."
+
+
+procedura manutenzione.autorizzazioni.pozzi_controlla
+titolo "Pozzi da completare e volumi oltre la concessione"
+descrizione "Elenca i pozzi senza concessione, misuratore o volume concesso, e gli anni in cui il prelievo ha superato il volume concesso."
+pagine "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Pozzi", "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Prelievi"
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "mt_pozzi_prelievi"} parametri {"f.oltre_concessione": 1, per_pagina: 1000} come oltre
+se oltre.totale > 0
+  tabella oltre.righe titolo "Prelievi oltre il volume concesso" colonne {"Pozzo": "{{oltre.etichette.pozzo_id[voce.pozzo_id]}}", "Anno": "anno", "Volume (m³)": "volume_mc"}
+altrimenti
+  mostra "Nessun prelievo registrato supera il volume concesso."
+fine
+chiama manutenzione.comune.da_completare con {tabella: "mt_pozzi", nome: "pozzi", nota: "da_completare", campi: ["uso", "misuratore", "volume_annuo_mc", "comunicazione_entro", "primo_anno"]}
+
+
+procedura manutenzione.autorizzazioni.prelievi_registra
+titolo "Registra i prelievi dell'anno di tutti i pozzi"
+descrizione "Per ogni pozzo in esercizio senza il dato dell'anno scelto chiede lettura del misuratore e volume, e calcola il volume dalla lettura dell'anno prima."
+pagine "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Prelievi", "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Pozzi", "manutenzione.autorizzazioni#Scarichi, fosse e pozzi"
+permesso usa
+durata 5
+
+apri "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Prelievi"
+chiedi anno_dati numero "Anno dei prelievi" obbligatorio predefinito anno(oggi()) - 1 minimo 2000 massimo anno(oggi())
+esegui patrimonio.elenco percorso {tabella: "mt_pozzi"} parametri {per_pagina: 1000} come pozzi
+se pozzi.totale = 0
+  termina "Non c'è ancora nessun pozzo: registralo nella scheda «Pozzi»."
+fine
+esegui patrimonio.elenco percorso {tabella: "mt_pozzi_prelievi"} parametri {"f.anno": anno_dati, per_pagina: 1000} come fatti
+esegui patrimonio.elenco percorso {tabella: "mt_pozzi_prelievi"} parametri {"f.anno": anno_dati - 1, per_pagina: 1000} come precedenti
+imposta esito = []
+per ogni p in pozzi.righe
+  se p.stato != "dismesso" e vuoto(trova(fatti.righe, "pozzo_id", p.id))
+    imposta nome = spazi("{{pozzi.etichette.sede_id[p.sede_id]}}: {{se_vuoto(p.descrizione, "pozzo n. {{p.id}}")}}")
+    imposta prima = trova(precedenti.righe, "pozzo_id", p.id)
+    imposta aiuto_lettura = "A fine anno. Vuota se il pozzo non ha misuratore"
+    se non vuoto(prima.lettura)
+      imposta aiuto_lettura = "A fine anno. L'anno prima era {{prima.lettura}}"
+    fine
+    chiedi lettura numero "{{nome}} – lettura del misuratore" minimo 0 aiuto "{{aiuto_lettura}}"
+    imposta calcolato = nullo
+    se non vuoto(lettura) e non vuoto(prima.lettura)
+      se lettura >= prima.lettura
+        imposta calcolato = lettura - prima.lettura
+      altrimenti
+        avviso "La lettura è più bassa di quella dell'anno prima: se il misuratore è stato cambiato scrivi il volume a mano."
+      fine
+    fine
+    chiedi volume numero "{{nome}} – volume prelevato (m³)" minimo 0 predefinito calcolato aiuto "Vuoto insieme alla lettura: il pozzo si salta"
+    se non vuoto(lettura) o non vuoto(volume)
+      esegui patrimonio.crea percorso {tabella: "mt_pozzi_prelievi"} corpo {pozzo_id: p.id, anno: anno_dati, lettura: lettura, volume_mc: volume} come prelievo
+      imposta esito = esito + [{pozzo: nome, lettura: lettura, volume: volume, concesso: p.volume_annuo_mc, oltre: volume > p.volume_annuo_mc}]
+    fine
+  fine
+fine
+se vuoto(esito)
+  termina "Nessun prelievo da registrare per il {{anno_dati}}: ci sono già {{fatti.totale}} righe."
+fine
+tabella esito titolo "Prelievi del {{anno_dati}} registrati" colonne {"Pozzo": "pozzo", "Lettura": "lettura", "Volume (m³)": "volume", "Concesso (m³)": "concesso", "Oltre il concesso": "oltre"}
+mostra "Quando li hai comunicati all'ente avvia «Segna i prelievi comunicati»."
+
+
+procedura manutenzione.autorizzazioni.prelievi_comunicati
+titolo "Segna i prelievi comunicati all'ente"
+descrizione "Mostra i prelievi non ancora comunicati, scrive data e protocollo su quelli scelti e sposta avanti la prossima scadenza dei pozzi."
+pagine "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Prelievi"
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "mt_pozzi_prelievi"} parametri {"f.comunicato_il": "_vuoto", per_pagina: 1000, ordina: "anno"} come aperti
+se aperti.totale = 0
+  termina "Tutti i prelievi registrati risultano comunicati."
+fine
+scegli scelti "Prelievi comunicati" da aperti.righe etichetta "{{voce.anno}} – {{aperti.etichette.pozzo_id[voce.pozzo_id]}} – {{se_vuoto(voce.volume_mc, "volume non scritto")}} m³" multiplo obbligatorio aiuto "Quelli della stessa comunicazione"
+chiedi quando data "Data della comunicazione" obbligatorio predefinito oggi() massimo oggi()
+chiedi protocollo testo "Protocollo" massimo 100
+per ogni p in scelti
+  esegui patrimonio.modifica percorso {tabella: "mt_pozzi_prelievi", id_: p.id} corpo {comunicato_il: quando, protocollo: protocollo}
+fine
+mostra "Prelievi segnati come comunicati il {{data_it(quando)}}: {{lunghezza(scelti)}}."
+
+
+procedura manutenzione.autorizzazioni.prelievi_da_comunicare
+titolo "Prelievi dei pozzi da comunicare"
+descrizione "Elenca per ogni pozzo il primo anno non comunicato e la data entro cui farlo."
+pagine "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Prelievi", "manutenzione.autorizzazioni#Scarichi, fosse e pozzi#Pozzi"
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.scadenze con {tabella: "mt_pozzi", nome: "comunicazioni dei prelievi", campo: "prossima_scadenza", cosa: "anno_da_comunicare", senza_data: "Pozzi senza il giorno della comunicazione o il primo anno"}

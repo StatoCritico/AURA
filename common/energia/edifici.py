@@ -36,6 +36,7 @@ from common.dati_ente.modelli import (
     _id,
     _Sistema,
 )
+from common.patrimonio.in_costruzione import Esclusioni, esclusioni, rendicontabile, segnata
 
 SOGLIA_APE_MQ = 250
 SOGLIA_DIAGNOSI_MQ = 500
@@ -279,14 +280,16 @@ def esito(tipo: str, superficie, righe: list, oggi: date | None = None) -> dict[
 
 
 def riguarda(sede) -> bool:
-    """Le soglie valgono per gli edifici in uso, non per terreni, raggruppamenti e sedi dismesse."""
-    return sede.tipo == "edificio" and not sede.dismessa
+    """Le soglie valgono per gli edifici in uso, non per terreni, raggruppamenti e sedi dismesse o in costruzione."""
+    return sede.tipo == "edificio" and not sede.dismessa and rendicontabile(sede)
 
 
-async def copertura(sessione, tipo: str, oggi: date | None = None) -> list[dict[str, Any]]:
-    """Una riga per ogni edificio non dismesso, con l'obbligo e la situazione dell'APE o della diagnosi."""
+async def copertura(sessione, tipo: str, oggi: date | None = None, es: Esclusioni | None = None) -> list[dict[str, Any]]:
+    """Una riga per ogni edificio in uso, con l'obbligo e la situazione dell'APE o della diagnosi. Con [es] chi chiama sa quali
+    sedi in costruzione sono rimaste fuori."""
     from common.dati_ente.db import colonne_presenti
 
+    es = es or await esclusioni(sessione)
     modello = Ape if tipo == "ape" else Diagnosi
     padiglioni: dict[int, list] = {}
     presenti = set(await colonne_presenti(sessione, Padiglione))
@@ -301,8 +304,10 @@ async def copertura(sessione, tipo: str, oggi: date | None = None) -> list[dict[
         .where(Sede.valido_al.is_(None)).order_by(Sede.codice))).all()  # fmt: skip
     uscita = []
     for s in sedi:
-        if riguarda(s):
+        if riguarda(s) and es.tiene(s.id):
             for p, mq, quale, e in situazioni(tipo, s, per_sede.get(s.id, []), padiglioni.get(s.id, []), oggi):
+                if p is not None and not es.tiene(s.id, p.id):  # la superficie della sede resta quella intera
+                    continue
                 uscita.append({"sede_id": s.id, "padiglione_id": p.id if p else None, "codice": p.codice if p else s.codice,
                                "denominazione": (p.nome or p.descrizione or "padiglione") if p else s.denominazione,
                                "superficie_mq": mq, "superficie_tipo": quale, **e})  # fmt: skip
@@ -379,12 +384,15 @@ async def scheda_sede(sessione, sede) -> list[Sezione]:
         voci = situazioni(tipo, sede, dati, padiglioni)
         if not dati and all(e["obbligo"] == "no" and e["stato"] != "per_padiglioni" for *_, e in voci):
             continue
-        livelli = [_LIVELLO.get(e["stato"], "informazione") for *_, e in voci]
+        livelli = [_LIVELLO.get(e["stato"], "informazione") for p, *_, e in voci if not segnata(p)]
         z = Sezione(titolo, tipo, next((x for x in ("manca", "attenzione", "ok") if x in livelli), "informazione"))
         if riguarda(sede):
             z.messaggio = " · ".join(
+                f"Padiglione {p.codice}: in costruzione, l'obbligo si valuta quando entra in uso" if segnata(p) else
                 (f"Padiglione {p.codice}: " if p else "") + _messaggio(tipo, e) + (" (superficie lorda)" if quale == "lorda" else "")
                 for p, _, quale, e in voci)  # fmt: skip
+        elif not rendicontabile(sede):
+            z.stato, z.messaggio = "informazione", "Sede in costruzione: l'obbligo si valuta quando l'edificio entra in uso"
         if tipo == "ape":
             z.colonne = ["Descrizione", "Redazione", "Scadenza", "Situazione", "Classe", "Codice SACE", "Professionista"]
             z.righe = [[a.descrizione, a.data_redazione, a.data_scadenza, ETICHETTE_STATO.get(stato_ape(a), "annullato"),

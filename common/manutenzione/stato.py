@@ -172,7 +172,11 @@ async def elenco(sessione, schede: Iterable[str] | None = None, entro: int | Non
     [padiglione_id] anche le righe della sede senza padiglione."""
     from common.dati_ente.modelli import Padiglione, Sede
 
+    from common.patrimonio.in_costruzione import SUFFISSO, esclusioni
+
     oggi = oggi or date.today()
+    es = await esclusioni(sessione)
+    cantieri = es.sedi  # restano in elenco, riconoscibili
     uscita: list[dict[str, Any]] = []
     for t in con_scadenza(schede):
         m, s = t.modello, getattr(t.modello, t.scadenza)
@@ -187,8 +191,9 @@ async def elenco(sessione, schede: Iterable[str] | None = None, entro: int | Non
         for r, sede, p in (await sessione.execute(q)).all():
             quando, chiave = getattr(r, t.scadenza), materia_riga(t, r)
             uscita.append({"tabella": t.nome, "registro": t.titolo, "scheda": t.scheda, "id": r.id, "materia": chiave, "etichetta_materia": MATERIE.get(chiave, chiave),
-                           "etichetta": t.etichetta(r) or f"{t.titolo} {r.id}", "sede_id": sede.id, "sede": f"{sede.codice} – {sede.denominazione}",
-                           "padiglione": (f"{p.codice} – {p.nome}" if p.nome else p.codice) if p is not None else None,
+                           "etichetta": t.etichetta(r) or f"{t.titolo} {r.id}", "sede_id": sede.id,
+                           "sede": f"{sede.codice} – {sede.denominazione}{SUFFISSO if sede.id in cantieri else ''}", "in_costruzione": es.fuori(sede.id, r.padiglione_id),
+                           "padiglione": (f"{p.codice} – {p.nome}" if p.nome else p.codice) + (SUFFISSO if p.id in es.padiglioni else "") if p is not None else None,
                            "che_cosa": next((v for c in ("adempimento", "termine_di", "prossimo_adempimento") if (v := getattr(r, c, None))), None),
                            "scadenza": quando.isoformat(), "giorni": (quando - oggi).days, "esito": esito_scadenza(quando, oggi)})  # fmt: skip
     return sorted(uscita, key=lambda r: (r["scadenza"], r["sede"], r["tabella"], r["id"]))

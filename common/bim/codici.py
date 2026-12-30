@@ -43,19 +43,19 @@ VUOTA: dict[str, Any] = {"formati": [], "regole": [], "piani": []}
 ESEMPIO: dict[str, Any] = {
     "formati": [
         {"nome": "Locale", "segmenti": [
-            {"nome": "Ambito", "regola": "cifre", "minimo": 1, "massimo": 1, "significato": "ambito", "separatori": "-"},
+            {"nome": "Ambito", "regola": "cifre", "minimo": 1, "massimo": 2, "significato": "ambito", "separatori": "-"},
             {"nome": "Sede", "regola": "lettere", "minimo": 3, "massimo": 3, "significato": "sede", "separatori": "-"},
             {"nome": "Blocco", "regola": "alfanumerico", "minimo": 3, "massimo": 3, "significato": "blocco", "separatori": "-"},
             {"nome": "Piano", "regola": "piano", "minimo": 3, "massimo": 3, "significato": "piano", "finali": "05",
              "lettere": {"P": "fuori_terra", "I": "interrato", "T": "copertura"}, "separatori": "-"},
             {"nome": "Vano", "regola": "cifre", "minimo": 3, "massimo": 3, "ultimo": "CSEAXY", "significato": "vano"}]},
         {"nome": "Asset, progressivo della sede", "segmenti": [
-            {"nome": "Ambito", "regola": "cifre", "minimo": 1, "massimo": 1, "significato": "ambito"},
+            {"nome": "Ambito", "regola": "cifre", "minimo": 1, "massimo": 2, "significato": "ambito"},
             {"nome": "Sede", "regola": "lettere", "minimo": 3, "massimo": 3, "significato": "sede", "separatori": "-_"},
             {"nome": "Categoria", "regola": "categoria", "minimo": 3, "massimo": 3, "significato": "categoria", "separatori": "-_"},
             {"nome": "Progressivo", "regola": "cifre", "minimo": 3, "massimo": 4, "significato": "numero"}]},
         {"nome": "Asset, edificio, piano e numero", "categorie": ["QEL"], "segmenti": [
-            {"nome": "Ambito", "regola": "cifre", "minimo": 1, "massimo": 1, "significato": "ambito"},
+            {"nome": "Ambito", "regola": "cifre", "minimo": 1, "massimo": 2, "significato": "ambito"},
             {"nome": "Sede", "regola": "lettere", "minimo": 3, "massimo": 3, "significato": "sede", "separatori": "-_"},
             {"nome": "Categoria", "regola": "categoria", "minimo": 3, "massimo": 3, "significato": "categoria", "separatori": "-_"},
             {"nome": "Edificio", "regola": "lettere", "minimo": 1, "massimo": 1, "significato": "blocco"},
@@ -594,8 +594,8 @@ def sede_uguale(letto: dict[str, str], sede: str) -> bool:
     """Il codice della sede in AURA può comprendere l'ambito («1ABC») o no («ABC»)."""
     s, a, b = normale(sede), letto.get("ambito", "").upper(), letto.get("sede", "").upper()
     if not b:
-        return s.startswith(a)
-    return s == a + b or (not a and s[1:] == b and s[:1].isdigit()) or (bool(a) and s == b)
+        return s[:-3] == a if a.isdigit() else s.startswith(a)
+    return s == a + b or (not a and s[-3:] == b and s[:-3].isdigit()) or (bool(a) and s == b)
 
 
 # --------------------------------------------------------------------------- confronto con l'elenco del gestionale

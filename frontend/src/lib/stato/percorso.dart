@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../ui/pagina_aperta.dart';
 import '../util/indirizzo.dart';
 
 /// Un indirizzo per ogni voce, sottomenu e scheda di AURA (28/12/2026), da mettere nelle e-mail:
@@ -291,7 +292,8 @@ class _BarraNelPercorsoState extends State<BarraNelPercorso> {
         behavior: HitTestBehavior.translucent,
         // chi sceglie una scheda ha preso il comando; un clic a vuoto mentre la pagina si carica invece non conta
         onPointerDown: (_) => PercorsoAura.istanza.ferma(),
-        child: widget.child,
+        // la stessa barra dice anche quale pagina è aperta alle procedure guidate (ui/pagina_aperta.dart)
+        child: widget.nomi.isEmpty ? widget.child : SegnaSchede(etichette: widget.nomi, controller: widget.controller, onTap: widget.onTap, child: widget.child),
       );
 }
 

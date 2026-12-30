@@ -17,7 +17,7 @@
   almeno una sua scheda compare; nella matrice la cella della voce mostra «Misto» se le schede hanno permessi
   diversi. Un pulsante **arancio** («non configurata») indica una funzione a cui manca configurazione:
   l'amministratore vede che cosa manca e dove si configura.
-- **Permessi iniziali** dei gruppi diversi da Admin: Strumenti «Usa» per tutti (Visitatori compresi),
+- **Permessi iniziali** dei gruppi diversi da Admin: Strumenti «Usa» per tutti (Visitatori compresi; le righe «Macro» di ogni voce per loro sono «Inattivo», per gli altri «Usa» dove la voce si vede),
   Archivi e Amministrazione «Inattivo», Affitti «Usa» per Patrimonio e «Inattivo» per gli altri, tutto il resto «Mostra». Le schede di BIM partono dal permesso che il gruppo ha su
   Patrimonio → Sedi; BIM → ACDat e BIM → Configurazione solo Admin.
 - **Ruoli interni** derivati dal gruppo (decidono alcune schede di Atti e Trasparenza):

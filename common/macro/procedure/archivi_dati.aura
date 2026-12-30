@@ -1,0 +1,569 @@
+# Archivi → Censimento MEF e Popola da banche dati.
+
+procedura archivi.mef.scarica
+titolo "Scarica il censimento MEF e confrontalo con le sedi"
+descrizione "Prende dal sito del MEF gli immobili dichiarati dall'ente, li abbina alle sedi e mostra dati mancanti e immobili da valutare."
+pagine archivi.censimento_mef, "archivi.popola#Sedi", archivi.popola, archivi
+permesso usa
+durata 4
+
+apri "archivi.censimento_mef"
+esegui archivi.stato_mef come stato
+se non vuoto(stato.anni)
+  tabella stato.anni titolo "Censimenti già in AURA" colonne {"Anno": "anno", "Righe": "righe", "Fabbricati": "fabbricati", "Terreni": "terreni", "Importato il": "importato_il"}
+fine
+chiedi anno numero "Anno del censimento" obbligatorio predefinito stato.predefiniti.anno minimo 2015 massimo anno(oggi()) aiuto "Il MEF pubblica con uno o due anni di ritardo"
+chiedi cf testo "Codice fiscale dell'ente" obbligatorio predefinito stato.predefiniti.codice_fiscale formato "^[0-9A-Za-z]{11,16}$"
+esegui archivi.scarica_mef corpo {anno: intero(anno), codice_fiscale: cf} come lavoro
+attendi archivi.lavoro percorso {lavoro_id: lavoro.id} come lavoro finche lavoro.stato = "COMPLETATA" o lavoro.stato = "ERRORE" ogni 5 massimo 900
+se lavoro.stato = "ERRORE"
+  fallisci "Lo scaricamento non è riuscito: {{lavoro.errore}}. Puoi scaricare il file a mano da {{stato.predefiniti.pagina}} e usare «Carica il file del censimento MEF»."
+fine
+mostra "{{lavoro.risultato.messaggio}}"
+prova
+  esegui archivi.popola_sedi corpo {anno: intero(anno)} come sedi
+se errore
+  fallisci "Il confronto con le sedi non è riuscito: {{errore.messaggio}}"
+fine
+mostra "Sedi abbinate: {{lunghezza(sedi.abbinate)}}, di cui {{sedi.con_differenze}} con dati da completare. Immobili senza sede: {{lunghezza(sedi.non_abbinate)}}."
+tabella sedi.abbinate titolo "Abbinate" colonne {"Immobile MEF": "nome", "Comune": "comune", "Sede": "sede", "Abbinata per": "criterio", "Dati che si possono completare": "{{unisci(chiavi(voce.differenze), ", ")}}"}
+tabella sedi.non_abbinate titolo "Da valutare: nessuna sede corrispondente" colonne {"Immobile MEF": "nome", "Comune": "comune", "Indirizzo": "indirizzo", "Beni": "n_beni"}
+mostra "Per scrivere i dati usa «Completa le sedi con i dati del MEF» e «Aggiungi al catasto le unità del MEF»."
+
+
+procedura archivi.mef.carica
+titolo "Carica il file del censimento MEF"
+descrizione "Per quando il sito del MEF non si raggiunge dal server: prende il CSV o lo ZIP scaricato da te e tiene solo gli immobili dell'ente."
+pagine archivi.censimento_mef, "archivi.popola#Sedi"
+permesso usa
+durata 3
+
+esegui archivi.stato_mef come stato
+mostra "Il file si scarica da {{stato.predefiniti.pagina}} (di solito «{{stato.predefiniti.file}}»). Non serve aprirlo."
+carica censimento "File del censimento" tipi "zip, csv" obbligatorio
+chiedi anno numero "Anno del censimento" obbligatorio predefinito stato.predefiniti.anno minimo 2015 massimo anno(oggi())
+chiedi cf testo "Codice fiscale dell'ente" obbligatorio predefinito stato.predefiniti.codice_fiscale formato "^[0-9A-Za-z]{11,16}$"
+se trova(stato.anni, "anno", anno) != nullo
+  conferma "Il censimento {{anno}} c'è già: le sue righe saranno sostituite. Continuo?"
+fine
+prova
+  esegui archivi.carica_mef modulo {anno: intero(anno), codice_fiscale: cf} file {file: censimento} come lavoro
+se errore
+  fallisci "Il file non è stato preso: {{errore.messaggio}}"
+fine
+apri "archivi.censimento_mef"
+mostra "Tenute {{lavoro.risultato.righe}} righe dell'ente sulle {{lavoro.risultato.righe_file}} del file."
+
+
+procedura archivi.mef.completa_sedi
+titolo "Completa le sedi con i dati del MEF"
+descrizione "Propone coordinate, superficie e comune solo dove nelle sedi mancano: scegli quali scrivere. I valori già presenti non si toccano."
+pagine archivi.censimento_mef, "archivi.popola#Sedi", archivi.popola
+permesso usa
+durata 3
+
+prova
+  esegui archivi.popola_sedi corpo {} come r
+se errore
+  termina "{{errore.messaggio}}."
+fine
+imposta voci = []
+per ogni a in r.abbinate
+  se non vuoto(a.differenze)
+    imposta dati = []
+    per ogni k in chiavi(a.differenze)
+      se k != "comune_id"
+        imposta dati = dati + ["{{k}} {{a.differenze[k][1]}}"]
+      altrimenti
+        imposta dati = dati + ["comune {{a.comune}}"]
+      fine
+    fine
+    imposta voci = voci + [{chiave: a.chiave, sede: a.sede, criterio: a.criterio, nome: a.nome, dati: unisci(dati, ", ")}]
+  fine
+fine
+se vuoto(voci)
+  termina "Le {{lunghezza(r.abbinate)}} sedi abbinate hanno già tutti i dati."
+fine
+tabella voci titolo "Dati del censimento {{r.anno}} da scrivere" colonne {"Sede": "sede", "Immobile MEF": "nome", "Abbinata per": "criterio", "Dati": "dati"}
+scegli scelte "Sedi da completare" da voci valore "chiave" etichetta "{{voce.sede}}: {{voce.dati}} (per {{voce.criterio}})" multiplo obbligatorio predefinito estrai(voci, "chiave") aiuto "Togli quelle abbinate alla sede sbagliata"
+esegui archivi.popola_sedi corpo {anno: r.anno, conferma: vero, scelte: scelte} come fatto
+apri "patrimonio.sedi"
+mostra "{{fatto.aggiornate}} sedi completate. Nelle note di ognuna resta scritto da dove viene il dato."
+
+
+procedura archivi.mef.completa_catasto
+titolo "Aggiungi al catasto le unità del MEF"
+descrizione "Trova le unità catastali dichiarate al MEF che AURA non ha e aggiunge quelle scelte alla sede giusta."
+pagine archivi.censimento_mef, "archivi.popola#Catasto", archivi.popola
+permesso usa
+durata 3
+
+prova
+  esegui archivi.popola_catasto corpo {} come r
+se errore
+  termina "{{errore.messaggio}}."
+fine
+mostra "{{r.gia_presenti}} unità ci sono già, {{lunghezza(r.nuove)}} sono nuove, {{lunghezza(r.senza_sede)}} non hanno una sede abbinata."
+se non vuoto(r.senza_sede)
+  tabella r.senza_sede titolo "Senza sede abbinata" colonne {"Comune": "comune", "Catasto": "catasto", "Foglio": "foglio", "Particella": "particella", "Subalterno": "subalterno"}
+fine
+se vuoto(r.nuove)
+  termina "Niente da aggiungere al catasto."
+fine
+tabella r.nuove titolo "Unità nuove" colonne {"Sede": "sede", "Comune": "comune", "Catasto": "catasto", "Foglio": "foglio", "Particella": "particella", "Subalterno": "subalterno"}
+imposta sedi = unici(estrai(r.nuove, "sede"))
+scegli sedi_scelte "Per quali sedi le aggiungo?" da sedi multiplo obbligatorio predefinito sedi
+imposta scelte = []
+per ogni n in r.nuove
+  se n.sede in sedi_scelte
+    imposta scelte = scelte + [n.chiave]
+  fine
+fine
+esegui archivi.popola_catasto corpo {anno: r.anno, conferma: vero, scelte: scelte} come fatto
+apri "patrimonio.catasto"
+mostra "{{fatto.inserite}} unità aggiunte al catasto."
+
+
+procedura archivi.mef.da_valutare
+titolo "Immobili dichiarati al MEF che AURA non conosce"
+descrizione "Elenca gli immobili del censimento senza una sede corrispondente, da controllare: sede mancante, indirizzo diverso o immobile dismesso."
+pagine "archivi.popola#Sedi", archivi.censimento_mef
+permesso usa
+durata 1
+
+prova
+  esegui archivi.popola_sedi corpo {} come r
+se errore
+  termina "{{errore.messaggio}}."
+fine
+se vuoto(r.non_abbinate)
+  termina "Tutti gli immobili del censimento {{r.anno}} hanno una sede."
+fine
+esegui archivi.popola_riferimenti come rif
+imposta righe = []
+per ogni n in r.non_abbinate
+  imposta comune = trova(rif.comuni, "denominazione", n.comune)
+  imposta possibili = []
+  se comune != nullo
+    imposta possibili = estrai(filtra(rif.sedi, "comune_id", comune.id), "codice")
+  fine
+  imposta righe = righe + [{nome: n.nome, comune: n.comune, indirizzo: n.indirizzo, beni: n.n_beni, sedi: unisci(possibili, ", ")}]
+fine
+tabella righe titolo "Immobili senza sede ({{r.anno}})" colonne {"Immobile": "nome", "Comune": "comune", "Indirizzo": "indirizzo", "Beni": "beni", "Sedi di AURA nello stesso comune": "sedi"}
+apri "archivi.censimento_mef"
+mostra "Se l'immobile è di una sede che c'è già, basta correggere l'indirizzo o aggiungere la particella in Patrimonio: al prossimo confronto si abbina da solo."
+
+
+procedura archivi.popola.situazione
+titolo "Che cosa è stato preso dalle banche dati e quando"
+descrizione "Per comuni, posizioni, catasto, contratti e operatori: righe scaricate, data, ultimo esito e che cosa conviene riscaricare."
+pagine archivi.popola, "archivi.popola#Comuni", "archivi.popola#Posizioni (ANNCSU)", "archivi.popola#Catasto", "archivi.popola#Contratti", "archivi.popola#Operatori", archivi
+permesso usa
+durata 1
+
+esegui archivi.stato_popola come stato
+imposta righe = []
+per ogni t in [{nome: "COMUNI", etichetta: "Comuni (ISTAT)"}, {nome: "POSIZIONI", etichetta: "Posizioni (ANNCSU)"}, {nome: "CATASTO", etichetta: "Catasto (Zornade)"}, {nome: "CONTRATTI", etichetta: "Contratti (ANAC)"}, {nome: "OPERATORI", etichetta: "Operatori (ANAC)"}]
+  imposta d = stato.tipologie[t.nome]
+  imposta nota = "aggiornato"
+  se d.righe = 0
+    imposta nota = "mai scaricato"
+  altrimenti se giorni_fra(d.scaricato_il, oggi()) > 180
+    imposta nota = "più vecchio di sei mesi"
+  fine
+  se d.ultimo_scaricamento.stato = "ERRORE"
+    imposta nota = "ultimo tentativo non riuscito: {{d.ultimo_scaricamento.errore}}"
+  altrimenti se d.ultimo_scaricamento.stato = "IN_CODA" o d.ultimo_scaricamento.stato = "IN_CORSO"
+    imposta nota = "scaricamento in corso"
+  fine
+  imposta righe = righe + [{banca: t.etichetta, righe: d.righe, quando: d.scaricato_il, nota: nota}]
+fine
+tabella righe titolo "Banche dati" colonne {"Banca dati": "banca", "Righe": "righe", "Scaricata il": "quando", "Nota": "nota"}
+se stato.copia_anac = nullo
+  mostra "La copia completa di ANAC non c'è: i contratti si confrontano solo con l'anno scaricato. Conviene «Aggiorna la copia dei contratti ANAC»."
+altrimenti
+  mostra "Copia ANAC: {{stato.copia_anac.cig}} CIG dal {{stato.copia_anac.dal_anno}}, aggiornata il {{se_vuoto(data_it(stato.copia_anac.aggiornata_il), "—")}}."
+fine
+se non stato.zornade.chiave
+  mostra "Per il catasto manca la chiave di Zornade: si scrive in Archivi → Server MCP."
+fine
+
+
+procedura archivi.popola.comuni
+titolo "Importa i comuni delle province che servono"
+descrizione "Scarica l'elenco ISTAT, fa scegliere province e ambiti e aggiunge i comuni nuovi, correggendo quelli che hanno cambiato nome."
+pagine "archivi.popola#Comuni", archivi.popola
+permesso usa
+durata 5
+
+apri "archivi.popola#Comuni"
+esegui archivi.stato_popola come stato
+imposta scaricati = stato.tipologie.COMUNI
+imposta riscarica = vero
+se scaricati.righe > 0
+  chiedi riscarica si_no "L'elenco ISTAT è del {{data_it(scaricati.scaricato_il)}}. Lo riscarico?" predefinito giorni_fra(scaricati.scaricato_il, oggi()) > 90
+fine
+se riscarica
+  esegui archivi.popola_scarica percorso {nome: "comuni"} corpo {} come lavoro
+  attendi archivi.lavoro percorso {lavoro_id: lavoro.id} come lavoro finche lavoro.stato = "COMPLETATA" o lavoro.stato = "ERRORE" ogni 5 massimo 900
+  se lavoro.stato = "ERRORE"
+    fallisci "Lo scaricamento non è riuscito: {{lavoro.errore}}. L'elenco si trova su {{stato.predefiniti.pagina_istat}}."
+  fine
+fine
+esegui archivi.popola_province come p
+imposta voci = []
+per ogni r in p.regioni
+  per ogni x in r.province
+    imposta voci = voci + [{sigla: x.sigla, nome: x.nome, etichetta: "{{x.nome}} ({{x.sigla}}) – {{r.regione}}, {{x.comuni}} comuni"}]
+  fine
+fine
+scegli province "Province" da voci obbligatorio multiplo aiuto "Quelle in cui l'ente ha sedi o contratti"
+esegui archivi.popola_anteprima percorso {nome: "comuni"} corpo {province: estrai(province, "sigla")} come a
+mostra "{{a.messaggio}}."
+imposta ambiti = {}
+per ogni x in province
+  imposta nuovi_qui = 0
+  per ogni n in a.nuovi
+    se n.valori.provincia = x.sigla
+      imposta nuovi_qui = nuovi_qui + 1
+    fine
+  fine
+  se nuovi_qui > 0
+    scegli ambito_id "Ambito dei {{nuovi_qui}} comuni nuovi di {{x.nome}}" da a.ambiti valore "id" etichetta "{{voce.numero}} – {{voce.nome}}" obbligatorio predefinito a.ambito_provincia[x.sigla]
+    imposta ambiti = con(ambiti, {"{{x.sigla}}": ambito_id})
+  fine
+fine
+imposta nuovi = []
+se non vuoto(a.nuovi)
+  tabella a.nuovi titolo "Comuni nuovi" colonne {"Comune": "descrizione", "Codice ISTAT": "chiave"}
+  scegli nuovi "Comuni da aggiungere" da a.nuovi valore "chiave" etichetta "{{voce.descrizione}}" multiplo predefinito estrai(a.nuovi, "chiave")
+fine
+imposta diversi = []
+se non vuoto(a.diversi)
+  scegli diversi "Comuni da correggere" da a.diversi valore "chiave" etichetta "{{voce.presente}} → {{voce.descrizione}}" multiplo predefinito estrai(a.diversi, "chiave") aiuto "Nome o provincia diversi da quelli dell'ISTAT"
+fine
+se vuoto(nuovi) e vuoto(diversi)
+  termina "Niente da importare: {{lunghezza(a.uguali)}} comuni sono già a posto."
+fine
+esegui archivi.popola_anteprima percorso {nome: "comuni"} corpo {province: estrai(province, "sigla"), conferma: vero, nuovi: nuovi, aggiorna: diversi, ambiti: ambiti} come fatto
+apri "patrimonio.comuni"
+mostra "{{fatto.inseriti}} comuni aggiunti, {{fatto.aggiornati}} corretti."
+
+
+procedura archivi.popola.controlla_comuni
+titolo "Controlla i nomi dei comuni con l'elenco ISTAT"
+descrizione "Confronta tutti i comuni di AURA con quelli dell'ISTAT delle stesse province e corregge fusioni e denominazioni cambiate."
+pagine "archivi.popola#Comuni"
+permesso usa
+durata 2
+
+esegui archivi.popola_riferimenti come rif
+imposta province = []
+imposta senza = []
+per ogni c in rif.comuni
+  se vuoto(c.provincia)
+    imposta senza = senza + [c]
+  altrimenti se non (c.provincia in province)
+    imposta province = province + [c.provincia]
+  fine
+fine
+se non vuoto(senza)
+  tabella senza titolo "Comuni di AURA senza provincia" colonne {"Comune": "denominazione", "Codice ISTAT": "codice_istat"}
+fine
+prova
+  esegui archivi.popola_anteprima percorso {nome: "comuni"} corpo {province: province} come a
+se errore
+  termina "{{errore.messaggio}}: usa prima «Importa i comuni delle province che servono»."
+fine
+se vuoto(a.diversi)
+  termina "I {{lunghezza(a.uguali)}} comuni di AURA hanno il nome e la provincia dell'ISTAT."
+fine
+scegli diversi "Da correggere" da a.diversi valore "chiave" etichetta "{{voce.presente}} → {{voce.descrizione}}" multiplo obbligatorio predefinito estrai(a.diversi, "chiave")
+esegui archivi.popola_anteprima percorso {nome: "comuni"} corpo {province: province, conferma: vero, aggiorna: diversi} come fatto
+mostra "{{fatto.aggiornati}} comuni corretti."
+
+
+procedura archivi.popola.posizioni
+titolo "Metti sulla mappa le sedi che non hanno le coordinate"
+descrizione "Cerca i numeri civici nell'archivio nazionale ANNCSU, mostra gli abbinamenti e scrive le posizioni sicure e quelle che approvi."
+pagine "archivi.popola#Posizioni (ANNCSU)", archivi.popola
+permesso usa
+durata 6
+
+apri "archivi.popola#Posizioni (ANNCSU)"
+esegui archivi.stato_popola come stato
+imposta p = stato.predefiniti
+imposta d = stato.tipologie.POSIZIONI
+imposta riscarica = vero
+se d.righe > 0
+  chiedi riscarica si_no "Gli abbinamenti sono del {{data_it(d.scaricato_il)}}. Li rifaccio?" predefinito falso aiuto "Serve se nel frattempo hai aggiunto sedi o corretto indirizzi"
+fine
+se riscarica
+  scegli regione "Regione delle sedi" da p.regioni_anncsu valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito p.regione_anncsu aiuto "Il file di una regione è grande: lo scaricamento può durare diversi minuti"
+  esegui archivi.popola_scarica percorso {nome: "posizioni"} corpo {regione: regione, province: p.province_anncsu} come lavoro
+  attendi archivi.lavoro percorso {lavoro_id: lavoro.id} come lavoro finche lavoro.stato = "COMPLETATA" o lavoro.stato = "ERRORE" ogni 10 massimo 3600
+  se lavoro.stato = "ERRORE"
+    fallisci "Lo scaricamento non è riuscito: {{lavoro.errore}}"
+  fine
+fine
+esegui archivi.popola_anteprima percorso {nome: "posizioni"} corpo {} come a
+mostra "{{a.messaggio}}."
+imposta con_punto = []
+imposta senza_punto = []
+per ogni v in a.voci
+  se v.lat = nullo
+    imposta senza_punto = senza_punto + [v]
+  altrimenti
+    imposta con_punto = con_punto + [v]
+  fine
+fine
+se non vuoto(senza_punto)
+  tabella senza_punto titolo "Indirizzi non trovati: da correggere in Patrimonio → Sedi" colonne {"Codice": "codice", "Sede": "denominazione", "Indirizzo": "indirizzo", "Comune": "comune", "Nota": "nota"}
+fine
+se vuoto(con_punto)
+  termina "Nessuna posizione da scrivere."
+fine
+tabella con_punto titolo "Posizioni proposte" colonne {"Codice": "codice", "Sede": "denominazione", "Indirizzo": "indirizzo", "Indirizzo ANNCSU": "anncsu", "Abbinamento": "tipo_descrizione", "Avviso": "avviso"}
+scegli scelte "Posizioni da scrivere" da con_punto valore "chiave" etichetta "{{voce.codice}} {{voce.indirizzo}} → {{voce.anncsu}} ({{voce.tipo_descrizione}})" multiplo obbligatorio predefinito estrai(filtra(con_punto, "preselezionata", vero), "chiave") aiuto "Sono già scelte solo quelle con il civico esatto"
+esegui archivi.popola_anteprima percorso {nome: "posizioni"} corpo {conferma: vero, aggiorna: scelte} come fatto
+apri "patrimonio.mappa"
+mostra "Posizione scritta per {{fatto.aggiornati}} sedi: controllale sulla mappa."
+
+
+procedura archivi.popola.verifica_posizioni
+titolo "Trova le sedi segnate nel punto sbagliato"
+descrizione "Confronta le coordinate già presenti con quelle del numero civico e mostra le sedi più lontane, da correggere se vuoi."
+pagine "archivi.popola#Posizioni (ANNCSU)"
+permesso usa
+durata 2
+
+chiedi metri numero "Distanza da cui preoccuparsi (metri)" obbligatorio predefinito 200 minimo 10 massimo 50000 aiuto "Negli ospedali grandi il civico può essere lontano dal centro: alza il valore"
+prova
+  esegui archivi.popola_anteprima percorso {nome: "posizioni"} corpo {anche_con_posizione: vero} come a
+se errore
+  termina "{{errore.messaggio}}: usa prima «Metti sulla mappa le sedi che non hanno le coordinate»."
+fine
+imposta lontane = []
+imposta confrontate = 0
+per ogni v in a.voci
+  se v.distanza_m != nullo
+    imposta confrontate = confrontate + 1
+    se v.distanza_m >= metri
+      imposta lontane = lontane + [v]
+    fine
+  fine
+fine
+se vuoto(lontane)
+  termina "{{confrontate}} sedi confrontate: nessuna è a più di {{metri}} metri dal suo numero civico."
+fine
+imposta lontane = ordina(lontane, "distanza_m", vero)
+tabella lontane titolo "Sedi lontane dal loro indirizzo" colonne {"Codice": "codice", "Sede": "denominazione", "Indirizzo": "indirizzo", "Distanza m": "distanza_m", "Abbinamento": "tipo_descrizione", "Avviso": "avviso"}
+apri "patrimonio.mappa"
+scegli scelte "Quali sposto sul numero civico?" da lontane valore "chiave" etichetta "{{voce.codice}} {{voce.denominazione}}: {{voce.distanza_m}} m ({{voce.tipo_descrizione}})" multiplo aiuto "Guardale prima sulla mappa. Le altre restano dove sono"
+se vuoto(scelte)
+  termina "Non è cambiata nessuna posizione."
+fine
+esegui archivi.popola_anteprima percorso {nome: "posizioni"} corpo {anche_con_posizione: vero, conferma: vero, aggiorna: scelte} come fatto
+mostra "{{fatto.aggiornati}} sedi spostate sul loro numero civico."
+
+
+procedura archivi.popola.catasto
+titolo "Prendi le particelle di una sede dalla mappa catastale"
+descrizione "Scarica le particelle di un foglio, dice quali AURA ha già e aggiunge alla sede quelle nuove con la superficie."
+pagine "archivi.popola#Catasto", archivi.popola
+permesso usa
+durata 4
+
+apri "archivi.popola#Catasto"
+esegui archivi.stato_popola come stato
+se non stato.zornade.chiave o non stato.zornade.configurato
+  apri archivi.server_mcp
+  termina "Manca la chiave di Zornade: un amministratore la scrive in Archivi → Server MCP → Dati catastali e territoriali, poi si riparte da qui."
+fine
+esegui archivi.popola_riferimenti come rif
+scegli sede "Sede" da rif.sedi etichetta "{{voce.codice}} – {{voce.denominazione}}" obbligatorio
+scegli comune_id "Comune catastale" da rif.comuni valore "id" etichetta "{{voce.denominazione}} ({{voce.provincia}})" obbligatorio predefinito sede.comune_id
+chiedi foglio testo "Foglio" obbligatorio formato "^[0-9A-Za-z, ]+$" aiuto "Anche più d'uno, separati da virgola"
+chiedi particella testo "Particella" massimo 20 aiuto "Vuoto: tutte quelle del foglio"
+chiedi sezione testo "Sezione" massimo 10 aiuto "Solo se il comune è diviso in sezioni"
+esegui archivi.popola_scarica percorso {nome: "catasto"} corpo {comune_id: comune_id, foglio: foglio, particella: particella, sezione: sezione} come lavoro
+attendi archivi.lavoro percorso {lavoro_id: lavoro.id} come lavoro finche lavoro.stato = "COMPLETATA" o lavoro.stato = "ERRORE" ogni 5 massimo 900
+se lavoro.stato = "ERRORE"
+  fallisci "Lo scaricamento non è riuscito: {{lavoro.errore}}"
+fine
+esegui archivi.popola_anteprima percorso {nome: "catasto"} corpo {sede_id: sede.id} come a
+mostra "{{a.messaggio}}."
+imposta nuovi = []
+se non vuoto(a.nuovi)
+  scegli nuovi "Particelle da aggiungere a {{sede.codice}}" da a.nuovi valore "chiave" etichetta "{{voce.descrizione}}" multiplo aiuto "Scegli solo quelle che sono davvero della sede"
+fine
+imposta diversi = []
+se non vuoto(a.diversi)
+  scegli diversi "Particelle presenti a cui aggiungere la superficie" da a.diversi valore "chiave" etichetta "{{voce.presente}}: {{voce.differenze.superficie_catastale_mq[1]}} m²" multiplo predefinito estrai(a.diversi, "chiave")
+fine
+se vuoto(nuovi) e vuoto(diversi)
+  termina "Non è stato scritto niente."
+fine
+esegui archivi.popola_anteprima percorso {nome: "catasto"} corpo {sede_id: sede.id, conferma: vero, nuovi: nuovi, aggiorna: diversi} come fatto
+apri "patrimonio.catasto"
+mostra "{{fatto.inseriti}} particelle aggiunte, {{fatto.aggiornati}} completate. La superficie è quella geometrica della mappa, non quella della visura."
+
+
+procedura archivi.popola.contratti
+titolo "Completa i contratti con i dati di ANAC"
+descrizione "Confronta i CIG di AURA con quelli pubblicati da ANAC, riempie i campi vuoti e fa scegliere uno per uno i valori diversi."
+pagine "archivi.popola#Contratti", archivi.popola, archivi, "archivi.server_mcp#Contratti pubblici (ANAC)"
+permesso usa
+durata 6
+
+apri "archivi.popola#Contratti"
+esegui archivi.stato_popola come stato
+se stato.copia_anac = nullo e stato.tipologie.CONTRATTI.righe = 0
+  termina "Non c'è ancora nessun dato di ANAC: usa prima «Aggiorna la copia dei contratti ANAC» o «Scarica i contratti ANAC di un anno»."
+fine
+esegui archivi.popola_anteprima percorso {nome: "contratti"} corpo {} come a
+mostra "{{a.messaggio}}."
+imposta aggiorna = []
+# con la copia completa i campi vuoti e i valori diversi arrivano separati
+imposta vuoti = se_vuoto(a.mancanti, [])
+imposta righe = []
+per ogni m in vuoti + a.diversi
+  imposta campi = []
+  per ogni k in chiavi(m.differenze)
+    imposta campi = campi + ["{{k}}: {{se_vuoto(m.differenze[k][0], "vuoto")}} → {{m.differenze[k][1]}}"]
+  fine
+  imposta righe = righe + [{chiave: m.chiave, contratto: m.presente, cig: m.descrizione, campi: unisci(campi, "; "), vuoto: trova(vuoti, "chiave", m.chiave) != nullo}]
+fine
+se vuoto(righe)
+  termina "Niente da completare."
+fine
+imposta da_riempire = filtra(righe, "vuoto", vero)
+se non vuoto(da_riempire)
+  tabella da_riempire titolo "Campi vuoti che ANAC conosce" colonne {"CIG": "cig", "Contratto": "contratto", "Dati": "campi"}
+  chiedi tutti si_no "Riempio i campi vuoti di tutti i {{lunghezza(da_riempire)}} contratti?" predefinito vero aiuto "Rispondi no per sceglierli uno per uno"
+  se tutti
+    imposta aggiorna = estrai(da_riempire, "chiave")
+  altrimenti
+    scegli aggiorna "Contratti da completare" da da_riempire valore "chiave" etichetta "{{voce.contratto}}: {{voce.campi}}" multiplo
+  fine
+fine
+imposta diversi = filtra(righe, "vuoto", falso)
+se non vuoto(diversi)
+  tabella diversi titolo "Valori diversi" colonne {"CIG": "cig", "Contratto": "contratto", "AURA → ANAC": "campi"}
+  scegli cambiare "Quali valori sostituisco con quelli di ANAC?" da diversi valore "chiave" etichetta "{{voce.contratto}} – {{voce.campi}}" multiplo aiuto "ANAC può essere in ritardo o sbagliare: scegli solo quelli controllati"
+  imposta aggiorna = aggiorna + cambiare
+fine
+se vuoto(aggiorna)
+  termina "Non è cambiato niente."
+fine
+esegui archivi.popola_anteprima percorso {nome: "contratti"} corpo {conferma: vero, aggiorna: aggiorna} come fatto
+mostra "{{fatto.aggiornati}} contratti aggiornati."
+
+
+procedura archivi.popola.contratti_nuovi
+titolo "Trova i CIG dell'ente che mancano in AURA"
+descrizione "Cerca fra i CIG pubblicati da ANAC in un anno quelli che AURA non ha e crea i contratti scelti, con operatore e importi."
+pagine "archivi.popola#Contratti"
+permesso usa
+durata 5
+
+chiedi anno numero "Anno" obbligatorio predefinito anno(oggi()) - 1 minimo 2010 massimo anno(oggi())
+chiedi cerca testo "Parole dell'oggetto" massimo 200 aiuto "Per esempio «manutenzione impianti». Vuoto: tutti i CIG dell'anno, anche di altri uffici"
+prova
+  esegui archivi.popola_anteprima percorso {nome: "contratti"} corpo {anno: intero(anno), testo: cerca} come a
+se errore
+  termina "{{errore.messaggio}}: usa prima «Aggiorna la copia dei contratti ANAC»."
+fine
+se vuoto(a.nuovi)
+  termina "Nessun CIG del {{anno}} manca in AURA."
+fine
+se lunghezza(a.nuovi) > 2000
+  termina "Sono {{lunghezza(a.nuovi)}} CIG: restringi la ricerca con le parole dell'oggetto."
+fine
+tabella a.nuovi titolo "CIG che AURA non ha" colonne {"CIG": "chiave", "Oggetto": "descrizione", "Aggiudicatari": "{{unisci(voce.aggiudicatari, ", ")}}", "Operatore in AURA": "operatore"}
+scegli nuovi "Contratti da creare" da a.nuovi valore "chiave" etichetta "{{voce.descrizione}}" multiplo aiuto "Solo quelli dell'ufficio. Il codice del contratto e la cartella si sistemano poi nella scheda del contratto"
+se vuoto(nuovi)
+  termina "Nessun contratto creato: l'elenco si scarica dalla tabella."
+fine
+imposta senza_operatore = 0
+per ogni n in a.nuovi
+  se n.chiave in nuovi e non vuoto(n.aggiudicatari) e vuoto(n.operatore)
+    imposta senza_operatore = senza_operatore + 1
+  fine
+fine
+se senza_operatore > 0
+  conferma "{{senza_operatore}} contratti hanno un aggiudicatario che non è ancora fra gli operatori: nascerebbero senza operatore. Continuo? Se scegli Annulla, importa prima gli operatori."
+fine
+esegui archivi.popola_anteprima percorso {nome: "contratti"} corpo {anno: intero(anno), testo: cerca, conferma: vero, nuovi: nuovi} come fatto
+apri "contratti"
+mostra "{{fatto.inseriti}} contratti creati con sigla operatore XX: completa codice, RUP e cartella nella scheda di ognuno."
+
+
+procedura archivi.popola.scarica_anac
+titolo "Scarica i contratti ANAC di un anno"
+descrizione "Prende dagli open data di ANAC i CIG e gli aggiudicatari dell'ente per l'anno e i mesi scelti. Serve se non c'è la copia completa."
+pagine "archivi.popola#Contratti", "archivi.popola#Operatori"
+permesso usa
+durata 10
+
+esegui archivi.stato_popola come stato
+se stato.copia_anac != nullo
+  conferma "C'è già la copia completa di ANAC ({{stato.copia_anac.cig}} CIG), che si aggiorna da sola e viene prima. Scarico lo stesso l'anno?"
+fine
+chiedi anno numero "Anno" obbligatorio predefinito stato.predefiniti.anno minimo 2010 massimo anno(oggi())
+scegli mesi "Mesi" da [{n: 1, etichetta: "Gennaio"}, {n: 2, etichetta: "Febbraio"}, {n: 3, etichetta: "Marzo"}, {n: 4, etichetta: "Aprile"}, {n: 5, etichetta: "Maggio"}, {n: 6, etichetta: "Giugno"}, {n: 7, etichetta: "Luglio"}, {n: 8, etichetta: "Agosto"}, {n: 9, etichetta: "Settembre"}, {n: 10, etichetta: "Ottobre"}, {n: 11, etichetta: "Novembre"}, {n: 12, etichetta: "Dicembre"}] valore "n" multiplo aiuto "Vuoto: tutto l'anno. Ogni mese è un file di 30-120 MB"
+chiedi cf testo "Codice fiscale dell'ente" obbligatorio predefinito stato.predefiniti.codice_fiscale formato "^[0-9A-Za-z]{11,16}$"
+esegui archivi.popola_scarica percorso {nome: "contratti"} corpo {anno: intero(anno), mesi: mesi, codice_fiscale: cf} come lavoro
+mostra "Scaricamento avviato: può durare a lungo. Puoi chiudere e riprendere la procedura da Strumenti → Macro → Esecuzioni."
+attendi archivi.lavoro percorso {lavoro_id: lavoro.id} come lavoro finche lavoro.stato = "COMPLETATA" o lavoro.stato = "ERRORE" ogni 30 massimo 14400
+se lavoro.stato = "ERRORE"
+  fallisci "Lo scaricamento non è riuscito: {{lavoro.errore}}"
+fine
+esegui archivi.popola_anteprima percorso {nome: "operatori"} corpo {} come o1
+esegui archivi.popola_anteprima percorso {nome: "contratti"} corpo {} come c1
+mostra "{{o1.messaggio}}."
+mostra "{{c1.messaggio}}."
+mostra "Prima importa gli operatori, poi completa i contratti."
+
+
+procedura archivi.popola.operatori
+titolo "Aggiungi gli operatori economici che hanno vinto le gare"
+descrizione "Prende da ANAC gli aggiudicatari dei CIG dell'ente, aggiunge quelli che mancano e completa partita IVA e codice fiscale."
+pagine "archivi.popola#Operatori", archivi.popola, "archivi.popola#Contratti"
+permesso usa
+durata 3
+
+apri "archivi.popola#Operatori"
+prova
+  esegui archivi.popola_anteprima percorso {nome: "operatori"} corpo {} come a
+se errore
+  termina "{{errore.messaggio}}: usa «Aggiorna la copia dei contratti ANAC» o «Scarica i contratti ANAC di un anno»."
+fine
+mostra "{{a.messaggio}}."
+imposta nuovi = []
+se non vuoto(a.nuovi)
+  tabella a.nuovi titolo "Operatori nuovi" colonne {"Operatore": "descrizione", "Tipo": "tipo", "CIG": "{{unisci(voce.cig, ", ")}}"}
+  se lunghezza(a.nuovi) > 2000
+    imposta nuovi = "tutti"
+    conferma "Sono {{lunghezza(a.nuovi)}}: li aggiungo tutti?"
+  altrimenti
+    scegli nuovi "Operatori da aggiungere" da a.nuovi valore "chiave" etichetta "{{voce.descrizione}}" multiplo predefinito estrai(a.nuovi, "chiave") aiuto "Togli le persone fisiche o gli operatori che non ti servono"
+  fine
+fine
+imposta diversi = []
+se non vuoto(a.diversi)
+  imposta righe = []
+  per ogni v in a.diversi
+    imposta campi = []
+    per ogni k in chiavi(v.differenze)
+      imposta campi = campi + ["{{k}}: {{se_vuoto(v.differenze[k][0], "vuoto")}} → {{v.differenze[k][1]}}"]
+    fine
+    imposta righe = righe + [{chiave: v.chiave, etichetta: "{{v.presente}} – {{unisci(campi, "; ")}}"}]
+  fine
+  scegli diversi "Operatori presenti da aggiornare" da righe valore "chiave" multiplo aiuto "Denominazione cambiata, partita IVA o codice fiscale mancanti"
+fine
+se vuoto(nuovi) e vuoto(diversi)
+  termina "Niente da scrivere."
+fine
+esegui archivi.popola_anteprima percorso {nome: "operatori"} corpo {conferma: vero, nuovi: nuovi, aggiorna: diversi} come fatto
+mostra "{{fatto.inseriti}} operatori aggiunti, {{fatto.aggiornati}} aggiornati. Ora si possono completare i contratti."

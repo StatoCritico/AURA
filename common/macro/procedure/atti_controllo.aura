@@ -1,0 +1,185 @@
+# Atti → Controllo atti: controlli singoli e in serie, esiti e verbali.
+
+procedura atti.controllo.nuovo
+titolo "Controlla un atto già scritto"
+descrizione "Carica il file, sceglie le checklist giuste, aspetta la verifica e mostra che cosa non torna, con il verbale da scaricare."
+pagine atti.controllo, atti
+permesso usa
+durata 5
+
+carica documento "L'atto da controllare" tipi "pdf, odt, docx, doc" obbligatorio
+chiedi titolo testo "Titolo del controllo" obbligatorio minimo 3 massimo 255 predefinito documento.nome aiuto "Serve a ritrovarlo nell'elenco"
+chiedi data_adozione data "Data di adozione dell'atto" obbligatorio predefinito oggi() aiuto "Le norme si controllano nel testo in vigore in questo giorno"
+chiedi numero testo "Numero di registro"
+esegui norme.tipologie come tipologie
+imposta unica = nullo
+se lunghezza(tipologie) = 1
+  imposta unica = tipologie[0].codice
+fine
+scegli tipologia "Tipo di atto" da tipologie valore "codice" etichetta "{{voce.descrizione}}" predefinito unica aiuto "Vuoto: si controllano solo norme citate, segnaposto e dati personali"
+imposta modello = nullo
+imposta moduli = []
+se non vuoto(tipologia)
+  esegui modelli.elenco come tutti
+  scegli modello "A quale modello assomiglia?" da filtra(tutti, "tipologia_atto", tipologia) etichetta "{{voce.titolo}}" aiuto "Aggiunge la checklist di quel modello. Vuoto: solo quella generale"
+  se non vuoto(modello.specificita)
+    scegli moduli "Ha anche queste caratteristiche?" da modello.specificita etichetta "{{se_vuoto(voce.etichetta, voce.codice)}}" multiplo
+  fine
+fine
+esegui controllo.crea_controllo modulo {titolo: titolo, data_adozione: data_adozione, tipologia_atto: tipologia, modello: modello.codice, moduli: unisci(estrai(moduli, "codice"), ","), numero_registro: numero} file {file: documento} come nuovo
+chiama atti.controllo.esiti con {controllo: nuovo}
+
+
+procedura atti.controllo.esiti
+titolo "Leggi l'esito di un controllo e scarica il verbale"
+descrizione "Mostra i punti non conformi o dubbi, le norme citate da correggere e prepara il verbale. La decisione finale resta tua."
+pagine atti.controllo
+permesso mostra
+durata 3
+parametri controllo
+
+se vuoto(controllo)
+  esegui controllo.elenco_controlli come tutti
+  se vuoto(tutti)
+    termina "Nessun controllo ancora fatto: usa «Controlla un atto già scritto»."
+  fine
+  scegli controllo "Quale controllo?" da tutti etichetta "{{voce.titolo}} – {{data_it(voce.created_at)}} ({{voce.atto.stato}})" obbligatorio
+fine
+esegui verifiche.elenco parametri {atto_controllato_id: controllo.atto.id} come verifiche
+se vuoto(verifiche)
+  termina "Per questo atto non c'è nessuna verifica: rilanciala con «Riprendi i controlli fermi»."
+fine
+prova
+  attendi verifiche.dettaglio percorso {verifica_id: verifiche[0].id} come v finche v.stato = "COMPLETATA" o v.stato = "ERRORE" ogni 10 massimo 1200
+se errore
+  termina "La verifica è ancora in corso: torna qui fra qualche minuto."
+fine
+se v.stato = "ERRORE"
+  fallisci "La verifica non è riuscita: {{v.errore}}. Rilanciala con «Riprendi i controlli fermi»."
+fine
+imposta esiti = se_vuoto(v.esito_finale, v.esito_automatico)
+imposta punti = []
+imposta conformi = 0
+per ogni p in esiti
+  se p.esito = "CONFORME"
+    imposta conformi = conformi + 1
+  altrimenti se p.esito != "NON_APPLICABILE"
+    imposta punti = punti + [con(p, {perche: se_vuoto(p.motivazione, p.nota)})]
+  fine
+fine
+imposta norme = []
+per ogni r in v.esito_riferimenti.riferimenti
+  se non vuoto(r.avvisi)
+    imposta norme = norme + [{citazione: se_vuoto(r.citazione, r.testo), avvisi: unisci(r.avvisi, "; ")}]
+  fine
+fine
+mostra "Conformi: {{conformi}}. Da guardare: {{lunghezza(punti)}} controlli e {{lunghezza(norme)}} norme citate."
+se non vuoto(punti)
+  tabella punti titolo "Controlli da guardare" colonne {"Checklist": "scheda_titolo", "Controllo": "titolo", "Esito": "esito", "Perché": "perche"}
+fine
+se non vuoto(norme)
+  tabella norme titolo "Norme citate da controllare" colonne {"Citazione": "citazione", "Avviso": "avvisi"}
+fine
+scegli formato "Scarico il verbale?" da [{codice: "no", nome: "No"}, {codice: "pdf", nome: "PDF"}, {codice: "docx", nome: "Word"}, {codice: "odt", nome: "OpenDocument"}] valore "codice" etichetta "{{voce.nome}}" predefinito "no"
+se non vuoto(formato) e formato != "no"
+  prova
+    esegui verifiche.verbale percorso {verifica_id: v.id} parametri {formato: formato} come verbale
+    scarica verbale
+  se errore
+    avviso "Verbale non scaricato: {{errore.messaggio}}"
+  fine
+fine
+apri "atti.controllo"
+se vuoto(v.esito_finale)
+  mostra "Gli esiti sono una proposta: apri il controllo, conferma o correggi ogni punto e scrivi le conclusioni."
+fine
+
+
+procedura atti.controllo.serie
+titolo "Controlla più atti insieme"
+descrizione "Carica una serie di file dello stesso tipo e avvia un controllo per ognuno, con le stesse checklist."
+pagine atti.controllo
+permesso usa
+durata 4
+
+carica documenti "Gli atti da controllare" tipi "pdf, odt, docx, doc" multiplo obbligatorio aiuto "Dello stesso tipo: per tutti valgono le stesse checklist"
+chiedi stessa si_no "Hanno tutti la stessa data di adozione?" predefinito vero
+imposta giorno = oggi()
+se stessa
+  chiedi giorno data "Data di adozione" obbligatorio predefinito oggi()
+fine
+esegui norme.tipologie come tipologie
+scegli tipologia "Tipo di atto" da tipologie valore "codice" etichetta "{{voce.descrizione}}" aiuto "Vuoto: si controllano solo norme citate, segnaposto e dati personali"
+imposta modello = nullo
+se non vuoto(tipologia)
+  esegui modelli.elenco come tutti
+  scegli modello "A quale modello assomigliano?" da filtra(tutti, "tipologia_atto", tipologia) valore "codice" etichetta "{{voce.titolo}}"
+fine
+imposta esiti = []
+per ogni f in documenti
+  imposta data_atto = giorno
+  se non stessa
+    chiedi data_atto data "Data di adozione di «{{f.nome}}»" obbligatorio predefinito oggi()
+  fine
+  prova
+    esegui controllo.crea_controllo modulo {titolo: f.nome, data_adozione: data_atto, tipologia_atto: tipologia, modello: modello} file {file: f} come c
+    imposta esiti = esiti + [{file: f.nome, esito: "avviato"}]
+  se errore
+    imposta esiti = esiti + [{file: f.nome, esito: errore.messaggio}]
+  fine
+fine
+tabella esiti titolo "Controlli avviati" colonne {"File": "file", "Esito": "esito"}
+apri "atti.controllo"
+mostra "{{lunghezza(filtra(esiti, "esito", "avviato"))}} controlli avviati su {{lunghezza(documenti)}}. Quando hanno finito li trovi con «Quali controlli aspettano una decisione»."
+
+
+procedura atti.controllo.da_decidere
+titolo "Quali controlli aspettano una decisione"
+descrizione "Elenca i controlli non chiusi, da quanti giorni sono aperti e quali si sono fermati per un errore."
+pagine atti.controllo
+permesso mostra
+durata 1
+
+esegui controllo.elenco_controlli come tutti
+imposta stati = {IN_CONVERSIONE: "In lettura", IN_ANALISI: "In verifica", ANALIZZATO: "Pronto: decidi tu", IN_REVISIONE: "Decisione iniziata", ERRORE_CONVERSIONE: "Il file non si legge", DA_ANALIZZARE: "In coda"}
+imposta righe = []
+per ogni c in ordina(tutti, "created_at")
+  se c.atto.stato != "CHIUSO"
+    imposta righe = righe + [{titolo: c.titolo, numero: c.atto.numero_registro, adozione: c.atto.data_adozione, giorni: giorni_fra(c.created_at, oggi()), stato: se_vuoto(stati[c.atto.stato], c.atto.stato)}]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun controllo aperto: {{lunghezza(tutti)}} controlli, tutti chiusi."
+fine
+tabella righe titolo "Controlli aperti" colonne {"Controllo": "titolo", "N. di registro": "numero", "Adottato il": "{{data_it(voce.adozione)}}", "Aperto da giorni": "giorni", "Situazione": "stato"}
+apri "atti.controllo"
+mostra "{{lunghezza(filtra(righe, "stato", "Pronto: decidi tu"))}} pronti per la decisione, {{lunghezza(righe)}} aperti in tutto."
+
+
+procedura atti.controllo.riprendi
+titolo "Riprendi i controlli fermi"
+descrizione "Trova gli atti con la lettura o la verifica fallita e le rilancia; se il file non si legge propone di sostituirlo."
+pagine atti.controllo
+permesso usa
+durata 2
+
+esegui controllo.elenco_controlli come tutti
+imposta fermi = []
+per ogni c in tutti
+  se non vuoto(c.atto) e c.atto.stato != "CHIUSO"
+    esegui verifiche.elenco parametri {atto_controllato_id: c.atto.id} come v
+    se vuoto(v) o v[0].stato = "ERRORE" o c.atto.stato = "ERRORE_CONVERSIONE"
+      imposta fermi = fermi + [{id: c.atto.id, titolo: c.titolo, errore: se_vuoto(v[0].errore, "il file non si è letto")}]
+    fine
+  fine
+fine
+se vuoto(fermi)
+  termina "Nessun controllo fermo."
+fine
+tabella fermi titolo "Controlli fermi" colonne {"Controllo": "titolo", "Errore": "errore"}
+scegli scelti "Quali rilancio?" da fermi etichetta "{{voce.titolo}}" multiplo obbligatorio predefinito fermi
+per ogni f in scelti
+  esegui verifiche.richiedi corpo {atto_controllato_id: f.id} come rilanciata
+fine
+apri "atti.controllo"
+mostra "{{lunghezza(scelti)}} verifiche rilanciate. Se un file torna in errore, eliminane il controllo e ricaricalo in PDF con testo o in Word."

@@ -1,0 +1,211 @@
+# Sedi e padiglioni in costruzione (progettazione/aura_sedi_costruzione.md): si usano in tutte le pagine, ma restano fuori dalle rendicontazioni.
+
+procedura patrimonio.sedi.apri_cantiere
+titolo "Registra una sede nuova in costruzione"
+descrizione "Crea la sede e la segna in costruzione: si usa subito in tutte le pagine di AURA, ma resta fuori da trasparenza, Regione, ARERA e documento SGSA finché non chiudi il cantiere."
+pagine patrimonio.sedi, "patrimonio.sedi#Immobili", patrimonio.rendicontazioni, patrimonio
+permesso usa
+durata 4
+
+apri "patrimonio.sedi"
+esegui patrimonio.voci percorso {tabella: "ambiti"} parametri {limite: 5000} come ambiti
+scegli ambito_id "Ambito" da ambiti.voci valore "id" obbligatorio
+esegui patrimonio.scheda percorso {tabella: "ambiti", id_: ambito_id} come ambito
+imposta libero = falso
+mentre non libero
+  chiedi codice testo "Codice della nuova sede" obbligatorio formato "^[1-9][0-9]?[A-Z0-9]{3}$" aiuto "{{ambito.riga.numero}} (il numero dell'ambito) e tre lettere maiuscole o cifre"
+  se "{{codice}}" != "{{ambito.riga.numero}}{{codice[-3]}}{{codice[-2]}}{{codice[-1]}}"
+    avviso "Il codice {{codice}} non va bene: per l'ambito {{ambito.riga.nome}} deve cominciare con {{ambito.riga.numero}}."
+  altrimenti
+    esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.codice": codice, storico: 1} come uguali
+    imposta libero = uguali.totale = 0
+    se non libero
+      avviso "Il codice {{codice}} è già della sede «{{uguali.righe[0].denominazione}}»: scegline un altro."
+    fine
+  fine
+fine
+chiedi nome testo "Denominazione" obbligatorio massimo 200
+scegli categoria "Categoria" da ["ospedale", "distretto", "supporto", "territorio"]
+esegui patrimonio.voci percorso {tabella: "comuni"} parametri {"f.ambito_id": ambito_id, limite: 5000} come comuni
+scegli comune_id "Comune" da comuni.voci valore "id"
+chiedi indirizzo testo "Indirizzo del cantiere"
+chiedi fine_lavori data "Fine lavori prevista" minimo oggi() aiuto "Facoltativa e solo informativa: a quella data la sede non entra da sola nelle rendicontazioni"
+chiedi posizione testo "Posizione sulla mappa" formato "^[34][0-9]\.[0-9]{4,12}, ?1?[0-9]\.[0-9]{4,12}$" aiuto "Facoltativa. Latitudine e longitudine separate da una virgola, con almeno quattro decimali: 44.12345, 12.12345. Si copiano dalla mappa con il tasto destro"
+imposta punto = dividi(posizione, ",")
+
+conferma "Creo la sede {{codice}} – {{nome}} e la segno in costruzione?"
+esegui patrimonio.crea percorso {tabella: "sedi"} corpo {codice: codice, denominazione: nome, tipo: "edificio", categoria: categoria, ambito_id: ambito_id, comune_id: comune_id, indirizzo: indirizzo, latitudine: punto[0], longitudine: punto[1], in_costruzione: vero, fine_lavori_prevista: fine_lavori} come sede
+mostra "Sede {{codice}} – {{nome}} creata in costruzione. Puoi già collegarle contratti, contatori, impianti e attività antincendio."
+mostra "A fine lavori usa la procedura «Chiudi il cantiere»: controlla i dati che mancano e la fa entrare nelle rendicontazioni."
+
+
+procedura patrimonio.sedi.segna_costruzione
+titolo "Segna sedi esistenti come in costruzione"
+descrizione "Mette il segno «In costruzione» su una o più sedi già registrate: restano utilizzabili ovunque, ma escono dalle rendicontazioni da subito."
+pagine patrimonio.sedi, patrimonio.rendicontazioni, "patrimonio.sedi#Immobili"
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.dismessa": "0", "f.in_costruzione": "0", per_pagina: 1000, ordina: "codice"} come sedi
+imposta possibili = filtra(sedi.righe, "tipo", "edificio") + filtra(sedi.righe, "tipo", "terreno")
+se vuoto(possibili)
+  termina "Non ci sono sedi da segnare: sono tutte dismesse o già in costruzione."
+fine
+scegli scelte "Sedi da segnare in costruzione" da possibili etichetta "{{voce.codice}} – {{voce.denominazione}}" multiplo obbligatorio
+chiedi fine_lavori data "Fine lavori prevista" aiuto "Facoltativa, uguale per tutte le sedi scelte"
+tabella scelte titolo "Escono dalle rendicontazioni" colonne {"Codice": "codice", "Denominazione": "denominazione", "Indirizzo": "indirizzo"}
+conferma "Segno in costruzione {{lunghezza(scelte)}} sedi? Con loro escono dalle rendicontazioni anche i loro padiglioni, impianti, contatori e strutture antincendio."
+per ogni s in scelte
+  esegui patrimonio.modifica percorso {tabella: "sedi", id_: s.id} corpo {in_costruzione: vero, fine_lavori_prevista: fine_lavori}
+fine
+apri "patrimonio.sedi"
+mostra "Fatto: {{unisci(estrai(scelte, "codice"), ", ")}} in costruzione. Le rendicontazioni già fatte e i documenti firmati restano com'erano."
+
+
+procedura patrimonio.padiglioni.segna_costruzione
+titolo "Segna un padiglione come in costruzione"
+descrizione "Il padiglione si usa ovunque, ma lui e ciò che gli è collegato escono dalle rendicontazioni; la sede ci resta. Con la fine lavori, AURA avvisa il RUP quando passa."
+pagine patrimonio.padiglioni
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "padiglioni"} parametri {"f.in_costruzione": "0", per_pagina: 1000, ordina: "codice"} come padiglioni
+se vuoto(padiglioni.righe)
+  termina "Non ci sono padiglioni da segnare."
+fine
+scegli scelte "Padiglioni da segnare in costruzione" da padiglioni.righe etichetta "{{voce.codice}} – {{voce.nome}}" multiplo obbligatorio
+chiedi fine_lavori data "Fine lavori prevista" aiuto "Facoltativa, uguale per tutti quelli scelti"
+conferma "Segno in costruzione {{lunghezza(scelte)}} padiglioni? Escono dalle rendicontazioni con i loro contatori, impianti, APE, attività e strutture. La superficie della sede resta quella intera."
+per ogni p in scelte
+  esegui patrimonio.modifica percorso {tabella: "padiglioni", id_: p.id} corpo {in_costruzione: vero, fine_lavori_prevista: fine_lavori}
+fine
+apri "patrimonio.padiglioni"
+mostra "Fatto: {{unisci(estrai(scelte, "codice"), ", ")}} in costruzione."
+
+
+procedura patrimonio.sedi.chiudi_cantiere
+titolo "Chiudi il cantiere di una sede o di un padiglione"
+descrizione "Controlla che cosa manca (indirizzo, comune, posizione, superficie, possesso, catasto), fa completare i dati e toglie il segno «In costruzione»: da quel momento entra nelle rendicontazioni."
+pagine patrimonio.rendicontazioni, patrimonio.sedi, patrimonio.padiglioni, "patrimonio.sedi#Immobili", patrimonio
+permesso usa
+durata 5
+
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.in_costruzione": "1", per_pagina: 1000, ordina: "codice"} come sedi
+esegui patrimonio.elenco percorso {tabella: "padiglioni"} parametri {"f.in_costruzione": "1", per_pagina: 1000, ordina: "codice"} come padiglioni
+imposta cantieri = []
+per ogni x in sedi.righe
+  imposta cantieri = cantieri + [con(x, {tabella: "sedi", chiave: "sede-{{x.id}}", descritto: "{{x.codice}} – {{x.denominazione}}"})]
+fine
+per ogni x in padiglioni.righe
+  imposta cantieri = cantieri + [con(x, {tabella: "padiglioni", chiave: "padiglione-{{x.id}}", descritto: "Padiglione {{x.codice}} – {{x.nome}}"})]
+fine
+se vuoto(cantieri)
+  termina "Nessuna sede e nessun padiglione è in costruzione."
+fine
+scegli cantiere "Cantiere con i lavori finiti" da cantieri etichetta "{{voce.descritto}}" valore "chiave" obbligatorio
+imposta s = trova(cantieri, "chiave", cantiere)
+imposta sede = s.tabella = "sedi"
+imposta dati = {in_costruzione: falso, fine_lavori_prevista: nullo}
+
+se vuoto(s.indirizzo)
+  chiedi indirizzo testo "Indirizzo" aiuto "Manca nella scheda. Vuoto: lo completi dopo"
+  imposta dati = con(dati, {indirizzo: indirizzo})
+fine
+se sede e vuoto(s.comune_id)
+  esegui patrimonio.voci percorso {tabella: "comuni"} parametri {"f.ambito_id": s.ambito_id, limite: 5000} come comuni
+  scegli comune_id "Comune" da comuni.voci valore "id"
+  imposta dati = con(dati, {comune_id: comune_id})
+fine
+se sede e (vuoto(s.latitudine) o vuoto(s.longitudine))
+  chiedi posizione testo "Posizione sulla mappa" formato "^[34][0-9]\.[0-9]{4,12}, ?1?[0-9]\.[0-9]{4,12}$" aiuto "Latitudine e longitudine separate da una virgola, con almeno quattro decimali: 44.12345, 12.12345"
+  se non vuoto(posizione)
+    imposta punto = dividi(posizione, ",")
+    imposta dati = con(dati, {latitudine: punto[0], longitudine: punto[1]})
+  fine
+fine
+se vuoto(s.superficie_interna_mq) e (non sede o s.tipo = "edificio")
+  chiedi superficie_interna_mq numero "Superficie interna in m²" minimo 1 aiuto "Quella del progetto finale o del rilievo"
+  imposta dati = con(dati, {superficie_interna_mq: superficie_interna_mq})
+fine
+se sede e vuoto(s.categoria)
+  scegli categoria "Categoria" da ["ospedale", "distretto", "supporto", "territorio", "terreno"]
+  imposta dati = con(dati, {categoria: categoria})
+fine
+se sede e vuoto(s.possesso)
+  scegli possesso "Possesso" da ["proprieta", "indisponibile", "locazione", "comodato", "concessione"]
+  imposta dati = con(dati, {possesso: possesso})
+fine
+
+imposta finale = con(s, dati)
+imposta mancano = []
+imposta campi = [{campo: "indirizzo", nome: "indirizzo"}, {campo: "superficie_interna_mq", nome: "superficie interna"}]
+se sede
+  imposta campi = campi + [{campo: "comune_id", nome: "comune"}, {campo: "latitudine", nome: "posizione sulla mappa"}, {campo: "categoria", nome: "categoria"}, {campo: "possesso", nome: "possesso"}]
+fine
+per ogni c in campi
+  se vuoto(finale[c.campo]) e (c.campo != "superficie_interna_mq" o non sede o s.tipo = "edificio")
+    imposta mancano = mancano + [{dato: c.nome, dove: "Patrimonio → Sedi o Padiglioni, nella scheda"}]
+  fine
+fine
+se sede
+  esegui patrimonio.elenco percorso {tabella: "catasto"} parametri {"f.sede_id": s.id, per_pagina: 1} come catasto
+  se catasto.totale = 0
+    imposta mancano = mancano + [{dato: "unità catastali", dove: "Patrimonio → Identifica o Catasto"}]
+  fine
+fine
+se vuoto(mancano)
+  mostra "I dati sono completi."
+altrimenti
+  tabella mancano titolo "Manca ancora" colonne {"Dato": "dato", "Dove si scrive": "dove"}
+  avviso "Puoi chiudere il cantiere lo stesso: decidi tu. I dati mancanti si completano anche dopo."
+fine
+conferma "Tolgo il segno «In costruzione» a {{s.descritto}}? Da adesso entra nelle rendicontazioni. Dati ancora da completare: {{lunghezza(mancano)}}." come procedo
+se non procedo
+  imposta soli_dati = {}
+  per ogni k in chiavi(dati)
+    se k != "in_costruzione" e k != "fine_lavori_prevista" e non vuoto(dati[k])
+      imposta soli_dati = con(soli_dati, {"{{k}}": dati[k]})
+    fine
+  fine
+  se non vuoto(soli_dati)
+    esegui patrimonio.modifica percorso {tabella: s.tabella, id_: s.id} corpo soli_dati
+  fine
+  termina "Resta in costruzione; i dati che hai scritto sono salvati."
+fine
+esegui patrimonio.modifica percorso {tabella: s.tabella, id_: s.id} corpo dati
+se sede
+  apri "patrimonio.sedi"
+altrimenti
+  apri "patrimonio.padiglioni"
+fine
+mostra "Cantiere chiuso: {{s.descritto}} entra nelle rendicontazioni da oggi. Quelle degli anni passati non si ricalcolano."
+
+
+procedura patrimonio.sedi.elenco_costruzione
+titolo "Elenco delle sedi e dei padiglioni in costruzione"
+descrizione "Tutte le sedi e i padiglioni in costruzione con la fine lavori prevista e i giorni che mancano, e le rendicontazioni da cui sono escluse."
+pagine patrimonio.rendicontazioni, patrimonio.sedi, patrimonio.mappa, "patrimonio.sedi#Immobili"
+permesso mostra
+durata 1
+
+esegui patrimonio.sedi_in_costruzione come esito
+se non esito.attiva
+  termina "Le sedi in costruzione non sono ancora installate in questo AURA: manca la migrazione 0231."
+fine
+se vuoto(esito.sedi) e vuoto(esito.padiglioni)
+  mostra "Nessuna sede e nessun padiglione è in costruzione."
+altrimenti
+  imposta righe = []
+  per ogni s in esito.sedi + esito.padiglioni
+    imposta giorni = "senza data"
+    se non vuoto(s.fine_lavori_prevista)
+      imposta giorni = giorni_fra(oggi(), s.fine_lavori_prevista)
+      se giorni < 0
+        imposta giorni = "passata da {{assoluto(giorni)}} giorni"
+      fine
+    fine
+    imposta righe = righe + [con(s, {giorni: giorni})]
+  fine
+  tabella righe titolo "In costruzione" colonne {"Codice": "codice", "Denominazione": "denominazione", "Fine lavori prevista": "{{data_it(voce.fine_lavori_prevista)}}", "Giorni che mancano": "giorni"}
+fine
+tabella filtra(esito.rendicontazioni, "decisione", "esclusa") titolo "Rendicontazioni che le escludono" colonne {"Rendicontazione": "nome", "Perché": "motivo"}

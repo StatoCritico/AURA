@@ -59,7 +59,9 @@ NOME_CODICE = {ELETTRICITA: "POD", GAS: "PDR"}
 STATI_CONTATORE = ("attivo", "cessato")
 ACCISE = ("Ordinarie", "Agevolate", "Esente")
 FONTI_SINCRONIZZAZIONE = ("manuale", "elyx", "ento")
-STATI_CONVENZIONE = ("in adesione", "attiva", "scaduta", "chiusa")
+IN_ADESIONE, SCADUTA = "in adesione", "scaduta"
+APERTE = (IN_ADESIONE, "attiva")
+STATI_CONVENZIONE = (*APERTE, SCADUTA, "chiusa")
 TIPI_PREZZO = ("Fisso", "Variabile", "Misto")
 CLASSI_TENSIONE = ("BT", "MT", "AT")  # moduli_adesione.classe_tensione
 
@@ -230,6 +232,8 @@ async def prepara(sessione, tabella: str, valori: dict[str, Any], attuale=None) 
     elif tabella == "energia_convenzioni":
         if v("data_inizio") and v("data_fine") and v("data_fine") < v("data_inizio"):
             raise RegolaViolata("La fine della fornitura è prima dell'inizio")
+        if v("data_fine") and v("data_fine") < date.today() and (v("stato") or IN_ADESIONE) in APERTE:
+            valori["stato"] = SCADUTA
         if v("classe_tensione") and v("vettore") != ELETTRICITA:
             raise RegolaViolata("La classe di tensione vale solo per una convenzione di energia elettrica")
         if valori.get("contratto"):
@@ -242,6 +246,16 @@ async def prepara(sessione, tabella: str, valori: dict[str, Any], attuale=None) 
         if c != z:
             raise RegolaViolata(f"Il contatore è di {str(c).lower()} e la convenzione di {str(z).lower()}")
     return valori
+
+
+async def scadi_convenzioni(sessione, oggi: date | None = None) -> int:
+    """Le convenzioni finite passano a «scaduta» da sole, senza conferma (decisione dell'utente, 30/12/2026): il worker lo
+    chiama una volta al giorno. Il giorno della fine la convenzione vale ancora."""
+    righe = (await sessione.scalars(select(Convenzione).where(
+        Convenzione.valido_al.is_(None), Convenzione.stato.in_(APERTE), Convenzione.data_fine < (oggi or date.today())))).all()  # fmt: skip
+    for z in righe:
+        z.stato, z.modificato_da = SCADUTA, "aura"
+    return len(righe)
 
 
 def codice_punto(vettore: str | None, codice: Any) -> str:

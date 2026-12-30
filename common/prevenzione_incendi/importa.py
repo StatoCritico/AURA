@@ -87,7 +87,7 @@ class Colonna:
 
 
 _AIUTI_RIF = {
-    "sede_id": "Codice di 4 caratteri della sede", "padiglione_id": "Codice del padiglione",
+    "sede_id": "Codice della sede (1ABC, 12ABC)", "padiglione_id": "Codice del padiglione",
     "struttura_id": "Nome nel documento, come nel foglio Strutture", "lotto_id": "Nome del lotto, come nel foglio Lotti",
     "finanziamento_id": "Nome o codice, come nel foglio Finanziamenti", "contratto_id": "Codice del contratto",
     "edizione_id": "Anno e revisione, es. 2026 – 00", "attivita_id": "Codice dell'elenco DPR 151, es. 74.1.A",
@@ -120,7 +120,7 @@ def modello_xlsx() -> bytes:
     guida.title = LEGGIMI
     for r in ("Compila solo i fogli che ti servono; gli altri lasciali vuoti.",
               "Le colonne con * sono obbligatorie per le righe nuove. Il commento di ogni titolo dice che cosa scrivere.",
-              "Sede: il codice di 4 caratteri. Struttura: lo stesso nome del foglio Strutture.",
+              "Sede: il suo codice (1ABC, 12ABC). Struttura: lo stesso nome del foglio Strutture.",
               "Date gg/mm/aaaa, percentuali da 0 a 100, sì/no nelle caselle a due scelte.",
               "Prima di salvare AURA mostra un'anteprima. Reimportando il file le righe già presenti si aggiornano;",
               "una cella vuota lascia il valore che c'è in AURA."):  # fmt: skip
@@ -261,7 +261,7 @@ class _Giro:
 
             self.padiglioni[sede_id] = {}
             for p in await padiglioni_di(self.sessione, sede_id):
-                for k in (p.codice, p.codice[4:], p.nome):
+                for k in (p.codice, p.codice[-3:], p.nome):
                     if k:
                         self.padiglioni[sede_id].setdefault(norma(k), p.id)
         id_ = self.padiglioni.get(sede_id, {}).get(norma(re.split(r"\s+–\s+", testo)[0]))

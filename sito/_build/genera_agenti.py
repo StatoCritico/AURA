@@ -15,7 +15,7 @@ Fonti:
     (fasi 00-99), common/config.py (limiti MCP), CHANGELOG.md (versione)
 
 Segnaposti nei testi fissi: {{MENU}}, {{MENU_UTENTE}}, {{FASI}}, {{STRUMENTI_MCP}}, {{MCP_LIMITE}},
-{{MCP_FINESTRA}}, {{IN_ARRIVO}}, {{MAPPA_SITO}}, {{FONTI}}, {{INDICE}}, {{DATA}}, {{VERSIONE}}, {{BASE_URL}},
+{{MCP_FINESTRA}}, {{IN_ARRIVO}}, {{PROCEDURE}}, {{PROCEDURE_TOTALE}}, {{MAPPA_SITO}}, {{FONTI}}, {{INDICE}}, {{DATA}}, {{VERSIONE}}, {{BASE_URL}},
 {{REPO}}, {{EUGENIO}}, {{PSEUDOMANIA}}. Collegamenti interni con @/percorso#ancora: diventano URL assoluti e
 vengono controllati (file e ancora devono esistere tra le pagine generate).
 """
@@ -462,6 +462,7 @@ def genera(modulo, pagine, menu, scritte):
         "MENU": sez_menu(menu), "MENU_UTENTE": sez_menu_utente(menu, scritte),
         "FASI": sez_fasi(elenco_fasi, gruppi_fasi),
         "STRUMENTI_MCP": sez_strumenti(strumenti, menu),
+        "PROCEDURE": g.genera_procedure.in_breve(g.PROCEDURE), "PROCEDURE_TOTALE": str(len(g.PROCEDURE.tutte)),
         "IN_ARRIVO": sez_in_arrivo(menu), "MAPPA_SITO": sez_mappa(pagine, menu),
         "FONTI": sez_fonti(fonti, menu, len(strumenti or []), pagine),
     }

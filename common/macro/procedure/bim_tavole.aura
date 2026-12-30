@@ -1,0 +1,379 @@
+# BIM → Tavole: serie, stampe e cartigli. Il disegno dei PDF lo fa il visualizzatore nella pagina: qui si prepara, si controlla e si ristampa
+# ciò che è già emesso. Le approvazioni e le emissioni si fanno a mano.
+
+procedura bim.tavole.situazione
+titolo "Situazione delle tavole"
+descrizione "Per ogni serie dice stato, quante tavole ha, quante non sono mai state emesse e quante sono cambiate dopo l'ultima emissione."
+pagine bim.tavole, "bim.tavole#Serie", "bim.tavole#Stampe"
+permesso mostra
+durata 1
+
+esegui bim_tavole.elenco_serie come serie
+se vuoto(serie)
+  termina "Non ci sono ancora serie di tavole: creane una con «Prepara una serie di tavole»."
+fine
+esegui bim_tavole.tavole_filtrate come tavole
+imposta righe = []
+per ogni s in serie
+  imposta mai = 0
+  imposta cambiate = 0
+  per ogni t in filtra(tavole, "serie_id", s.id)
+    se vuoto(t.revisione)
+      imposta mai = mai + 1
+    altrimenti se t.cambiata_dopo
+      imposta cambiate = cambiate + 1
+    fine
+  fine
+  imposta righe = righe + [con(s, {mai: mai, cambiate: cambiate})]
+fine
+tabella righe titolo "Serie di tavole" colonne {"Codice": "codice", "Serie": "titolo", "Sede": "sede", "Contratto": "contratto", "Stato": "stato_nome", "Tavole": "tavole", "Mai emesse": "mai", "Cambiate dopo l'emissione": "cambiate"}
+mostra "{{lunghezza(serie)}} serie e {{lunghezza(tavole)}} tavole. Da emettere: {{somma(righe, "mai")}} nuove e {{somma(righe, "cambiate")}} cambiate."
+
+
+procedura bim.tavole.serie_nuova
+titolo "Prepara una serie di tavole"
+descrizione "Crea la serie per una sede con contratto, disciplina e cartiglio e, nello stesso passaggio, le tavole numerate dall'elenco dei titoli."
+pagine "bim.tavole#Serie", bim.tavole
+permesso usa
+durata 5
+
+apri "bim.tavole#Serie"
+esegui bim.sedi come sedi
+scegli sede "Sede" da sedi etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio
+chiedi titolo_s testo "Titolo della serie" obbligatorio massimo 255 aiuto "Per esempio: Progetto esecutivo architettonico"
+chiedi codice testo "Codice" massimo 40 aiuto "Compare nel cartiglio e nei nomi dei file, per esempio AR"
+scegli disciplina "Disciplina" da ["architettonico", "strutturale", "impianti", "meccanico", "elettrico", "antincendio", "idrico", "coordinato", "altro"] obbligatorio predefinito "architettonico"
+esegui patrimonio.voci_contratti come contratti
+scegli contratto_id "Contratto" da contratti.voci valore "id" aiuto "Facoltativo: riempie oggetto, CIG e CUP del cartiglio"
+esegui bim_tavole.elenco_cartigli come cartigli
+scegli cartiglio "Cartiglio" da cartigli etichetta "{{voce.nome}}" obbligatorio predefinito trova(cartigli, "predefinito", vero)
+imposta cartiglio_id = cartiglio.id
+se cartiglio.di_aura
+  imposta cartiglio_id = nullo
+fine
+scegli indici "Le revisioni si contano con" da [{v: "numeri", etichetta: "Numeri (00, 01, 02…)"}, {v: "lettere", etichetta: "Lettere (A, B, C…)"}] valore "v" obbligatorio predefinito "numeri"
+chiedi progettista testo "Progettista" massimo 500 aiuto "Va nel cartiglio. Facoltativo"
+imposta campi = {}
+se non vuoto(progettista)
+  imposta campi = {progettista: progettista}
+fine
+chiedi elenco testo_lungo "Titoli delle tavole, uno per riga" aiuto "Per esempio: Pianta piano terra. Vuoto: le tavole si aggiungono dopo"
+scegli formato "Formato delle tavole" da ["A0", "A1", "A2", "A3", "A4"] obbligatorio predefinito "A1"
+chiedi primo testo "Numero della prima tavola" obbligatorio massimo 40 predefinito "101" aiuto "Le altre proseguono da qui"
+imposta titoli = []
+per ogni r in dividi(se_vuoto(elenco, ""), "\n")
+  se non vuoto(spazi(r))
+    imposta titoli = titoli + [spazi(r)]
+  fine
+fine
+conferma "Creo la serie «{{titolo_s}}» per {{sede.codice}} con {{lunghezza(titoli)}} tavole {{formato}}?"
+esegui bim_tavole.nuova_serie corpo {titolo: titolo_s, sede_id: sede.id, contratto_id: contratto_id, codice: codice, disciplina: disciplina, cartiglio_id: cartiglio_id, indici: indici, campi: campi} come serie
+imposta create = []
+per ogni t in titoli
+  imposta numero_t = nullo
+  se vuoto(create)
+    imposta numero_t = primo
+  fine
+  esegui bim_tavole.nuova_tavola percorso {id_: serie.id} corpo {titolo: t, numero: numero_t, formato: formato} come tavola
+  imposta create = create + [{numero: tavola.numero, titolo: tavola.titolo}]
+fine
+se create
+  tabella create titolo "Tavole create" colonne {"Numero": "numero", "Titolo": "titolo"}
+fine
+mostra "Serie pronta. Adesso apri ogni tavola e metti le finestre dei modelli."
+
+
+procedura bim.tavole.duplica
+titolo "Riusa una serie per un'altra sede o un altro contratto"
+descrizione "Copia fogli, numeri e cartiglio di una serie che c'è già; le revisioni emesse restano a quella di partenza."
+pagine "bim.tavole#Serie", bim.tavole
+permesso usa
+durata 2
+
+esegui bim_tavole.elenco_serie come elenco
+se vuoto(elenco)
+  termina "Non ci sono serie da copiare."
+fine
+scegli s "Serie di partenza" da elenco etichetta "{{voce.codice}} {{voce.titolo}} – {{voce.sede}} ({{voce.tavole}} tavole)" obbligatorio
+esegui bim.sedi come sedi
+scegli sede_id "Sede della nuova" da sedi valore "id" etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio predefinito s.sede_id
+esegui patrimonio.voci_contratti come contratti
+scegli contratto_id "Contratto della nuova" da contratti.voci valore "id"
+chiedi titolo_n testo "Titolo della nuova" obbligatorio massimo 255 predefinito s.titolo
+chiedi codice testo "Codice" massimo 40 predefinito s.codice
+conferma "Copio {{s.tavole}} tavole nella serie nuova «{{titolo_n}}»?"
+esegui bim_tavole.duplica_serie percorso {id_: s.id} corpo {titolo: titolo_n, codice: codice, sede_id: sede_id, contratto_id: contratto_id} come nuova
+apri "bim.tavole#Serie"
+mostra "Serie «{{nuova.titolo}}» creata con {{s.tavole}} tavole. Le finestre mostrano ancora i modelli di partenza: per un'altra sede cambiali in ogni tavola."
+
+
+procedura bim.tavole.aggiorna_modelli
+titolo "Porta le tavole all'ultima versione dei modelli"
+descrizione "Aggiorna le finestre di una o più serie all'ultima versione pronta e dice quante tavole sono cambiate e vanno riviste."
+pagine "bim.tavole#Serie"
+permesso usa
+durata 2
+
+esegui bim_tavole.elenco_serie come elenco
+se vuoto(elenco)
+  termina "Non ci sono serie di tavole."
+fine
+scegli scelte "Serie da aggiornare" da elenco etichetta "{{voce.codice}} {{voce.titolo}} – {{voce.sede}} ({{voce.stato_nome}})" multiplo obbligatorio aiuto "Una serie condivisa, in verifica o approvata torna in lavorazione se le tavole cambiano"
+imposta righe = []
+per ogni s in scelte
+  esegui bim_tavole.aggiorna_modelli percorso {id_: s.id} come r
+  imposta righe = righe + [{serie: s.titolo, tavole: r.tavole, versioni: r.versioni}]
+fine
+tabella righe titolo "Serie aggiornate" colonne {"Serie": "serie", "Tavole cambiate": "tavole", "Modelli aggiornati": "versioni"}
+se somma(righe, "tavole") = 0
+  mostra "Le tavole usavano già le ultime versioni."
+altrimenti
+  avviso "Riapri le {{somma(righe, "tavole")}} tavole cambiate: quote e note messe a mano possono non essere più al posto giusto."
+fine
+
+
+procedura bim.tavole.emissione
+titolo "Emetti le tavole di una serie"
+descrizione "Controlla che la serie sia completa, dice quali tavole sono da emettere e ti porta alla pagina, dove il visualizzatore disegna i PDF."
+pagine "bim.tavole#Serie", "bim.tavole#Stampe"
+permesso usa
+durata 5
+
+esegui bim_tavole.elenco_serie come elenco
+imposta piene = []
+per ogni x in elenco
+  se x.tavole > 0
+    imposta piene = piene + [x]
+  fine
+fine
+se vuoto(piene)
+  termina "Nessuna serie ha tavole da emettere."
+fine
+scegli s "Serie" da piene etichetta "{{voce.codice}} {{voce.titolo}} – {{voce.sede}} ({{voce.stato_nome}})" obbligatorio
+esegui bim_tavole.tavole_serie percorso {id_: s.id} come tavole
+imposta da_emettere = []
+per ogni t in tavole
+  se vuoto(t.revisione)
+    imposta da_emettere = da_emettere + [con(t, {perche: "mai emessa"})]
+  altrimenti se t.cambiata_dopo
+    imposta da_emettere = da_emettere + [con(t, {perche: "cambiata dopo la revisione {{t.revisione.indice}}"})]
+  fine
+fine
+se vuoto(da_emettere)
+  termina "Le {{lunghezza(tavole)}} tavole di «{{s.titolo}}» sono uguali all'ultima revisione emessa."
+fine
+tabella da_emettere titolo "Da emettere" colonne {"Numero": "numero", "Titolo": "titolo", "Formato": "formato", "Perché": "perche"}
+se s.stato != "approvata"
+  avviso "La serie è «{{s.stato_nome}}»: se il tuo ufficio emette solo tavole approvate, falla approvare prima."
+fine
+apri "bim.tavole#Stampe"
+istruzione "Filtra la serie «{{s.titolo}}», scegli le tavole della tabella, premi «Emetti», scrivi la descrizione della revisione e lascia aperta la pagina finché i PDF non sono pronti. Poi premi «Fatto»."
+esegui bim_tavole.tavole_serie percorso {id_: s.id} come dopo
+imposta restano = 0
+per ogni t in dopo
+  se vuoto(t.revisione) o t.cambiata_dopo
+    imposta restano = restano + 1
+  fine
+fine
+mostra "Tavole emesse: {{lunghezza(da_emettere) - restano}}. Da emettere ancora: {{restano}}."
+
+
+procedura bim.tavole.ristampa
+titolo "Riunisci in PDF le tavole già emesse"
+descrizione "Prende l'ultima revisione delle tavole scelte e ne fa un PDF unico, uno per serie o uno ZIP, senza ridisegnarle."
+pagine "bim.tavole#Stampe"
+permesso usa
+durata 3
+
+esegui bim_tavole.tavole_filtrate parametri {revisione: "con"} come tavole
+se vuoto(tavole)
+  termina "Nessuna tavola è stata ancora emessa: prima usa «Emetti le tavole di una serie»."
+fine
+imposta serie = []
+per ogni i in unici(estrai(tavole, "serie_id"))
+  imposta sue = filtra(tavole, "serie_id", i)
+  imposta serie = serie + [{id: i, titolo: sue[0].serie, sede: sue[0].sede, quante: lunghezza(sue)}]
+fine
+scegli scelte "Serie" da serie etichetta "{{voce.titolo}} – {{voce.sede}} ({{voce.quante}} tavole)" multiplo obbligatorio
+imposta ids = []
+imposta vecchie = 0
+per ogni t in tavole
+  se t.serie_id in estrai(scelte, "id")
+    imposta ids = ids + [t.id]
+    se t.cambiata_dopo
+      imposta vecchie = vecchie + 1
+    fine
+  fine
+fine
+se vecchie > 0
+  avviso "{{vecchie}} tavole sono state cambiate dopo l'emissione: nel PDF c'è la revisione emessa, non il disegno di adesso."
+fine
+scegli uscita "Che file vuoi?" da [{v: "unico", etichetta: "Un solo PDF"}, {v: "serie", etichetta: "Un PDF per serie"}, {v: "zip", etichetta: "Uno ZIP con un PDF per tavola"}] valore "v" obbligatorio predefinito "unico"
+chiedi titolo_p testo "Titolo" obbligatorio massimo 200 predefinito "Tavole"
+esegui bim_tavole.nuova_stampa corpo {tavole: ids, sorgente: "emessa", opzioni: {uscita: uscita, titolo: titolo_p}} come stampa
+esegui bim_tavole.componi percorso {id_: stampa.id} corpo {incompleta: vero}
+attendi bim_tavole.leggi_stampa percorso {id_: stampa.id} come pronta finche pronta.stato != "in_corso" ogni 3 massimo 900
+se pronta.stato = "errore"
+  fallisci "La stampa non è riuscita: {{pronta.errore}}"
+fine
+imposta n = 0
+per ogni f in pronta.file
+  esegui bim_tavole.file_stampa percorso {id_: stampa.id, n: n} come pdf
+  scarica pdf
+  imposta n = n + 1
+fine
+mostra "Tavole nel file: {{pronta.riuscite}} su {{pronta.totale}}. La stampa resta anche nel registro della pagina."
+
+
+procedura bim.tavole.elenco_elaborati
+titolo "Scarica l'elenco degli elaborati"
+descrizione "Prepara un foglio con numero, titolo, formato, scala, revisione e data delle tavole di una sede, da allegare alla consegna."
+pagine "bim.tavole#Stampe", "bim.tavole#Serie", bim.tavole
+permesso usa
+durata 1
+
+esegui bim_tavole.elenco_serie come serie
+se vuoto(serie)
+  termina "Non ci sono serie di tavole."
+fine
+scegli scelte "Serie" da serie etichetta "{{voce.codice}} {{voce.titolo}} – {{voce.sede}}" multiplo aiuto "Nessuna scelta: tutte"
+imposta filtro = nullo
+se non vuoto(scelte)
+  imposta filtro = unisci(estrai(scelte, "id"), ",")
+fine
+esegui bim_tavole.esporta_tavole parametri {serie_id: filtro, formato: "xlsx"} come foglio
+scarica foglio "Elenco elaborati {{data_it(oggi())}}"
+mostra "Elenco pronto. Nel PDF delle tavole l'elenco si aggiunge da solo come prima pagina."
+
+
+procedura bim.tavole.stampe_da_rifare
+titolo "Stampe non riuscite o rimaste a metà"
+descrizione "Scorre il registro delle stampe e dice quali non hanno prodotto il file, quali tavole mancano e perché."
+pagine "bim.tavole#Stampe"
+permesso mostra
+durata 1
+
+esegui bim_tavole.registro_stampe come registro
+se vuoto(registro)
+  termina "Il registro delle stampe è vuoto."
+fine
+imposta righe = []
+imposta da_vedere = 0
+per ogni s in registro
+  se s.stato in ["aperta", "errore"] o (s.riuscite < s.totale e s.stato = "pronta")
+    imposta da_vedere = da_vedere + 1
+    se da_vedere <= 30
+      esegui bim_tavole.leggi_stampa percorso {id_: s.id} come intera
+      per ogni t in intera.tavole
+        se t.stato != "fatta"
+          imposta righe = righe + [{quando: s.creato_il, chi: s.creato_da, scopo: s.scopo, serie: t.serie, numero: t.numero, titolo: t.titolo, errore: se_vuoto(t.errore, se_vuoto(s.errore, "non disegnata: la pagina è stata chiusa prima"))}]
+        fine
+      fine
+    fine
+  fine
+fine
+se da_vedere = 0
+  termina "Tutte le {{lunghezza(registro)}} stampe del registro sono riuscite."
+fine
+tabella righe titolo "Tavole mancanti" colonne {"Stampa del": "{{data_it(voce.quando)}}", "Di": "chi", "Per": "scopo", "Serie": "serie", "Tavola": "numero", "Titolo": "titolo", "Perché": "errore"}
+mostra "Stampe da rifare: {{da_vedere}}. Riaprile nella pagina con le stesse tavole e lascia aperta la finestra fino alla fine."
+
+
+procedura bim.tavole.cartiglio_nuovo
+titolo "Crea il cartiglio dell'ufficio"
+descrizione "Copia il cartiglio di AURA o uno che c'è già, gli dà un nome e, se vuoi, lo propone nelle serie nuove; poi lo personalizzi nella pagina."
+pagine "bim.tavole#Cartigli"
+permesso usa
+durata 3
+
+esegui bim_tavole.elenco_cartigli come cartigli
+scegli da_c "Da quale parto?" da cartigli etichetta "{{voce.nome}}" obbligatorio predefinito cartigli[0]
+chiedi nome_c testo "Nome del cartiglio nuovo" obbligatorio massimo 255
+se trova(cartigli, "nome", nome_c)
+  fallisci "C'è già un cartiglio «{{nome_c}}»: scegli un altro nome."
+fine
+chiedi predefinito_c si_no "Lo usano le serie nuove?" predefinito vero
+esegui bim_tavole.nuovo_cartiglio corpo {nome: nome_c, dati: da_c.dati, predefinito: predefinito_c} come c
+apri "bim.tavole#Cartigli"
+istruzione "Apri «{{c.nome}}» e sistema logo, righe e campi con l'anteprima accanto. Poi premi «Fatto»."
+mostra "Cartiglio «{{c.nome}}» pronto. Per metterlo nelle serie che ci sono già usa «Cambia il cartiglio di più serie»."
+
+
+procedura bim.tavole.cartiglio_serie
+titolo "Cambia il cartiglio di più serie"
+descrizione "Mostra quale cartiglio usa ogni serie e mette quello scelto in tutte quelle che indichi."
+pagine "bim.tavole#Cartigli", "bim.tavole#Serie"
+permesso usa
+durata 2
+
+esegui bim_tavole.elenco_serie come serie
+se vuoto(serie)
+  termina "Non ci sono serie di tavole."
+fine
+esegui bim_tavole.elenco_cartigli come cartigli
+imposta righe = []
+per ogni s in serie
+  imposta righe = righe + [con(s, {cartiglio: se_vuoto(trova(cartigli, "id", s.cartiglio_id).nome, "Cartiglio di AURA")})]
+fine
+tabella righe titolo "Cartiglio di ogni serie" colonne {"Serie": "titolo", "Sede": "sede", "Stato": "stato_nome", "Cartiglio": "cartiglio"}
+scegli nuovo "Cartiglio da mettere" da cartigli etichetta "{{voce.nome}}" obbligatorio
+imposta nuovo_id = nuovo.id
+se nuovo.di_aura
+  imposta nuovo_id = nullo
+fine
+scegli scelte "Serie da cambiare" da righe etichetta "{{voce.titolo}} – {{voce.sede}} ({{voce.cartiglio}})" multiplo obbligatorio
+conferma "Metto «{{nuovo.nome}}» in {{lunghezza(scelte)}} serie? Le revisioni già emesse non cambiano."
+per ogni s in scelte
+  esegui bim_tavole.modifica_serie percorso {id_: s.id} corpo {cartiglio_id: nuovo_id}
+fine
+mostra "Serie cambiate: {{lunghezza(scelte)}}. Le tavole nuove prendono il cartiglio della serie; in quelle già disegnate si controlla nella pagina."
+
+
+procedura bim.tavole.cartiglio_campi
+titolo "Completa progettista, verificatore e altri nomi del cartiglio"
+descrizione "Trova le serie a cui mancano i nomi che il cartiglio stampa e li chiede una volta sola per tutte quelle scelte."
+pagine "bim.tavole#Cartigli", "bim.tavole#Serie"
+permesso usa
+durata 2
+
+esegui bim_tavole.elenco_serie come serie
+se vuoto(serie)
+  termina "Non ci sono serie di tavole."
+fine
+imposta nomi = [{c: "progettista", n: "Progettista"}, {c: "disegnatore", n: "Disegnatore"}, {c: "verificatore", n: "Verificatore"}, {c: "approvato_da", n: "Approvato da"}]
+imposta incomplete = []
+per ogni s in serie
+  imposta manca = []
+  per ogni k in nomi
+    se vuoto(s.campi[k.c])
+      imposta manca = manca + [minuscolo(k.n)]
+    fine
+  fine
+  se manca
+    imposta incomplete = incomplete + [con(s, {manca: unisci(manca, ", ")})]
+  fine
+fine
+se vuoto(incomplete)
+  termina "Tutte le serie hanno i nomi del cartiglio."
+fine
+scegli scelte "Serie da completare" da incomplete etichetta "{{voce.titolo}} – {{voce.sede}}: manca {{voce.manca}}" multiplo obbligatorio
+imposta valori = {}
+per ogni k in nomi
+  chiedi valore testo "{{k.n}}" massimo 500 aiuto "Vuoto: resta com'è. Si scrive solo nelle serie dove manca"
+  se non vuoto(valore)
+    imposta valori = con(valori, {"{{k.c}}": valore})
+  fine
+fine
+se vuoto(chiavi(valori))
+  termina "Niente da scrivere."
+fine
+per ogni s in scelte
+  imposta campi = se_vuoto(s.campi, {})
+  per ogni k in chiavi(valori)
+    se vuoto(campi[k])
+      imposta campi = con(campi, {"{{k}}": valori[k]})
+    fine
+  fine
+  esegui bim_tavole.modifica_serie percorso {id_: s.id} corpo {campi: campi}
+fine
+mostra "Serie completate: {{lunghezza(scelte)}}."

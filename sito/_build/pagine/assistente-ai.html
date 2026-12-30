@@ -47,9 +47,13 @@ lead: L'assistente alla redazione degli atti e alla ricerca: risponde sulle font
 <li><strong>Solo con il modello interno</strong>: se l'ente ha soltanto un modello esterno, la Chat AI resta spenta e lo dice. Con tutti e due usa sempre quello interno, qualunque sia la modalità di riservatezza.</li>
 <li><strong>Il modello deve saper chiamare le funzioni</strong> (tool calling). Con vLLM: <code>--enable-auto-tool-choice</code> e il <code>--tool-call-parser</code> del modello.</li>
 <li id="chat-ai-bim"><strong>Legge anche i <a href="@/guida/bim.html">modelli BIM</a></strong>, in sola lettura: quanti elementi ci sono e quanto misurano, la scheda di un elemento, segnalazioni e verifiche, serie di tavole. Per esempio «Quante porte ci sono per piano nella sede…?». Valgono i permessi delle schede di BIM. Sotto la risposta AURA scrive da sé modello, versione e data letti; un clic apre il visualizzatore con gli elementi evidenziati. Legge al massimo 10 modelli per volta e, se la sede non è chiara, la chiede.</li>
+<li id="chat-ai-procedure"><strong>Procedure guidate</strong>: prima della prima domanda mostra fino a dieci lavori della pagina aperta. A «che cosa posso fare qui?» o «devo registrare una sede» risponde con i lavori adatti fra quelli <a href="@/procedure.html">già pronti</a>, al massimo tre, con il pulsante <span class="tasto">Avvia</span>. Conosce quelli della scheda aperta e cerca fra tutti gli altri. I dati della domanda li trovi proposti, da confermare. Non avvia niente da solo.</li>
 <li>Nel Registro IA: «Chat AI (dati di AURA)», senza domande né risposte.</li>
 </ul>
 <div class="attenzione"><p><strong>Controlla i dati letti.</strong> Il modello può scegliere un filtro diverso da quello che intendevi: i filtri usati sono sotto la risposta.</p></div>
+
+<h2 id="bozze-macro">Bozze delle macro</h2>
+<p>In <a href="@/guida/strumenti.html#macro">Strumenti → Macro</a>, <strong>Scrivi con l'assistente</strong> trasforma una descrizione in una <a href="@/macro.html">macro</a>. AURA controlla il testo e rimanda al modello gli errori da correggere; se ne resta qualcuno, lo vedi con il numero di riga. La bozza non si salva e non si esegue da sola, e le conferme obbligatorie valgono qualunque cosa scriva il modello. Servono il modello interno e «Usa» sulla riga Macro di Atti. Nel Registro IA: «Bozze delle macro».</p>
 
 <h2 id="documenti">Documenti caricati</h2>
 <p>Con <span class="tasto">Carica</span> aggiungi alla conversazione delibere, determine, capitolati, offerte, leggi (PDF, documenti di Office e OpenDocument, anche scansioni). Le domande usano solo i documenti selezionati nel pannello a destra.</p>

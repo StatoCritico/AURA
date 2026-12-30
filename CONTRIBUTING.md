@@ -2,6 +2,13 @@
 
 Regole che valgono per ogni modifica di AURA. Le verifiche automatiche dicono quale regola manca.
 
+## Schede e procedure guidate
+
+`BarraSchede` e `BarraSecondaria` dicono da sole ad AURA quale pagina è aperta, sottoschede comprese: da lì dipendono le procedure
+proposte dal pulsante «Procedure» e l'istruzione `apri` delle macro (`progettazione/aura_macro.md`). Una `TabBar` semplice in una pagina va
+avvolta in `SegnaSchede(etichette: [...], child: TabBar(...))`. Un gruppo di schede che non è una voce del menu va aggiunto in
+`frontend/src/lib/ui/percorsi_pagine.dart`.
+
 ## Ogni tabella si scarica
 
 Ogni finestra che mostra una tabella, o un elenco che di fatto è una tabella (righe con più dati), permette di

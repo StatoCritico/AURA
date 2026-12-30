@@ -140,7 +140,7 @@ void main() {
         await tester.enterText(find.widgetWithText(TextField, 'Sede 1'), '');
         await tester.testTextInput.receiveAction(TextInputAction.done);
         await tester.pumpAndSettle();
-        griglia(tester).scroll.vertical!.jumpTo(1400);
+        griglia(tester).scroll.vertical!.jumpTo(1500);
         await tester.pumpAndSettle();
         await tester.tapAt(tester.getCenter(find.text('Sede 50')), kind: PointerDeviceKind.mouse, buttons: kSecondaryButton);
         await tester.pumpAndSettle();

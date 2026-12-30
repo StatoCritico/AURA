@@ -1,0 +1,457 @@
+# Revisione prezzi (Procedimento e Contabilità): adeguamento L. 199/2025, revisione art. 60, indici TOL, quale si applica.
+
+procedura procedimento.revisione.adeguamento
+titolo "Calcola l'adeguamento prezzi di un SAL"
+descrizione "Legge le lavorazioni dal file di contabilità, le confronta con il prezzario regionale e prepara il prospetto (L. 199/2025)."
+pagine "procedimento.revisione#Adeguamento", "contabilita.revisione#Adeguamento", procedimento.revisione, contabilita.revisione
+permesso usa
+durata 8
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+chiedi offerte data "Termine per presentare le offerte" obbligatorio aiuto "Decide la quota riconosciuta: 90% fino al 31/12/2021, 80% fino al 30/6/2023"
+esegui procedimento_prezzi.regole parametri {offerte: offerte} come regole
+se non regole.adeguamento.si_applica
+  termina "L'adeguamento non si applica: {{regole.adeguamento.testo}}. Guarda la revisione dei prezzi."
+fine
+mostra "{{regole.adeguamento.testo}}."
+esegui contabilita_prezzari.elenco parametri {contratto_id: contratto.id} come pr
+imposta regionali = filtra(pr.prezzari, "tipo", "regionale")
+se vuoto(regionali)
+  termina "Serve il prezzario regionale: importalo con «Importa un prezzario da un file»."
+fine
+carica documento "Le lavorazioni del periodo" tipi "xpwe, xlsx, xls, ods, csv, zip" obbligatorio aiuto "Il file di PriMus o un foglio con codice, quantità e prezzo"
+esegui procedimento_prezzi.leggi_file file {file: documento} come letto
+se vuoto(letto.righe) e non vuoto(letto.colonne)
+  mostra "Le colonne del foglio non sono chiare: indicale tu."
+  scegli col_codice "Colonna del codice" da letto.colonne valore "titolo" etichetta "{{voce.titolo}} ({{unisci(voce.esempi, ", ")}})" obbligatorio
+  scegli col_quantita "Colonna della quantità" da letto.colonne valore "titolo" etichetta "{{voce.titolo}} ({{unisci(voce.esempi, ", ")}})" obbligatorio
+  scegli col_prezzo "Colonna del prezzo unitario" da letto.colonne valore "titolo" etichetta "{{voce.titolo}} ({{unisci(voce.esempi, ", ")}})" obbligatorio
+  esegui procedimento_prezzi.leggi_file modulo {opzioni: {mappa: {"{{col_codice}}": "codice", "{{col_quantita}}": "quantita", "{{col_prezzo}}": "prezzo"}}} file {file: documento} come letto
+fine
+per ogni a in letto.avvisi
+  avviso "{{a}}"
+fine
+se vuoto(letto.righe)
+  fallisci "Nel file non ho trovato lavorazioni con quantità e prezzo."
+fine
+mostra "{{lunghezza(letto.righe)}} lavorazioni lette, {{euro(letto.totale)}} ai prezzi del file."
+scegli prezzario "Prezzario con i prezzi aggiornati" da regionali etichetta "{{voce.nome}} ({{voce.anno}})" obbligatorio predefinito regionali[0] aiuto "L'edizione in vigore nel periodo delle lavorazioni"
+chiedi dal data "Lavorazioni dal" obbligatorio predefinito "2026-01-01" minimo "2026-01-01"
+chiedi al data "Lavorazioni al" obbligatorio predefinito oggi() minimo dal
+chiedi tutte si_no "Il file contiene solo le lavorazioni di questo periodo?" predefinito vero aiuto "No: indichi la prima e l'ultima voce"
+imposta da_voce = nullo
+imposta a_voce = nullo
+se non tutte
+  chiedi da_voce numero "Prima voce del periodo (numero d'ordine)" obbligatorio minimo 1
+  chiedi a_voce numero "Ultima voce del periodo" obbligatorio predefinito ultimo(letto.righe).n minimo da_voce
+fine
+chiedi ribassati si_no "I prezzi del file sono già ribassati?" predefinito falso aiuto "Di norma l'elenco prezzi è al lordo del ribasso"
+chiedi ribasso testo "Ribasso di gara %" obbligatorio predefinito "0" formato "^[0-9]{1,2}([.,][0-9]{1,6})?$"
+chiedi gia numero "Già riconosciuto in precedenza" predefinito 0 minimo 0
+imposta dati = {righe: letto.righe, da_voce: intero(da_voce), a_voce: intero(a_voce), ribasso: ribasso, prezzi_ribassati: ribassati, prezzario_id: prezzario.id, offerte_entro: offerte, periodo_dal: dal, periodo_al: al, gia_riconosciuto: testo(gia)}
+esegui procedimento_prezzi.calcola corpo {righe: dati.righe, da_voce: dati.da_voce, a_voce: dati.a_voce, ribasso: dati.ribasso, prezzi_ribassati: dati.prezzi_ribassati, prezzario_id: dati.prezzario_id, offerte_entro: dati.offerte_entro, periodo_dal: dati.periodo_dal, periodo_al: dati.periodo_al, gia_riconosciuto: dati.gia_riconosciuto} come k
+
+# le voci senza corrispondenza si abbinano una per una
+imposta scelte = {}
+imposta aperte = filtra(k.righe, "stato", "da_abbinare") + filtra(k.righe, "stato", "um_diversa")
+se non vuoto(aperte)
+  tabella aperte titolo "Voci non trovate nel prezzario" colonne {"N.": "n", "Codice": "codice", "Descrizione": "descrizione", "U.M.": "um", "Prezzo di contratto €": "{{euro(voce.prezzo)}}"}
+  chiedi abbina si_no "{{lunghezza(aperte)}} voci da abbinare: le cerchiamo ora?" predefinito vero aiuto "No: contano con differenza zero, e lo scrive il prospetto"
+  se abbina
+    per ogni r in aperte
+      chiedi parole testo "Voce {{r.n}} «{{r.codice}}»: che cosa cerco nel prezzario?" predefinito r.descrizione aiuto "Codice o parole. Vuoto: la salto"
+      se non vuoto(parole)
+        esegui contabilita_prezzari.cerca parametri {prezzario: prezzario.id, q: parole, n: 50} come trovate
+        scegli nuova "Quale voce corrisponde?" da trovate.voci etichetta "{{voce.codice}} – {{euro(voce.prezzo)}}/{{voce.um}} – {{voce.descrizione}}" aiuto "Vuoto: nessuna"
+        se non vuoto(nuova)
+          imposta scelte = con(scelte, {"{{r.n}}": {voce_id: nuova.id}})
+        fine
+      fine
+    fine
+  fine
+fine
+imposta dati = con(dati, {scelte: scelte})
+chiedi sal numero "Numero del SAL" minimo 1
+chiedi titolo testo "Titolo" obbligatorio predefinito "Adeguamento prezzi SAL {{se_vuoto(intero(sal), "")}} dal {{data_it(dal)}} al {{data_it(al)}}" massimo 150
+esegui procedimento_prezzi.nuovo percorso {contratto_id: contratto.id} corpo {titolo: titolo, sal_numero: intero(sal), nome_file: documento.nome, dati: dati} come fatto
+imposta k = fatto.calcolo
+tabella [k] titolo "Risultato" colonne {"Ai prezzi di contratto €": "{{euro(voce.contratto)}}", "Ai prezzi aggiornati €": "{{euro(voce.aggiornato)}}", "Saldo €": "{{euro(voce.differenza)}}", "Quota %": "quota", "Da riconoscere €": "{{euro(voce.riconosciuto)}}"}
+per ogni a in k.avvisi
+  avviso "{{a}}"
+fine
+scegli formato "Formato del prospetto" da ["pdf", "xlsx", "ods", "csv"] predefinito "pdf" aiuto "Vuoto: non lo scarico adesso"
+se non vuoto(formato)
+  esegui procedimento_prezzi.documento percorso {id_: fatto.id} parametri {formato: formato} come prospetto
+  scarica prospetto
+fine
+apri "procedimento.revisione#Adeguamento"
+mostra "{{k.messaggio}}: {{euro(k.riconosciuto)}}. Il prospetto è una proposta: lo firmano direttore dei lavori e RUP."
+
+
+procedura procedimento.revisione.ricalcola
+titolo "Rifai un adeguamento con un altro prezzario"
+descrizione "Riprende un adeguamento già salvato, cambia prezzario o importo già riconosciuto e mostra la differenza prima di salvarlo."
+pagine "contabilita.revisione#Adeguamento", "procedimento.revisione#Adeguamento"
+permesso usa
+durata 3
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui procedimento_prezzi.elenco percorso {contratto_id: contratto.id} come el
+se vuoto(el.adeguamenti)
+  termina "Nessun adeguamento salvato per questo contratto."
+fine
+scegli scelto "Quale adeguamento?" da el.adeguamenti etichetta "{{voce.titolo}} – {{euro(voce.importo)}}" obbligatorio
+esegui procedimento_prezzi.leggi percorso {id_: scelto.id} come ad
+esegui contabilita_prezzari.elenco parametri {contratto_id: contratto.id} come pr
+scegli prezzario "Prezzario" da filtra(pr.prezzari, "tipo", "regionale") etichetta "{{voce.nome}} ({{voce.anno}})" valore "id" obbligatorio predefinito ad.dati.prezzario_id
+chiedi gia numero "Già riconosciuto in precedenza" predefinito numero(se_vuoto(ad.dati.gia_riconosciuto, 0)) minimo 0
+imposta d = ad.dati
+imposta scelte = se_vuoto(d.scelte, {})
+se prezzario != d.prezzario_id e non vuoto(scelte)
+  avviso "Le voci abbinate a mano restano quelle del prezzario di prima: controllale nella scheda."
+fine
+esegui procedimento_prezzi.calcola corpo {righe: d.righe, da_voce: d.da_voce, a_voce: d.a_voce, ribasso: d.ribasso, prezzi_ribassati: d.prezzi_ribassati, prezzario_id: prezzario, offerte_entro: d.offerte_entro, periodo_dal: d.periodo_dal, periodo_al: d.periodo_al, gia_riconosciuto: testo(gia), scelte: scelte} come k
+mostra "Prima {{euro(ad.calcolo.riconosciuto)}}, ora {{euro(k.riconosciuto)}}. Voci da abbinare: {{k.conteggi.da_abbinare}}."
+conferma "Salvo il calcolo nuovo al posto di quello di prima?"
+esegui procedimento_prezzi.modifica percorso {id_: ad.id} corpo {titolo: ad.titolo, sal_numero: ad.sal_numero, nome_file: ad.nome_file, note: ad.note, dati: con(d, {prezzario_id: prezzario, gia_riconosciuto: testo(gia), scelte: scelte})} come fatto
+apri "procedimento.revisione#Adeguamento"
+mostra "Salvato: {{euro(fatto.importo)}}."
+
+
+procedura procedimento.revisione.situazione
+titolo "Quanto è stato riconosciuto a un contratto"
+descrizione "Riassume adeguamenti e revisioni dei prezzi del contratto con i totali e scarica i prospetti che servono."
+pagine procedimento.revisione, contabilita.revisione, "procedimento.revisione#Adeguamento", "contabilita.revisione#Adeguamento", "procedimento.revisione#Revisione", "contabilita.revisione#Revisione"
+permesso mostra
+durata 1
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui procedimento_prezzi.elenco percorso {contratto_id: contratto.id} come ad
+esegui contabilita_revisione.elenco percorso {contratto_id: contratto.id} come rv
+imposta righe = []
+per ogni a in ad.adeguamenti
+  imposta righe = righe + [{tipo: "Adeguamento", id: a.id, titolo: a.titolo, sal: a.sal_numero, data: a.periodo_al, importo: a.importo}]
+fine
+per ogni r in rv.revisioni
+  imposta righe = righe + [{tipo: "Revisione", id: r.id, titolo: r.titolo, sal: r.sal_numero, data: r.data, importo: r.importo}]
+fine
+se vuoto(righe)
+  termina "Nessun adeguamento e nessuna revisione per {{contratto.codice}}."
+fine
+tabella righe titolo "{{contratto.codice}}: prezzi riconosciuti" colonne {"Tipo": "tipo", "Titolo": "titolo", "SAL": "sal", "Data": "{{data_it(voce.data)}}", "Importo €": "{{euro(voce.importo)}}"}
+mostra "Adeguamenti {{euro(ad.totale)}}, revisioni {{euro(rv.totale)}}."
+scegli scelti "Quali prospetti scarico?" da righe etichetta "{{voce.tipo}}: {{voce.titolo}}" multiplo aiuto "Vuoto: nessuno"
+per ogni x in scelti
+  prova
+    se x.tipo = "Adeguamento"
+      esegui procedimento_prezzi.documento percorso {id_: x.id} parametri {formato: "pdf"} come f
+    altrimenti
+      esegui contabilita_revisione.documento percorso {revisione_id: x.id} parametri {formato: "pdf"} come f
+    fine
+    scarica f
+  se errore
+    avviso "{{x.titolo}} non scaricato: {{errore.messaggio}}"
+  fine
+fine
+
+
+procedura procedimento.revisione.revisione
+titolo "Calcola la revisione prezzi di un SAL"
+descrizione "Prende gli indici ISTAT dei due mesi, applica soglia e quota dell'art. 60 e prepara il SAL revisionale."
+pagine "procedimento.revisione#Revisione", "contabilita.revisione#Revisione", procedimento.revisione, contabilita.revisione
+permesso usa
+durata 6
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui contabilita_revisione.regole come rr
+esegui procedimento_prezzi.indici come ind
+scegli regola "Regola del contratto" da rr.regole etichetta "{{voce.nome}}" obbligatorio predefinito rr.regole[0] aiuto "Vale la clausola scritta nel contratto: controllala"
+imposta mesi = []
+per ogni m in ordina(ind.mesi, nullo, vero)
+  imposta mesi = mesi + [{mese: m, nome: "{{m[5]}}{{m[6]}}/{{m[0]}}{{m[1]}}{{m[2]}}{{m[3]}}"}]
+fine
+scegli base "Mese di base (aggiudicazione)" da mesi valore "mese" etichetta "{{voce.nome}}" obbligatorio
+scegli periodo "Mesi delle lavorazioni" da mesi valore "mese" etichetta "{{voce.nome}}" multiplo obbligatorio predefinito [mesi[0].mese] aiuto "Con più mesi si usa la media"
+scegli tol "Quali lavorazioni (TOL)?" da ind.tol etichetta "{{voce.nome}}" multiplo obbligatorio aiuto "Quelle previste nei documenti di gara"
+imposta indici = []
+imposta resta = 100
+imposta fatte = 0
+per ogni t in tol
+  imposta fatte = fatte + 1
+  imposta peso = resta
+  se lunghezza(tol) > 1
+    chiedi peso numero "Peso di {{t.nome}}, in %" obbligatorio minimo 0.01 massimo 100 predefinito arrotonda(resta / (lunghezza(tol) - fatte + 1), 2) aiuto "I pesi devono fare 100"
+  fine
+  imposta resta = resta - peso
+  imposta noti = ind.valori["{{t.n}}"]
+  imposta valori = []
+  per ogni m in periodo
+    se non vuoto(noti[m])
+      imposta valori = valori + [noti[m]]
+    fine
+  fine
+  se vuoto(noti[base]) o lunghezza(valori) < lunghezza(periodo)
+    fallisci "Per {{t.nome}} mancano gli indici di uno dei mesi scelti: caricali con «Aggiorna gli indici TOL da un file»."
+  fine
+  imposta indici = indici + [{nome: t.nome, peso: testo(peso), base: noti[base], periodo: valori}]
+fine
+scegli origine "Da dove prendo l'importo delle lavorazioni?" da [{codice: "mano", nome: "Lo scrivo io"}, {codice: "file", nome: "Da un file di contabilità"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "mano"
+imposta importo = nullo
+se origine = "file"
+  carica documento "Le lavorazioni del periodo" tipi "xpwe, xlsx, xls, ods, csv, zip" obbligatorio aiuto "Il file di PriMus o un foglio con codice, quantità e prezzo"
+  esegui procedimento_prezzi.leggi_file file {file: documento} come letto
+  se vuoto(letto.righe) e non vuoto(letto.colonne)
+    mostra "Le colonne del foglio non sono chiare: indicale tu."
+    scegli col_codice "Colonna del codice" da letto.colonne valore "titolo" etichetta "{{voce.titolo}} ({{unisci(voce.esempi, ", ")}})" obbligatorio
+    scegli col_quantita "Colonna della quantità" da letto.colonne valore "titolo" etichetta "{{voce.titolo}} ({{unisci(voce.esempi, ", ")}})" obbligatorio
+    scegli col_prezzo "Colonna del prezzo unitario" da letto.colonne valore "titolo" etichetta "{{voce.titolo}} ({{unisci(voce.esempi, ", ")}})" obbligatorio
+    esegui procedimento_prezzi.leggi_file modulo {opzioni: {mappa: {"{{col_codice}}": "codice", "{{col_quantita}}": "quantita", "{{col_prezzo}}": "prezzo"}}} file {file: documento} come letto
+  fine
+  per ogni a in letto.avvisi
+    avviso "{{a}}"
+  fine
+  se vuoto(letto.righe)
+    fallisci "Nel file non ho trovato lavorazioni con quantità e prezzo."
+  fine
+  mostra "{{lunghezza(letto.righe)}} lavorazioni lette, {{euro(letto.totale)}} ai prezzi del file."
+  chiedi ribassati si_no "I prezzi del file sono già ribassati?" predefinito falso
+  chiedi ribasso testo "Ribasso di gara %" obbligatorio predefinito "0" formato "^[0-9]{1,2}([.,][0-9]{1,6})?$"
+  esegui procedimento_prezzi.importo corpo {righe: letto.righe, ribasso: ribasso, prezzi_ribassati: ribassati} come i1
+  imposta importo = i1.importo
+  mostra "Importo del file ai prezzi di contratto: {{euro(importo)}}."
+fine
+chiedi importo_periodo numero "Importo delle lavorazioni ai prezzi di contratto, senza IVA" obbligatorio predefinito numero(importo) minimo 0
+imposta dati = {importo_periodo: testo(importo_periodo), soglia: regola.soglia, quota: regola.quota, solo_eccedenza: regola.solo_eccedenza, metodo: "B", indici: indici}
+esegui contabilita_revisione.calcola corpo {importo_periodo: dati.importo_periodo, soglia: dati.soglia, quota: dati.quota, solo_eccedenza: dati.solo_eccedenza, metodo: dati.metodo, indici: dati.indici} come k
+tabella k.righe titolo "Indici" colonne {"Lavorazione": "nome", "Peso %": "peso", "Base": "base", "Periodo": "periodo", "Variazione %": "{{arrotonda(numero(voce.variazione) * 100, 2)}}"}
+mostra "Variazione {{arrotonda(numero(k.variazione) * 100, 2)}}%, soglia {{k.soglia}}%. {{k.messaggio}}: {{euro(k.revisione)}}."
+conferma "Salvo la revisione?" come salva
+se non salva
+  termina "Non ho salvato niente."
+fine
+chiedi sal numero "Numero del SAL" minimo 1
+chiedi titolo testo "Titolo" obbligatorio predefinito "Revisione prezzi SAL {{se_vuoto(intero(sal), "")}}" massimo 150
+esegui contabilita_revisione.nuova percorso {contratto_id: contratto.id} corpo {titolo: titolo, data: oggi(), sal_numero: intero(sal), dati: dati} come fatto
+esegui contabilita_revisione.documento percorso {revisione_id: fatto.id} parametri {formato: "pdf"} come prospetto
+scarica prospetto
+apri "procedimento.revisione#Revisione"
+mostra "Revisione salvata: {{euro(fatto.importo)}}. Il prospetto è da controllare e firmare."
+
+
+procedura procedimento.revisione.indici_file
+titolo "Aggiorna gli indici TOL da un file"
+descrizione "Legge il foglio ISTAT con gli indici delle lavorazioni e dice quali valori sono nuovi o cambiati."
+pagine "procedimento.revisione#Indici TOL", "contabilita.revisione#Indici TOL", procedimento.revisione, contabilita.revisione
+permesso usa
+durata 2
+
+esegui procedimento_prezzi.indici come prima
+mostra "In AURA ci sono gli indici fino a {{se_vuoto(ultimo(prima.mesi), "nessun mese")}}."
+carica foglio "Il file ISTAT" tipi "xlsx, xls, ods, csv" obbligatorio aiuto "Con i codici TOL.1 … TOL.20 e i mesi; togli dal file le variazioni percentuali"
+conferma "Carico gli indici? Quelli già presenti con un valore diverso vengono aggiornati."
+esegui procedimento_prezzi.importa_indici file {file: foglio} come fatto
+apri "procedimento.revisione#Indici TOL"
+mostra "{{fatto.nuovi}} indici nuovi, {{fatto.cambiati}} cambiati, {{fatto.uguali}} uguali, da {{fatto.dal}} a {{fatto.al}}."
+
+
+procedura procedimento.revisione.indici_mancanti
+titolo "Quali indici TOL mancano"
+descrizione "Controlla mese per mese gli indici delle venti lavorazioni e segnala i buchi e l'ultimo mese disponibile."
+pagine "contabilita.revisione#Indici TOL", "procedimento.revisione#Indici TOL"
+permesso mostra
+durata 1
+
+esegui procedimento_prezzi.indici come ind
+se vuoto(ind.mesi)
+  termina "Non c'è nessun indice: caricali con «Aggiorna gli indici TOL da un file»."
+fine
+imposta righe = []
+per ogni t in ind.tol
+  imposta noti = ind.valori["{{t.n}}"]
+  imposta buchi = []
+  per ogni m in ind.mesi
+    se vuoto(noti[m])
+      imposta buchi = buchi + [m]
+    fine
+  fine
+  se non vuoto(buchi)
+    imposta righe = righe + [{tol: t.nome, ultimo_mese: ultimo(chiavi(noti)), quanti: lunghezza(buchi), mesi: unisci(buchi, ", ")}]
+  fine
+fine
+mostra "Ultimo mese: {{ultimo(ind.mesi)}}. Fonti: {{unisci(ind.fonti, "; ")}}."
+se vuoto(righe)
+  termina "Nessun buco: {{lunghezza(ind.tol)}} lavorazioni per {{lunghezza(ind.mesi)}} mesi."
+fine
+tabella righe titolo "Indici che mancano" colonne {"Lavorazione": "tol", "Ultimo mese": "ultimo_mese", "Quanti mancano": "quanti", "Mesi": "mesi"}
+
+
+procedura procedimento.revisione.indice_a_mano
+titolo "Scrivi gli indici TOL di un mese"
+descrizione "Per quando non hai il file: scegli il mese e le lavorazioni e scrivi i valori pubblicati."
+pagine "procedimento.revisione#Indici TOL", "contabilita.revisione#Indici TOL"
+permesso usa
+durata 2
+
+esegui procedimento_prezzi.indici come ind
+chiedi mese testo "Mese" obbligatorio formato "^20[0-9]{2}-(0[1-9]|1[0-2])$" aiuto "Anno e mese, per esempio 2026-09"
+scegli tol "Quali lavorazioni?" da ind.tol etichetta "{{voce.nome}}" multiplo obbligatorio
+imposta nuovi = []
+per ogni t in tol
+  chiedi valore numero "{{t.nome}}, {{mese}}" obbligatorio minimo 0.001 massimo 999 predefinito numero(ind.valori["{{t.n}}"][mese]) aiuto "L'indice, non la variazione percentuale"
+  imposta nuovi = nuovi + [{n: t.n, nome: t.nome, valore: valore}]
+fine
+tabella nuovi titolo "Indici di {{mese}}" colonne {"Lavorazione": "nome", "Indice": "valore"}
+conferma "Salvo questi {{lunghezza(nuovi)}} indici?"
+per ogni x in nuovi
+  esegui procedimento_prezzi.scrivi_indice corpo {tol: x.n, mese: mese, valore: testo(x.valore)}
+fine
+apri "procedimento.revisione#Indici TOL"
+mostra "Indici di {{mese}} salvati."
+
+
+procedura procedimento.revisione.quale
+titolo "Adeguamento o revisione: quale si applica"
+descrizione "Dal contratto e dalle date della gara dice quale istituto vale, con soglie e quote, e che cosa fare dopo."
+pagine "procedimento.revisione#Quale si applica", "contabilita.revisione#Quale si applica", procedimento.revisione, contabilita.revisione
+permesso mostra
+durata 1
+
+chiedi lavori si_no "Si tratta di lavori?" predefinito vero aiuto "No: servizi o forniture"
+chiedi offerte data "Termine per presentare le offerte" aiuto "Dal bando o dalla lettera di invito"
+chiedi avvio data "Avvio della procedura" aiuto "Data del bando, dell'invito o della decisione di contrarre"
+se vuoto(offerte) e vuoto(avvio)
+  termina "Serve almeno una delle due date."
+fine
+esegui procedimento_prezzi.regole parametri {offerte: offerte, avvio: avvio, lavori: lavori} come r
+se non vuoto(r.adeguamento)
+  mostra "Adeguamento straordinario: {{r.adeguamento.testo}}."
+fine
+se non vuoto(r.revisione)
+  mostra "Revisione dei prezzi: {{r.revisione.testo}}"
+fine
+se r.adeguamento.si_applica
+  mostra "Continua con «Calcola l'adeguamento prezzi di un SAL»."
+altrimenti
+  mostra "Continua con «Calcola la revisione prezzi di un SAL». La clausola del contratto prevale sui valori proposti."
+fine
+
+
+procedura procedimento.revisione.variazione
+titolo "Quanto sono cambiati i prezzi delle lavorazioni"
+descrizione "Confronta gli indici ISTAT fra due mesi per tutte le lavorazioni e segnala quelle oltre la soglia del 3%."
+pagine "contabilita.revisione#Revisione", "procedimento.revisione#Revisione", "procedimento.revisione#Quale si applica", "contabilita.revisione#Quale si applica", "procedimento.revisione#Indici TOL", "contabilita.revisione#Indici TOL"
+permesso mostra
+durata 1
+
+esegui procedimento_prezzi.indici come ind
+se lunghezza(ind.mesi) < 2
+  termina "Servono gli indici di almeno due mesi: caricali con «Aggiorna gli indici TOL da un file»."
+fine
+scegli base "Mese di partenza" da ind.mesi obbligatorio predefinito primo(ind.mesi) aiuto "Di solito quello dell'aggiudicazione"
+scegli arrivo "Mese di arrivo" da ind.mesi obbligatorio predefinito ultimo(ind.mesi)
+imposta righe = []
+per ogni t in ind.tol
+  imposta noti = ind.valori["{{t.n}}"]
+  se non vuoto(noti[base]) e non vuoto(noti[arrivo])
+    imposta v = arrotonda((numero(noti[arrivo]) - numero(noti[base])) * 100 / numero(noti[base]), 2)
+    imposta nota = ""
+    se assoluto(v) > 3
+      imposta nota = "Oltre il 3%"
+    fine
+    imposta righe = righe + [{tol: t.nome, base: noti[base], arrivo: noti[arrivo], variazione: v, nota: nota}]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessuna lavorazione ha gli indici di tutti e due i mesi."
+fine
+tabella ordina(righe, "variazione", vero) titolo "Da {{base}} a {{arrivo}}" colonne {"Lavorazione": "tol", "Indice di partenza": "base", "Indice di arrivo": "arrivo", "Variazione %": "variazione", "Nota": "nota"}
+mostra "{{lunghezza(filtra(righe, "nota", "Oltre il 3%"))}} lavorazioni oltre il 3%. In un contratto conta la media pesata delle sue lavorazioni."
+
+
+procedura procedimento.revisione.contratti
+titolo "A quali contratti può spettare la revisione"
+descrizione "Elenca i contratti di lavori in esecuzione, dice quale istituto può valere secondo la data e se è già stato calcolato."
+pagine "contabilita.revisione#Quale si applica", "procedimento.revisione#Quale si applica"
+permesso mostra
+durata 3
+
+esegui contabilita_fatture.panoramica parametri {stato: "esecuzione", per_pagina: 200} come p
+imposta righe = []
+per ogni k in p.contratti
+  esegui contabilita_fatture.scheda_contratto percorso {contratto_id: k.id} come s
+  se s.contratto.natura = "lavori" o s.tipo_predefinito = "lavori"
+    esegui contabilita_revisione.elenco percorso {contratto_id: k.id} come rv
+    esegui procedimento_prezzi.elenco percorso {contratto_id: k.id} come ad
+    imposta che = "Revisione (art. 60)"
+    se k.anno <= 2023
+      imposta che = "Adeguamento o revisione: guarda il termine delle offerte"
+    fine
+    imposta righe = righe + [{contratto: k.codice, titolo: k.titolo, anno: k.anno, che: che, adeguamenti: ad.totale, revisioni: rv.totale}]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun contratto di lavori in esecuzione."
+fine
+tabella righe titolo "Contratti di lavori in esecuzione" colonne {"Contratto": "contratto", "Titolo": "titolo", "Anno": "anno", "Che cosa può valere": "che", "Adeguamenti €": "{{euro(voce.adeguamenti)}}", "Revisioni €": "{{euro(voce.revisioni)}}"}
+mostra "L'anno del contratto è solo un indizio: per ognuno controlla le date con «Adeguamento o revisione: quale si applica»."
+
+
+procedura procedimento.revisione.sal_scoperti
+titolo "Quali SAL non hanno ancora la revisione prezzi"
+descrizione "Cerca i contratti con SAL registrati nel 2026 o dopo e dice per quali SAL manca sia l'adeguamento sia la revisione."
+pagine contabilita.revisione, procedimento.revisione
+permesso mostra
+durata 3
+
+imposta tutti = []
+imposta pagina = 1
+imposta continua = vero
+mentre continua
+  esegui contabilita_fatture.panoramica parametri {con_dati: 1, pagina: pagina, per_pagina: 200} come p
+  imposta tutti = tutti + p.contratti
+  imposta pagina = pagina + 1
+  imposta continua = lunghezza(tutti) < p.totale e non vuoto(p.contratti)
+fine
+imposta righe = []
+imposta visti = 0
+per ogni k in tutti
+  se non vuoto(k.contabilizzato)
+    esegui contabilita_computi.lavori parametri {contratto_id: k.id} come l
+    esegui contabilita_revisione.elenco percorso {contratto_id: k.id} come rv
+    esegui procedimento_prezzi.elenco percorso {contratto_id: k.id} come ad
+    imposta fatti = estrai(rv.revisioni, "sal_numero") + estrai(ad.adeguamenti, "sal_numero")
+    per ogni s in l.sal
+      se non vuoto(s.data) e se_vuoto(s.data, "") >= "2026-01-01"
+        imposta visti = visti + 1
+        se non contiene(fatti, s.numero)
+          imposta righe = righe + [{contratto: k.codice, titolo: k.titolo, sal: s.numero, data: s.data, importo: s.totale}]
+        fine
+      fine
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun SAL scoperto: {{visti}} SAL dal 2026 guardati."
+fine
+tabella ordina(righe, "data") titolo "SAL senza adeguamento né revisione" colonne {"Contratto": "contratto", "Titolo": "titolo", "SAL": "sal", "Lavori al": "{{data_it(voce.data)}}", "Progressivo €": "{{euro(voce.importo)}}"}
+mostra "{{lunghezza(righe)}} SAL su {{visti}}. Non tutti hanno diritto alla revisione: controlla prima con «Adeguamento o revisione: quale si applica»."

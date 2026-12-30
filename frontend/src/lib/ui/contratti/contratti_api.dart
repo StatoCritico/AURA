@@ -80,11 +80,11 @@ class ContrattiApi {
   /// L'operatore non si cancella: si chiude la validità (valido_al).
   Future<void> eliminaOperatore(Object id) => api.delete('$base/operatori/$id');
 
-  /// {creati, aggiornati, scartati: [{riga, motivo}]}
-  Future<Map<String, dynamic>> importaOperatori(String nome, Uint8List bytes) async =>
+  /// {creati, aggiornati, invariati, scartati: [{riga, motivo}], differenze, scritto}; senza [conferma] è l'anteprima.
+  Future<Map<String, dynamic>> importaOperatori(String nome, Uint8List bytes, {bool conferma = false}) async =>
       await api.postMultipart(
             '$base/operatori/importa',
-            campi: const {},
+            campi: {if (conferma) 'conferma': '1'},
             campoFile: 'file',
             bytes: bytes,
             nomeFile: nome,

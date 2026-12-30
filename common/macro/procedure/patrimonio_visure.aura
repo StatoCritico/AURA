@@ -1,0 +1,323 @@
+# Visure: accesso, scarico, archivio, allineamento del catasto.
+
+procedura patrimonio.visure.accedi
+titolo "Entra nell'area riservata per scaricare le visure"
+descrizione "Controlla che il servizio e la cartella siano pronti, ti porta alla pagina di accesso e aspetta che tu sia entrato con SPID o CIE."
+pagine "patrimonio.visure#Accedi", patrimonio.visure, "patrimonio.visure#Scarica"
+permesso usa
+durata 4
+
+esegui patrimonio_visure.visure_servizio come servizio
+se non servizio.servizio.configurato
+  fallisci "Il servizio delle visure non è configurato su questo server: chiedi all'amministratore."
+altrimenti se non servizio.servizio.raggiungibile
+  fallisci "Il servizio delle visure non risponde: {{servizio.servizio.errore}}. Riprova fra qualche minuto o avvisa l'amministratore."
+altrimenti se non servizio.scrivibile
+  avviso "La cartella delle visure non è scrivibile ({{servizio.errore_cartella}}): i documenti non si potrebbero archiviare."
+fine
+esegui patrimonio_visure.accesso_stato come ora
+se ora.sessione.stato = "pronta"
+  termina "Sei già entrato: puoi scaricare le visure."
+fine
+scegli canale "Che cosa devi fare?" da [{v: "SISTER dell'ente", etichetta: "Scaricare visure, planimetrie e mappe delle sedi (SISTER dell'ente)"}, {v: "Consultazione personale", etichetta: "Leggere l'elenco di tutti gli immobili dell'ente (Consultazione personale)"}] valore "v" obbligatorio
+apri "patrimonio.visure#Accedi"
+istruzione "Scegli il canale «{{canale}}», premi «Apri l'accesso» ed entra con il tuo SPID o la tua CIE nella finestra dell'Agenzia. Le credenziali non passano da AURA. Per l'elenco degli immobili scegli «Cambia utenza» e l'utenza di lavoro dell'ente. Quando sei entrato premi Fatto."
+prova
+  attendi patrimonio_visure.accesso_stato come ora finche ora.sessione.stato = "pronta" ogni 3 massimo 60
+se errore
+  fallisci "L'accesso non risulta completato. Finisci di entrare nella pagina e rilancia la procedura."
+fine
+mostra "Accesso riuscito: puoi usare le procedure di scarico."
+
+
+procedura patrimonio.visure.diagnosi
+titolo "Le visure non partono: controlla perché"
+descrizione "Verifica servizio, cartella, sessione, comuni senza provincia e sedi senza catasto, e dice che cosa sistemare."
+pagine patrimonio.visure, "patrimonio.visure#Accedi", "patrimonio.visure#Allinea dati"
+permesso usa
+durata 1
+
+imposta righe = []
+esegui patrimonio_visure.visure_servizio come s
+se non s.servizio.configurato
+  imposta righe = righe + [{cosa: "Servizio delle visure", esito: "Non configurato", rimedio: "Lo attiva l'amministratore del server"}]
+altrimenti se non s.servizio.raggiungibile
+  imposta righe = righe + [{cosa: "Servizio delle visure", esito: "Non risponde: {{s.servizio.errore}}", rimedio: "Riprova; se continua, avvisa l'amministratore"}]
+altrimenti
+  imposta righe = righe + [{cosa: "Servizio delle visure", esito: "Funziona", rimedio: ""}]
+fine
+se s.scrivibile
+  imposta righe = righe + [{cosa: "Cartella delle visure", esito: "Scrivibile", rimedio: ""}]
+altrimenti
+  imposta righe = righe + [{cosa: "Cartella delle visure", esito: "Non scrivibile: {{s.errore_cartella}}", rimedio: "Archivi → Percorsi, o i permessi della cartella sul server"}]
+fine
+prova
+  esegui patrimonio_visure.accesso_stato come a
+  se a.sessione.stato = "pronta"
+    imposta righe = righe + [{cosa: "Accesso all'Agenzia", esito: "Aperto ({{a.sessione.canale}})", rimedio: ""}]
+  altrimenti
+    imposta righe = righe + [{cosa: "Accesso all'Agenzia", esito: "Non aperto", rimedio: "Visure → Accedi, con SPID o CIE"}]
+  fine
+se errore
+  imposta righe = righe + [{cosa: "Accesso all'Agenzia", esito: errore.messaggio, rimedio: "Visure → Accedi"}]
+fine
+esegui patrimonio.elenco percorso {tabella: "comuni"} parametri {"f.provincia": "_vuoto", per_pagina: 1000} come comuni
+se comuni.totale > 0
+  imposta righe = righe + [{cosa: "Comuni senza provincia", esito: unisci(estrai(comuni.righe, "denominazione"), ", "), rimedio: "Patrimonio → Comuni: scrivi la sigla"}]
+fine
+esegui patrimonio.visure_sedi parametri {"f.dismessa": "0"} come sedi
+imposta senza = lunghezza(filtra(sedi.sedi, "righe_catasto", 0))
+se senza > 0
+  imposta righe = righe + [{cosa: "Sedi senza unità catastali", esito: "{{senza}} su {{lunghezza(sedi.sedi)}}", rimedio: "Patrimonio → Identifica: per queste sedi non c'è niente da chiedere"}]
+fine
+tabella righe titolo "Controllo delle visure" colonne {"Che cosa": "cosa", "Esito": "esito", "Come si risolve": "rimedio"}
+
+
+procedura patrimonio.visure.scarica_sedi
+titolo "Scarica visure e planimetrie di una o più sedi"
+descrizione "Sceglie sedi e documenti, avvia lo scarico dal catasto e aspetta che i file siano nella cartella di ogni sede. Serve l'accesso aperto con il canale SISTER."
+pagine "patrimonio.visure#Scarica", patrimonio.visure, "patrimonio.visure#Archivio"
+permesso usa
+durata 15
+
+esegui patrimonio_visure.accesso_stato come ora
+se ora.sessione.stato != "pronta" o ora.sessione.canale != "sister"
+  apri "patrimonio.visure#Accedi"
+  fallisci "Prima entra con SPID o CIE scegliendo il canale «SISTER dell'ente», poi rilancia questa procedura."
+fine
+esegui patrimonio.visure_sedi parametri {"f.dismessa": "0"} come elenco
+imposta possibili = []
+per ogni s in elenco.sedi
+  se s.righe_catasto > 0
+    imposta possibili = possibili + [{id: s.id, etichetta: s.etichetta, righe: s.righe_catasto, ultima: s.ultimi_documenti.attuale_pdf}]
+  fine
+fine
+scegli scelte "Sedi" da possibili etichetta "{{voce.etichetta}} – {{voce.righe}} unità, ultima visura {{se_vuoto(data_it(voce.ultima), "mai")}}" multiplo obbligatorio aiuto "Al massimo 200; solo sedi con unità catastali"
+scegli documenti "Documenti" da [{v: "attuale_pdf", etichetta: "Visura aggiornata (PDF)"}, {v: "attuale_xml", etichetta: "Visura aggiornata (XML)"}, {v: "storica_pdf", etichetta: "Visura storica (PDF)"}, {v: "storica_xml", etichetta: "Visura storica (XML)"}, {v: "planimetria", etichetta: "Planimetria"}, {v: "elaborato", etichetta: "Elaborato planimetrico"}, {v: "mappa", etichetta: "Estratto di mappa"}, {v: "mappa_vettoriale", etichetta: "Mappa vettoriale"}] valore "v" multiplo obbligatorio predefinito ["attuale_pdf"]
+esegui patrimonio_visure.lavori_crea corpo {sede_ids: estrai(scelte, "id"), documenti: documenti, catasto: ""} come lavoro
+per ogni a in lavoro.avvisi
+  avviso "{{a}}"
+fine
+mostra "Scarico avviato: {{lavoro.totale}} documenti."
+prova
+  attendi patrimonio_visure.lavori_stato percorso {id_: lavoro.id} come fatto finche fatto.stato in ["completato", "fermato", "errore"] ogni 10 massimo 3600
+se errore
+  termina "Lo scarico continua anche se chiudi questa pagina: lo stato è in Visure → Scarica."
+fine
+imposta problemi = []
+per ogni r in fatto.risultati
+  se r.esito != "ok"
+    imposta problemi = problemi + [{documento: r.documento, chiave: r.chiave, esito: r.esito, messaggio: r.messaggio}]
+  fine
+fine
+se non vuoto(problemi)
+  tabella problemi titolo "Documenti non ottenuti" colonne {"Documento": "documento", "Unità": "chiave", "Esito": "esito", "Motivo": "messaggio"}
+fine
+apri "patrimonio.visure#Archivio"
+mostra "Scarico {{fatto.stato}}: {{fatto.ok}} documenti archiviati, {{fatto.non_disponibili}} non disponibili, {{fatto.errori}} errori."
+
+
+procedura patrimonio.visure.elenco_ente
+titolo "Leggi tutti gli immobili intestati all'ente"
+descrizione "Chiede all'Agenzia l'elenco completo, lo confronta con il catasto di AURA e, se vuoi, aggiunge le unità che mancano."
+pagine "patrimonio.visure#Scarica", "patrimonio.visure#Allinea dati", patrimonio.identifica, "patrimonio.visure#Accedi"
+permesso usa
+durata 20
+
+esegui patrimonio_visure.accesso_stato come ora
+se ora.sessione.stato != "pronta" o ora.sessione.canale != "personale"
+  apri "patrimonio.visure#Accedi"
+  fallisci "Prima entra con SPID o CIE scegliendo «Consultazione personale» e poi l'utenza di lavoro dell'ente. Poi rilancia questa procedura."
+fine
+se non ora.sessione.per_conto_di.ente
+  apri "patrimonio.visure#Accedi"
+  fallisci "Non risulti entrato per conto dell'ente: nell'area riservata scegli «Cambia utenza», poi rilancia questa procedura."
+fine
+chiedi popola si_no "Alla fine aggiungo al catasto di AURA le unità che mancano?" predefinito falso aiuto "No: vedi solo il confronto. Le unità aggiunte vanno poi associate alle sedi in Identifica"
+esegui patrimonio_visure.lavori_crea_elenco_ente corpo {popola: popola} come lavoro
+prova
+  attendi patrimonio_visure.lavori_stato percorso {id_: lavoro.id} come fatto finche fatto.stato in ["completato", "fermato", "errore"] ogni 10 massimo 3600
+se errore
+  termina "La lettura continua sul server: il confronto sarà in Visure → Scarica quando è finita."
+fine
+se fatto.stato != "completato"
+  fallisci "La lettura si è fermata: {{fatto.messaggio}}"
+fine
+chiama patrimonio.visure.confronto_ente
+
+
+procedura patrimonio.visure.confronto_ente
+titolo "Confronta l'elenco dell'Agenzia con il catasto di AURA"
+descrizione "Mostra l'ultimo confronto: unità che mancano in AURA, unità che l'Agenzia non ha più e dati diversi. Si scarica anche il file CSV."
+pagine "patrimonio.visure#Allinea dati", "patrimonio.visure#Archivio", patrimonio.rendicontazioni
+permesso mostra
+durata 1
+
+esegui patrimonio_visure.elenco_ente_ultimo come esito
+se vuoto(esito.elenco)
+  termina "L'elenco dell'ente non è ancora stato letto: usa «Leggi tutti gli immobili intestati all'ente»."
+fine
+imposta ultimo = esito.elenco
+mostra "Elenco letto il {{data_it(ultimo.creato_il)}} da {{ultimo.utente}}: {{ultimo.riepilogo.abbinati}} unità uguali, {{ultimo.riepilogo.da_abbinare}} che mancano in AURA, {{ultimo.riepilogo.solo_aura}} solo in AURA, {{ultimo.riepilogo.differenze}} con dati diversi."
+tabella ultimo.da_abbinare titolo "Dell'ente, ma non nel catasto di AURA" colonne {"Catasto": "catasto", "Comune": "comune", "Foglio": "foglio", "Particella": "particella", "Subalterno": "subalterno", "Sede proposta": "proposta.sede"}
+tabella ultimo.solo_aura titolo "In AURA, ma non nell'elenco dell'Agenzia" colonne {"Sede": "sede", "Foglio": "foglio", "Particella": "particella", "Subalterno": "subalterno"}
+tabella ultimo.differenze titolo "Con dati diversi" colonne {"Sede": "sede", "Comune": "comune", "Foglio": "foglio", "Particella": "particella", "Subalterno": "subalterno"}
+se non vuoto(ultimo.file_csv)
+  esegui patrimonio_visure.archivio_file parametri {percorso: ultimo.file_csv} come csv
+  scarica csv "Confronto catasto {{oggi()}}"
+fine
+
+
+procedura patrimonio.visure.documenti_mancanti
+titolo "Scarica in blocco planimetrie e mappe che mancano"
+descrizione "Per tutte le unità del catasto senza planimetria o mappa in archivio avvia uno scarico unico. Serve l'accesso con «Consultazione personale» per conto dell'ente."
+pagine "patrimonio.visure#Archivio", "patrimonio.visure#Scarica", patrimonio.catasto
+permesso usa
+durata 30
+
+esegui patrimonio_catasto.identifica_dati come dati
+imposta planimetrie = 0
+imposta mappe = 0
+per ogni u in dati.unita
+  se u.tipo = "F" e vuoto(u.documenti.planimetria)
+    imposta planimetrie = planimetrie + 1
+  altrimenti se u.tipo = "T" e vuoto(u.documenti.mappa)
+    imposta mappe = mappe + 1
+  fine
+fine
+se planimetrie + mappe = 0
+  termina "In archivio ci sono già tutte le planimetrie e le mappe."
+fine
+mostra "Mancano {{planimetrie}} planimetrie e {{mappe}} mappe."
+scegli documenti "Che cosa scarico?" da [{v: "planimetria", etichetta: "Planimetrie dei fabbricati ({{planimetrie}})"}, {v: "mappa", etichetta: "Mappe dei terreni ({{mappe}})"}] valore "v" multiplo obbligatorio predefinito ["planimetria", "mappa"]
+prova
+  esegui patrimonio_catasto.visure_catasto_ente corpo {documenti: documenti, solo_mancanti: vero} come lavoro
+se errore
+  apri "patrimonio.visure#Accedi"
+  fallisci "Scarico non avviato: {{errore.messaggio}}"
+fine
+prova
+  attendi patrimonio_visure.lavori_stato percorso {id_: lavoro.id} come fatto finche fatto.stato in ["completato", "fermato", "errore"] ogni 15 massimo 3600
+se errore
+  termina "Lo scarico è lungo e continua sul server: lo stato è in Visure → Scarica."
+fine
+mostra "Scarico {{fatto.stato}}: {{fatto.ok}} documenti archiviati, {{fatto.non_disponibili}} non disponibili, {{fatto.errori}} errori."
+
+
+procedura patrimonio.visure.archivio_sede
+titolo "Prendi le visure archiviate di una sede"
+descrizione "Mostra i documenti catastali di una sede e scarica quelli che scegli."
+pagine "patrimonio.visure#Archivio", patrimonio.visure
+permesso mostra
+durata 1
+
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {limite: 5000} come sedi
+scegli sede_id "Sede" da sedi.voci valore "id" obbligatorio
+esegui patrimonio_visure.archivio parametri {sede_id: sede_id} come archivio
+se vuoto(archivio.file)
+  termina "Per questa sede non c'è ancora nessun documento: usa «Scarica visure e planimetrie di una o più sedi»."
+fine
+tabella archivio.file titolo "Documenti in archivio" colonne {"Cartella": "sottocartella", "File": "nome", "Data": "{{data_it(voce.data)}}"}
+scegli scelti "Da scaricare" da archivio.file valore "percorso" etichetta "{{voce.nome}} ({{data_it(voce.data)}})" multiplo aiuto "Nessuna scelta: basta l'elenco"
+per ogni p in scelti
+  esegui patrimonio_visure.archivio_file parametri {percorso: p} come documento
+  scarica documento
+fine
+
+
+procedura patrimonio.visure.vecchie
+titolo "Sedi con visure vecchie o mai scaricate"
+descrizione "Elenca le sedi in uso la cui ultima visura è più vecchia dei mesi che indichi, con quelle che non ce l'hanno."
+pagine patrimonio.visure, "patrimonio.visure#Archivio", "patrimonio.visure#Scarica"
+permesso mostra
+durata 1
+
+chiedi mesi numero "Più vecchie di quanti mesi?" obbligatorio predefinito 12 minimo 1 massimo 240
+imposta limite = aggiungi_mesi(oggi(), 0 - mesi)
+esegui patrimonio.visure_sedi parametri {"f.dismessa": "0"} come elenco
+imposta righe = []
+per ogni s in elenco.sedi
+  se s.tipo != "raggruppamento"
+    imposta ultima = massimo([se_vuoto(s.ultima_visura, "0000"), se_vuoto(s.ultimi_documenti.attuale_pdf, "0000"), se_vuoto(s.ultimi_documenti.storica_pdf, "0000")])
+    se testo(ultima) < limite
+      imposta quando = "mai"
+      se testo(ultima) > "1000"
+        imposta quando = data_it(ultima)
+      fine
+      imposta righe = righe + [{ambito: s.ambito, sede: s.etichetta, unita: s.righe_catasto, ultima: quando}]
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "Tutte le sedi hanno una visura degli ultimi {{mesi}} mesi."
+fine
+tabella righe titolo "Visure da aggiornare" colonne {"Ambito": "ambito", "Sede": "sede", "Unità catastali": "unita", "Ultima visura": "ultima"}
+mostra "{{lunghezza(righe)}} sedi da aggiornare; {{lunghezza(filtra(righe, "unita", 0))}} non hanno unità catastali: prima vanno associate in Identifica."
+
+
+procedura patrimonio.visure.allinea
+titolo "Aggiorna il catasto dalle visure scaricate"
+descrizione "Legge le visure della cartella, mostra unità nuove, dati cambiati e unità soppresse, e applica solo i gruppi che scegli."
+pagine "patrimonio.visure#Allinea dati", patrimonio.catasto
+permesso usa
+durata 5
+
+apri "patrimonio.visure#Allinea dati"
+esegui patrimonio.allinea_anteprima come a
+imposta illeggibili = []
+per ogni f in a.files
+  se f.esito != "letta"
+    imposta illeggibili = illeggibili + [f]
+  fine
+fine
+mostra "Lette {{lunghezza(a.files) - lunghezza(illeggibili)}} visure su {{lunghezza(a.files)}}; {{a.conteggi.invariate}} unità senza novità."
+se non vuoto(illeggibili)
+  tabella illeggibili titolo "File non letti" colonne {"File": "file", "Motivo": "nota"}
+fine
+imposta gruppi = []
+se a.conteggi.nuove > 0
+  tabella a.nuove titolo "Unità nuove" colonne {"Unità": "chiave", "Categoria": "dati.categoria", "File": "file"}
+  imposta gruppi = gruppi + [{v: "nuove", etichetta: "Aggiungere {{a.conteggi.nuove}} unità nuove"}]
+  se a.conteggi.senza_sede > 0
+    avviso "{{a.conteggi.senza_sede}} unità nuove non hanno una sede riconosciuta: saranno saltate."
+  fine
+fine
+se a.conteggi.modificate > 0
+  tabella a.modificate titolo "Unità con dati cambiati" colonne {"Unità": "chiave", "Prima e dopo": "differenze", "File": "file"}
+  imposta gruppi = gruppi + [{v: "modificate", etichetta: "Aggiornare {{a.conteggi.modificate}} unità"}]
+fine
+se a.conteggi.da_sopprimere > 0
+  tabella a.da_sopprimere titolo "Unità non più presenti nelle visure" colonne {"Unità": "chiave"}
+  imposta gruppi = gruppi + [{v: "da_sopprimere", etichetta: "Chiudere {{a.conteggi.da_sopprimere}} unità soppresse"}]
+fine
+se vuoto(gruppi)
+  termina "Il catasto di AURA è già uguale alle visure."
+fine
+scegli scelti "Che cosa applico?" da gruppi valore "v" multiplo obbligatorio aiuto "Per scegliere le singole unità usa la pagina Allinea dati"
+imposta corpo_scelte = {}
+per ogni g in scelti
+  imposta corpo_scelte = con(corpo_scelte, {"{{g}}": "tutte"})
+fine
+esegui patrimonio.allinea_conferma corpo corpo_scelte come fatto
+se non vuoto(fatto.saltate)
+  tabella fatto.saltate titolo "Saltate" colonne {"Unità": "{{voce}}"}
+fine
+mostra "Catasto aggiornato: {{fatto.applicate.nuove}} unità nuove, {{fatto.applicate.modificate}} modificate, {{fatto.applicate.da_sopprimere}} chiuse."
+
+
+procedura patrimonio.visure.registro
+titolo "Chi ha chiesto visure e quando"
+descrizione "Il registro delle richieste al catasto da una data in poi, per i controlli interni. Tabella da scaricare."
+pagine patrimonio.visure
+permesso usa
+durata 1
+
+chiedi dal data "Dal giorno" obbligatorio predefinito aggiungi_mesi(oggi(), -3)
+esegui patrimonio.visure_registro parametri {dal: dal, limite: 1000} come registro
+se vuoto(registro.registro)
+  termina "Nessuna richiesta dal {{data_it(dal)}}."
+fine
+tabella registro.registro titolo "Richieste dal {{data_it(dal)}}" colonne {"Quando": "{{data_it(voce.quando)}}", "Utente": "utente", "Nome": "nome", "Che cosa": "esito", "Riferimento": "richiesta", "Comune": "comune", "Foglio": "foglio", "Particella": "particella"}
+se lunghezza(registro.registro) = 1000
+  avviso "Si vedono solo le 1.000 richieste più recenti: scegli una data più vicina."
+fine

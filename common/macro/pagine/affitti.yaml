@@ -1,0 +1,23 @@
+# Sottoschede di Affitti. Quadro, Scadenze, Indagini e Modelli sono pagine uniche.
+sottopagine:
+  - {pagina: "affitti.reddito#Rendimento", file: affitti/affitti_page.dart}
+  - {pagina: "affitti.reddito#Stime", file: affitti/affitti_page.dart}
+  - {pagina: "affitti.reddito#Costi", file: affitti/affitti_page.dart}
+  - {pagina: "affitti.attive#Contratti", file: affitti/affitti_page.dart}
+  - {pagina: "affitti.attive#Incassi", file: affitti/affitti_page.dart}
+  - {pagina: "affitti.attive#Crea rate", file: affitti/affitti_page.dart}
+  - {pagina: "affitti.attive#Arretrati", file: affitti/affitti_page.dart}
+  - {pagina: "affitti.attive#ISTAT", file: affitti/affitti_page.dart}
+  - {pagina: "affitti.passive#Contratti", file: affitti/affitti_page.dart}
+  - {pagina: "affitti.passive#Pagamenti", file: affitti/affitti_page.dart}
+  - {pagina: "affitti.passive#Crea rate", file: affitti/affitti_page.dart}
+  - {pagina: "affitti.passive#Arretrati", file: affitti/affitti_page.dart}
+  - {pagina: "affitti.passive#ISTAT", file: affitti/affitti_page.dart}
+  - {pagina: "affitti.condomini#Condomini", file: affitti/affitti_page.dart}
+  - {pagina: "affitti.condomini#Spese", file: affitti/affitti_page.dart}
+  - {pagina: "affitti.condomini#Da recuperare", file: affitti/affitti_page.dart}
+  - {pagina: "affitti.aste#Procedure", file: affitti/affitti_page.dart}
+  - {pagina: "affitti.aste#Offerte", file: affitti/affitti_page.dart}
+  - {pagina: "affitti.aste#Controllo", file: affitti/affitti_page.dart}
+  - {pagina: "affitti.indici#Indice FOI", file: affitti/affitti_page.dart}
+  - {pagina: "affitti.indici#Interesse legale", file: affitti/affitti_page.dart}

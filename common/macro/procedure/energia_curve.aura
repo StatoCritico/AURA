@@ -1,0 +1,428 @@
+# Energia: curve di carico. L'accesso ai portali lo fa sempre l'utente nella pagina: qui non passano né password né codici.
+
+procedura energia.curve.importa
+titolo "Importa la curva di carico di un punto"
+descrizione "Carica i CSV di un POD o la produzione di un impianto, mostra mese per mese che cosa cambia e archivia dopo la conferma."
+pagine energia.curve, "energia.curve#Consulta"
+permesso usa
+durata 4
+
+apri "energia.curve#Consulta"
+esegui energia_portali.curve_punti come archivio
+imposta opzioni = [{codice: nullo, etichetta: "Un POD che non è in elenco"}]
+per ogni p in archivio.punti
+  imposta opzioni = opzioni + [{codice: p.codice, tipo: p.tipo, etichetta: spazi("{{p.codice}} {{p.sede}} {{p.descrizione}}")}]
+fine
+scegli punto "Di quale punto sono i file?" da opzioni obbligatorio aiuto "Nel CSV di e-distribuzione il POD non c'è: scegli quello giusto"
+imposta codice = punto.codice
+se vuoto(codice)
+  chiedi codice testo "POD" obbligatorio formato "^[Ii][Tt][0-9]{3}[Ee][0-9]{8}$" aiuto "IT, tre cifre, E, otto cifre"
+fine
+imposta grandezza = "produzione"
+se punto.tipo != "impianto"
+  imposta possibili = []
+  per ogni g in archivio.grandezze
+    se g.chiave != "produzione"
+      imposta possibili = possibili + [g]
+    fine
+  fine
+  scegli grandezza "Grandezza" da possibili valore "chiave" etichetta "{{voce.etichetta}} ({{voce.unita}})" obbligatorio predefinito "attiva_prelevata"
+fine
+carica misure "I file CSV" tipi "csv, txt" multiplo obbligatorio aiuto "Fino a 60 file. Vanno bene quelli di e-distribuzione e gli elenchi «data e ora di inizio;valore»"
+esegui energia_portali.curve_importa modulo {codice: codice, grandezza: grandezza} file {files: misure} come anteprima
+imposta scarti = []
+per ogni f in anteprima.file
+  se non vuoto(f.errore) o non vuoto(f.avvisi)
+    imposta scarti = scarti + [{file: f.file, nota: se_vuoto(f.errore, unisci(se_vuoto(f.avvisi, []), "; "))}]
+  fine
+fine
+se non vuoto(scarti)
+  tabella scarti titolo "File da controllare" colonne {"File": "file", "Nota": "nota"}
+fine
+se vuoto(anteprima.mesi)
+  fallisci "Nei file non ci sono misure utilizzabili: leggi le note qui sopra."
+fine
+tabella anteprima.mesi titolo "{{anteprima.codice}}: che cosa cambia (totali in {{anteprima.unita}})" colonne {"Mese": "mese", "Esito": "esito", "Intervalli presenti": "presenti", "Attesi": "attesi", "Totale": "totale", "Valori corretti": "rettificati", "Nota": "avviso"}
+se lunghezza(filtra(anteprima.mesi, "esito", "invariato")) = lunghezza(anteprima.mesi)
+  termina "Le misure sono uguali a quelle già in archivio: non c'è niente da scrivere."
+fine
+esegui energia_portali.curve_importa modulo {codice: codice, grandezza: grandezza, conferma: 1} file {files: misure} come fatto
+mostra "Archiviati {{lunghezza(fatto.mesi)}} mesi per {{fatto.codice}}."
+
+
+procedura energia.curve.importa_archivio
+titolo "Importa le curve di molti punti insieme"
+descrizione "Carica uno ZIP di CSV con il POD nel nome, o un Excel con un POD per colonna, mostra l'anteprima per punto e archivia tutto, anche in più riprese."
+pagine energia.curve, "energia.curve#Consulta", "energia.curve#Archivio"
+permesso usa
+durata 15
+
+esegui energia_portali.curve_punti come archivio
+imposta possibili = []
+per ogni g in archivio.grandezze
+  se g.chiave != "produzione"
+    imposta possibili = possibili + [g]
+  fine
+fine
+scegli grandezza "Grandezza di tutto il file" da possibili valore "chiave" etichetta "{{voce.etichetta}} ({{voce.unita}})" obbligatorio predefinito "attiva_prelevata"
+carica misure "ZIP, Excel o CSV" tipi "zip, xlsx, xlsm, xls, csv" obbligatorio aiuto "ZIP: un CSV per punto e mese, con il POD nel nome del file o della cartella. Excel: data e ora nella prima colonna, un POD per colonna"
+esegui energia_portali.curve_importa_archivio modulo {grandezza: grandezza} file {file: misure} come anteprima
+se non vuoto(anteprima.scartati)
+  tabella anteprima.scartati titolo "File non usati" colonne {"File": "file", "Motivo": "motivo"}
+fine
+se vuoto(anteprima.punti)
+  fallisci "Nel file non ci sono curve utilizzabili."
+fine
+tabella anteprima.punti titolo "Curve trovate" colonne {"POD": "codice", "Sede": "sede", "Dal": "dal", "Al": "al", "Mesi nuovi": "nuovi", "Aggiornati": "aggiornati", "Uguali": "invariati", "Da registrare": "da_registrare", "Incompleti": "incompleti", "Avvisi": "avvisi"}
+se non vuoto(anteprima.restanti)
+  avviso "Il file è grande: l'anteprima mostra {{lunghezza(anteprima.punti)}} punti, altri {{lunghezza(anteprima.restanti)}} si vedranno al salvataggio."
+altrimenti se somma(anteprima.punti, "nuovi") + somma(anteprima.punti, "aggiornati") + somma(anteprima.punti, "da_registrare") = 0
+  termina "Le misure sono uguali a quelle già in archivio: non c'è niente da scrivere."
+fine
+esegui energia_portali.curve_importa_archivio modulo {grandezza: grandezza, conferma: 1} file {file: misure} come fatto
+imposta salvati = lunghezza(fatto.punti)
+mentre non vuoto(fatto.restanti)
+  mostra "Archiviati {{salvati}} punti, ne restano {{lunghezza(fatto.restanti)}}."
+  esegui energia_portali.curve_importa_archivio modulo {grandezza: grandezza, conferma: 1, solo: unisci(fatto.restanti, ",")} file {file: misure} come fatto
+  imposta salvati = salvati + lunghezza(fatto.punti)
+fine
+mostra "Curve archiviate per {{salvati}} punti."
+
+
+procedura energia.curve.mancanti
+titolo "Mesi di curve che mancano, punto per punto"
+descrizione "Confronta l'archivio con gli ultimi mesi chiusi e dice per ogni POD fino a quando arriva la curva, quanti mesi mancano e quanti sono incompleti."
+pagine energia.curve, "energia.curve#Scarica", "energia.curve#Archivio", "energia.curve#Consulta"
+permesso mostra
+durata 1
+
+chiedi mesi numero "Quanti mesi controllare?" obbligatorio predefinito 18 minimo 1 massimo 120 aiuto "e-distribuzione conserva gli ultimi 18 mesi: quelli più vecchi non si recuperano più"
+esegui energia_portali.curve_punti come archivio
+imposta dal = "{{archivio.ultimo_mese_chiuso}}-01"
+imposta dal = aggiungi_mesi(dal, 1 - mesi)
+imposta righe = []
+imposta quanti = 0
+per ogni p in archivio.punti
+  se p.tipo = "pod"
+    imposta quanti = quanti + 1
+    imposta g = p.grandezze.attiva_prelevata
+    se vuoto(g)
+      imposta righe = righe + [{codice: p.codice, sede: p.sede, tensione: p.tensione, ultimo: "nessuna curva", mancano: mesi, incompleti: 0}]
+    altrimenti
+      imposta indietro = (anno(archivio.ultimo_mese_chiuso + "-01") - anno(g.ultimo + "-01")) * 12 + numero(dividi(archivio.ultimo_mese_chiuso, "-")[1]) - numero(dividi(g.ultimo, "-")[1])
+      se indietro > 0 o g.incompleti > 0 o g.primo + "-01" > dal
+        esegui energia_portali.curve_copertura parametri {codice: p.codice, grandezza: "attiva_prelevata", dal: "{{anno(dal)}}-{{dividi(dal, "-")[1]}}", al: archivio.ultimo_mese_chiuso} come copertura
+        imposta senza = lunghezza(filtra(copertura.mesi, "stato", "mancante"))
+        imposta parziali = lunghezza(filtra(copertura.mesi, "stato", "incompleto"))
+        se senza + parziali > 0
+          imposta righe = righe + [{codice: p.codice, sede: p.sede, tensione: p.tensione, ultimo: g.ultimo, mancano: senza, incompleti: parziali}]
+        fine
+      fine
+    fine
+  fine
+fine
+se quanti = 0
+  termina "Non ci sono POD: registra o importa prima i contatori."
+fine
+se vuoto(righe)
+  termina "Curve complete per tutti i {{quanti}} POD negli ultimi {{mesi}} mesi."
+fine
+tabella ordina(righe, "mancano", vero) titolo "Curve da completare fino a {{archivio.ultimo_mese_chiuso}}" colonne {"POD": "codice", "Sede": "sede", "Tensione": "tensione", "Ultimo mese": "ultimo", "Mesi mancanti": "mancano", "Mesi incompleti": "incompleti"}
+mostra "{{lunghezza(righe)}} POD da completare su {{quanti}}. Per scaricarli usa «Scarica da e-distribuzione i mesi che mancano»."
+
+
+procedura energia.curve.esporta
+titolo "Scarica le curve di uno o più punti"
+descrizione "Prepara un file per ogni punto scelto, in Excel con il riepilogo mensile o in CSV, per il periodo e la grandezza che indichi."
+pagine "energia.curve#Consulta", energia.curve, "energia.curve#Archivio"
+permesso mostra
+durata 2
+
+esegui energia_portali.curve_punti come archivio
+imposta con_curve = []
+per ogni p in archivio.punti
+  se non vuoto(p.grandezze)
+    imposta con_curve = con_curve + [p]
+  fine
+fine
+se vuoto(con_curve)
+  termina "Non ci sono ancora curve in archivio."
+fine
+scegli punti "Punti" da con_curve etichetta "{{voce.codice}} {{voce.sede}} {{voce.descrizione}}" multiplo obbligatorio
+imposta presenti = []
+per ogni p in punti
+  per ogni g in archivio.grandezze
+    se g.chiave in p.grandezze e non (g in presenti)
+      imposta presenti = presenti + [g]
+    fine
+  fine
+fine
+scegli g "Grandezza" da presenti etichetta "{{voce.etichetta}} ({{voce.unita}})" obbligatorio predefinito presenti[0]
+imposta ultimo = massimo(estrai(estrai(estrai(punti, "grandezze"), g.chiave), "ultimo"))
+imposta fine_ultimo = aggiungi_giorni(aggiungi_mesi("{{se_vuoto(ultimo, archivio.ultimo_mese_chiuso)}}-01", 1), -1)
+chiedi al data "Fino al" obbligatorio predefinito fine_ultimo
+chiedi dal data "Dal" obbligatorio massimo al predefinito aggiungi_mesi(aggiungi_giorni(al, 1), -12) aiuto "In Excel al massimo due anni per file"
+scegli formato "Formato" da [{f: "xlsx", nome: "Excel con riepilogo mensile"}, {f: "csv", nome: "CSV, un intervallo per riga"}, {f: "giornaliero", nome: "CSV, un giorno per riga (come e-distribuzione)"}] valore "f" etichetta "{{voce.nome}}" obbligatorio predefinito "xlsx"
+imposta senza = []
+per ogni p in punti
+  prova
+    esegui energia_portali.curve_scarica parametri {codice: p.codice, grandezza: g.chiave, dal: dal, al: al, formato: formato} come curva
+    scarica curva
+  se errore
+    imposta senza = senza + [{codice: p.codice, sede: p.sede, motivo: errore.messaggio}]
+  fine
+fine
+se non vuoto(senza)
+  tabella senza titolo "Punti senza file" colonne {"Punto": "codice", "Sede": "sede", "Motivo": "motivo"}
+fine
+mostra "Preparati {{lunghezza(punti) - lunghezza(senza)}} file, dal {{data_it(dal)}} al {{data_it(al)}}."
+
+
+procedura energia.curve.potenza
+titolo "Confronta i picchi con la potenza impegnata (fino a 16,5 kW)"
+descrizione "Per le forniture fino a 16,5 kW, le uniche con una potenza impegnata, cerca nelle curve dell'ultimo anno il picco di ogni POD e segnala chi la supera o ne usa molto meno."
+pagine "energia.curve#Consulta", "energia.curve#Archivio", "energia.contatori#Contatori"
+permesso mostra
+durata 2
+
+chiedi soglia numero "Sotto quale percentuale la potenza è troppo grande?" obbligatorio predefinito 50 minimo 1 massimo 99 aiuto "Un POD che non arriva mai a questa parte della potenza impegnata può forse ridurla"
+esegui energia_portali.curve_punti come archivio
+esegui patrimonio.elenco percorso {tabella: "energia_contatori"} parametri {"f.vettore": "Energia elettrica", "f.stato": "attivo", per_pagina: 1000, ordina: "codice"} come contatori
+imposta righe = []
+imposta letti = 0
+imposta fuori = 0
+imposta senza_curva = 0
+per ogni k in contatori.righe
+  imposta p = trova(archivio.punti, "codice", k.codice)
+  # sopra 16,5 kW la potenza impegnata non c'è: quelle forniture non si giudicano
+  se se_vuoto(k.potenza_impegnata_kw, 0) <= 0 o k.potenza_impegnata_kw > 16.5
+    imposta fuori = fuori + 1
+  altrimenti se vuoto(p.grandezze.attiva_prelevata)
+    imposta senza_curva = senza_curva + 1
+  altrimenti
+    imposta letti = letti + 1
+    imposta al = p.grandezze.attiva_prelevata.ultimo
+    imposta inizio = aggiungi_mesi("{{al}}-01", -11)
+    esegui energia_portali.curve_copertura parametri {codice: k.codice, grandezza: "attiva_prelevata", dal: "{{anno(inizio)}}-{{dividi(inizio, "-")[1]}}", al: al} come copertura
+    imposta picco = massimo(copertura.mesi, "potenza")
+    se picco != nullo
+      imposta m = trova(copertura.mesi, "potenza", picco)
+      imposta uso = arrotonda(picco / k.potenza_impegnata_kw * 100, 0)
+      imposta esito = ""
+      se uso > 100
+        imposta esito = "supera la potenza impegnata"
+      altrimenti se uso < soglia
+        imposta esito = "potenza forse riducibile"
+      fine
+      se non vuoto(esito)
+        imposta righe = righe + [{codice: k.codice, sede: p.sede, impegnata: k.potenza_impegnata_kw, picco: arrotonda(picco, 1), quando: data_it(m.massimo_il), uso: uso, esito: esito}]
+      fine
+    fine
+  fine
+fine
+imposta esclusi = "Fuori dal confronto: {{fuori}} POD senza potenza impegnata o sopra 16,5 kW (per questi il dato non esiste) e {{senza_curva}} senza curva in archivio."
+se letti = 0
+  termina "Nessun POD fino a 16,5 kW ha insieme la curva in archivio e la potenza impegnata. {{esclusi}}"
+fine
+se vuoto(righe)
+  termina "Potenze adeguate per i {{letti}} POD controllati. {{esclusi}}"
+fine
+tabella ordina(righe, "uso", vero) titolo "Potenza impegnata da rivedere" colonne {"POD": "codice", "Sede": "sede", "Impegnata kW": "impegnata", "Picco kW": "picco", "Quando": "quando", "Uso %": "uso", "Esito": "esito"}
+mostra "{{lunghezza(righe)}} POD da rivedere su {{letti}} controllati. Il picco è la media del quarto d'ora, o dell'ora se le misure sono orarie. {{esclusi}}"
+
+
+procedura energia.curve.riepilogo_mesi
+titolo "Riepilogo mensile di un punto con le fasce"
+descrizione "Per ogni mese in archivio mostra energia totale, fasce F1, F2 e F3, picco di potenza e completezza, con la somma del periodo."
+pagine "energia.curve#Archivio", "energia.curve#Consulta"
+permesso mostra
+durata 1
+
+esegui energia_portali.curve_punti come archivio
+imposta opzioni = []
+per ogni p in archivio.punti
+  per ogni g in archivio.grandezze
+    se g.chiave in p.grandezze
+      imposta opzioni = opzioni + [{codice: p.codice, grandezza: g.chiave, unita: g.unita, dal: p.grandezze[g.chiave].primo, al: p.grandezze[g.chiave].ultimo, etichetta: spazi("{{p.codice}} {{p.sede}} {{p.descrizione}}: {{minuscolo(g.etichetta)}}")}]
+    fine
+  fine
+fine
+se vuoto(opzioni)
+  termina "Non ci sono ancora curve in archivio."
+fine
+scegli x "Punto e grandezza" da opzioni obbligatorio
+esegui energia_portali.curve_copertura parametri {codice: x.codice, grandezza: x.grandezza, dal: x.dal, al: x.al} come copertura
+tabella copertura.mesi titolo "{{x.etichetta}} (totali in {{x.unita}}, picco in kW)" colonne {"Mese": "mese", "Stato": "stato", "Totale": "totale", "F1": "f1", "F2": "f2", "F3": "f3", "Picco": "potenza", "Quando": "{{data_it(voce.massimo_il)}}", "Fonte": "fonte"}
+mostra "Dal {{x.dal}} al {{x.al}}: {{arrotonda(somma(copertura.mesi, "totale"), 0)}} {{x.unita}}. Mesi mancanti {{lunghezza(filtra(copertura.mesi, "stato", "mancante"))}}, incompleti {{lunghezza(filtra(copertura.mesi, "stato", "incompleto"))}}."
+
+
+procedura energia.curve.accesso
+titolo "Entra in un portale e archivia i file scaricati"
+descrizione "Controlla che il servizio dei portali sia attivo, ti accompagna all'accesso, che fai tu, e poi archivia i file che scarichi nella pagina."
+pagine "energia.curve#Accedi", energia.curve
+permesso usa
+durata 10
+
+esegui energia_portali.portali_servizio come servizio
+se non servizio.servizio.configurato
+  termina "Il servizio dei portali non è attivo: chiedi all'amministratore di avviare «portali-energia». Intanto puoi usare «Importa la curva di carico di un punto»."
+fine
+se non servizio.servizio.raggiungibile
+  fallisci "Il servizio dei portali non risponde: {{servizio.servizio.errore}}. Riprova fra qualche minuto."
+fine
+scegli canale "Portale" da servizio.canali etichetta "{{voce.etichetta}}" obbligatorio
+apri "energia.curve#Accedi"
+istruzione "Accanto a «{{canale.etichetta}}» premi «Apri l'accesso» ed entra con le credenziali dell'ente. L'accesso lo fai tu nella pagina: AURA non lo chiede e non lo conserva."
+esegui energia_portali.accesso_stato come accesso
+se vuoto(accesso.sessione) o accesso.sessione.stato in ["chiusa", "scaduta", "errore"]
+  fallisci "Non risulta nessun accesso aperto: riparti e completa l'ingresso nel portale."
+fine
+se canale.automatico
+  termina "Accesso aperto. Ora usa «Scarica da e-distribuzione i mesi che mancano»."
+fine
+istruzione "Nel portale cerca le curve di carico e scarica i file che ti servono: compaiono sotto la pagina. Quando hai finito torna qui."
+chiama energia.curve.archivia_scaricati
+
+
+procedura energia.curve.archivia_scaricati
+titolo "Archivia i file scaricati a mano nel portale"
+descrizione "Per ogni file che hai scaricato nella pagina del portale chiede il punto e la grandezza, lo archivia oppure lo scarta."
+pagine "energia.curve#Accedi"
+permesso usa
+durata 4
+
+esegui energia_portali.portali_servizio come servizio
+se non servizio.servizio.raggiungibile
+  termina "Il servizio dei portali non è attivo o non risponde: non ci sono file da archiviare."
+fine
+esegui energia_portali.accesso_stato come accesso
+se vuoto(accesso.sessione.raccolti)
+  termina "Non ci sono file scaricati nella pagina del portale."
+fine
+esegui energia_portali.curve_punti come archivio
+imposta archiviati = 0
+per ogni f in accesso.sessione.raccolti
+  scegli fare "«{{se_vuoto(f.nome_originale, f.nome)}}»: che cosa ne faccio?" da ["Lo archivio", "Lo scarto", "Lo lascio lì"] obbligatorio predefinito "Lo archivio"
+  se fare = "Lo scarto"
+    conferma "Butto «{{se_vuoto(f.nome_originale, f.nome)}}»?" come butta
+    se butta
+      esegui energia_portali.raccolti_archivia corpo {file: f.nome, scarta: vero}
+    fine
+  altrimenti se fare = "Lo archivio"
+    scegli p "Punto" da archivio.punti etichetta "{{voce.codice}} {{voce.sede}} {{voce.descrizione}}" obbligatorio
+    imposta grandezza = "produzione"
+    se p.tipo = "pod"
+      scegli grandezza "Grandezza" da filtra(archivio.grandezze, "unita", "kWh") + filtra(archivio.grandezze, "unita", "kvarh") valore "chiave" etichetta "{{voce.etichetta}}" obbligatorio predefinito "attiva_prelevata" aiuto "La produzione vale solo per gli impianti"
+    fine
+    prova
+      esegui energia_portali.raccolti_archivia corpo {file: f.nome, codice: p.codice, grandezza: grandezza} come esito
+      tabella esito.mesi titolo "{{p.codice}}: mesi archiviati" colonne {"Mese": "mese", "Esito": "esito", "Presenti": "presenti", "Attesi": "attesi", "Nota": "avviso"}
+      imposta archiviati = archiviati + 1
+    se errore
+      avviso "File non archiviato: {{errore.messaggio}}"
+    fine
+  fine
+fine
+mostra "{{archiviati}} file archiviati su {{lunghezza(accesso.sessione.raccolti)}}. Se hai finito premi «Esci» nella pagina del portale."
+
+
+procedura energia.curve.scarica_portale
+titolo "Scarica da e-distribuzione i mesi che mancano"
+descrizione "Controlla che tu sia entrato nel portale, fa scegliere POD, grandezze e periodo, avvia lo scarico e aspetta la fine con l'esito mese per mese."
+pagine "energia.curve#Scarica", energia.curve, "energia.curve#Accedi"
+permesso usa
+durata 30
+
+esegui energia_portali.portali_servizio come servizio
+se non servizio.servizio.configurato
+  termina "Il servizio dei portali non è attivo: chiedi all'amministratore di avviare «portali-energia». I CSV si possono importare a mano."
+fine
+se non servizio.servizio.raggiungibile
+  fallisci "Il servizio dei portali non risponde: {{servizio.servizio.errore}}. Riprova fra qualche minuto."
+fine
+esegui energia_portali.accesso_stato come accesso
+se accesso.sessione.stato != "pronta" o accesso.sessione.canale != "e_distribuzione"
+  apri "energia.curve#Accedi"
+  istruzione "Accanto a e-distribuzione premi «Apri l'accesso» ed entra nel portale: l'accesso lo fai tu. Quando vedi la tua area torna qui."
+  esegui energia_portali.accesso_stato come accesso
+  se accesso.sessione.stato != "pronta" o accesso.sessione.canale != "e_distribuzione"
+    fallisci "L'accesso a e-distribuzione non è ancora pronto: completa l'ingresso e riparti."
+  fine
+fine
+esegui energia_portali.curve_punti come archivio
+imposta pod = filtra(archivio.punti, "tipo", "pod")
+se vuoto(pod)
+  termina "Non ci sono POD: registra o importa prima i contatori."
+fine
+scegli scelti "POD da scaricare" da pod valore "codice" etichetta "{{voce.codice}} {{voce.sede}} (fino a {{se_vuoto(voce.grandezze.attiva_prelevata.ultimo, "niente")}})" multiplo obbligatorio aiuto "Al massimo 300. Serve circa mezzo minuto per ogni mese, POD e grandezza"
+imposta possibili = []
+per ogni g in archivio.grandezze
+  se g.chiave != "produzione"
+    imposta possibili = possibili + [g]
+  fine
+fine
+scegli grandezze "Grandezze" da possibili valore "chiave" etichetta "{{voce.etichetta}}" multiplo obbligatorio predefinito ["attiva_prelevata"] aiuto "L'energia immessa c'è di solito solo dove ci sono impianti"
+chiedi solo_mancanti si_no "Scarico solo i mesi mancanti o incompleti?" predefinito vero
+apri "energia.curve#Scarica"
+esegui energia_portali.lavori_crea corpo {codici: scelti, grandezze: grandezze, solo_mancanti: solo_mancanti} come lavoro
+per ogni a in lavoro.avvisi
+  avviso a
+fine
+se lavoro.totale = 0
+  termina "Non c'è niente da scaricare: i mesi ci sono già."
+fine
+mostra "Scarico avviato: {{lavoro.totale}} mesi. Puoi chiudere la finestra: lo scarico continua."
+attendi energia_portali.lavori_stato percorso {id_: lavoro.id} come stato finche stato.concluso o stato.stato = "in_pausa" ogni 20 massimo 14400
+imposta giri = 0
+mentre stato.stato = "in_pausa" e giri < 20
+  imposta giri = giri + 1
+  apri "energia.curve#Accedi"
+  istruzione "Lo scarico è in pausa: {{stato.messaggio}}. Completa nella pagina del portale quello che chiede, poi torna qui."
+  esegui energia_portali.lavori_riprendi percorso {id_: lavoro.id}
+  attendi energia_portali.lavori_stato percorso {id_: lavoro.id} come stato finche stato.concluso o stato.stato = "in_pausa" ogni 20 massimo 14400
+fine
+imposta problemi = []
+per ogni r in stato.risultati
+  se r.esito != "ok" o non vuoto(r.messaggio)
+    imposta problemi = problemi + [r]
+  fine
+fine
+se non vuoto(problemi)
+  tabella problemi titolo "Mesi da controllare" colonne {"POD": "pod", "Grandezza": "grandezza", "Mese": "mese", "Esito": "esito", "Messaggio": "messaggio"}
+fine
+mostra "Scarico finito: {{lunghezza(filtra(stato.risultati, "esito", "ok"))}} mesi archiviati su {{stato.totale}}. {{stato.messaggio}}"
+
+
+procedura energia.curve.lavori
+titolo "Controlla gli scarichi avviati dal portale"
+descrizione "Mostra gli ultimi scarichi da e-distribuzione e i mesi non riusciti, e fa riprendere uno scarico tuo rimasto in pausa."
+pagine "energia.curve#Scarica", "energia.curve#Accedi"
+permesso usa
+durata 2
+
+esegui energia_portali.lavori_elenco come elenco
+se vuoto(elenco.lavori)
+  termina "Nessuno ha ancora avviato scarichi dal portale."
+fine
+tabella elenco.lavori titolo "Ultimi scarichi" colonne {"Avviato il": "{{data_it(voce.creato_il)}}", "Da": "utente", "POD": "punti", "Dal": "dal", "Al": "al", "Fatti": "fatti", "Totale": "totale", "Stato": "stato", "Messaggio": "messaggio"}
+scegli l "Quale vuoi vedere?" da elenco.lavori etichetta "{{data_it(voce.creato_il)}} – {{voce.punti}} POD, {{voce.stato}} ({{voce.utente}})" obbligatorio predefinito elenco.lavori[0]
+esegui energia_portali.lavori_stato percorso {id_: l.id} come stato
+imposta problemi = []
+per ogni r in stato.risultati
+  se r.esito != "ok"
+    imposta problemi = problemi + [r]
+  fine
+fine
+se vuoto(problemi)
+  mostra "Nessun mese con errori: {{stato.fatti}} fatti su {{stato.totale}}."
+altrimenti
+  tabella problemi titolo "Mesi non archiviati" colonne {"POD": "pod", "Grandezza": "grandezza", "Mese": "mese", "Esito": "esito", "Messaggio": "messaggio"}
+fine
+se stato.stato = "in_pausa" e stato.mio
+  apri "energia.curve#Accedi"
+  istruzione "Lo scarico è in pausa: {{stato.messaggio}}. Completa nella pagina del portale quello che chiede, poi torna qui."
+  esegui energia_portali.lavori_riprendi percorso {id_: l.id} come stato
+  mostra "Scarico ripreso: ora è «{{stato.stato}}»."
+altrimenti se stato.concluso e non vuoto(problemi)
+  mostra "Per riprovare i mesi non riusciti avvia un nuovo scarico con «solo i mesi mancanti»."
+fine

@@ -1,0 +1,53 @@
+# Sottoschede della voce BIM (frontend/src/lib/ui/bim). Le viste di uno stesso riquadro non sono sottoschede: calendario/elenco del giornale,
+# elenco/scheda delle segnalazioni, gruppi e modi del visualizzatore (che ha i suoi comandi dentro un iframe).
+sottopagine:
+  - pagina: "bim.modelli#Modelli"
+    file: bim/modelli_schede.dart
+  - pagina: "bim.modelli#Cronologia"
+    file: bim/modelli_schede.dart
+  - pagina: "bim.modelli#Approvazioni"
+    file: bim/modelli_schede.dart
+  - pagina: "bim.modelli#Rilievi"
+    file: bim/modelli_schede.dart
+  - pagina: "bim.tavole#Serie"
+    file: bim/tavole.dart
+  - pagina: "bim.tavole#Stampe"
+    file: bim/tavole.dart
+  - pagina: "bim.tavole#Cartigli"
+    file: bim/tavole.dart
+  - pagina: "bim.verifica#Verifiche"
+    file: bim/verifica_schede.dart
+  - pagina: "bim.verifica#Gruppi e matrici"
+    file: bim/verifica_schede.dart
+  - pagina: "bim.verifica#IDS"
+    file: bim/verifica_schede.dart
+  - pagina: "bim.verifica#Codici"
+    file: bim/verifica_schede.dart
+  - pagina: "bim.verifica#Automazioni"
+    file: bim/verifica_schede.dart
+  - pagina: "bim.cantiere#Segnalazioni"
+    file: bim/cantiere.dart
+  - pagina: "bim.cantiere#Giornale dei lavori"
+    file: bim/cantiere.dart
+  - pagina: "bim.acdat#Collegamenti"
+    file: bim/acdat.dart
+  - pagina: "bim.acdat#Progetti"
+    file: bim/acdat.dart
+  - pagina: "bim.acdat#Documenti"
+    file: bim/acdat.dart
+  - pagina: "bim.acdat#Segnalazioni"
+    file: bim/acdat.dart
+  - pagina: "bim.acdat#Registro"
+    file: bim/acdat.dart
+  - pagina: "bim.configurazione#Installazione"
+    file: bim/configurazione.dart
+  - pagina: "bim.configurazione#Aggiornamenti"
+    file: bim/configurazione.dart
+  - pagina: "bim.configurazione#Server MCP"
+    file: bim/configurazione.dart
+  - pagina: "bim.configurazione#Cartelle"
+    file: bim/configurazione.dart
+  - pagina: "bim.configurazione#Classi openBIM"
+    file: bim/configurazione.dart
+  - pagina: "bim.configurazione#Ontologia"
+    file: bim/configurazione.dart

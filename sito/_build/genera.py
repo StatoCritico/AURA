@@ -16,6 +16,7 @@ Legge:
     _build/dati/caroselli/*.json   caroselli (FORMATI.md §2)
     _build/dati/formazione.json    deck PDF della pagina Formazione (scritto da genera_deck.py)
     _build/dati/icone.json         icone Material (SVG, Apache 2.0)
+    ../common/macro/               guida del linguaggio macro e procedure predefinite (genera_procedure.py)
 Scrive (in sito/):
     index.html, manuale/, per/, guida/, pagine singole, 404.html, cerca.json
     AURA_PER_AGENTI.md e llms.txt (file per gli assistenti AI: genera_agenti.py, testi in _build/pagine/agenti/)
@@ -32,6 +33,8 @@ import re
 import struct
 import sys
 from pathlib import Path
+
+import genera_procedure
 
 SITO = Path(__file__).resolve().parent.parent
 BUILD = SITO / "_build"
@@ -100,6 +103,8 @@ VOCI_GUIDA = ["home", "patrimonio", "contratti", "atti", "procedimento", "contab
 SINGOLE = [  # pagine singole: file, icona
     ("avvio-rapido.html", "rocket_launch"),
     ("assistente-ai.html", "smart_toy"),
+    ("macro.html", "terminal"),
+    ("procedure.html", "task_alt"),
     ("formazione.html", "school"),
     ("per-gli-llm.html", "memory"),
     ("installazione.html", "download"),
@@ -382,6 +387,15 @@ def prepara_corpo(pag, menu):
     c = c.replace("<!-- email -->", email_html(EMAIL)).replace("<!-- email-privacy -->", email_html(EMAIL_PRIVACY))
     c = c.replace("@@EMAIL@@", codifica(EMAIL)).replace("@@EMAIL_PRIVACY@@", codifica(EMAIL_PRIVACY))
     c = c.replace("@@REPO@@", REPO)
+    c = c.replace("@@PROCEDURE@@", str(len(PROCEDURE.tutte))).replace("@@PROCEDURE_PAGINE@@", str(len(PROCEDURE.per_pagina)))
+    if "<!-- macro: guida -->" in c:
+        c = c.replace("<!-- macro: guida -->", genera_procedure.guida_html())
+    if "<!-- macro: elenco -->" in c:
+        c = c.replace("<!-- macro: elenco -->", genera_procedure.elenco(PROCEDURE, menu))
+    if pag.sezione == "guida" and pag.percorso != "guida/index.html":  # prima di «Vedi anche», se c'è
+        blocco = genera_procedure.riquadro_guida(PROCEDURE, Path(pag.percorso).stem) + "\n\n"
+        prima, segno, dopo = c.partition('<h2 id="vedi-anche">')
+        c = prima + blocco + segno + dopo
 
     # immagini scritte a mano con @/: in bozza un segnaposto se il file manca
     def img(m):
@@ -448,6 +462,7 @@ def versione_asset():
 
 
 V = None
+PROCEDURE = None  # procedure predefinite, lette da common/macro (genera_procedure.py)
 
 
 def testa(pag):
@@ -608,6 +623,7 @@ def piede():
 <h2>Il progetto</h2>
 <ul>
 <li><a href="@/novita.html">Novità</a></li>
+<li><a href="@/macro.html">Macro e procedure guidate</a></li>
 <li><a href="@/licenza.html">Licenza AGPL</a></li>
 <li><a href="@/privacy.html">Privacy</a></li>
 <li><a href="{REPO}" rel="noopener">Codice su GitHub</a></li>
@@ -761,7 +777,7 @@ def componi(pag, sezioni, menu):
         disp = ""
     else:
         ic = f'<span class="h1-icona">{icona(pag.icona)}</span>' if pag.icona else ""
-        lead = f'<p class="lead">{pag.meta["lead"]}</p>' if pag.meta.get("lead") else ""
+        lead = f'<p class="lead">{pag.meta["lead"]}</p>'.replace("@@PROCEDURE@@", str(len(PROCEDURE.tutte))) if pag.meta.get("lead") else ""
         laterali = ""
         disp = "disp"
         if pag.sezione in ("manuale", "per"):
@@ -851,9 +867,10 @@ def indice_ricerca(pagine):
 
 # --- Principale ----------------------------------------------------------------------------
 def main():
-    global V
+    global V, PROCEDURE
     V = versione_asset()
     menu = carica_menu()
+    PROCEDURE = genera_procedure.Procedure(errore)
     sezioni = {}
     for nome, s in SEZIONI.items():
         elenco = [Pagina(f"{nome}/index.html", nome, nome, s["icona"], "Indice" if nome != "guida" else "Menu")]

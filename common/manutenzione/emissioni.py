@@ -42,6 +42,7 @@ from common.manutenzione.eventi import (
     valida,
 )
 from common.dati_ente.modelli import BaseDati, Sede, _fk, _i, _id, _Sistema
+from common.patrimonio.in_costruzione import Esclusioni, esclusioni
 
 SCHEDA = "manutenzione.autorizzazioni"
 TIPI = ("caldaia", "generatore di vapore", "cogeneratore", "gruppo elettrogeno", "altro")
@@ -221,14 +222,18 @@ async def dopo_controllo(sessione, c) -> None:
         await ricalcola(sessione, i)
 
 
-async def riepilogo(sessione) -> list[dict[str, Any]]:
+async def riepilogo(sessione, es: Esclusioni | None = None) -> list[dict[str, Any]]:
     """Per sede: impianti non dismessi, potenza sommata (senza le riserve) e se c'è un'aggregazione da valutare: almeno due
-    impianti che insieme arrivano a 1 MW, o a cambiare fascia, e nessuna potenza aggregata indicata."""
+    impianti che insieme arrivano a 1 MW, o a cambiare fascia, e nessuna potenza aggregata indicata. È la base di domande e
+    comunicazioni per l'AUA: senza le sedi in costruzione, che chi chiama trova in [es]."""
+    es = es or await esclusioni(sessione)
     m = ImpiantoEmissioni
     q = (select(m, Sede.codice, Sede.denominazione).join(Sede, Sede.id == m.sede_id)
          .where(valida(m), m.stato != "dismesso").order_by(Sede.codice, m.id))  # fmt: skip
     sedi: dict[int, dict[str, Any]] = {}
     for o, codice, nome in (await sessione.execute(q)).all():
+        if not es.tiene(o.sede_id, o.padiglione_id):
+            continue
         s = sedi.setdefault(o.sede_id, {"sede_id": o.sede_id, "sede": f"{codice} – {nome}", "impianti": 0, "contati": 0, "senza_potenza": 0,
                                         "somma": Decimal(0), "massima": Decimal(0), "aggregata": False, "medi": 0, "prossima_scadenza": None})  # fmt: skip
         s["impianti"] += 1

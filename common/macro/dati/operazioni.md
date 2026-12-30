@@ -1,0 +1,3143 @@
+# Operazioni per le macro
+
+Scritto da `python3 api/src/macro_catalogo.py --scrivi`: non modificarlo a mano.
+1136 operazioni. `*` = campo obbligatorio; «altri» = la rotta accetta campi che l'analisi non conosce.
+
+Classi: **libera**; **conferma** (il motore chiede sempre); **a_mano** (la macro non la esegue: `apri` e `istruzione`). Un'operazione libera con
+`conferma`, `forza`, `sostituisci`, `elimina` o `modalita: "applica"` chiede conferma.
+
+Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla --tabella sedi`.
+
+## acdat
+
+- **acdat.allinea** `POST /api/v1/bim/acdat/progetti/<id_>/allinea` [libera] «Aggiorna dall'ACDat»: solo in entrata.
+  - permesso: secondo i dati:usa, bim:usa
+- **acdat.annulla_operazione** `DELETE /api/v1/bim/acdat/operazioni/<id_>` [conferma]
+  - permesso: secondo i dati:usa, bim:usa
+- **acdat.anteprima_documenti** `POST /api/v1/bim/acdat/invii/documenti/anteprima` [libera]
+  - corpo: collegamento_id* (testo), progetto_id (testo), versioni* (elenco di testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **acdat.anteprima_segnalazioni** `POST /api/v1/bim/acdat/invii/segnalazioni/anteprima` [libera]
+  - corpo: progetto_id* (testo), segnalazioni* (elenco di testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **acdat.azione_documento** `POST /api/v1/bim/acdat/documenti/<id_>` [conferma] Una versione proposta si prende o si ignora; un documento si segue (versioni nuove) o no.
+  - corpo: azione* (prendi|ignora|segui|non_seguire)
+  - permesso: secondo i dati:usa, bim:usa
+- **acdat.collega_account** `POST /api/v1/bim/acdat/collegamenti/<id_>/accesso` [a_mano] OAuth2 authorization code con PKCE. [per_servizio]: l'amministratore usa questo account anche per i lavori automatici.
+  - corpo: per_servizio (si_no)
+  - permesso: secondo i dati:usa, bim:usa
+- **acdat.conferma_invio** `POST /api/v1/bim/acdat/invii/<id_>/conferma` [conferma] Vale una volta sola e solo se quello che partirebbe adesso è ancora quello dell'anteprima.
+  - corpo: impronta* (testo), confermo_dati (si_no)
+  - permesso: secondo i dati:usa, bim:usa
+- **acdat.elenco_collegamenti** `GET /api/v1/bim/acdat/collegamenti` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **acdat.elenco_documenti** `GET /api/v1/bim/acdat/documenti` [libera] ?collegamento_id=&progetto_id=&stato=
+  - parametri: collegamento_id, progetto_id, stato
+  - permesso: secondo i dati:mostra, bim:mostra
+- **acdat.elenco_progetti** `GET /api/v1/bim/acdat/progetti` [libera]
+  - parametri: sede_id
+  - permesso: secondo i dati:mostra, bim:mostra
+- **acdat.elenco_segnalazioni** `GET /api/v1/bim/acdat/segnalazioni` [libera] ?progetto_id=&stato= Con le segnalazioni di AURA della sede del progetto non ancora nell'ACDat (stato «solo_qui»).
+  - parametri: progetto_id, stato
+  - permesso: secondo i dati:mostra, bim:mostra
+- **acdat.elimina_collegamento** `DELETE /api/v1/bim/acdat/collegamenti/<id_>` [conferma] Logica: restano progetti, documenti e registro; segreti e token si cancellano davvero.
+  - permesso: secondo i dati:usa, bim:usa
+- **acdat.elimina_progetto** `DELETE /api/v1/bim/acdat/progetti/<id_>` [conferma] Toglie l'associazione: segnalazioni e modelli già in AURA restano.
+  - permesso: secondo i dati:usa, bim:usa
+- **acdat.importa_scelti** `POST /api/v1/bim/acdat/operazioni/<id_>/importa` [libera] Mette in coda i documenti confermati, fra quelli scelti nell'ACDat: li scarica il worker.
+  - corpo: documenti* (elenco di oggetto {documento_id*, versione*, modello_id, titolo, disciplina, fase, segue})
+  - permesso: secondo i dati:usa, bim:usa
+- **acdat.leggi_operazione** `GET /api/v1/bim/acdat/operazioni/<id_>` [libera] Per sapere quando il passaggio nel browser è finito. Le operazioni le vede solo chi le ha cominciate.
+  - permesso: secondo i dati:mostra, bim:mostra
+- **acdat.modifica_collegamento** `PATCH /api/v1/bim/acdat/collegamenti/<id_>` [a_mano]
+  - corpo: nome (testo), url_base (testo), tipo_accesso (oauth2|client_credentials|bearer|basic), client_id (testo), segreto (testo), ambito (testo), segreto_nel_corpo (si_no), host_ammessi (elenco di testo), rete_interna (si_no), attivo (si_no), massimo_mb (intero), togli_segreto (si_no)
+  - permesso: secondo i dati:usa, bim:usa
+- **acdat.modifica_progetto** `PATCH /api/v1/bim/acdat/progetti/<id_>` [libera]
+  - corpo: collegamento_id (testo), esterno_id (testo), nome (testo), sede_id (intero), contratto_id (intero), disciplina (architettonico|strutturale|impianti|meccanico|elettrico|antincendio|idrico|coordinato|altro), fase (stato_di_fatto|progetto|as_built), importa_nuovi (si_no), allinea_segnalazioni (si_no), ogni_minuti (intero)
+  - permesso: secondo i dati:usa, bim:usa
+- **acdat.nuova_selezione** `POST /api/v1/bim/acdat/selezioni` [a_mano]
+  - corpo: collegamento_id* (testo), progetto_id (testo), solo_ifc (si_no)
+  - permesso: secondo i dati:usa, bim:usa
+- **acdat.nuovo_collegamento** `POST /api/v1/bim/acdat/collegamenti` [a_mano]
+  - corpo: nome* (testo), url_base* (testo), tipo_accesso (oauth2|client_credentials|bearer|basic), client_id (testo), segreto (testo), ambito (testo), segreto_nel_corpo (si_no), host_ammessi (elenco di testo), rete_interna (si_no), attivo (si_no), massimo_mb (intero)
+  - permesso: secondo i dati:usa, bim:usa
+- **acdat.nuovo_progetto** `POST /api/v1/bim/acdat/progetti` [libera]
+  - corpo: collegamento_id* (testo), esterno_id (testo), nome* (testo), sede_id (intero), contratto_id (intero), disciplina (architettonico|strutturale|impianti|meccanico|elettrico|antincendio|idrico|coordinato|altro), fase (stato_di_fatto|progetto|as_built), importa_nuovi (si_no), allinea_segnalazioni (si_no), ogni_minuti (intero)
+  - permesso: secondo i dati:usa, bim:usa
+- **acdat.progetti_esterni** `GET /api/v1/bim/acdat/collegamenti/<id_>/progetti-esterni` [libera] I progetti che l'account vede nell'ACDat, dalla BCF API (la Documents API non li elenca).
+  - permesso: secondo i dati:usa, bim:usa
+- **acdat.registro** `GET /api/v1/bim/acdat/registro` [libera] ?collegamento_id=&prima_di=<id>: chi, che cosa, verso dove, con che esito.
+  - parametri: collegamento_id, prima_di
+  - permesso: secondo i dati:mostra, bim:mostra
+- **acdat.risolvi_conflitto** `POST /api/v1/bim/acdat/segnalazioni/<id_>/risolvi` [conferma] La scelta vale per il confronto che la persona ha visto. Con «aura» non parte niente: poi si invia con l'anteprima.
+  - corpo: tieni* (aura|acdat), impronta* (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **acdat.scarica_documento** `GET /api/v1/bim/acdat/documenti/<id_>/file` [libera] Un file preso che non è un IFC: sempre come allegato, mai aperto nel browser (viene da fuori).
+  - permesso: secondo i dati:usa, bim:usa
+- **acdat.scollega_account** `DELETE /api/v1/bim/acdat/collegamenti/<id_>/accesso` [a_mano] Cancella i token di chi chiede. Il consenso dato nell'ACDat si toglie nell'ACDat.
+  - permesso: secondo i dati:usa, bim:usa
+- **acdat.ultimi_invii** `GET /api/v1/bim/acdat/invii` [libera] Gli invii di chi chiede, ancora aperti o recenti.
+  - permesso: secondo i dati:mostra, bim:mostra
+- **acdat.verifica_collegamento** `POST /api/v1/bim/acdat/collegamenti/<id_>/verifica` [libera] Che cosa offre il servizio: solo letture.
+  - permesso: secondo i dati:usa, bim:usa
+- **acdat.versioni_da_inviare** `GET /api/v1/bim/acdat/invii/versioni` [libera] ?sede_id= Le versioni pronte dei modelli, da scegliere per l'invio.
+  - parametri: sede_id
+  - permesso: secondo i dati:mostra, bim:mostra
+## affitti
+
+- **affitti.aggiorna_foi** `POST /api/v1/affitti/indici/istat` [libera] Chiede l'aggiornamento: lo esegue il worker entro un minuto, perché l'ISTAT può rispondere dopo più di un minuto.
+  - permesso: secondo i dati:usa, affitti:usa
+- **affitti.anteprima_rate** `GET /api/v1/affitti/<verso>/rate` [libera] Rate del canone dell'`anno` che mancano: anteprima di ciò che crea il POST.
+  - parametri: anno, formato
+  - permesso: secondo i dati:mostra, affitti:mostra
+- **affitti.applica_istat** `POST /api/v1/affitti/<verso>/istat` [conferma] Applica l'aggiornamento ai `contratti` scelti: canone nuovo, storico, e rate non pagate dalla ricorrenza in poi.
+  - corpo: contratti
+  - permesso: secondo i dati:usa, affitti:usa
+- **affitti.controlli_aste** `GET /api/v1/affitti/aste/controlli` [libera] Che cosa manca a ogni asta prima dell'avviso, offerte ricevute e migliore offerta ammessa.
+  - parametri: formato
+  - permesso: secondo i dati:mostra, affitti:mostra
+- **affitti.crea_documento** `POST /api/v1/affitti/documenti` [libera] Un atto libero dal `modello`; con `tabella` e `id` i dati della riga sono già compilati. Si completa in Atti.
+  - corpo: modello, tabella, id
+  - permesso: ruolo REDATTORE, atti.miei_atti:usa se scrive, secondo i dati:usa, affitti:usa
+- **affitti.crea_rate** `POST /api/v1/affitti/<verso>/rate` [conferma] Crea le rate mancanti dell'`anno`. Rilanciata non crea doppioni.
+  - parametri: anno
+  - permesso: secondo i dati:usa, affitti:usa
+- **affitti.documenti** `GET /api/v1/affitti/documenti` [libera] Modelli di documento degli affitti, da quali tabelle si creano e intestazione in uso.
+  - permesso: secondo i dati:mostra, affitti:mostra
+- **affitti.immobili** `GET /api/v1/affitti/immobili` [libera] Rendimento degli immobili da reddito, con i costi dell'`anno`.
+  - parametri: anno, formato
+  - permesso: secondo i dati:mostra, affitti:mostra
+- **affitti.indagini** `GET /api/v1/affitti/indagini` [libera] Anomalie da verificare su contratti, canoni, immobili, condomini e aste.
+  - parametri: formato
+  - permesso: secondo i dati:mostra, affitti:mostra
+- **affitti.istat** `GET /api/v1/affitti/<verso>/istat` [libera] Aggiornamenti ISTAT maturati e non ancora applicati.
+  - parametri: formato
+  - permesso: secondo i dati:mostra, affitti:mostra
+- **affitti.morosita** `GET /api/v1/affitti/<verso>/morosita` [libera] Rate scadute e non pagate, per contratto, con gli interessi legali maturati a oggi.
+  - parametri: formato
+  - permesso: secondo i dati:mostra, affitti:mostra
+- **affitti.quadro** `GET /api/v1/affitti/quadro` [libera]
+  - permesso: secondo i dati:mostra, affitti:mostra
+- **affitti.rimborsi** `GET /api/v1/affitti/condomini/rimborsi` [libera] Quote delle spese condominiali da chiedere o già chieste ai conduttori.
+  - parametri: formato
+  - permesso: secondo i dati:mostra, affitti:mostra
+- **affitti.scadenze** `GET /api/v1/affitti/scadenze` [libera] Scadenze di contratti, garanzie, imposte, rate da pagare, condomini e aste entro `entro` giorni, comprese quelle passate.
+  - parametri: entro, formato
+  - permesso: secondo i dati:mostra, affitti:mostra
+- **affitti.scegli_intestazione** `PUT /api/v1/affitti/documenti/intestazione` [libera] La struttura che intesta i documenti degli affitti; `struttura_id` vuoto = la predefinita.
+  - corpo: struttura_id
+  - permesso: secondo i dati:usa, affitti:usa
+- **affitti.stato_foi** `GET /api/v1/affitti/indici/istat` [libera] Ultimo controllo dell'indice FOI e mese che manca.
+  - permesso: secondo i dati:mostra, affitti:mostra
+- **affitti.trasparenza** `GET /api/v1/affitti/trasparenza` [libera] Canoni versati e percepiti nell'`anno` (D.Lgs. 33/2013, art. 30), senza i nomi delle controparti.
+  - parametri: anno, formato
+  - permesso: secondo i dati:mostra, affitti:mostra
+## anac
+
+- **anac.aggiorna_ora** `POST /api/v1/anac/aggiorna` [libera]
+  - permesso: secondo i dati:usa, archivi:usa
+- **anac.salva_impostazioni** `PUT /api/v1/anac/impostazioni` [conferma]
+  - corpo: attivo (si_no), codice_fiscale (testo), dal_anno (intero)
+  - permesso: secondo i dati:usa, archivi:usa
+- **anac.stato** `GET /api/v1/anac/stato` [libera]
+  - permesso: archivi:mostra
+## anticorruzione
+
+- **anticorruzione.aggiorna_area** `PUT /api/v1/anticorruzione/aree/<area_id>` [libera]
+  - corpo: descrizione* (testo), descrizione_breve (testo)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.aggiorna_attivita** `PUT /api/v1/anticorruzione/attivita/<attivita_id>` [libera]
+  - corpo: descrizione* (testo), voce_id (testo), procedimento_id (testo), procedimento_adattato (oggetto {struttura_id, uff_resp_struttura_id, uff_finale_struttura_id, ist_struttura_id, sost_struttura_id, termine_conc), strutture_coinvolte (testo), coinvolte (elenco di testo)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.aggiorna_metodologia** `PUT /api/v1/anticorruzione/metodologia` [conferma] Nuova metodologia; le valutazioni esistenti si ricalcolano (quelle con indicatori non più previsti restano da rivalutare, senza livello).
+  - corpo: scala* (elenco di testo), livelli* (elenco di testo), matrice* (oggetto), indicatori_probabilita* (elenco di oggetto {id*, nome*, descrizione}), indicatori_impatto* (elenco di oggetto {id*, nome*, descrizione}), fattori_abilitanti (elenco di testo), categorie_misure (elenco di testo)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.aggiorna_misura** `PUT /api/v1/anticorruzione/misure/<misura_id>` [libera]
+  - corpo: descrizione* (testo), voce_id (testo), tipo (GENERALE|SPECIFICA), categoria (testo), obbligo_trasparenza (testo), fasi (testo), tempi (testo), struttura_id (testo), indicatore (testo), target (testo)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.aggiorna_procedimento** `PUT /api/v1/anticorruzione/procedimenti/<procedimento_id>` [libera]
+  - corpo: denominazione* (testo), descrizione (testo), termine_conclusione (testo), norma_riferimento (testo), struttura_id (testo), art35 (oggetto {tipologia, uff_resp_struttura_id, uff_finale_struttura_id, istanza_di_parte, ist_struttura_id, ist_modulistica,)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.aggiorna_processo** `PUT /api/v1/anticorruzione/processi/<processo_id>` [libera]
+  - corpo: area_id (testo), denominazione* (testo), descrizione (testo), tempi (testo), attori_esterni (testo), struttura_id (testo), coinvolte (elenco di testo)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.aggiorna_proposta** `PUT /api/v1/anticorruzione/proposte/<proposta_id>` [conferma] Correzione di una proposta non ancora decisa; quella restituita torna al RPCT.
+  - corpo: dati (oggetto), nota (testo)
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.aggiorna_pubblicazione** `PUT /api/v1/anticorruzione/pubblicazione` [conferma] Accende o spegne le pagine pubbliche della mappatura e dei procedimenti (campi presenti).
+  - corpo: attiva (si_no), procedimenti_attiva (si_no)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.aggiorna_rischio** `PUT /api/v1/anticorruzione/rischi/<rischio_id>` [libera]
+  - corpo: evento* (testo), voce_id (testo), fattore_abilitante (testo)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.anni_monitoraggio** `GET /api/v1/anticorruzione/monitoraggio/anni` [libera] Anni con dichiarazioni, dal più recente, più l'anno in corso.
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.approva_proposta** `POST /api/v1/anticorruzione/proposte/<proposta_id>/approva` [a_mano] Applica la proposta alla mappatura (con i codici assegnati ora).
+  - corpo: motivazione (testo), forza (si_no)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.aree** `GET /api/v1/anticorruzione/aree` [libera] Aree in ordine alfabetico della descrizione breve.
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.codice_area_proposto** `GET /api/v1/anticorruzione/aree/codice-proposto` [libera] Il codice che il sistema propone per una nuova area (la lettera successiva).
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.contesta_dichiarazione** `POST /api/v1/anticorruzione/monitoraggio/dichiarazioni/<dichiarazione_id>/contesta` [a_mano] La struttura corregge la dichiarazione, che torna da verificare.
+  - corpo: note (testo)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.crea_area** `POST /api/v1/anticorruzione/aree` [libera]
+  - corpo: descrizione* (testo), descrizione_breve (testo), codice (testo)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.crea_attivita** `POST /api/v1/anticorruzione/processi/<processo_id>/attivita` [libera]
+  - corpo: descrizione* (testo), voce_id (testo), procedimento_id (testo), procedimento_adattato (oggetto {struttura_id, uff_resp_struttura_id, uff_finale_struttura_id, ist_struttura_id, sost_struttura_id, termine_conc), strutture_coinvolte (testo), coinvolte (elenco di testo)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.crea_misura** `POST /api/v1/anticorruzione/rischi/<rischio_id>/misure` [libera]
+  - corpo: descrizione* (testo), voce_id (testo), tipo (GENERALE|SPECIFICA), categoria (testo), obbligo_trasparenza (testo), fasi (testo), tempi (testo), struttura_id (testo), indicatore (testo), target (testo)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.crea_procedimento** `POST /api/v1/anticorruzione/procedimenti` [libera]
+  - corpo: denominazione* (testo), descrizione (testo), termine_conclusione (testo), norma_riferimento (testo), struttura_id (testo), art35 (oggetto {tipologia, uff_resp_struttura_id, uff_finale_struttura_id, istanza_di_parte, ist_struttura_id, ist_modulistica,)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.crea_processo** `POST /api/v1/anticorruzione/processi` [libera]
+  - corpo: area_id (testo), denominazione* (testo), descrizione (testo), tempi (testo), attori_esterni (testo), struttura_id (testo), coinvolte (elenco di testo)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.crea_proposta** `POST /api/v1/anticorruzione/proposte` [conferma] La proposta va subito al RPCT; finché non decide, il referente la corregge o la ritira.
+  - corpo: tipo* (CREA|MODIFICA|ELIMINA), oggetto* (AREA|PROCESSO|ATTIVITA|RISCHIO|MISURA|VOCE|PROCEDIMENTO), elemento_id (testo), padre_id (testo), dati (oggetto), nota (testo)
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.crea_rischio** `POST /api/v1/anticorruzione/attivita/<attivita_id>/rischi` [libera]
+  - corpo: evento* (testo), voce_id (testo), fattore_abilitante (testo)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.cruscotto** `GET /api/v1/anticorruzione/monitoraggio/<int:anno>/cruscotto` [libera] Per struttura: misure attese (non trasversali), dichiarate, attuate, verificate...; totali dell'anno e confronto con gli altri anni.
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.dichiara** `PUT /api/v1/anticorruzione/monitoraggio/<int:anno>/misure/<misura_id>` [a_mano] Dichiarazione (nuova o corretta) sull'attuazione della misura. Una dichiarazione verificata è chiusa; una contestata, corretta, torna da verificare.
+  - corpo: struttura_id (testo), stato_attuazione* (ATTUATA|PARZIALE|NON_ATTUATA), motivazione (testo), indicatore_rilevato (testo), target (testo), evidenze (testo)
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.dichiarazioni** `GET /api/v1/anticorruzione/monitoraggio/<int:anno>` [libera]
+  - parametri: struttura (testo), stato_attuazione (ATTUATA|PARZIALE|NON_ATTUATA), stato_verifica (DA_VERIFICARE|VERIFICATA|CONTESTATA)
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.elenco** `GET /api/v1/anticorruzione/elenco` [libera] Tutta la mappatura in forma piatta per la scheda Elenco: aree, processi, attività, rischi e misure, ciascuno con l'id del padre, e i procedimenti del catalogo (codice e denominazione) per le attività che lo sono. Il client compone le righe con il percorso e applica i filtri (anche per struttura, con le sottostrutture).
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.elimina_area** `DELETE /api/v1/anticorruzione/aree/<area_id>` [conferma]
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.elimina_attivita** `DELETE /api/v1/anticorruzione/attivita/<attivita_id>` [conferma]
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.elimina_misura** `DELETE /api/v1/anticorruzione/misure/<misura_id>` [conferma]
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.elimina_procedimento** `DELETE /api/v1/anticorruzione/procedimenti/<procedimento_id>` [conferma]
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.elimina_processo** `DELETE /api/v1/anticorruzione/processi/<processo_id>` [conferma]
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.elimina_rischio** `DELETE /api/v1/anticorruzione/rischi/<rischio_id>` [conferma]
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.esporta_elenco** `POST /api/v1/anticorruzione/elenco/esporta` [libera] L'elenco come appare a video (livello, filtri, ordine) in un foglio Excel.
+  - corpo: titolo* (testo), intestazioni* (elenco di testo), righe* (elenco di elenco di testo o intero o numero)
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.esporta_monitoraggio** `GET /api/v1/anticorruzione/monitoraggio/<int:anno>/esporta` [libera] Le dichiarazioni dell'anno visibili all'utente (`formato` xlsx, predefinito, ods o csv).
+  - parametri: formato (xlsx|ods|csv), struttura (testo), stato_attuazione (ATTUATA|PARZIALE|NON_ATTUATA), stato_verifica (DA_VERIFICARE|VERIFICATA|CONTESTATA)
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive, trasparenza.anticorruzione:usa
+- **anticorruzione.esporta_ptpct** `GET /api/v1/anticorruzione/esporta/ptpct` [libera] Allegati al PTPCT in Excel: "Processi, rischi, valutazione e misure" (una riga per misura, come Si.Ge.Ri.Co., con le colonne nuove in fondo: per l'attività che è un procedimento, il procedimento con termine e norma) e "Attuazione delle misure" (misure con fasi, tempi o struttura responsabile).
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive, trasparenza.anticorruzione:usa
+- **anticorruzione.importa_procedimenti** `POST /api/v1/anticorruzione/procedimenti/importazioni` [libera] Avvia la lettura dei procedimenti (art. 35) dalla pagina "Tipologie di procedimento" del sito di Amministrazione trasparente o da documenti (Word, ODT, PDF, fogli di calcolo): il worker la esegue con l'estrazione della trasparenza (schema ART_35, sezione PROCEDIMENTI); il modello trascrive i dati, non li inventa. Il risultato si rivede con GET /<id>.
+  - corpo: url (testo), analizza_documenti (si_no), max_documenti (intero), segui_link (si_no), max_link (intero), descrizioni (oggetto), note (testo), data_adozione (testo), data_pubblicazione (testo)
+  - modulo: url (testo), analizza_documenti (si_no), max_documenti (intero), segui_link (si_no), max_link (intero), descrizioni (oggetto), note (testo), data_adozione (testo), data_pubblicazione (testo), dati
+  - file: file
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.importazione_procedimenti** `GET /api/v1/anticorruzione/procedimenti/importazioni/<lavoro_id>` [libera] Stato della lettura e, a lettura completata, i procedimenti trovati con gli abbinamenti proposti (procedimento del catalogo, strutture per gli uffici) e gli avvisi.
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.metodologia** `GET /api/v1/anticorruzione/metodologia` [libera] Metodologia dell'ente (o quella standard se l'ente non l'ha adattata).
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.misure_da_dichiarare** `GET /api/v1/anticorruzione/monitoraggio/<int:anno>/misure` [libera] Misure che la struttura dichiara nell'anno (quelle di cui è responsabile, anche tramite le strutture sottostanti, e le trasversali) con la dichiarazione, se c'è. Di norma la struttura è quella dell'utente.
+  - parametri: struttura (testo)
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.obblighi** `GET /api/v1/anticorruzione/obblighi` [libera] Obblighi di pubblicazione (schemi ANAC) a cui collegare le misure di trasparenza.
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.procedimenti** `GET /api/v1/anticorruzione/procedimenti` [libera] Il catalogo dei procedimenti (con la ricerca).
+  - parametri: testo (testo)
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.procedimenti_simili** `GET /api/v1/anticorruzione/procedimenti/simili` [libera] I procedimenti simili alla denominazione di uno nuovo (o modificato), il più simile prima, con la somiglianza da 0 a 1: prima di crearne o proporne uno si vede se c'è già. Stessi documenti della ricerca (stessi vettori).
+  - parametri: testo* (testo), escluso (testo)
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.procedimento** `GET /api/v1/anticorruzione/procedimenti/<procedimento_id>` [libera] Il procedimento con la scheda art. 35 e le attività della mappatura che lo sono; per il referente anche se può proporne modifiche (della sua struttura o senza struttura).
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.processi** `GET /api/v1/anticorruzione/processi` [libera] Processi con i conteggi e il livello di rischio più alto tra i loro rischi.
+  - parametri: area (testo), struttura (testo), livello (testo), testo (testo)
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.processo** `GET /api/v1/anticorruzione/processi/<processo_id>` [libera] Processo con l'albero delle attività, dei rischi e delle misure e gli obiettivi della performance collegati; per il referente dice anche se può fare proposte (processo della sua struttura o trasversale).
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.proposta** `GET /api/v1/anticorruzione/proposte/<proposta_id>` [libera] Proposta con i dati (per una modifica anche com'era l'elemento) e se l'elemento è cambiato dopo.
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.proposte** `GET /api/v1/anticorruzione/proposte` [libera] Proposte dell'utente; per il RPCT anche quelle degli altri.
+  - parametri: stato (INVIATA|APPROVATA|RESPINTA|RESTITUITA)
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.pubblicazione** `GET /api/v1/anticorruzione/pubblicazione` [libera] Se mappatura e procedimenti sono consultabili dai cittadini e i percorsi delle pagine.
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.respingi_proposta** `POST /api/v1/anticorruzione/proposte/<proposta_id>/respingi` [a_mano]
+  - corpo: motivazione (testo), forza (si_no)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.restituisci_proposta** `POST /api/v1/anticorruzione/proposte/<proposta_id>/restituisci` [a_mano] Torna al referente, che la corregge e la reinvia.
+  - corpo: motivazione (testo), forza (si_no)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.ricerca_elenco** `GET /api/v1/anticorruzione/elenco/ricerca` [libera] Ricerca in linguaggio naturale negli elementi di un livello della mappatura: id in ordine di pertinenza. Ogni elemento si cerca con il suo percorso (es. una misura anche con il rischio, l'attività e il processo), così "rotazione negli appalti" trova le misure di rotazione dei processi dei contratti.
+  - parametri: testo* (testo), livello (AREA|PROCESSO|ATTIVITA|RISCHIO|MISURA)
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.ricerca_processi** `GET /api/v1/anticorruzione/ricerca` [libera] Ricerca in linguaggio naturale nei processi: id in ordine di pertinenza (vedi api/src/ricerca.py).
+  - parametri: testo* (testo)
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.riepilogo** `GET /api/v1/anticorruzione/riepilogo` [libera] Totali della mappatura e distribuzione dei rischi per livello, per area e per struttura responsabile del processo (livelli nell'ordine della metodologia).
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.ripristina_metodologia** `DELETE /api/v1/anticorruzione/metodologia` [conferma] Torna alla metodologia standard (le valutazioni non si ricalcolano da sole).
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.ritira_proposta** `DELETE /api/v1/anticorruzione/proposte/<proposta_id>` [conferma] Ritira una proposta non ancora decisa.
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.suggerisci_valutazione** `POST /api/v1/anticorruzione/rischi/suggerimento` [libera] Valutazione proposta dall'intelligenza artificiale con la metodologia dell'ente: valore e motivazione per indicatore, probabilità, impatto, livello e giudizio sintetico (common/anticorruzione/suggerimento.py). Non salva nulla.
+  - corpo: evento* (testo), fattore_abilitante (testo), rischio_id (testo), attivita_id (testo)
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.valuta_rischio** `PUT /api/v1/anticorruzione/rischi/<rischio_id>/valutazione` [libera] Valutazione del rischio: moda degli indicatori (a parità il più alto) e matrice della metodologia dell'ente; probabilità e impatto si possono correggere con una motivazione.
+  - corpo: valori_probabilita* (oggetto), valori_impatto* (oggetto), probabilita (testo), impatto (testo), motivazione_correzione (testo), motivazione_valutazione (testo), fattore_abilitante (testo)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **anticorruzione.verifica_dichiarazione** `POST /api/v1/anticorruzione/monitoraggio/dichiarazioni/<dichiarazione_id>/verifica` [a_mano]
+  - corpo: note (testo)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+## archivi
+
+- **archivi.aggiorna_ora** `POST /api/v1/archivi/fonti/<fonte_id>/aggiorna` [libera] Accoda subito l'aggiornamento della fonte. Se ce n'è già uno in coda o in corso lo restituisce (e, se in coda, rinvia l'avviso al worker: il messaggio può essersi perso).
+  - permesso: secondo i dati:usa, archivi:usa
+- **archivi.aggiungi_fonte** `POST /api/v1/archivi/fonti` [libera]
+  - corpo: codice* (testo), nome* (testo), url (testo), tipo (testo), descrizione (testo), pianificazione (testo)
+  - permesso: secondo i dati:usa, archivi:usa
+- **archivi.aggiungi_server_mcp** `POST /api/v1/archivi/mcp` [a_mano]
+  - corpo: codice* (testo), nome* (testo), descrizione (testo), url (testo), intestazione (testo), sorgente (testo), licenza (testo), note (testo), esterno (si_no)
+  - permesso: ruolo ADMIN
+- **archivi.carica_mef** `POST /api/v1/archivi/mef/carica` [conferma] CSV o ZIP scaricato dal MEF: si tengono le righe dell'ente (codice fiscale o nome).
+  - modulo: anno (intero), codice_fiscale (testo), nome_ente (testo)
+  - file: file*
+  - permesso: secondo i dati:usa, archivi:usa
+- **archivi.elimina_fonte** `DELETE /api/v1/archivi/fonti/<fonte_id>` [conferma]
+  - permesso: secondo i dati:usa, archivi:usa
+- **archivi.elimina_server_mcp** `DELETE /api/v1/archivi/mcp/<server_id>` [conferma]
+  - permesso: ruolo ADMIN
+- **archivi.fonti** `GET /api/v1/archivi/fonti` [libera]
+  - permesso: archivi:mostra
+- **archivi.lavori** `GET /api/v1/archivi/lavori` [libera]
+  - parametri: righe (tutte)
+  - permesso: archivi:mostra
+- **archivi.lavoro** `GET /api/v1/archivi/lavori/<lavoro_id>` [libera]
+  - permesso: archivi:mostra
+- **archivi.modifica_fonte** `PUT /api/v1/archivi/fonti/<fonte_id>` [libera]
+  - corpo: nome (testo), url (testo), descrizione (testo), pianificazione (testo), attiva (si_no)
+  - permesso: secondo i dati:usa, archivi:usa
+- **archivi.modifica_server_mcp** `PUT /api/v1/archivi/mcp/<server_id>` [a_mano]
+  - corpo: nome (testo), url (testo), intestazione (testo), chiave (testo), attivo (si_no), note (testo), esterno (si_no)
+  - permesso: ruolo ADMIN
+- **archivi.monitor_aggiungi** `POST /api/v1/archivi/monitor` [libera]
+  - corpo: titolo* (testo), url* (testo), filtro (testo), destinatari (testo), note (testo)
+  - permesso: secondo i dati:usa, archivi:usa
+- **archivi.monitor_controlla_ora** `POST /api/v1/archivi/monitor/<pagina_id>/controlla` [libera] Segna la pagina: il worker la controlla al giro di manutenzione successivo (entro un minuto).
+  - permesso: secondo i dati:usa, archivi:usa
+- **archivi.monitor_elimina** `DELETE /api/v1/archivi/monitor/<pagina_id>` [conferma]
+  - permesso: secondo i dati:usa, archivi:usa
+- **archivi.monitor_modifica** `PUT /api/v1/archivi/monitor/<pagina_id>` [libera]
+  - corpo: titolo (testo), url (testo), filtro (testo), destinatari (testo), note (testo), attiva (si_no)
+  - permesso: secondo i dati:usa, archivi:usa
+- **archivi.monitor_pagine** `GET /api/v1/archivi/monitor` [libera]
+  - permesso: archivi:mostra
+- **archivi.popola_anteprima** `POST /api/v1/archivi/popola/<nome>` [libera] Senza `conferma`: anteprima (nuovi, uguali, diversi). Con `conferma`: importa i `nuovi` scelti e aggiorna i diversi in `aggiorna`; poi restituisce il nuovo confronto.
+  - corpo: conferma (si_no), nuovi (elenco di testo o testo), aggiorna (elenco di testo o testo), province (elenco di testo), ambiti (oggetto), sede_id (intero), anno (intero), testo (testo), anche_con_posizione (si_no)
+  - permesso: secondo i dati:usa, archivi:usa
+- **archivi.popola_catasto** `POST /api/v1/archivi/mef/catasto` [libera] Unità del censimento delle sedi abbinate che la tabella catasto non ha.
+  - corpo: anno (intero), conferma (si_no), scelte (elenco di testo o testo)
+  - permesso: secondo i dati:usa, archivi:usa
+- **archivi.popola_province** `GET /api/v1/archivi/popola/comuni/province` [libera] Regioni e province dell'elenco ISTAT scaricato (per il doppio elenco della pagina).
+  - permesso: archivi:mostra
+- **archivi.popola_riferimenti** `GET /api/v1/archivi/popola/riferimenti` [libera] Ambiti, comuni e sedi (scelta del comune e della sede per il catasto).
+  - permesso: archivi:mostra
+- **archivi.popola_scarica** `POST /api/v1/archivi/popola/<nome>/scarica` [libera] Accoda lo scaricamento dalla fonte (worker). Contratti e operatori: un solo scaricamento ANAC.
+  - corpo: url (testo), regione (testo), province (elenco di testo), comune_id (intero), foglio (testo), particella (testo), sezione (testo), anno (intero), codice_fiscale (testo), mesi (elenco di intero)
+  - permesso: secondo i dati:usa, archivi:usa
+- **archivi.popola_sedi** `POST /api/v1/archivi/mef/sedi` [libera] Sedi del censimento abbinate alle sedi (per particella o indirizzo) con i dati mancanti da completare, e non abbinate da valutare: nessuna sede nuova viene creata.
+  - corpo: anno (intero), conferma (si_no), scelte (elenco di testo o testo)
+  - permesso: secondo i dati:usa, archivi:usa
+- **archivi.prova_server_mcp** `POST /api/v1/archivi/mcp/<server_id>/prova` [libera] Si collega al server ed elenca gli strumenti; salva l'esito.
+  - permesso: secondo i dati:usa, archivi:usa
+- **archivi.scarica_mef** `POST /api/v1/archivi/mef/scarica` [conferma] Accoda lo scaricamento dal sito del MEF (worker): pochi secondi per il file della sanità.
+  - corpo: anno (intero), codice_fiscale (testo), file (testo)
+  - permesso: secondo i dati:usa, archivi:usa
+- **archivi.server_mcp** `GET /api/v1/archivi/mcp` [libera]
+  - permesso: archivi:mostra
+- **archivi.stato_mef** `GET /api/v1/archivi/mef` [libera]
+  - permesso: archivi:mostra
+- **archivi.stato_popola** `GET /api/v1/archivi/popola` [libera]
+  - permesso: archivi:mostra
+## atti
+
+- **atti.anteprima_destinazione** `GET /api/v1/atti/destinazione` [libera]
+  - parametri: contratto_id (testo), ordine_id (testo), fase_id (testo), chiave (testo), sottocartella (testo)
+- **atti.conferma_fasi** `POST /api/v1/fasi/conferma` [conferma] L'elenco provvisorio va bene così: tutte le fasi diventano definitive.
+  - permesso: ruolo ADMIN
+- **atti.crea_fase** `POST /api/v1/fasi` [libera]
+  - corpo: codice* (testo), nome* (testo), nome_sottocartella (testo), descrizione (testo), ordine (intero), attiva (si_no)
+  - permesso: ruolo ADMIN
+- **atti.dichiaranti_del_contratto** `GET /api/v1/atti/dichiaranti` [libera] Chi può firmare la dichiarazione di conflitto di interessi del contratto (23/12/2026): RUP, DEC o DL, CSE; chi ha più ruoli compare una volta con tutti i suoi ruoli. Solo nome e ruoli, nessun dato dell'anagrafica.
+  - parametri: contratto_id* (testo)
+- **atti.elenco_codici** `GET /api/v1/atti/codici` [libera] Codici dei contratti pubblici e quello vigente nella data (predefinito: oggi).
+  - parametri: data (data)
+- **atti.elenco_contratti** `GET /api/v1/atti/contratti` [libera] Contratti per il filtro e per "Nuovo atto"; `disponibili` false finché l'area Contratti non ha creato la tabella.
+  - parametri: q (testo)
+- **atti.elenco_fasi** `GET /api/v1/fasi` [libera]
+  - parametri: tutte (si_no)
+- **atti.elenco_percorsi** `GET /api/v1/atti/percorsi` [libera] Percorsi dell'archivio tra cui scegliere la cartella dell'atto libero.
+- **atti.elimina_fase** `DELETE /api/v1/fasi/<fase_id>` [conferma]
+  - permesso: ruolo ADMIN
+- **atti.filtro_rup** `GET /api/v1/atti/filtro-rup` [libera] Filtro per RUP di "I miei atti" per l'utente corrente: modalità (tutti / rup / propri), se è bloccato, il RUP fisso e i RUP tra cui scegliere.
+- **atti.gruppi_fasi** `GET /api/v1/fasi/gruppi` [libera] Gruppi di primo livello delle fasi (intervalli di codici), solo per la presentazione.
+- **atti.modifica_fase** `PUT /api/v1/fasi/<fase_id>` [libera]
+  - corpo: codice* (testo), nome* (testo), nome_sottocartella (testo), descrizione (testo), ordine (intero), attiva (si_no)
+  - permesso: ruolo ADMIN
+- **atti.ordini_del_contratto** `GET /api/v1/atti/ordini` [libera] Ordini di lavoro a cui si può collegare un atto del contratto (19/12/2026): solo dove l'OdL ha contabilità propria (non nei contratti applicativi: lì `contabilita_per_odl` è falso e l'elenco vuoto).
+  - parametri: contratto_id* (testo)
+## bim
+
+- **bim.annulla_caricamento** `DELETE /api/v1/bim/caricamenti/<id_>` [conferma]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.campi_versione** `GET /api/v1/bim/versioni/<id_>/campi` [libera] Classi, piani, materiali, proprietà e quantità presenti: per comporre i filtri di Esplora.
+  - permesso: bim:mostra
+- **bim.carica_pezzo** `PUT /api/v1/bim/caricamenti/<id_>/<int:n>` [a_mano] Corpo binario del pezzo n (da 0). Si può rimandare.
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.chiudi_pagina** `POST /api/v1/bim/giornale/<id_>/chiudi` [a_mano] Da qui la pagina non cambia più. Non è una firma digitale (art. 12, c. 1: la firma è sul documento).
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.commenta** `POST /api/v1/bim/segnalazioni/<id_>/commenti` [libera]
+  - corpo: testo* (testo), vista_guid (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.configurazione** `GET /api/v1/bim/configurazione` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim.contesto** `GET /api/v1/bim/contesto` [libera] ?versioni=a,b&centro=x,y (centro del modello in coordinate dell'IFC, metri). Coordinate della sede e posizione del modello nel mondo, in quest'ordine: salvata a mano; IfcMapConversion; coordinate UTM usate direttamente nel modello; IfcSite; altrimenti `origine` «sede»: il visualizzatore mette il centro del modello sulle coordinate della sede. `x` e `y` sono il punto del modello che sta a `lat` e `
+  - parametri: versioni, centro
+  - permesso: bim:mostra
+- **bim.controlla_aggiornamenti** `POST /api/v1/bim/configurazione/aggiornamenti/controlla` [libera]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.crea_segnalazione** `POST /api/v1/bim/segnalazioni` [libera]
+  - corpo: titolo* (testo), descrizione (testo), tipo (testo), stato (testo), priorita (testo), assegnato_a (testo), assegnato_id (testo), tavola (oggetto {tavola_id*, x*, y*}), scadenza (data), etichette (elenco di testo), sede_id (intero), contratto_id (intero), versioni (elenco di testo), viste (elenco di oggetto)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.elenco_bim_ricerche** `GET /api/v1/bim/ricerche` [libera]
+  - parametri: sede_id
+  - permesso: bim:mostra
+- **bim.elenco_bim_viste** `GET /api/v1/bim/viste` [libera]
+  - parametri: sede_id
+  - permesso: bim:mostra
+- **bim.elenco_giornale** `GET /api/v1/bim/giornale` [libera]
+  - parametri: contratto_id, sede_id, dal, al
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim.elenco_modelli** `GET /api/v1/bim/modelli` [libera]
+  - parametri: sede_id, contratto_id
+  - permesso: bim:mostra
+- **bim.elenco_segnalazioni** `GET /api/v1/bim/segnalazioni` [libera]
+  - parametri: sede_id, contratto_id, stato, tipo, priorita, assegnato_a, assegnato_id, origine, tavola_id, q, id
+  - permesso: bim:mostra
+- **bim.elenco_verifiche** `GET /api/v1/bim/verifiche` [libera] Senza i ricontrolli, e senza quelle delle matrici (hanno la loro pagina) salvo ?matrici=1.
+  - parametri: matrici, sede_id, tipo
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim.elimina_allegato** `DELETE /api/v1/bim/giornale/<id_>/allegati/<allegato_id>` [conferma]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.elimina_bim_ricerche** `DELETE /api/v1/bim/ricerche/<id_>` [conferma]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.elimina_bim_viste** `DELETE /api/v1/bim/viste/<id_>` [conferma]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.elimina_modello** `DELETE /api/v1/bim/modelli/<id_>` [conferma] Eliminazione logica: i file e le versioni restano nell'archivio.
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.elimina_segnalazione** `DELETE /api/v1/bim/segnalazioni/<id_>` [conferma]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.elimina_verifica** `DELETE /api/v1/bim/verifiche/<id_>` [conferma]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.esplora** `POST /api/v1/bim/esplora` [libera]
+  - corpo: versioni* (elenco di testo), filtri (elenco di oggetto {campo*, op, valore}), modo (tutti|uno), raggruppa (testo), pagina (intero), per_pagina (intero), colonne (elenco di testo), con_guid (si_no)
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim.esporta_bcf** `GET /api/v1/bim/segnalazioni/esporta` [libera] ?versione=2.1|3.0 con gli stessi filtri dell'elenco (o id=…,…).
+  - parametri: versione, sede_id, contratto_id, stato, tipo, priorita, assegnato_a, assegnato_id, origine, tavola_id, q, id
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.esporta_giornale** `GET /api/v1/bim/giornale/esporta` [libera] PDF o DOCX delle pagine del contratto in ordine di numero, bozze comprese (segnate) salvo solo_chiuse=1.
+  - parametri: formato, contratto_id, sede_id, dal, al, solo_chiuse
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.esporta_ricerca** `POST /api/v1/bim/esplora/esporta` [libera]
+  - parametri: formato
+  - corpo: versioni* (elenco di testo), filtri (elenco di oggetto {campo*, op, valore}), modo (tutti|uno), raggruppa (testo), pagina (intero), per_pagina (intero), colonne (elenco di testo), con_guid (si_no)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.file_frag** `GET /api/v1/bim/versioni/<id_>/frag` [libera]
+  - permesso: bim:mostra
+- **bim.file_ifc** `GET /api/v1/bim/versioni/<id_>/ifc` [libera]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.file_indice** `GET /api/v1/bim/versioni/<id_>/indice` [libera]
+  - permesso: bim:mostra
+- **bim.importa_bcf** `POST /api/v1/bim/segnalazioni/importa` [libera] Un .bcfzip (o .bcf) 2.1 o 3.0 nel campo `file`; sede_id e contratto_id facoltativi. Una segnalazione già presente (stesso GUID) si aggiorna se quella del file è più recente; i commenti e le viste nuovi si aggiungono sempre.
+  - modulo: sede_id, contratto_id
+  - file: file*
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.leggi_modello** `GET /api/v1/bim/modelli/<id_>` [libera]
+  - permesso: bim:mostra
+- **bim.leggi_pagina** `GET /api/v1/bim/giornale/<id_>` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim.leggi_segnalazione** `GET /api/v1/bim/segnalazioni/<id_>` [libera]
+  - permesso: bim:mostra
+- **bim.leggi_verifica** `GET /api/v1/bim/verifiche/<id_>` [libera] Con tutti gli esiti e il loro stato; ?stato= li filtra, ?pagina= e ?per_pagina= li dividono.
+  - parametri: stato, pagina, per_pagina
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim.leggi_versione** `GET /api/v1/bim/versioni/<id_>` [libera]
+  - permesso: bim:mostra
+- **bim.modifica_modello** `PATCH /api/v1/bim/modelli/<id_>` [libera]
+  - corpo: titolo (testo), sede_id (intero), padiglione_id (intero), contratto_id (intero), disciplina (architettonico|strutturale|impianti|meccanico|elettrico|antincendio|idrico|coordinato|altro), fase (stato_di_fatto|progetto|as_built), note (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.modifica_pagina** `PATCH /api/v1/bim/giornale/<id_>` [libera]
+  - corpo: data (data), sede_id (intero), meteo (testo), temperatura_min (numero), temperatura_max (numero), operai (elenco di oggetto {impresa, qualifica*, numero*}), mezzi (elenco di oggetto {impresa, descrizione*, numero}), lavorazioni (elenco di oggetto {testo*, luogo, elementi}), forniture (testo), disposizioni (testo), osservazioni (testo), annotazioni (oggetto), compilato_da (testo), ruolo_compilatore (direttore_lavori|direttore_operativo|ispettore_cantiere)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.modifica_segnalazione** `PATCH /api/v1/bim/segnalazioni/<id_>` [libera]
+  - corpo: titolo (testo), descrizione (testo), tipo (testo), stato (testo), priorita (testo), assegnato_a (testo), assegnato_id (testo), tavola (oggetto {tavola_id*, x*, y*}), scadenza (data), etichette (elenco di testo), sede_id (intero), contratto_id (intero), versioni (elenco di testo), viste (elenco di oggetto)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.nuova_bim_ricerche** `POST /api/v1/bim/ricerche` [libera]
+  - corpo: titolo* (testo), dati* (oggetto), condivisa (si_no)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.nuova_bim_viste** `POST /api/v1/bim/viste` [libera]
+  - corpo: titolo* (testo), dati* (oggetto), condivisa (si_no), sede_id (intero)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.nuova_pagina** `POST /api/v1/bim/giornale` [libera]
+  - corpo: data* (data), sede_id (intero), meteo (testo), temperatura_min (numero), temperatura_max (numero), operai (elenco di oggetto {impresa, qualifica*, numero*}), mezzi (elenco di oggetto {impresa, descrizione*, numero}), lavorazioni (elenco di oggetto {testo*, luogo, elementi}), forniture (testo), disposizioni (testo), osservazioni (testo), annotazioni (oggetto), compilato_da (testo), ruolo_compilatore (direttore_lavori|direttore_operativo|ispettore_cantiere), contratto_id* (intero), copia_precedente (si_no)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.nuova_verifica** `POST /api/v1/bim/verifiche` [libera] clash e confronto vanno in coda; ids e dati arrivano già eseguiti, con riepilogo ed esiti.
+  - corpo: tipo* (clash|ids|confronto|dati), titolo* (testo), sede_id (intero), versioni* (elenco di testo), parametri (oggetto), riepilogo (oggetto), esiti (elenco di oggetto), riprende (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.nuova_versione** `POST /api/v1/bim/modelli/<id_>/versioni` [libera] Da un caricamento completo o da un IFC già nell'archivio (se ne fa una copia: l'originale non si tocca).
+  - corpo: caricamento_id (testo), percorso (testo), nota (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.nuovo_allegato** `POST /api/v1/bim/giornale/<id_>/allegati` [libera]
+  - file: file*
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.nuovo_caricamento** `POST /api/v1/bim/caricamenti` [libera]
+  - corpo: tipo (ifc|nuvola), nome* (testo), dimensione* (intero), sha256 (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.nuovo_modello** `POST /api/v1/bim/modelli` [libera]
+  - corpo: titolo* (testo), sede_id (intero), padiglione_id (intero), contratto_id (intero), disciplina (architettonico|strutturale|impianti|meccanico|elettrico|antincendio|idrico|coordinato|altro), fase (stato_di_fatto|progetto|as_built), note (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.proposta_giornale** `GET /api/v1/bim/giornale/proposta` [libera] ?contratto_id=&data=: operai e mezzi del giorno prima (dell'ultima pagina), da confermare.
+  - parametri: altri
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim.rettifica_pagina** `POST /api/v1/bim/giornale/<id_>/rettifica` [conferma] Pagina nuova in bozza, con il contenuto di quella chiusa da correggere e il motivo; l'originale resta.
+  - corpo: motivo* (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.riconverti** `POST /api/v1/bim/versioni/<id_>/riconverti` [libera]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.salva_configurazione** `PUT /api/v1/bim/configurazione` [conferma]
+  - corpo: conversioni_parallele (intero), dimensione_massima_mb (intero), ore_caricamenti (intero), avviso_aggiornamenti (si_no)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.salva_posizione** `PUT /api/v1/bim/posizione` [conferma] Posizione dei modelli aperti insieme, per tutti gli utenti.
+  - corpo: versioni* (elenco di testo), x* (numero), y* (numero), lat* (numero), lon* (numero), rotazione* (numero), quota* (numero)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.scarica_allegato** `GET /api/v1/bim/giornale/<id_>/allegati/<allegato_id>` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim.sedi** `GET /api/v1/bim/sedi` [libera] ?q=&ambito=<id o nome>&comune=<id>&livelli=ospedale,distretto,territorio&con_modelli=1. `modelli` = modelli BIM non eliminati della sede. Livelli come sulla mappa di Patrimonio: «territorio» = tutto ciò che non è ospedale né distretto.
+  - parametri: con_modelli, ambito, comune, livelli, q
+  - permesso: bim:mostra
+- **bim.segnala_esiti** `POST /api/v1/bim/verifiche/<id_>/segnalazioni` [libera] Una segnalazione per esito (o per gruppo di interferenze), con la vista BCF sugli elementi. Un esito già segnalato non si ripete; tutti gli esiti di un gruppo restano legati alla sua segnalazione.
+  - corpo: chiavi (elenco di testo), gruppi (elenco di oggetto {titolo*, chiavi*}), contratto_id (intero), assegnato_a (testo), priorita (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.sfoglia_archivio** `GET /api/v1/bim/archivio` [libera] Sottocartelle e IFC dell'archivio montato (tutta la radice: gli IFC stanno anche nelle cartelle dei contratti).
+  - parametri: cartella
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.stato_aggiornamenti** `GET /api/v1/bim/configurazione/aggiornamenti` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim.stato_caricamento** `GET /api/v1/bim/caricamenti/<id_>` [libera] Pezzi già arrivati: per riprendere un caricamento interrotto.
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.stato_esito** `PUT /api/v1/bim/verifiche/<id_>/esiti/<chiave>` [libera]
+  - corpo: stato* (nuovo|accettato|risolto|ignorato), nota (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.togli_posizione** `DELETE /api/v1/bim/posizione` [conferma] ?versioni=a,b: si torna alla posizione automatica.
+  - parametri: versioni
+  - permesso: secondo i dati:usa, bim:usa
+- **bim.verifica_dl** `POST /api/v1/bim/giornale/<id_>/verifica-dl` [a_mano] Art. 12, c. 4: il direttore dei lavori che ha delegato verifica le annotazioni e aggiunge, una volta sola e di seguito, le sue osservazioni. Il contenuto della pagina non cambia.
+  - corpo: nome* (testo), osservazioni (testo)
+  - permesso: secondo i dati:usa, bim:usa
+## bim_automazioni
+
+- **bim_automazioni.elenco_automazioni** `GET /api/v1/bim/automazioni` [libera] ?sede_id=: quelle della sede e quelle che valgono per tutto l'ente.
+  - parametri: sede_id
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_automazioni.elenco_ids** `GET /api/v1/bim/ids` [libera] Prima quello ricavato dall'ontologia, se ha qualcosa da chiedere; poi l'archivio.
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_automazioni.elimina_automazione** `DELETE /api/v1/bim/automazioni/<id_>` [conferma]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_automazioni.elimina_ids** `DELETE /api/v1/bim/ids/<id_>` [conferma] Eliminazione logica: le verifiche già fatte restano leggibili. Le automazioni che lo usano saltano il passo e lo dicono.
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_automazioni.esecuzioni_sede** `GET /api/v1/bim/esecuzioni` [libera] Il registro di tutte le automazioni, anche eliminate: ?sede_id= quelle sui modelli della sede, ?id= una sola.
+  - parametri: sede_id, id
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_automazioni.esegui_adesso** `POST /api/v1/bim/automazioni/<id_>/esegui` [conferma] Sull'ultima versione pronta di ogni modello che l'automazione guarda, o sulle versioni indicate. Anche se è spenta.
+  - corpo: versioni (elenco di testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_automazioni.esegui_ids** `POST /api/v1/bim/ids/esegui` [libera]
+  - corpo: ids* (elenco di testo), versioni* (elenco di testo), sede_id (intero)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_automazioni.leggi_automazione** `GET /api/v1/bim/automazioni/<id_>` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_automazioni.leggi_ids** `GET /api/v1/bim/ids/<id_>` [libera]
+  - parametri: versione
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_automazioni.modifica_automazione** `PATCH /api/v1/bim/automazioni/<id_>` [conferma]
+  - corpo: titolo (testo), sede_id (intero), modello_id (testo), passi (oggetto {confronto, ontologia, codici, solo_cambiati, matrici, ids}), segnalazioni (si_no), attiva (si_no)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_automazioni.modifica_ids** `PATCH /api/v1/bim/ids/<id_>` [libera]
+  - parametri: versione
+  - corpo: titolo (testo), note (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_automazioni.nuova_automazione** `POST /api/v1/bim/automazioni` [conferma]
+  - corpo: titolo* (testo), sede_id (intero), modello_id (testo), passi* (oggetto {confronto, ontologia, codici, solo_cambiati, matrici, ids}), segnalazioni (si_no), attiva (si_no)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_automazioni.nuova_versione_ids** `POST /api/v1/bim/ids/<id_>/versioni` [libera]
+  - parametri: versione
+  - modulo: nota
+  - file: file*
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_automazioni.nuovo_ids** `POST /api/v1/bim/ids` [libera]
+  - parametri: versione
+  - modulo: note, titolo
+  - file: file*
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_automazioni.registro** `GET /api/v1/bim/automazioni/<id_>/esecuzioni` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_automazioni.scarica_ids** `GET /api/v1/bim/ids/<id_>/file` [libera]
+  - parametri: versione
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_automazioni.segui** `PUT /api/v1/bim/automazioni/<id_>/segui` [libera] Ognuno per sé: avviso a ogni esecuzione, solo se ci sono problemi nuovi (o un controllo non riuscito), o mai.
+  - corpo: quando (tutte|problemi)
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_automazioni.xml_ids** `GET /api/v1/bim/ids/<id_>/xml` [libera] Per eseguirlo nel visualizzatore. `nosniff` e testo semplice: il file di un utente non diventa mai una pagina.
+  - parametri: versione
+  - permesso: secondo i dati:mostra, bim:mostra
+## bim_codici
+
+- **bim_codici.cerca_codice** `GET /api/v1/bim/codici/cerca` [libera] ?sede_id= con `codice` (intero o una parte) oppure `guid` dell'elemento scelto nel modello. Gli impianti e i documenti si cercano per il codice intero.
+  - parametri: sede_id, guid, codice
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_codici.confronto** `GET /api/v1/bim/codici/confronto` [libera]
+  - parametri: tipo, sede_id, formato, versioni, esito
+  - permesso: secondo i dati:mostra, bim:mostra, bim.verifica:usa
+- **bim_codici.controlla_codici** `POST /api/v1/bim/codici/controllo` [libera] Gli stati (accettato, ignorato…) dell'ultimo controllo degli stessi modelli si riprendono.
+  - corpo: sede_id* (intero), versioni (elenco di testo), titolo (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_codici.impianto_nel_modello** `GET /api/v1/bim/codici/impianto` [libera]
+  - parametri: tabella, riga_id
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_codici.importa_elenco** `POST /api/v1/bim/codici/elenchi` [conferma] Entrano in AURA solo le colonne associate. L'elenco di prima perde le righe: resta che c'è stato.
+  - modulo: tipo, foglio, associazione, estratto_il
+  - file: file*
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_codici.leggi_codici** `GET /api/v1/bim/codici` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_codici.leggi_elenco** `POST /api/v1/bim/codici/elenchi/leggi` [libera]
+  - modulo: tipo, foglio
+  - file: file*
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_codici.prova_codice** `POST /api/v1/bim/codici/prova` [libera] Il codice con ogni formato chiesto (di un tipo, indicati, o tutti), dal più vicino.
+  - corpo: codice* (testo), tipo (locali|asset), formati (elenco di testo), config (oggetto)
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_codici.salva_codici** `PUT /api/v1/bim/codici` [conferma]
+  - corpo: config* (oggetto)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_codici.togli_elenco** `DELETE /api/v1/bim/codici/elenchi/<tipo>` [conferma]
+  - permesso: secondo i dati:usa, bim:usa
+## bim_coordinamento
+
+- **bim_coordinamento.anteprima_gruppo** `POST /api/v1/bim/gruppi/anteprima` [libera] Quanti elementi prende adesso, sulle ultime versioni pronte dei modelli.
+  - corpo: modelli* (elenco di testo), filtri (elenco di oggetto {campo*, op, valore}), modo (tutti|uno)
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_coordinamento.controlla_matrice** `POST /api/v1/bim/matrici/<id_>/controlla` [libera] Una verifica in coda per coppia, sulle ultime versioni pronte. `saltate` dice quali coppie non si controllano e perché.
+  - corpo: cambiate (si_no), coppie (elenco di testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_coordinamento.controlli_coppia** `GET /api/v1/bim/matrici/<id_>/coppie/<coppia>/controlli` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_coordinamento.elenco_gruppi** `GET /api/v1/bim/gruppi` [libera]
+  - parametri: sede_id
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_coordinamento.elenco_matrici** `GET /api/v1/bim/matrici` [libera]
+  - parametri: sede_id
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_coordinamento.elimina_gruppo** `DELETE /api/v1/bim/gruppi/<id_>` [conferma]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_coordinamento.elimina_matrice** `DELETE /api/v1/bim/matrici/<id_>` [conferma]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_coordinamento.esiti_raggruppati** `GET /api/v1/bim/verifiche/<id_>/gruppi` [libera] ?criterio=elemento|vicinanza|piano&distanza_m=1&stato=nuovo,accettato (senza stato: tutti).
+  - parametri: criterio, stato, distanza_m
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_coordinamento.leggi_matrice** `GET /api/v1/bim/matrici/<id_>` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_coordinamento.leggi_ricontrollo** `GET /api/v1/bim/ricontrolli/<id_>` [libera]
+  - permesso: bim:mostra
+- **bim_coordinamento.modifica_gruppo** `PATCH /api/v1/bim/gruppi/<id_>` [libera] Con tutti i dati, come nella creazione.
+  - corpo: modelli* (elenco di testo), filtri (elenco di oggetto {campo*, op, valore}), modo (tutti|uno), titolo* (testo), condivisa (si_no), sede_id (intero)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_coordinamento.modifica_matrice** `PATCH /api/v1/bim/matrici/<id_>` [libera] Con tutti i dati; una coppia che tiene il suo `id` tiene anche i controlli già fatti.
+  - corpo: titolo* (testo), condivisa (si_no), sede_id (intero), tipo (rigido|distanza|duplicati), tolleranza_mm (numero), distanza_mm (numero), coppie* (elenco di oggetto {id, a*, b*, tipo, tolleranza_mm, distanza_mm})
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_coordinamento.nuova_matrice** `POST /api/v1/bim/matrici` [libera]
+  - corpo: titolo* (testo), condivisa (si_no), sede_id (intero), tipo (rigido|distanza|duplicati), tolleranza_mm (numero), distanza_mm (numero), coppie* (elenco di oggetto {id, a*, b*, tipo, tolleranza_mm, distanza_mm})
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_coordinamento.nuovo_gruppo** `POST /api/v1/bim/gruppi` [libera]
+  - corpo: modelli* (elenco di testo), filtri (elenco di oggetto {campo*, op, valore}), modo (tutti|uno), titolo* (testo), condivisa (si_no), sede_id (intero)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_coordinamento.ricontrolla_esiti** `POST /api/v1/bim/verifiche/<id_>/ricontrolla` [libera] Riprova solo quegli esiti sulle ultime versioni pronte: lo stato degli esiti non cambia da solo.
+  - corpo: chiavi* (elenco di testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_coordinamento.ricontrolla_segnalazione** `POST /api/v1/bim/segnalazioni/<id_>/ricontrolla` [libera]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_coordinamento.stato_esiti** `PUT /api/v1/bim/verifiche/<id_>/esiti` [libera] Lo stesso stato (e la nota, se c'è nella richiesta) a più esiti.
+  - corpo: chiavi* (elenco di testo), stato* (nuovo|accettato|risolto|ignorato), nota (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_coordinamento.stato_ricontrollo** `GET /api/v1/bim/segnalazioni/<id_>/ricontrolla` [libera] Quante interferenze sono legate alla segnalazione e com'è andato l'ultimo ricontrollo.
+  - permesso: bim:mostra
+## bim_flussi
+
+- **bim_flussi.cambia_regola** `PUT /api/v1/bim/approvazioni/regola` [a_mano]
+  - corpo: chi_carica_approva* (si_no)
+  - permesso: bim:mostra
+- **bim_flussi.chiedi_confronto** `POST /api/v1/bim/cronologia/confronti` [libera] Mette in coda il confronto di una versione con la precedente; se c'è già (e non è in errore) si usa quello.
+  - corpo: versione_id* (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_flussi.commento_email** `POST /api/v1/bim/segnalazioni/<id_>/commenti/<commento_id>/email` [libera] Manda per e-mail un proprio commento all'assegnatario o agli utenti scelti. Senza `conferma` è l'anteprima: oggetto, testo e destinatari, con chi non può riceverla. Solo l'autore del commento.
+  - corpo: destinatari (elenco di testo), conferma (si_no)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_flussi.cronologia** `GET /api/v1/bim/cronologia` [libera] Le versioni dalla più recente, con i conteggi del confronto con la precedente se è stato fatto (altrimenti null).
+  - parametri: dal, al, sede_id, modello_id, persona
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_flussi.elenco_approvazioni** `GET /api/v1/bim/approvazioni` [libera] ?oggetto_tipo=versione|serie, ?ids=…,… oppure (solo versioni) ?sede_id=: di ogni modello l'ultima versione e quelle che hanno già uno stato.
+  - parametri: oggetto_tipo, ids, sede_id
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_flussi.leggi_approvazione** `GET /api/v1/bim/approvazioni/<tipo>/<id_>` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_flussi.leggi_confronto** `GET /api/v1/bim/cronologia/confronti/<id_>` [libera] Gli elementi cambiati: ?tipo=aggiunto|modificato|tolto, ?pagina=, ?per_pagina= (fino a 1000).
+  - parametri: tipo, per_pagina, pagina
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_flussi.leggi_preferenze** `GET /api/v1/bim/avvisi/preferenze` [libera]
+  - permesso: bim:mostra
+- **bim_flussi.leggi_regola** `GET /api/v1/bim/approvazioni/regola` [libera]
+  - permesso: bim:mostra
+- **bim_flussi.nota_versione** `PATCH /api/v1/bim/versioni/<id_>/nota` [libera]
+  - corpo: nota (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_flussi.nuovo_documento** `POST /api/v1/bim/segnalazioni/<id_>/documenti` [libera] JSON {percorso}: un file dell'archivio, che resta dov'è. Multipart `file`: un allegato, con i tipi del giornale dei lavori.
+  - corpo: percorso* (testo)
+  - file: file*
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_flussi.passaggio** `POST /api/v1/bim/approvazioni/<tipo>/<id_>` [a_mano]
+  - corpo: azione* (condividi|riprendi|manda|verificata|approva|respingi|riapri), nota (testo), verifica_id (testo), approva_id (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_flussi.salva_preferenze** `PUT /api/v1/bim/avvisi/preferenze` [libera]
+  - corpo: attivi* (si_no)
+  - permesso: bim:mostra
+- **bim_flussi.scarica_documento** `GET /api/v1/bim/segnalazioni/<id_>/documenti/<documento>` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_flussi.sfoglia_documenti** `GET /api/v1/bim/segnalazioni/<id_>/archivio` [libera] ?cartella=: come /archivio, ma con i tipi di file che si possono collegare e solo nelle cartelle della sede e del contratto. Senza cartella dà quelle da cui partire, `{nome, percorso}`; dentro, `inizio` è la cartella di partenza.
+  - parametri: cartella
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_flussi.storia_elemento** `GET /api/v1/bim/elementi/<guid>/storia` [libera] In quali versioni del modello c'è l'elemento e che cosa è cambiato, dagli indici in archivio. Al massimo MAX_VERSIONI alla volta, le più recenti: ?prima_di=<numero> per le più vecchie.
+  - parametri: versione, modello_id, prima_di
+  - permesso: bim:mostra
+- **bim_flussi.togli_documento** `DELETE /api/v1/bim/segnalazioni/<id_>/documenti/<documento>` [conferma] Toglie il collegamento; il file resta nell'archivio.
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_flussi.utenti** `GET /api/v1/bim/utenti` [libera] ?q=: utenti attivi dell'ente per nome, nome utente o ufficio (al massimo 20). `accesso`: vede la scheda che gli serve; con per=versione|serie solo chi può verificare e approvare («Usa»).
+  - parametri: per, q
+  - permesso: secondo i dati:usa, bim:usa
+## bim_lenti
+
+- **bim_lenti.elenco_lenti** `GET /api/v1/bim/lenti` [libera] Le proprie e quelle condivise; con ?sede_id= quelle di tutto l'ente e della sede, senza sono tutte.
+  - parametri: sede_id
+  - permesso: bim:mostra
+- **bim_lenti.elimina_lente** `DELETE /api/v1/bim/lenti/<id_>` [conferma]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_lenti.leggi_lente** `GET /api/v1/bim/lenti/<id_>` [libera]
+  - permesso: bim:mostra
+- **bim_lenti.modifica_lente** `PATCH /api/v1/bim/lenti/<id_>` [libera]
+  - corpo: titolo (testo), descrizione (testo), dati (oggetto), condivisa (si_no), sede_id (intero), altri
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_lenti.nuova_lente** `POST /api/v1/bim/lenti` [libera]
+  - corpo: titolo* (testo), descrizione (testo), dati* (oggetto), condivisa (si_no), sede_id (intero), altri
+  - permesso: secondo i dati:usa, bim:usa
+## bim_nuvole
+
+- **bim_nuvole.allineamento** `PUT /api/v1/bim/nuvole/<id_>/allineamento` [libera]
+  - corpo: modo* (file|mano|punti), rotazione (numero), perno (elenco di numero), traslazione (elenco di numero), coppie (elenco di oggetto {nuvola*, modello*})
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_nuvole.blocco** `GET /api/v1/bim/nuvole/<id_>/blocchi/<impronta>/<int:da>-<int:a>` [libera]
+  - permesso: bim:mostra
+- **bim_nuvole.elenco** `GET /api/v1/bim/nuvole` [libera] ?sede_id=&eliminate=1
+  - parametri: eliminate, sede_id
+  - permesso: bim:mostra
+- **bim_nuvole.elimina** `DELETE /api/v1/bim/nuvole/<id_>` [conferma] Eliminazione logica: i file restano finché non si libera lo spazio, e fino ad allora si può ripristinare.
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_nuvole.indice** `GET /api/v1/bim/nuvole/<id_>/indice/<impronta>` [libera]
+  - permesso: bim:mostra
+- **bim_nuvole.leggi** `GET /api/v1/bim/nuvole/<id_>` [libera]
+  - permesso: bim:mostra
+- **bim_nuvole.libera** `POST /api/v1/bim/nuvole/<id_>/libera` [conferma] Toglie i file, senza ritorno: l'originale di un rilievo in uso, o tutto di uno già eliminato. [conferma] = il titolo.
+  - corpo: cosa* (originale|tutto), conferma* (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_nuvole.limiti** `GET /api/v1/bim/nuvole/limiti` [libera]
+  - permesso: bim:mostra
+- **bim_nuvole.modifica** `PATCH /api/v1/bim/nuvole/<id_>` [libera]
+  - corpo: titolo (testo), sede_id (intero), padiglione_id (intero), data_rilievo (data), eseguito_da (testo), note (testo), conserva_originale (si_no)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_nuvole.nuova** `POST /api/v1/bim/nuvole` [libera] Da un caricamento completo (il file si sposta, senza copia) o da un file già in archivio, che resta dov'è.
+  - corpo: titolo* (testo), sede_id (intero), padiglione_id (intero), data_rilievo (data), eseguito_da (testo), note (testo), caricamento_id (testo), percorso (testo), conserva_originale (si_no), unita (m|cm|mm|ft), asse_su (z|y), passo_mm (numero)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_nuvole.originale** `GET /api/v1/bim/nuvole/<id_>/originale` [libera]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_nuvole.riprepara** `POST /api/v1/bim/nuvole/<id_>/riprepara` [libera] Di nuovo in coda, anche con un altro passo o un'altra unità; intanto si vedono i punti di prima.
+  - corpo: passo_mm (numero), unita (m|cm|mm|ft), asse_su (z|y)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_nuvole.ripristina** `POST /api/v1/bim/nuvole/<id_>/ripristina` [libera]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_nuvole.salva_limiti** `PUT /api/v1/bim/nuvole/limiti` [conferma]
+  - corpo: dimensione_massima_mb (intero), punti_letti_massimi (intero), punti_massimi (intero), spazio_totale_mb (intero), passo_mm (intero), memoria_mb (intero)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_nuvole.sfoglia** `GET /api/v1/bim/nuvole/archivio` [libera]
+  - parametri: cartella
+  - permesso: secondo i dati:usa, bim:usa
+## bim_ontologia
+
+- **bim_ontologia.cerca_bsdd** `GET /api/v1/bim/ontologia/classi/bsdd` [libera]
+  - parametri: q
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_ontologia.classe_ente** `GET /api/v1/bim/ontologia/classi-ente/<id_>` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_ontologia.classi** `GET /api/v1/bim/ontologia/classi` [libera]
+  - parametri: sistema (ifc|bsdd|altro), versione (testo), q (testo), padre (testo), pagina (intero), per_pagina (intero)
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_ontologia.classi_ente** `GET /api/v1/bim/ontologia/classi-ente` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_ontologia.controlla** `POST /api/v1/bim/ontologia/controlla` [libera]
+  - corpo: versione_id* (testo)
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_ontologia.crea_classe** `POST /api/v1/bim/ontologia/classi-ente` [libera]
+  - corpo: codice* (testo), nome* (testo), descrizione (testo), padre_id (testo), classe_ifc (testo), tipo_predefinito (testo), codice_categoria (testo), colore (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_ontologia.crea_proprieta** `POST /api/v1/bim/ontologia/proprieta` [libera]
+  - corpo: classe_id* (testo), pset* (testo), nome* (testo), tipo (testo), unita (testo), obbligatoria (si_no), valori, uri (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_ontologia.crea_relazione** `POST /api/v1/bim/ontologia/relazioni` [libera]
+  - corpo: da_id* (testo), tipo* (testo), a_id* (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_ontologia.elimina_classe** `DELETE /api/v1/bim/ontologia/classi-ente/<id_>` [conferma]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_ontologia.elimina_classi** `DELETE /api/v1/bim/ontologia/classi` [conferma]
+  - parametri: sistema* (ifc|bsdd|altro), versione* (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_ontologia.elimina_proprieta** `DELETE /api/v1/bim/ontologia/proprieta/<id_>` [conferma]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_ontologia.elimina_relazione** `DELETE /api/v1/bim/ontologia/relazioni/<id_>` [conferma]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_ontologia.esporta** `GET /api/v1/bim/ontologia/esporta` [libera] Il file; gli avvisi (ciò che IDS non può dire) sono nell'intestazione X-Avvisi, JSON codificato per URL.
+  - parametri: formato
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_ontologia.importa** `POST /api/v1/bim/ontologia/importa` [libera] `modo` = aggiungi (predefinito: aggiunge e aggiorna) o sostituisci; `prova` = 1 dice che cosa cambierebbe.
+  - modulo: modo, prova
+  - file: file*
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_ontologia.importa_classi** `POST /api/v1/bim/ontologia/classi/importa` [conferma]
+  - corpo: uri (testo), versione_ifc (IFC4|IFC4X3)
+  - modulo: versione
+  - file: file*
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_ontologia.modifica_classe** `PATCH /api/v1/bim/ontologia/classi-ente/<id_>` [libera]
+  - corpo: codice (testo), nome (testo), descrizione (testo), padre_id (testo), classe_ifc (testo), tipo_predefinito (testo), codice_categoria (testo), colore (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_ontologia.modifica_proprieta** `PATCH /api/v1/bim/ontologia/proprieta/<id_>` [libera]
+  - corpo: pset (testo), nome (testo), tipo (testo), unita (testo), obbligatoria (si_no), valori, uri (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_ontologia.proprieta** `GET /api/v1/bim/ontologia/proprieta` [libera]
+  - parametri: classe_id
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_ontologia.relazioni** `GET /api/v1/bim/ontologia/relazioni` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_ontologia.scheda_classe** `GET /api/v1/bim/ontologia/classi/scheda` [libera]
+  - parametri: sistema (ifc|bsdd|altro), versione (testo), codice* (testo)
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_ontologia.sistemi** `GET /api/v1/bim/ontologia/classi/sistemi` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+## bim_tavole
+
+- **bim_tavole.aggiorna_modelli** `POST /api/v1/bim/tavole/serie/<id_>/aggiorna-modelli` [conferma] Le finestre delle tavole passano all'ultima versione pronta dei loro modelli.
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.annulla_stampa** `DELETE /api/v1/bim/tavole/stampe/<id_>` [conferma] Toglie i file; la riga resta nel registro come annullata (o com'era, se la stampa era finita).
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.campi_cartiglio** `GET /api/v1/bim/tavole/cartigli/campi` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_tavole.carica_pdf** `PUT /api/v1/bim/tavole/stampe/<id_>/tavole/<tavola_id>` [a_mano] Un pezzo del PDF di una tavola: `da` = primo byte del pezzo, `totale` e `sha256` del file intero, `foglio_del` = aggiornato_il del foglio disegnato. Con l'ultimo pezzo il PDF si controlla e la tavola è fatta.
+  - parametri: da, totale, sha256, foglio_del
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.componi** `POST /api/v1/bim/tavole/stampe/<id_>/componi` [libera] Unisce i PDF in un lavoro a parte (202): lo stato si legge con `GET /tavole/stampe/<id>`.
+  - corpo: incompleta (si_no)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.confronto_revisioni** `GET /api/v1/bim/tavole/revisioni/confronto` [libera] PNG con le due revisioni sovrapposte: rosso = tolto, blu = aggiunto, nero = uguale. `X-Diversi`: quota di punti diversi.
+  - parametri: prima, dopo, larga
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_tavole.duplica_serie** `POST /api/v1/bim/tavole/serie/<id_>/duplica` [libera] Serie nuova con gli stessi fogli e numeri; le revisioni emesse restano della serie di partenza.
+  - corpo: titolo* (testo), codice (testo), sede_id (intero), contratto_id (intero)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.duplica_tavola** `POST /api/v1/bim/tavole/<id_>/duplica` [libera]
+  - corpo: titolo (testo), numero (testo), serie_id (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.elenco_cartigli** `GET /api/v1/bim/tavole/cartigli` [libera] Quelli dell'ente e, per primo, quello di AURA (non si modifica: si duplica).
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_tavole.elenco_elaborati** `GET /api/v1/bim/tavole/stampe/<id_>/elenco` [libera] L'elenco degli elaborati di una stampa come foglio (?formato=xlsx|ods|csv), con le tavole non riuscite e il motivo.
+  - parametri: formato (xlsx|ods|csv)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.elenco_serie** `GET /api/v1/bim/tavole/serie` [libera]
+  - parametri: sede_id, contratto_id
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_tavole.elimina_cartiglio** `DELETE /api/v1/bim/tavole/cartigli/<id_>` [conferma] Eliminazione logica: le tavole che lo usano continuano a mostrarlo; le serie nuove non lo propongono più.
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.elimina_serie** `DELETE /api/v1/bim/tavole/serie/<id_>` [conferma] Eliminazione logica: tavole, revisioni e PDF restano nel database e nell'archivio.
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.elimina_tavola** `DELETE /api/v1/bim/tavole/<id_>` [conferma] Eliminazione logica: il numero torna libero, le revisioni emesse e i loro PDF restano.
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.emetti** `POST /api/v1/bim/tavole/revisioni` [conferma] Chiude un'emissione (stampa con scopo «emissione»): tutte le tavole insieme o nessuna.
+  - corpo: stampa_id* (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.esporta_tavole** `GET /api/v1/bim/tavole/esporta` [libera]
+  - parametri: q, revisione, righe (tutte), formato (xlsx|ods|csv), altri
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.file_stampa** `GET /api/v1/bim/tavole/stampe/<id_>/file/<int:n>` [libera]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.immagine_revisione** `GET /api/v1/bim/tavole/revisioni/<id_>/immagine` [libera]
+  - parametri: larga
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_tavole.leggi_cartiglio** `GET /api/v1/bim/tavole/cartigli/<id_>` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_tavole.leggi_revisione** `GET /api/v1/bim/tavole/revisioni/<id_>` [libera] Con il foglio e il contorno di allora.
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_tavole.leggi_serie** `GET /api/v1/bim/tavole/serie/<id_>` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_tavole.leggi_stampa** `GET /api/v1/bim/tavole/stampe/<id_>` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_tavole.leggi_tavola** `GET /api/v1/bim/tavole/<id_>` [libera] Il foglio con il suo `contorno`. Con `?stampa=<id>` di un'emissione il contorno ha già la revisione che si sta per emettere.
+  - parametri: stampa
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_tavole.miniatura** `GET /api/v1/bim/tavole/<id_>/miniatura` [libera] La miniatura data dal visualizzatore o, se manca, quella dell'ultima revisione emessa.
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_tavole.modifica_cartiglio** `PATCH /api/v1/bim/tavole/cartigli/<id_>` [libera]
+  - corpo: nome (testo), dati (oggetto), predefinito (si_no), aggiornato_il (data e ora)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.modifica_serie** `PATCH /api/v1/bim/tavole/serie/<id_>` [libera]
+  - corpo: titolo (testo), sede_id (intero), contratto_id (intero), codice (testo), disciplina (architettonico|strutturale|impianti|meccanico|elettrico|antincendio|idrico|coordinato|altro), cartiglio_id (testo), indici (numeri|lettere), campi (oggetto), note (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.modifica_tavola** `PATCH /api/v1/bim/tavole/<id_>` [libera]
+  - corpo: titolo (testo), numero (testo), foglio (oggetto), miniatura (testo), aggiornato_il (data e ora)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.nuova_serie** `POST /api/v1/bim/tavole/serie` [libera]
+  - corpo: titolo* (testo), sede_id* (intero), contratto_id (intero), codice (testo), disciplina (architettonico|strutturale|impianti|meccanico|elettrico|antincendio|idrico|coordinato|altro), cartiglio_id (testo), indici (numeri|lettere), campi (oggetto), note (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.nuova_stampa** `POST /api/v1/bim/tavole/stampe` [libera] Apre una stampa o un'emissione. Con la sorgente «emessa» le tavole sono già pronte (o segnate in errore): basta `componi`.
+  - corpo: tavole* (elenco di testo), scopo (stampa|emissione), sorgente (attuale|emessa), opzioni (oggetto {uscita, nome, titolo, formato, colori, spessori, senza_segnalazioni, filigrana, non_approvata, elenco}), revisione (oggetto {indice, descrizione*, data, autore})
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.nuova_tavola** `POST /api/v1/bim/tavole/serie/<id_>/tavole` [libera]
+  - corpo: titolo* (testo), numero (testo), foglio (oggetto), formato (A4|A3|A2|A1|A0), miniatura (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.nuovo_cartiglio** `POST /api/v1/bim/tavole/cartigli` [libera]
+  - corpo: nome* (testo), dati* (oggetto), predefinito (si_no)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.ordina_serie** `POST /api/v1/bim/tavole/serie/<id_>/ordina` [libera]
+  - corpo: tavole* (elenco di testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.pdf_revisione** `GET /api/v1/bim/tavole/revisioni/<id_>/pdf` [libera]
+  - parametri: scarica
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.piani_modelli** `GET /api/v1/bim/tavole/piani` [libera] Piani con la quota e ingombro (coordinate dell'IFC) di alcuni modelli aperti insieme.
+  - parametri: versioni
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_tavole.registro_stampe** `GET /api/v1/bim/tavole/stampe` [libera]
+  - parametri: righe (tutte)
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_tavole.revisioni_tavola** `GET /api/v1/bim/tavole/<id_>/revisioni` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_tavole.tavola_non_riuscita** `POST /api/v1/bim/tavole/stampe/<id_>/tavole/<tavola_id>/errore` [a_mano]
+  - corpo: messaggio (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_tavole.tavole_filtrate** `GET /api/v1/bim/tavole` [libera]
+  - parametri: q, revisione, altri
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_tavole.tavole_serie** `GET /api/v1/bim/tavole/serie/<id_>/tavole` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+## bozze
+
+- **bozze.aggiorna** `PUT /api/v1/bozze/<bozza_id>` [libera]
+  - corpo: risposte (oggetto), valori (oggetto), personalizzazioni (oggetto {esclusi, inclusi, testi}), riferimenti (elenco di oggetto {urn_atto*, articolo*, comma, lettera, citazione})
+  - permesso: ruolo REDATTORE, atti.miei_atti:usa se scrive
+- **bozze.archivia** `POST /api/v1/bozze/<bozza_id>/archivia` [libera] AURA: salva il documento nella cartella dell'atto (contratto/fase o cartella scelta per l'atto libero) senza sovrascrivere i file già presenti.
+  - corpo: formato (odt|docx|pdf|pdfa|xlsx|ods)
+  - permesso: ruolo REDATTORE, atti.miei_atti:usa se scrive
+- **bozze.colloca** `PUT /api/v1/bozze/<bozza_id>/collocazione` [libera] Cambia contratto, fase, codice o cartella dell'atto (i file già salvati restano).
+  - corpo: contratto_id (testo), ordine_id (testo), fase_id (testo), codice_id (testo), cartella (oggetto {chiave*, sottocartella})
+  - permesso: ruolo REDATTORE, atti.miei_atti:usa se scrive
+- **bozze.controllo_rapido** `GET /api/v1/bozze/<bozza_id>/controllo-rapido` [libera] Controlli immediati, senza LLM: campi obbligatori, segnaposto, riferimenti normativi.
+  - permesso: ruolo REDATTORE, atti.miei_atti:usa se scrive
+- **bozze.crea** `POST /api/v1/bozze` [libera]
+  - corpo: modello_id* (testo), contratto_id (testo), ordine_id (testo), fase_id (testo), codice_id (testo), data_atto (data), cartella (oggetto {chiave*, sottocartella}), dichiarante (testo)
+  - permesso: ruolo REDATTORE, atti.miei_atti:usa se scrive
+- **bozze.dettaglio** `GET /api/v1/bozze/<bozza_id>` [libera]
+  - permesso: ruolo REDATTORE, atti.miei_atti:usa se scrive
+- **bozze.documento** `GET /api/v1/bozze/<bozza_id>/documento` [libera] Documento sulla carta intestata dell'ente; `omissis=true` oscura i dati personali.
+  - parametri: formato (odt|docx|pdf|pdfa|xlsx|ods), omissis (si_no)
+  - permesso: ruolo REDATTORE, atti.miei_atti:usa se scrive, atti.miei_atti:usa
+- **bozze.elenco** `GET /api/v1/bozze` [libera]
+  - parametri: q (testo), contratto_id (testo), rup (testo)
+  - permesso: ruolo REDATTORE, atti.miei_atti:usa se scrive
+- **bozze.elimina** `DELETE /api/v1/bozze/<bozza_id>` [conferma]
+  - permesso: ruolo REDATTORE, atti.miei_atti:usa se scrive
+- **bozze.espandi** `POST /api/v1/bozze/espandi` [libera] Riscrive appunti sintetici in linguaggio amministrativo (LLM).
+  - corpo: sezione* (testo), appunti* (testo), oggetto (testo)
+  - permesso: ruolo REDATTORE, atti.miei_atti:usa se scrive
+## catalogo
+
+- **catalogo.catalogo** `GET /api/v1/anticorruzione/catalogo` [libera] Le voci del catalogo (per tipo e codice), con quanti elementi le usano.
+  - parametri: tipo (ATTIVITA|RISCHIO|MISURA), testo (testo), attive (si_no)
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **catalogo.crea_voce** `POST /api/v1/anticorruzione/catalogo` [libera] Nuova voce dell'ente (codice ATT-E001...).
+  - corpo: descrizione* (testo), tipo_misura (GENERALE|SPECIFICA), categoria (testo), indicatore (testo), target (testo), tipo* (ATTIVITA|RISCHIO|MISURA)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **catalogo.elimina_voce** `DELETE /api/v1/anticorruzione/catalogo/<voce_id>` [conferma] Solo se nessun elemento la usa (altrimenti si disattiva).
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **catalogo.modifica_voce** `PUT /api/v1/anticorruzione/catalogo/<voce_id>` [libera] Testo e dati della voce, attiva o no. Gli elementi che la usano restano come sono; se ce ne sono serve la conferma.
+  - corpo: descrizione* (testo), tipo_misura (GENERALE|SPECIFICA), categoria (testo), indicatore (testo), target (testo), attiva (si_no), conferma (si_no)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **catalogo.simili** `GET /api/v1/anticorruzione/catalogo/simili` [libera] Le voci dello stesso tipo simili al testo di una voce nuova (o modificata), la più simile prima, con la somiglianza da 0 a 1: prima di crearne o proporne una si vede se c'è già. Per significato se c'è il modello di embedding, comunque per parole in comune.
+  - parametri: tipo* (ATTIVITA|RISCHIO|MISURA), testo* (testo), esclusa (testo)
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **catalogo.unisci_voce** `POST /api/v1/anticorruzione/catalogo/<voce_id>/unisci` [conferma] La voce è la stessa di un'altra dello stesso tipo: i suoi elementi passano all'altra e la voce si elimina (il testo degli elementi resta com'è).
+  - corpo: in_voce* (testo), conferma (si_no)
+  - permesso: ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+- **catalogo.voce** `GET /api/v1/anticorruzione/catalogo/<voce_id>` [libera] La voce con gli elementi della mappatura e gli obiettivi della performance che la usano.
+  - permesso: ruolo ANTICORRUZIONE_REFERENTE, ruolo ANTICORRUZIONE_RPCT, trasparenza.anticorruzione:usa se scrive
+## ccnl
+
+- **ccnl.aggiorna** `POST /api/v1/ccnl/aggiorna` [libera] «Aggiorna ora»: lo scaricamento dal CNEL lo esegue il worker entro un minuto.
+  - permesso: secondo i dati:usa, archivi:usa
+- **ccnl.cerca** `GET /api/v1/ccnl/cerca` [libera]
+  - parametri: q (testo), natura (testo), tutti (si_no), limite (intero)
+  - permesso: contratti:mostra
+- **ccnl.dettaglio** `GET /api/v1/ccnl/<codice>` [libera]
+  - permesso: contratti:mostra
+- **ccnl.elenco_settore** `GET /api/v1/ccnl/elenco` [libera]
+  - parametri: settore* (testo), tutti (si_no)
+  - permesso: contratti:mostra
+- **ccnl.importa** `POST /api/v1/ccnl/importa` [conferma] Uno, due o tre file Excel scaricati dal sito del CNEL (campo `file`, anche ripetuto).
+  - file: file*
+  - permesso: secondo i dati:usa, archivi:usa
+- **ccnl.settori** `GET /api/v1/ccnl/settori` [libera]
+  - permesso: contratti:mostra
+- **ccnl.stato** `GET /api/v1/ccnl/stato` [libera]
+  - permesso: archivi:mostra
+- **ccnl.suggerisci** `POST /api/v1/ccnl/suggerisci` [libera]
+  - corpo: testo (testo), natura (testo), cpv (elenco di testo o testo), contesto (testo), limite (intero), modello (si_no)
+  - permesso: contratti:mostra
+## checklists
+
+- **checklists.crea** `POST /api/v1/checklists` [libera]
+  - corpo: titolo* (testo), tipologia_atto* (testo), modello (testo), modulo (testo), descrizione (testo), elementi* (elenco di oggetto {titolo*, regola*, riferimenti, obbligatorio, capoversi}), codice* (testo)
+  - permesso: ruolo ADMIN
+- **checklists.dettaglio** `GET /api/v1/checklists/<checklist_id>` [libera]
+- **checklists.disattiva** `DELETE /api/v1/checklists/codice/<codice>` [conferma]
+  - permesso: ruolo ADMIN
+- **checklists.elenco** `GET /api/v1/checklists` [libera] Checklist attive (o tutte le versioni con `tutte=true`).
+  - parametri: tipologia (testo), tutte (si_no)
+- **checklists.nuova_versione** `PUT /api/v1/checklists/codice/<codice>` [conferma] Crea una nuova versione della checklist e disattiva le precedenti. Se la checklist deriva da un pacchetto standard, resta il riferimento allo standard: un aggiornamento successivo la riconosce come modificata dall'ente.
+  - corpo: titolo* (testo), tipologia_atto* (testo), modello (testo), modulo (testo), descrizione (testo), elementi* (elenco di oggetto {titolo*, regola*, riferimenti, obbligatorio, capoversi})
+  - permesso: ruolo ADMIN
+## configurazione
+
+- **configurazione.voci** `GET /api/v1/configurazione/voci` [libera]
+  - parametri: aggiorna
+## contabilita_collegamento
+
+- **contabilita_collegamento.configura** `PUT /api/v1/contabilita/collegamento` [a_mano]
+  - corpo: nome (testo), tipo (testo), cartella (testo), url_wsdl (testo), endpoint (testo), autenticazione (testo), utente (testo), intestazione (testo), segreto (testo), attivo (si_no), intervallo_ore (intero), ora (intero), automatico (si_no), note (testo)
+  - permesso: contabilita.collegamento:usa
+- **contabilita_collegamento.esporta_mappatura** `GET /api/v1/contabilita/collegamento/mappatura/esporta` [libera] La mappatura in JSON, da conservare o portare in un'altra installazione. Non contiene credenziali.
+  - permesso: contabilita.collegamento:mostra
+- **contabilita_collegamento.leggi** `GET /api/v1/contabilita/collegamento` [libera]
+  - permesso: contabilita.collegamento:mostra
+- **contabilita_collegamento.operazioni** `GET /api/v1/contabilita/collegamento/operazioni` [libera] Operazioni del WSDL letto; con `chiave` i campi di quella.
+  - parametri: chiave
+  - permesso: contabilita.collegamento:mostra
+- **contabilita_collegamento.proposta** `POST /api/v1/contabilita/collegamento/proposta` [libera] Operazioni che somigliano a una funzione; con `operazione`, l'abbinamento dei campi proposto.
+  - corpo: funzione* (testo), operazione (testo)
+  - permesso: contabilita.collegamento:usa
+- **contabilita_collegamento.prova** `POST /api/v1/contabilita/collegamento/prova` [libera] Senza `funzione`: accesso e stato generale. Con `funzione`: una chiamata vera (una pagina), con i dati estratti e i messaggi scambiati, ripuliti dalle credenziali.
+  - corpo: funzione (testo), parametri (oggetto), mappa (oggetto)
+  - permesso: contabilita.collegamento:usa
+- **contabilita_collegamento.registro** `GET /api/v1/contabilita/collegamento/sincronizzazioni` [libera]
+  - parametri: righe (tutte)
+  - permesso: contabilita.collegamento:mostra
+- **contabilita_collegamento.scrivi_mappatura** `PUT /api/v1/contabilita/collegamento/mappatura` [conferma] Salva la mappatura (anche importata da un file JSON). Quella incompleta si salva, ma la funzione resta ferma.
+  - corpo: mappatura* (oggetto)
+  - permesso: contabilita.collegamento:usa
+- **contabilita_collegamento.sincronizza** `POST /api/v1/contabilita/collegamento/sincronizza` [libera] Anteprima; con `conferma` rilegge la fonte e registra le sole righe scelte rimaste uguali.
+  - corpo: conferma (si_no), contratto_id (intero), dal (data), al (data), righe (oggetto)
+  - permesso: contabilita.collegamento:usa
+- **contabilita_collegamento.wsdl** `POST /api/v1/contabilita/collegamento/wsdl` [conferma] Legge il WSDL dall'indirizzo salvato o dai file caricati (`file`: WSDL, XSD o uno zip).
+  - file: file
+  - permesso: contabilita.collegamento:usa
+## contabilita_computi
+
+- **contabilita_computi.abbina_elenco** `POST /api/v1/contabilita/bozze/<bozza_id>/abbina` [libera] Lavorazioni di un foglio (`file`: xlsx, xls, ods, csv) con le voci candidate del prezzario del computo. Non salva nulla.
+  - file: file*
+  - permesso: contabilita.computi:usa
+- **contabilita_computi.annulla_certificato** `POST /api/v1/contabilita/certificati/<certificato_id>/annulla` [a_mano]
+  - corpo: motivo* (testo)
+  - permesso: contabilita.certificati:usa
+- **contabilita_computi.archivia_bozza** `POST /api/v1/contabilita/bozze/<bozza_id>/archivia` [libera] La bozza com'è adesso diventa un file XPWE fra i file del contratto; la bozza resta. Con errori nei controlli non si archivia.
+  - permesso: contabilita.computi:usa
+- **contabilita_computi.archivia_certificato** `POST /api/v1/contabilita/certificati/<certificato_id>/archivia` [libera] Salva il certificato emesso nella cartella 49_Contab del contratto, senza sovrascrivere.
+  - parametri: formato
+  - permesso: contabilita.certificati:usa
+- **contabilita_computi.archivia_documento_sal** `POST /api/v1/contabilita/sal/<sal_id>/documenti/<nome>/archivia` [libera] Salva il prospetto nella cartella 49_Contab del contratto, senza sovrascrivere.
+  - parametri: formato
+  - permesso: contabilita.computi:usa
+- **contabilita_computi.bozze** `GET /api/v1/contabilita/bozze` [libera] Computi in preparazione del contratto (o OdL); senza contratto quelli che non ne indicano uno.
+  - parametri: contratto_id, ordine_id
+  - permesso: contabilita.computi:mostra
+- **contabilita_computi.calcola_certificato** `POST /api/v1/contabilita/certificati/calcola` [libera] Conto con le scelte indicate, senza salvare.
+  - corpo: sal_id* (testo), numero* (intero), data (data), scelte (oggetto {tipo, importo_contratto, ritenuta_percentuale, garanzia_percentuale, anticipazione, precedenti_a_mano, detrazio), note (testo)
+  - permesso: contabilita.certificati:mostra
+- **contabilita_computi.calcola_sal** `POST /api/v1/contabilita/sal/calcola` [libera] Anteprima del SAL: importi, ripartizione, differenza dal precedente e controlli. Non salva.
+  - parametri: sal_id
+  - corpo: contratto_id* (intero), ordine_id (testo), numero* (intero), data (data), file_id (testo), criterio (oggetto {modo, fino_voce, fino_data, altro_file_id, prezzi_ribassati, sicurezza, altri, incidenza_sicurezza, manodopera_), ribasso (testo o intero), lavori_lordo (testo o intero), sicurezza (testo o intero), altri_non_ribassabili (testo o intero), ripartizione (elenco di oggetto {voce*, importo*, aliquota_iva}), note (testo)
+  - permesso: contabilita.computi:mostra
+- **contabilita_computi.carica_file** `POST /api/v1/contabilita/file` [libera] Un file XPWE (`file`, anche .zip): anteprima con totale e controlli; con `conferma=1` si archivia. Campi: `tipo`, `contratto_id`, `ordine_id`, `titolo`, `data_documento`, `totale_atteso` (dalla stampa di PriMus).
+  - modulo: contratto_id, ordine_id, tipo, totale_atteso, conferma, data_documento, titolo
+  - file: file*
+  - permesso: contabilita.computi:usa
+- **contabilita_computi.certificati** `GET /api/v1/contabilita/certificati` [libera] Certificati e SAL del contratto (o OdL), con una proposta per il prossimo: numero, SAL e scelte dell'ultimo.
+  - parametri: contratto_id, ordine_id
+  - permesso: contabilita.certificati:mostra
+- **contabilita_computi.crea_certificato** `POST /api/v1/contabilita/certificati` [libera]
+  - corpo: sal_id* (testo), numero* (intero), data (data), scelte (oggetto {tipo, importo_contratto, ritenuta_percentuale, garanzia_percentuale, anticipazione, precedenti_a_mano, detrazio), note (testo)
+  - permesso: contabilita.certificati:usa
+- **contabilita_computi.crea_sal** `POST /api/v1/contabilita/sal` [libera]
+  - corpo: contratto_id* (intero), ordine_id (testo), numero* (intero), data (data), file_id (testo), criterio (oggetto {modo, fino_voce, fino_data, altro_file_id, prezzi_ribassati, sicurezza, altri, incidenza_sicurezza, manodopera_), ribasso (testo o intero), lavori_lordo (testo o intero), sicurezza (testo o intero), altri_non_ribassabili (testo o intero), ripartizione (elenco di oggetto {voce*, importo*, aliquota_iva}), note (testo)
+  - permesso: contabilita.computi:usa
+- **contabilita_computi.documento_bozza** `GET /api/v1/contabilita/bozze/<bozza_id>/documenti/<nome>` [libera] Prospetto: computo, elenco_prezzi, manodopera (`formato` pdf, xlsx, ods), oppure `misure` con le righe di misura.
+  - parametri: formato
+  - permesso: contabilita.computi:usa
+- **contabilita_computi.documento_file** `GET /api/v1/contabilita/file/<file_id>/documenti/<nome>` [libera] Prospetto di tutto il file: libretto, registro, sommario, elenco_prezzi, computo, situazione, manodopera.
+  - parametri: formato
+  - permesso: contabilita.computi:usa
+- **contabilita_computi.documento_sal** `GET /api/v1/contabilita/sal/<sal_id>/documenti/<nome>` [libera]
+  - parametri: formato
+  - permesso: contabilita.computi:usa
+- **contabilita_computi.elimina_bozza** `DELETE /api/v1/contabilita/bozze/<bozza_id>` [conferma]
+  - permesso: contabilita.computi:usa
+- **contabilita_computi.elimina_certificato** `DELETE /api/v1/contabilita/certificati/<certificato_id>` [conferma]
+  - permesso: contabilita.certificati:usa
+- **contabilita_computi.elimina_file** `DELETE /api/v1/contabilita/file/<file_id>` [conferma]
+  - permesso: contabilita.computi:usa
+- **contabilita_computi.elimina_sal** `DELETE /api/v1/contabilita/sal/<sal_id>` [conferma]
+  - permesso: contabilita.computi:usa
+- **contabilita_computi.emetti_certificato** `POST /api/v1/contabilita/certificati/<certificato_id>/emetti` [a_mano] Rifà il conto e lo blocca. Le verifiche non spuntate non impediscono l'emissione: restano scritte nel documento.
+  - permesso: contabilita.certificati:usa
+- **contabilita_computi.esporta_file** `GET /api/v1/contabilita/file/<file_id>/esporta` [libera] Voci filtrate (stessi parametri dell'elenco) in un file nuovo: `formato` xpwe, xlsx o csv.
+  - parametri: sal_id, q, categoria, capitolo, dal, al, fino_voce, sicurezza, formato
+  - permesso: contabilita.computi:usa
+- **contabilita_computi.fascicolo** `GET /api/v1/contabilita/sal/<sal_id>/fascicolo` [libera] Zip con i prospetti del SAL, il file XPWE com'è e, se ci sono, i certificati di pagamento non annullati.
+  - parametri: formato
+  - permesso: contabilita.computi:usa
+- **contabilita_computi.lavori** `GET /api/v1/contabilita/lavori` [libera] File e SAL di un contratto (o OdL). Senza contratto: i file caricati senza indicarlo.
+  - parametri: contratto_id, ordine_id
+  - permesso: contabilita.computi:mostra
+- **contabilita_computi.leggi_avanzamento** `GET /api/v1/contabilita/avanzamento` [libera] Ultimo SAL e certificati emessi del contratto; con `ordine_id` solo quelli dell'OdL.
+  - parametri: contratto_id, ordine_id
+  - permesso: contabilita:mostra
+- **contabilita_computi.leggi_bozza** `GET /api/v1/contabilita/bozze/<bozza_id>` [libera]
+  - permesso: contabilita.computi:mostra
+- **contabilita_computi.leggi_certificato** `GET /api/v1/contabilita/certificati/<certificato_id>` [libera]
+  - permesso: contabilita.certificati:mostra
+- **contabilita_computi.leggi_file** `GET /api/v1/contabilita/file/<file_id>` [libera]
+  - permesso: contabilita.computi:mostra
+- **contabilita_computi.leggi_sal** `GET /api/v1/contabilita/sal/<sal_id>` [libera]
+  - permesso: contabilita.computi:mostra
+- **contabilita_computi.misure_voce** `GET /api/v1/contabilita/file/<file_id>/voci/<int:numero_voce>` [libera]
+  - permesso: contabilita.computi:mostra
+- **contabilita_computi.modifica_certificato** `PUT /api/v1/contabilita/certificati/<certificato_id>` [libera]
+  - corpo: sal_id* (testo), numero* (intero), data (data), scelte (oggetto {tipo, importo_contratto, ritenuta_percentuale, garanzia_percentuale, anticipazione, precedenti_a_mano, detrazio), note (testo)
+  - permesso: contabilita.certificati:usa
+- **contabilita_computi.modifica_file** `PUT /api/v1/contabilita/file/<file_id>` [libera]
+  - corpo: tipo (computo|contabilita|variante), titolo (testo), data_documento (data), note (testo)
+  - permesso: contabilita.computi:usa
+- **contabilita_computi.modifica_sal** `PUT /api/v1/contabilita/sal/<sal_id>` [libera]
+  - corpo: contratto_id* (intero), ordine_id (testo), numero* (intero), data (data), file_id (testo), criterio (oggetto {modo, fino_voce, fino_data, altro_file_id, prezzi_ribassati, sicurezza, altri, incidenza_sicurezza, manodopera_), ribasso (testo o intero), lavori_lordo (testo o intero), sicurezza (testo o intero), altri_non_ribassabili (testo o intero), ripartizione (elenco di oggetto {voce*, importo*, aliquota_iva}), note (testo)
+  - permesso: contabilita.computi:usa
+- **contabilita_computi.nuova_bozza** `POST /api/v1/contabilita/bozze` [libera]
+  - corpo: titolo* (testo), oggetto (testo), prezzario_id (testo), contratto_id (intero), ordine_id (testo), da (testo)
+  - permesso: contabilita.computi:usa
+- **contabilita_computi.planimetria** `POST /api/v1/contabilita/bozze/<bozza_id>/planimetria` [libera] Una pianta in DXF (`file`, `scelte` JSON come Misurazione). Senza `lavori`: i layer, i locali e le aperture letti. Con `lavori`: le lavorazioni con le misure e le voci candidate. Il file non si archivia e non si salva nulla.
+  - modulo: scelte
+  - file: file*
+  - permesso: contabilita.computi:usa
+- **contabilita_computi.progressivi** `GET /api/v1/contabilita/file/<file_id>/progressivi` [libera] Per scegliere l'ultima voce del SAL: ogni voce con l'importo lordo progressivo dall'inizio del file.
+  - permesso: contabilita.computi:mostra
+- **contabilita_computi.raffronto** `GET /api/v1/contabilita/raffronto` [libera]
+  - parametri: a, b, per_categoria, solo_differenze, altri
+  - permesso: contabilita.computi:mostra
+- **contabilita_computi.raffronto_documento** `GET /api/v1/contabilita/raffronto/documento` [libera] Quadro di raffronto completo: `solo_differenze` vale solo a video, così i totali del documento tornano.
+  - parametri: formato, a, b, per_categoria, altri
+  - permesso: contabilita.computi:usa
+- **contabilita_computi.salva_bozza** `PUT /api/v1/contabilita/bozze/<bozza_id>` [libera] Salva tutte le voci. 409 se nel frattempo un altro ha salvato.
+  - corpo: versione* (intero), titolo* (testo), oggetto (testo), voci* (elenco di oggetto {voce_id, codice, descrizione, um, prezzo, categoria, sicurezza, quantita, misure, da_verificare, moti)
+  - permesso: contabilita.computi:usa
+- **contabilita_computi.scarica_certificato** `GET /api/v1/contabilita/certificati/<certificato_id>/documento` [libera]
+  - parametri: formato
+  - permesso: contabilita.certificati:usa
+- **contabilita_computi.scarica_originale** `GET /api/v1/contabilita/file/<file_id>/originale` [libera]
+  - permesso: contabilita.computi:usa
+- **contabilita_computi.scomponi** `POST /api/v1/contabilita/bozze/<bozza_id>/scomponi` [libera] Le lavorazioni di un intervento descritto a parole, dal modello linguistico, con le voci candidate. Non salva nulla.
+  - corpo: testo* (testo)
+  - permesso: contabilita.computi:usa
+- **contabilita_computi.valori_certificato** `GET /api/v1/contabilita/certificati/<certificato_id>/valori` [libera] Valori da copiare in un altro documento e, in `sa1`, quelli della scheda ANAC di avanzamento (promemoria).
+  - permesso: contabilita.certificati:mostra
+- **contabilita_computi.voci_file** `GET /api/v1/contabilita/file/<file_id>/voci` [libera] Voci del file con il totale di quelle filtrate; `pagina` da 1, 100 per pagina.
+  - parametri: sal_id, q, categoria, capitolo, dal, al, fino_voce, sicurezza, pagina
+  - permesso: contabilita.computi:mostra
+- **contabilita_computi.xpwe_bozza** `GET /api/v1/contabilita/bozze/<bozza_id>/xpwe` [libera]
+  - permesso: contabilita.computi:usa
+## contabilita_comune
+
+- **contabilita_comune.cerca_contratti** `GET /api/v1/contabilita/contratti` [libera] Contratti per la casella di scelta: `q` = parole cercate in codice, titolo, CIG e operatore; massimo 30. `lavori=1`: solo quelli di lavori (Procedimento).
+  - parametri: lavori, q
+  - permesso: contabilita:mostra, procedimento:mostra
+- **contabilita_comune.leggi_contratto** `GET /api/v1/contabilita/contratti/<int:contratto_id>` [libera] Dati del contratto che servono alle schede: importi, CIG, CUP, operatore, ordini di lavoro.
+  - permesso: contabilita:mostra, procedimento:mostra
+## contabilita_fatture
+
+- **contabilita_fatture.aggiungi_pagamento** `POST /api/v1/contabilita/fatture/<fattura_id>/pagamenti` [conferma] Mandato di pagamento già emesso dalla ragioneria: AURA lo annota, non paga niente.
+  - corpo: data* (data), importo* (numero o testo), riferimento (testo)
+  - permesso: contabilita.fatture:usa
+- **contabilita_fatture.allegato_della_fattura** `GET /api/v1/contabilita/fatture/<fattura_id>/allegati/<int:indice>` [libera]
+  - permesso: contabilita.fatture:usa
+- **contabilita_fatture.cambia_stato** `POST /api/v1/contabilita/fatture/<fattura_id>/stato` [a_mano]
+  - corpo: stato* (testo), motivo (testo), causa (testo)
+  - permesso: contabilita.fatture:usa
+- **contabilita_fatture.carica_fatture** `POST /api/v1/contabilita/fatture/carica` [libera] Uno o più file nel campo `file` (XML, .p7m, zip, PDF); `contratto_id` facoltativo, per le fatture senza un CIG riconosciuto. Un esito per documento; i file che non si leggono non fermano gli altri.
+  - modulo: contratto_id
+  - file: file*
+  - permesso: contabilita.fatture:usa
+- **contabilita_fatture.classifica_quota** `PUT /api/v1/contabilita/quote/<quota_id>/voce` [libera] La voce del quadro di una fattura; vuota = la classifica AURA.
+  - corpo: voce (testo)
+  - permesso: contabilita.riepilogo:usa, procedimento.riepilogo:usa
+- **contabilita_fatture.collega_quadro** `POST /api/v1/contabilita/quadri/<quadro_id>/collega` [libera] Il quadro scritto prima dell'appalto diventa una versione del contratto: la vigente, se il contratto non ne ha altre.
+  - corpo: contratto_id* (intero)
+  - permesso: procedimento.quadro:usa
+- **contabilita_fatture.conferma_abbinamento** `POST /api/v1/contabilita/fatture/<fattura_id>/conferma-abbinamento` [libera]
+  - permesso: contabilita.fatture:usa
+- **contabilita_fatture.documento_avanzamento** `GET /api/v1/contabilita/contratti/<int:contratto_id>/quadro/documento` [libera]
+  - parametri: formato, anteprima
+  - permesso: contabilita.riepilogo:usa, procedimento.riepilogo:usa
+- **contabilita_fatture.elenco_fatture** `GET /api/v1/contabilita/fatture` [libera] Fatture con i filtri di `_filtri`; pagina, per_pagina (50, massimo 200), ordina (data, fornitore, importo, scadenza), verso (giu, su). I totali sono di tutto il risultato, con le note di credito sottratte e senza le rifiutate e i PDF da confermare.
+  - parametri: q, stato, dal, al, contratto_id, senza_contratto, da_abbinare, scadute, da_confermare, con_avvisi, pagina, per_pagina, ordina, verso
+  - permesso: contabilita.fatture:mostra
+- **contabilita_fatture.elimina_fattura** `DELETE /api/v1/contabilita/fatture/<fattura_id>` [conferma] La toglie dagli elenchi e dai conti; il file resta nell'archivio e la stessa fattura si può ricaricare.
+  - permesso: contabilita.fatture:usa
+- **contabilita_fatture.elimina_quadro** `DELETE /api/v1/contabilita/quadri/<quadro_id>` [conferma] Toglie una versione; se era la vigente torna valida la precedente.
+  - permesso: procedimento.quadro:usa
+- **contabilita_fatture.esporta_fatture** `GET /api/v1/contabilita/fatture/esporta` [libera] L'elenco con gli stessi filtri: `formato` xlsx, ods, pdf o csv. Le note di credito hanno importi negativi.
+  - parametri: q, stato, dal, al, contratto_id, senza_contratto, da_abbinare, scadute, da_confermare, con_avvisi, formato, anteprima
+  - permesso: contabilita.fatture:usa
+- **contabilita_fatture.esporta_panoramica** `GET /api/v1/contabilita/quadri/panoramica/esporta` [libera]
+  - parametri: anno, rup, operatore, stato, q, con_dati, semaforo, formato, anteprima
+  - permesso: contabilita.riepilogo:usa, procedimento.riepilogo:usa
+- **contabilita_fatture.esporta_quadro** `GET /api/v1/contabilita/quadri/<quadro_id>/esporta` [libera] La versione in xlsx (con le formule, si può reimportare), ods o pdf; `confronto=1` aggiunge le differenze con la versione precedente.
+  - parametri: confronto, formato, anteprima
+  - permesso: procedimento.quadro:usa
+- **contabilita_fatture.esporta_scadenzario** `GET /api/v1/contabilita/fatture/scadenzario/esporta` [libera]
+  - parametri: contratto_id, formato, anteprima
+  - permesso: contabilita.fatture:usa
+- **contabilita_fatture.importa_quadro** `POST /api/v1/contabilita/quadri/<quadro_id>/importa` [libera] Voci da un foglio xlsx (`file`): senza `conferma=1` è un'anteprima con le differenze; con la conferma sostituisce le voci.
+  - modulo: conferma
+  - file: file*
+  - permesso: procedimento.quadro:usa
+- **contabilita_fatture.leggi_fattura** `GET /api/v1/contabilita/fatture/<fattura_id>` [libera] La scheda completa, con i controlli rifatti sui dati di adesso (il contratto o il certificato possono essere cambiati).
+  - permesso: contabilita.fatture:mostra
+- **contabilita_fatture.leggi_foglio** `POST /api/v1/contabilita/quadri/leggi-foglio` [libera] Le voci di un foglio Excel (il modello compilato o uno dell'ufficio), da mostrare prima di creare il quadro.
+  - file: file*
+  - permesso: procedimento.quadro:usa
+- **contabilita_fatture.leggi_impostazioni** `GET /api/v1/contabilita/fatture/impostazioni` [libera]
+  - permesso: contabilita.fatture:mostra
+- **contabilita_fatture.modello_quadro** `GET /api/v1/contabilita/quadri/modello` [libera] Il modello Excel vuoto con tutte le voci: `tipo` = lavori o servizi_forniture.
+  - parametri: tipo
+  - permesso: procedimento.quadro:mostra
+- **contabilita_fatture.modifica_fattura** `PUT /api/v1/contabilita/fatture/<fattura_id>` [libera] Conferma o correzione dei dati di un PDF o di una fattura scritta a mano. Di una fattura elettronica si cambiano solo note, data di ricezione e scadenza: gli altri dati sono quelli del file.
+  - corpo: numero* (testo), tipo_documento (testo), data* (data), fornitore* (testo), fornitore_piva (testo), fornitore_cf (testo), causale (testo), cig (elenco di testo), cup (elenco di testo), imponibile* (numero o testo), iva* (numero o testo), totale* (numero o testo), ritenuta (numero o testo), cassa (numero o testo), bollo (numero o testo), split_payment (si_no), data_scadenza (data), conferma_differenze, data_ricezione, note
+  - permesso: contabilita.fatture:usa
+- **contabilita_fatture.modifica_quadro** `PUT /api/v1/contabilita/quadri/<quadro_id>` [libera] Dati e voci della versione. Risposta con `avvisi` se una voce tolta era usata da qualche fattura.
+  - corpo: nome* (testo), tipo (testo), fase (testo), data (data), atto (testo), importo_atto (numero o testo), note (testo), voci (elenco di oggetto {codice*, sezione, descrizione*, importo, aliquota_iva, contrattuale, fonte})
+  - permesso: procedimento.quadro:usa
+- **contabilita_fatture.nuova_fattura** `POST /api/v1/contabilita/fatture` [libera] Fattura scritta a mano (es. un documento che non è elettronico). `conferma_differenze` = accetta un totale che non torna.
+  - corpo: tipo_documento (testo), numero* (testo), data* (data), fornitore* (testo), fornitore_piva (testo), fornitore_cf (testo), causale (testo), cig (elenco di testo), cup (elenco di testo), imponibile* (numero o testo), iva* (numero o testo), totale* (numero o testo), ritenuta (numero o testo), cassa (numero o testo), bollo (numero o testo), split_payment (si_no), data_scadenza (data), conferma_differenze, contratto_id
+  - permesso: contabilita.fatture:usa
+- **contabilita_fatture.nuovo_libero** `POST /api/v1/contabilita/quadri` [libera] Un quadro prima dell'appalto, senza contratto: con le `voci` date o con quelle predefinite.
+  - corpo: nome (testo), tipo (testo), fase (testo), data (data), atto (testo), importo_atto (numero o testo), note (testo), voci (elenco di oggetto {codice*, sezione, descrizione*, importo, aliquota_iva, contrattuale, fonte}), oggetto* (testo), cup (testo)
+  - permesso: procedimento.quadro:usa
+- **contabilita_fatture.nuovo_quadro** `POST /api/v1/contabilita/contratti/<int:contratto_id>/quadri` [libera] Nuova versione, che diventa quella vigente: copia di `da`, oppure con le `voci` date, oppure con le voci predefinite e gli importi che AURA conosce già.
+  - corpo: nome (testo), tipo (testo), fase (testo), data (data), atto (testo), importo_atto (numero o testo), note (testo), voci (elenco di oggetto {codice*, sezione, descrizione*, importo, aliquota_iva, contrattuale, fonte}), da (testo)
+  - permesso: procedimento.quadro:usa
+- **contabilita_fatture.originale** `GET /api/v1/contabilita/fatture/<fattura_id>/originale` [libera] Il file com'è arrivato (nei lotti contiene anche le altre fatture).
+  - permesso: contabilita.fatture:usa
+- **contabilita_fatture.panoramica** `GET /api/v1/contabilita/quadri/panoramica` [libera] Tutti i contratti con grandezze, residui e semaforo delle quadrature; pagina di 50 (massimo 200). I totali sono di tutto il risultato: gli accordi quadro non contano nell'importo dei contratti, perché ci sono i loro applicativi.
+  - parametri: anno, rup, operatore, stato, q, con_dati, semaforo, pagina, per_pagina
+  - permesso: contabilita.riepilogo:mostra, procedimento.riepilogo:mostra
+- **contabilita_fatture.pdf_della_fattura** `GET /api/v1/contabilita/fatture/<fattura_id>/pdf` [libera] Il PDF caricato, o quello che il fornitore ha incorporato nell'XML, da vedere accanto ai dati.
+  - permesso: contabilita.fatture:mostra
+- **contabilita_fatture.quadri_liberi** `GET /api/v1/contabilita/quadri/liberi` [libera] I quadri scritti prima dell'appalto e non ancora collegati a un contratto.
+  - permesso: procedimento.quadro:mostra
+- **contabilita_fatture.rendi_vigente** `POST /api/v1/contabilita/quadri/<quadro_id>/vigente` [conferma]
+  - permesso: procedimento.quadro:usa
+- **contabilita_fatture.riabbina** `POST /api/v1/contabilita/fatture/<fattura_id>/abbina` [libera] Cerca di nuovo il contratto dal CIG o dal CUP (es. dopo aver aggiunto il CIG al contratto): solo se non ha quote.
+  - permesso: contabilita.fatture:usa
+- **contabilita_fatture.riabbina_tutte** `POST /api/v1/contabilita/fatture/abbina` [conferma] Lo stesso per tutte le fatture senza contratto.
+  - permesso: contabilita.fatture:usa
+- **contabilita_fatture.riepilogo** `GET /api/v1/contabilita/fatture/<fattura_id>/riepilogo` [libera] La fattura leggibile, i controlli, le quote e i pagamenti in un documento (`formato` pdf, xlsx, ods).
+  - parametri: formato, anteprima
+  - permesso: contabilita.fatture:usa
+- **contabilita_fatture.scadenzario** `GET /api/v1/contabilita/fatture/scadenzario` [libera]
+  - parametri: contratto_id
+  - permesso: contabilita.fatture:mostra
+- **contabilita_fatture.scelte_del_contratto** `GET /api/v1/contabilita/fatture/contratto/<int:contratto_id>/scelte` [libera] Ciò a cui si può collegare una quota: OdL, certificati emessi e voci del quadro vigente.
+  - permesso: contabilita.fatture:mostra
+- **contabilita_fatture.scheda_contratto** `GET /api/v1/contabilita/contratti/<int:contratto_id>/quadro` [libera] Versioni del quadro, riepilogo (limiti, voci, fatture classificate, incarichi collegati), avanzamento, quadratura e certificati.
+  - permesso: contabilita.riepilogo:mostra, procedimento.riepilogo:mostra, procedimento.quadro:mostra
+- **contabilita_fatture.scrivi_collegato** `PUT /api/v1/contabilita/contratti/<int:contratto_id>/collegati/<int:collegato_id>` [libera] Voce del quadro e parte (percentuale) di un incarico o servizio; `escluso` lo toglie dal riepilogo.
+  - corpo: voce (testo), percentuale (numero o testo), escluso (si_no)
+  - permesso: contabilita.riepilogo:usa, procedimento.riepilogo:usa
+- **contabilita_fatture.scrivi_impostazioni** `PUT /api/v1/contabilita/fatture/impostazioni` [conferma] Termine di pagamento e tolleranza delle quadrature: solo Amministrativi e Admin. La partita IVA dell'ente si scrive in Amministrazione → Organizzazione → Dati per gli atti (PUT /ente). Le scadenze delle fatture non pagate si ricalcolano, tranne quelle scritte a mano.
+  - corpo: giorni_pagamento* (intero), tolleranza* (numero o testo), fine_mese (si_no), scadenza_dal_file (si_no)
+  - permesso: contabilita.fatture:usa
+- **contabilita_fatture.scrivi_quote** `PUT /api/v1/contabilita/fatture/<fattura_id>/quote` [libera] Sostituisce tutte le quote; quelle scritte dall'utente sono confermate. La somma non supera l'imponibile. IVA in proporzione, l'ultima quota prende i centesimi che restano.
+  - corpo: quote* (elenco di oggetto {contratto_id*, ordine_id, certificato_id, voce_quadro, imponibile*})
+  - permesso: contabilita.fatture:usa
+- **contabilita_fatture.togli_collegato** `DELETE /api/v1/contabilita/contratti/<int:contratto_id>/collegati/<int:collegato_id>` [conferma] Toglie la scelta dell'ufficio: un incarico che viene dai ruoli torna con la voce proposta da AURA, gli altri spariscono.
+  - permesso: contabilita.riepilogo:usa, procedimento.riepilogo:usa
+- **contabilita_fatture.togli_pagamento** `DELETE /api/v1/contabilita/fatture/<fattura_id>/pagamenti/<pagamento_id>` [conferma]
+  - permesso: contabilita.fatture:usa
+## contabilita_firmati
+
+- **contabilita_firmati.archivia** `POST /api/v1/contabilita/firmati/file/<firmato_id>/archivia` [libera] Copia il firmato nella cartella 49_Contab del contratto, senza sovrascrivere.
+  - permesso: contabilita:usa
+- **contabilita_firmati.carica** `POST /api/v1/contabilita/firmati/<tipo>/<oggetto_id>` [conferma] Campo `file`: il documento firmato (PDF firmato o p7m).
+  - file: file*
+  - permesso: contabilita:usa
+- **contabilita_firmati.elenco** `GET /api/v1/contabilita/firmati/<tipo>/<oggetto_id>` [libera]
+  - permesso: contabilita:mostra
+- **contabilita_firmati.elimina** `DELETE /api/v1/contabilita/firmati/file/<firmato_id>` [conferma]
+  - permesso: contabilita:usa
+- **contabilita_firmati.scarica** `GET /api/v1/contabilita/firmati/file/<firmato_id>` [libera]
+  - permesso: contabilita:usa
+## contabilita_fonti
+
+- **contabilita_fonti.controlla** `POST /api/v1/contabilita/prezzari/fonti/<sigla>/controlla` [libera]
+  - permesso: contabilita.prezzari:usa
+- **contabilita_fonti.elenco** `GET /api/v1/contabilita/prezzari/fonti` [libera]
+  - permesso: contabilita.prezzari:mostra
+- **contabilita_fonti.ignora** `POST /api/v1/contabilita/prezzari/fonti/edizioni/<id_>/ignora` [conferma]
+  - permesso: contabilita.prezzari:usa
+- **contabilita_fonti.importa** `POST /api/v1/contabilita/prezzari/fonti/edizioni/<id_>/importa` [libera]
+  - permesso: contabilita.prezzari:usa
+- **contabilita_fonti.scarica** `GET /api/v1/contabilita/prezzari/fonti/edizioni/<id_>/file` [libera] Il file ufficiale com'era; se sono più d'uno, in uno zip.
+  - permesso: contabilita.prezzari:usa
+- **contabilita_fonti.scegli** `PUT /api/v1/contabilita/prezzari/fonti/<sigla>` [libera] Accende o spegne lo scaricamento: una fonte spenta si controlla lo stesso, ma si avvisa soltanto. Quando si accende, o cambia la zona, il primo controllo parte subito.
+  - corpo: attiva* (si_no), importa (si_no), variante (testo)
+  - permesso: contabilita.prezzari:usa
+## contabilita_liquidazione
+
+- **contabilita_liquidazione.annulla_lotto** `DELETE /api/v1/contabilita/liquidazione/lotti/<lotto_id>` [conferma]
+  - permesso: contabilita.liquidazione:usa
+- **contabilita_liquidazione.anteprima** `POST /api/v1/contabilita/liquidazione/trasmissioni/anteprima` [libera]
+  - corpo: fatture* (elenco di testo), nota (testo), nuovo_invio (si_no)
+  - permesso: contabilita.liquidazione:usa
+- **contabilita_liquidazione.carica_firmato** `POST /api/v1/contabilita/liquidazione/fatture/<fattura_id>/firmato` [conferma] Il documento firmato di questa fattura (PDF firmato o p7m), anche senza un lotto.
+  - modulo: motivo
+  - file: file*
+  - permesso: contabilita.liquidazione:usa
+- **contabilita_liquidazione.chiudi_lotto** `POST /api/v1/contabilita/liquidazione/lotti/<lotto_id>/chiudi` [conferma] Toglie il lotto finito dall'elenco.
+  - permesso: contabilita.liquidazione:usa
+- **contabilita_liquidazione.conferma_contratti** `POST /api/v1/contabilita/liquidazione/fatture/conferma-contratti` [conferma]
+  - corpo: fatture* (elenco di testo)
+  - permesso: contabilita.liquidazione:usa
+- **contabilita_liquidazione.contratti** `PUT /api/v1/contabilita/liquidazione/fatture/<fattura_id>/contratti` [libera]
+  - corpo: quote* (elenco di oggetto {contratto_id*, ordine_id, imponibile})
+  - permesso: contabilita.liquidazione:usa
+- **contabilita_liquidazione.crea_lotto** `POST /api/v1/contabilita/liquidazione/lotti` [libera]
+  - corpo: fatture* (elenco di testo), contenuto* (testo), conferme (elenco di testo), conferma_avvisi (si_no)
+  - permesso: contabilita.liquidazione:usa
+- **contabilita_liquidazione.elenco** `GET /api/v1/contabilita/liquidazione/fatture` [libera] Filtri: stato (più d'uno con la virgola), q, rup (Admin e Amministrativi), contratto, scadenza (scadute o giorni), avvisi=1.
+  - parametri: stato, contratto, q, rup, scadenza, avvisi, pagina, per_pagina
+  - permesso: contabilita.liquidazione:mostra
+- **contabilita_liquidazione.esito_trasmissione** `POST /api/v1/contabilita/liquidazione/trasmissioni/<trasmissione_id>/esito` [a_mano] Per un invio interrotto a metà: l'utente dice se l'e-mail è arrivata.
+  - corpo: arrivata* (si_no)
+  - permesso: contabilita.liquidazione:usa
+- **contabilita_liquidazione.file_documento** `GET /api/v1/contabilita/liquidazione/documenti/<documento_id>/file` [libera] Un documento da firmare, per chi li salva in una cartella del computer.
+  - permesso: contabilita.liquidazione:usa
+- **contabilita_liquidazione.firmati** `POST /api/v1/contabilita/liquidazione/firmati` [conferma] Multipart, campo `file` ripetuto (documenti firmati o ZIP). L'app divide i caricamenti grandi in più richieste.
+  - modulo: sostituisci, motivo
+  - file: file*
+  - permesso: contabilita.liquidazione:usa
+- **contabilita_liquidazione.firmati_zip** `POST /api/v1/contabilita/liquidazione/fatture/firmati/zip` [libera] I documenti firmati delle fatture da liquidare in uno zip: tutte se non se ne indicano.
+  - corpo: fatture (elenco di testo)
+  - permesso: contabilita.liquidazione:usa
+- **contabilita_liquidazione.leggi_lotto** `GET /api/v1/contabilita/liquidazione/lotti/<lotto_id>` [libera]
+  - permesso: contabilita.liquidazione:mostra
+- **contabilita_liquidazione.leggibile** `GET /api/v1/contabilita/liquidazione/fatture/<fattura_id>/leggibile` [libera] La fattura in PDF, da vedere nell'app: quella di AURA o, con `fornitore=1`, il PDF che il fornitore ha messo nel file.
+  - parametri: fornitore
+  - permesso: contabilita.liquidazione:mostra
+- **contabilita_liquidazione.liquida** `POST /api/v1/contabilita/liquidazione/fatture/liquida` [a_mano]
+  - corpo: voci* (elenco di oggetto {fattura_id*, importo}), data* (data), atto (testo), mandato (testo), data_mandato (data)
+  - permesso: contabilita.liquidazione:usa
+- **contabilita_liquidazione.preleva** `POST /api/v1/contabilita/liquidazione/preleva` [libera] Prende le fatture nuove dalla fonte attiva; con `rimasti` > 0 l'app richiama.
+  - corpo: dal (data), al (data), solo_cartella (si_no)
+  - permesso: contabilita.liquidazione:usa
+- **contabilita_liquidazione.prepara_lotto** `POST /api/v1/contabilita/liquidazione/lotti/<lotto_id>/prepara` [libera] Scrive i documenti che mancano; con `da_preparare` > 0 l'app richiama.
+  - permesso: contabilita.liquidazione:usa
+- **contabilita_liquidazione.rimanda** `POST /api/v1/contabilita/liquidazione/fatture/rimanda` [conferma]
+  - corpo: fatture* (elenco di testo), motivo* (testo)
+  - permesso: contabilita.liquidazione:usa
+- **contabilita_liquidazione.salva_impostazioni** `PUT /api/v1/contabilita/liquidazione/impostazioni` [conferma]
+  - corpo: contenuto* (pdf|attestazione|originale), attestazione (oggetto {titolo*, premessa, voci*}), max_mb* (intero), oltre* (dividi|collegamento), salva_nel_contratto* (si_no)
+  - permesso: ruolo ADMIN
+- **contabilita_liquidazione.salva_nel_contratto** `POST /api/v1/contabilita/liquidazione/fatture/salva-nel-contratto` [conferma]
+  - corpo: fatture* (elenco di testo)
+  - permesso: contabilita.liquidazione:usa
+- **contabilita_liquidazione.scarica_firmato** `GET /api/v1/contabilita/liquidazione/fatture/<fattura_id>/firmato` [libera]
+  - permesso: contabilita.liquidazione:usa
+- **contabilita_liquidazione.scarica_originale** `GET /api/v1/contabilita/liquidazione/fatture/<fattura_id>/originale` [libera]
+  - permesso: contabilita.liquidazione:usa
+- **contabilita_liquidazione.scheda** `GET /api/v1/contabilita/liquidazione/fatture/<fattura_id>` [libera]
+  - permesso: contabilita.liquidazione:mostra
+- **contabilita_liquidazione.senza_cig** `PUT /api/v1/contabilita/liquidazione/fatture/<fattura_id>/senza-cig` [libera]
+  - corpo: motivo (testo)
+  - permesso: contabilita.liquidazione:usa
+- **contabilita_liquidazione.situazione** `GET /api/v1/contabilita/liquidazione/situazione` [libera] Ciò che serve alla schermata: chi è l'utente, fonte delle fatture, canali, lotti aperti, impostazioni.
+  - permesso: contabilita.liquidazione:mostra
+- **contabilita_liquidazione.stato** `POST /api/v1/contabilita/liquidazione/fatture/stato` [a_mano]
+  - corpo: fatture* (elenco di testo), azione* (contesta|respingi|riapri|riprendi), motivo (testo)
+  - permesso: contabilita.liquidazione:usa
+- **contabilita_liquidazione.trasmetti** `POST /api/v1/contabilita/liquidazione/trasmissioni` [conferma]
+  - corpo: fatture* (elenco di testo), chiave* (testo), canale (testo), destinatari (elenco di testo), nota (testo), nuovo_invio (si_no), salva_nel_contratto (si_no)
+  - permesso: contabilita.liquidazione:usa
+- **contabilita_liquidazione.trasmissioni** `GET /api/v1/contabilita/liquidazione/trasmissioni` [libera] Le ultime 200: quelle dell'utente, tutte per Admin e Amministrativi.
+  - parametri: righe (tutte)
+  - permesso: contabilita.liquidazione:mostra
+- **contabilita_liquidazione.zip_lotto** `GET /api/v1/contabilita/liquidazione/lotti/<lotto_id>/zip` [libera]
+  - permesso: contabilita.liquidazione:usa
+## contabilita_prezzari
+
+- **contabilita_prezzari.aggiorna_xpwe** `POST /api/v1/contabilita/prezzari/xpwe/aggiorna` [libera] XPWE nuovo con i prezzi (e i testi, se richiesto) del prezzario per le voci scelte. Il file di partenza non cambia.
+  - modulo: prezzario_id* (testo), file_id (testo), solo_usate (si_no), scelte (oggetto), prezzi (si_no), descrizioni (si_no), codici (si_no), opzioni
+  - file: file*
+  - permesso: contabilita.prezzari:usa
+- **contabilita_prezzari.aggiungi_voce** `POST /api/v1/contabilita/prezzari/<prezzario_id>/voci` [libera]
+  - corpo: codice* (testo), descrizione* (testo), um (testo), prezzo (testo), manodopera (testo), sicurezza (testo), capitolo (testo)
+  - permesso: contabilita.prezzari:usa
+- **contabilita_prezzari.calcola_analisi** `POST /api/v1/contabilita/prezzari/analisi/calcola` [libera]
+  - corpo: righe* (elenco di oggetto {tipo*, codice, descrizione*, um, quantita*, prezzo*, fonte}), spese_percento (testo), utile_percento (testo), decimali (intero), di_sicurezza (si_no), motivazione (testo), fonte_percentuali (testo)
+  - permesso: contabilita.prezzari:mostra
+- **contabilita_prezzari.capitoli** `GET /api/v1/contabilita/prezzari/<prezzario_id>/capitoli` [libera]
+  - permesso: contabilita.prezzari:mostra, contabilita.revisione:mostra, procedimento.revisione:mostra
+- **contabilita_prezzari.cerca** `GET /api/v1/contabilita/prezzari/voci` [libera] Ricerca: `q` parole o codice, `prezzario` (anche più d'uno), `capitolo`, `um`, `ordina`=prezzo, `da`, `n` (massimo 100).
+  - parametri: prezzario, capitolo, um, n, da, q, ordina
+  - permesso: contabilita.prezzari:mostra, contabilita.revisione:mostra, procedimento.revisione:mostra
+- **contabilita_prezzari.confronto** `GET /api/v1/contabilita/prezzari/confronto` [libera] `prima`, `dopo`: prezzari; `stato` e `q` filtrano le righe; `da`, `n`.
+  - parametri: prima, dopo, stato, q, n, da
+  - permesso: contabilita.prezzari:mostra
+- **contabilita_prezzari.crea** `POST /api/v1/contabilita/prezzari` [libera] Un elenco vuoto, da riempire a mano (di solito i nuovi prezzi di un contratto).
+  - corpo: nome* (testo), territorio (testo), anno (intero), valido_dal (data), valido_al (data), tipo (regionale|contratto|nuovi_prezzi|altro), contratto_id (intero), fonte (testo), note (testo)
+  - permesso: contabilita.prezzari:usa
+- **contabilita_prezzari.da_file** `POST /api/v1/contabilita/prezzari/da-file` [libera] Elenco prezzi del contratto dalle voci di un XPWE già in Computi e SAL.
+  - corpo: file_id* (testo), nome (testo), solo_usate (si_no)
+  - permesso: contabilita.prezzari:usa
+- **contabilita_prezzari.documento_analisi** `GET /api/v1/contabilita/prezzari/voci/<int:voce_id>/analisi/documento` [libera]
+  - parametri: formato, anteprima
+  - permesso: contabilita.prezzari:usa
+- **contabilita_prezzari.elenco** `GET /api/v1/contabilita/prezzari` [libera] I prezzari dell'ente, dal più recente, con quelli superati (servono ai lavori precedenti) e quanti contratti li usano. `contratto_id`: solo quelli generali e quelli del contratto.
+  - parametri: contratto_id
+  - permesso: contabilita.prezzari:mostra, contabilita.revisione:mostra, procedimento.revisione:mostra
+- **contabilita_prezzari.elimina** `DELETE /api/v1/contabilita/prezzari/<prezzario_id>` [conferma] Toglie il prezzario dagli elenchi; le voci e il file restano nel database e nell'archivio.
+  - permesso: contabilita.prezzari:usa
+- **contabilita_prezzari.elimina_voce** `DELETE /api/v1/contabilita/prezzari/voci/<int:voce_id>` [conferma]
+  - permesso: contabilita.prezzari:usa
+- **contabilita_prezzari.esame** `POST /api/v1/contabilita/prezzari/xpwe/esame` [libera] Confronta un XPWE (`file` o `file_id` nelle `opzioni`) con un prezzario, voce per voce.
+  - modulo: prezzario_id* (testo), file_id (testo), solo_usate (si_no), opzioni
+  - file: file*
+  - permesso: contabilita.prezzari:mostra
+- **contabilita_prezzari.esporta_confronto** `GET /api/v1/contabilita/prezzari/confronto/esporta` [libera]
+  - parametri: prima, dopo, stato, q, formato, anteprima
+  - permesso: contabilita.prezzari:usa
+- **contabilita_prezzari.esporta_prezzario** `GET /api/v1/contabilita/prezzari/<prezzario_id>/esporta` [libera] Tutto il prezzario o un `capitolo`: in XPWE si apre in PriMus come listino.
+  - parametri: formato, capitolo, anteprima
+  - permesso: contabilita.prezzari:usa
+- **contabilita_prezzari.esporta_selezione** `POST /api/v1/contabilita/prezzari/voci/esporta` [libera] Le voci scelte, nell'ordine di scelta.
+  - parametri: formato, anteprima
+  - corpo: ids* (elenco di intero), titolo (testo)
+  - permesso: contabilita.prezzari:usa
+- **contabilita_prezzari.file_computi** `GET /api/v1/contabilita/prezzari/file-computi` [libera] XPWE già caricati in Computi e SAL per un contratto: sorgenti dell'elenco prezzi e delle verifiche.
+  - parametri: contratto_id
+  - permesso: contabilita.prezzari:mostra
+- **contabilita_prezzari.file_originale** `GET /api/v1/contabilita/prezzari/<prezzario_id>/file` [libera]
+  - permesso: contabilita.prezzari:usa
+- **contabilita_prezzari.importa** `POST /api/v1/contabilita/prezzari/importa` [libera] Anteprima di un file (`file`, `opzioni` JSON); con `conferma=1` scrive il prezzario e archivia il file.
+  - modulo: modo (nuovo|aggiorna|sostituisci), prezzario_id (testo), dati (oggetto {nome*, territorio, anno, valido_dal, valido_al, tipo, contratto_id, fonte, note}), mappa (oggetto), fogli (elenco di testo), scala (auto|percento|frazione), doppi (prima|ultima), controllato (si_no), opzioni, conferma
+  - file: file*
+  - permesso: contabilita.prezzari:usa
+- **contabilita_prezzari.leggi_voce** `GET /api/v1/contabilita/prezzari/voci/<int:voce_id>` [libera] La voce intera e la stessa voce (stesso codice, senza il prefisso dell'edizione) negli altri prezzari.
+  - parametri: prima, dopo, stato, q, n, da
+  - permesso: contabilita.prezzari:mostra, contabilita.revisione:mostra, procedimento.revisione:mostra
+- **contabilita_prezzari.modifica** `PUT /api/v1/contabilita/prezzari/<prezzario_id>` [libera]
+  - corpo: nome* (testo), territorio (testo), anno (intero), valido_dal (data), valido_al (data), tipo (regionale|contratto|nuovi_prezzi|altro), contratto_id (intero), fonte (testo), note (testo)
+  - permesso: contabilita.prezzari:usa
+- **contabilita_prezzari.modifica_voce** `PUT /api/v1/contabilita/prezzari/voci/<int:voce_id>` [libera]
+  - corpo: codice* (testo), descrizione* (testo), um (testo), prezzo (testo), manodopera (testo), sicurezza (testo), capitolo (testo)
+  - permesso: contabilita.prezzari:usa
+- **contabilita_prezzari.parametri_analisi** `GET /api/v1/contabilita/prezzari/analisi/parametri` [libera] Percentuali di partenza: utile 10%; spese generali dell'ultima analisi del contratto, altrimenti 16%.
+  - parametri: contratto_id
+  - permesso: contabilita.prezzari:mostra
+- **contabilita_prezzari.rapporto** `POST /api/v1/contabilita/prezzari/xpwe/rapporto` [libera] Rapporto della verifica con l'elenco dei nuovi prezzi, in PDF o Excel (`formato`).
+  - parametri: formato, anteprima
+  - modulo: prezzario_id* (testo), file_id (testo), solo_usate (si_no), opzioni
+  - file: file*
+  - permesso: contabilita.prezzari:usa
+- **contabilita_prezzari.salva_analisi** `POST /api/v1/contabilita/prezzari/analisi` [libera] Salva il prezzo con la sua analisi in un elenco del contratto (nuovo, o `voce_id` da correggere).
+  - corpo: righe* (elenco di oggetto {tipo*, codice, descrizione*, um, quantita*, prezzo*, fonte}), spese_percento (testo), utile_percento (testo), decimali (intero), di_sicurezza (si_no), motivazione (testo), fonte_percentuali (testo), prezzario_id* (testo), voce_id (intero), codice* (testo), descrizione* (testo), um* (testo), capitolo (testo)
+  - permesso: contabilita.prezzari:usa
+- **contabilita_prezzari.salva_nuovi** `POST /api/v1/contabilita/prezzari/xpwe/nuovi` [libera] Le voci del file che non sono nel prezzario, in un elenco di nuovi prezzi.
+  - modulo: prezzario_id* (testo), file_id (testo), solo_usate (si_no), destinazione_id* (testo), ids (elenco di intero), opzioni
+  - file: file*
+  - permesso: contabilita.prezzari:usa
+## contabilita_revisione
+
+- **contabilita_revisione.calcola** `POST /api/v1/contabilita/revisioni/calcola` [libera]
+  - corpo: indici, altri
+  - permesso: contabilita.revisione:mostra, procedimento.revisione:mostra
+- **contabilita_revisione.documento** `GET /api/v1/contabilita/revisioni/<revisione_id>/documento` [libera]
+  - parametri: formato, anteprima
+  - permesso: contabilita.revisione:usa, procedimento.revisione:usa
+- **contabilita_revisione.elenco** `GET /api/v1/contabilita/revisioni/contratto/<int:contratto_id>` [libera]
+  - permesso: contabilita.revisione:mostra, procedimento.revisione:mostra
+- **contabilita_revisione.elimina** `DELETE /api/v1/contabilita/revisioni/<revisione_id>` [conferma]
+  - permesso: contabilita.revisione:usa, procedimento.revisione:usa
+- **contabilita_revisione.modifica** `PUT /api/v1/contabilita/revisioni/<revisione_id>` [libera]
+  - corpo: ordine_id, titolo, data, sal_numero, dati, note
+  - permesso: contabilita.revisione:usa, procedimento.revisione:usa
+- **contabilita_revisione.nuova** `POST /api/v1/contabilita/revisioni/contratto/<int:contratto_id>` [libera]
+  - corpo: ordine_id, titolo, data, sal_numero, dati, note
+  - permesso: contabilita.revisione:usa, procedimento.revisione:usa
+- **contabilita_revisione.regole** `GET /api/v1/contabilita/revisioni/regole` [libera]
+  - permesso: contabilita.revisione:mostra, procedimento.revisione:mostra
+## contratti
+
+- **contratti.anni_contratti** `GET /api/v1/contratti/contratti/anni` [libera] Gli anni che hanno contratti, dal più recente (filtro per anno).
+  - permesso: contratti:mostra
+- **contratti.anteprima_eliminazione_rup** `GET /api/v1/contratti/rup/<int:rup_id>/eliminazione` [libera] Per la finestra «Elimina RUP…»: contratti del RUP (correnti e chiusi) da riversare e altri riferimenti. Solo l'amministratore; non scrive nulla.
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.anteprima_import_rup** `POST /api/v1/contratti/rup/import/anteprima` [libera] Primo tempo: legge l'elenco (campo «file», solo in memoria: nulla si salva) in Word, Excel, LibreOffice o CSV, riconosciuto dal contenuto, e restituisce i candidati con l'azione proposta e, per i formati tabellari, la mappa colonne → campi. `modalita`: «importazione» (nuovo, aggiorna con le differenze, invariato, da sistemare, non riconosciuto) o «aggiornamento» (solo i RUP presenti, per nome e co
+  - modulo: modalita, modello, nomi, cognomi, separatore, parole_multiple, ad_utente, ad_password
+  - file: file*
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.anteprima_unione_rup** `GET /api/v1/contratti/rup/unione` [libera] Le due righe da unire (`tieni`, `doppione`), con i dati riservati e i contratti di ciascuna: per la finestra «Unisci RUP» dell'amministratore. Non scrive nulla.
+  - parametri: tieni, doppione
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.applicativi** `GET /api/v1/contratti/contratti/<int:contratto_id>/applicativi` [libera] Contratti applicativi di un accordo quadro (scheda annidata).
+  - permesso: contratti:mostra
+- **contratti.autocompleta_operatori** `GET /api/v1/contratti/operatori/autocompleta` [libera] Suggerimenti per il campo di ricerca libera: al massimo 20 operatori, prima quelli la cui denominazione inizia con il testo.
+  - parametri: q
+  - permesso: contratti:mostra
+- **contratti.cerca_cig** `GET /api/v1/contratti/cig/codice/<codice>` [libera] A quale contratto appartiene un CIG; con il controllo del codice e le correzioni possibili (anche se il CIG non è in archivio: serve all'app mentre si scrive).
+  - permesso: contratti:mostra
+- **contratti.collega_cup_contratto** `POST /api/v1/contratti/contratti/<int:contratto_id>/cup` [libera] Collega un CUP esistente (`cup_id`) o nuovo/da trovare (`codice`); `principale` lo rende il principale (il primo CUP del contratto lo è comunque).
+  - corpo: cup_id (intero), codice (testo), descrizione (testo), finanziamento (testo), principale (si_no)
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.conferma_import_rup** `POST /api/v1/contratti/rup/import/conferma` [conferma] Secondo tempo: scrive le righe confermate (eventualmente corrette). Un RUP esistente si aggiorna solo nei campi scelti; nessun RUP assente dal file si disattiva o si cancella. Tutto o niente: se una riga non va, nulla si scrive e si dice quali righe sistemare.
+  - corpo: file (testo), modalita (importazione|aggiornamento), righe* (elenco di oggetto {indice*, rup_id, dati*, campi})
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.cronologia** `GET /api/v1/contratti/contratti/<int:contratto_id>/cronologia` [libera] Cronologia del contratto calcolata al volo (nessuna tabella): eventi dai dati strutturati (fonte = tabella e campo) e dai documenti delle cartelle di fase (fonte = percorso del file), con precisione delle date, conflitti, lacune oltre `soglia_lacune` giorni (predefinita 90) e scadenze indicative. Con «Mostra» si consulta; `formato=csv|xlsx|ods|docx` (esportazione) chiede «Usa».
+  - parametri: formato, altri
+  - permesso: contratti:mostra
+- **contratti.cup_del_contratto** `GET /api/v1/contratti/contratti/<int:contratto_id>/cup` [libera] I CUP collegati al contratto, il principale per primo (= contratti.cup).
+  - permesso: contratti:mostra
+- **contratti.dati_atto** `GET /api/v1/contratti/contratti/<int:contratto_id>/dati-atto` [libera] I dati del contratto per preimpostare Atti → Crea atto: il CCNN del codice degli appalti (sceglie i modelli di atto), codice AAXNN, titolo, CIG, CUP, operatore, importo, RUP, ruoli e, per un contratto applicativo, l'accordo quadro.
+  - permesso: contratti:mostra
+- **contratti.elenco_cig** `GET /api/v1/contratti/contratti/<int:contratto_id>/cig` [libera] I CIG del contratto (il principale è anche contratti.cig).
+  - permesso: contratti:mostra
+- **contratti.elenco_contratti** `GET /api/v1/contratti/contratti` [libera] Contratti filtrati per `anno`, `classificazione_id`, `categoria` (lettere, anche più d'una con "|", in OR), `operatore_id`, `macro` (famiglia, anche più d'una con "|", in OR; `diretto` = affidamenti e servizi professionali, poi `gara`, `global`), `tipo_contratto_id`, `padre_id`, `stato` (fase), `rup_email`, `q` (titolo, oggetto esteso, codice, CIG anche non principali, CUP, determina), `storico=1`
+  - parametri: storico, categoria, categoria_id, macro, q, altri
+  - permesso: contratti:mostra
+- **contratti.elenco_cup** `GET /api/v1/contratti/cup` [libera] CUP: ricerca per codice o descrizione (`q`), con il numero dei contratti di ciascuno.
+  - parametri: q
+  - permesso: contratti:mostra
+- **contratti.elenco_operatori** `GET /api/v1/contratti/operatori` [libera] Operatori validi in ordine di denominazione; `q` cerca in denominazione, partita IVA, codice fiscale e località; `tipo` filtra per tipo (impresa, professionista, ente; più tipi separati da virgola); `limit` (massimo 5000) e `offset` per le pagine. `per_tipo`: quanti operatori di ciascun tipo con la ricerca attuale (per i numeri del filtro).
+  - parametri: q, tipo, limit, offset
+  - permesso: contratti:mostra
+- **contratti.elenco_ordini** `GET /api/v1/contratti/contratti/<int:contratto_id>/ordini` [libera] Ordini di lavoro del contratto con il totale; `contabilita_per_odl` dice se ogni OdL ha la sua contabilità (tutti tranne i contratti applicativi) e allora ogni OdL porta sottocartella e importi separati (contabilizzato, liquidato, residuo) dagli atti collegati.
+  - permesso: contratti:mostra
+- **contratti.elenco_ruoli** `GET /api/v1/contratti/contratti/<int:contratto_id>/ruoli` [libera] Ruoli (D87; prima specchio di Bitrix24, dal 18/12/2026 modificabili in AURA): `ruoli` = chi serve questo contratto (contratto_servito_id, dalla v8); per un servizio professionale `ruoli_mappati` = i ruoli che il professionista copre con questo contratto sui contratti serviti.
+  - permesso: contratti:mostra
+- **contratti.elenco_rup_anagrafica** `GET /api/v1/contratti/rup` [libera] I RUP (anche non attivi) con l'anagrafica; codice fiscale e data di nascita in chiaro solo con «Usa» sulla scheda RUP.
+  - permesso: secondo i dati:mostra, contratti:mostra
+- **contratti.elenco_tabella** `GET /api/v1/contratti/tabelle/<tabella>` [libera]
+  - permesso: contratti:mostra
+- **contratti.elimina_cig** `DELETE /api/v1/contratti/cig/<int:cig_id>` [conferma] Il CIG non si cancella: si chiude (valido_al) e diventa «annullato»; se era il principale, contratti.cig si svuota.
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.elimina_contratto** `DELETE /api/v1/contratti/contratti/<int:contratto_id>` [conferma] Il contratto non si cancella: si chiude la validità (valido_al, registrato nello storico); non se è un accordo quadro con contratti applicativi validi.
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.elimina_operatore** `DELETE /api/v1/contratti/operatori/<int:operatore_id>` [conferma] L'operatore non si cancella: si chiude la validità (valido_al), se non ha contratti.
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.elimina_ordine** `DELETE /api/v1/contratti/ordini/<ordine_id>` [conferma]
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.elimina_ruolo** `DELETE /api/v1/contratti/ruoli/<int:ruolo_id>` [conferma]
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.elimina_rup** `DELETE /api/v1/contratti/rup/<int:rup_id>` [conferma] Elimina un RUP (doppioni): se ha contratti, `riversa_a` (id di un altro RUP, nella query o nel corpo JSON) è obbligatorio e i contratti passano a lui nella stessa transazione; poi si cancellano la riga di `rup` e la sua anagrafica. Solo l'amministratore.
+  - parametri: riversa_a
+  - corpo: riversa_a
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.elimina_voce** `DELETE /api/v1/contratti/tabelle/<tabella>/<int:voce_id>` [conferma] Tipi di contratto e classificazioni si chiudono (valido_al); i codici degli appalti si cancellano solo se nessun contratto li usa; i tipi di ruolo si chiudono o, senza valido_al, si cancellano se nessun ruolo li usa.
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.esporta_operatori** `GET /api/v1/contratti/operatori/csv` [libera] Gli operatori in `formato` csv (predefinito), xlsx o ods, con i filtri `q` e `tipo` dell'elenco. Con `modello=1`, o senza operatori, il modello vuoto con le sole intestazioni, da compilare e importare.
+  - parametri: modello, q, tipo, formato (xlsx|ods|csv)
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.file_cronologia** `GET /api/v1/contratti/contratti/<int:contratto_id>/cronologia/file` [libera] Un documento della cartella del contratto (fonte di un evento della cronologia): `percorso` relativo alla cartella; niente percorsi assoluti né «..»; il file deve stare dentro la cartella del contratto. I PDF si aprono nel browser. È uno scaricamento: «Usa».
+  - parametri: percorso
+  - permesso: contratti:mostra
+- **contratti.importa_operatori** `POST /api/v1/contratti/operatori/importa` [libera] Importa gli operatori da un CSV (campo "file"; separatore ; , o tab; anche xlsx e ods) nella tabella: crea i nuovi e aggiorna quelli riconosciuti da partita IVA, codice fiscale o denominazione. Le righe sbagliate si scartano con il motivo. `conferma` = 1 scrive, altrimenti è l'anteprima delle differenze.
+  - modulo: conferma
+  - file: file*
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.importa_tipi_ruolo** `POST /api/v1/contratti/tabelle/<tabella>/importa` [libera] «Importa i tipi di ruolo» (solo amministratore): senza `conferma` l'anteprima (colonne trovate nella tabella `tipi_ruolo` dell'archivio e voci che mancano: tipi usati nei ruoli ed elenco di riferimento); con `conferma` aggiunge le voci (solo righe nuove: niente si modifica o si cancella).
+  - corpo: conferma (si_no), nomi (elenco di testo)
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.impostazioni_import_rup** `GET /api/v1/contratti/rup/import/impostazioni` [libera] Modello dell'e-mail e regole per nomi e cognomi multipli dell'ente (vuoto finché non lo imposta l'utente: nessun dominio predefinito); se Active Directory è configurato.
+  - permesso: secondo i dati:mostra, contratti:mostra
+- **contratti.interventi** `GET /api/v1/contratti/contratti/<int:contratto_id>/interventi` [libera] Interventi collegati al contratto, SOLO IN LETTURA dal 19/12/2026 (decisione dell'utente: «gli interventi sono superati, diventano OdL per tutti»): la migrazione 0115 li ha copiati negli ordini di lavoro; per ciascuno `odl` è il nome dell'OdL che lo sostituisce (vuoto se non convertito).
+  - permesso: contratti:mostra
+- **contratti.leggi_contratto** `GET /api/v1/contratti/contratti/<int:contratto_id>` [libera]
+  - permesso: contratti:mostra
+- **contratti.leggi_operatore** `GET /api/v1/contratti/operatori/<int:operatore_id>` [libera]
+  - permesso: contratti:mostra
+- **contratti.modifica_cig** `PUT /api/v1/contratti/cig/<int:cig_id>` [libera] Modifica un CIG (anche il codice, ricontrollato); `tipo=principale` lo rende il principale del contratto (gli altri perdono il tipo) e aggiorna contratti.cig.
+  - corpo: cig (testo), tipo (principale|lotto|derivato|integrativo|ordinativo), stato (attivo|concluso|annullato), sostituito_da (testo), piattaforma (SATER|PCP|MePA|altro), id_appalto (testo), scheda (testo), numero_gara (testo), cig_accordo_quadro (testo), cpv (testo), categoria_prevalente (testo), oggetto (testo), importo (numero o testo), importo_sicurezza (numero o testo), data_acquisizione (data), rup_anac (testo), registro_sater (testo), note (testo), contratto_id (intero), forza (si_no)
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.modifica_contratto** `PUT /api/v1/contratti/contratti/<int:contratto_id>` [libera] Modifica i campi inviati (modificato_da = utente AURA: lo storico lo registra). Il codice degli appalti assegnato alla nascita non cambia con le date: si cambia solo indicandolo (`codice_appalti_id`). `cig` cambia il CIG principale (tabella cig allineata), `cup` o `cup_id` il CUP.
+  - corpo: anno (intero), categoria (testo), sigla_operatore (testo), codice (testo), oggetto_breve (testo), oggetto_compatto (testo), titolo (testo), oggetto_rup (testo), oggetto_esteso (testo), tipo_contratto_id (intero), padre_id (intero), operatore_id (intero), cig (testo), cup (testo), importo (numero o testo), importo_base (numero o testo), importo_opzioni (numero o testo), importo_sicurezza (numero o testo), importo_incentivi (numero o testo), oneri_percentuale (numero o testo), determina_numero (testo), determina_data (data), data_inizio (data), data_fine (data), data_stipula (data), durata_giorni (intero), rup_email (testo), referente_amministrativo (testo), dec_nome (testo), dec_email (testo), natura (testo), cpv (testo), cpv_secondari (elenco di testo), ccnl (testo), cse_nome (testo), cse_email (testo), sicurezza (testo), importo_manodopera (numero o testo), iva_percentuale (numero o testo), data_opzione (data), procedura (testo), operatori_invitati (intero), provvedimento_tipo (determina|delibera|scheda_istruttoria|protocollo), finanziamento (elenco di testo o testo), finanziamento_dettaglio (testo), incentivi (si|no|non_dovuto), cui (testo), percorso_cartella (testo), data_avvio_procedura (data), prezzario_id (testo), note (testo), codice_appalti_id (intero), data_nascita (data), stato (testo), classificazione_id (intero), progressivo (intero), assistente_rup_email (testo), proposta_id (testo)
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.modifica_cup** `PUT /api/v1/contratti/cup/<int:cup_id>` [libera] Modifica descrizione e finanziamento del CUP; correggendo il codice, contratti.cup dei contratti che lo hanno come principale si riallinea.
+  - corpo: codice (testo), descrizione (testo), finanziamento (testo), note (testo)
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.modifica_cup_contratto** `PUT /api/v1/contratti/contratti/<int:contratto_id>/cup/<int:cup_id>` [libera] `principale: true` rende il CUP il principale (contratti.cup si aggiorna); `false` lo toglie.
+  - corpo: principale (si_no), note (testo)
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.modifica_operatore** `PUT /api/v1/contratti/operatori/<int:operatore_id>` [libera]
+  - corpo: denominazione (testo), tipo (testo), partita_iva (testo), codice_fiscale (testo), pec (testo), indirizzo (testo), localita (testo), ordine_professionale (testo), numero_iscrizione (testo), note (testo)
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.modifica_ordine** `PUT /api/v1/contratti/ordini/<ordine_id>` [libera]
+  - corpo: numero (intero), stato (emesso|in corso|sospeso|concluso|annullato), data_emissione (data), oggetto (testo), progetto (testo), cup (testo), data_avvio (data), data_fine (data), importo (numero o testo), capitolo (testo), sede_id (intero), note (testo), categoria (lavori|servizi|forniture), classificazione_id (intero), rup_nome (testo)
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.modifica_ruolo** `PUT /api/v1/contratti/ruoli/<int:ruolo_id>` [libera]
+  - corpo: titolo (testo), tipo_ruolo (testo), contratto_id (intero), contratto_servito_id (intero), collega_nome (testo), collega (testo), stato (testo), data_inizio (data), data_fine (data), compenso (numero o testo), note (testo)
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.modifica_rup** `PUT /api/v1/contratti/rup/<int:rup_id>` [libera] Modifica a mano di un RUP. Nome e cognome della tabella RUP ed e-mail solo per l'amministratore: il cambio di e-mail sposta anche i contratti del RUP sulla nuova.
+  - corpo: titolo (testo), nome (testo), cognome (testo), forma (maschile|femminile), luogo_nascita (testo), data_nascita (data), codice_fiscale (testo), unita_operativa (testo), unita (elenco di oggetto {struttura_id*, interim}), qualifica (testo), attivo (si_no), nome_rup (testo), email (testo)
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.modifica_voce** `PUT /api/v1/contratti/tabelle/<tabella>/<int:voce_id>` [libera]
+  - corpo: altri
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.nuova_voce** `POST /api/v1/contratti/tabelle/<tabella>` [libera] Nuova voce di una tabella di riferimento (18/12/2026: tutte modificabili in AURA, tranne le categorie): tipi di contratto, classificazioni, codici degli appalti, tipi di ruolo.
+  - corpo: nome, altri
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.nuovo_cig** `POST /api/v1/contratti/contratti/<int:contratto_id>/cig` [libera] Aggiunge un CIG al contratto: controllo del codice (422 con le correzioni possibili, salvo `forza`), 409 se il CIG è già di un altro contratto; `tipo=principale` (o il primo CIG del contratto) aggiorna contratti.cig. Un CIG «da abbinare» (senza contratto) si abbina.
+  - corpo: cig (testo), tipo (principale|lotto|derivato|integrativo|ordinativo), stato (attivo|concluso|annullato), sostituito_da (testo), piattaforma (SATER|PCP|MePA|altro), id_appalto (testo), scheda (testo), numero_gara (testo), cig_accordo_quadro (testo), cpv (testo), categoria_prevalente (testo), oggetto (testo), importo (numero o testo), importo_sicurezza (numero o testo), data_acquisizione (data), rup_anac (testo), registro_sater (testo), note (testo), contratto_id (intero), forza (si_no)
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.nuovo_contratto** `POST /api/v1/contratti/contratti` [libera] Nuovo contratto nella tabella dei contratti: anno, categoria, sigla, oggetto breve (compatto) e titolo (o oggetto esteso); il codice (AAXNN, AQNN, AQNNCANN, GSNN, gare AAGNN) e il progressivo li assegna il trigger (le utenze vanno con il codice; un global service già esistente, es. GS04, si può scrivere). Il codice degli appalti, se non indicato, è quello vigente alla nascita. «Aggiungi contratto»
+  - parametri: cartella
+  - corpo: anno (intero), categoria (testo), sigla_operatore (testo), codice (testo), oggetto_breve (testo), oggetto_compatto (testo), titolo (testo), oggetto_rup (testo), oggetto_esteso (testo), tipo_contratto_id (intero), padre_id (intero), operatore_id (intero), cig (testo), cup (testo), importo (numero o testo), importo_base (numero o testo), importo_opzioni (numero o testo), importo_sicurezza (numero o testo), importo_incentivi (numero o testo), oneri_percentuale (numero o testo), determina_numero (testo), determina_data (data), data_inizio (data), data_fine (data), data_stipula (data), durata_giorni (intero), rup_email (testo), referente_amministrativo (testo), dec_nome (testo), dec_email (testo), natura (testo), cpv (testo), cpv_secondari (elenco di testo), ccnl (testo), cse_nome (testo), cse_email (testo), sicurezza (testo), importo_manodopera (numero o testo), iva_percentuale (numero o testo), data_opzione (data), procedura (testo), operatori_invitati (intero), provvedimento_tipo (determina|delibera|scheda_istruttoria|protocollo), finanziamento (elenco di testo o testo), finanziamento_dettaglio (testo), incentivi (si|no|non_dovuto), cui (testo), percorso_cartella (testo), data_avvio_procedura (data), prezzario_id (testo), note (testo), codice_appalti_id (intero), data_nascita (data), stato (testo), classificazione_id (intero), progressivo (intero), assistente_rup_email (testo), proposta_id (testo)
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.nuovo_cup** `POST /api/v1/contratti/cup` [libera]
+  - corpo: codice (testo), descrizione (testo), finanziamento (testo), note (testo)
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.nuovo_operatore** `POST /api/v1/contratti/operatori` [libera]
+  - corpo: denominazione (testo), tipo (testo), partita_iva (testo), codice_fiscale (testo), pec (testo), indirizzo (testo), localita (testo), ordine_professionale (testo), numero_iscrizione (testo), note (testo)
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.nuovo_ordine** `POST /api/v1/contratti/contratti/<int:contratto_id>/ordini` [libera] Nuovo ordine di lavoro; senza numero, il successivo all'ultimo del contratto.
+  - corpo: numero (intero), stato (emesso|in corso|sospeso|concluso|annullato), data_emissione (data), oggetto (testo), progetto (testo), cup (testo), data_avvio (data), data_fine (data), importo (numero o testo), capitolo (testo), sede_id (intero), note (testo), categoria (lavori|servizi|forniture), classificazione_id (intero), rup_nome (testo)
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.nuovo_ruolo** `POST /api/v1/contratti/contratti/<int:contratto_id>/ruoli` [libera] Nuovo ruolo: per un contratto servito (DL, CSE... che servono il contratto, `contratto_servito_id` = questo contratto, salvo indicazione diversa); con `mappato=1` il ruolo che il professionista di questo servizio professionale copre (`contratto_id` = questo contratto).
+  - parametri: mappato
+  - corpo: titolo (testo), tipo_ruolo (testo), contratto_id (intero), contratto_servito_id (intero), collega_nome (testo), collega (testo), stato (testo), data_inizio (data), data_fine (data), compenso (numero o testo), note (testo)
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.riconosci_odl** `GET /api/v1/contratti/odl/riconosci` [libera] Un riferimento scritto a un OdL (`q`: «AQ03CA04 OdL 02», «AQ3CA4-OdL2», «OdL 4.02», «4.2», «02») risolto nel contesto del contratto aperto (`contratto_id`, facoltativo) con common/contratti/odl.py: il nome, il contratto e l'OdL se esiste; se ambiguo (lo stesso CA in più accordi quadro) i candidati, senza indovinare.
+  - parametri: q, altri
+  - permesso: contratti:mostra
+- **contratti.ricontrolla_import_rup** `POST /api/v1/contratti/rup/import/ricontrolla` [libera] Ricontrolla le righe dell'anteprima corrette a mano (data di nascita, codice fiscale, nome, e-mail…): dati normalizzati, avvisi e motivi che bloccherebbero la conferma. Non scrive nulla e non salva nulla; i dati non vanno nei log.
+  - corpo: righe* (elenco di oggetto {indice*, rup_id, dati*, data_scritta})
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.riferimenti** `GET /api/v1/contratti/riferimenti` [libera] Vocabolari per i menu a tendina e i filtri dell'app.
+  - permesso: contratti:mostra
+- **contratti.salva_impostazioni_import_rup** `PUT /api/v1/contratti/rup/import/impostazioni` [conferma]
+  - corpo: modello (testo), nomi (tutti|primo), cognomi (tutti|primo), separatore (|.|-|_), parole_multiple (nome_doppio|cognome_doppio)
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.scollega_cup_contratto** `DELETE /api/v1/contratti/contratti/<int:contratto_id>/cup/<int:cup_id>` [conferma] Toglie il CUP dal contratto (il collegamento si chiude, l'anagrafica resta); se era il principale, contratti.cup si svuota.
+  - permesso: secondo i dati:usa, contratti:usa
+- **contratti.storico** `GET /api/v1/contratti/contratti/<int:contratto_id>/storico` [libera] Storico delle modifiche (scritto dal trigger trg_contratti_storico_upd).
+  - parametri: righe (tutte)
+  - permesso: contratti:mostra
+- **contratti.unisci_rup** `POST /api/v1/contratti/rup/<int:rup_id>/unisci` [conferma] Unisce il RUP `doppione_id` in `rup_id` (stessa persona inserita due volte): resta `rup_id` con la sua e-mail e i valori scelti campo per campo; i contratti del doppione passano a lui; il doppione resta, non attivo, o si elimina con `elimina_doppione`. Solo l'amministratore.
+  - corpo: doppione_id* (intero), scelte (oggetto), elimina_doppione (si_no)
+  - permesso: secondo i dati:usa, contratti:usa
+## contratti_assistenti
+
+- **contratti_assistenti.associa** `PUT /api/v1/contratti/assistenti/<int:contratto_id>` [a_mano] Crea, cambia o conferma (stesso assistente) l'assistente al RUP del contratto.
+  - corpo: assistente_email* (testo)
+  - permesso: contratti.assistenti:usa
+- **contratti_assistenti.elenco** `GET /api/v1/contratti/assistenti` [libera]
+  - permesso: contratti.assistenti:mostra
+- **contratti_assistenti.togli** `DELETE /api/v1/contratti/assistenti/<int:contratto_id>` [a_mano]
+  - permesso: contratti.assistenti:usa
+## contratti_proposte
+
+- **contratti_proposte.assegna_proposta** `POST /api/v1/contratti/proposte/<proposta_id>/assegna` [conferma] «Assegna a collega»: un Attivatore o un utente attivo del gruppo Amministrativi con la sigla per i contratti (422 altrimenti); il collega riceve un'e-mail.
+  - corpo: assegnatario_id* (testo)
+  - permesso: contratti.presa_in_carico:usa
+- **contratti_proposte.assegnatari** `GET /api/v1/contratti/proposte/assegnatari` [libera] Gli Attivatori e gli utenti attivi del gruppo Amministrativi (e chi chiede, se non ne fa parte) con la loro sigla: il menu «Assegna a collega».
+  - permesso: contratti.presa_in_carico:mostra
+- **contratti_proposte.campi_amministrativo** `PUT /api/v1/contratti/proposte/<proposta_id>/amministrativo` [libera] I campi dell'attivatore: titolo (oggetto esteso; `conferma_titolo` lo conferma, ed è la conferma richiesta da «Crea contratto»; un titolo cambiato senza conferma toglie la conferma precedente), oggetto compatto della cartella (proposto da AURA dal titolo), CPV principale e secondari, CCNL, note. Risponde con il modulo e i `simili` del titolo.
+  - corpo: oggetto_esteso (testo), conferma_titolo (si_no), oggetto_compatto (testo), cpv (testo), cpv_secondari (elenco di testo), ccnl (testo), note_amministrativo (testo)
+  - permesso: contratti.presa_in_carico:usa
+- **contratti_proposte.carica_allegati** `POST /api/v1/contratti/proposte/<proposta_id>/allegati` [libera] Allega uno o più file (campo `file`, anche ripetuto; `tipo`: preventivo, altro_preventivo, altro): PDF o immagini (JPEG, PNG, TIFF) fino alla dimensione massima dei caricamenti. Restano nell'archivio dell'app finché il contratto non esiste. Dopo il caricamento si rifà il controllo degli importi.
+  - modulo: tipo
+  - file: file*
+  - permesso: contratti.proposte:usa, contratti.presa_in_carico:mostra
+- **contratti_proposte.cerca_operatori** `GET /api/v1/contratti/proposte/operatori` [libera] Operatori economici dell'anagrafica per `q` (denominazione, partita IVA, codice fiscale o PEC), al massimo 15; prima quelli che hanno già contratti nella `categoria` dell'affidamento, poi quelli del tipo adatto (professionisti per gli incarichi, imprese per il resto), poi per numero di contratti. Senza `q` solo chi ha contratti nella categoria. `esatto=1`: solo partita IVA, codice fiscale o PEC ug
+  - parametri: q, categoria, esatto
+  - permesso: contratti.proposte:mostra
+- **contratti_proposte.collega_operatore** `POST /api/v1/contratti/proposte/<proposta_id>/operatore` [libera] Collega all'affidamento, e al suo contratto se non ne ha già uno, l'operatore appena aggiunto in Contratti → Operatori (o già presente con un altro nome): lo fa il RUP del modulo o l'ufficio amministrativo.
+  - corpo: operatore_id* (intero)
+  - permesso: contratti.proposte:usa, contratti.presa_in_carico:mostra, contratti.presa_in_carico:usa, contratti.operatori:usa
+- **contratti_proposte.compila_importi** `POST /api/v1/contratti/proposte/<proposta_id>/compila-importi` [libera] AURA legge il preventivo e compila gli importi del modulo (base d'asta, oneri, sconto, manodopera, IVA): con il modello linguistico se risponde, altrimenti dalle parole vicine agli importi. Solo i campi vuoti, a meno di `sostituisci`. Risposta: `compilati` (campo → valore), `messaggio` e il modulo (`proposta`).
+  - corpo: sostituisci (si_no)
+  - permesso: contratti.proposte:usa, contratti.presa_in_carico:mostra
+- **contratti_proposte.controllo_importi** `POST /api/v1/contratti/proposte/<proposta_id>/controllo-importi` [libera] Controllo assistito della coerenza fra importi del modulo e preventivo: testo del PDF con le espressioni regolari e, se c'è un modello linguistico, la sua lettura degli importi. Non blocca nulla; l'esito resta nel modulo (`controllo_importi`). Per il RUP del modulo e per gli amministrativi.
+  - permesso: contratti.proposte:mostra, contratti.presa_in_carico:mostra, contratti.presa_in_carico:usa
+- **contratti_proposte.crea_contratto** `POST /api/v1/contratti/proposte/<proposta_id>/crea-contratto` [conferma] Crea il contratto dall'affidamento, senza corpo: l'assegnatario è quello registrato (presa in carico o assegnato a un collega; 422 «Prima prendi in carico…» altrimenti). Servono titolo confermato, CPV e CCNL, il modulo completo e il RUP ancora nella tabella `rup` (422 con `errori`). Riga in `contratti` (tipo AD, fase sempre istruttoria, anche per gli incarichi, origine aura; il codice lo assegna i
+  - permesso: contratti.presa_in_carico:usa
+- **contratti_proposte.elenco_proposte** `GET /api/v1/contratti/proposte` [libera] Gli affidamenti del RUP collegato (tutti gli stati, `stato` per filtrare, anche più d'uno con «,»); `vista=amministrativi` (solo con la presa in carico o ADMIN): quelli di tutti i RUP non in bozza, predefiniti inviata e presa_in_carico (`stato` per gli altri: creata, respinta), con i `conteggi`.
+  - parametri: vista, stato
+  - permesso: contratti.proposte:mostra, contratti.presa_in_carico:mostra
+- **contratti_proposte.elimina_allegato** `DELETE /api/v1/contratti/proposte/<proposta_id>/allegati/<allegato_id>` [conferma]
+  - permesso: contratti.proposte:usa, contratti.presa_in_carico:mostra
+- **contratti_proposte.elimina_proposta** `DELETE /api/v1/contratti/proposte/<proposta_id>` [conferma] Solo le bozze del RUP che le ha scritte (con i loro allegati).
+  - permesso: contratti.proposte:usa, contratti.presa_in_carico:mostra
+- **contratti_proposte.imposta_sigla** `PUT /api/v1/contratti/proposte/sigle/<user_id>` [conferma] Sigla dell'operatore interno di un utente (2-4 lettere maiuscole, unica): solo l'amministratore.
+  - corpo: sigla (testo)
+  - permesso: contratti.presa_in_carico:mostra
+- **contratti_proposte.invia_proposta** `POST /api/v1/contratti/proposte/<proposta_id>/invia` [conferma] «Invia»: con campi mancanti o controlli non superati 422 e `errori`; altrimenti il modulo passa agli amministrativi (inviata) e gli Attivatori ricevono un'e-mail. Prima dell'invio si rifà il controllo degli importi sul testo del preventivo (solo avvisi).
+  - permesso: contratti.proposte:usa, contratti.presa_in_carico:mostra
+- **contratti_proposte.leggi_proposta** `GET /api/v1/contratti/proposte/<proposta_id>` [libera]
+  - permesso: contratti.proposte:mostra, contratti.presa_in_carico:mostra
+- **contratti_proposte.nuova_proposta** `POST /api/v1/contratti/proposte` [libera] Nuovo affidamento in bozza (anno corrente, affidamento diretto, finanziamento Azienda), anche con alcuni campi già compilati. Solo per chi è già RUP: il RUP è l'utente collegato, con la sua e-mail.
+  - corpo: struttura_id (testo), categoria (testo), natura (testo), dec_nome (testo), dec_email (testo), dec_esterno (si_no), cse_nome (testo), cse_email (testo), cse_esterno (si_no), soa_categorie (elenco di testo o testo), tipo_intervento (testo), oggetto_rup (testo), cpv_rup (testo), motivazione (testo), cup (elenco di testo o testo), finanziamento (elenco di testo o testo), finanziamento_dettaglio (testo), opzione (si_no), importo_opzioni (numero o testo), data_opzione (data), sicurezza (testo), importo_base (numero o testo), oneri_sicurezza (numero o testo), oneri_sicurezza_tipo (testo), oneri_sicurezza_percentuale (numero o testo), oneri_inclusi (si_no), sconto_tipo (testo), importo_offerto (numero o testo), sconto_euro (numero o testo), sconto_percentuale (numero o testo), manodopera_tipo (testo), manodopera_euro (numero o testo), manodopera_percentuale (numero o testo), iva_percentuale (numero o testo), piu_preventivi (si_no), numero_preventivi (intero), data_completamento (data), operatore_id (intero), operatore_nome (testo), operatore_piva (testo), operatore_cf (testo), dichiara_esperienze (si_no), dichiara_congruita (si_no), note_rup (testo)
+  - permesso: contratti.proposte:usa
+- **contratti_proposte.persone_con_ruolo** `GET /api/v1/contratti/proposte/persone` [libera] Suggerimenti per DL (`ruolo=dl`), CSE (`ruolo=cse`) e DEC (`ruolo=dec`), filtrati per `q` (nome, e-mail, PEC o partita IVA), al massimo 50 e senza doppioni: prima chi ha quel ruolo attivo in un incarico professionale (con i contratti e i nomi del ruolo), poi gli altri professionisti di Operatori, poi i RUP dell'anagrafica (dipendenti), infine le imprese, solo se si cerca qualcosa. `email`: solo ch
+  - parametri: ruolo, q, email
+  - permesso: contratti.proposte:mostra
+- **contratti_proposte.prendi_proposta** `POST /api/v1/contratti/proposte/<proposta_id>/prendi` [conferma] «Prendi in carico»: l'assegnatario è chi è collegato.
+  - permesso: contratti.presa_in_carico:usa
+- **contratti_proposte.respingi_proposta** `POST /api/v1/contratti/proposte/<proposta_id>/respingi` [a_mano] Torna al RUP (respinta) con il motivo; il RUP riceve un'e-mail, corregge e invia di nuovo.
+  - corpo: motivo* (testo)
+  - permesso: contratti.presa_in_carico:usa
+- **contratti_proposte.riferimenti_proposte** `GET /api/v1/contratti/proposte/riferimenti` [libera] Le regole del modulo (categorie con le nature, campi per natura, sicurezza, categorie OG/OS, tipi d'intervento, finanziamenti, soglia), chi è l'utente (RUP? amministrativo?) e se le assistenze CPV e CCNL sono installate.
+  - permesso: contratti.proposte:mostra, contratti.presa_in_carico:usa
+- **contratti_proposte.riprova_cartella** `POST /api/v1/contratti/proposte/<proposta_id>/cartella` [libera] Riprova cartella, documenti e spostamento dei preventivi (se la prima volta l'archivio CONTRATTI non era montato): non sovrascrive nulla.
+  - permesso: contratti.presa_in_carico:usa
+- **contratti_proposte.salva_proposta** `PUT /api/v1/contratti/proposte/<proposta_id>` [libera] «Salva»: sempre possibile in bozza o respinta; risponde con il modulo, gli `errori` (campi da sistemare prima di «Invia») e gli `avvisi`.
+  - corpo: struttura_id (testo), categoria (testo), natura (testo), dec_nome (testo), dec_email (testo), dec_esterno (si_no), cse_nome (testo), cse_email (testo), cse_esterno (si_no), soa_categorie (elenco di testo o testo), tipo_intervento (testo), oggetto_rup (testo), cpv_rup (testo), motivazione (testo), cup (elenco di testo o testo), finanziamento (elenco di testo o testo), finanziamento_dettaglio (testo), opzione (si_no), importo_opzioni (numero o testo), data_opzione (data), sicurezza (testo), importo_base (numero o testo), oneri_sicurezza (numero o testo), oneri_sicurezza_tipo (testo), oneri_sicurezza_percentuale (numero o testo), oneri_inclusi (si_no), sconto_tipo (testo), importo_offerto (numero o testo), sconto_euro (numero o testo), sconto_percentuale (numero o testo), manodopera_tipo (testo), manodopera_euro (numero o testo), manodopera_percentuale (numero o testo), iva_percentuale (numero o testo), piu_preventivi (si_no), numero_preventivi (intero), data_completamento (data), operatore_id (intero), operatore_nome (testo), operatore_piva (testo), operatore_cf (testo), dichiara_esperienze (si_no), dichiara_congruita (si_no), note_rup (testo)
+  - permesso: contratti.proposte:usa, contratti.presa_in_carico:mostra
+- **contratti_proposte.scarica_allegato** `GET /api/v1/contratti/proposte/<proposta_id>/allegati/<allegato_id>` [libera] Il file (nel browser con `in_linea=1`): dall'archivio o, dopo la creazione del contratto, dalla sua cartella.
+  - parametri: in_linea
+  - permesso: contratti.proposte:mostra, contratti.presa_in_carico:mostra
+- **contratti_proposte.sigle_mancanti** `GET /api/v1/contratti/proposte/sigle/mancanti` [libera] Gli Attivatori e gli utenti attivi del gruppo Amministrativi senza la sigla per i contratti: l'avviso all'accesso dell'amministratore. Solo l'amministratore; elenco vuoto senza la migrazione 0121.
+  - permesso: contratti.presa_in_carico:mostra
+- **contratti_proposte.suggerisci_ccnl** `POST /api/v1/contratti/proposte/<proposta_id>/ccnl/suggerisci` [libera] I CCNL più probabili (common.ccnl.suggerisci: codice del CNEL o «NA», con lo stesso testo del CPV, il testo dei preventivi come contesto, la natura e i CPV già scelti). 503 se l'assistenza CCNL non è installata.
+  - corpo: testo (testo), limite (intero), natura (testo), rapido (si_no)
+  - permesso: contratti.proposte:mostra, contratti.presa_in_carico:mostra
+- **contratti_proposte.suggerisci_cpv** `POST /api/v1/contratti/proposte/<proposta_id>/cpv/suggerisci` [libera] I codici CPV più probabili per l'affidamento (4-5, mai i raggruppamenti): testo composto da titolo, oggetto, motivazione, tipo d'intervento e categorie OG/OS, testo dei preventivi allegati; natura della prestazione come filtro (common.cpv.suggerisci). 503 se l'assistenza CPV non è installata.
+  - corpo: testo (testo), limite (intero), natura (testo), rapido (si_no)
+  - permesso: contratti.proposte:mostra, contratti.presa_in_carico:mostra
+- **contratti_proposte.suggerisci_motivazione** `POST /api/v1/contratti/proposte/<proposta_id>/motivazione/suggerisci` [libera] Bozza della motivazione dal testo dei preventivi allegati, dai dati del modulo e dagli `appunti` del RUP (common/contratti/motivazione.py). Risposta: `testo`, `da_completare` e `file` (i preventivi letti). Non salva nulla: il testo lo accetta il RUP. 422 senza un preventivo leggibile, 503 senza modello linguistico.
+  - corpo: appunti (testo)
+  - permesso: contratti.proposte:usa, contratti.presa_in_carico:mostra
+- **contratti_proposte.titoli_simili** `GET /api/v1/contratti/proposte/<proposta_id>/titoli-simili` [libera] I contratti e gli affidamenti con un titolo simile a `titolo` (o al titolo della proposta), dal più simile, con il punteggio (0-1) e la soglia oltre cui si avvisa.
+  - parametri: titolo
+  - permesso: contratti.presa_in_carico:mostra
+## controllo
+
+- **controllo.anteprima_atto** `GET /api/v1/controllo/atti/<atto_id>/anteprima` [libera] L'atto originale in PDF, da mostrare nel browser. Un PDF è restituito così com'è; ODT, DOC e DOCX sono convertiti da LibreOffice (servizio converter) alla prima richiesta e la copia PDF resta nell'archivio.
+  - permesso: ruolo CONTROLLORE, atti.controllo:usa se scrive
+- **controllo.crea_controllo** `POST /api/v1/controllo/controlli` [libera] Nuovo controllo: titolo e atto (PDF, ODT, DOCX o DOC). Il file va nell'archivio e il converter lo trasforma in Markdown (coda "conversione"); poi il worker esegue la verifica. La risposta non attende né l'una né l'altra.
+  - modulo: titolo* (testo), data_adozione* (data), tipologia_atto (testo), modello (testo), moduli (testo), numero_registro (testo), oggetto (testo)
+  - file: file*
+  - permesso: ruolo CONTROLLORE, atti.controllo:usa se scrive
+- **controllo.dettaglio_atto** `GET /api/v1/controllo/atti/<atto_id>` [libera]
+  - permesso: ruolo CONTROLLORE, atti.controllo:usa se scrive
+- **controllo.dettaglio_controllo** `GET /api/v1/controllo/controlli/<controllo_id>` [libera]
+  - permesso: ruolo CONTROLLORE, atti.controllo:usa se scrive
+- **controllo.elenco_controlli** `GET /api/v1/controllo/controlli` [libera]
+  - permesso: ruolo CONTROLLORE, atti.controllo:usa se scrive
+- **controllo.elimina_controllo** `DELETE /api/v1/controllo/controlli/<controllo_id>` [conferma]
+  - permesso: ruolo CONTROLLORE, atti.controllo:usa se scrive
+- **controllo.file_atto** `GET /api/v1/controllo/atti/<atto_id>/file` [libera]
+  - permesso: ruolo CONTROLLORE, atti.controllo:usa se scrive, atti.controllo:usa
+- **controllo.testo_atto** `GET /api/v1/controllo/atti/<atto_id>/testo` [libera]
+  - permesso: ruolo CONTROLLORE, atti.controllo:usa se scrive
+## corrispondenza
+
+- **corrispondenza.aggiorna** `POST /api/v1/corrispondenza/aggiorna` [libera]
+  - permesso: secondo i dati:usa, procedimento:usa
+- **corrispondenza.allegato_protocollo** `GET /api/v1/corrispondenza/<int:id_>/allegato` [libera]
+  - parametri: n
+  - permesso: secondo i dati:mostra, procedimento:mostra, procedimento.corrispondenza:usa
+- **corrispondenza.collega** `POST /api/v1/corrispondenza/collega` [libera]
+  - corpo: contratto_id* (testo), registrazioni* (elenco di intero)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **corrispondenza.contratti** `GET /api/v1/corrispondenza/contratti` [libera]
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **corrispondenza.correggi** `PUT /api/v1/corrispondenza/<int:id_>` [libera]
+  - corpo: verso (testo), data (data), oggetto (testo), corrispondente (testo), numero (intero), anno (intero), nota (testo), esclusa (si_no), ripristina (si_no)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **corrispondenza.da_collegare** `GET /api/v1/corrispondenza/da-collegare` [libera]
+  - parametri: contratto_id
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **corrispondenza.elenco** `GET /api/v1/corrispondenza` [libera]
+  - parametri: verso, formato, contratto_id, dal, al, testo, da_verificare, escluse
+  - permesso: secondo i dati:mostra, procedimento:mostra, procedimento.corrispondenza:usa
+- **corrispondenza.file** `GET /api/v1/corrispondenza/documenti/<documento_id>/file` [libera]
+  - permesso: secondo i dati:mostra, procedimento:mostra, procedimento.corrispondenza:usa
+- **corrispondenza.messaggio** `GET /api/v1/corrispondenza/documenti/<documento_id>/messaggio` [libera]
+  - permesso: secondo i dati:mostra, procedimento:mostra
+## cpv
+
+- **cpv.aggiorna** `POST /api/v1/cpv/aggiorna` [libera]
+  - permesso: archivi.aggiornamenti:usa
+- **cpv.albero** `GET /api/v1/cpv/albero` [libera]
+  - parametri: padre (testo), natura (lavori|servizi|servizi_intellettuali|fornitura|fornitura_posa)
+  - permesso: contratti:mostra, archivi:mostra
+- **cpv.cerca** `GET /api/v1/cpv/cerca` [libera]
+  - parametri: q (testo), natura (lavori|servizi|servizi_intellettuali|fornitura|fornitura_posa), limite (intero)
+  - permesso: contratti:mostra, archivi:mostra
+- **cpv.codice** `GET /api/v1/cpv/<codice>` [libera]
+  - permesso: contratti:mostra, archivi:mostra
+- **cpv.importa** `POST /api/v1/cpv/importa` [conferma]
+  - file: file*
+  - permesso: archivi.aggiornamenti:usa
+- **cpv.stato** `GET /api/v1/cpv/stato` [libera]
+  - permesso: archivi.aggiornamenti:mostra
+- **cpv.suggerisci** `POST /api/v1/cpv/suggerisci` [libera]
+  - corpo: testo (testo), contesto (testo), natura (lavori|servizi|servizi_intellettuali|fornitura|fornitura_posa), limite (intero), usa_modello (si_no)
+  - permesso: contratti:mostra, archivi:mostra
+## editor
+
+- **editor.a_sorgente** `POST /api/v1/configurazione/<tipo>/sorgente` [libera] Il sorgente YAML/JSON della definizione, anche se non è ancora valida.
+  - corpo: definizione* (oggetto)
+  - permesso: ruolo GESTORE_MODELLI, atti.modelli:usa se scrive
+- **editor.anteprima_definizione** `POST /api/v1/configurazione/<tipo>/<codice>/anteprima` [libera]
+  - corpo: definizione* (oggetto), risposte (oggetto), modello (testo)
+  - permesso: ruolo GESTORE_MODELLI, atti.modelli:usa se scrive
+- **editor.confronta_definizione** `POST /api/v1/configurazione/<tipo>/<codice>/confronta` [libera] Differenze della definizione rispetto alla versione pubblicata o allo standard.
+  - corpo: definizione* (oggetto), con (pubblicata|standard)
+  - permesso: ruolo GESTORE_MODELLI, atti.modelli:usa se scrive
+- **editor.controlla_definizione** `POST /api/v1/configurazione/<tipo>/<codice>/controlla` [libera]
+  - corpo: definizione* (oggetto)
+  - permesso: ruolo GESTORE_MODELLI, atti.modelli:usa se scrive
+- **editor.da_sorgente** `POST /api/v1/configurazione/sorgente` [libera] Scheda "Sorgente": dal testo YAML/JSON alla definizione (con gli errori).
+  - corpo: tipo* (modello|modulo|checklist), sorgente* (testo)
+  - permesso: ruolo GESTORE_MODELLI, atti.modelli:usa se scrive
+- **editor.dettaglio** `GET /api/v1/configurazione/<tipo>/<codice>` [libera] Versione pubblicata, bozza in corso, standard di riferimento e contesto dell'editor.
+  - permesso: ruolo GESTORE_MODELLI, atti.modelli:usa se scrive
+- **editor.disattiva** `POST /api/v1/configurazione/<tipo>/<codice>/disattiva` [conferma] Nessuna versione resta in uso per gli atti nuovi. Bozze di atto e verifiche già fatte restano sulla loro versione; una specificità esce dai modelli, ricomposti.
+  - permesso: ruolo ADMIN
+- **editor.elenco** `GET /api/v1/configurazione` [libera] Modelli, specificità e checklist attivi, con la bozza in corso e le proposte aperte.
+  - permesso: ruolo GESTORE_MODELLI, atti.modelli:usa se scrive
+- **editor.elenco_proposte** `GET /api/v1/proposte` [libera]
+  - parametri: modello (testo), stato (testo)
+  - permesso: ruolo GESTORE_MODELLI, atti.modelli:usa se scrive
+- **editor.gestisci_proposta** `PUT /api/v1/proposte/<proposta_id>` [conferma]
+  - corpo: stato* (ACCOLTA|RESPINTA), nota (testo)
+  - permesso: ruolo GESTORE_MODELLI, atti.modelli:usa se scrive
+- **editor.nuovo** `POST /api/v1/configurazione/<tipo>/nuovo` [libera] Bozza di un oggetto nuovo: vuota o copia di uno esistente dello stesso tipo.
+  - corpo: codice* (testo), copia_da (testo)
+  - permesso: ruolo GESTORE_MODELLI, atti.modelli:usa se scrive
+- **editor.prendi_in_carico** `POST /api/v1/configurazione/<tipo>/<codice>/prendi` [libera] Inizia a modificare: nasce la bozza, copia della versione pubblicata, e l'oggetto passa in redazione. Gli altri non possono modificarlo finché la bozza non è pubblicata o scartata; gli atti continuano a usare la versione pubblicata.
+  - permesso: ruolo GESTORE_MODELLI, atti.modelli:usa se scrive
+- **editor.proponi** `POST /api/v1/proposte` [libera] Chi scrive un atto propone la modifica di un capoverso del modello.
+  - corpo: modello* (testo), versione* (intero), capoverso* (testo), testo_attuale* (testo), testo_proposto* (testo), motivazione (testo)
+  - permesso: ruolo REDATTORE, atti.miei_atti:usa se scrive
+- **editor.pubblica** `POST /api/v1/configurazione/<tipo>/<codice>/pubblica` [conferma] La bozza diventa una nuova versione. Le specificità ricompongono i modelli che le usano; bozze di atto e verifiche già fatte restano sulla versione usata.
+  - permesso: ruolo ADMIN
+- **editor.riattiva** `POST /api/v1/configurazione/<tipo>/<codice>/riattiva` [conferma] Torna in uso l'ultima versione.
+  - permesso: ruolo ADMIN
+- **editor.salva_bozza** `PUT /api/v1/configurazione/<tipo>/<codice>/bozza` [libera] Salva la bozza di chi ha in carico l'oggetto, anche se non è ancora valida; risponde con errori e avvisi.
+  - corpo: definizione* (oggetto)
+  - permesso: ruolo GESTORE_MODELLI, atti.modelli:usa se scrive
+- **editor.sblocca** `POST /api/v1/configurazione/<tipo>/<codice>/sblocca` [conferma] L'amministratore prende in carico una bozza di un altro (es. assente): la bozza resta.
+  - permesso: ruolo ADMIN
+- **editor.scarta_bozza** `DELETE /api/v1/configurazione/<tipo>/<codice>/bozza` [conferma] La bozza si butta e l'oggetto torna abilitato (un oggetto nuovo sparisce). Solo chi l'ha in carico o un amministratore.
+  - permesso: ruolo GESTORE_MODELLI, atti.modelli:usa se scrive
+- **editor.storico** `GET /api/v1/configurazione/<tipo>/<codice>/storico` [libera] Versioni dell'oggetto con chi le ha create (dal registro delle operazioni).
+  - permesso: ruolo GESTORE_MODELLI, atti.modelli:usa se scrive
+## energia
+
+- **energia.importa** `POST /api/v1/energia/importa` [libera] Carica un foglio di calcolo o un CSV (`file`): anteprima; con `conferma=1` salva. `abbinamenti` = JSON {riferimento: sede_id} scelti dall'utente (alla conferma si ricordano). Le righe senza sede o con errori non si salvano e restano elencate; quelle già presenti (stessa chiave) si aggiornano solo nelle colonne compilate del file, o con `solo_vuoti=1` solo nelle colonne vuote di AURA. Un impianto s
+  - modulo: abbinamenti, ambiti, conferma, solo_vuoti
+  - file: file*
+  - permesso: energia:mostra
+- **energia.importatori** `GET /api/v1/energia/importa` [libera] Importatori e tabelle di cui si può scaricare il modello CSV (con «Usa» sulla scheda).
+  - permesso: energia:mostra
+- **energia.modello_csv** `GET /api/v1/energia/importa/modello` [libera] Modello vuoto del CSV di AURA per `tabella`: solo l'intestazione, più una riga con il nome della tabella.
+  - parametri: tabella
+  - permesso: energia:mostra
+- **energia.scheda_sede** `GET /api/v1/energia/sedi/<int:sede_id>` [libera] Scheda energetica della sede: solo le sezioni delle schede di Energia che l'utente può vedere.
+  - permesso: energia:mostra
+## energia_arera
+
+- **energia_arera.esporta** `GET /api/v1/energia/arera/produzioni/esporta` [libera] Dati dell'anno in Excel, con i totali dell'ente nell'ultima riga. Non è il formato di caricamento di ARERA.
+  - parametri: anno
+  - permesso: energia.arera:usa
+- **energia_arera.prepara_anno** `POST /api/v1/energia/arera/produzioni/prepara` [libera] Una riga vuota per ogni impianto in esercizio che non ha ancora i dati dell'anno (solo il combustibile dell'archivio).
+  - corpo: anno
+  - permesso: energia.arera:usa
+- **energia_arera.produzioni** `GET /api/v1/energia/arera/produzioni` [libera] Controlli sui dati di un anno (predefinito: l'anno scorso).
+  - parametri: anno
+  - permesso: energia.arera:mostra
+- **energia_arera.riepilogo** `GET /api/v1/energia/arera/riepilogo` [libera]
+  - permesso: energia.arera:mostra
+## energia_collegamenti
+
+- **energia_collegamenti.configura** `PUT /api/v1/energia/collegamenti/<fonte>` [a_mano]
+  - corpo: url (testo), autenticazione (testo), intestazione (testo), utente (testo), url_token (testo), segreto (testo), url_mcp (testo), segreto_mcp (testo), attivo (si_no), note (testo)
+  - permesso: energia.collegamenti:usa
+- **energia_collegamenti.elenco** `GET /api/v1/energia/collegamenti` [libera]
+  - permesso: energia.collegamenti:mostra
+- **energia_collegamenti.impostazioni_leggi** `GET /api/v1/energia/collegamenti/impostazioni` [libera] Fonte che prevale per ogni ambito.
+  - permesso: energia.collegamenti:mostra
+- **energia_collegamenti.impostazioni_scrivi** `PUT /api/v1/energia/collegamenti/impostazioni` [conferma]
+  - corpo: ordine* (oggetto)
+  - permesso: energia.collegamenti:usa
+- **energia_collegamenti.leggi** `POST /api/v1/energia/collegamenti/<fonte>/leggi` [libera] Consumi mensili, curve o produzione degli impianti dalla fonte: anteprima, con `conferma` salva.
+  - corpo: cosa* (testo), conferma (si_no), anni (elenco di intero), dal (data), al (data), grandezze (elenco di testo), codici (elenco di testo), impianti (oggetto)
+  - permesso: energia.collegamenti:usa
+- **energia_collegamenti.prova** `POST /api/v1/energia/collegamenti/<fonte>/prova` [libera]
+  - corpo: cosa (testo)
+  - permesso: energia.collegamenti:usa
+- **energia_collegamenti.sincronizza** `POST /api/v1/energia/collegamenti/<fonte>/sincronizza` [libera] Anteprima delle differenze; con `conferma` rilegge la fonte e salva le sole righe scelte rimaste uguali.
+  - corpo: conferma (si_no), siti (oggetto), righe (oggetto)
+  - permesso: energia.collegamenti:usa
+## energia_da_associare
+
+- **energia_da_associare.associa** `POST /api/v1/energia/impianti/associa` [libera] {id, sede_id}: l'impianto va sulla sede vera. Il luogo scritto nel file si ricorda per le importazioni seguenti quando nessun altro impianto con lo stesso luogo sta su una sede diversa («Ospedale di X» può valere per più sedi).
+  - corpo: id, sede_id
+  - permesso: energia.autoproduzione:usa
+- **energia_da_associare.da_associare** `GET /api/v1/energia/impianti/da_associare` [libera] Impianti sulle sedi di ambito, per ambito, con le sedi proposte (prima quelle dello stesso ambito).
+  - permesso: energia.autoproduzione:mostra
+## energia_edifici
+
+- **energia_edifici.copertura** `GET /api/v1/energia/edifici/copertura` [libera] ?tipo=ape|diagnosi: ogni edificio in uso con obbligo (si, no, da_verificare) e situazione.
+  - parametri: tipo
+  - permesso: energia:mostra
+- **energia_edifici.interventi** `GET /api/v1/energia/edifici/interventi` [libera] Risparmi degli interventi realizzati per anno e per sede; `dal` e `al` = anni di esercizio.
+  - parametri: dal, al
+  - permesso: secondo i dati:mostra, energia:mostra
+## energia_forniture
+
+- **energia_forniture.agevolazioni** `GET /api/v1/energia/forniture/agevolazioni` [libera] Elenco Excel dei contatori con accise agevolate o esenti, o con l'IVA diversa dall'aliquota ordinaria del 22%. Serve per comunicare a fornitori e dogane: senza le sedi e i padiglioni in costruzione.
+  - permesso: energia.contatori:usa
+- **energia_forniture.analizza** `POST /api/v1/energia/forniture/moduli/analizza` [libera] Colonne del modulo caricato, dato di AURA corrispondente, obblighi e valori proposti.
+  - corpo: convenzione_id* (intero), file_base64* (testo), nome (testo)
+  - permesso: energia.utenze:usa
+- **energia_forniture.compila** `POST /api/v1/energia/forniture/moduli/compila` [libera] Compila il modulo con i punti della convenzione. Con `solo_controllo` risponde l'elenco dei dati obbligatori mancanti e degli avvisi; altrimenti il file Excel.
+  - corpo: convenzione_id* (intero), file_base64* (testo), nome (testo), mappatura (oggetto {valori, campi, ente, consumi}), solo_controllo (si_no)
+  - permesso: energia.utenze:usa
+- **energia_forniture.importa_consumi** `POST /api/v1/energia/forniture/consumi/importa` [libera] Foglio dei consumi (`file`): anteprima; con `conferma=1` salva. I contatori devono esserci già.
+  - modulo: conferma
+  - file: file*
+  - permesso: energia.contatori:usa
+- **energia_forniture.punti** `GET /api/v1/energia/forniture/convenzioni/<int:convenzione_id>/punti` [libera] Contatori attivi del vettore della convenzione (e quelli aderenti anche se cessati), con i volumi noti.
+  - permesso: energia.utenze:mostra
+- **energia_forniture.salva_mappatura** `PUT /api/v1/energia/forniture/convenzioni/<int:convenzione_id>/mappatura` [libera]
+  - corpo: valori (oggetto), campi (oggetto), ente (oggetto), consumi (annuo|mensili)
+  - permesso: energia.utenze:usa
+- **energia_forniture.scegli_punti** `PUT /api/v1/energia/forniture/convenzioni/<int:convenzione_id>/punti` [libera] Contatori aderenti: quelli tolti si chiudono (nessuna riga si cancella), quelli rimessi si riaprono.
+  - corpo: contatori* (elenco di intero)
+  - permesso: energia.utenze:usa
+## energia_gse
+
+- **energia_gse.riepilogo_cer** `GET /api/v1/energia/gse/cer/riepilogo` [libera] Ogni CER con ruoli dell'ente, cabine primarie, POD di oggi e link; `avvisi`: POD in più CER, POD senza cabina.
+  - permesso: energia.cer:mostra
+## energia_impianti
+
+- **energia_impianti.cancella_geometria** `DELETE /api/v1/energia/impianti/<int:id_>/geometria` [conferma] Toglie l'impianto dalla mappa (la riga dell'impianto resta).
+  - permesso: energia.autoproduzione:usa
+- **energia_impianti.disegna_nuovo** `POST /api/v1/energia/impianti/disegna` [libera] {tipo, sede_id, denominazione, stato?, fv_tipologia?, potenza_kw?, geometria}: impianto nuovo con il suo disegno, in una sola transazione e con le regole della griglia. Stato predefinito: studio.
+  - corpo: tipo, sede_id, denominazione, stato, geometria, fv_tipologia, potenza_kw
+  - permesso: energia.autoproduzione:usa
+- **energia_impianti.elenco** `GET /api/v1/energia/impianti/mappa` [libera] Impianti (facoltativo ?sede_id=): con la geometria se disegnati, altrimenti `geometria` nulla.
+  - parametri: sede_id
+  - permesso: energia.autoproduzione:mostra
+- **energia_impianti.salva_geometria** `PUT /api/v1/energia/impianti/<int:id_>/geometria` [libera] {geometria, fv_tipologia?, potenza_kw?}: controlla, calcola le aree e salva. `fv_tipologia` (tetto, terra, pensilina) solo per il fotovoltaico: si salva insieme al disegno. `potenza_kw` = potenza confermata dall'utente; se manca quella in archivio non cambia. Risponde con l'impianto e gli avvisi.
+  - corpo: geometria, fv_tipologia, potenza_kw
+  - permesso: energia.autoproduzione:usa
+## energia_portali
+
+- **energia_portali.accesso_apri** `POST /api/v1/energia/portali/accesso` [a_mano]
+  - corpo: canale
+  - permesso: secondo i dati:usa, energia:usa
+- **energia_portali.accesso_esci** `POST /api/v1/energia/portali/accesso/esci` [a_mano]
+  - permesso: secondo i dati:usa, energia:usa
+- **energia_portali.accesso_input** `POST /api/v1/energia/portali/accesso/input` [a_mano] Clic, testo, tasti verso la pagina del portale. Il corpo NON si registra mai.
+  - corpo: altri
+  - permesso: secondo i dati:usa, energia:usa
+- **energia_portali.accesso_schermo** `GET /api/v1/energia/portali/accesso/schermo` [a_mano]
+  - parametri: dopo
+  - permesso: secondo i dati:usa, energia:usa
+- **energia_portali.accesso_stato** `GET /api/v1/energia/portali/accesso` [libera]
+  - permesso: secondo i dati:usa, energia:usa
+- **energia_portali.curve_copertura** `GET /api/v1/energia/curve/copertura` [libera] Mesi completi, incompleti e mancanti di un punto e di una grandezza (predefinito: ultimi 18 mesi chiusi).
+  - parametri: codice, grandezza, al, dal
+  - permesso: secondo i dati:mostra, energia:mostra
+- **energia_portali.curve_importa** `POST /api/v1/energia/curve/importa` [libera] File CSV (`files`, uno o più) di un punto e di una grandezza: anteprima, con `conferma=1` salva. Il file di e-distribuzione non contiene il POD: si sceglie; se il nome del file ne porta un altro la riga è un errore. Il file confermato dall'utente sostituisce anche i valori di una fonte che prevale: l'anteprima lo dice (`avviso`).
+  - modulo: codice, grandezza, conferma
+  - file: files*
+  - permesso: secondo i dati:usa, energia:usa
+- **energia_portali.curve_importa_archivio** `POST /api/v1/energia/curve/importa-archivio` [libera] Molti punti in un file (`file`): ZIP di CSV con il POD nel nome o nella cartella, oppure Excel con un POD per colonna e un'ora per riga. Anteprima per punto; con `conferma=1` salva. A differenza del file singolo non sostituisce i valori di una fonte che prevale: sono tanti mesi insieme, l'utente non può controllarli uno per uno. Dopo MAX_SECONDI si ferma e dà in `restanti` i punti non ancora fatti
+  - modulo: grandezza, conferma, solo
+  - file: file*
+  - permesso: secondo i dati:usa, energia:usa
+- **energia_portali.curve_punti** `GET /api/v1/energia/curve/punti` [libera] Punti (POD e impianti) con le grandezze in archivio; `sede_id` per una sola sede.
+  - parametri: sede_id
+  - permesso: secondo i dati:mostra, energia:mostra
+- **energia_portali.curve_scarica** `GET /api/v1/energia/curve/scarica` [libera] CSV (`csv`: un intervallo per riga; `giornaliero`: 96 colonne come e-distribuzione) o Excel (`xlsx`).
+  - parametri: codice, grandezza, dal, al, formato
+  - permesso: secondo i dati:mostra, energia:mostra
+- **energia_portali.curve_serie** `GET /api/v1/energia/curve/serie` [libera] Valori per il grafico: `passo` quarto, ora o giorno (senza: secondo la durata). Un buco è `null`, mai zero.
+  - parametri: codice, grandezza, dal, al, passo
+  - permesso: secondo i dati:mostra, energia:mostra
+- **energia_portali.lavori_crea** `POST /api/v1/energia/portali/lavori` [conferma] Scarico da e-distribuzione: {"codici": [POD…], "grandezze": [chiave…], "dal": "AAAA-MM", "al": "AAAA-MM", "solo_mancanti": true}. Senza grandezze: attiva prelevata. I mesi fuori dai 18 del portale e il mese in corso si tolgono, con un avviso.
+  - corpo: grandezze, codici, dal, al, solo_mancanti
+  - permesso: secondo i dati:usa, energia:usa
+- **energia_portali.lavori_elenco** `GET /api/v1/energia/portali/lavori` [libera]
+  - permesso: secondo i dati:mostra, energia:mostra
+- **energia_portali.lavori_ferma** `DELETE /api/v1/energia/portali/lavori/<int:id_>` [conferma] Ferma il lavoro; i mesi già scaricati si archiviano.
+  - permesso: secondo i dati:usa, energia:usa
+- **energia_portali.lavori_riprendi** `POST /api/v1/energia/portali/lavori/<int:id_>/riprendi` [conferma]
+  - permesso: secondo i dati:usa, energia:usa
+- **energia_portali.lavori_stato** `GET /api/v1/energia/portali/lavori/<int:id_>` [libera]
+  - permesso: secondo i dati:mostra, energia:mostra
+- **energia_portali.portali_servizio** `GET /api/v1/energia/portali/servizio` [libera]
+  - permesso: secondo i dati:mostra, energia:mostra
+- **energia_portali.raccolti_archivia** `POST /api/v1/energia/portali/raccolti` [libera] File che l'utente ha scaricato da sé nella pagina del portale: {"file": nome, "codice", "grandezza"} archivia, {"file": nome, "scarta": true} lo butta. Non c'è anteprima: i valori di una fonte che prevale restano (per sostituirli si scarica il file e si importa a mano). Se il formato non è una curva quartoraria il file resta scaricabile.
+  - corpo: scarta, codice, grandezza, file
+  - permesso: secondo i dati:usa, energia:usa
+- **energia_portali.raccolti_file** `GET /api/v1/energia/portali/raccolti/<nome>` [libera]
+  - permesso: secondo i dati:usa, energia:usa
+## ente
+
+- **ente.accesso** `GET /api/v1/ente/accesso` [libera]
+  - permesso: ruolo ADMIN
+- **ente.aggiorna_accesso** `PUT /api/v1/ente/accesso` [a_mano]
+  - corpo: accesso_locale (si_no), ldap (oggetto {url*, dominio*, base_dn*, ca_pem, verifica_certificato, timeout}), keycloak_attivo (si_no), keycloak (oggetto {issuer*, client_id*, client_secret, scope, etichetta})
+  - permesso: ruolo ADMIN
+- **ente.aggiorna_posta** `PUT /api/v1/ente/posta` [a_mano] Server SMTP dell'ente per le notifiche; la password si salva cifrata con CHIAVE_CIFRATURA.
+  - corpo: host* (testo), porta (intero), sicurezza (testo), utente (testo), password (testo), mittente* (testo), rispondi_a (testo)
+  - permesso: ruolo ADMIN
+- **ente.aggiorna_profilo** `PUT /api/v1/ente/profilo` [conferma]
+  - corpo: caratteristiche (testo), assistenza (testo), benvenuto (testo), dichiarazione_accessibilita (testo), codice_fiscale (testo), territorio (testo), mappa_riquadro (elenco di elenco di numero)
+  - permesso: ruolo ADMIN
+- **ente.aggiorna_rag** `PUT /api/v1/ente/rag` [a_mano] Indirizzo dell'API del RAG e chiave dell'ente (cifrata con CHIAVE_CIFRATURA).
+  - corpo: url* (testo), chiave (testo)
+  - permesso: ruolo ADMIN
+- **ente.aggiorna_struttura** `PUT /api/v1/ente/strutture/<struttura_id>` [libera]
+  - corpo: codice* (testo), descrizione* (testo), padre_id (testo), ordine (intero), attiva (si_no), telefono (testo), fax (testo), peo (testo), pec (testo), sede (testo), orari (elenco di oggetto {giorni*, ora_inizio*, ora_fine*}), responsabile (testo), qualifica (testo)
+  - permesso: ruolo ADMIN
+- **ente.aggiorna_utente** `PUT /api/v1/ente/utenti/<utente_id>` [a_mano]
+  - corpo: nome_completo (testo), email (testo), ruoli (elenco di testo), attivo (si_no), struttura_id (testo)
+  - permesso: ruolo ADMIN
+- **ente.carica_logo** `POST /api/v1/ente/logo` [conferma] Logo dell'ente (PNG o JPEG), usato nei documenti generati dai moduli.
+  - file: file*
+  - permesso: ruolo ADMIN
+- **ente.configurazione_posta** `GET /api/v1/ente/posta` [libera]
+  - permesso: ruolo ADMIN
+- **ente.crea_struttura** `POST /api/v1/ente/strutture` [libera]
+  - corpo: codice* (testo), descrizione* (testo), padre_id (testo), ordine (intero), attiva (si_no), telefono (testo), fax (testo), peo (testo), pec (testo), sede (testo), orari (elenco di oggetto {giorni*, ora_inizio*, ora_fine*}), responsabile (testo), qualifica (testo)
+  - permesso: ruolo ADMIN
+- **ente.crea_utente** `POST /api/v1/ente/utenti` [a_mano] Utente locale dell'ente (per chi non è in Active Directory).
+  - corpo: username* (testo), nome_completo (testo), email (testo), gruppo_id (testo), ruoli (elenco di testo), password* (testo), struttura_id (testo)
+  - permesso: ruolo ADMIN
+- **ente.elenco_strutture** `GET /api/v1/ente/strutture` [libera] Strutture dell'ente (anche disattivate), per ordine e codice: per tutti gli utenti, che le scelgono nei moduli.
+- **ente.elenco_utenti** `GET /api/v1/ente/utenti` [libera]
+  - permesso: ruolo ADMIN
+- **ente.elimina_logo** `DELETE /api/v1/ente/logo` [conferma]
+  - permesso: ruolo ADMIN
+- **ente.elimina_posta** `DELETE /api/v1/ente/posta` [conferma] Senza posta configurata le notifiche non si inviano.
+  - permesso: ruolo ADMIN
+- **ente.elimina_rag** `DELETE /api/v1/ente/rag` [conferma]
+  - permesso: ruolo ADMIN
+- **ente.elimina_struttura** `DELETE /api/v1/ente/strutture/<struttura_id>` [conferma] Solo se non ha strutture sottostanti. Con utenti assegnati serve ?forza=1 (AURA: l'app chiede una doppia conferma): gli utenti tornano tra quelli senza struttura.
+  - parametri: forza
+  - permesso: ruolo ADMIN
+- **ente.esporta_strutture** `GET /api/v1/ente/strutture/esporta` [libera] Foglio per l'importazione (`formato` csv, predefinito, xlsx o ods): le strutture presenti in ordine di albero o, se non ce ne sono, solo l'intestazione.
+  - parametri: formato (xlsx|ods|csv)
+  - permesso: ruolo ADMIN
+- **ente.importa_strutture** `POST /api/v1/ente/strutture/importa` [libera] Crea o aggiorna (per codice) le strutture di un file, nell'ordine del file; quelle che non compaiono restano come sono. Le colonne dei recapiti (telefono, peo, pec, sede, responsabile, qualifica), se presenti, si aggiornano; gli utenti assegnati restano. Senza la colonna «padre» la gerarchia non cambia. `conferma` = 1 scrive, altrimenti è l'anteprima delle differenze.
+  - modulo: conferma
+  - file: file*
+  - permesso: ruolo ADMIN
+- **ente.logo** `GET /api/v1/ente/logo` [libera]
+- **ente.profilo** `GET /api/v1/ente/profilo` [libera] Nome, caratteristiche dell'amministrazione e presenza del logo (per tutti i moduli).
+- **ente.prova_accesso** `POST /api/v1/ente/accesso/prova` [a_mano] Prova la configurazione di Active Directory (anche non ancora salvata) con un account: mostra i gruppi letti e i ruoli che ne derivano.
+  - corpo: ldap* (oggetto {url*, dominio*, base_dn*, ca_pem, verifica_certificato, timeout}), username* (testo), password* (testo)
+  - permesso: ruolo ADMIN
+- **ente.prova_keycloak** `POST /api/v1/ente/accesso/keycloak/prova` [a_mano] Legge il documento di discovery del realm (anche con una configurazione non salvata): dice se l'issuer risponde e mostra gli endpoint e l'indirizzo di ritorno da registrare.
+  - corpo: keycloak (oggetto {issuer*, client_id*, client_secret, scope, etichetta})
+  - permesso: ruolo ADMIN
+- **ente.prova_posta** `POST /api/v1/ente/posta/prova` [conferma] Invia subito un'email di prova con la configurazione salvata e dice com'è andata.
+  - corpo: destinatario (testo)
+  - permesso: ruolo ADMIN
+- **ente.prova_rag** `POST /api/v1/ente/rag/prova` [libera] Prova il collegamento salvato: elenca i topic che la chiave consente di consultare.
+  - permesso: ruolo ADMIN
+- **ente.rag** `GET /api/v1/ente/rag` [libera]
+  - permesso: ruolo ADMIN
+- **ente.reimposta_password** `PUT /api/v1/ente/utenti/<utente_id>/password` [a_mano]
+  - corpo: password* (testo)
+  - permesso: ruolo ADMIN
+## gruppi
+
+- **gruppi.aggiorna_gruppo** `PUT /api/v1/amministrazione/gruppi/<gruppo_id>` [a_mano] Nome, ruoli interni e permessi delle voci. Admin ha tutte le voci a `usa` e tutti i ruoli; Visitatori non ha ruoli. Admin e Visitatori non si rinominano.
+  - corpo: nome (testo), ruoli (elenco di testo), voci (oggetto), ordine (intero)
+  - permesso: ruolo ADMIN
+- **gruppi.aggiorna_percorsi** `PUT /api/v1/amministrazione/percorsi` [conferma]
+  - corpo: sottocartelle* (oggetto)
+  - permesso: ruolo ADMIN
+- **gruppi.crea_cartelle** `POST /api/v1/amministrazione/percorsi/crea-cartelle` [conferma] Crea nella cartella montata le sottocartelle che mancano (non la radice: se manca, la condivisione non è montata).
+  - permesso: ruolo ADMIN
+- **gruppi.crea_gruppo** `POST /api/v1/amministrazione/gruppi` [a_mano] Nuovo gruppo (una colonna in più), prima di Visitatori, con i permessi iniziali; con `copia_da` («Duplica») copia permessi delle voci e ruoli interni di quel gruppo (di Admin si copiano le voci a «Usa» ma non i ruoli, che sono di Admin soltanto).
+  - corpo: nome* (testo), ruoli (elenco di testo), copia_da (testo)
+  - permesso: ruolo ADMIN
+- **gruppi.elenco_gruppi** `GET /api/v1/amministrazione/gruppi` [libera] Gruppi (colonne della tabella) e voci del menu (righe: le principali del menu verticale con, sotto, le loro schede) con il permesso di ogni voce memorizzata: le schede e le principali senza schede (`memorizzata`). La pagina calcola quello delle principali con schede (uguale per tutte o «misto»).
+  - permesso: ruolo ADMIN
+- **gruppi.elenco_utenti** `GET /api/v1/amministrazione/utenti` [libera] Utenti dell'ente con il gruppo (quelli non ancora mappati figurano in Visitatori), l'email e la struttura: per le pagine Utenti e Strutture a tre colonne.
+  - permesso: ruolo ADMIN
+- **gruppi.elimina_gruppo** `DELETE /api/v1/amministrazione/gruppi/<gruppo_id>` [a_mano] Elimina un gruppo (anche uno predefinito, tranne Admin e Visitatori). Se ha utenti va indicato dove spostarli (`?sposta_in=<id del gruppo>`, la pagina propone Visitatori): senza, 409 con il numero degli utenti. Non si spostano utenti in Admin da qui.
+  - parametri: sposta_in
+  - permesso: ruolo ADMIN
+- **gruppi.email_destinatari** `GET /api/v1/amministrazione/email-destinatari` [libera] Per ogni tipo di e-mail di AURA (common/destinatari_email.py, primo tipo «Attivatori») gli utenti scelti e chi la riceve davvero (senza scelte: il gruppo di ripiego).
+  - permesso: ruolo ADMIN
+- **gruppi.imposta_email_destinatari** `PUT /api/v1/amministrazione/email-destinatari/<tipo>` [conferma] Sostituisce gli utenti che ricevono le e-mail del tipo (vuoto: torna il gruppo di ripiego).
+  - corpo: utenti (elenco di testo)
+  - permesso: ruolo ADMIN
+- **gruppi.percorsi** `GET /api/v1/amministrazione/percorsi` [libera] Cartella CONTRATTI montata e sottocartelle delle funzioni (per tutti gli utenti: le mostra anche la pagina Archivi).
+- **gruppi.salva_voci_personali** `PUT /api/v1/amministrazione/utenti/<utente_id>/voci` [a_mano] Cambia i permessi personali indicati (gli altri restano): «gruppo» toglie quello personale, così torna a valere il permesso del gruppo; usa, mostra, inattivo sovrascrivono il gruppo per quella voce.
+  - corpo: voci* (oggetto)
+  - permesso: ruolo ADMIN
+- **gruppi.sposta_in_gruppo** `PUT /api/v1/amministrazione/utenti/<utente_id>/gruppo` [a_mano] Freccia della pagina Utenti: mette l'utente nel gruppo (o in Visitatori) e ne ricopia i ruoli interni. L'amministratore non può togliersi da Admin.
+  - corpo: gruppo_id (testo)
+  - permesso: ruolo ADMIN
+- **gruppi.sposta_in_struttura** `PUT /api/v1/amministrazione/utenti/<utente_id>/struttura` [conferma] Freccia della pagina Strutture: assegna l'utente alla struttura o lo lascia senza.
+  - corpo: struttura_id (testo)
+  - permesso: ruolo ADMIN
+- **gruppi.voci_personali** `GET /api/v1/amministrazione/utenti/<utente_id>/voci` [libera] Permessi dell'utente voce per voce: quelli del gruppo, quelli personali («gruppo» = nessuno, il predefinito) e quelli effettivi. Nel gruppo Admin non ci sono permessi personali (tutto «Usa»).
+  - permesso: ruolo ADMIN
+## home
+
+- **home.home** `GET /api/v1/home` [libera] Il messaggio dell'ente e le cose da fare dell'utente.
+## manutenzione
+
+- **manutenzione.adempimento_crea_riga** `POST /api/v1/manutenzione/nuovi-impianti/adempimenti/<int:adempimento_id>/riga` [libera] Crea la riga nel registro ({"campi": {...}} completano o correggono quelli precompilati) o collega una riga che c'è già ({"riga_id": n}). L'adempimento resta «da fare»: lo chiude l'utente.
+  - corpo: riga_id, campi
+  - permesso: secondo i dati:usa, manutenzione:usa
+- **manutenzione.adempimento_riga** `GET /api/v1/manutenzione/nuovi-impianti/adempimenti/<int:adempimento_id>/riga` [libera] La riga del registro precompilata, prima di crearla: valori e colonne (con quelle obbligatorie che mancano).
+  - permesso: secondo i dati:usa, manutenzione:usa
+- **manutenzione.archivio** `GET /api/v1/manutenzione/archivio/<materia>` [libera] `righe`: per ogni sede le sue cartelle e i file sparsi con il suo codice nella cartella della materia di ogni ambito; `altre`: cartelle senza una sede (da aprire a mano); `avvisi`: ambiti senza percorso o con una cartella che manca o non si vede. L'indice vale un quarto d'ora; `?aggiorna=1` rilegge le cartelle.
+  - parametri: aggiorna
+- **manutenzione.archivio_file** `GET /api/v1/manutenzione/archivio/<materia>/file` [libera] Un file della cartella (?ambito_id=&percorso=; PDF e immagini nel browser con `in_linea=1`): chiede «Usa».
+  - parametri: ambito_id, percorso, in_linea
+- **manutenzione.archivio_sfoglia** `GET /api/v1/manutenzione/archivio/<materia>/sfoglia` [libera] Cartelle e file (tutti i formati) di ?ambito_id=&cartella= (relativa alla cartella della materia).
+  - parametri: ambito_id, cartella
+- **manutenzione.carica** `POST /api/v1/manutenzione/documenti` [libera] Carica uno o più file (campo `file`) su una riga: `tabella`, `riga_id`, `tipo`, `data`, `scadenza`, `sottocartella` (facoltativa: una di `sottocartelle`, relativa alla cartella della materia).
+  - modulo: tabella, riga_id, data, scadenza, tipo, sottocartella
+  - file: file*
+- **manutenzione.collega** `POST /api/v1/manutenzione/documenti/collega` [libera] Collega alla riga un file che c'è già nella cartella dell'ambito, senza copiarlo: `percorso` relativo.
+  - corpo: tabella, riga_id, data, scadenza, tipo, percorso
+- **manutenzione.documenti** `GET /api/v1/manutenzione/documenti` [libera] Documenti di una riga (?tabella=mt_...&riga_id=), la cartella della sede in cui finiscono (relativa a quella dell'ambito) e che cosa impedisce di caricarne, se manca la cartella.
+  - parametri: tabella, riga_id
+- **manutenzione.fascicolo** `GET /api/v1/manutenzione/fascicolo` [libera] Riepilogo della sede (?sede_id=&materie=a,b): voci, scadenze, documenti presenti, righe senza documento.
+  - parametri: sede_id, padiglione_id, materie
+  - permesso: secondo i dati:mostra, manutenzione:mostra
+- **manutenzione.fascicolo_opzioni** `GET /api/v1/manutenzione/fascicolo/opzioni` [libera] Materie ed enti che controllano (con le materie proposte).
+  - permesso: secondo i dati:mostra, manutenzione:mostra
+- **manutenzione.fascicolo_zip** `GET /api/v1/manutenzione/fascicolo/zip` [libera] ZIP con Indice.xlsx, Riepilogo.html (e Riepilogo.pdf se il convertitore risponde) e i file per materia.
+  - parametri: sede_id, padiglione_id, materie
+  - permesso: secondo i dati:usa, manutenzione:usa
+- **manutenzione.modifica** `PUT /api/v1/manutenzione/documenti/<int:documento_id>` [libera] Tipo, data e scadenza del documento (il file non si sposta).
+  - corpo: data, scadenza, tipo
+- **manutenzione.nuovi_contratti** `GET /api/v1/manutenzione/nuovi-impianti/contratti` [libera] Contratti da indicare come esecutori dell'intervento (?q= codice, titolo): codice e titolo, al più 30.
+  - parametri: q
+  - permesso: secondo i dati:usa, manutenzione:usa
+- **manutenzione.nuovi_contratto** `PUT /api/v1/manutenzione/nuovi-impianti/<int:impianto_id>/contratto` [libera] Indica o toglie (null) il contratto che ha eseguito l'intervento.
+  - corpo: contratto_id
+  - permesso: secondo i dati:usa, manutenzione:usa
+- **manutenzione.nuovi_crea** `POST /api/v1/manutenzione/nuovi-impianti` [libera] Salva l'intervento e i suoi adempimenti: {...impianto, "adempimenti": [{regola, stato, motivo, fatto_il, termine}]}. Le regole si ricalcolano qui: di quelle proposte e non nominate dal client nascono comunque gli adempimenti «da fare».
+  - corpo: contratto_id, adempimenti, altri
+  - permesso: secondo i dati:usa, manutenzione:usa
+- **manutenzione.nuovi_elenco** `GET /api/v1/manutenzione/nuovi-impianti` [libera] Interventi con i loro adempimenti (?contratto_id=, ?sede_id=, ?aperti=1), dal più recente; al più 500.
+  - parametri: contratto_id, sede_id, aperti, righe (tutte)
+  - permesso: secondo i dati:mostra, manutenzione:mostra
+- **manutenzione.nuovi_opzioni** `GET /api/v1/manutenzione/nuovi-impianti/opzioni` [libera] Tipi di impianto con le caratteristiche che servono alle loro regole, interventi e contenuti dei serbatoi.
+  - permesso: secondo i dati:mostra, manutenzione:mostra
+- **manutenzione.nuovi_proposta** `POST /api/v1/manutenzione/nuovi-impianti/proposta` [libera] Adempimenti per i dati indicati, senza salvare niente.
+  - corpo: contratto_id, altri
+  - permesso: secondo i dati:mostra, manutenzione:mostra
+- **manutenzione.scadenze** `GET /api/v1/manutenzione/scadenze` [libera] Tutte le scadenze dei registri che l'utente vede, con i rinnovi di Prev. incendi: passate e entro ?entro= giorni (predefinito 365, 0 = tutte); ?sede_id= e ?padiglione_id= per una sola sede.
+  - parametri: entro, sede_id, padiglione_id
+  - permesso: secondo i dati:mostra, manutenzione:mostra
+- **manutenzione.scarica** `GET /api/v1/manutenzione/documenti/<int:documento_id>/file` [libera] Il file (PDF e immagini nel browser con `in_linea=1`). È uno scaricamento: chiede «Usa».
+  - parametri: in_linea
+- **manutenzione.sfoglia** `GET /api/v1/manutenzione/documenti/sfoglia` [libera] Cartelle e file della cartella dell'ambito (?cartella= relativa), per collegarne uno.
+  - parametri: tabella, riga_id, cartella
+- **manutenzione.stato** `GET /api/v1/manutenzione/stato` [libera] {"sedi": {id: {stato, testo, scadute, in_scadenza, ok, senza_data, prossima}}}: le sedi che mancano non hanno dati nei registri che l'utente vede (grigie).
+  - permesso: manutenzione:mostra
+- **manutenzione.stato_sede** `GET /api/v1/manutenzione/stato/<int:sede_id>` [libera] Righe scadute, in scadenza e senza data della sede, per materia.
+  - permesso: manutenzione:mostra
+- **manutenzione.togli** `DELETE /api/v1/manutenzione/documenti/<int:documento_id>` [conferma] Toglie il documento dalla riga (validità chiusa). Il file resta nella cartella, salvo `?file=1` (scelta esplicita dell'utente): allora si cancella anche il file, se nessun'altra riga lo usa.
+  - parametri: file
+## manutenzione_ambiente
+
+- **manutenzione_ambiente.emissioni_riepilogo** `GET /api/v1/manutenzione/emissioni/riepilogo` [libera] Impianti di combustione per sede, potenza sommata e aggregazioni da valutare.
+  - permesso: manutenzione.autorizzazioni:mostra
+## manutenzione_legionella
+
+- **manutenzione_legionella.importa** `POST /api/v1/manutenzione/legionella/rapporti/importa` [libera] {"ambito_id", "motivo", "casi", "laboratorio", "evento": bool, "righe": [{"impianto_id", "data", "percorso", ...CAMPI}]}: i campioni confermati dall'utente. Una campagna per impianto, data e motivo (quella che c'è già, o nuova). Con `evento` i campioni oltre 100 UFC/L (o rilevati nei reparti a rischio molto elevato) aprono un evento nel registro. O tutto o niente.
+  - corpo: righe, motivo, evento, ambito_id, casi, laboratorio
+  - permesso: secondo i dati:usa, manutenzione:usa, manutenzione.registro_eventi:usa
+- **manutenzione_legionella.leggi** `POST /api/v1/manutenzione/legionella/rapporti/leggi` [libera] {"ambito_id", "file": [percorsi]} → i valori trovati in ogni PDF, con i dubbi. Non salva niente.
+  - corpo: file, ambito_id
+  - permesso: secondo i dati:usa, manutenzione:usa
+- **manutenzione_legionella.rapporti** `GET /api/v1/manutenzione/legionella/rapporti` [libera] I PDF di una cartella (?ambito_id=&cartella=), con quelli già importati, e le sue sottocartelle.
+  - parametri: ambito_id, cartella
+  - permesso: secondo i dati:usa, manutenzione:usa
+- **manutenzione_legionella.registro** `GET /api/v1/manutenzione/legionella/registro` [libera] Il registro di una sede (?sede_id=) in Excel, nella forma dell'allegato del programma di controllo.
+  - parametri: sede_id
+  - permesso: secondo i dati:usa, manutenzione:usa
+- **manutenzione_legionella.registro_importa** `POST /api/v1/manutenzione/legionella/registro/importa` [libera] Il foglio dell'ufficio (campo `file`, `sede_id`): anteprima; con `conferma=1` lo salva. Un numero già presente nella sede si salta.
+  - modulo: sede_id, conferma
+  - file: file*
+  - permesso: secondo i dati:usa, manutenzione:usa
+## mcp
+
+- **mcp.chiamate** `GET /api/v1/mcp/chiamate` [libera] Ultime chiamate agli strumenti dell'ente (registro: utente, strumento, esito, durata).
+  - permesso: ruolo ADMIN
+- **mcp.elenco_chiavi** `GET /api/v1/mcp/chiavi` [libera] Chiavi dell'utente (`utente_id`: di un altro utente, solo ADMIN; `tutte=1`: di tutto l'ente, solo ADMIN), dalle più recenti; anche le revocate.
+  - parametri: tutte, utente_id
+- **mcp.info** `GET /api/v1/mcp/info` [libera] Indirizzo, limite e strumenti che l'utente collegato può usare con una sua chiave.
+- **mcp.nuova_chiave** `POST /api/v1/mcp/chiavi` [a_mano] Crea una chiave: il valore si restituisce SOLO qui, nel database resta l'impronta.
+  - corpo: nome* (testo), utente_id (testo)
+- **mcp.revoca_chiave** `DELETE /api/v1/mcp/chiavi/<chiave_id>` [a_mano]
+## modelli
+
+- **modelli.aggiorna_dati_ente** `PUT /api/v1/ente` [conferma]
+  - corpo: valori (oggetto), formato_documenti (docx|odt|pdf), partita_iva (testo)
+  - permesso: ruolo ADMIN
+- **modelli.carica_carta** `POST /api/v1/ente/carta-intestata` [conferma] Carta intestata (.odt, o .docx convertito in ODT) con i segnaposto delle quattro parti dell'atto.
+  - file: file*
+  - permesso: ruolo ADMIN
+- **modelli.dati_ente** `GET /api/v1/ente` [libera]
+- **modelli.elenco** `GET /api/v1/modelli` [libera] Modelli attivi, per la scelta "Che atto vuoi redigere?".
+- **modelli.elimina_carta** `DELETE /api/v1/ente/carta-intestata` [conferma]
+  - permesso: ruolo ADMIN
+- **modelli.scarica_carta** `GET /api/v1/ente/carta-intestata` [libera]
+- **modelli.sorgente** `GET /api/v1/modelli/<modello_id>/sorgente` [libera]
+  - permesso: ruolo ADMIN
+- **modelli.tutti** `GET /api/v1/modelli/tutti` [libera]
+  - permesso: ruolo ADMIN
+## monitoraggio
+
+- **monitoraggio.avvisi** `GET /api/v1/monitoraggio/avvisi` [libera] Gli ultimi avvisi dell'utente (50), quanti da leggere e le sue preferenze.
+  - parametri: righe (tutte)
+- **monitoraggio.avvisi_letti** `POST /api/v1/monitoraggio/avvisi/letti` [libera] Segna come letti tutti gli avvisi dell'utente.
+- **monitoraggio.avviso_letto** `POST /api/v1/monitoraggio/avvisi/<avviso_id>/letto` [libera]
+- **monitoraggio.novita_correggi** `PUT /api/v1/monitoraggio/novita/<novita_id>` [libera] Correzione della classificazione da parte dell'utente (resta quella da lì in poi).
+  - corpo: materiale* (si_no), motivazione (testo)
+  - permesso: archivi.aggiornamenti:usa
+- **monitoraggio.preferenze** `GET /api/v1/monitoraggio/preferenze` [libera]
+- **monitoraggio.preferenze_salva** `PUT /api/v1/monitoraggio/preferenze` [libera]
+  - corpo: avvisi_normativi* (si_no)
+- **monitoraggio.tema_controlla** `POST /api/v1/monitoraggio/temi/<tema_id>/controlla` [libera] «Controlla ora»: il worker fa il giro del tema alla manutenzione successiva (entro un minuto).
+  - permesso: archivi.aggiornamenti:usa
+- **monitoraggio.tema_crea** `POST /api/v1/monitoraggio/temi` [libera]
+  - corpo: nome* (testo), descrizione (testo), parole_chiave (testo), frequenza_giorni (intero), attivo (si_no), norme (elenco di oggetto {urn*, articolo})
+  - permesso: archivi.aggiornamenti:usa
+- **monitoraggio.tema_disiscriviti** `DELETE /api/v1/monitoraggio/temi/<tema_id>/iscrizione` [conferma]
+  - permesso: archivi.aggiornamenti:mostra
+- **monitoraggio.tema_elimina** `DELETE /api/v1/monitoraggio/temi/<tema_id>` [conferma]
+  - permesso: archivi.aggiornamenti:usa
+- **monitoraggio.tema_iscriviti** `POST /api/v1/monitoraggio/temi/<tema_id>/iscrizione` [libera]
+  - permesso: archivi.aggiornamenti:mostra
+- **monitoraggio.tema_modifica** `PUT /api/v1/monitoraggio/temi/<tema_id>` [libera]
+  - corpo: nome (testo), descrizione (testo), parole_chiave (testo), frequenza_giorni (intero), attivo (si_no), norme (elenco di oggetto {urn*, articolo})
+  - permesso: archivi.aggiornamenti:usa
+- **monitoraggio.tema_novita** `GET /api/v1/monitoraggio/temi/<tema_id>/novita` [libera]
+  - parametri: limite
+  - permesso: archivi.aggiornamenti:mostra
+- **monitoraggio.temi** `GET /api/v1/monitoraggio/temi` [libera]
+  - permesso: archivi.aggiornamenti:mostra
+## norme
+
+- **norme.aggiornamenti** `GET /api/v1/norme/aggiornamenti` [libera] Ultime esecuzioni del job di aggiornamento delle normative.
+  - parametri: limite (intero)
+  - permesso: ruolo ADMIN
+- **norme.aggiungi_norma** `POST /api/v1/norme` [libera] Aggiunge un atto alla libreria verificandone l'esistenza su Normattiva.
+  - corpo: urn (testo), tipo (testo), data (data), numero (testo)
+  - permesso: atti.libreria:usa se scrive, atti.miei_atti:usa se scrive
+- **norme.articoli_in_libreria** `GET /api/v1/norme/articoli` [libera] Articoli dell'atto già presenti in libreria (scaricati da Normattiva o caricati).
+  - parametri: urn* (testo)
+- **norme.crea_riferimento** `POST /api/v1/riferimenti` [libera]
+  - corpo: urn_atto* (testo), articolo* (testo), comma (testo), lettera (testo), citazione (testo), tipologie_atto (elenco di testo), note (testo), condiviso (si_no)
+  - permesso: atti.libreria:usa se scrive
+- **norme.elenco_norme** `GET /api/v1/norme` [libera]
+  - parametri: q (testo)
+- **norme.elenco_riferimenti** `GET /api/v1/riferimenti` [libera] Riferimenti condivisi più quelli personali dell'utente.
+  - parametri: tipologia (testo), q (testo)
+- **norme.elimina_riferimento** `DELETE /api/v1/riferimenti/<rif_id>` [conferma]
+  - permesso: atti.libreria:usa se scrive
+- **norme.testo_articolo** `GET /api/v1/norme/articolo` [libera] Testo di un articolo vigente alla data, scomposto in commi e lettere.
+  - parametri: urn* (testo), data (data)
+- **norme.tipologie** `GET /api/v1/tipologie` [libera]
+## norme_manuali
+
+- **norme_manuali.anteprima_testo** `GET /api/v1/norme-manuali/testi/<testo_id>/anteprima` [libera] Il file originale in PDF, da mostrare nel browser durante la revisione. Un PDF è restituito così com'è; ODT, DOC e DOCX sono convertiti da LibreOffice (servizio converter) alla prima richiesta e la copia PDF resta nell'archivio.
+- **norme_manuali.conferma_testo** `POST /api/v1/norme-manuali/testi/<testo_id>/conferma` [a_mano] Rende il testo vigente dalla sua data: da qui lo usano le verifiche degli atti.
+  - permesso: ruolo CONTROLLORE, atti.libreria:usa se scrive
+- **norme_manuali.correggi_testo** `PUT /api/v1/norme-manuali/testi/<testo_id>` [conferma] Corregge il testo convertito (e la data); se già confermato, aggiorna le versioni.
+  - corpo: testo* (testo), vigenza_inizio (data)
+  - permesso: ruolo CONTROLLORE, atti.libreria:usa se scrive
+- **norme_manuali.crea** `POST /api/v1/norme-manuali` [libera] Nuova norma con il suo primo testo (file PDF, ODT, DOCX o DOC).
+  - modulo: tipo* (testo), data* (data), numero* (testo), citazione* (testo), titolo (testo), denominazioni (testo), vigenza_inizio* (data)
+  - file: file*
+  - permesso: ruolo CONTROLLORE, atti.libreria:usa se scrive
+- **norme_manuali.dettaglio** `GET /api/v1/norme-manuali/norma` [libera]
+  - parametri: urn* (testo)
+- **norme_manuali.dettaglio_testo** `GET /api/v1/norme-manuali/testi/<testo_id>` [libera] Testo convertito e anteprima della divisione in articoli, commi e lettere.
+- **norme_manuali.elenco** `GET /api/v1/norme-manuali` [libera]
+- **norme_manuali.elimina** `DELETE /api/v1/norme-manuali/norma` [conferma]
+  - parametri: urn* (testo)
+  - permesso: ruolo CONTROLLORE, atti.libreria:usa se scrive
+- **norme_manuali.elimina_testo** `DELETE /api/v1/norme-manuali/testi/<testo_id>` [conferma]
+  - permesso: ruolo CONTROLLORE, atti.libreria:usa se scrive
+- **norme_manuali.file_testo** `GET /api/v1/norme-manuali/testi/<testo_id>/file` [libera]
+  - permesso: atti.libreria:usa
+- **norme_manuali.modifica** `PUT /api/v1/norme-manuali/norma` [libera]
+  - parametri: urn* (testo)
+  - corpo: citazione* (testo), titolo (testo), denominazioni (elenco di testo), abrogata_dal (data)
+  - permesso: ruolo CONTROLLORE, atti.libreria:usa se scrive
+- **norme_manuali.nuovo_testo** `POST /api/v1/norme-manuali/testi` [libera] Nuovo testo della norma (es. dopo una modifica del regolamento), vigente da una data.
+  - parametri: urn* (testo)
+  - modulo: vigenza_inizio* (data)
+  - file: file*
+  - permesso: ruolo CONTROLLORE, atti.libreria:usa se scrive
+- **norme_manuali.tipi** `GET /api/v1/norme-manuali/tipi` [libera]
+## pacchetti
+
+- **pacchetti.annulla** `DELETE /api/v1/pacchetti/<pacchetto_id>` [conferma]
+  - permesso: ruolo ADMIN
+- **pacchetti.carica** `POST /api/v1/pacchetti` [libera] Carica e analizza un pacchetto: non cambia ancora nulla.
+  - file: file*
+  - permesso: ruolo ADMIN
+- **pacchetti.elenco** `GET /api/v1/pacchetti` [libera]
+  - permesso: ruolo ADMIN
+- **pacchetti.esporta_configurazione** `GET /api/v1/pacchetti/esporta` [libera] Tutti i modelli, le specificità e le checklist attivi, come pacchetto zip.
+  - permesso: ruolo ADMIN
+- **pacchetti.importa_pacchetto** `POST /api/v1/pacchetti/<pacchetto_id>/importa` [conferma] Importa il pacchetto analizzato con le decisioni dell'amministratore. L'analisi si ripete al momento dell'importazione: vale lo stato attuale del database.
+  - corpo: decisioni (oggetto), ambito (COMUNE|PROVINCIA|AZIENDA_SANITARIA)
+  - permesso: ruolo ADMIN
+## patrimonio
+
+- **patrimonio.allinea_anteprima** `POST /api/v1/patrimonio/visure/allinea/anteprima` [libera] Legge le visure della cartella e mostra le differenze con la tabella catasto.
+  - permesso: secondo i dati:usa, patrimonio:usa
+- **patrimonio.allinea_conferma** `POST /api/v1/patrimonio/visure/allinea/conferma` [conferma] Applica le voci scelte dell'anteprima: {"nuove": [chiavi] | "tutte", "modificate": ..., "da_sopprimere": ...}. L'anteprima si ricalcola: si applica solo ciò che è ancora valido. Nuove unità: righe della tabella catasto (origine "aura"); modificate: categoria e superficie nella tabella reale, il resto in catasto_visure; da sopprimere: valido_al chiuso.
+  - corpo: altri
+  - permesso: secondo i dati:usa, patrimonio:usa
+- **patrimonio.blocco** `POST /api/v1/patrimonio/<tabella>/blocco` [conferma] Modifiche della griglia, tutte o nessuna: {"modifiche": [{"id", "campi": {...}}], "nuove": [{...}], "elimina": [id, ...]}. Con errori risponde 422 con l'elenco (riga, campo).
+  - corpo: modifiche, nuove, elimina
+  - permesso: secondo i dati:usa, patrimonio:usa
+- **patrimonio.crea** `POST /api/v1/patrimonio/<tabella>` [libera]
+  - corpo: altri
+  - permesso: secondo i dati:usa, patrimonio:usa
+- **patrimonio.descrizione** `GET /api/v1/patrimonio/tabelle` [libera] Colonne di tutte le tabelle (per la griglia, la scheda singola e i selettori).
+  - permesso: secondo i dati:mostra, patrimonio:mostra
+- **patrimonio.elenco** `GET /api/v1/patrimonio/<tabella>` [libera] Righe di una tabella: pagina, per_pagina (max 1000), ordina, verso, q, f.<campo>, storico=1 (anche le righe chiuse con valido_al).
+  - parametri: pagina, per_pagina, storico, q, ordina, verso, altri
+  - permesso: secondo i dati:mostra, patrimonio:mostra
+- **patrimonio.elimina** `DELETE /api/v1/patrimonio/<tabella>/<int:id_>` [conferma] Nelle tabelle dei dati la riga non si cancella: si chiude la validità (valido_al).
+  - permesso: secondo i dati:usa, patrimonio:usa
+- **patrimonio.esporta** `GET /api/v1/patrimonio/<tabella>/esporta` [libera] La tabella (con i filtri) in .ods (predefinito), .xlsx o .csv: si apre in LibreOffice, si modifica e si reimporta. Per ogni riferimento c'è anche la colonna con il nome.
+  - parametri: formato, storico, q, ordina, verso, altri
+  - permesso: secondo i dati:usa, patrimonio:usa
+- **patrimonio.identifica_anteprima** `POST /api/v1/patrimonio/identifica/anteprima` [libera] Operazioni che la conferma farebbe (con le caselle) e avvisi; non scrive nulla.
+  - corpo: sede_id, aggiungi, togli, punto
+  - permesso: patrimonio.identifica:mostra
+- **patrimonio.identifica_conferma** `POST /api/v1/patrimonio/identifica/conferma` [conferma] Esegue le operazioni scelte nell'anteprima (`scelte`: id; senza: tutte), con le visure delle particelle aggiunte se `visure` è vero, e ricalcola subito il contorno della sede.
+  - corpo: sede_id, aggiungi, togli, punto, scelte, visure
+  - permesso: patrimonio.identifica:usa, patrimonio.visure:usa
+- **patrimonio.identifica_particelle** `GET /api/v1/patrimonio/identifica/particelle` [libera] Particelle del WFS dell'AdE attorno a un punto (lat, lon, raggio in metri fino a 600) come FeatureCollection, con le sedi che già le hanno (tabella catasto o Identifica).
+  - parametri: lat, lon, raggio
+  - permesso: patrimonio.identifica:mostra
+- **patrimonio.identifica_stato** `GET /api/v1/patrimonio/identifica/stato` [libera] Sede da correggere: punto, righe della tabella catasto raggruppate per particella (con il codice Belfiore del comune catastale), particelle di Identifica, contorno attuale e codici dei comuni.
+  - parametri: sede_id
+  - permesso: patrimonio.identifica:mostra
+- **patrimonio.importa** `POST /api/v1/patrimonio/<tabella>/importa` [libera] Reimporta un foglio esportato (o modificato in LibreOffice/Excel): campo "file"; "conferma" = 1 applica, altrimenti solo anteprima. Righe con ID: modifica; senza: nuove. Le colonne si riconoscono per etichetta o nome del campo; le altre (anche quelle di sistema ) si ignorano.
+  - modulo: conferma
+  - file: file*
+  - permesso: secondo i dati:usa, patrimonio:usa
+- **patrimonio.mappa_config** `GET /api/v1/patrimonio/mappa/config` [libera]
+  - permesso: patrimonio:mostra, manutenzione:mostra, energia:mostra, prevenzione_incendi:mostra, bim:mostra
+- **patrimonio.mappa_contorni** `GET /api/v1/patrimonio/mappa/contorni` [libera] Contorni catastali delle sedi `ids` (fino a 200) per il retino della mappa da vicino e per il doppio clic (common/patrimonio/contorni.py). Quelli già pronti (giro notturno del worker, contorni_notte.py, o richieste precedenti) si leggono dai file; di quelli che mancano se ne chiedono al WFS dell'AdE al più 6 per richiesta, in parallelo (5-20 secondi), gli altri tornano in `in_attesa` e la pagina l
+  - parametri: ids
+  - permesso: patrimonio:mostra, manutenzione:mostra, energia:mostra, prevenzione_incendi:mostra
+- **patrimonio.mappa_contorni_riepilogo** `GET /api/v1/patrimonio/mappa/contorni/riepilogo` [libera] Esito dell'ultimo giro notturno dei contorni (common/patrimonio/contorni_notte.py), la finestra impostata e il numero di file pronti.
+  - permesso: secondo i dati:mostra, patrimonio:mostra
+- **patrimonio.mappa_sedi** `GET /api/v1/patrimonio/mappa/sedi` [libera] Sedi con le coordinate (con i filtri della query string) per i segnaposto, e il riepilogo di quelle che non si possono mettere sulla mappa (`diagnosi`). Le coordinate si leggono come testo (type_coerce): una colonna reale VARCHAR con la virgola non deve far fallire la richiesta; mappa.coordinate() le interpreta e corregge lat/lon scambiate. Con `anche_senza_posizione=1` (elenco degli edifici di Ma
+  - parametri: anche_senza_posizione, storico, q, altri
+  - permesso: patrimonio:mostra, manutenzione:mostra, energia:mostra, prevenzione_incendi:mostra
+- **patrimonio.mappa_tetti** `GET /api/v1/patrimonio/mappa/tetti` [libera] Tetti scelti dagli utenti dell'ente: {"tetti": {"archivio|corpo": {f, i, g, q, a, u, t}}, "modificabile": bool}. `falde`: si possono salvare anche giro, gronda e falde disegnate (migrazione 0149).
+  - permesso: patrimonio:mostra, manutenzione:mostra, energia:mostra, prevenzione_incendi:mostra, bim:mostra
+- **patrimonio.mappa_tetti_importa** `POST /api/v1/patrimonio/mappa/tetti/importa` [conferma] Tetti da un file esportato da AURA o da EuGEnio («eugenio-tetti»: {tetti: {archivio|corpo: {i} | {f, i} | {f, i, g, q, a}}}), al più 20.000; uniti a quelli che ci sono (stessa chiave: vince il file).
+  - corpo: tetti
+  - permesso: patrimonio.mappa:usa, patrimonio.identifica:usa, manutenzione:usa, energia:usa, prevenzione_incendi:usa
+- **patrimonio.mappa_tetti_salva** `PUT /api/v1/patrimonio/mappa/tetti` [libera] Un tetto: {chiave: "archivio|corpo", forma, inclinazione, giro, gronda, falde: [{anello, lato, pendenza, gronda}]}.
+  - corpo: forma, inclinazione, giro, gronda, falde, chiave
+  - permesso: patrimonio.mappa:usa, patrimonio.identifica:usa, manutenzione:usa, energia:usa, prevenzione_incendi:usa
+- **patrimonio.mappa_tetti_togli** `DELETE /api/v1/patrimonio/mappa/tetti` [conferma] Toglie la scelta di un tetto (?chiave=archivio|corpo): il corpo torna alla stima.
+  - parametri: chiave
+  - permesso: patrimonio.mappa:usa, patrimonio.identifica:usa, manutenzione:usa, energia:usa, prevenzione_incendi:usa
+- **patrimonio.modifica** `PUT /api/v1/patrimonio/<tabella>/<int:id_>` [libera]
+  - corpo: altri
+  - permesso: secondo i dati:usa, patrimonio:usa
+- **patrimonio.prova_tessere** `GET /api/v1/patrimonio/mappa/prova-tessere` [libera] Diagnosi: il server raggiunge le fonti delle tessere? Una tessera per fonte al centro della vista d'apertura dell'ente.
+  - permesso: patrimonio:mostra, manutenzione:mostra, energia:mostra, prevenzione_incendi:mostra
+- **patrimonio.scheda** `GET /api/v1/patrimonio/<tabella>/<int:id_>` [libera] Una riga, con i nomi dei riferimenti e gli elementi collegati (per la scheda singola).
+  - permesso: secondo i dati:mostra, patrimonio:mostra
+- **patrimonio.sedi_in_costruzione** `GET /api/v1/patrimonio/in-costruzione` [libera] Sedi e padiglioni in costruzione (fuori dalle rendicontazioni) e, per ogni rendicontazione conosciuta, se le esclude e perché.
+  - permesso: secondo i dati:mostra, patrimonio:mostra
+- **patrimonio.suggerimenti** `GET /api/v1/patrimonio/<tabella>/suggerimenti/<campo>` [libera] Completamento di una colonna di testo mentre si scrive ([q]): i nomi che AURA conosce e i valori già usati nella colonna.
+  - parametri: q, storico, altri
+  - permesso: secondo i dati:usa, patrimonio:usa
+- **patrimonio.superfici_sede** `GET /api/v1/patrimonio/sedi/<int:id_>/superfici` [libera] Tutte le superfici della sede presenti nel database, ciascuna con la definizione (scheda «Superfici»).
+  - permesso: secondo i dati:mostra, patrimonio:mostra
+- **patrimonio.tessera** `GET /api/v1/patrimonio/mappa/tessere/<fonte>/<int:z>/<int:x>/<int:y>.png` [libera]
+  - parametri: anno
+  - permesso: patrimonio:mostra, manutenzione:mostra, energia:mostra, prevenzione_incendi:mostra, bim:mostra
+- **patrimonio.visure_aggiorna** `POST /api/v1/patrimonio/visure/aggiorna` [libera] Chiede a visura-api l'esito delle richieste in coda e archivia i risultati completati nella cartella del catasto (JSON con richiesta e risposta).
+  - permesso: secondo i dati:usa, patrimonio:usa
+- **patrimonio.visure_registro** `GET /api/v1/patrimonio/visure/registro` [libera] Registro delle visure richieste (più recenti prima): chi, quando, immobile, esito. Filtri: `dal` (AAAA-MM-GG), `limite` (massimo 1000).
+  - parametri: limite, dal
+  - permesso: secondo i dati:usa, patrimonio:usa
+- **patrimonio.visure_scarica** `POST /api/v1/patrimonio/visure/scarica` [conferma] Accoda a visura-api le visure delle sedi scelte: {"tipo": "attuale"|"storica", "sede_ids": [...], "catasto": "F"|"T"|null}. Una richiesta per particella della tabella catasto (e per catasto).
+  - corpo: tipo, catasto, sede_ids
+  - permesso: secondo i dati:usa, patrimonio:usa
+- **patrimonio.visure_sedi** `GET /api/v1/patrimonio/visure/sedi` [libera] Sedi da visurare (filtri: f.ambito_id, f.comune_id, f.dismessa, f.tipo), con le particelle della tabella catasto e la data dell'ultima visura scaricata; dal 19/12/2026 (visure da SISTER, aura_visure_sister.md) anche ambito (id e numero), righe catasto valide e data dell'ultimo file archiviato per tipo di documento (`visure_documenti`).
+  - parametri: storico, q, altri
+  - permesso: secondo i dati:mostra, patrimonio:mostra
+- **patrimonio.visure_stato** `GET /api/v1/patrimonio/visure/stato` [libera] visura-api (configurato, raggiungibile, autenticato) e cartella del catasto.
+  - permesso: secondo i dati:mostra, patrimonio:mostra
+- **patrimonio.voci** `GET /api/v1/patrimonio/<tabella>/voci` [libera] id ed etichetta per i selettori e "Vai a scheda…" (q, f.<campo>, limite ≤ 5000).
+  - parametri: limite, storico, q, altri
+  - permesso: secondo i dati:mostra, patrimonio:mostra
+- **patrimonio.voci_contratti** `GET /api/v1/patrimonio/contratti/voci` [libera] id e nome dei contratti per la colonna «Contratto» delle tabelle di Prev. incendi: i contratti si vedono e si modificano nella loro voce, qui c'è solo la scelta.
+  - parametri: q
+  - permesso: prevenzione_incendi:mostra, contratti:mostra
+## patrimonio_cantieri
+
+- **patrimonio_cantieri.scadenze** `GET /api/v1/patrimonio/cantieri/scadenze` [libera] Cantieri dell'utente con la fine lavori prevista passata, da mostrare oggi (vuoto negli altri giorni).
+- **patrimonio_cantieri.visti** `POST /api/v1/patrimonio/cantieri/visti` [conferma] L'avviso è comparso: per questi cantieri non torna oggi, ma alla prossima data dovuta.
+  - corpo: cantieri* (elenco di oggetto {oggetto*, id*})
+## patrimonio_catasto
+
+- **patrimonio_catasto.catasto_popola** `POST /api/v1/patrimonio/catasto/popola` [conferma] Popola la tabella catasto con tutte le unità dell'ultimo elenco dell'ente (Visure → Leggi l'elenco).
+  - permesso: patrimonio.identifica:usa
+- **patrimonio_catasto.catasto_ricerca_avvia** `POST /api/v1/patrimonio/catasto/ricerca` [libera] {belfiore}: cerca adesso fogli e particelle del comune (qualche minuto); lo stato in `GET /catasto/ricerca`.
+  - corpo: belfiore
+  - permesso: patrimonio.identifica:usa
+- **patrimonio_catasto.catasto_ricerca_stato** `GET /api/v1/patrimonio/catasto/ricerca` [libera]
+  - permesso: patrimonio.identifica:mostra
+- **patrimonio_catasto.identifica_associa** `POST /api/v1/patrimonio/identifica/associa` [libera] {catasto_ids, sede_id}: le unità vanno sulla sede (associate), con le particelle nel contorno e i documenti.
+  - corpo: sede_id, catasto_ids
+  - permesso: patrimonio.identifica:usa
+- **patrimonio_catasto.identifica_chiedi_documento** `POST /api/v1/patrimonio/identifica/documento/<int:id_>` [conferma] Chiede al portale la planimetria (o la mappa) dell'unità con la sessione Visure aperta per conto dell'ente; l'app segue il lavoro (`GET /visure/lavori/<id>`) e poi apre il documento.
+  - parametri: tipo
+  - corpo: tipo
+  - permesso: patrimonio.identifica:usa
+- **patrimonio_catasto.identifica_controlli** `GET /api/v1/patrimonio/identifica/controlli` [libera] Incongruenze fra sedi e catasto (ognuna con tipo, testo, sede, unità e punto per la mappa).
+  - permesso: patrimonio.identifica:mostra
+- **patrimonio_catasto.identifica_dati** `GET /api/v1/patrimonio/identifica/dati` [libera] Sedi (non raggruppamenti, più le sedi di ambito NXXX) e unità valide del catasto, con luogo e stato.
+  - permesso: patrimonio.identifica:mostra
+- **patrimonio_catasto.identifica_dissocia** `POST /api/v1/patrimonio/identifica/dissocia` [conferma] {catasto_ids}: le unità tornano sulla sede di ambito del loro comune (da associare).
+  - corpo: catasto_ids
+  - permesso: patrimonio.identifica:usa
+- **patrimonio_catasto.identifica_documento** `GET /api/v1/patrimonio/identifica/documento/<int:id_>` [libera] Il PDF della planimetria (o della mappa) archiviato per l'unità; 404 con `richiedibile` se non c'è.
+  - parametri: tipo
+  - permesso: patrimonio.identifica:mostra
+- **patrimonio_catasto.identifica_forme** `GET /api/v1/patrimonio/identifica/forme` [libera] Forme delle particelle del catasto come FeatureCollection (proprietà: rif, belfiore, foglio, numero, ids delle unità, stato associata | proposta | da_associare | mista); `belfiori` (separati da virgola) per limitarle.
+  - parametri: belfiori
+  - permesso: patrimonio.identifica:mostra
+- **patrimonio_catasto.identifica_nuova_sede** `POST /api/v1/patrimonio/identifica/nuova_sede` [libera] {catasto_ids, codice, denominazione, tipo, categoria, possesso, comune_id, indirizzo, lat, lon}: crea la sede e le associa le unità.
+  - corpo: catasto_ids, codice, denominazione, tipo, indirizzo, categoria, possesso, comune_id, lat, lon
+  - permesso: patrimonio.identifica:usa
+- **patrimonio_catasto.identifica_nuova_sede_proposta** `GET /api/v1/patrimonio/identifica/nuova_sede` [libera] Valori proposti per una sede nuova dalle unità `catasto_ids` (stessa particella).
+  - parametri: catasto_ids
+  - permesso: patrimonio.identifica:mostra
+- **patrimonio_catasto.visure_catasto_ente** `POST /api/v1/patrimonio/visure/lavori/catasto_ente` [conferma] Scarico massivo: planimetrie dei fabbricati e mappe dei terreni di tutte le unità del catasto (`solo_mancanti` predefinito: solo quelle che non hanno ancora il documento in archivio).
+  - corpo: documenti, solo_mancanti
+  - permesso: secondo i dati:usa, patrimonio:usa
+## patrimonio_visure
+
+- **patrimonio_visure.accesso_apri** `POST /api/v1/patrimonio/visure/accesso` [a_mano] Apre la sessione nel servizio per l'utente corrente: {"canale": "sister" | "personale"}.
+  - corpo: canale
+  - permesso: secondo i dati:usa, patrimonio:usa
+- **patrimonio_visure.accesso_esci** `POST /api/v1/patrimonio/visure/accesso/esci` [a_mano] Esce dall'area riservata dell'Agenzia e chiude la sessione del servizio.
+  - permesso: secondo i dati:usa, patrimonio:usa
+- **patrimonio_visure.accesso_input** `POST /api/v1/patrimonio/visure/accesso/input` [a_mano] Clic, testo, tasti verso la pagina dell'Agenzia. Il corpo NON si registra mai (né log né registro).
+  - corpo: altri
+  - permesso: secondo i dati:usa, patrimonio:usa
+- **patrimonio_visure.accesso_schermo** `GET /api/v1/patrimonio/visure/accesso/schermo` [a_mano] Ultima schermata della pagina (image/jpeg, intestazione X-Schermo-N); con `dopo=n` aspetta fino a 10 s una schermata più nuova, altrimenti 204.
+  - parametri: dopo
+  - permesso: secondo i dati:usa, patrimonio:usa
+- **patrimonio_visure.accesso_stato** `GET /api/v1/patrimonio/visure/accesso` [libera] Sessione del servizio dell'utente corrente (o null).
+  - permesso: secondo i dati:usa, patrimonio:usa
+- **patrimonio_visure.archivio** `GET /api/v1/patrimonio/visure/archivio` [libera] File della cartella di una sede (`sede_id`) o della propria cartella di prova (`prove=1`), per sottocartella (aggiornata, storica, mappe), con l'indice.
+  - parametri: prove, sede_id
+  - permesso: secondo i dati:mostra, patrimonio:mostra
+- **patrimonio_visure.archivio_file** `GET /api/v1/patrimonio/visure/archivio/file` [libera] Un file della cartella `visure` (percorso relativo, confinato nella cartella; le cartelle di prova solo al loro utente).
+  - parametri: percorso, formato (xlsx|ods|csv), in_linea
+  - permesso: secondo i dati:mostra, patrimonio:mostra, patrimonio.visure:usa
+- **patrimonio_visure.elenco_ente_ultimo** `GET /api/v1/patrimonio/visure/elenco_ente` [libera] L'ultimo confronto dell'elenco dell'ente con il Catasto di AURA (o null).
+  - permesso: secondo i dati:mostra, patrimonio:mostra
+- **patrimonio_visure.lavori_crea** `POST /api/v1/patrimonio/visure/lavori` [conferma] Scarico per le sedi scelte (canale SISTER): {"sede_ids": [...], "documenti": [...], "catasto": ""|"F"|"T"}.
+  - corpo: documenti, catasto, sede_ids
+  - permesso: secondo i dati:usa, patrimonio:usa
+- **patrimonio_visure.lavori_crea_elenco_ente** `POST /api/v1/patrimonio/visure/lavori/elenco_ente` [conferma] 21/12/2026: elenco di tutti gli immobili dell'ente dalla Consultazione personale (accesso come incaricato dell'ente), senza documenti; a lavoro concluso il confronto con il Catasto di AURA (common/patrimonio/elenco_ente.py) va nella cartella `visure/_elenco_ente` (JSON e CSV).
+  - corpo: visure_soggetto, popola
+  - permesso: secondo i dati:usa, patrimonio:usa
+- **patrimonio_visure.lavori_crea_personale** `POST /api/v1/patrimonio/visure/lavori/personale` [conferma] Tutti gli immobili dell'utente dalla Consultazione personale (file in _prove/<utente>): {"documenti": [...]}.
+  - corpo: documenti
+  - permesso: secondo i dati:usa, patrimonio:usa
+- **patrimonio_visure.lavori_elenco** `GET /api/v1/patrimonio/visure/lavori` [libera]
+  - permesso: secondo i dati:mostra, patrimonio:mostra
+- **patrimonio_visure.lavori_ferma** `DELETE /api/v1/patrimonio/visure/lavori/<int:id_>` [conferma] Ferma il lavoro: prima copia i file già pronti, poi il servizio lo ferma e cancella i temporanei.
+  - permesso: secondo i dati:usa, patrimonio:usa
+- **patrimonio_visure.lavori_stato** `GET /api/v1/patrimonio/visure/lavori/<int:id_>` [libera] Stato del lavoro nel servizio; copia i file pronti nella cartella `visure` (idempotente); a lavoro concluso e tutto copiato il servizio cancella i suoi temporanei.
+  - permesso: secondo i dati:mostra, patrimonio:mostra
+- **patrimonio_visure.visure_servizio** `GET /api/v1/patrimonio/visure/servizio` [libera] Salute del servizio visure-sister e cartella `visure` (esiste, scrivibile).
+  - permesso: secondo i dati:mostra, patrimonio:mostra
+## performance
+
+- **performance.aggiorna_avanzamento** `PUT /api/v1/performance/elementi/<elemento_id>/avanzamento` [libera] Avanzamento di un'azione o misura, senza approvazione, per il responsabile della struttura, l'amministratore e l'approvatore: i valori rilevati degli indicatori (il completamento si calcola) o, senza indicatori, il completamento. Resta nello storico.
+  - corpo: completamento (intero), indicatori (elenco di oggetto {id*, rilevato, rilevato_data}), nota (testo)
+  - permesso: ruolo PERFORMANCE_RESPONSABILE, ruolo PERFORMANCE_APPROVATORE, ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+- **performance.aggiorna_elemento** `PUT /api/v1/performance/elementi/<elemento_id>` [libera] Impegno, scadenza, indicatori (se indicati), completamento (senza indicatori) e, per le azioni scritte (non prese dalla mappatura), la descrizione.
+  - corpo: descrizione (testo), impegno* (intero), completamento (intero), scadenza* (data), indicatori (elenco di oggetto {id, descrizione*, tipo, unita, partenza, target, target_data, verso, fonte}), nota (testo)
+  - permesso: ruolo PERFORMANCE_APPROVATORE, trasparenza.performance:usa se scrive
+- **performance.aggiorna_obiettivo** `PUT /api/v1/performance/obiettivi/<obiettivo_id>` [libera] Codice, titolo, descrizione, tipo e impegno (anno e struttura restano).
+  - corpo: codice (testo), titolo* (testo), descrizione (testo), tipo (OPERATIVO|FUNZIONAMENTO|MIGLIORAMENTO), impegno* (intero), nota (testo)
+  - permesso: ruolo PERFORMANCE_APPROVATORE, trasparenza.performance:usa se scrive
+- **performance.aggiorna_piao** `PUT /api/v1/performance/piao/<piao_id>` [conferma] Titolo, atto e stato: CHIUSO rende il PIAO in sola lettura, APERTO lo riapre.
+  - corpo: titolo* (testo), atto (testo), stato* (APERTO|CHIUSO), nota (testo)
+  - permesso: ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+- **performance.aggiorna_proposta** `PUT /api/v1/performance/proposte/<proposta_id>` [libera] Nuova versione dell'obiettivo proposto (intero) e nota, in bozza o restituita.
+  - corpo: dati (oggetto), nota (testo)
+  - permesso: ruolo PERFORMANCE_RESPONSABILE, ruolo PERFORMANCE_APPROVATORE, ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+- **performance.albero_mappatura** `GET /api/v1/performance/mappatura/albero` [libera] Ciò che si può portare nell'obiettivo da un processo (o da una sola attività): le radici nel catalogo (voce) delle attività, che diventano azioni, e delle misure. I rischi restano fuori dall'obiettivo.
+  - parametri: processo_id (testo), attivita_id (testo)
+  - permesso: ruolo PERFORMANCE_RESPONSABILE, ruolo PERFORMANCE_APPROVATORE, ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+- **performance.approva_proposta** `POST /api/v1/performance/proposte/<proposta_id>/approva` [a_mano] Applica la proposta agli obiettivi; con `forza` anche se l'obiettivo è cambiato dopo.
+  - corpo: motivazione (testo), forza (si_no)
+  - permesso: ruolo PERFORMANCE_APPROVATORE, trasparenza.performance:usa se scrive
+- **performance.catalogo** `GET /api/v1/performance/catalogo` [libera] Voci attive del catalogo della mappatura (attività o misure) da usare negli obiettivi (al massimo 200): prima le standard, poi quelle dell'ente.
+  - parametri: tipo (ATTIVITA|MISURA), testo (testo)
+  - permesso: ruolo PERFORMANCE_RESPONSABILE, ruolo PERFORMANCE_APPROVATORE, ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+- **performance.contesto** `GET /api/v1/performance/contesto` [libera] Cosa può fare l'utente: amministratore, approvatore (con le proposte da decidere) o responsabile, la sua struttura, le strutture visibili (None: tutte), se le misure della mappatura sono disponibili.
+  - permesso: ruolo PERFORMANCE_RESPONSABILE, ruolo PERFORMANCE_APPROVATORE, ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+- **performance.crea_elemento** `POST /api/v1/performance/obiettivi/<obiettivo_id>/elementi` [libera] Nuova azione (con la descrizione, o dal catalogo della mappatura) o misura (dal catalogo), con gli indicatori. Una voce del catalogo entra una volta sola nell'obiettivo.
+  - corpo: descrizione (testo), impegno* (intero), completamento (intero), scadenza* (data), indicatori (elenco di oggetto {id, descrizione*, tipo, unita, partenza, target, target_data, verso, fonte}), nota (testo), tipo* (AZIONE|MISURA), voce_id (testo), misura_id (testo), attivita_id (testo)
+  - permesso: ruolo PERFORMANCE_APPROVATORE, trasparenza.performance:usa se scrive
+- **performance.crea_obiettivo** `POST /api/v1/performance/obiettivi` [libera] Creazione diretta (approvatore); il responsabile propone (POST /proposte).
+  - corpo: codice (testo), titolo* (testo), descrizione (testo), tipo (OPERATIVO|FUNZIONAMENTO|MIGLIORAMENTO), impegno* (intero), nota (testo), piao_id* (testo), anno* (intero), struttura_id* (testo)
+  - permesso: ruolo PERFORMANCE_APPROVATORE, trasparenza.performance:usa se scrive
+- **performance.crea_piao** `POST /api/v1/performance/piao` [libera]
+  - corpo: anno_inizio* (intero), titolo* (testo), atto (testo)
+  - permesso: ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+- **performance.crea_proposta** `POST /api/v1/performance/proposte` [libera] Creazione e modifica nascono in bozza (la modifica con l'obiettivo com'è, da cambiare); l'eliminazione va subito all'approvatore.
+  - corpo: tipo* (CREA|MODIFICA|ELIMINA), obiettivo_id (testo), piao_id (testo), anno (intero), struttura_id (testo), dati (oggetto), nota (testo)
+  - permesso: ruolo PERFORMANCE_RESPONSABILE, ruolo PERFORMANCE_APPROVATORE, ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+- **performance.elenco_piao** `GET /api/v1/performance/piao` [libera] PIAO dell'ente, dal più recente.
+  - permesso: ruolo PERFORMANCE_RESPONSABILE, ruolo PERFORMANCE_APPROVATORE, ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+- **performance.elimina_elemento** `DELETE /api/v1/performance/elementi/<elemento_id>` [conferma]
+  - corpo: nota
+  - permesso: ruolo PERFORMANCE_APPROVATORE, trasparenza.performance:usa se scrive
+- **performance.elimina_obiettivo** `DELETE /api/v1/performance/obiettivi/<obiettivo_id>` [conferma] Elimina l'obiettivo con le sue azioni e misure (restano nello storico).
+  - corpo: nota
+  - permesso: ruolo PERFORMANCE_APPROVATORE, trasparenza.performance:usa se scrive
+- **performance.elimina_piao** `DELETE /api/v1/performance/piao/<piao_id>` [conferma] Solo un PIAO senza obiettivi (le proposte di creazione si perdono con il PIAO).
+  - permesso: ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+- **performance.importa_obiettivi** `POST /api/v1/performance/importazioni` [libera] Avvia la lettura degli obiettivi di performance dal PIAO o dal Piano della performance (file caricati o indirizzo di un documento): il worker la esegue a parti con l'LLM, che trascrive le schede degli obiettivi (common/performance/importazione.py). Il risultato si rivede con GET /<id> e si salva con POST /obiettivi/importati.
+  - corpo: url (testo), analizza_documenti (si_no), max_documenti (intero), segui_link (si_no), max_link (intero), descrizioni (oggetto), note (testo), data_adozione (testo), data_pubblicazione (testo)
+  - modulo: url (testo), analizza_documenti (si_no), max_documenti (intero), segui_link (si_no), max_link (intero), descrizioni (oggetto), note (testo), data_adozione (testo), data_pubblicazione (testo), dati
+  - file: file
+  - permesso: ruolo PERFORMANCE_APPROVATORE, trasparenza.performance:usa se scrive
+- **performance.importazione_obiettivi** `GET /api/v1/performance/importazioni/<lavoro_id>` [libera] Stato della lettura (con le parti lette) e, completata, gli obiettivi trovati nella forma di atti-pa per l'anno del PIAO: azioni con gli indicatori, la struttura proposta (la più simile a quella del documento) e l'obiettivo già presente con lo stesso codice o titolo.
+  - parametri: piao_id* (testo), anno* (intero)
+  - permesso: ruolo PERFORMANCE_APPROVATORE, trasparenza.performance:usa se scrive
+- **performance.invia_proposta** `POST /api/v1/performance/proposte/<proposta_id>/invia` [conferma] Invia all'approvatore la bozza, o la restituita corretta.
+  - corpo: nota (testo)
+  - permesso: ruolo PERFORMANCE_RESPONSABILE, ruolo PERFORMANCE_APPROVATORE, ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+- **performance.obiettivi** `GET /api/v1/performance/obiettivi` [libera] Obiettivi del PIAO (dell'anno, della struttura) visibili all'utente, con il riepilogo della struttura nell'anno e le proposte di nuovi obiettivi quando entrambi sono indicati.
+  - parametri: piao_id* (testo), anno (intero), struttura_id (testo)
+  - permesso: ruolo PERFORMANCE_RESPONSABILE, ruolo PERFORMANCE_APPROVATORE, ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+- **performance.obiettivo** `GET /api/v1/performance/obiettivi/<obiettivo_id>` [libera] Obiettivo con le azioni e le misure (per scadenza).
+  - permesso: ruolo PERFORMANCE_RESPONSABILE, ruolo PERFORMANCE_APPROVATORE, ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+- **performance.processi_e_attivita** `GET /api/v1/performance/mappatura` [libera] Processi e attività della mappatura dei rischi da cui copiare azioni e misure (al massimo 200): dal processo le sue attività e misure, dall'attività le sue misure.
+  - parametri: testo (testo), struttura_id (testo)
+  - permesso: ruolo PERFORMANCE_RESPONSABILE, ruolo PERFORMANCE_APPROVATORE, ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+- **performance.proposta** `GET /api/v1/performance/proposte/<proposta_id>` [libera] Proposta con l'obiettivo proposto, com'era, le differenze, i controlli e cosa può fare l'utente.
+  - permesso: ruolo PERFORMANCE_RESPONSABILE, ruolo PERFORMANCE_APPROVATORE, ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+- **performance.proposte** `GET /api/v1/performance/proposte` [libera] Proposte delle strutture visibili all'utente (l'approvatore le vede tutte), dalla più recente; le bozze solo a chi le può modificare (la sua struttura).
+  - parametri: piao_id (testo), stato (BOZZA|INVIATA|APPROVATA|RESPINTA|RESTITUITA|APERTE), struttura_id (testo)
+  - permesso: ruolo PERFORMANCE_RESPONSABILE, ruolo PERFORMANCE_APPROVATORE, ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+- **performance.respingi_proposta** `POST /api/v1/performance/proposte/<proposta_id>/respingi` [a_mano]
+  - corpo: motivazione (testo), forza (si_no)
+  - permesso: ruolo PERFORMANCE_APPROVATORE, trasparenza.performance:usa se scrive
+- **performance.restituisci_proposta** `POST /api/v1/performance/proposte/<proposta_id>/restituisci` [a_mano] Torna alla struttura, che la corregge e la reinvia (o la scarta).
+  - corpo: motivazione (testo), forza (si_no)
+  - permesso: ruolo PERFORMANCE_APPROVATORE, trasparenza.performance:usa se scrive
+- **performance.riepilogo** `GET /api/v1/performance/riepilogo` [libera] Per struttura e anno: obiettivi, impegno totale, completamento, obiettivi con le azioni e misure non al 100%, ritardi, azioni e misure senza indicatori, proposte in attesa. Solo le strutture visibili all'utente.
+  - parametri: piao_id* (testo), anno (intero)
+  - permesso: ruolo PERFORMANCE_RESPONSABILE, ruolo PERFORMANCE_APPROVATORE, ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+- **performance.ritira_proposta** `POST /api/v1/performance/proposte/<proposta_id>/ritira` [conferma] Ritira la proposta inviata e non ancora decisa: torna in bozza (l'eliminazione si annulla).
+  - permesso: ruolo PERFORMANCE_RESPONSABILE, ruolo PERFORMANCE_APPROVATORE, ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+- **performance.salva_obiettivi_importati** `POST /api/v1/performance/obiettivi/importati` [conferma] Crea gli obiettivi confermati dopo la revisione, con le azioni e gli indicatori, tutti insieme (se uno non va, nessuno si salva). Gli impegni partono da 0: si distribuiscono poi.
+  - corpo: piao_id* (testo), anno* (intero), obiettivi* (elenco di oggetto {struttura_id*, codice, titolo*, descrizione, tipo, elementi}), fonte (testo)
+  - permesso: ruolo PERFORMANCE_APPROVATORE, trasparenza.performance:usa se scrive
+- **performance.scarta_proposta** `DELETE /api/v1/performance/proposte/<proposta_id>` [conferma] Scarta una bozza o una proposta restituita.
+  - permesso: ruolo PERFORMANCE_RESPONSABILE, ruolo PERFORMANCE_APPROVATORE, ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+- **performance.storico_obiettivo** `GET /api/v1/performance/obiettivi/<obiettivo_id>/storico` [libera] Modifiche all'obiettivo, alle sue azioni e misure e ai loro indicatori, dalla più recente.
+  - permesso: ruolo PERFORMANCE_RESPONSABILE, ruolo PERFORMANCE_APPROVATORE, ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+- **performance.storico_piao** `GET /api/v1/performance/piao/<piao_id>/storico` [libera] Tutte le modifiche del PIAO, comprese quelle agli obiettivi eliminati (le ultime 1000).
+  - parametri: righe (tutte)
+  - permesso: ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+- **performance.voci_usate** `GET /api/v1/performance/voci` [libera] Visione d'insieme delle radici: le voci del catalogo (attività e misure) usate negli obiettivi del PIAO (dell'anno, se indicato) visibili all'utente, ognuna con gli obiettivi che la usano, impegno e completamento dell'azione o misura.
+  - parametri: piao_id* (testo), anno (intero)
+  - permesso: ruolo PERFORMANCE_RESPONSABILE, ruolo PERFORMANCE_APPROVATORE, ruolo PERFORMANCE_AMMINISTRATORE, trasparenza.performance:usa se scrive
+## prevenzione_albero
+
+- **prevenzione_albero.albero_adeguamento** `GET /api/v1/prevenzione-incendi/adeguamento/albero` [libera] Ambiti → sedi → strutture e attività soggette. tutte=1: anche gli edifici in uso senza attività.
+  - parametri: tutte
+  - permesso: prevenzione_incendi.adeguamento:mostra
+## prevenzione_documento
+
+- **prevenzione_documento.anteprima** `GET /api/v1/prevenzione-incendi/strategia/edizioni/<int:id_>/anteprima` [libera]
+  - permesso: secondo i dati:mostra, prevenzione_incendi:mostra
+- **prevenzione_documento.controlli** `GET /api/v1/prevenzione-incendi/strategia/edizioni/<int:id_>/controlli` [libera] Che cosa sistemare prima della firma. Un'edizione firmata non si controlla più: elenco vuoto.
+  - permesso: secondo i dati:mostra, prevenzione_incendi:mostra
+- **prevenzione_documento.edizioni** `GET /api/v1/prevenzione-incendi/strategia/edizioni` [libera]
+  - permesso: secondo i dati:mostra, prevenzione_incendi:mostra
+- **prevenzione_documento.firma** `POST /api/v1/prevenzione-incendi/strategia/edizioni/<int:id_>/firma` [a_mano] Segna l'edizione firmata e ne congela i blocchi. Con errori nei controlli serve `nonostante_errori`.
+  - corpo: data (data), nonostante_errori (si_no)
+  - permesso: secondo i dati:usa, prevenzione_incendi:usa
+- **prevenzione_documento.nuova** `POST /api/v1/prevenzione-incendi/strategia/edizioni` [libera] Edizione nuova in bozza, con i capitoli predefiniti o con i testi di un'altra (`da`).
+  - corpo: anno (intero), da (intero)
+  - permesso: secondo i dati:usa, prevenzione_incendi:usa
+- **prevenzione_documento.riapri** `POST /api/v1/prevenzione-incendi/strategia/edizioni/<int:id_>/riapri` [a_mano] Riporta in bozza un'edizione firmata: anteprima e Word tornano a seguire i dati.
+  - permesso: secondo i dati:usa, prevenzione_incendi:usa
+- **prevenzione_documento.vocabolario** `GET /api/v1/prevenzione-incendi/strategia/vocabolario` [libera] Segnaposto e tabelle che si possono usare nei testi, con la descrizione.
+  - permesso: secondo i dati:mostra, prevenzione_incendi:mostra
+- **prevenzione_documento.word** `GET /api/v1/prevenzione-incendi/strategia/edizioni/<int:id_>/word` [libera]
+  - permesso: secondo i dati:usa, prevenzione_incendi:usa
+## prevenzione_incendi
+
+- **prevenzione_incendi.calcola_squadra** `GET /api/v1/prevenzione-incendi/calcola-squadra` [libera] Calcolo della squadra con valori di prova (senza salvarli): altezza_ai, scale_protette, max_comparto, posti_letto, irai_full nella query string.
+  - parametri: altri
+  - permesso: prevenzione_incendi:mostra
+- **prevenzione_incendi.fasi_2015** `GET /api/v1/prevenzione-incendi/fasi-2015` [libera] Scadenze del piano di adeguamento antincendio del D.M. 19/3/2015 (con le proroghe).
+  - permesso: prevenzione_incendi:mostra
+- **prevenzione_incendi.riepilogo** `GET /api/v1/prevenzione-incendi/sedi/<int:sede_id>` [libera] Riepilogo antincendio della sede: dati, Comando VVF, classi RTV V.11, squadra (D.M. 19/3/2015, Titolo V), attività soggette con lo storico delle pratiche, posti letto proposti da SISEPS.
+  - permesso: prevenzione_incendi:mostra
+- **prevenzione_incendi.scadenze** `GET /api/v1/prevenzione-incendi/scadenze` [libera] Rinnovi periodici in scadenza (entro=giorni, predefinito 365; 0 = tutti), già scaduti compresi, e `senza_scadenza`: le attività attive di cui manca la data, che altrimenti non si vedrebbero.
+  - parametri: entro
+  - permesso: prevenzione_incendi:mostra
+## prevenzione_sgsa
+
+- **prevenzione_sgsa.finanziamenti** `GET /api/v1/prevenzione-incendi/programma/finanziamenti` [libera] Importo, impegnato (interventi collegati) e residuo di ogni finanziamento.
+  - permesso: prevenzione_incendi.programma:mostra
+- **prevenzione_sgsa.formazione** `GET /api/v1/prevenzione-incendi/sgsa/formazione` [libera] Edizioni e costi, previsti e svolti (anno: tutti se manca).
+  - parametri: anno
+  - permesso: prevenzione_incendi.squadra:mostra
+- **prevenzione_sgsa.piani** `GET /api/v1/prevenzione-incendi/sgsa/piani` [libera] Sedi soggette a SGSA senza piano di emergenza e piano più recente di ogni sede, con la nota delle verifiche.
+  - permesso: prevenzione_incendi.squadra:mostra
+- **prevenzione_sgsa.scadenze_legge** `GET /api/v1/prevenzione-incendi/riferimenti/scadenze-legge` [libera] Scadenze di legge da oggi in avanti, con i giorni che mancano.
+  - permesso: prevenzione_incendi.riferimenti:mostra
+- **prevenzione_sgsa.spese** `GET /api/v1/prevenzione-incendi/programma/spese` [libera] Spese del SGSA per anno, con quelle della formazione.
+  - permesso: prevenzione_incendi.programma:mostra
+- **prevenzione_sgsa.squadre** `GET /api/v1/prevenzione-incendi/sgsa/squadre` [libera] Addetti di squadra e di compartimento (ospedali, altre strutture, totale) e righe con la composizione che non torna.
+  - permesso: prevenzione_incendi.squadra:mostra
+## prevenzione_strategia
+
+- **prevenzione_strategia.fabbisogno** `GET /api/v1/prevenzione-incendi/fabbisogno` [libera] Interventi ancora da fare, sommati per scadenza di legge, struttura e ambito, divisi fra ospedali e territorio, accanto alle stime comunicate. Importi numerici, date ISO; `scadenza` nulla = nessuna scadenza di legge.
+  - permesso: secondo i dati:mostra, prevenzione_incendi:mostra
+- **prevenzione_strategia.importa** `POST /api/v1/prevenzione-incendi/strategia/importa` [libera] Carica la cartella Excel (`file`): anteprima; con `conferma=1` salva in una transazione sola le righe buone. Quelle scartate, con il motivo, e quelle con la sede da indicare restano nell'elenco e non fermano le altre.
+  - modulo: conferma
+  - file: file*
+  - permesso: prevenzione_incendi:mostra
+- **prevenzione_strategia.modello** `GET /api/v1/prevenzione-incendi/strategia/modello.xlsx` [libera] Cartella vuota da compilare, con un foglio per tabella (nessun dato dell'ente).
+  - permesso: prevenzione_incendi:mostra
+## procedimento
+
+- **procedimento.attivita** `GET /api/v1/procedimento/<int:contratto_id>/attivita` [libera]
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **procedimento.candidati** `GET /api/v1/procedimento/<int:contratto_id>/collegamenti/candidati` [libera] Incarichi professionali e servizi da collegare: prima quelli con lo stesso CUP, poi i più recenti.
+  - parametri: q
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **procedimento.certificato** `GET /api/v1/procedimento/<int:contratto_id>/certificato` [libera]
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **procedimento.collega** `POST /api/v1/procedimento/<int:contratto_id>/collegamenti` [libera]
+  - corpo: tipo_ruolo* (testo), contratto_id (intero), collega (testo), data_inizio (data), data_fine (data), compenso (numero o testo)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **procedimento.collegamenti** `GET /api/v1/procedimento/<int:contratto_id>/collegamenti` [libera]
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **procedimento.contratti** `GET /api/v1/procedimento/contratti` [libera] Tutti i contratti; `lavori`: quelli che si propongono nella scelta (gli altri si aprono dai collegamenti).
+  - permesso: procedimento:mostra
+- **procedimento.crea_cartella** `POST /api/v1/procedimento/<int:contratto_id>/fasi/<codice>/cartella` [libera]
+  - permesso: secondo i dati:usa, procedimento:usa
+- **procedimento.dettaglio_fase** `GET /api/v1/procedimento/<int:contratto_id>/fasi/<codice>` [libera]
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **procedimento.economico** `GET /api/v1/procedimento/<int:contratto_id>/economico` [libera]
+  - permesso: procedimento.riepilogo:mostra, contabilita.riepilogo:mostra
+- **procedimento.fasi** `GET /api/v1/procedimento/<int:contratto_id>/fasi` [libera]
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **procedimento.file** `GET /api/v1/procedimento/<int:contratto_id>/file` [libera]
+  - parametri: percorso
+  - permesso: procedimento:mostra
+- **procedimento.nuova_voce** `POST /api/v1/procedimento/<int:contratto_id>/economico/voci` [libera]
+  - corpo: tipo* (variante|modifica|opzione|sal|pagamento|anticipazione|revisione_prezzi|penale|altro), importo* (numero o testo), data (data), numero (testo), descrizione (testo)
+  - permesso: procedimento.riepilogo:usa, contabilita.riepilogo:usa
+- **procedimento.salva_certificato** `PUT /api/v1/procedimento/<int:contratto_id>/certificato` [libera]
+  - corpo: data_consegna (data), data_ultimazione (data), data_certificato (data), giorni_sospensione (intero), giorni_proroga (intero), importo_finale (numero o testo), tipo_certificato (cre|collaudo|verifica_conformita), esclusioni (oggetto)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **procedimento.scegli_fase** `PUT /api/v1/procedimento/<int:contratto_id>/fasi/<codice>` [libera] Sostituisce la scelta sulla fase (tutti i campi vuoti = torna alla regola). Cambiare la necessità chiede il motivo.
+  - corpo: necessaria (si_no), completata (si_no), motivo (testo)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **procedimento.scollega** `DELETE /api/v1/procedimento/<int:contratto_id>/collegamenti/<int:ruolo_id>` [conferma]
+  - permesso: secondo i dati:usa, procedimento:usa
+- **procedimento.togli_voce** `DELETE /api/v1/procedimento/<int:contratto_id>/economico/voci/<int:voce_id>` [conferma]
+  - permesso: procedimento.riepilogo:usa, contabilita.riepilogo:usa
+## procedimento_prezzi
+
+- **procedimento_prezzi.calcola** `POST /api/v1/procedimento/prezzi/adeguamento/calcola` [libera]
+  - corpo: righe* (elenco di oggetto {n*, codice, descrizione, um, quantita, prezzo, importo, data, sicurezza, categoria}), da_voce (intero), a_voce (intero), ribasso (testo), prezzi_ribassati (si_no), prezzario_id* (testo), offerte_entro (testo), periodo_dal (testo), periodo_al (testo), gia_riconosciuto (testo), scelte (oggetto), copertura (oggetto)
+  - permesso: procedimento.revisione:mostra, contabilita.revisione:mostra
+- **procedimento_prezzi.documento** `GET /api/v1/procedimento/prezzi/adeguamento/<id_>/documento` [libera] Prospetto (`formato` = pdf, xlsx, ods) o le sole righe (csv).
+  - parametri: formato, anteprima
+  - permesso: procedimento.revisione:usa, contabilita.revisione:usa
+- **procedimento_prezzi.elenco** `GET /api/v1/procedimento/prezzi/adeguamento/contratto/<int:contratto_id>` [libera]
+  - permesso: procedimento.revisione:mostra, contabilita.revisione:mostra
+- **procedimento_prezzi.elimina** `DELETE /api/v1/procedimento/prezzi/adeguamento/<id_>` [conferma]
+  - permesso: procedimento.revisione:usa, contabilita.revisione:usa
+- **procedimento_prezzi.importa_indici** `POST /api/v1/procedimento/prezzi/indici/importa` [libera]
+  - file: file*
+  - permesso: procedimento.revisione:usa, contabilita.revisione:usa
+- **procedimento_prezzi.importo** `POST /api/v1/procedimento/prezzi/importo` [libera] Importo del periodo ai prezzi di contratto, dalle righe di un file: la base della revisione.
+  - corpo: righe* (elenco di oggetto {n*, codice, descrizione, um, quantita, prezzo, importo, data, sicurezza, categoria}), da_voce (intero), a_voce (intero), ribasso (testo), prezzi_ribassati (si_no)
+  - permesso: procedimento.revisione:mostra, contabilita.revisione:mostra
+- **procedimento_prezzi.indici** `GET /api/v1/procedimento/prezzi/indici` [libera] Tutti gli indici noti: quelli dell'ente prevalgono su quelli di AURA. `valori` = {tol: {mese: valore}}.
+  - permesso: procedimento.revisione:mostra, contabilita.revisione:mostra
+- **procedimento_prezzi.leggi** `GET /api/v1/procedimento/prezzi/adeguamento/<id_>` [libera]
+  - permesso: procedimento.revisione:mostra, contabilita.revisione:mostra
+- **procedimento_prezzi.leggi_file** `POST /api/v1/procedimento/prezzi/file` [libera] Le lavorazioni di un `file`; `opzioni` JSON: {mappa: {colonna: campo}, foglio}. Il file non si archivia.
+  - modulo: opzioni
+  - file: file*
+  - permesso: procedimento.revisione:mostra, contabilita.revisione:mostra
+- **procedimento_prezzi.modifica** `PUT /api/v1/procedimento/prezzi/adeguamento/<id_>` [libera]
+  - corpo: titolo* (testo), sal_numero (intero), nome_file (testo), note (testo), dati* (oggetto {righe*, da_voce, a_voce, ribasso, prezzi_ribassati, prezzario_id*, offerte_entro, periodo_dal, periodo_al, gia_)
+  - permesso: procedimento.revisione:usa, contabilita.revisione:usa
+- **procedimento_prezzi.nuovo** `POST /api/v1/procedimento/prezzi/adeguamento/contratto/<int:contratto_id>` [libera]
+  - corpo: titolo* (testo), sal_numero (intero), nome_file (testo), note (testo), dati* (oggetto {righe*, da_voce, a_voce, ribasso, prezzi_ribassati, prezzario_id*, offerte_entro, periodo_dal, periodo_al, gia_)
+  - permesso: procedimento.revisione:usa, contabilita.revisione:usa
+- **procedimento_prezzi.regole** `GET /api/v1/procedimento/prezzi/regole` [libera] Che cosa si applica: `offerte` = termine delle offerte (adeguamento), `avvio` = avvio della procedura (revisione), `lavori` = 0 per servizi e forniture.
+  - parametri: offerte, lavori, avvio
+  - permesso: procedimento.revisione:mostra, contabilita.revisione:mostra
+- **procedimento_prezzi.scrivi_indice** `PUT /api/v1/procedimento/prezzi/indici` [libera]
+  - corpo: tol* (intero), mese* (testo), valore* (numero o testo)
+  - permesso: procedimento.revisione:usa, contabilita.revisione:usa
+## protocollo
+
+- **protocollo.cerca** `GET /api/v1/protocollo/cerca` [libera]
+  - parametri: anno, numero
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **protocollo.leggi_impostazioni** `GET /api/v1/protocollo/impostazioni` [libera]
+  - permesso: secondo i dati:usa, archivi:usa
+- **protocollo.prova** `POST /api/v1/protocollo/prova` [libera] Legge il WSDL (operazioni offerte) e, se indicato, un numero di protocollo noto. Del numero si riferisce solo la data.
+  - corpo: anno (intero), numero (intero)
+  - permesso: secondo i dati:usa, archivi:usa
+- **protocollo.salva_impostazioni** `PUT /api/v1/protocollo/impostazioni` [a_mano]
+  - corpo: attivo (si_no), url (testo), utente (testo), ruolo (testo), codice_amministrazione (testo), codice_aoo (testo), cid (testo)
+  - permesso: secondo i dati:usa, archivi:usa
+- **protocollo.stato** `GET /api/v1/protocollo/stato` [libera]
+  - permesso: secondo i dati:mostra, procedimento:mostra
+## registro_ia
+
+- **registro_ia.cambia_conservazione** `PUT /api/v1/registro-ia/conservazione` [a_mano]
+  - corpo: giorni (intero)
+  - permesso: ruolo ADMIN
+- **registro_ia.conservazione** `GET /api/v1/registro-ia/conservazione` [libera]
+  - permesso: ruolo ADMIN
+- **registro_ia.elenco** `GET /api/v1/registro-ia` [libera]
+  - parametri: utente (testo), funzione (testo), destinazione (interno|esterno), esito (riuscito|errore|rifiutato|in_attesa|segnalato), oggetto (testo), oggetto_id (testo), dal (data), al (data), pagina (intero)
+  - permesso: ruolo ADMIN
+- **registro_ia.esporta** `GET /api/v1/registro-ia/esporta` [libera]
+  - parametri: utente (testo), funzione (testo), destinazione (interno|esterno), esito (riuscito|errore|rifiutato|in_attesa|segnalato), oggetto (testo), oggetto_id (testo), dal (data), al (data), pagina (intero), formato (xlsx|ods|csv)
+  - permesso: ruolo ADMIN
+- **registro_ia.riepilogo** `GET /api/v1/registro-ia/riepilogo` [libera] Conteggi nel periodo (con gli stessi filtri dell'elenco, pagina esclusa).
+  - parametri: utente (testo), funzione (testo), destinazione (interno|esterno), esito (riuscito|errore|rifiutato|in_attesa|segnalato), oggetto (testo), oggetto_id (testo), dal (data), al (data), pagina (intero)
+  - permesso: ruolo ADMIN
+## relazioni
+
+- **relazioni.esporta** `POST /api/v1/relazioni/esporta` [libera] La bozza rivista (titoli, testi, tabelle) in DOCX o ODT.
+  - corpo: titolo* (testo), sottotitolo (testo), formato (docx|odt), sezioni* (elenco di oggetto {titolo*, testo, tabelle})
+  - permesso: trasparenza.anticorruzione:usa, trasparenza.performance:usa
+- **relazioni.relazione** `GET /api/v1/relazioni/<tipo>` [libera] Sezioni della relazione con i dati e le tabelle calcolati (senza testo).
+  - parametri: anno (intero), piao_id (testo)
+- **relazioni.testo** `POST /api/v1/relazioni/<tipo>/testo` [libera] Testo di una sezione scritto dal modello dai soli dati della sezione, con i numeri che nei dati non compaiono (da verificare).
+  - corpo: anno (intero), piao_id (testo), sezione* (testo)
+  - permesso: secondo i dati:usa se scrive, trasparenza:usa se scrive
+- **relazioni.tipi** `GET /api/v1/relazioni` [libera] Relazioni che l'utente può preparare.
+## ricerca_documenti
+
+- **ricerca_documenti.cerca** `GET /api/v1/documenti/cerca` [libera]
+  - parametri: ambito, contratto_id, fase, documento_id, testo, offset, limite
+  - permesso: atti:mostra
+- **ricerca_documenti.contratti** `GET /api/v1/documenti/contratti` [libera] Contratti con documenti visibili: [{id, etichetta, documenti}], i più recenti prima.
+  - permesso: atti:mostra
+- **ricerca_documenti.copertura** `GET /api/v1/documenti/copertura` [libera]
+  - parametri: ambito, contratto_id, fase, documento_id
+  - permesso: atti:mostra
+- **ricerca_documenti.testo** `GET /api/v1/documenti/<documento_id>/testo` [libera]
+  - parametri: pagina
+  - permesso: atti:mostra
+## ricerche
+
+- **ricerche.ambiti** `GET /api/v1/ricerche/ambiti` [libera]
+  - permesso: ruolo ANALISI_RICERCHE, strumenti.feedback:usa se scrive
+- **ricerche.elenco_feedback** `GET /api/v1/ricerche/feedback` [libera]
+  - parametri: da (data), a (data), ambito (testo), pubblica (si_no), gestite (si_no), utile (si_no), tipo (RICERCA|SCHEDA|ACCESSIBILITA)
+  - permesso: ruolo ANALISI_RICERCHE, strumenti.feedback:usa se scrive
+- **ricerche.esporta_feedback** `GET /api/v1/ricerche/esporta/feedback` [libera]
+  - parametri: da (data), a (data), ambito (testo), pubblica (si_no), gestite (si_no), utile (si_no), tipo (RICERCA|SCHEDA|ACCESSIBILITA), formato (xlsx|ods|csv)
+  - permesso: ruolo ANALISI_RICERCHE, strumenti.feedback:usa se scrive, strumenti.feedback:usa
+- **ricerche.esporta_senza_risposta** `GET /api/v1/ricerche/esporta/senza-risposta` [libera]
+  - parametri: da (data), a (data), ambito (testo), pubblica (si_no), gestite (si_no), formato (xlsx|ods|csv)
+  - permesso: ruolo ANALISI_RICERCHE, strumenti.feedback:usa se scrive, strumenti.feedback:usa
+- **ricerche.feedback** `POST /api/v1/ricerche/feedback` [libera]
+  - corpo: ambito* (testo), tipo* (RICERCA|SCHEDA|ACCESSIBILITA), ricerca_id (testo), riferimento_id (testo), riferimento (testo), utile* (si_no), commento (testo), contatto (testo)
+- **ricerche.gestisci_feedback** `PUT /api/v1/ricerche/feedback/<feedback_id>/gestione` [libera]
+  - corpo: nota (testo)
+  - permesso: ruolo ANALISI_RICERCHE, strumenti.feedback:usa se scrive
+- **ricerche.gestisci_gruppo** `PUT /api/v1/ricerche/senza-risposta/gestione` [conferma] Segna gestite le ricerche del gruppo ancora da gestire, con una nota (es. "aggiunta la parola morosità alla descrizione"). Le ricerche successive ricompaiono da gestire.
+  - corpo: nota (testo), ambito* (testo), chiave* (testo)
+  - permesso: ruolo ANALISI_RICERCHE, strumenti.feedback:usa se scrive
+- **ricerche.registro** `POST /api/v1/ricerche/registro` [libera] Ricerca conclusa di un utente interno (senza il suo nome).
+  - corpo: ambito* (testo), testo* (testo), risultati* (intero), esito* (TROVATA|NESSUN_RISULTATO|RISULTATI_DEBOLI|NON_APERTI), posizione (intero), semantica (si_no)
+- **ricerche.riepilogo** `GET /api/v1/ricerche/riepilogo` [libera] Per mese: ricerche, trovate, senza risposta, feedback utili e non utili; e le schede con più feedback negativi.
+  - parametri: da (data), a (data), ambito (testo), pubblica (si_no), gestite (si_no)
+  - permesso: ruolo ANALISI_RICERCHE, strumenti.feedback:usa se scrive
+- **ricerche.senza_risposta** `GET /api/v1/ricerche/senza-risposta` [libera]
+  - parametri: da (data), a (data), ambito (testo), pubblica (si_no), gestite (si_no)
+  - permesso: ruolo ANALISI_RICERCHE, strumenti.feedback:usa se scrive
+## riservatezza
+
+- **riservatezza.cambia_modalita** `PUT /api/v1/riservatezza/modalita` [a_mano]
+  - corpo: modalita* (rigida|bilanciata|aperta)
+  - permesso: ruolo ADMIN
+- **riservatezza.cambia_pseudonimi** `PUT /api/v1/riservatezza/pseudonimi` [a_mano]
+  - corpo: attiva* (si_no)
+  - permesso: ruolo ADMIN
+- **riservatezza.prova** `POST /api/v1/riservatezza/prova` [libera] Cosa trova il riconoscitore nel testo e cosa deciderebbe ogni modalità (nulla si salva).
+  - corpo: testo* (testo)
+  - permesso: amministrazione.riservatezza:mostra
+- **riservatezza.prova_pseudonimi** `POST /api/v1/riservatezza/prova-pseudonimi` [libera] Il testo come lo riceverebbe il modello esterno, con i segnaposto (nulla si salva, nulla si invia). Usa il riconoscitore e i nomi indicati; il modello interno (RISERVATEZZA_PSEUDONIMI_MODELLO) qui non si chiama.
+  - corpo: testo* (testo), nomi (elenco di testo)
+  - permesso: amministrazione.riservatezza:mostra
+- **riservatezza.stato** `GET /api/v1/riservatezza` [libera]
+  - permesso: amministrazione.riservatezza:mostra
+- **riservatezza.uscite** `GET /api/v1/riservatezza/uscite` [libera]
+  - parametri: esito (consenti|chiedi|blocca|confermato), tipo (LLM|MCP|HTTP), giorni (intero), limite (intero)
+  - permesso: amministrazione.riservatezza:mostra
+## siseps
+
+- **siseps.abbina** `POST /api/v1/siseps/strutture/<struttura_id>/sedi` [libera]
+  - corpo: sede_id* (intero)
+  - permesso: secondo i dati:usa, archivi:usa
+- **siseps.aggiorna_ora** `POST /api/v1/siseps/aggiorna` [libera]
+  - permesso: secondo i dati:usa, archivi:usa
+- **siseps.conferma** `PUT /api/v1/siseps/abbinamenti/<abbinamento_id>` [conferma]
+  - corpo: confermato (si_no)
+  - permesso: secondo i dati:usa, archivi:usa
+- **siseps.proponi** `POST /api/v1/siseps/proponi` [libera]
+  - permesso: secondo i dati:usa, archivi:usa
+- **siseps.salva_impostazioni** `PUT /api/v1/siseps/impostazioni` [conferma]
+  - corpo: attivo (si_no), azienda (testo), anni (intero)
+  - permesso: secondo i dati:usa, archivi:usa
+- **siseps.sedi** `GET /api/v1/siseps/sedi` [libera]
+  - permesso: archivi:mostra
+- **siseps.stato** `GET /api/v1/siseps/stato` [libera]
+  - permesso: archivi:mostra
+- **siseps.strutture** `GET /api/v1/siseps/strutture` [libera]
+  - permesso: archivi:mostra
+- **siseps.togli** `DELETE /api/v1/siseps/abbinamenti/<abbinamento_id>` [conferma]
+  - permesso: secondo i dati:usa, archivi:usa
+## specialistica
+
+- **specialistica.aggiorna** `POST /api/v1/specialistica/aggiorna` [libera]
+  - permesso: archivi.argomenti:usa
+- **specialistica.aggiungi_fonte** `POST /api/v1/specialistica/argomenti/<codice>/fonti` [libera]
+  - corpo: tipo* (testo), estremi* (testo), titolo (testo), breve (testo), urn (testo), celex (testo), url (testo), fonte (testo), stato (vigente|abrogato|da_verificare), sostituito_da (testo), etichette (elenco di testo), chiave (testo), data (testo), note (testo), ambito (nazionale|ue|regionale), regione (testo), scadenza (testo), apertura (testo), destinatari (elenco di testo), stato_bando (aperto|chiuso|in_arrivo), programma (testo), dotazione (testo)
+  - permesso: archivi.argomenti:usa
+- **specialistica.applica_server** `POST /api/v1/specialistica/server/applica` [conferma] Scarica lo zip della versione disponibile e lo importa come pacchetto (azioni proposte).
+  - permesso: archivi.argomenti:usa
+- **specialistica.argomenti** `GET /api/v1/specialistica/argomenti` [libera]
+  - parametri: regione
+  - permesso: atti.assistente:mostra, archivi.argomenti:mostra
+- **specialistica.controlla_server** `POST /api/v1/specialistica/server/controlla` [libera]
+  - permesso: archivi.argomenti:usa
+- **specialistica.fonti** `GET /api/v1/specialistica/argomenti/<codice>/fonti` [libera]
+  - parametri: tipo, stato, ambito, regione, q
+  - permesso: atti.assistente:mostra, archivi.argomenti:mostra
+- **specialistica.imposta_impostazioni** `PUT /api/v1/specialistica/impostazioni` [conferma]
+  - corpo: regione* (testo)
+  - permesso: archivi.argomenti:usa
+- **specialistica.imposta_ricerca_web** `PUT /api/v1/specialistica/ricerca-web` [a_mano]
+  - corpo: provider (nessuno|brave|tavily|anthropic|searxng), chiave (testo), indirizzo (testo), chiave_searxng (testo), domini_preferiti (elenco di testo), max_risultati (intero)
+  - permesso: archivi.ricerca_web:usa
+- **specialistica.imposta_server** `PUT /api/v1/specialistica/server` [conferma]
+  - corpo: url (testo)
+  - permesso: archivi.argomenti:usa
+- **specialistica.leggi_impostazioni** `GET /api/v1/specialistica/impostazioni` [libera]
+  - permesso: archivi.argomenti:mostra, archivi.ricerca_web:mostra, atti.assistente:mostra
+- **specialistica.leggi_ricerca_web** `GET /api/v1/specialistica/ricerca-web` [libera]
+  - permesso: archivi.ricerca_web:mostra
+- **specialistica.leggi_server** `GET /api/v1/specialistica/server` [libera]
+  - permesso: archivi.argomenti:mostra, archivi.ricerca_web:mostra, atti.assistente:mostra
+- **specialistica.modifica_fonte** `PUT /api/v1/specialistica/fonti/<fonte_id>` [libera]
+  - corpo: tipo (testo), estremi (testo), titolo (testo), breve (testo), urn (testo), celex (testo), url (testo), fonte (testo), stato (vigente|abrogato|da_verificare), sostituito_da (testo), etichette (elenco di testo), data (testo), note (testo), confermata (si_no), ambito (nazionale|ue|regionale), regione (testo), scadenza (testo), apertura (testo), destinatari (elenco di testo), stato_bando (aperto|chiuso|in_arrivo), programma (testo), dotazione (testo)
+  - permesso: archivi.argomenti:usa
+- **specialistica.prova_ricerca_web** `POST /api/v1/specialistica/ricerca-web/prova` [libera]
+  - corpo: domanda* (testo)
+  - permesso: archivi.ricerca_web:usa
+- **specialistica.regioni** `GET /api/v1/specialistica/regioni` [libera]
+  - permesso: atti.assistente:mostra, archivi.argomenti:mostra
+- **specialistica.stato** `GET /api/v1/specialistica/stato` [libera]
+  - permesso: archivi.argomenti:mostra, archivi.ricerca_web:mostra, atti.assistente:mostra
+- **specialistica.togli_fonte** `DELETE /api/v1/specialistica/fonti/<fonte_id>` [conferma]
+  - permesso: archivi.argomenti:usa
+## stato_servizi
+
+- **stato_servizi.stato_servizi** `GET /api/v1/stato-servizi` [libera] Stato dei servizi da cui dipende AURA. `?forza=1`: rifà i controlli anche se l'ultimo ha meno di 30 secondi.
+  - parametri: forza
+  - permesso: amministrazione.stato_servizi:mostra
+## strumenti
+
+- **strumenti.elenco_conversioni** `GET /api/v1/strumenti/conversioni` [libera] Le conversioni dell'utente (dell'ultimo giorno), dalla più recente.
+  - permesso: strumenti.da_pdf:usa se scrive
+- **strumenti.elimina_conversione** `DELETE /api/v1/strumenti/conversioni/<lavoro_id>` [conferma] Elimina la conversione e i suoi file (anche in corso: il risultato non verrà salvato).
+  - permesso: strumenti.da_pdf:usa se scrive
+- **strumenti.nuova_conversione** `POST /api/v1/strumenti/conversioni` [libera] Carica un PDF (anche firmato .p7m) da rendere modificabile: campo "file", parametro "formato" (docx o odt, predefinito docx). Risponde 202 con il lavoro in coda.
+  - parametri: formato
+  - modulo: formato
+  - file: file*
+  - permesso: strumenti.da_pdf:usa se scrive
+- **strumenti.scarica_conversione** `GET /api/v1/strumenti/conversioni/<lavoro_id>/file` [libera] Il documento prodotto.
+  - permesso: strumenti.da_pdf:usa se scrive, strumenti.da_pdf:usa
+- **strumenti.stato_conversione** `GET /api/v1/strumenti/conversioni/<lavoro_id>` [libera]
+  - permesso: strumenti.da_pdf:usa se scrive
+## strumenti_mcp
+
+- **strumenti_mcp.aggiorna** `POST /api/v1/strumenti-mcp/server/<server_id>/strumenti/aggiorna` [conferma]
+  - permesso: ruolo ADMIN
+- **strumenti_mcp.approva** `POST /api/v1/strumenti-mcp/richieste/<richiesta_id>/approva` [a_mano] Esegue l'azione approvata (solo chi l'ha generata, una volta sola): 200 con la richiesta in stato «eseguita» o «fallita» (con il motivo); 404 se non è dell'utente; 409 se già decisa o scaduta.
+- **strumenti_mcp.modifica** `PUT /api/v1/strumenti-mcp/strumenti/<strumento_id>` [a_mano]
+  - corpo: classificazione (lettura|scrittura), attivo (si_no)
+  - permesso: ruolo ADMIN
+- **strumenti_mcp.richiesta** `GET /api/v1/strumenti-mcp/richieste/<richiesta_id>` [libera]
+- **strumenti_mcp.richieste** `GET /api/v1/strumenti-mcp/richieste` [libera] Le richieste dell'utente collegato: in attesa (predefinito) o tutte le recenti (`tutte=1`).
+  - parametri: tutte
+- **strumenti_mcp.rifiuta** `POST /api/v1/strumenti-mcp/richieste/<richiesta_id>/rifiuta` [a_mano]
+- **strumenti_mcp.strumenti** `GET /api/v1/strumenti-mcp/server/<server_id>/strumenti` [libera]
+  - permesso: archivi:mostra
+## tabelle
+
+- **tabelle.scarica** `POST /api/v1/tabelle/scarica` [libera]
+  - corpo: voce* (testo), titolo* (testo), formato* (xlsx|ods|csv), intestazioni* (elenco di testo), righe* (elenco di elenco), persone (si_no)
+## trasparenza
+
+- **trasparenza.aggiorna_documento** `PUT /api/v1/trasparenza/documenti/<documento_id>` [libera]
+  - corpo: descrizione* (testo), html* (testo), tipo (SCHEDA|ANALISI|VERBALE), dati_schema (oggetto)
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.aggiorna_procedimento** `PUT /api/v1/trasparenza/procedimenti/<procedimento_id>` [libera]
+  - corpo: denominazione* (testo), descrizione (testo), termine_conclusione (testo), norma_riferimento (testo), struttura_id (testo), art35 (oggetto {tipologia, uff_resp_struttura_id, uff_finale_struttura_id, istanza_di_parte, ist_struttura_id, ist_modulistica,)
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.aggiorna_pubblicazione_procedimenti** `PUT /api/v1/trasparenza/procedimenti/pubblicazione` [conferma]
+  - corpo: procedimenti_attiva* (si_no)
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.crea_procedimento** `POST /api/v1/trasparenza/procedimenti` [libera] Nuovo procedimento (codice P.n assegnato dal sistema), solo senza l'anticorruzione.
+  - corpo: denominazione* (testo), descrizione (testo), termine_conclusione (testo), norma_riferimento (testo), struttura_id (testo), art35 (oggetto {tipologia, uff_resp_struttura_id, uff_finale_struttura_id, istanza_di_parte, ist_struttura_id, ist_modulistica,)
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.documento** `GET /api/v1/trasparenza/documenti/<documento_id>` [libera]
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.elenco_documenti** `GET /api/v1/trasparenza/documenti` [libera] Documenti dell'utente; per l'amministratore quelli di tutto l'ente.
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.elenco_lavori** `GET /api/v1/trasparenza/lavori` [libera] Lavori dell'utente degli ultimi GIORNI_LAVORI giorni, dal più recente, senza il risultato (?tipo=ANALISI o ESTRAZIONE, di norma le analisi).
+  - parametri: tipo
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.elimina_documento** `DELETE /api/v1/trasparenza/documenti/<documento_id>` [conferma]
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.elimina_lavoro** `DELETE /api/v1/trasparenza/lavori/<lavoro_id>` [conferma] Toglie il lavoro dall'elenco, con i file caricati che restano (in coda o non riuscito); se è ancora in coda lo annulla. Un lavoro in corso si toglie solo quando è concluso.
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.elimina_procedimento** `DELETE /api/v1/trasparenza/procedimenti/<procedimento_id>` [conferma] Solo se non è un'attività della mappatura dell'anticorruzione (avuta in passato).
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.esporta** `POST /api/v1/trasparenza/esporta` [libera]
+  - corpo: html* (testo), nome (testo), formato (pdf|docx)
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.esporta_scheda** `POST /api/v1/trasparenza/schede/esporta` [libera] Dati della scheda (quelli del form, non l'HTML ritoccato nell'editor) in formato aperto: ?formato=json|xml|csv; il nome del file da ?nome=.
+  - parametri: formato, nome
+  - corpo: pdf_type, altri
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.genera_scheda** `POST /api/v1/trasparenza/schede` [libera] Documento da pubblicare generato dai dati del form di uno schema, validati qui.
+  - corpo: pdf_type, altri
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.importa_procedimenti** `POST /api/v1/trasparenza/procedimenti/importazioni` [libera] Lettura dei procedimenti dal sito o da documenti, come nella mappatura (solo senza l'anticorruzione); il risultato si rivede con GET /<id> e si salva con le API qui sopra.
+  - corpo: url (testo), analizza_documenti (si_no), max_documenti (intero), segui_link (si_no), max_link (intero), descrizioni (oggetto), note (testo), data_adozione (testo), data_pubblicazione (testo)
+  - modulo: url (testo), analizza_documenti (si_no), max_documenti (intero), segui_link (si_no), max_link (intero), descrizioni (oggetto), note (testo), data_adozione (testo), data_pubblicazione (testo), dati
+  - file: file
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.importazione_procedimenti** `GET /api/v1/trasparenza/procedimenti/importazioni/<lavoro_id>` [libera]
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.lavoro** `GET /api/v1/trasparenza/lavori/<lavoro_id>` [libera] Stato del lavoro e, se completato, il risultato. Solo per chi l'ha avviato.
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.nuova_analisi** `POST /api/v1/trasparenza/analisi` [libera] Analisi con l'LLM di una pagina o di documenti rispetto a uno schema o a un suo controllo; il report arriva con il lavoro (GET /lavori/<id>).
+  - corpo: url (testo), analizza_documenti (si_no), max_documenti (intero), segui_link (si_no), max_link (intero), descrizioni (oggetto), note (testo), data_adozione (testo), data_pubblicazione (testo), controllo* (testo)
+  - modulo: url (testo), analizza_documenti (si_no), max_documenti (intero), segui_link (si_no), max_link (intero), descrizioni (oggetto), note (testo), data_adozione (testo), data_pubblicazione (testo), controllo* (testo), dati
+  - file: file
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.nuova_estrazione** `POST /api/v1/trasparenza/estrazioni` [libera] Dati per precompilare il form di uno schema, estratti da una pagina o da documenti.
+  - corpo: url (testo), analizza_documenti (si_no), max_documenti (intero), segui_link (si_no), max_link (intero), descrizioni (oggetto), note (testo), data_adozione (testo), data_pubblicazione (testo), schema_id* (testo), variante (testo)
+  - modulo: url (testo), analizza_documenti (si_no), max_documenti (intero), segui_link (si_no), max_link (intero), descrizioni (oggetto), note (testo), data_adozione (testo), data_pubblicazione (testo), schema_id* (testo), variante (testo), dati
+  - file: file
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.procedimenti** `GET /api/v1/trasparenza/procedimenti` [libera] Procedimenti dell'ente per codice, con i dati dell'art. 35 mancanti.
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.procedimenti_mappatura** `GET /api/v1/trasparenza/procedimenti-mappatura` [libera] Procedimenti del catalogo (condiviso con l'anticorruzione, common/procedimenti.py) nel formato della sezione PROCEDIMENTI dello schema ART_35, da importare nella scheda (con i dati mancanti).
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.procedimento** `GET /api/v1/trasparenza/procedimenti/<procedimento_id>` [libera]
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.pubblicazione_procedimenti** `GET /api/v1/trasparenza/procedimenti/pubblicazione` [libera] Se i procedimenti si gestiscono con l'iter dell'anticorruzione e se la loro pagina pubblica è accesa (la accende anche il RPCT).
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.riprova_lavoro** `POST /api/v1/trasparenza/lavori/<lavoro_id>/riprova` [libera] Rimette in coda un lavoro non riuscito, con la stessa richiesta (controllo, fonte, note, date e file caricati, che restano finché il lavoro non riesce).
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.salva_documento** `POST /api/v1/trasparenza/documenti` [libera]
+  - corpo: descrizione* (testo), html* (testo), tipo (SCHEDA|ANALISI|VERBALE), dati_schema (oggetto)
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.schemi** `GET /api/v1/trasparenza/schemi` [libera] Definizioni degli schemi, con cui l'app costruisce i form.
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+- **trasparenza.verbale** `POST /api/v1/trasparenza/verbale` [libera] Verbale di validazione seguito dai documenti scelti, nell'ordine indicato.
+  - corpo: documenti (elenco di testo)
+  - permesso: ruolo TRASPARENZA, trasparenza.verifiche_anac:usa se scrive
+## trasparenza_sito
+
+- **trasparenza_sito.aggiungi** `POST /api/v1/trasparenza-sito/obblighi` [libera]
+  - corpo: frequenza, tabella, ultima_manuale, attivo, altri
+  - permesso: trasparenza.obblighi:usa
+- **trasparenza_sito.cerca_sito** `GET /api/v1/trasparenza-sito/contratti/sito` [libera] Ricerca nelle righe pubblicate (di tutti gli uffici) per CIG o parole dell'oggetto; al massimo 200.
+  - parametri: q, formato (xlsx|ods|csv)
+  - permesso: trasparenza.contratti:mostra, trasparenza.contratti:usa
+- **trasparenza_sito.contratti** `GET /api/v1/trasparenza-sito/contratti` [libera]
+  - parametri: anno_dal
+  - permesso: trasparenza.contratti:mostra
+- **trasparenza_sito.controlla** `POST /api/v1/trasparenza-sito/controlla` [libera] Chiede al worker di rileggere le pagine: un obbligo (`id`) o tutti.
+  - corpo: id
+  - permesso: trasparenza.obblighi:usa
+- **trasparenza_sito.elenco** `GET /api/v1/trasparenza-sito/obblighi` [libera]
+  - permesso: trasparenza.obblighi:mostra
+- **trasparenza_sito.escludi** `PUT /api/v1/trasparenza-sito/contratti/<int:contratto_id>/esclusione` [conferma]
+  - corpo: motivo
+  - permesso: trasparenza.contratti:usa
+- **trasparenza_sito.esporta** `GET /api/v1/trasparenza-sito/contratti/da-pubblicare.xlsx` [libera] Contratti da verificare con le colonne del portale di pubblicazione, una riga per CIG (`formato` xlsx, predefinito, ods o csv).
+  - parametri: formato (xlsx|ods|csv), anno_dal
+  - permesso: trasparenza.contratti:usa
+- **trasparenza_sito.modifica** `PUT /api/v1/trasparenza-sito/obblighi/<int:id_>` [libera]
+  - corpo: frequenza, tabella, ultima_manuale, attivo, altri
+  - permesso: trasparenza.obblighi:usa
+- **trasparenza_sito.riammetti** `DELETE /api/v1/trasparenza-sito/contratti/<int:contratto_id>/esclusione` [conferma]
+  - permesso: trasparenza.contratti:usa
+## verifiche
+
+- **verifiche.dettaglio** `GET /api/v1/verifiche/<verifica_id>` [libera]
+- **verifiche.elenco** `GET /api/v1/verifiche` [libera]
+  - parametri: bozza_id (testo), atto_controllato_id (testo)
+- **verifiche.revisione** `PUT /api/v1/verifiche/<verifica_id>/revisione` [a_mano] Esito finale del controllore: conferma o modifica la proposta automatica.
+  - corpo: esiti* (elenco di oggetto {elemento_id, titolo*, esito*, nota}), motivazione* (testo), conclusa (si_no)
+  - permesso: ruolo CONTROLLORE, atti.controllo:usa se scrive
+- **verifiche.richiedi** `POST /api/v1/verifiche` [libera]
+  - corpo: bozza_id (testo), atto_controllato_id (testo)
+  - permesso: secondo i dati:usa se scrive, atti:usa se scrive
+- **verifiche.verbale** `GET /api/v1/verifiche/<verifica_id>/verbale` [libera] Verbale del controllo di un atto: dati, esiti per scheda, riferimenti normativi, conclusioni. Anche prima della revisione, con gli esiti automatici dichiarati tali.
+  - parametri: formato (odt|docx|pdf|pdfa)
+  - permesso: ruolo CONTROLLORE, atti.controllo:usa se scrive, atti.controllo:usa
+## versioni
+
+- **versioni.cancella** `DELETE /api/v1/versioni/<oggetto>/<oggetto_id>/<int:numero>` [conferma] Segna la versione come «cancellata»: resta nell'elenco (con data), non si scarica né si ripristina più. Il file nella cartella CONTRATTI non si tocca.
+  - permesso: atti.miei_atti:usa, atti.controllo:usa
+- **versioni.confronto** `GET /api/v1/versioni/<oggetto>/<oggetto_id>/<int:numero>/confronto` [libera] Diff a righe del testo tra la versione `con` (predefinita: la precedente non cancellata con una copia) e la versione `numero`.
+  - parametri: con (intero)
+  - permesso: atti.miei_atti:usa, atti.controllo:usa
+- **versioni.elenco** `GET /api/v1/versioni/<oggetto>/<oggetto_id>` [libera]
+  - permesso: atti.miei_atti:usa, atti.controllo:usa
+- **versioni.ripristina** `POST /api/v1/versioni/<oggetto>/<oggetto_id>/<int:numero>/ripristina` [conferma] Riscrive i byte della versione nella cartella (al suo posto o, per un documento solo scaricato, come file nuovo nella cartella dell'atto) e registra la nuova versione.
+  - permesso: atti.miei_atti:usa, atti.controllo:usa
+- **versioni.scarica** `GET /api/v1/versioni/<oggetto>/<oggetto_id>/<int:numero>/file` [libera] La copia conservata da AURA, solo se integra (impronta uguale a quella registrata).
+  - permesso: atti.miei_atti:usa, atti.controllo:usa
+- **versioni.verifica** `GET /api/v1/versioni/<oggetto>/<oggetto_id>/<int:numero>/verifica` [libera] Ricalcola l'impronta del file nella cartella CONTRATTI e della copia; un esito diverso da «identico» va nel registro delle attività.
+  - permesso: atti.miei_atti:usa, atti.controllo:usa
+## webhook
+
+- **webhook.aggiungi** `POST /api/v1/archivi/webhook` [a_mano]
+  - corpo: nome* (testo), tipo (BITRIX24), url (testo), esterno (si_no)
+  - permesso: secondo i dati:usa, archivi:usa
+- **webhook.avvia_giro** `POST /api/v1/archivi/webhook/<webhook_id>/giri` [libera] Anteprima (sola lettura) o applica: il giro va al worker e si segue con GET /giri/<id>. Applica solo con il webhook attivo. `conferma_uscita`: chi avvia ha confermato che le e-mail dei RUP escono verso il portale (solo per un webhook esterno).
+  - corpo: modalita (anteprima|applica), conferma_uscita (si_no), contratti (elenco di intero)
+  - permesso: secondo i dati:usa, archivi:usa
+- **webhook.campi** `GET /api/v1/archivi/webhook/<webhook_id>/campi` [libera] Campi di un'entità (crm.item.fields) per la mappatura: `entity_type_id` nella query.
+  - parametri: entity_type_id
+  - permesso: secondo i dati:usa, archivi:usa
+- **webhook.elenco** `GET /api/v1/archivi/webhook` [libera]
+  - permesso: secondo i dati:mostra, archivi:mostra
+- **webhook.elimina** `DELETE /api/v1/archivi/webhook/<webhook_id>` [conferma]
+  - permesso: secondo i dati:usa, archivi:usa
+- **webhook.giro** `GET /api/v1/archivi/webhook/giri/<giro_id>` [libera]
+  - permesso: secondo i dati:mostra, archivi:mostra
+- **webhook.modifica** `PUT /api/v1/archivi/webhook/<webhook_id>` [a_mano]
+  - corpo: nome (testo), url (testo), attivo (si_no), esterno (si_no), automatica (si_no), mappatura (oggetto {entity_type_id*, campi_rup*, multipli, dominio})
+  - permesso: secondo i dati:usa, archivi:usa
+- **webhook.prova** `POST /api/v1/archivi/webhook/<webhook_id>/prova` [libera] Prova di connessione (sola lettura): portale, utente del webhook, permessi, processi intelligenti, utenti attivi e campi dell'entità scelta. Salva l'esito.
+  - corpo: entity_type_id (intero)
+  - permesso: secondo i dati:usa, archivi:usa
+- **webhook.registro** `GET /api/v1/archivi/webhook/<webhook_id>/giri` [libera]
+  - parametri: righe (tutte)
+  - permesso: secondo i dati:mostra, archivi:mostra

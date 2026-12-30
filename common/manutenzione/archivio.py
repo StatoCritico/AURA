@@ -204,12 +204,12 @@ def file_salvato(percorso: str) -> Path:
 
 def codice_nel_nome(nome: str, codici: Container[str]) -> str | None:
     """Il primo codice di sede scritto nel nome come parola intera: «d_1ABC città», «1ABC-UPS0001», «1 ABC Ospedale» sì,
-    «1ABCD» no. In testa vale anche il prefisso attaccato di distretto o territorio: «d1ABC», «t1ABC». [codici] in maiuscolo."""
+    «12 ABC» sì (ambito 12), «1ABCD» no. In testa vale anche il prefisso attaccato di distretto o territorio: «d1ABC», «t1ABC». [codici] in maiuscolo."""
     parole = re.findall(r"[^\W_]+", nome.upper())
     for i, p in enumerate(parole):
         if p in codici:
             return p
-        if len(p) == 1 and i + 1 < len(parole) and p + parole[i + 1] in codici:
+        if len(p) <= 2 and i + 1 < len(parole) and len(parole[i + 1]) == 3 and p + parole[i + 1] in codici:  # «1 2ABC» è 2ABC
             return p + parole[i + 1]
         if i == 0 and p[0] in "DT" and p[1:] in codici:
             return p[1:]

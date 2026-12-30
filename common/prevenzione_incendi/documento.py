@@ -25,6 +25,7 @@ from functools import cached_property
 from pathlib import Path
 from typing import Any
 
+from common.patrimonio.in_costruzione import Esclusioni, esclusioni
 from common.patrimonio.province import PROVINCE
 from common.prevenzione_incendi import fabbisogno as F
 from common.prevenzione_incendi import strategia as S
@@ -75,7 +76,7 @@ class SedeDoc:
     comune: str | None = None
     provincia: str | None = None
     ambito: str | None = None
-    ambito_numero: int = 99
+    ambito_numero: int = 100
     posti_letto: int | None = None
 
     @property
@@ -97,6 +98,7 @@ class Dati:
     sedi: dict[int, SedeDoc] = field(default_factory=dict)
     righe: dict[str, list[Any]] = field(default_factory=dict)  # tabella -> righe
     oggi: date = field(default_factory=date.today)
+    in_costruzione: Esclusioni = field(default_factory=Esclusioni)  # sedi e padiglioni fuori dal documento: si dicono a video, non nel testo
 
     def __getitem__(self, tabella: str) -> list[Any]:
         return self.righe.get(tabella) or []
@@ -119,7 +121,7 @@ class Dati:
     def _primo_numero(self) -> dict[str, int]:
         primi: dict[str, int] = {}
         for s in self.sedi.values():
-            primi[s.nome_ambito] = min(primi.get(s.nome_ambito, 99), s.ambito_numero)
+            primi[s.nome_ambito] = min(primi.get(s.nome_ambito, 100), s.ambito_numero)
         return primi
 
     def _ordine_ambito(self, sede: SedeDoc | None) -> tuple[int, str]:
@@ -717,8 +719,10 @@ async def carica(sessione, edizione_id: int, oggi: date | None = None) -> Dati |
     if edizione is None:
         return None
     dati = {nome: await righe(t.modello) for nome, t in S.TABELLE.items() if nome not in ("pi_edizioni", "pi_testi", "pi_eventi")}
+    es = await esclusioni(sessione)
+    _senza_cantieri(dati, es)
     usate = {r.sede_id for t in ("pi_strutture", "pi_sgsa") for r in dati[t]}
-    dati["sedi_attivita_pi"] = await righe(SedeAttivitaPI, SedeAttivitaPI.sede_id.in_(usate)) if usate else []
+    dati["sedi_attivita_pi"] = es.filtra(await righe(SedeAttivitaPI, SedeAttivitaPI.sede_id.in_(usate))) if usate else []
     sedi: dict[int, SedeDoc] = {}
     if usate:
         presenti = set(await colonne_presenti(sessione, Sede))
@@ -728,5 +732,22 @@ async def carica(sessione, edizione_id: int, oggi: date | None = None) -> Dati |
             ambito, comune = ambiti.get(s.ambito_id), comuni.get(s.comune_id)
             sedi[s.id] = SedeDoc(
                 s.id, s.denominazione, s.indirizzo, comune.denominazione if comune else s.localita, comune.provincia if comune else None,
-                ambito.nome if ambito else None, ambito.numero if ambito else 99, s.posti_letto if "posti_letto" in presenti else None)  # fmt: skip
-    return Dati(edizione, await righe(S.TestoEdizione, S.TestoEdizione.edizione_id == edizione_id), sedi, dati, oggi or date.today())
+                ambito.nome if ambito else None, ambito.numero if ambito else 100, s.posti_letto if "posti_letto" in presenti else None)  # fmt: skip
+    return Dati(edizione, await righe(S.TestoEdizione, S.TestoEdizione.edizione_id == edizione_id), sedi, dati, oggi or date.today(), es)
+
+
+def _senza_cantieri(dati: dict[str, list[Any]], es: Esclusioni) -> None:
+    """Toglie le righe delle sedi e dei padiglioni in costruzione e tutto ciò che dipende dalle loro strutture (squadre, lotti,
+    interventi, incarichi) o dai lotti di un padiglione in costruzione (interventi)."""
+    # una struttura già fuori dal documento non si conta fra le escluse
+    fuori = {s.id for s in dati["pi_strutture"] if es.fuori(s.sede_id, s.padiglione_id) and (s.nel_documento is False or not es.tiene(s.sede_id, s.padiglione_id))}
+    lotti = {x.id for x in dati["pi_lotti"] if x.struttura_id not in fuori and not es.tiene(None, x.padiglione_id)}
+    for nome, righe in dati.items():
+        colonne = S.TABELLE[nome].modello.__table__.columns
+        if "sede_id" in colonne:
+            dati[nome] = righe = [r for r in righe if not es.fuori(r.sede_id, getattr(r, "padiglione_id", None))
+                                  or (nome != "pi_strutture" and es.tiene(r.sede_id, getattr(r, "padiglione_id", None)))]  # fmt: skip
+        if "struttura_id" in colonne:
+            dati[nome] = righe = [r for r in righe if r.struttura_id not in fuori]
+        if lotti and nome in ("pi_lotti", "pi_interventi"):
+            dati[nome] = [r for r in righe if (r.id if nome == "pi_lotti" else r.lotto_id) not in lotti]

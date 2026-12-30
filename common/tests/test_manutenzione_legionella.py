@@ -104,5 +104,16 @@ class Registro(unittest.TestCase):
         self.assertEqual((r[0]["numero"], r[0]["tipo"], r[0]["descrizione"], r[0]["azioni"][0]["tipo"]), (3, "campione positivo", "=1+1", "campione negativo"))
 
 
+class DataEOra(unittest.TestCase):
+    def test_una_data_e_ora_diventa_data(self):
+        """«Inviata il» è una data e ora: senza conversione il confronto con «Sottoscritta il» dava errore 500."""
+        from datetime import datetime
+
+        from common.manutenzione.base import data
+
+        self.assertEqual(data(datetime(2026, 1, 10, 7, 0)), date(2026, 1, 10))
+        self.assertIs(type(data(datetime(2026, 1, 10, 7, 0))), date)
+
+
 if __name__ == "__main__":
     unittest.main()

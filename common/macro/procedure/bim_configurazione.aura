@@ -1,0 +1,468 @@
+# BIM → Configurazione: servizio, aggiornamenti, server MCP, cartelle, classi openBIM e ontologia dell'ente.
+
+procedura bim.configurazione.prima_volta
+titolo "Prepara il BIM per il primo uso"
+descrizione "Controlla servizio, cartella dei modelli, limiti e server MCP e dice, passo per passo, che cosa manca per cominciare."
+pagine bim.configurazione, "bim.configurazione#Installazione", bim
+permesso usa
+durata 8
+
+apri "bim.configurazione#Installazione"
+esegui bim.configurazione come c
+imposta da_fare = []
+se non c.servizio.configurato
+  imposta da_fare = da_fare + [{che: "Indirizzo del servizio", come: "Scrivi BIM_URL nel file .env del server e riavvia l'API e il worker"}]
+altrimenti se non c.servizio.raggiungibile
+  imposta da_fare = da_fare + [{che: "Il servizio BIM non risponde", come: "Avvia il contenitore bim: {{c.servizio.errore}}"}]
+altrimenti
+  mostra "Il servizio BIM risponde (versione {{c.servizio.versione}})."
+fine
+se non c.percorsi.radice_esiste
+  imposta da_fare = da_fare + [{che: "Archivio non montato", come: c.percorsi.messaggio}]
+altrimenti se non c.percorsi.scrivibile
+  imposta da_fare = da_fare + [{che: "Cartella dei modelli in sola lettura", come: c.percorsi.messaggio}]
+altrimenti
+  mostra "Cartella dei modelli: {{c.percorsi.cartella}}, liberi {{arrotonda(se_vuoto(c.percorsi.spazio_libero, 0) / 1073741824)}} GB."
+fine
+se c.percorsi.spazio_libero != nullo e c.percorsi.spazio_libero < 21474836480
+  imposta da_fare = da_fare + [{che: "Poco spazio su disco", come: "Restano meno di 20 GB: ogni caricamento ne usa il doppio del file"}]
+fine
+se non vuoto(da_fare)
+  tabella da_fare titolo "Da sistemare" colonne {"Che cosa": "che", "Come": "come"}
+  istruzione "Sistema i punti della tabella (di solito serve chi gestisce il server), poi premi «Fatto»: li ricontrollo."
+  esegui bim.configurazione come c
+  se non c.servizio.raggiungibile o non c.percorsi.scrivibile
+    termina "Manca ancora qualcosa: servizio {{c.servizio.errore}}, cartella {{se_vuoto(c.percorsi.messaggio, "a posto")}}. Ripeti questa procedura quando è risolto."
+  fine
+fine
+prova
+  esegui archivi.server_mcp come m
+  imposta s = trova(m.server, "codice", "bim")
+  se s.attivo
+    mostra "Il server MCP del BIM è attivo: l'assistente può leggere i modelli."
+  altrimenti
+    mostra "Il server MCP del BIM è spento: serve solo se vuoi che l'assistente risponda sui modelli. Vedi «Attiva il server MCP del BIM»."
+  fine
+se errore
+  mostra "Lo stato del server MCP lo vede chi ha accesso ad Archivi."
+fine
+esegui bim.elenco_modelli come modelli
+se vuoto(modelli)
+  mostra "Tutto pronto: carica il primo modello con «Carica un modello IFC che è già nell'archivio»."
+altrimenti
+  mostra "Tutto pronto: {{lunghezza(modelli)}} modelli in archivio."
+fine
+
+
+procedura bim.configurazione.coda
+titolo "Perché le conversioni sono ferme"
+descrizione "Guarda servizio, coda ed errori delle conversioni e propone il rimedio: ripetere, aspettare o chiamare chi gestisce il server."
+pagine "bim.configurazione#Installazione", bim.configurazione
+permesso usa
+durata 2
+
+esegui bim.configurazione come c
+mostra "Conversioni: {{c.conversioni.in_coda}} in coda, {{c.conversioni.in_corso}} in corso, {{c.conversioni.errore}} non riuscite, {{c.conversioni.pronto}} pronte."
+se non c.servizio.raggiungibile
+  apri "bim.configurazione#Installazione"
+  termina "Il servizio BIM non risponde ({{c.servizio.errore}}). Le conversioni in coda ripartono da sole quando torna: va riavviato il contenitore bim."
+fine
+esegui bim.elenco_modelli come modelli
+imposta ferme = []
+per ogni m in modelli
+  per ogni v in m.versioni
+    se v.stato = "errore" o (v.stato = "in_coda" e giorni_fra(v.creato_il, oggi()) >= 1)
+      imposta ferme = ferme + [{id: v.id, titolo: m.titolo, numero: v.numero, stato: v.stato, errore: v.errore, mb: arrotonda(v.dimensione / 1048576, 1), quando: v.creato_il}]
+    fine
+  fine
+fine
+se vuoto(ferme)
+  termina "Nessuna conversione ferma."
+fine
+tabella ferme titolo "Conversioni ferme" colonne {"Modello": "titolo", "Versione": "numero", "Stato": "stato", "MB": "mb", "Dal": "quando", "Errore": "errore"}
+scegli rifare "Da rimettere in coda" da ferme etichetta "{{voce.titolo}} v{{voce.numero}}: {{se_vuoto(voce.errore, voce.stato)}}" multiplo predefinito ferme
+per ogni v in rifare
+  esegui bim.riconverti percorso {id_: v.id}
+fine
+apri "bim.modelli"
+mostra "{{lunghezza(rifare)}} conversioni rimesse in coda. Se falliscono di nuovo con lo stesso errore, il file va richiesto a chi l'ha prodotto."
+
+
+procedura bim.configurazione.limiti
+titolo "Regola dimensione dei file e conversioni"
+descrizione "Mostra i limiti di adesso e lo spazio libero e li cambia: grandezza massima degli IFC, conversioni insieme, scadenza dei caricamenti interrotti."
+pagine "bim.configurazione#Cartelle", bim.configurazione, "bim.configurazione#Installazione"
+permesso usa
+durata 2
+
+esegui bim.configurazione come c
+imposta i = c.impostazioni
+mostra "Liberi {{arrotonda(se_vuoto(c.percorsi.spazio_libero, 0) / 1073741824)}} GB in {{c.percorsi.cartella}}."
+chiedi massimo_mb numero "Dimensione massima di un IFC (MB)" obbligatorio predefinito i.dimensione_massima_mb minimo 1 massimo 10240 aiuto "Vale anche dopo l'estrazione di un .ifczip. Un caricamento usa il doppio dello spazio"
+scegli parallele "Conversioni insieme" da [1, 2, 3, 4] obbligatorio predefinito i.conversioni_parallele aiuto "Ognuna usa molta memoria: 1 va bene per la maggior parte dei server"
+chiedi ore numero "Dopo quante ore si cancella un caricamento interrotto" obbligatorio predefinito i.ore_caricamenti minimo 1 massimo 168
+se massimo_mb = i.dimensione_massima_mb e parallele = i.conversioni_parallele e ore = i.ore_caricamenti
+  termina "I valori sono quelli di adesso: non cambia niente."
+fine
+esegui bim.salva_configurazione corpo {dimensione_massima_mb: intero(massimo_mb), conversioni_parallele: parallele, ore_caricamenti: intero(ore)} come nuova
+apri "bim.configurazione#Cartelle"
+mostra "Salvato: file fino a {{nuova.impostazioni.dimensione_massima_mb}} MB, {{nuova.impostazioni.conversioni_parallele}} conversioni insieme, caricamenti interrotti cancellati dopo {{nuova.impostazioni.ore_caricamenti}} ore."
+
+
+procedura bim.configurazione.aggiornamenti
+titolo "Controlla se la libreria BIM ha versioni nuove"
+descrizione "Chiede adesso le versioni pubblicate, le confronta con quelle installate e spiega quali aggiornare insieme."
+pagine "bim.configurazione#Aggiornamenti", bim.configurazione, "bim.configurazione#Installazione"
+permesso usa
+durata 2
+
+apri "bim.configurazione#Aggiornamenti"
+prova
+  esegui bim.controlla_aggiornamenti come a
+se errore
+  avviso "Il controllo non è riuscito ({{errore.messaggio}}): ti mostro l'ultimo."
+  esegui bim.stato_aggiornamenti come a
+fine
+se vuoto(a.componenti)
+  termina "Nessun dato sulle versioni: {{se_vuoto(a.errore, "il servizio BIM deve essere acceso almeno una volta")}}."
+fine
+tabella a.componenti titolo "Versioni della libreria" colonne {"Componente": "pacchetto", "Installata": "installata", "Disponibile": "disponibile", "Tipo": "tipo", "Pubblicata il": "pubblicata_il", "Da aggiornare insieme a": "{{unisci(voce.insieme, ", ")}}", "Attenzione": "{{unisci(voce.incompatibile, "; ")}}"}
+se vuoto(filtra(a.componenti, "installata", nullo)) = falso
+  termina "Le versioni installate non si conoscono ancora: il servizio BIM deve essere acceso. Quelle pubblicate sono nella tabella."
+fine
+se a.da_aggiornare = 0
+  termina "La libreria è aggiornata."
+fine
+mostra "{{a.da_aggiornare}} componenti da aggiornare. L'aggiornamento si fa sul server con una nuova immagine del contenitore bim; poi conviene riconvertire i modelli con «Riconverti i modelli dopo un aggiornamento»."
+
+
+procedura bim.configurazione.riconverti_vecchi
+titolo "Riconverti i modelli dopo un aggiornamento"
+descrizione "Trova le ultime versioni convertite con componenti diversi da quelli installati adesso e le rimette in coda."
+pagine "bim.configurazione#Aggiornamenti", bim.modelli
+permesso usa
+durata 3
+
+esegui bim.configurazione come c
+se non c.servizio.raggiungibile
+  termina "Il servizio BIM non risponde: {{c.servizio.errore}}."
+fine
+esegui bim.elenco_modelli come modelli
+imposta vecchie = []
+per ogni m in modelli
+  imposta v = m.ultima_versione
+  se v.stato = "pronto"
+    imposta diversi = []
+    per ogni k in chiavi(c.servizio.componenti)
+      se v.componenti[k] != c.servizio.componenti[k]
+        imposta diversi = diversi + ["{{k}} {{se_vuoto(v.componenti[k], "?")}} → {{c.servizio.componenti[k]}}"]
+      fine
+    fine
+    se non vuoto(diversi)
+      imposta vecchie = vecchie + [{id: v.id, titolo: m.titolo, sede: m.sede, mb: arrotonda(v.dimensione / 1048576, 1), diversi: unisci(diversi, ", ")}]
+    fine
+  fine
+fine
+se vuoto(vecchie)
+  termina "I modelli sono già convertiti con i componenti installati."
+fine
+tabella vecchie titolo "Convertiti con versioni precedenti" colonne {"Modello": "titolo", "Sede": "sede", "MB": "mb", "Differenze": "diversi"}
+scegli scelte "Da riconvertire" da vecchie etichetta "{{voce.titolo}} – {{voce.sede}} ({{voce.mb}} MB)" multiplo predefinito vecchie aiuto "Durante la conversione il modello non si può aprire: meglio a fine giornata"
+per ogni v in scelte
+  esegui bim.riconverti percorso {id_: v.id}
+fine
+mostra "{{lunghezza(scelte)}} modelli rimessi in coda."
+
+
+procedura bim.configurazione.avviso
+titolo "Accendi o spegni l'avviso degli aggiornamenti"
+descrizione "Il lunedì AURA può mandare un'e-mail quando esce una versione nuova della libreria BIM: qui si decide se."
+pagine "bim.configurazione#Aggiornamenti"
+permesso usa
+durata 1
+
+esegui bim.configurazione come c
+esegui bim.stato_aggiornamenti come a
+imposta adesso = c.impostazioni.avviso_aggiornamenti
+mostra "Ultimo controllo riuscito: {{se_vuoto(data_it(a.riuscito_il), "mai")}}. Versioni da aggiornare: {{se_vuoto(a.da_aggiornare, 0)}}."
+chiedi avviso_attivo si_no "Mando l'e-mail del lunedì quando c'è una versione nuova?" predefinito adesso
+se avviso_attivo = adesso
+  termina "L'impostazione è già questa."
+fine
+esegui bim.salva_configurazione corpo {avviso_aggiornamenti: avviso_attivo}
+se avviso_attivo
+  mostra "Avviso acceso: l'e-mail parte solo se la posta in uscita è configurata (Amministrazione → Posta in uscita)."
+altrimenti
+  mostra "Avviso spento: le versioni si controllano da qui."
+fine
+
+
+procedura bim.configurazione.attiva_mcp
+titolo "Attiva il server MCP del BIM"
+descrizione "Fa rispondere l'assistente sui modelli: controlla il collegamento, ti dice che cosa avviare e verifica gli strumenti offerti."
+pagine "bim.configurazione#Server MCP", bim.configurazione
+permesso usa
+durata 5
+
+esegui archivi.server_mcp come m
+imposta s = trova(m.server, "codice", "bim")
+se s = nullo
+  fallisci "Il server MCP del BIM non è registrato: manca la migrazione 0211 del database."
+fine
+se s.attivo e s.ultimo_esito = "OK"
+  mostra "È già attivo: {{s.ultimo_messaggio}}."
+fine
+conferma "Il server dà all'assistente la lettura di tutti i modelli dell'ente, senza i permessi del singolo utente. Va bene?"
+prova
+  esegui archivi.prova_server_mcp percorso {server_id: s.id} come s
+se errore
+  avviso "{{errore.messaggio}}"
+fine
+se s.ultimo_esito != "OK"
+  apri archivi.server_mcp
+  istruzione "Il server non risponde: {{s.ultimo_messaggio}}\n1. Sul server avvia il contenitore: docker compose --profile mcp up -d mcp-bim\n2. In Archivi → Server MCP apri «{{s.nome}}», controlla l'indirizzo e scrivi la chiave se serve, poi «Salva».\n3. Premi «Fatto»: riprovo."
+  esegui archivi.prova_server_mcp percorso {server_id: s.id} come s
+fine
+se s.ultimo_esito != "OK"
+  fallisci "Ancora nessuna risposta: {{s.ultimo_messaggio}}"
+fine
+tabella s.strumenti titolo "Che cosa può chiedere l'assistente" colonne {"Strumento": "nome", "A che serve": "{{se_vuoto(voce.descrizione, voce.description)}}"}
+se non s.attivo
+  apri archivi.server_mcp
+  istruzione "La prova è riuscita. Apri la scheda «{{s.nome}}» e accendi l'interruttore in alto (lo può fare un amministratore)."
+  esegui archivi.server_mcp come m
+  imposta s = trova(m.server, "codice", "bim")
+fine
+se s.attivo
+  mostra "Il server MCP del BIM è attivo."
+altrimenti
+  avviso "Il server risponde ma è ancora spento."
+fine
+
+
+procedura bim.configurazione.importa_classi
+titolo "Importa un elenco di classi openBIM"
+descrizione "Aggiunge classi da un file JSON o CSV, dal dizionario pubblico bSDD o dagli elenchi IFC già inclusi, e dice quante sono nuove."
+pagine "bim.configurazione#Classi openBIM", bim.configurazione
+permesso usa
+durata 3
+
+apri "bim.configurazione#Classi openBIM"
+esegui bim_ontologia.sistemi come sistemi
+tabella sistemi titolo "Elenchi già disponibili" colonne {"Sistema": "sistema", "Versione": "versione", "Classi": "classi", "Origine": "origine", "Aggiornato il": "aggiornato_il"}
+scegli da_dove "Da dove prendo le classi?" da [{nome: "file", etichetta: "Da un file JSON o CSV"}, {nome: "bsdd", etichetta: "Da bSDD, il dizionario di buildingSMART"}, {nome: "IFC4X3", etichetta: "IFC4X3 (incluso in AURA)"}, {nome: "IFC4", etichetta: "IFC4 (incluso in AURA)"}] valore "nome" obbligatorio
+se da_dove = "file"
+  carica elenco "Elenco delle classi" tipi "csv, json" obbligatorio aiuto "Nel CSV servono le colonne codice, nome, nome_it, padre, uri: solo codice è obbligatoria"
+  chiedi versione testo "Nome e versione dell'elenco" obbligatorio predefinito "{{dividi(elenco.nome, ".")[0]}} {{anno(oggi())}}" massimo 120 aiuto "Ricaricando lo stesso nome l'elenco si aggiorna, e le classi che non ci sono più si tolgono"
+  esegui bim_ontologia.importa_classi modulo {versione: versione} file {file: elenco} come esito
+altrimenti se da_dove = "bsdd"
+  chiedi cerca testo "Che cosa cerchi in bSDD" obbligatorio minimo 2 massimo 100 aiuto "Anche in inglese. A bSDD va solo questa parola"
+  prova
+    esegui bim_ontologia.cerca_bsdd parametri {q: cerca} come r
+  se errore
+    fallisci "bSDD non risponde: {{errore.messaggio}}. Puoi importare un file."
+  fine
+  se vuoto(r.risultati)
+    termina "Nessuna classe trovata con «{{cerca}}»."
+  fine
+  scegli classe "Classe" da r.risultati etichetta "{{voce.codice}} – {{voce.nome}} ({{voce.dizionario}})" obbligatorio aiuto "Si importa con le sue proprietà e le figlie dirette"
+  esegui bim_ontologia.importa_classi corpo {uri: classe.uri} come esito
+altrimenti
+  esegui bim_ontologia.importa_classi corpo {versione_ifc: da_dove} come esito
+fine
+mostra "{{esito.sistema}} {{esito.versione}}: {{esito.lette}} classi lette, {{esito.aggiunte}} aggiunte, {{esito.aggiornate}} aggiornate, {{esito.tolte}} tolte."
+per ogni a in esito.avvisi
+  avviso "{{a}}"
+fine
+
+
+procedura bim.configurazione.cerca_classe
+titolo "Trova la classe IFC giusta per un elemento"
+descrizione "Cerca per parola italiana o codice, mostra gerarchia, tipi predefiniti e proprietà e, se vuoi, la aggiunge alle classi dell'ente."
+pagine "bim.configurazione#Classi openBIM", "bim.configurazione#Ontologia"
+permesso usa
+durata 2
+
+esegui bim_ontologia.sistemi come sistemi
+scegli s "Elenco" da sistemi etichetta "{{voce.sistema}} {{voce.versione}} ({{voce.classi}} classi)" obbligatorio predefinito trova(sistemi, "versione", "IFC4X3")
+chiedi cerca testo "Elemento da cercare" obbligatorio minimo 2 predefinito "pompa" aiuto "Per esempio: pompa, porta, ventilatore, IfcValve"
+esegui bim_ontologia.classi parametri {sistema: s.sistema, versione: s.versione, q: cerca, per_pagina: 100} come r
+se vuoto(r.classi)
+  termina "Nessuna classe con «{{cerca}}»: prova con una parola più generale o in inglese."
+fine
+scegli classe "Classe" da r.classi etichetta "{{voce.codice}} – {{se_vuoto(voce.nome_it, voce.nome)}}" obbligatorio
+esegui bim_ontologia.scheda_classe parametri {sistema: s.sistema, versione: s.versione, codice: classe.codice} come scheda
+mostra "{{scheda.codice}} – {{se_vuoto(scheda.nome_it, scheda.nome)}}, sotto {{se_vuoto(scheda.padre, "nessuna")}}. Figlie: {{lunghezza(scheda.figlie)}}."
+se non vuoto(scheda.dati.tipi)
+  mostra "Tipi predefiniti: {{unisci(scheda.dati.tipi, ", ")}}."
+fine
+se s.sistema != "ifc"
+  termina "Alle classi dell'ente si collegano le classi IFC: per aggiungerla cerca la corrispondente in IFC4X3."
+fine
+conferma "La aggiungo alle classi dell'ente?" come aggiungo
+se aggiungo
+  chiedi codice testo "Codice nell'ente" obbligatorio formato "^[A-Za-z0-9][A-Za-z0-9_.\-]{0,19}$" aiuto "Lettere, cifre, punto, trattino e _ : di solito la sigla dell'asset"
+  chiedi nome testo "Nome" obbligatorio predefinito se_vuoto(scheda.nome_it, scheda.nome) massimo 255
+  esegui bim_ontologia.crea_classe corpo {codice: codice, nome: nome, classe_ifc: scheda.codice} come nuova
+  apri "bim.configurazione#Ontologia"
+  mostra "Aggiunta {{nuova.codice}} – {{nuova.nome}}. Ora puoi dire quali proprietà deve avere con «Aggiungi una classe dell'ente con le sue proprietà»."
+fine
+
+
+procedura bim.configurazione.togli_elenco
+titolo "Togli gli elenchi di classi che non servono più"
+descrizione "Elimina un elenco importato per errore o superato. Le classi dell'ente non si toccano."
+pagine "bim.configurazione#Classi openBIM"
+permesso usa
+durata 1
+
+esegui bim_ontologia.sistemi come sistemi
+imposta importati = filtra(sistemi, "origine", "importato")
+se vuoto(importati)
+  termina "Non ci sono elenchi importati: quelli IFC sono inclusi in AURA e restano."
+fine
+scegli via "Elenchi da togliere" da importati etichetta "{{voce.sistema}} {{voce.versione}}: {{voce.classi}} classi, del {{data_it(voce.aggiornato_il)}}" multiplo obbligatorio
+per ogni s in via
+  esegui bim_ontologia.elimina_classi parametri {sistema: s.sistema, versione: s.versione}
+fine
+apri "bim.configurazione#Classi openBIM"
+mostra "{{lunghezza(via)}} elenchi tolti."
+
+
+procedura bim.configurazione.importa_ontologia
+titolo "Importa le classi dell'ente da un foglio Excel"
+descrizione "Carica codici, nomi, classi IFC e proprietà obbligatorie, mostra prima che cosa cambierebbe e poi, se confermi, salva."
+pagine "bim.configurazione#Ontologia", bim.configurazione
+permesso usa
+durata 4
+
+mostra "Colonne del foglio: codice (o categoria), nome, descrizione, padre, classe IFC, tipo predefinito, colore; per le proprietà una riga ciascuna con pset, proprietà, tipo, unità, obbligatoria (sì/no), valori."
+carica foglio "Foglio delle classi" tipi "xlsx, csv, json, ttl" obbligatorio aiuto "Vanno bene anche i file JSON e Turtle esportati da AURA"
+scegli modo "Che cosa faccio con le classi che ci sono già?" da [{nome: "aggiungi", etichetta: "Aggiungo e aggiorno (le altre restano)"}, {nome: "sostituisci", etichetta: "Sostituisco tutto con il file"}] valore "nome" obbligatorio predefinito "aggiungi"
+# prova: 1 dice che cosa cambierebbe, senza salvare
+prova
+  esegui bim_ontologia.importa modulo {modo: "aggiungi", prova: 1} file {file: foglio} come anteprima
+se errore
+  fallisci "Il file non si può importare: {{errore.messaggio}}"
+fine
+se modo = "sostituisci"
+  mostra "Calcolo che cosa cambierebbe: la conferma che segue riguarda solo la prova, non si salva ancora niente."
+  esegui bim_ontologia.importa modulo {modo: "sostituisci", prova: 1} file {file: foglio} come anteprima
+fine
+mostra "Nel file {{anteprima.lette}} classi: {{anteprima.aggiunte}} nuove, {{anteprima.aggiornate}} da aggiornare, {{anteprima.tolte}} da togliere. Dopo: {{anteprima.riepilogo.classi}} classi e {{anteprima.riepilogo.proprieta}} proprietà."
+per ogni a in anteprima.avvisi
+  avviso "{{a}}"
+fine
+se non vuoto(anteprima.classi_tolte)
+  avviso "Si tolgono: {{unisci(anteprima.classi_tolte, ", ")}}."
+fine
+# per la sostituzione la conferma la chiede sempre il motore
+se modo = "aggiungi"
+  conferma "Salvo queste modifiche?"
+fine
+esegui bim_ontologia.importa modulo {modo: modo} file {file: foglio} come fatto
+apri "bim.configurazione#Ontologia"
+mostra "Fatto: {{fatto.aggiunte}} classi aggiunte, {{fatto.aggiornate}} aggiornate, {{fatto.tolte}} tolte."
+
+
+procedura bim.configurazione.nuova_classe
+titolo "Aggiungi una classe dell'ente con le sue proprietà"
+descrizione "Crea la classe (o ne prende una che c'è) e aggiunge una dopo l'altra le proprietà che i modelli devono avere."
+pagine "bim.configurazione#Ontologia"
+permesso usa
+durata 5
+
+esegui bim_ontologia.classi_ente come onto
+scegli classe "Classe" da [{id: nullo, codice: "", nome: "nuova"}] + onto.classi etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio aiuto "La prima voce ne crea una nuova"
+se classe.id = nullo
+  chiedi codice testo "Codice" obbligatorio formato "^[A-Za-z0-9][A-Za-z0-9_.\-]{0,59}$" aiuto "Lettere, cifre, punto, trattino e _"
+  se trova(onto.classi, "codice", codice) != nullo
+    fallisci "Il codice {{codice}} c'è già: riparti e scegli quella classe dall'elenco."
+  fine
+  chiedi nome testo "Nome" obbligatorio massimo 255
+  scegli padre "Sotto quale classe" da onto.classi valore "id" etichetta "{{voce.codice}} – {{voce.nome}}" aiuto "Facoltativo: eredita le proprietà della classe che la contiene"
+  chiedi cerca testo "Classe IFC corrispondente" aiuto "Scrivi una parola, per esempio «porta»: te le faccio scegliere. Facoltativo"
+  imposta classe_ifc = nullo
+  se non vuoto(cerca)
+    esegui bim_ontologia.classi parametri {sistema: "ifc", versione: "IFC4X3", q: cerca, per_pagina: 100} come r
+    scegli classe_ifc "Quale classe IFC?" da r.classi valore "codice" etichetta "{{voce.codice}} – {{se_vuoto(voce.nome_it, voce.nome)}}"
+  fine
+  esegui bim_ontologia.crea_classe corpo {codice: codice, nome: nome, padre_id: padre, classe_ifc: classe_ifc} come classe
+  mostra "Creata {{classe.codice}} – {{classe.nome}}."
+altrimenti
+  tabella classe.proprieta + classe.ereditate titolo "Proprietà che ha già" colonne {"Gruppo": "pset", "Proprietà": "nome", "Tipo": "tipo", "Obbligatoria": "{{voce.obbligatoria}}", "Ereditata da": "da"}
+fine
+chiedi altra si_no "Aggiungo una proprietà?" predefinito vero
+mentre altra
+  chiedi nome_proprieta testo "Nome della proprietà" obbligatorio massimo 150 aiuto "Come è scritta nell'IFC, per esempio FireRating"
+  chiedi pset testo "Gruppo di proprietà (Pset)" obbligatorio predefinito "Pset_Ente" massimo 150
+  scegli tipo "Tipo" da ["testo", "numero", "intero", "booleano", "data"] obbligatorio predefinito "testo"
+  imposta unita = nullo
+  se tipo = "numero" o tipo = "intero"
+    chiedi unita testo "Unità di misura" massimo 30 aiuto "Facoltativo, per esempio kW"
+  fine
+  chiedi obbligatoria si_no "Obbligatoria?" predefinito vero aiuto "Se sì, il controllo del modello segnala gli elementi che non l'hanno"
+  esegui bim_ontologia.crea_proprieta corpo {classe_id: classe.id, pset: pset, nome: nome_proprieta, tipo: tipo, unita: unita, obbligatoria: obbligatoria}
+  chiedi altra si_no "Un'altra proprietà?" predefinito falso
+fine
+apri "bim.configurazione#Ontologia"
+mostra "La classe {{classe.codice}} è pronta."
+
+
+procedura bim.configurazione.controlla_ontologia
+titolo "Che cosa manca alle classi dell'ente"
+descrizione "Trova le classi senza classe IFC o senza proprietà obbligatorie, che il controllo dei modelli non può usare."
+pagine "bim.configurazione#Ontologia"
+permesso mostra
+durata 1
+
+esegui bim_ontologia.classi_ente come onto
+se vuoto(onto.classi)
+  termina "Non ci sono ancora classi dell'ente: importale con «Importa le classi dell'ente da un foglio Excel»."
+fine
+imposta righe = []
+per ogni c in onto.classi
+  imposta note = []
+  se vuoto(c.classe_ifc_effettiva)
+    imposta note = note + ["manca la classe IFC"]
+  fine
+  se vuoto(filtra(c.proprieta + c.ereditate, "obbligatoria", vero))
+    imposta note = note + ["nessuna proprietà obbligatoria"]
+  fine
+  se vuoto(c.descrizione)
+    imposta note = note + ["senza descrizione"]
+  fine
+  se non vuoto(note)
+    imposta righe = righe + [{codice: c.codice, nome: c.nome, manca: unisci(note, ", ")}]
+  fine
+fine
+mostra "{{onto.riepilogo.classi}} classi, {{onto.riepilogo.proprieta}} proprietà di cui {{onto.riepilogo.obbligatorie}} obbligatorie, {{onto.riepilogo.relazioni}} relazioni."
+se vuoto(righe)
+  termina "Tutte le classi sono complete."
+fine
+tabella righe titolo "Classi da completare" colonne {"Codice": "codice", "Classe": "nome", "Che cosa manca": "manca"}
+apri "bim.configurazione#Ontologia"
+
+
+procedura bim.configurazione.requisiti_ids
+titolo "Prepara i requisiti informativi per il progettista (IDS)"
+descrizione "Esporta le classi dell'ente nel formato che il progettista usa per controllare il modello prima di consegnarlo."
+pagine "bim.configurazione#Ontologia", bim.verifica, "bim.verifica#IDS"
+permesso usa
+durata 1
+
+esegui bim_ontologia.classi_ente come onto
+se vuoto(onto.classi)
+  termina "Non ci sono ancora classi dell'ente da esportare."
+fine
+se onto.riepilogo.obbligatorie = 0
+  avviso "Nessuna proprietà è obbligatoria: il file IDS controllerebbe ben poco."
+fine
+scegli formato "Formato" da [{nome: "ids", etichetta: "IDS: i requisiti da dare al progettista"}, {nome: "json", etichetta: "JSON: copia di sicurezza, si reimporta in AURA"}, {nome: "ttl", etichetta: "Turtle: per strumenti di ontologie"}] valore "nome" obbligatorio predefinito "ids"
+esegui bim_ontologia.esporta parametri {formato: formato} come documento
+scarica documento "Requisiti BIM {{data_it(oggi())}}"
+se formato = "ids"
+  mostra "Allega il file IDS al capitolato informativo. {{onto.riepilogo.senza_classe_ifc}} classi non hanno la classe IFC e nel file non ci sono."
+altrimenti
+  mostra "File pronto con {{onto.riepilogo.classi}} classi."
+fine

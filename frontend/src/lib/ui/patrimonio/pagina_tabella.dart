@@ -11,7 +11,15 @@ import 'scheda_singola.dart';
 /// Casella di selezione della categoria superiore in cima a una pagina (es. ambito e comune
 /// per le sedi, sede per padiglioni e catasto).
 class FiltroSuperiore {
-  const FiltroSuperiore(this.campo, this.tabella, this.etichetta, {this.filtriVoci = const {}, this.dipendeDa});
+  const FiltroSuperiore(this.campo, this.tabella, this.etichetta, {this.filtriVoci = const {}, this.dipendeDa}) : scelte = const {};
+
+  /// Casella con voci fisse: valore del filtro → testo (es. in uso o in costruzione).
+  const FiltroSuperiore.scelte(this.campo, this.etichetta, this.scelte)
+      : tabella = '',
+        filtriVoci = const {},
+        dipendeDa = null;
+
+  final Map<String, String> scelte;
 
   /// Colonna filtrata nella tabella della pagina (es. "ambito_id").
   final String campo;
@@ -26,6 +34,9 @@ class FiltroSuperiore {
   /// Le voci dipendono da un'altra casella (es. comuni dell'ambito scelto): campo di quella.
   final String? dipendeDa;
 }
+
+/// (26/12/2026) Sedi e padiglioni in costruzione stanno con gli altri: qui si cercano o si tolgono.
+const filtroLavori = FiltroSuperiore.scelte('in_costruzione', 'Lavori', {'0': 'In uso', '1': 'In costruzione'});
 
 /// Pagina di una tabella del Patrimonio: in alto una sola riga ([BarraSecondaria]) con le voci
 /// del menu secondario della pagina ([schede], es. le sottopagine delle Sedi), le caselle della
@@ -130,6 +141,7 @@ class _PaginaTabellaState extends State<PaginaTabella> with SingleTickerProvider
   }
 
   Future<void> _caricaVoci(FiltroSuperiore f) async {
+    if (f.scelte.isNotEmpty) return;
     final filtri = {...f.filtriVoci};
     if (f.dipendeDa != null && (_scelti[f.dipendeDa!] ?? '').isNotEmpty) filtri[f.dipendeDa!] = _scelti[f.dipendeDa!]!;
     try {
@@ -201,7 +213,7 @@ class _PaginaTabellaState extends State<PaginaTabella> with SingleTickerProvider
     final valoriNuove = <String, String>{
       ...widget.valoriNuove,
       for (final f in widget.filtriSuperiori)
-        if ((_scelti[f.campo] ?? '').isNotEmpty)
+        if (f.scelte.isEmpty && (_scelti[f.campo] ?? '').isNotEmpty)
           f.campo: _voci[f.campo]?.where((v) => '${v.id}' == _scelti[f.campo]).map((v) => v.etichetta).firstOrNull ?? '',
     };
     final filtri = [
@@ -227,6 +239,7 @@ class _PaginaTabellaState extends State<PaginaTabella> with SingleTickerProvider
             ),
             dropdownMenuEntries: [
               const DropdownMenuEntry(value: '', label: 'Tutti'),
+              for (final v in f.scelte.entries) DropdownMenuEntry(value: v.key, label: v.value),
               for (final v in _voci[f.campo] ?? const <Voce>[]) DropdownMenuEntry(value: '${v.id}', label: v.etichetta),
             ],
             onSelected: (v) => _scegli(f, v),

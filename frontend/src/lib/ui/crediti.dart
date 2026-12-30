@@ -80,6 +80,8 @@ const componentiEsterni = <String, ComponenteEsterno>{
   'noto-sans': ComponenteEsterno('Noto Sans', 'The Noto Project Authors (glifi di protomaps/basemaps-assets)',
       'SIL OFL 1.1', 'https://github.com/protomaps/basemaps-assets',
       uso: 'caratteri delle etichette della mappa (inclusi in web/mappa3d/glyphs)'),
+  'roboto-mono': ComponenteEsterno('Roboto Mono', 'The Roboto Mono Project Authors', 'Apache 2.0',
+      'https://github.com/googlefonts/robotomono', uso: 'carattere dell\'editor delle macro (Strumenti → Macro, incluso nell\'app)'),
   'confini-istat': ComponenteEsterno('Confini delle unità amministrative (generalizzati)', 'ISTAT', 'CC BY 4.0',
       'https://www.istat.it/',
       uso: 'confini di regioni, province e comuni sulla mappa (via Gramscii, file di mappa di EuGEnio)'),

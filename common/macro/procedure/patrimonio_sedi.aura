@@ -1,0 +1,360 @@
+# Sedi: terreni, immobili da reddito, dismissioni, superfici.
+
+procedura patrimonio.sedi.superfici
+titolo "Compila le superfici mancanti degli edifici"
+descrizione "Mostra gli edifici in uso senza superficie interna e chiede il valore di quelli che scegli, uno dopo l'altro."
+pagine "patrimonio.sedi#Immobili", "patrimonio.sedi#Superfici"
+permesso usa
+durata 5
+
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.dismessa": "0", "f.tipo": "edificio", "f.superficie_interna_mq": "_vuoto", per_pagina: 1000, ordina: "codice"} come sedi
+se vuoto(sedi.righe)
+  termina "Tutti gli edifici in uso hanno la superficie interna."
+fine
+mostra "{{sedi.totale}} edifici senza superficie interna."
+scegli scelte "Edifici da completare adesso" da sedi.righe etichetta "{{voce.codice}} – {{voce.denominazione}}" multiplo obbligatorio
+imposta fatte = 0
+per ogni s in scelte
+  chiedi interna numero "{{s.codice}} – {{s.denominazione}}: superficie interna in m²" minimo 1 aiuto "Vuoto: passa alla sede successiva"
+  se non vuoto(interna)
+    chiedi lorda numero "{{s.codice}}: superficie lorda in m²" minimo interna predefinito s.superficie_lorda_mq aiuto "Facoltativa, non minore di quella interna"
+    esegui patrimonio.modifica percorso {tabella: "sedi", id_: s.id} corpo {superficie_interna_mq: interna, superficie_lorda_mq: lorda}
+    imposta fatte = fatte + 1
+  fine
+fine
+mostra "Superfici scritte per {{fatte}} edifici. Ne restano {{sedi.totale - fatte}}."
+
+
+procedura patrimonio.sedi.esporta_elenco
+titolo "Scarica l'elenco delle sedi di un ambito"
+descrizione "Prepara un foglio Excel con le sedi in uso, dismesse o in costruzione, di tutto l'ente o di un ambito."
+pagine patrimonio.sedi, "patrimonio.sedi#Immobili", "patrimonio.sedi#Terreni", "patrimonio.sedi#Fabbricati dismessi", patrimonio.ambiti
+permesso usa
+durata 1
+
+esegui patrimonio.voci percorso {tabella: "ambiti"} parametri {limite: 5000} come ambiti
+scegli ambito_id "Ambito" da ambiti.voci valore "id" aiuto "Nessuna scelta: tutto l'ente"
+scegli stato "Quali sedi" da [{v: "uso", etichetta: "In uso"}, {v: "costruzione", etichetta: "In costruzione"}, {v: "dismesse", etichetta: "Dismesse"}, {v: "tutte", etichetta: "Tutte"}] valore "v" obbligatorio predefinito "uso"
+imposta dismessa = nullo
+imposta costruzione = nullo
+se stato = "uso"
+  imposta dismessa = "0"
+  imposta costruzione = "0"
+altrimenti se stato = "costruzione"
+  imposta costruzione = "1"
+altrimenti se stato = "dismesse"
+  imposta dismessa = "1"
+fine
+esegui patrimonio.esporta percorso {tabella: "sedi"} parametri {formato: "xlsx", ordina: "codice", "f.ambito_id": ambito_id, "f.dismessa": dismessa, "f.in_costruzione": costruzione} come foglio
+scarica foglio "Sedi {{stato}} {{oggi()}}"
+mostra "Il foglio è pronto. Se lo modifichi, la procedura «Aggiorna sedi, padiglioni… da un foglio» lo ricarica con il controllo delle differenze."
+
+
+procedura patrimonio.terreni.nuovo
+titolo "Registra un terreno con le sue particelle"
+descrizione "Crea la sede di tipo terreno e, nello stesso passaggio, le sue particelle nella tabella del catasto."
+pagine "patrimonio.sedi#Terreni"
+permesso usa
+durata 4
+
+apri "patrimonio.sedi#Terreni"
+esegui patrimonio.voci percorso {tabella: "ambiti"} parametri {limite: 5000} come ambiti
+scegli ambito_id "Ambito" da ambiti.voci valore "id" obbligatorio
+esegui patrimonio.scheda percorso {tabella: "ambiti", id_: ambito_id} come ambito
+imposta libero = falso
+mentre non libero
+  chiedi codice testo "Codice del terreno" obbligatorio formato "^[1-9][0-9]?[A-Z0-9]{3}$" aiuto "{{ambito.riga.numero}} (il numero dell'ambito) e tre lettere maiuscole o cifre"
+  se "{{codice}}" != "{{ambito.riga.numero}}{{codice[-3]}}{{codice[-2]}}{{codice[-1]}}"
+    avviso "Il codice {{codice}} non va bene: per l'ambito {{ambito.riga.nome}} deve cominciare con {{ambito.riga.numero}}."
+  altrimenti
+    esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.codice": codice, storico: 1} come uguali
+    imposta libero = uguali.totale = 0
+    se non libero
+      avviso "Il codice {{codice}} è già della sede «{{uguali.righe[0].denominazione}}»: scegline un altro."
+    fine
+  fine
+fine
+chiedi nome testo "Denominazione" obbligatorio massimo 200 aiuto "Per esempio: Terreno agricolo, via e località"
+esegui patrimonio.voci percorso {tabella: "comuni"} parametri {"f.ambito_id": ambito_id, limite: 5000} come comuni
+scegli comune_id "Comune" da comuni.voci valore "id" obbligatorio
+scegli possesso "Possesso" da ["proprieta", "indisponibile", "locazione", "comodato", "concessione"] predefinito "proprieta"
+chiedi verde numero "Superficie a verde in m²" minimo 0
+chiedi reddito si_no "È un immobile da reddito?" predefinito falso aiuto "Per esempio un fondo affittato: compare anche in «Immobili da reddito»"
+chiedi foglio testo "Foglio catastale" massimo 10 aiuto "Vuoto se le particelle non si conoscono ancora"
+imposta particelle = []
+se non vuoto(foglio)
+  chiedi elenco testo "Particelle del foglio {{foglio}}" obbligatorio aiuto "Separate da una virgola: 120, 121, 135"
+  imposta particelle = unici(dividi(elenco, ","))
+fine
+conferma "Creo il terreno {{codice}} – {{nome}} con {{lunghezza(particelle)}} particelle?"
+esegui patrimonio.crea percorso {tabella: "sedi"} corpo {codice: codice, denominazione: nome, tipo: "terreno", categoria: "terreno", ambito_id: ambito_id, comune_id: comune_id, possesso: possesso, superficie_verde_mq: verde, da_reddito: reddito} come sede
+imposta prima = vero
+per ogni p in particelle
+  se non vuoto(p)
+    esegui patrimonio.crea percorso {tabella: "catasto"} corpo {sede_id: sede.id, comune_catastale_id: comune_id, foglio: foglio, particella: p, tipo_catasto: "T", principale: prima}
+    imposta prima = falso
+  fine
+fine
+mostra "Terreno {{codice}} – {{nome}} creato. Le altre particelle si aggiungono con «Aggiungi un'unità catastale»."
+
+
+procedura patrimonio.terreni.controllo
+titolo "Controlla i terreni"
+descrizione "Elenca i terreni senza particelle, senza superficie, senza comune o senza posizione sulla mappa."
+pagine "patrimonio.sedi#Terreni"
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.tipo": "terreno", "f.dismessa": "0", per_pagina: 1000, ordina: "codice"} come terreni
+se vuoto(terreni.righe)
+  termina "Non ci sono terreni registrati."
+fine
+imposta righe = []
+per ogni t in terreni.righe
+  esegui patrimonio.elenco percorso {tabella: "catasto"} parametri {"f.sede_id": t.id, per_pagina: 1} come unita
+  imposta note = []
+  se unita.totale = 0
+    imposta note = note + ["particelle"]
+  fine
+  se vuoto(t.superficie_verde_mq) e vuoto(t.superficie_scoperta_mq)
+    imposta note = note + ["superficie"]
+  fine
+  se vuoto(t.comune_id)
+    imposta note = note + ["comune"]
+  fine
+  se vuoto(t.latitudine)
+    imposta note = note + ["posizione"]
+  fine
+  se vuoto(t.possesso)
+    imposta note = note + ["possesso"]
+  fine
+  se non vuoto(note)
+    imposta righe = righe + [{codice: t.codice, denominazione: t.denominazione, manca: unisci(note, ", ")}]
+  fine
+fine
+se vuoto(righe)
+  termina "I {{terreni.totale}} terreni sono completi."
+fine
+tabella righe titolo "Terreni da completare" colonne {"Codice": "codice", "Denominazione": "denominazione", "Che cosa manca": "manca"}
+mostra "{{lunghezza(righe)}} terreni da completare su {{terreni.totale}}."
+
+
+procedura patrimonio.reddito.segna
+titolo "Decidi quali sedi sono immobili da reddito"
+descrizione "Aggiunge o toglie più sedi dall'elenco degli immobili da reddito in una volta sola."
+pagine "patrimonio.sedi#Immobili da reddito"
+permesso usa
+durata 2
+
+scegli azione "Che cosa vuoi fare?" da [{v: vero, etichetta: "Aggiungere sedi agli immobili da reddito"}, {v: falso, etichetta: "Togliere sedi dagli immobili da reddito"}] valore "v" obbligatorio predefinito vero
+se azione
+  esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.dismessa": "0", per_pagina: 1000, ordina: "codice"} come tutte
+  imposta possibili = []
+  per ogni s in tutte.righe
+    se non s.da_reddito e s.tipo != "raggruppamento"
+      imposta possibili = possibili + [{id: s.id, codice: s.codice, denominazione: s.denominazione}]
+    fine
+  fine
+altrimenti
+  esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.da_reddito": "1", per_pagina: 1000, ordina: "codice"} come tutte
+  imposta possibili = tutte.righe
+fine
+se vuoto(possibili)
+  termina "Non ci sono sedi da cambiare."
+fine
+scegli scelte "Sedi" da possibili etichetta "{{voce.codice}} – {{voce.denominazione}}" multiplo obbligatorio
+conferma "Cambio {{lunghezza(scelte)}} sedi: {{unisci(estrai(scelte, "codice"), ", ")}}?"
+per ogni s in scelte
+  esegui patrimonio.modifica percorso {tabella: "sedi", id_: s.id} corpo {da_reddito: azione}
+fine
+apri "patrimonio.sedi#Immobili da reddito"
+mostra "Elenco aggiornato: {{lunghezza(scelte)}} sedi."
+
+
+procedura patrimonio.reddito.controllo
+titolo "Immobili da reddito senza un contratto attivo"
+descrizione "Confronta gli immobili da reddito con le locazioni attive: mostra quelli sfitti, i contratti scaduti e le sedi affittate ma non segnate da reddito."
+pagine "patrimonio.sedi#Immobili da reddito"
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.da_reddito": "1", "f.dismessa": "0", per_pagina: 1000, ordina: "codice"} come sedi
+esegui patrimonio.elenco percorso {tabella: "affitti_attive"} parametri {per_pagina: 1000} come contratti
+imposta righe = []
+per ogni s in sedi.righe
+  imposta aperti = []
+  per ogni c in filtra(contratti.righe, "sede_id", s.id)
+    se c.stato != "Cessata" e c.stato != "In trattativa"
+      imposta aperti = aperti + [c]
+    fine
+  fine
+  se vuoto(aperti)
+    imposta righe = righe + [{sede: "{{s.codice}} – {{s.denominazione}}", problema: "Nessun contratto in corso", contratto: ""}]
+  fine
+  per ogni c in aperti
+    se c.data_scadenza < oggi()
+      imposta righe = righe + [{sede: "{{s.codice}} – {{s.denominazione}}", problema: "Scadenza passata: {{data_it(c.data_scadenza)}}", contratto: c.controparte}]
+    fine
+    se vuoto(c.canone_annuo) e c.tipo != "Comodato"
+      imposta righe = righe + [{sede: "{{s.codice}} – {{s.denominazione}}", problema: "Manca il canone", contratto: c.controparte}]
+    fine
+  fine
+fine
+per ogni c in contratti.righe
+  se c.stato = "In corso" e vuoto(trova(sedi.righe, "id", c.sede_id))
+    imposta righe = righe + [{sede: contratti.etichette.sede_id[testo(c.sede_id)], problema: "Affittata, ma non segnata fra gli immobili da reddito", contratto: c.controparte}]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun problema: {{lunghezza(sedi.righe)}} immobili da reddito e {{contratti.totale}} contratti controllati."
+fine
+tabella righe titolo "Immobili da reddito da verificare" colonne {"Sede": "sede", "Che cosa risulta": "problema", "Conduttore": "contratto"}
+mostra "I contratti si aggiornano in Affitti → Locazioni attive."
+
+
+procedura patrimonio.dismissioni.registra
+titolo "Registra la dismissione di una sede"
+descrizione "Prima controlla che cosa è ancora aperto sulla sede (contatori, affitti, attività antincendio), poi la segna dismessa con data e motivo nelle note."
+pagine "patrimonio.sedi#Fabbricati dismessi"
+permesso usa
+durata 3
+
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.dismessa": "0", per_pagina: 1000, ordina: "codice"} come sedi
+imposta possibili = filtra(sedi.righe, "tipo", "edificio") + filtra(sedi.righe, "tipo", "terreno")
+scegli s "Sede da dismettere" da possibili etichetta "{{voce.codice}} – {{voce.denominazione}}" obbligatorio
+se s.in_costruzione
+  fallisci "{{s.codice}} è in costruzione: una sede non può essere insieme in costruzione e dismessa. Prima togli il segno «In costruzione»."
+fine
+imposta aperte = []
+per ogni t in [{tabella: "energia_contatori", nome: "Contatore", chiuso: "cessato", etichetta: "codice"}, {tabella: "affitti_passive", nome: "Locazione passiva", chiuso: "Cessata", etichetta: "controparte"}, {tabella: "affitti_attive", nome: "Locazione attiva", chiuso: "Cessata", etichetta: "controparte"}, {tabella: "sedi_attivita_pi", nome: "Attività antincendio", chiuso: "cessata", etichetta: "id"}]
+  prova
+    esegui patrimonio.elenco percorso {tabella: t.tabella} parametri {"f.sede_id": s.id, per_pagina: 1000} come legate
+    per ogni r in legate.righe
+      se r.stato != t.chiuso
+        imposta aperte = aperte + [{cosa: t.nome, quale: r[t.etichetta], stato: r.stato}]
+      fine
+    fine
+  se errore
+    avviso "{{t.nome}}: non controllata ({{errore.messaggio}})."
+  fine
+fine
+se vuoto(aperte)
+  mostra "Non risultano contatori, affitti o attività antincendio aperti su {{s.codice}}."
+altrimenti
+  tabella aperte titolo "Ancora aperti su {{s.codice}}: da chiudere nelle loro pagine" colonne {"Che cosa": "cosa", "Quale": "quale", "Stato": "stato"}
+fine
+chiedi quando data "Data della dismissione" obbligatorio predefinito oggi()
+chiedi motivo testo "Motivo o atto" aiuto "Per esempio: riconsegna al proprietario, verbale n. 12"
+imposta nota = "Dismessa il {{data_it(quando)}}"
+se non vuoto(motivo)
+  imposta nota = nota + " – " + motivo
+fine
+se non vuoto(s.note)
+  imposta nota = s.note + " | " + nota
+fine
+conferma "Segno dismessa la sede {{s.codice}} – {{s.denominazione}}? Esce dalle pagine delle sedi in uso, ma non si cancella niente."
+esegui patrimonio.modifica percorso {tabella: "sedi", id_: s.id} corpo {dismessa: vero, in_manutenzione: falso, note: nota}
+apri "patrimonio.sedi#Fabbricati dismessi"
+mostra "{{s.codice}} – {{s.denominazione}} è dismessa."
+
+
+procedura patrimonio.dismissioni.da_chiudere
+titolo "Sedi dismesse con qualcosa ancora aperto"
+descrizione "Cerca contatori attivi e locazioni non cessate sulle sedi dismesse: spesso si continuano a pagare."
+pagine "patrimonio.sedi#Fabbricati dismessi"
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.dismessa": "1", per_pagina: 1000, ordina: "codice"} come sedi
+se vuoto(sedi.righe)
+  termina "Nessuna sede è dismessa."
+fine
+imposta righe = []
+per ogni t in [{tabella: "energia_contatori", nome: "Contatore", chiuso: "cessato", etichetta: "codice", dove: "Energia → Contatori"}, {tabella: "affitti_passive", nome: "Locazione passiva", chiuso: "Cessata", etichetta: "controparte", dove: "Affitti → Locazioni passive"}, {tabella: "affitti_attive", nome: "Locazione attiva", chiuso: "Cessata", etichetta: "controparte", dove: "Affitti → Locazioni attive"}]
+  prova
+    imposta pagina = 1
+    imposta altre = vero
+    mentre altre
+      esegui patrimonio.elenco percorso {tabella: t.tabella} parametri {per_pagina: 500, pagina: pagina} come legate
+      per ogni r in legate.righe
+        imposta s = trova(sedi.righe, "id", r.sede_id)
+        se non vuoto(s) e r.stato != t.chiuso
+          imposta righe = righe + [{sede: "{{s.codice}} – {{s.denominazione}}", cosa: t.nome, quale: r[t.etichetta], dove: t.dove}]
+        fine
+      fine
+      imposta altre = pagina * 500 < legate.totale
+      imposta pagina = pagina + 1
+    fine
+  se errore
+    avviso "{{t.nome}}: non controllata ({{errore.messaggio}})."
+  fine
+fine
+se vuoto(righe)
+  termina "Niente di aperto sulle {{sedi.totale}} sedi dismesse."
+fine
+tabella ordina(righe, "sede") titolo "Ancora aperti su sedi dismesse" colonne {"Sede": "sede", "Che cosa": "cosa", "Quale": "quale", "Dove si chiude": "dove"}
+
+
+procedura patrimonio.dismissioni.riattiva
+titolo "Rimetti in uso una sede dismessa"
+descrizione "Toglie il segno «Dismessa»; se servono lavori prima dell'uso, la segna in costruzione."
+pagine "patrimonio.sedi#Fabbricati dismessi"
+permesso usa
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.dismessa": "1", per_pagina: 1000, ordina: "codice"} come sedi
+se vuoto(sedi.righe)
+  termina "Nessuna sede è dismessa."
+fine
+scegli s "Sede da rimettere in uso" da sedi.righe etichetta "{{voce.codice}} – {{voce.denominazione}}" obbligatorio
+chiedi lavori si_no "Servono lavori prima di usarla?" predefinito falso aiuto "Sì: diventa «In costruzione» e resta fuori dalle rendicontazioni fino alla fine dei lavori"
+imposta fine_lavori = nullo
+se lavori
+  chiedi fine_lavori data "Fine lavori prevista"
+fine
+conferma "Rimetto in uso {{s.codice}} – {{s.denominazione}}?"
+esegui patrimonio.modifica percorso {tabella: "sedi", id_: s.id} corpo {dismessa: falso, in_costruzione: lavori, fine_lavori_prevista: fine_lavori}
+apri "patrimonio.sedi#Immobili"
+mostra "{{s.codice}} è di nuovo fra gli immobili. Controlla note e possesso nella scheda: riportano ancora la dismissione."
+
+
+procedura patrimonio.sede_completa
+titolo "Tutto quello che AURA sa di una sede"
+descrizione "Raccoglie da tutte le aree dati, padiglioni, catasto, contatori, affitti, attività antincendio e scadenze di una sede, in tabelle da scaricare."
+pagine patrimonio, home
+permesso mostra
+durata 1
+
+chiedi cerca testo "Codice o nome della sede" obbligatorio aiuto "Anche solo una parte del nome"
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {q: cerca, per_pagina: 200, ordina: "codice"} come sedi
+se vuoto(sedi.righe)
+  termina "Nessuna sede con «{{cerca}}»."
+fine
+scegli s "Sede" da sedi.righe etichetta "{{voce.codice}} – {{voce.denominazione}}" obbligatorio predefinito sedi.righe[0]
+se s.in_costruzione
+  avviso "Sede in costruzione: resta fuori dalle rendicontazioni. Fine lavori prevista: {{se_vuoto(data_it(s.fine_lavori_prevista), "non indicata")}}."
+fine
+se s.dismessa
+  avviso "Sede dismessa."
+fine
+tabella [s] titolo "{{s.codice}} – {{s.denominazione}}" colonne {"Tipo": "tipo", "Categoria": "categoria", "Possesso": "possesso", "Indirizzo": "indirizzo", "Località": "localita", "Superficie interna m²": "superficie_interna_mq", "Centro di costo": "centro_costo"}
+per ogni t in [{tabella: "padiglioni", titolo: "Padiglioni"}, {tabella: "catasto", titolo: "Unità catastali"}, {tabella: "energia_contatori", titolo: "Contatori"}, {tabella: "affitti_passive", titolo: "Locazioni passive"}, {tabella: "affitti_attive", titolo: "Locazioni attive"}, {tabella: "sedi_attivita_pi", titolo: "Attività antincendio"}]
+  prova
+    esegui patrimonio.voci percorso {tabella: t.tabella} parametri {"f.sede_id": s.id, limite: 5000} come legate
+    se non vuoto(legate.voci)
+      tabella legate.voci titolo "{{t.titolo}} ({{lunghezza(legate.voci)}})" colonne {"Voce": "etichetta"}
+    fine
+  se errore
+    mostra "{{t.titolo}}: non visibili con i tuoi permessi."
+  fine
+fine
+prova
+  esegui manutenzione.scadenze parametri {sede_id: s.id, entro: 365} come scadenze
+  se vuoto(scadenze.scadenze)
+    mostra "Nessuna scadenza di impianti e autorizzazioni nei prossimi 12 mesi."
+  altrimenti
+    tabella scadenze.scadenze titolo "Scadenze passate e dei prossimi 12 mesi" colonne {"Scadenza": "{{data_it(voce.scadenza)}}", "Giorni": "giorni", "Che cosa": "che_cosa", "Riguarda": "etichetta", "Registro": "registro"}
+  fine
+se errore
+  mostra "Scadenze di Manutenzione: non visibili con i tuoi permessi."
+fine

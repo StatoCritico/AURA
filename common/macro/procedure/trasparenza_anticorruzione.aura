@@ -1,0 +1,675 @@
+# Trasparenza → Anticorruzione: mappatura, elenco, catalogo, proposte, monitoraggio, riepilogo, relazioni.
+# Approvare, respingere o restituire una proposta, dichiarare e verificare una misura: sempre a mano, dalla pagina.
+
+procedura trasparenza.anticorruzione.mancanze
+titolo "Che cosa manca nella mappatura dei rischi"
+descrizione "Trova processi senza attività, attività senza rischi, rischi non valutati o senza misure e misure senza responsabile, tempi o indicatore."
+pagine trasparenza.anticorruzione, "trasparenza.anticorruzione#Mappatura", "trasparenza.anticorruzione#Elenco", "trasparenza.anticorruzione#Riepilogo", "trasparenza.anticorruzione#Relazioni", trasparenza
+permesso mostra
+durata 2
+
+esegui anticorruzione.elenco come m
+se vuoto(m.processi)
+  termina "La mappatura è vuota. I processi standard si importano da Amministrazione → Pacchetti; uno nuovo si crea con «Mappa un processo nuovo»."
+fine
+imposta punti = []
+imposta con_attivita = estrai(m.attivita, "processo_id")
+per ogni p in m.processi
+  se p.id non in con_attivita
+    imposta punti = punti + [{livello: "Processo", codice: p.codice, testo: p.denominazione, manca: "attività"}]
+  fine
+fine
+imposta con_rischi = estrai(m.rischi, "attivita_id")
+per ogni a in m.attivita
+  se a.id non in con_rischi
+    imposta punti = punti + [{livello: "Attività", codice: a.codice, testo: a.descrizione, manca: "rischi"}]
+  fine
+fine
+imposta con_misure = estrai(m.misure, "rischio_id")
+per ogni r in m.rischi
+  imposta manca = []
+  se vuoto(r.livello)
+    imposta manca = manca + ["valutazione"]
+  fine
+  se r.id non in con_misure
+    imposta manca = manca + ["misure"]
+  fine
+  se non vuoto(manca)
+    imposta punti = punti + [{livello: "Rischio", codice: r.codice, testo: r.evento, manca: unisci(manca, ", ")}]
+  fine
+fine
+# la struttura di una misura, se manca, è quella del processo
+imposta trasversali = []
+per ogni p in m.processi
+  se vuoto(p.struttura_id)
+    imposta trasversali = trasversali + [p.codice]
+  fine
+fine
+per ogni x in m.misure
+  imposta manca = []
+  se vuoto(x.tempi)
+    imposta manca = manca + ["tempi"]
+  fine
+  se vuoto(x.indicatore)
+    imposta manca = manca + ["indicatore"]
+  fine
+  se vuoto(x.target)
+    imposta manca = manca + ["target"]
+  fine
+  se vuoto(x.struttura_id) e "{{dividi(x.codice, ".")[0]}}.{{dividi(x.codice, ".")[1]}}" in trasversali
+    imposta manca = manca + ["struttura responsabile"]
+  fine
+  se non vuoto(manca)
+    imposta punti = punti + [{livello: "Misura", codice: x.codice, testo: x.descrizione, manca: unisci(manca, ", ")}]
+  fine
+fine
+imposta conteggi = "{{lunghezza(m.processi)}} processi, {{lunghezza(m.attivita)}} attività, {{lunghezza(m.rischi)}} rischi, {{lunghezza(m.misure)}} misure"
+se vuoto(punti)
+  termina "Non manca niente: {{conteggi}} controllati."
+fine
+tabella punti titolo "Da completare nella mappatura" colonne {"Livello": "livello", "Codice": "codice", "Elemento": "testo", "Che cosa manca": "manca"}
+mostra "{{lunghezza(punti)}} elementi da completare su {{conteggi}}."
+
+
+procedura trasparenza.anticorruzione.processo_nuovo
+titolo "Mappa un processo nuovo"
+descrizione "Crea un processo con le sue attività, i rischi e le misure scelti dal catalogo, una domanda alla volta. Per il RPCT."
+pagine "trasparenza.anticorruzione#Mappatura", trasparenza.anticorruzione
+permesso usa
+durata 15
+
+esegui anticorruzione.aree come aree
+esegui anticorruzione.codice_area_proposto come proposto
+scegli area_id "Area di rischio" da aree + [{id: "nuova", codice: proposto.codice, descrizione: "Nuova area", descrizione_breve: "Crea un'area nuova"}] valore "id" etichetta "{{voce.codice}} – {{se_vuoto(voce.descrizione_breve, voce.descrizione)}}" obbligatorio
+imposta area_nuova = nullo
+se area_id = "nuova"
+  chiedi area_nuova testo "Descrizione dell'area nuova" obbligatorio massimo 500
+fine
+chiedi denominazione testo "Denominazione del processo" obbligatorio massimo 500
+esegui anticorruzione.processi parametri {testo: denominazione} come uguali
+se non vuoto(uguali)
+  tabella uguali titolo "Processi con lo stesso testo" colonne {"Codice": "codice", "Processo": "denominazione", "Attività": "attivita", "Rischi": "rischi"}
+  conferma "Ci sono già questi processi: ne creo comunque uno nuovo?"
+fine
+esegui ente.elenco_strutture come strutture
+scegli struttura_id "Struttura responsabile" da filtra(strutture, "attiva", vero) valore "id" etichetta "{{voce.codice}} – {{voce.descrizione}}" aiuto "Nessuna scelta: processo trasversale, di tutte le strutture"
+chiedi descrizione testo_lungo "Descrizione"
+esegui catalogo.catalogo parametri {tipo: "ATTIVITA", attive: vero} come voci_attivita
+scegli attivita_scelte "Attività del processo" da voci_attivita etichetta "{{voce.codice}} – {{voce.descrizione}}" multiplo aiuto "Dal catalogo. Se ne manca una, aggiungila prima con «Aggiungi una voce al catalogo»"
+conferma "Creo il processo «{{denominazione}}» con {{lunghezza(attivita_scelte)}} attività?"
+se area_id = "nuova"
+  esegui anticorruzione.crea_area corpo {descrizione: area_nuova} come area
+  imposta area_id = area.id
+fine
+esegui anticorruzione.crea_processo corpo {area_id: area_id, denominazione: denominazione, descrizione: descrizione, struttura_id: struttura_id} come processo
+mostra "Creato il processo {{processo.codice}} – {{processo.denominazione}}."
+imposta voci_attivita = nullo
+imposta voci_rischi = nullo
+imposta voci_misure = nullo
+se non vuoto(attivita_scelte)
+  esegui catalogo.catalogo parametri {tipo: "RISCHIO", attive: vero} come voci_rischi
+  esegui catalogo.catalogo parametri {tipo: "MISURA", attive: vero} come voci_misure
+fine
+imposta creati_rischi = 0
+imposta create_misure = 0
+per ogni v in attivita_scelte
+  esegui anticorruzione.crea_attivita percorso {processo_id: processo.id} corpo {descrizione: v.descrizione, voce_id: v.id} come attivita
+  scegli rischi_scelti "Rischi di «{{v.descrizione}}»" da voci_rischi etichetta "{{voce.codice}} – {{voce.descrizione}}" multiplo aiuto "Nessuna scelta: li aggiungi dopo"
+  per ogni r in rischi_scelti
+    esegui anticorruzione.crea_rischio percorso {attivita_id: attivita.id} corpo {evento: r.descrizione, voce_id: r.id} come rischio
+    imposta creati_rischi = creati_rischi + 1
+    scegli misure_scelte "Misure contro «{{r.descrizione}}»" da voci_misure etichetta "{{voce.codice}} – {{voce.descrizione}}" multiplo
+    per ogni x in misure_scelte
+      esegui anticorruzione.crea_misura percorso {rischio_id: rischio.id} corpo {descrizione: x.descrizione, voce_id: x.id, tipo: se_vuoto(x.tipo_misura, "SPECIFICA"), categoria: x.categoria, indicatore: x.indicatore, target: x.target}
+      imposta create_misure = create_misure + 1
+    fine
+  fine
+fine
+apri "trasparenza.anticorruzione#Mappatura"
+mostra "{{processo.codice}} pronto: {{lunghezza(attivita_scelte)}} attività, {{creati_rischi}} rischi, {{create_misure}} misure. Restano da valutare i rischi: usa «Valuta i rischi non ancora valutati»."
+
+
+procedura trasparenza.anticorruzione.valuta
+titolo "Valuta i rischi non ancora valutati"
+descrizione "Per ogni rischio che scegli fa le domande della metodologia, con la proposta dell'intelligenza artificiale se la vuoi, e calcola il livello. Per il RPCT."
+pagine "trasparenza.anticorruzione#Mappatura", trasparenza.anticorruzione
+permesso usa
+durata 15
+
+esegui anticorruzione.elenco come m
+imposta da_valutare = []
+per ogni r in m.rischi
+  se vuoto(r.livello)
+    imposta da_valutare = da_valutare + [{id: r.id, codice: r.codice, evento: r.evento, fattore: r.fattore_abilitante, attivita: trova(m.attivita, "id", r.attivita_id).descrizione}]
+  fine
+fine
+imposta m = nullo
+se vuoto(da_valutare)
+  termina "Tutti i rischi hanno un livello."
+fine
+scegli scelti "Quali rischi valuti adesso? ({{lunghezza(da_valutare)}} da valutare)" da da_valutare etichetta "{{voce.codice}} – {{voce.evento}}" multiplo obbligatorio
+chiedi con_ia si_no "Vuoi vedere prima la proposta dell'intelligenza artificiale?" predefinito vero aiuto "I valori proposti sono già scelti nelle domande: puoi cambiarli"
+esegui anticorruzione.metodologia come metodologia
+imposta esiti = []
+per ogni r in scelti
+  mostra "{{r.codice}} – {{r.evento}}\nAttività: {{r.attivita}}"
+  imposta proposta = {}
+  se con_ia
+    prova
+      esegui anticorruzione.suggerisci_valutazione corpo {evento: r.evento, fattore_abilitante: r.fattore, rischio_id: r.id} come proposta
+      mostra "Proposta: {{proposta.livello}}. {{proposta.motivazione_valutazione}}"
+    se errore
+      avviso "Proposta non disponibile: {{errore.messaggio}} Valuta senza."
+      imposta con_ia = falso
+      imposta proposta = {}
+    fine
+  fine
+  imposta probabilita = {}
+  per ogni i in metodologia.indicatori_probabilita
+    scegli v "Probabilità – {{i.nome}}" da metodologia.scala obbligatorio predefinito proposta.valori_probabilita[i.id] aiuto "{{i.descrizione}}"
+    imposta probabilita = con(probabilita, {"{{i.id}}": v})
+  fine
+  imposta impatto = {}
+  per ogni i in metodologia.indicatori_impatto
+    scegli v "Impatto – {{i.nome}}" da metodologia.scala obbligatorio predefinito proposta.valori_impatto[i.id] aiuto "{{i.descrizione}}"
+    imposta impatto = con(impatto, {"{{i.id}}": v})
+  fine
+  chiedi motivazione testo_lungo "Giudizio sintetico su {{r.codice}}" predefinito proposta.motivazione_valutazione massimo 5000 aiuto "Compare negli allegati al piano"
+  conferma "Salvo questa valutazione di {{r.codice}}?" come salva
+  se salva
+    esegui anticorruzione.valuta_rischio percorso {rischio_id: r.id} corpo {valori_probabilita: probabilita, valori_impatto: impatto, motivazione_valutazione: motivazione} come valutato
+    imposta esiti = esiti + [{codice: r.codice, evento: r.evento, probabilita: valutato.probabilita, impatto: valutato.impatto, livello: valutato.livello}]
+  fine
+fine
+se vuoto(esiti)
+  termina "Nessuna valutazione salvata."
+fine
+tabella esiti titolo "Rischi valutati" colonne {"Codice": "codice", "Evento": "evento", "Probabilità": "probabilita", "Impatto": "impatto", "Livello": "livello"}
+mostra "Se un livello calcolato non ti convince, correggilo nella mappatura scrivendo la motivazione."
+
+
+procedura trasparenza.anticorruzione.responsabili
+titolo "Completa le misure senza tempi o responsabile"
+descrizione "Scrive struttura responsabile, tempi, indicatore e target su più misure insieme, senza toccare i dati che ci sono già. Per il RPCT."
+pagine "trasparenza.anticorruzione#Elenco", "trasparenza.anticorruzione#Mappatura"
+permesso usa
+durata 5
+
+esegui anticorruzione.elenco come m
+imposta incomplete = []
+per ogni x in m.misure
+  se vuoto(x.struttura_id) o vuoto(x.tempi) o vuoto(x.indicatore) o vuoto(x.target)
+    imposta incomplete = incomplete + [x]
+  fine
+fine
+imposta m = nullo
+se vuoto(incomplete)
+  termina "Tutte le misure hanno struttura, tempi, indicatore e target."
+fine
+scegli scelte "Misure da completare con gli stessi dati" da incomplete etichetta "{{voce.codice}} – {{voce.descrizione}}" multiplo obbligatorio
+imposta incomplete = nullo
+esegui ente.elenco_strutture come strutture
+scegli struttura_id "Struttura responsabile" da filtra(strutture, "attiva", vero) valore "id" etichetta "{{voce.codice}} – {{voce.descrizione}}" aiuto "Nessuna scelta: resta com'è"
+chiedi tempi testo "Tempi di attuazione" aiuto "Per esempio: entro il 31 dicembre di ogni anno. Vuoto: restano come sono"
+chiedi indicatore testo "Indicatore" aiuto "Vuoto: resta com'è"
+chiedi target testo "Target" aiuto "Vuoto: resta com'è"
+se vuoto(struttura_id) e vuoto(tempi) e vuoto(indicatore) e vuoto(target)
+  termina "Nessun dato scritto: non è cambiato niente."
+fine
+conferma "Completo {{lunghezza(scelte)}} misure? I dati già presenti non cambiano."
+per ogni x in scelte
+  esegui anticorruzione.aggiorna_misura percorso {misura_id: x.id} corpo {descrizione: x.descrizione, tipo: x.tipo, categoria: x.categoria, obbligo_trasparenza: x.obbligo_trasparenza, fasi: x.fasi, tempi: se_vuoto(x.tempi, tempi), struttura_id: se_vuoto(x.struttura_id, struttura_id), indicatore: se_vuoto(x.indicatore, indicatore), target: se_vuoto(x.target, target)}
+fine
+apri "trasparenza.anticorruzione#Elenco"
+mostra "{{lunghezza(scelte)}} misure completate."
+
+
+procedura trasparenza.anticorruzione.scarica_elenco
+titolo "Scarica processi, rischi e misure di una struttura"
+descrizione "Prepara un foglio Excel con una riga per misura: processo, attività, rischio, livello e misura, di una struttura o di tutte."
+pagine "trasparenza.anticorruzione#Elenco"
+permesso usa
+durata 2
+
+esegui anticorruzione.elenco come m
+se vuoto(m.processi)
+  termina "La mappatura è vuota."
+fine
+esegui ente.elenco_strutture come strutture
+scegli struttura_id "Di quale struttura?" da strutture valore "id" etichetta "{{voce.codice}} – {{voce.descrizione}}" aiuto "Nessuna scelta: tutte. I processi trasversali ci sono sempre"
+imposta righe = []
+per ogni p in m.processi
+  se vuoto(struttura_id) o vuoto(p.struttura_id) o p.struttura_id = struttura_id o struttura_id in p.coinvolte
+    imposta ufficio = se_vuoto(trova(strutture, "id", p.struttura_id).descrizione, "Trasversale")
+    per ogni a in filtra(m.attivita, "processo_id", p.id)
+      per ogni r in filtra(m.rischi, "attivita_id", a.id)
+        imposta misure = filtra(m.misure, "rischio_id", r.id)
+        se vuoto(misure)
+          imposta righe = righe + [[p.codice, p.denominazione, ufficio, a.codice, a.descrizione, r.codice, r.evento, r.livello, "", "", "", ""]]
+        fine
+        per ogni x in misure
+          imposta righe = righe + [[p.codice, p.denominazione, ufficio, a.codice, a.descrizione, r.codice, r.evento, r.livello, x.codice, x.descrizione, x.tempi, x.indicatore]]
+        fine
+      fine
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun rischio mappato per la struttura scelta."
+fine
+esegui anticorruzione.esporta_elenco corpo {titolo: "Rischi e misure", intestazioni: ["Codice processo", "Processo", "Struttura", "Codice attività", "Attività", "Codice rischio", "Evento rischioso", "Livello", "Codice misura", "Misura", "Tempi", "Indicatore"], righe: righe} come foglio
+scarica foglio "Rischi e misure {{data_it(oggi())}}"
+mostra "{{lunghezza(righe)}} righe nel foglio."
+
+
+procedura trasparenza.anticorruzione.voce_nuova
+titolo "Aggiungi una voce al catalogo"
+descrizione "Prima di creare un'attività, un rischio o una misura nel catalogo cerca le voci simili, per non fare doppioni. Per il RPCT."
+pagine "trasparenza.anticorruzione#Catalogo"
+permesso usa
+durata 2
+
+scegli tipo "Che cosa aggiungi?" da [{v: "ATTIVITA", etichetta: "Attività"}, {v: "RISCHIO", etichetta: "Rischio"}, {v: "MISURA", etichetta: "Misura"}] valore "v" obbligatorio
+chiedi testo_voce testo_lungo "Descrizione" obbligatorio massimo 2000
+esegui catalogo.simili parametri {tipo: tipo, testo: testo_voce} come simili
+se non vuoto(simili)
+  tabella simili titolo "Voci simili già nel catalogo" colonne {"Codice": "codice", "Voce": "descrizione", "Somiglianza": "somiglianza", "Usata": "usi"}
+  conferma "Nessuna di queste va bene: creo la voce nuova?"
+fine
+imposta corpo_voce = {tipo: tipo, descrizione: testo_voce}
+se tipo = "MISURA"
+  scegli tipo_misura "Tipo di misura" da [{v: "SPECIFICA", etichetta: "Specifica"}, {v: "GENERALE", etichetta: "Generale"}] valore "v" obbligatorio predefinito "SPECIFICA"
+  esegui anticorruzione.metodologia come metodologia
+  scegli categoria "Categoria" da metodologia.categorie_misure
+  chiedi indicatore testo "Indicatore" aiuto "Come si misura che è attuata"
+  chiedi target testo "Target"
+  imposta corpo_voce = con(corpo_voce, {tipo_misura: tipo_misura, categoria: categoria, indicatore: indicatore, target: target})
+fine
+esegui catalogo.crea_voce corpo corpo_voce come voce_creata
+apri "trasparenza.anticorruzione#Catalogo"
+mostra "Voce {{voce_creata.codice}} creata: ora si può scegliere nei processi."
+
+
+procedura trasparenza.anticorruzione.voci_inutilizzate
+titolo "Disattiva le voci del catalogo mai usate"
+descrizione "Elenca le voci aggiunte dall'ente che nessun processo usa e disattiva quelle che scegli. Si possono riattivare. Per il RPCT."
+pagine "trasparenza.anticorruzione#Catalogo"
+permesso usa
+durata 2
+
+esegui catalogo.catalogo parametri {attive: vero} come voci
+imposta libere = []
+per ogni v in voci
+  se v.usi = 0 e non v.standard
+    imposta libere = libere + [v]
+  fine
+fine
+se vuoto(libere)
+  termina "Tutte le voci dell'ente sono usate almeno una volta ({{lunghezza(voci)}} voci attive in tutto, standard comprese)."
+fine
+scegli scelte "Voci da disattivare" da libere etichetta "{{voce.codice}} – {{voce.descrizione}}" multiplo obbligatorio
+conferma "Disattivo {{lunghezza(scelte)}} voci? Non si potranno più scegliere nei processi, finché non le riattivi."
+imposta fatte = 0
+per ogni v in scelte
+  prova
+    esegui catalogo.modifica_voce percorso {voce_id: v.id} corpo {descrizione: v.descrizione, tipo_misura: v.tipo_misura, categoria: v.categoria, indicatore: v.indicatore, target: v.target, attiva: falso}
+    imposta fatte = fatte + 1
+  se errore
+    avviso "{{v.codice}}: {{errore.messaggio}}"
+  fine
+fine
+mostra "{{fatte}} voci disattivate."
+
+
+procedura trasparenza.anticorruzione.voci_doppie
+titolo "Unisci due voci uguali del catalogo"
+descrizione "Cerca le voci simili a quella che scegli e unisce il doppione: attività, rischi e misure passano alla voce che resta. Per il RPCT."
+pagine "trasparenza.anticorruzione#Catalogo"
+permesso usa
+durata 3
+
+scegli tipo "Di che tipo?" da [{v: "ATTIVITA", etichetta: "Attività"}, {v: "RISCHIO", etichetta: "Rischi"}, {v: "MISURA", etichetta: "Misure"}] valore "v" obbligatorio
+esegui catalogo.catalogo parametri {tipo: tipo} come voci
+se lunghezza(voci) < 2
+  termina "Ci sono meno di due voci di questo tipo."
+fine
+scegli resta "Voce che resta" da voci etichetta "{{voce.codice}} – {{voce.descrizione}} (usata {{voce.usi}} volte)" obbligatorio
+esegui catalogo.simili parametri {tipo: tipo, testo: resta.descrizione, esclusa: resta.id} come simili
+se vuoto(simili)
+  termina "Nessuna voce somiglia a {{resta.codice}}."
+fine
+scegli doppione "Doppione da unire a {{resta.codice}}" da simili etichetta "{{voce.codice}} – {{voce.descrizione}} (usata {{voce.usi}} volte)" obbligatorio aiuto "La più simile è la prima. Il doppione si elimina"
+esegui catalogo.unisci_voce percorso {voce_id: doppione.id} corpo {in_voce: resta.id, conferma: vero} come unita
+mostra "{{doppione.codice}} unita a {{resta.codice}}, che ora è usata {{unita.usi}} volte."
+
+
+procedura trasparenza.anticorruzione.da_decidere
+titolo "Proposte dei referenti da decidere"
+descrizione "Mostra le proposte in attesa con i controlli automatici di ognuna, dalla più vecchia, e porta alla pagina per decidere."
+pagine "trasparenza.anticorruzione#Proposte", trasparenza.anticorruzione
+permesso mostra
+durata 5
+
+esegui anticorruzione.proposte parametri {stato: "INVIATA"} come proposte
+se vuoto(proposte)
+  termina "Nessuna proposta in attesa."
+fine
+imposta tipi = {CREA: "Creazione", MODIFICA: "Modifica", ELIMINA: "Eliminazione"}
+imposta righe = []
+per ogni p in ordina(proposte, "inviata_il")
+  esegui anticorruzione.proposta percorso {proposta_id: p.id} come piena
+  imposta note = estrai(piena.controlli, "testo")
+  se piena.cambiato
+    imposta note = ["L'elemento è cambiato dopo la proposta"] + note
+  fine
+  imposta righe = righe + [{proposta: "{{tipi[p.tipo]}} – {{se_vuoto(p.codice, minuscolo(p.oggetto))}}", titolo: p.titolo, autore: p.autore, giorni: giorni_fra(p.inviata_il, oggi()), note: se_vuoto(note, "Nessun rilievo"), nota: p.nota}]
+fine
+tabella righe titolo "Proposte in attesa" colonne {"Proposta": "proposta", "Elemento": "titolo", "Di": "autore", "Giorni di attesa": "giorni", "Controlli": "note", "Nota del referente": "nota"}
+apri "trasparenza.anticorruzione#Proposte"
+istruzione "La decisione è del RPCT. Nella scheda Proposte premi «Valuta» sulla proposta, leggi le differenze, poi «Approva», «Restituisci» o «Respingi» (per le ultime due serve la motivazione). Quando hai finito torna qui."
+esegui anticorruzione.proposte parametri {stato: "INVIATA"} come dopo
+mostra "Proposte decise: {{lunghezza(proposte) - lunghezza(dopo)}}. Ancora in attesa: {{lunghezza(dopo)}}."
+
+
+procedura trasparenza.anticorruzione.proponi
+titolo "Proponi un rischio o una misura al RPCT"
+descrizione "Per i referenti: scegli processo e attività, prendi dal catalogo il rischio o la misura da aggiungere e invii la proposta."
+pagine "trasparenza.anticorruzione#Proposte", "trasparenza.anticorruzione#Mappatura"
+permesso usa
+durata 5
+
+esegui anticorruzione.processi come processi
+se vuoto(processi)
+  termina "La mappatura è vuota: non c'è ancora un processo a cui aggiungere qualcosa."
+fine
+scegli processo_id "Processo" da processi valore "id" etichetta "{{voce.codice}} – {{voce.denominazione}}" obbligatorio
+imposta processi = nullo
+esegui anticorruzione.processo percorso {processo_id: processo_id} come processo
+se vuoto(processo.attivita)
+  termina "Il processo {{processo.codice}} non ha ancora attività."
+fine
+scegli attivita "Attività" da processo.attivita etichetta "{{voce.codice}} – {{voce.descrizione}}" obbligatorio
+imposta scelte = [{v: "RISCHIO", etichetta: "Un rischio nuovo per questa attività"}]
+se non vuoto(attivita.rischi)
+  imposta scelte = scelte + [{v: "MISURA", etichetta: "Una misura per un rischio che c'è già"}]
+fine
+scegli oggetto "Che cosa proponi?" da scelte valore "v" obbligatorio predefinito "RISCHIO"
+imposta padre_id = attivita.id
+se oggetto = "MISURA"
+  scegli rischio "Per quale rischio?" da attivita.rischi etichetta "{{voce.codice}} – {{voce.evento}}" obbligatorio
+  imposta padre_id = rischio.id
+fine
+esegui catalogo.catalogo parametri {tipo: oggetto, attive: vero} come voci
+se vuoto(voci)
+  termina "Il catalogo non ha ancora voci di questo tipo: chiedile al RPCT."
+fine
+scegli v "Voce del catalogo" da voci etichetta "{{voce.codice}} – {{voce.descrizione}}" obbligatorio aiuto "Se non c'è, proponi prima la voce nuova dalla scheda Mappatura"
+se oggetto = "RISCHIO"
+  chiedi fattore testo "Fattore abilitante" massimo 500 aiuto "Che cosa rende possibile l'evento. Facoltativo"
+  imposta dati = {evento: v.descrizione, voce_id: v.id, fattore_abilitante: fattore}
+altrimenti
+  chiedi tempi testo "Tempi di attuazione"
+  imposta dati = {descrizione: v.descrizione, voce_id: v.id, tipo: se_vuoto(v.tipo_misura, "SPECIFICA"), categoria: v.categoria, indicatore: v.indicatore, target: v.target, tempi: tempi}
+fine
+chiedi nota testo_lungo "Nota per il RPCT" massimo 5000 aiuto "Perché serve"
+# l'invio chiede sempre conferma: la proposta arriva subito al RPCT, anche per e-mail
+esegui anticorruzione.crea_proposta corpo {tipo: "CREA", oggetto: oggetto, padre_id: padre_id, dati: dati, nota: nota} come inviata
+apri "trasparenza.anticorruzione#Proposte"
+mostra "Proposta inviata: {{inviata.titolo}}. Finché il RPCT non decide puoi correggerla o ritirarla."
+
+
+procedura trasparenza.anticorruzione.restituite
+titolo "Riprendi le proposte restituite dal RPCT"
+descrizione "Mostra le tue proposte restituite con la motivazione, e per ognuna la rimanda con una risposta o la ritira."
+pagine "trasparenza.anticorruzione#Proposte"
+permesso usa
+durata 5
+
+esegui anticorruzione.proposte parametri {stato: "RESTITUITA"} come restituite
+se vuoto(restituite)
+  termina "Nessuna proposta restituita."
+fine
+per ogni p in restituite
+  mostra "{{se_vuoto(p.codice, "")}} {{p.titolo}}\nMotivazione del RPCT: {{p.motivazione}}"
+  scegli azione "Che cosa fai di «{{p.titolo}}»?" da [{v: "reinvia", etichetta: "La rimando con una risposta"}, {v: "pagina", etichetta: "Cambio i dati nella pagina"}, {v: "ritira", etichetta: "La ritiro"}, {v: "dopo", etichetta: "Niente per ora"}] valore "v" obbligatorio predefinito "dopo"
+  prova
+    se azione = "reinvia"
+      chiedi nota testo_lungo "Risposta al RPCT" obbligatorio massimo 5000
+      conferma "Rimando la proposta al RPCT, che riceve un'e-mail?" come manda
+      se manda
+        esegui anticorruzione.aggiorna_proposta percorso {proposta_id: p.id} corpo {nota: nota}
+        mostra "Proposta rimandata."
+      fine
+    altrimenti se azione = "pagina"
+      apri "trasparenza.anticorruzione#Proposte"
+      istruzione "Apri «{{p.titolo}}» nella scheda Proposte, premi «Modifica», correggi i dati e salva: salvando torna al RPCT."
+    altrimenti se azione = "ritira"
+      esegui anticorruzione.ritira_proposta percorso {proposta_id: p.id}
+      mostra "Proposta ritirata."
+    fine
+  se errore
+    avviso "{{p.titolo}}: {{errore.messaggio}}"
+  fine
+fine
+
+
+procedura trasparenza.anticorruzione.da_dichiarare
+titolo "Misure ancora da dichiarare"
+descrizione "Elenca le misure che una struttura deve ancora dichiarare nell'anno e quelle contestate dal RPCT, e porta alla pagina per dichiararle."
+pagine "trasparenza.anticorruzione#Monitoraggio", trasparenza.anticorruzione
+permesso mostra
+durata 5
+
+esegui anticorruzione.anni_monitoraggio come anni
+scegli anno_scelto "Anno" da anni etichetta "{{voce}}" obbligatorio predefinito anno(oggi())
+esegui ente.elenco_strutture come strutture
+imposta mia = nullo
+prova
+  esegui performance.contesto come chi_sono
+  imposta mia = chi_sono.struttura_id
+se errore
+  imposta mia = nullo
+fine
+scegli struttura_id "Struttura" da filtra(strutture, "attiva", vero) valore "id" etichetta "{{voce.codice}} – {{voce.descrizione}}" obbligatorio predefinito mia
+esegui anticorruzione.misure_da_dichiarare percorso {anno: anno_scelto} parametri {struttura: struttura_id} come misure
+imposta aperte = []
+per ogni x in misure
+  imposta situazione = nullo
+  se vuoto(x.dichiarazione)
+    imposta situazione = "Da dichiarare"
+  altrimenti se x.dichiarazione.stato_verifica = "CONTESTATA"
+    imposta situazione = "Contestata: {{x.dichiarazione.note_rpct}}"
+  fine
+  se non vuoto(situazione)
+    imposta aperte = aperte + [{processo: x.contesto.processo.denominazione, codice: x.contesto.misura.codice, misura: x.contesto.misura.descrizione, indicatore: x.contesto.misura.indicatore, target: x.contesto.misura.target, situazione: situazione}]
+  fine
+fine
+se vuoto(aperte)
+  termina "Niente da dichiarare: {{lunghezza(misure)}} misure della struttura, tutte dichiarate per il {{anno_scelto}}."
+fine
+tabella aperte titolo "Da dichiarare per il {{anno_scelto}}" colonne {"Processo": "processo", "Misura": "codice", "Descrizione": "misura", "Indicatore": "indicatore", "Target": "target", "Situazione": "situazione"}
+mostra "{{lunghezza(aperte)}} misure da dichiarare su {{lunghezza(misure)}}."
+apri "trasparenza.anticorruzione#Monitoraggio"
+istruzione "La dichiarazione la fa il responsabile. In «Da dichiarare» scegli anno {{anno_scelto}} e struttura, apri ogni misura, indica attuata, parziale o non attuata (con la motivazione), l'indicatore rilevato e le evidenze, poi «Salva». Quando hai finito torna qui."
+esegui anticorruzione.misure_da_dichiarare percorso {anno: anno_scelto} parametri {struttura: struttura_id} come dopo
+imposta restano = 0
+per ogni x in dopo
+  se vuoto(x.dichiarazione)
+    imposta restano = restano + 1
+  fine
+fine
+mostra "Misure ancora da dichiarare: {{restano}}."
+
+
+procedura trasparenza.anticorruzione.monitoraggio
+titolo "Avanzamento del monitoraggio per struttura"
+descrizione "Mostra per ogni struttura quante misure sono dichiarate, attuate e verificate, e quali strutture sono indietro."
+pagine "trasparenza.anticorruzione#Monitoraggio", "trasparenza.anticorruzione#Riepilogo", "trasparenza.anticorruzione#Relazioni"
+permesso mostra
+durata 1
+
+esegui anticorruzione.anni_monitoraggio come anni
+scegli anno_scelto "Anno" da anni etichetta "{{voce}}" obbligatorio predefinito anno(oggi())
+esegui anticorruzione.cruscotto percorso {anno: anno_scelto} come c
+se vuoto(c.strutture)
+  termina "Nessuna misura con una struttura responsabile e nessuna dichiarazione per il {{anno_scelto}}."
+fine
+imposta righe = []
+imposta indietro = []
+per ogni s in c.strutture
+  imposta mancano = massimo(0, s.attese - s.totale)
+  imposta righe = righe + [con(s, {mancano: mancano})]
+  se mancano > 0
+    imposta indietro = indietro + ["{{s.codice}} ({{mancano}})"]
+  fine
+fine
+tabella ordina(righe, "mancano", vero) titolo "Monitoraggio {{anno_scelto}}" colonne {"Struttura": "descrizione", "Attese": "attese", "Dichiarate": "totale", "Da dichiarare": "mancano", "Attuate": "attuate", "Parziali": "parziali", "Non attuate": "non_attuate", "Verificate": "verificate", "Contestate": "contestate"}
+mostra "Dichiarazioni: {{c.totale.totale}}, attuate {{c.totale.percentuale_attuate}}%. Da verificare: {{c.totale.totale - c.totale.verificate - c.totale.contestate}}."
+se non vuoto(indietro)
+  mostra "Strutture con misure da dichiarare: {{unisci(indietro, ", ")}}."
+fine
+
+
+procedura trasparenza.anticorruzione.da_verificare
+titolo "Dichiarazioni da verificare"
+descrizione "Mette davanti al RPCT le dichiarazioni non ancora verificate, prima quelle parziali o non attuate, e scarica l'elenco dell'anno se serve."
+pagine "trasparenza.anticorruzione#Monitoraggio"
+permesso usa
+durata 5
+
+esegui anticorruzione.anni_monitoraggio come anni
+scegli anno_scelto "Anno" da anni etichetta "{{voce}}" obbligatorio predefinito anno(oggi())
+esegui anticorruzione.dichiarazioni percorso {anno: anno_scelto} parametri {stato_verifica: "DA_VERIFICARE"} come elenco
+se vuoto(elenco)
+  mostra "Nessuna dichiarazione da verificare per il {{anno_scelto}}."
+altrimenti
+  imposta nomi = {NON_ATTUATA: "Non attuata", PARZIALE: "Parziale", ATTUATA: "Attuata"}
+  imposta righe = []
+  per ogni stato in ["NON_ATTUATA", "PARZIALE", "ATTUATA"]
+    per ogni d in filtra(elenco, "stato_attuazione", stato)
+      imposta note = []
+      se vuoto(d.evidenze)
+        imposta note = note + ["senza evidenze"]
+      fine
+      se vuoto(d.indicatore_rilevato) e non vuoto(d.contesto.misura.indicatore)
+        imposta note = note + ["indicatore non rilevato"]
+      fine
+      imposta righe = righe + [{struttura: d.contesto.struttura.descrizione, codice: d.contesto.misura.codice, misura: d.contesto.misura.descrizione, stato: nomi[stato], motivazione: d.motivazione, note: unisci(note, ", ")}]
+    fine
+  fine
+  tabella righe titolo "Dichiarazioni da verificare {{anno_scelto}}" colonne {"Struttura": "struttura", "Misura": "codice", "Descrizione": "misura", "Dichiarata": "stato", "Motivazione": "motivazione", "Da chiedere": "note"}
+  apri "trasparenza.anticorruzione#Monitoraggio"
+  istruzione "La verifica è del RPCT. Passa a «Dichiarazioni», scegli l'anno {{anno_scelto}} e per ogni riga conferma la verifica o contesta con una nota. Quando hai finito torna qui."
+fine
+chiedi foglio_si si_no "Scarico il foglio con tutte le dichiarazioni del {{anno_scelto}}?" predefinito falso
+se foglio_si
+  esegui anticorruzione.esporta_monitoraggio percorso {anno: anno_scelto} come foglio
+  scarica foglio "Monitoraggio {{anno_scelto}}"
+fine
+
+
+procedura trasparenza.anticorruzione.ptpct
+titolo "Prepara gli allegati al piano (PTPCT)"
+descrizione "Controlla se restano rischi non valutati, poi scarica il foglio con processi, rischi e misure e con l'attuazione delle misure."
+pagine "trasparenza.anticorruzione#Riepilogo", trasparenza.anticorruzione, "trasparenza.anticorruzione#Relazioni"
+permesso usa
+durata 2
+
+esegui anticorruzione.riepilogo come r
+se r.totali.processi = 0
+  termina "La mappatura è vuota: non c'è niente da allegare."
+fine
+imposta aree = []
+per ogni a in r.per_area
+  imposta aree = aree + [{area: a.descrizione, rischi: a.rischi, non_valutati: a.per_livello["None"]}]
+fine
+tabella aree titolo "Rischi per area" colonne {"Area": "area", "Rischi": "rischi", "Non valutati": "non_valutati"}
+mostra "{{r.totali.processi}} processi, {{r.totali.attivita}} attività, {{r.totali.rischi}} rischi, {{r.totali.misure}} misure."
+se r.totali.rischi_non_valutati > 0
+  conferma "Ci sono {{r.totali.rischi_non_valutati}} rischi non valutati: negli allegati usciranno senza livello. Li preparo lo stesso?"
+fine
+esegui anticorruzione.esporta_ptpct come foglio
+scarica foglio "Allegati PTPCT {{data_it(oggi())}}"
+mostra "Foglio pronto. L'adozione e la pubblicazione del piano restano a mano."
+
+
+procedura trasparenza.anticorruzione.relazione
+titolo "Prepara la bozza della relazione del RPCT o del PIAO"
+descrizione "Raccoglie i dati dell'anno, fa scrivere una bozza di ogni sezione all'intelligenza artificiale, te la fa correggere e la scarica in Word."
+pagine "trasparenza.anticorruzione#Relazioni"
+permesso usa
+durata 15
+
+esegui relazioni.tipi come tipi
+imposta possibili = []
+per ogni t in tipi
+  se t.id != "PERFORMANCE"
+    imposta possibili = possibili + [t]
+  fine
+fine
+se vuoto(possibili)
+  termina "Le relazioni dell'anticorruzione le prepara il RPCT."
+fine
+scegli tipo "Quale relazione?" da possibili valore "id" etichetta "{{voce.titolo}}" obbligatorio
+chiedi anno_scelto numero "Anno" obbligatorio predefinito anno(oggi()) minimo 2000 massimo 2100
+esegui relazioni.relazione percorso {tipo: tipo} parametri {anno: anno_scelto} come relazione
+chiedi con_ia si_no "Faccio scrivere una prima bozza all'intelligenza artificiale?" predefinito vero aiuto "Usa solo i dati di AURA. Senza, le sezioni escono con le sole tabelle e il testo che scrivi tu"
+imposta sezioni = []
+per ogni s in relazione.sezioni
+  mostra "{{s.titolo}}"
+  per ogni t in s.tabelle
+    imposta righe = []
+    per ogni r in t.righe
+      imposta righe = righe + [{testo: unisci(r, " | ")}]
+    fine
+    tabella righe titolo "{{t.titolo}} ({{unisci(t.intestazioni, " | ")}})" colonne {"Valori": "testo"}
+  fine
+  imposta bozza = nullo
+  se con_ia
+    prova
+      esegui relazioni.testo percorso {tipo: tipo} corpo {anno: anno_scelto, sezione: s.id} come scritta
+      imposta bozza = scritta.testo
+      se non vuoto(scritta.numeri_da_verificare)
+        avviso "Numeri da verificare in questa sezione: {{unisci(scritta.numeri_da_verificare, ", ")}}."
+      fine
+    se errore
+      avviso "Bozza non disponibile: {{errore.messaggio}}"
+      imposta con_ia = falso
+    fine
+  fine
+  chiedi testo_sezione testo_lungo "Testo di «{{s.titolo}}»" predefinito bozza massimo 50000 aiuto "Correggi e completa. Vuoto: solo le tabelle"
+  imposta sezioni = sezioni + [{titolo: s.titolo, testo: se_vuoto(testo_sezione, ""), tabelle: s.tabelle}]
+fine
+esegui relazioni.esporta corpo {titolo: relazione.titolo, sottotitolo: relazione.sottotitolo, formato: "docx", sezioni: sezioni} come documento
+scarica documento "{{relazione.titolo}} {{anno_scelto}}"
+mostra "Bozza pronta in Word: va riletta, firmata e pubblicata a mano."
+
+
+procedura trasparenza.anticorruzione.pubblicazione
+titolo "Controlla la mappatura prima di renderla pubblica"
+descrizione "Dice se la mappatura è visibile ai cittadini, che cosa c'è da sistemare prima e come accendere o spegnere la pagina."
+pagine "trasparenza.anticorruzione#Mappatura"
+permesso usa
+durata 3
+
+esegui anticorruzione.pubblicazione come prima
+esegui anticorruzione.riepilogo come r
+imposta stato = "spenta"
+se prima.attiva
+  imposta stato = "accesa"
+fine
+mostra "La pagina pubblica della mappatura è {{stato}}. Contiene {{r.totali.processi}} processi e {{r.totali.rischi}} rischi, di cui {{r.totali.rischi_non_valutati}} non valutati."
+chiedi cambia si_no "Vuoi cambiare la pubblicazione?" predefinito falso
+se non cambia
+  termina
+fine
+apri "trasparenza.anticorruzione#Mappatura"
+istruzione "La pubblicazione la decide il RPCT. In alto nella scheda Mappatura usa «Pubblica la mappatura» («Mappatura pubblicata» se è già accesa) e conferma. Poi torna qui."
+esegui anticorruzione.pubblicazione come dopo
+se dopo.attiva = prima.attiva
+  avviso "La pubblicazione è ancora com'era."
+altrimenti se dopo.attiva
+  mostra "La mappatura ora è pubblica, all'indirizzo {{dopo.percorso}} di questo sito."
+altrimenti
+  mostra "La pagina pubblica ora è spenta."
+fine

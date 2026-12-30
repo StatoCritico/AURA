@@ -229,10 +229,10 @@ async def immobili():
     righe = A.immobili(d, anno)
     return await _rapporto("rendimento", "reddito", [
         ("sede", "Immobile", "testo"), ("comune", "Comune", "testo"), ("stato", "Stato", "testo"), ("canone", "Canone annuo", "euro"),
-        ("mercato", "Canone di mercato", "euro"), ("scostamento", "Scostamento", "percento"), ("valore", "Valore", "euro"),
+        ("mercato", "Canone di mercato", "euro"), ("scostamento", "Scostamento", "percento"), ("nota", "Nota", "testo"), ("valore", "Valore", "euro"),
         ("costi", f"Costi {anno}", "euro"), ("lordo", "Resa lorda", "percento"), ("netto", "Resa netta", "percento")], righe,
         f"{_n(len(righe), 'immobile', 'immobili')}. Valore e canone di mercato vengono dalle stime degli ultimi {A.STIMA_ANNI} anni; i costi "
-        "sono quelli inseriti più le spese condominiali non rimborsate.")  # fmt: skip
+        "sono quelli inseriti più le spese condominiali non rimborsate. I comodati sono gratuiti per titolo: niente confronto con il mercato.")  # fmt: skip
 
 
 @bp.get("/aste/controlli")
@@ -256,7 +256,8 @@ async def trasparenza():
     return await _rapporto(f"canoni_{anno}", "quadro", [
         ("tipo", "Canone", "testo"), ("immobile", "Immobile", "testo"), ("indirizzo", "Indirizzo", "testo"), ("comune", "Comune", "testo"),
         ("contratto", "Tipo di contratto", "testo"), ("canone", "Canone annuo", "euro"), ("importo", f"Importo {anno}", "euro")], righe,
-        f"{_n(len(righe), 'contratto', 'contratti')} nel {anno}. L'importo somma le rate del canone pagate nell'anno.")  # fmt: skip
+        f"{_n(len(righe), 'contratto', 'contratti')} nel {anno}. L'importo somma le rate del canone pagate nell'anno.",
+        in_costruzione=d.in_costruzione.come_dict())  # fmt: skip
 
 
 # --------------------------------------------------------------------------- indice FOI dall'ISTAT (24/12/2026)

@@ -70,6 +70,8 @@ class _Sintesi extends StatelessWidget {
     final righe = <(String, String)>[
       ('Tipo', [r['tipo'], r['categoria']].where((x) => x != null).join(' · ')),
       if (r['dismessa'] == true) ('Stato', 'dismessa'),
+      if (r['in_costruzione'] == true)
+        ('Stato', 'in costruzione${r['fine_lavori_prevista'] == null ? '' : ', fine lavori prevista ${formatData(r['fine_lavori_prevista'])}'}'),
       ('Possesso', r['possesso_dettaglio']?.toString() ?? r['possesso']?.toString() ?? '—'),
       ('Ambito', rif('ambito_id') ?? '—'),
       ('Comune', rif('comune_id') ?? '—'),

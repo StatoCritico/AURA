@@ -70,7 +70,7 @@ class _FinestraArchivioCurveState extends State<FinestraArchivioCurve> {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final finita = _applicata && !_lavoro && _errore == null && !_fermato;
-    int somma(String k) => _punti.fold(0, (n, p) => n + (p[k] as int));
+    int somma(String k) => _punti.fold(0, (n, p) => n + (p[k] as int? ?? 0));
     return AlertDialog(
       title: Text(finita ? 'Curve archiviate' : 'Importa le curve di più punti'),
       content: SizedBox(
@@ -104,7 +104,7 @@ class _FinestraArchivioCurveState extends State<FinestraArchivioCurve> {
             if (_punti.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text('${_punti.length} punti: ${numeroIt(somma('nuovi'))} mesi nuovi, ${numeroIt(somma('aggiornati'))} aggiornati, '
-                  '${numeroIt(somma('invariati'))} invariati', style: tema.textTheme.titleSmall),
+                  '${numeroIt(somma('invariati'))} invariati${somma('da_registrare') == 0 ? '' : ', ${numeroIt(somma('da_registrare'))} da registrare'}', style: tema.textTheme.titleSmall),
               const SizedBox(height: 8),
               for (final p in _punti)
                 Padding(
@@ -116,6 +116,7 @@ class _FinestraArchivioCurveState extends State<FinestraArchivioCurve> {
                     TextSpan(
                         text: '  ${p['dal'] == null ? 'nessuna misura' : '${p['dal']} – ${p['al']}'}, ${p['nuovi']} nuovi, ${p['aggiornati']} aggiornati, '
                             '${p['invariati']} invariati'
+                            '${(p['da_registrare'] ?? 0) == 0 ? '' : ', ${p['da_registrare']} da registrare (il file c\'è, manca l\'indice)'}'
                             '${p['orari'] == 0 ? '' : ', ${p['orari']} con misure orarie'}'
                             '${p['incompleti'] == 0 ? '' : ', ${p['incompleti']} incompleti'}'),
                     if ((p['avvisi'] as List).isNotEmpty)

@@ -376,7 +376,11 @@ class MultiEnte(unittest.TestCase):
         r = c.post("/api/v1/ente/strutture/importa", base_url=A, content_type="multipart/form-data",
                    data={"file": (io.BytesIO(csv.encode()), "strutture.csv")})  # fmt: skip
         self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
-        self.assertEqual(r.get_json(), {"create": 2, "aggiornate": 0})
+        self.assertEqual((r.get_json()["create"], r.get_json()["scritto"]), (2, False))  # senza conferma: solo l'anteprima
+        self.assertEqual(c.get("/api/v1/ente/strutture", base_url=A).get_json(), [])
+        r = c.post("/api/v1/ente/strutture/importa", base_url=A, content_type="multipart/form-data",
+                   data={"file": (io.BytesIO(csv.encode()), "strutture.csv"), "conferma": "1"})  # fmt: skip
+        self.assertEqual((r.get_json()["create"], r.get_json()["aggiornate"]), (2, 0))
         strutture = {s["codice"]: s for s in c.get("/api/v1/ente/strutture", base_url=A).get_json()}
         settore, uo = strutture["SETTORE 2"], strutture["U.O. 2.1"]
         self.assertEqual(uo["padre_id"], settore["id"])  # il padre può venire dopo nel file

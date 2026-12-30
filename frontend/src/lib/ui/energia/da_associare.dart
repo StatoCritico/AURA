@@ -33,7 +33,7 @@ class _ImpiantiDaAssociareState extends State<ImpiantiDaAssociare> {
   void initState() {
     super.initState();
     ApiPatrimonio(_api).voci('sedi').then((v) {
-      if (mounted) setState(() => _sedi = v.where((s) => !RegExp(r'^[1-6]XXX\b').hasMatch(s.etichetta)).toList());
+      if (mounted) setState(() => _sedi = v.where((s) => !RegExp(r'^[1-9][0-9]?XXX\b').hasMatch(s.etichetta)).toList());
     }, onError: (_) {}); // senza l'elenco restano le sedi proposte
     _carica();
   }

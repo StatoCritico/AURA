@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../util/scelta_file.dart';
 import '../admin/pacchetti.dart';
 import '../admin/percorsi.dart';
+import '../comune/avviso_costruzione.dart';
 import '../comuni.dart';
 import '../crediti.dart';
 import '../permessi.dart';
@@ -663,6 +664,7 @@ class _AnteprimaMefState extends State<_AnteprimaMef> {
         height: 460,
         child: ListView(children: [
           Text(a['messaggio'] as String? ?? ''),
+          AvvisoCostruzione(a['in_costruzione']),
           const SizedBox(height: 8),
           if (_voci.isEmpty) const Text('Nessuna proposta da applicare.'),
           for (final v in _voci)

@@ -307,7 +307,7 @@ class BimApi(unittest.TestCase):
     def test_sedi(self):
         c = self._client()
         tutte = self._ok(c.get(B + "/sedi", base_url=ENTE))
-        self.assertEqual(set(tutte[0]), {"id", "codice", "nome", "comune", "ambito", "ambito_id", "comune_id", "livello", "modelli"})
+        self.assertEqual(set(tutte[0]), {"id", "codice", "nome", "comune", "ambito", "ambito_id", "comune_id", "livello", "modelli", "in_costruzione"})
         for q in ({"q": tutte[0]["codice"]}, {"ambito": tutte[0]["ambito"]}, {"ambito": str(tutte[0]["ambito_id"])}, {"q": tutte[0]["nome"].split()[0].lower()}):
             self.assertIn(tutte[0]["id"], [s["id"] for s in self._ok(c.get(B + "/sedi", base_url=ENTE, query_string=q))], q)
         self.assertEqual(self._ok(c.get(B + "/sedi?q=%25%25zz", base_url=ENTE)), [])

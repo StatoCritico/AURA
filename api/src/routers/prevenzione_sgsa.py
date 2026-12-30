@@ -10,6 +10,7 @@ from http import HTTPStatus
 from flask import Blueprint, request
 
 from auth.gruppi import richiede_voce
+from common.patrimonio.in_costruzione import esclusioni
 from common.prevenzione_incendi import sgsa
 from common.prevenzione_incendi import strategia as S
 from deps import db_dati, richiede_ente_dati
@@ -23,21 +24,31 @@ async def _righe(*modelli) -> list[list]:
     return [await sgsa.valide(db_dati(), m) for m in modelli]
 
 
+async def _padiglione_della_struttura(es):
+    """Riga della squadra -> padiglione della sua struttura (la riga ha solo la sede e la struttura)."""
+    di = {s.id: s.padiglione_id for s in await sgsa.valide(db_dati(), S.Struttura)} if es.padiglioni else {}
+    return lambda r: di.get(r.struttura_id)
+
+
 @bp.get("/sgsa/squadre")
 @richiede_voce("prevenzione_incendi.squadra", "mostra")
 async def squadre():
     """Addetti di squadra e di compartimento (ospedali, altre strutture, totale) e righe con la composizione che non torna."""
     (righe,) = await _righe(S.SquadraSede)
-    return sgsa.riepilogo_squadre(righe)
+    es = await esclusioni(db_dati())
+    righe = es.filtra(righe, padiglione_di=await _padiglione_della_struttura(es))
+    return sgsa.riepilogo_squadre(righe) | {"in_costruzione": es.come_dict()}
 
 
 @bp.get("/sgsa/piani")
 @richiede_voce("prevenzione_incendi.squadra", "mostra")
 async def piani():
-    """Sedi soggette a SGSA senza piano di emergenza e piani con la revisione passata."""
+    """Sedi soggette a SGSA senza piano di emergenza e piano più recente di ogni sede, con la nota delle verifiche."""
     righe, elenco = await _righe(S.SquadraSede, S.PianoEmergenza)
+    es = await esclusioni(db_dati())
+    righe, elenco = es.filtra(righe, padiglione_di=await _padiglione_della_struttura(es)), es.filtra(elenco)
     nomi = await sgsa.nomi_sedi(db_dati(), [r.sede_id for r in (*righe, *elenco)])
-    return sgsa.controllo_piani(righe, elenco, nomi, date.today())
+    return sgsa.controllo_piani(righe, elenco, nomi) | {"in_costruzione": es.come_dict()}
 
 
 @bp.get("/sgsa/formazione")

@@ -1,9 +1,12 @@
 """Chat AI (25/12/2026, progettazione/aura_chat_ai.md): il riquadro con il walkie-talkie, su ogni pagina di AURA.
 
 - `GET /api/v1/chat-ai?pagina=`: se si può usare (modello interno configurato) e perché no;
-- `POST /api/v1/chat-ai/messaggi` {messaggi, pagina}: la risposta alla conversazione. Il modello sceglie gli strumenti
+- `POST /api/v1/chat-ai/messaggi` {messaggi, pagina, sottopagina?}: la risposta alla conversazione. Il modello sceglie gli strumenti
   di sola lettura (strumenti_chat.py), AURA li esegue con i permessi dell'utente e gli restituisce i risultati, per
   al più MAX_PASSI passi e SECONDI_MASSIMI secondi; poi deve rispondere con ciò che ha.
+
+Chi vuole FARE qualcosa riceve anche `procedure` [{codice, titolo, descrizione, valori}]: le procedure guidate proposte (macro_assistente.py),
+con un pulsante per avviarle. Il modello non le esegue mai; i `valori` riconosciuti nella domanda li conferma l'utente.
 
 La risposta porta `dati` (tabelle e strumenti usati, con quante righe) perché l'utente possa controllare. Permesso
 (decisione dell'utente del 25/12/2026): «Usa» su Atti → Assistente oppure sulla voce del menu aperta (`pagina`); con
@@ -26,6 +29,7 @@ from flask import Blueprint, g, request
 from pydantic import BaseModel, Field
 
 import istruzioni_ostili
+import macro_assistente as MA
 import strumenti_chat as SC
 import strumenti_chat_bim as SB
 from auth.gruppi import verifica_voce
@@ -33,6 +37,7 @@ from common import gruppi as G
 from common import registro_ia
 from common.chat_dati import CATALOGO, descrivi_catalogo
 from common.llm import PROVIDER_ESTERNI, LlmError, neutralizza_delimitatori, testo_prompt
+from common.macro.procedure import nome_pagina
 from common.mcp_server import protocollo as P
 from common.models import Modulo
 from deps import autenticato, db, impostazioni, risorse
@@ -66,6 +71,7 @@ class Messaggio(BaseModel):
 class DomandaIn(BaseModel):
     messaggi: list[Messaggio] = Field(min_length=1, max_length=200)
     pagina: str | None = Field(None, max_length=60)  # chiave della voce del menu aperta
+    sottopagina: str | None = Field(None, max_length=200)  # chiave completa, con le sottoschede: energia.arera#Indagini
 
 
 async def _controlla(pagina: str | None, livello: str) -> None:
@@ -117,8 +123,8 @@ def _descrittore(s: P.Strumento) -> dict[str, Any]:
 
 
 def _elenco(valore: Any, schema: dict[str, Any] | None) -> Any:
-    """Alcuni modelli scrivono un elenco come testo JSON («"[{…}]"»)."""
-    if isinstance(valore, str) and (schema or {}).get("type") == "array" and valore.lstrip().startswith("["):
+    """Alcuni modelli scrivono un elenco o un oggetto come testo JSON («"[{…}]"»)."""
+    if isinstance(valore, str) and valore.lstrip().startswith({"array": "[", "object": "{"}.get((schema or {}).get("type"), "\0")):
         return json.loads(valore)
     return valore
 
@@ -160,10 +166,10 @@ async def _ripristina() -> None:
 
 
 def _usato(s: P.Strumento, argomenti: dict[str, Any], r: dict[str, Any], app: dict[str, Any] | None = None) -> dict[str, Any] | None:
-    """Che cosa si è letto, per l'utente. La struttura di una tabella non è un dato. [app]: modelli BIM letti ed elementi da aprire."""
+    """Che cosa si è letto, per l'utente. La struttura di una tabella e le procedure guidate non sono dati. [app]: modelli BIM letti ed elementi da aprire."""
     if app is not None:
         return {"titolo": s.titolo, "voci": list(s.voci), **app}
-    if s.nome == "struttura_dati":
+    if s.nome == "struttura_dati" or s in MA.STRUMENTI:
         return None
     if s.nome == "interroga_dati":
         v = CATALOGO[r["tabella"]]
@@ -188,14 +194,17 @@ async def messaggio():
     llm = risorse().llm
     c = await SC.contesto()
     permessi = {s.nome: s for s in SC.STRUMENTI if await _permesso(s) is None}
+    pagina = MA.imposta_pagina(dati.pagina, dati.sottopagina)
+    adatte = neutralizza_delimitatori(await MA.per_prompt(dati.messaggi[-1].content))
     oggi = datetime.now(impostazioni().tz)
     sistema = testo_prompt(
         "chat_dati_sistema", tabelle=descrivi_catalogo(c) or "(nessuna: il gruppo dell'utente non vede dati)",
-        oggi=f"{GIORNI[oggi.weekday()]} {oggi:%d/%m/%Y}", pagina=G.VOCI.get(dati.pagina or "", "non indicata"),
+        oggi=f"{GIORNI[oggi.weekday()]} {oggi:%d/%m/%Y}", pagina=nome_pagina(pagina) if pagina else "non indicata", procedure=adatte,
         bim=ISTRUZIONI_BIM if any(n in permessi for n in ("bim_elementi", "bim_verifiche", "bim_segnalazioni")) else "")  # fmt: skip
     descrittori = [_descrittore(s) for s in permessi.values()]
     conversazione = _storia(dati.messaggi)
     usati: list[dict[str, Any]] = []
+    proposte: dict[str, dict[str, Any]] = {}  # codice -> procedura proposta
     letti: list[dict[str, str]] = []  # risultati, per il controllo delle istruzioni ostili
     fine = time.monotonic() + SECONDI_MASSIMI
     errori = passi = 0
@@ -223,15 +232,24 @@ async def messaggio():
                 letti.append({"file_name": u["titolo"], "content": contenuto})
                 if u not in usati:
                     usati.append(u)
+            elif riuscito and s in MA.STRUMENTI:  # una macro condivisa può contenere testo scritto per il modello
+                letti.append({"file_name": "Procedure guidate", "content": contenuto})
+                if s.nome == "proponi_procedura":
+                    p = risultato["proposta"]
+                    proposte.pop(p["codice"], None)
+                    proposte[p["codice"]] = p
             errori += not riuscito
             conversazione.append({"role": "tool", "tool_call_id": chiamata.get("id"), "name": (chiamata.get("function") or {}).get("name"),
                                   "content": f"<<<\n{neutralizza_delimitatori(contenuto)}\n>>>"})  # fmt: skip
     if not testo:
         raise ErroreApi(HTTPStatus.BAD_GATEWAY, "Il modello non ha restituito alcuna risposta")
-    await registro_ia.segnala(passi=passi, strumenti=len(usati), strumenti_errori=errori)
+    if not proposte:
+        proposte = {p["codice"]: p for p in await MA.nominate(testo)}
+    procedure = list(proposte.values())[: MA.MAX_PROPOSTE]
+    await registro_ia.segnala(passi=passi, strumenti=len(usati), strumenti_errori=errori, procedure=len(procedure))
     avvisi = await istruzioni_ostili.passaggi(letti)
     await c.libera()
-    return {"testo": testo, "dati": usati, "avvisi": avvisi}
+    return {"testo": testo, "dati": usati, "avvisi": avvisi, "procedure": procedure}
 
 
 def _testo(contenuto: Any) -> str:

@@ -21,6 +21,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from common.patrimonio.in_costruzione import esclusioni, rendicontabile
 from common.siseps import modelli as M
 
 SOGLIA = 0.55  # punteggio minimo di una proposta (stesso comune e almeno un altro indizio forte)
@@ -54,6 +55,7 @@ class Sede:
     indirizzo: str | None = None
     localita: str | None = None
     dismessa: bool = False
+    in_costruzione: bool = False
     categoria: str | None = None  # ospedale, distretto, supporto... (sedi.categoria)
 
 
@@ -91,7 +93,8 @@ def punteggio(struttura: M.SisepsStruttura, sede: Sede) -> tuple[float, str]:
 
 
 def proposte(struttura: M.SisepsStruttura, sedi: list[Sede]) -> list[tuple[Sede, float, str]]:
-    valutate = [(s, *punteggio(struttura, s)) for s in sedi if not s.dismessa]
+    # SISEPS elenca strutture attive: una sede in costruzione non si propone, ma si può abbinare a mano
+    valutate = [(s, *punteggio(struttura, s)) for s in sedi if not s.dismessa and rendicontabile(s)]
     buone = sorted((v for v in valutate if v[1] >= SOGLIA), key=lambda v: (-v[1], v[0].codice or ""))
     return buone[:MASSIMO]
 
@@ -100,12 +103,13 @@ async def sedi_di_aura(db_dati: AsyncSession) -> list[Sede]:
     """Sedi (con il comune) dalle tabelle dei dati."""
     from common.dati_ente.modelli import Comune, Sede as SedeN
 
+    cantieri = (await esclusioni(db_dati)).sedi
     righe = (await db_dati.execute(
         select(SedeN.id, SedeN.codice, SedeN.denominazione, Comune.denominazione, SedeN.indirizzo, SedeN.localita,
                SedeN.dismessa, SedeN.categoria).outerjoin(Comune, Comune.id == SedeN.comune_id).where(SedeN.valido_al.is_(None))
         .order_by(SedeN.codice))).all()  # fmt: skip
     return [Sede(id=int(r[0]), codice=r[1], denominazione=r[2], comune=r[3], indirizzo=r[4], localita=r[5],
-                 dismessa=bool(r[6]), categoria=r[7]) for r in righe]  # fmt: skip
+                 dismessa=bool(r[6]), in_costruzione=int(r[0]) in cantieri, categoria=r[7]) for r in righe]  # fmt: skip
 
 
 async def proponi(db: AsyncSession, ente_id: str, sedi: list[Sede]) -> int:
@@ -132,4 +136,4 @@ async def proponi(db: AsyncSession, ente_id: str, sedi: list[Sede]) -> int:
 
 def vista_sede(sede: Sede) -> dict[str, Any]:
     return {"id": sede.id, "codice": sede.codice, "denominazione": sede.denominazione, "comune": sede.comune,
-            "indirizzo": sede.indirizzo, "dismessa": sede.dismessa, "categoria": sede.categoria}  # fmt: skip
+            "indirizzo": sede.indirizzo, "dismessa": sede.dismessa, "in_costruzione": sede.in_costruzione, "categoria": sede.categoria}  # fmt: skip

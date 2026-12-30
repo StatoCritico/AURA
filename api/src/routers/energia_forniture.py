@@ -39,6 +39,7 @@ from common.models import Ente
 from common.dati_ente import scrittura
 from common.dati_ente.modelli import Sede
 from common.patrimonio import fogli
+from common.patrimonio.in_costruzione import condizione
 from common.patrimonio.tabelle import serializza
 
 log = logging.getLogger("atti_api.energia")
@@ -359,11 +360,12 @@ def _elenco(codici: list[str], quanti: int = 10) -> str:
 @bp.get("/agevolazioni")
 @richiede_voce("energia.contatori", "usa")
 async def agevolazioni():
-    """Elenco Excel dei contatori con accise agevolate o esenti, o con l'IVA diversa dall'aliquota ordinaria del 22%."""
+    """Elenco Excel dei contatori con accise agevolate o esenti, o con l'IVA diversa dall'aliquota ordinaria del 22%. Serve
+    per comunicare a fornitori e dogane: senza le sedi e i padiglioni in costruzione."""
     richiede_ente_dati()
     s = db_dati()
     righe = (await s.execute(select(Contatore, Sede.codice).outerjoin(Sede, Sede.id == Contatore.sede_id).where(
-        Contatore.valido_al.is_(None), Contatore.stato == "attivo",
+        Contatore.valido_al.is_(None), Contatore.stato == "attivo", await condizione(s, Contatore.sede_id, Contatore.padiglione_id),
         Contatore.accise.in_(("Agevolate", "Esente")) | (Contatore.aliquota_iva.is_not(None) & (Contatore.aliquota_iva != 22)))
         .order_by(Contatore.vettore, Contatore.comune, Contatore.codice))).all()  # fmt: skip
     titoli = ["Vettore", "Codice (POD/PDR)", "Ubicazione", "Comune", "Provincia", "Attività esercitata nel sito", "Aliquota IVA (%)", "Accise",

@@ -172,7 +172,11 @@ class ContrattiApi(_Base):
         csv = ("Ragione sociale;P.IVA;Città\nImpianti Bianchi srl;IT09876543210;Rimini\n"
                "Edilcostruzioni Romagna;01234567890;Cesena\nSenza piva giusta;123;\n").encode()  # fmt: skip
         r = c.post(P + "/operatori/importa", base_url=ENTE, content_type="multipart/form-data",
-                   data={"file": (io.BytesIO(csv), "operatori.csv")})  # fmt: skip
+                   data={"file": (io.BytesIO(csv), "operatori.csv")}).get_json()  # fmt: skip
+        self.assertEqual((r["scritto"], [d["nuovo"] for d in r["differenze"]], r["differenze"][1]["cambi"][0]["campo"]), (False, [True, False], "denominazione"))
+        self.assertEqual(self._get(c, "/operatori", q="bianchi")["totale"], 0)  # anteprima: non scrive
+        r = c.post(P + "/operatori/importa", base_url=ENTE, content_type="multipart/form-data",
+                   data={"file": (io.BytesIO(csv), "operatori.csv"), "conferma": "1"})  # fmt: skip
         self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
         esito = r.get_json()
         self.assertEqual((esito["creati"], esito["aggiornati"], len(esito["scartati"])), (1, 1, 1))

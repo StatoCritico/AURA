@@ -1,0 +1,231 @@
+# Contabilità → Computi e SAL → Computi in preparazione: computi scritti in AURA con le voci di un prezzario.
+
+procedura contabilita.computi.bozza_nuova
+titolo "Prepara un computo dal prezzario"
+descrizione "Crea il computo e lo riempie da un foglio di lavorazioni o da un intervento descritto a parole: AURA propone le voci del prezzario, tu confermi quelle dubbie."
+pagine contabilita.computi
+permesso usa
+durata 10
+
+esegui contabilita_prezzari.elenco come el
+imposta prezzari = []
+per ogni p in el.prezzari
+  se p.numero_voci > 0
+    imposta prezzari = prezzari + [p]
+  fine
+fine
+se vuoto(prezzari)
+  termina "Serve un prezzario con le sue voci: importalo in Contabilità → Prezzari."
+fine
+chiedi titolo_b testo "Titolo del computo" obbligatorio massimo 255
+chiedi oggetto testo_lungo "Oggetto dei lavori" massimo 1000 aiuto "Va nell'intestazione dei prospetti. Facoltativo"
+scegli prezzario "Prezzario" da prezzari etichetta "{{voce.nome}} {{voce.anno}} ({{voce.numero_voci}} voci)" obbligatorio aiuto "Un computo usa un solo prezzario; ciò che manca si aggiunge come nuovo prezzo"
+chiedi cerca_contratto testo "Contratto a cui collegarlo" aiuto "Codice, CIG o parole dell'oggetto. Vuoto: nessun contratto, si può fare dopo"
+imposta contratto_id = nullo
+se non vuoto(cerca_contratto)
+  esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+  se vuoto(trovati.contratti)
+    avviso "Nessun contratto con «{{cerca_contratto}}»: il computo resta senza contratto."
+  altrimenti
+    scegli contratto_id "Contratto" da trovati.contratti valore "id" etichetta "{{voce.codice}} – {{voce.titolo}}"
+  fine
+fine
+scegli modo "Da dove prendo le lavorazioni?" da [{v: "foglio", etichetta: "Da un foglio con l'elenco"}, {v: "testo", etichetta: "Da una descrizione dell'intervento"}, {v: "vuoto", etichetta: "Lo riempio io nella pagina"}] valore "v" obbligatorio
+imposta descrizione = nullo
+imposta foglio = nullo
+se modo = "foglio"
+  carica foglio "Foglio delle lavorazioni" tipi "xlsx, xls, ods, csv" obbligatorio aiuto "Colonne con descrizione, unità di misura e quantità; il codice, se c'è, trova la voce esatta"
+altrimenti se modo = "testo"
+  chiedi descrizione testo_lungo "Descrivi l'intervento" obbligatorio minimo 5 massimo 4000 aiuto "Che cosa si fa, dove e quanto: per esempio, rifare il bagno di 6 m² con demolizione dei rivestimenti"
+fine
+esegui contabilita_computi.nuova_bozza corpo {titolo: titolo_b, oggetto: oggetto, prezzario_id: prezzario.id, contratto_id: contratto_id} come bozza
+se modo != "vuoto"
+  prova
+    se modo = "foglio"
+      esegui contabilita_computi.abbina_elenco percorso {bozza_id: bozza.id} file {file: foglio} come trovate
+    altrimenti
+      esegui contabilita_computi.scomponi percorso {bozza_id: bozza.id} corpo {testo: descrizione} come trovate
+    fine
+  se errore
+    apri "contabilita.computi"
+    termina "Il computo «{{titolo_b}}» è creato ma vuoto: {{errore.messaggio}}"
+  fine
+  chiama contabilita.comune.aggiungi_voci con {bozza: bozza, proposte: trovate.proposte} come bozza
+fine
+apri "contabilita.computi"
+mostra "Computo «{{titolo_b}}» pronto: {{bozza.numero_voci}} voci, totale {{euro(numero(bozza.totale))}}. È in «Computi in preparazione»."
+
+
+procedura contabilita.computi.bozza_aggiungi
+titolo "Aggiungi lavorazioni a un computo in preparazione"
+descrizione "Legge un altro foglio di lavorazioni, trova le voci nel prezzario del computo e le mette in fondo a quelle che ci sono."
+pagine contabilita.computi
+permesso usa
+durata 6
+
+chiama contabilita.comune.bozza come breve
+carica foglio "Foglio delle lavorazioni" tipi "xlsx, xls, ods, csv" obbligatorio aiuto "Colonne con descrizione, unità di misura e quantità"
+esegui contabilita_computi.leggi_bozza percorso {bozza_id: breve.id} come bozza
+esegui contabilita_computi.abbina_elenco percorso {bozza_id: breve.id} file {file: foglio} come trovate
+chiama contabilita.comune.aggiungi_voci con {bozza: bozza, proposte: trovate.proposte} come dopo
+apri "contabilita.computi"
+mostra "«{{dopo.titolo}}»: {{dopo.numero_voci}} voci, totale {{euro(numero(dopo.totale))}} (prima {{euro(numero(bozza.totale))}})."
+
+
+procedura contabilita.computi.bozza_controlla
+titolo "Controlla un computo in preparazione"
+descrizione "Mostra voci da verificare, quantità mancanti, doppioni e altri errori, e fa scegliere quali voci hai già verificato."
+pagine contabilita.computi
+permesso usa
+durata 4
+
+chiama contabilita.comune.bozza come breve
+esegui contabilita_computi.leggi_bozza percorso {bozza_id: breve.id} come bozza
+se vuoto(bozza.voci)
+  termina "Il computo non ha ancora voci."
+fine
+tabella bozza.avvisi titolo "Controlli di «{{bozza.titolo}}»" colonne {"Gravità": "gravita", "Voce": "voce", "Codice": "codice", "Controllo": "messaggio"}
+imposta dubbie = []
+imposta n = 0
+per ogni v in bozza.voci
+  imposta n = n + 1
+  se v.da_verificare
+    imposta dubbie = dubbie + [{n: n, codice: v.codice, descrizione: v.descrizione, motivo: v.motivo}]
+  fine
+fine
+se vuoto(dubbie)
+  termina "{{lunghezza(bozza.voci)}} voci, totale {{euro(numero(bozza.totale))}}. Nessuna voce da verificare, {{lunghezza(bozza.avvisi)}} segnalazioni."
+fine
+tabella dubbie titolo "Voci da verificare" colonne {"Voce": "n", "Codice": "codice", "Descrizione": "descrizione", "Perché": "motivo"}
+scegli buone "Quali vanno bene così?" da dubbie etichetta "{{voce.n}}. {{voce.codice}} {{voce.descrizione}}" multiplo aiuto "Le altre restano segnate: si cambiano nella pagina"
+se vuoto(buone)
+  apri "contabilita.computi"
+  termina "Restano da verificare {{lunghezza(dubbie)}} voci."
+fine
+imposta numeri = estrai(buone, "n")
+imposta voci = []
+imposta n = 0
+per ogni v in bozza.voci
+  imposta n = n + 1
+  se n in numeri
+    imposta voci = voci + [con(v, {da_verificare: falso, motivo: nullo})]
+  altrimenti
+    imposta voci = voci + [v]
+  fine
+fine
+esegui contabilita_computi.salva_bozza percorso {bozza_id: bozza.id} corpo {versione: bozza.versione, titolo: bozza.titolo, oggetto: bozza.oggetto, voci: voci} come dopo
+mostra "Voci confermate: {{lunghezza(buone)}}. Da verificare ancora: {{lunghezza(dubbie) - lunghezza(buone)}}."
+
+
+procedura contabilita.computi.bozza_consegna
+titolo "Chiudi un computo: prospetti, PriMus e archivio"
+descrizione "Controlla che non ci siano errori, scarica computo, elenco prezzi, manodopera e file per PriMus e lo mette fra i file del contratto."
+pagine contabilita.computi
+permesso usa
+durata 4
+
+chiama contabilita.comune.bozza come breve
+esegui contabilita_computi.leggi_bozza percorso {bozza_id: breve.id} come bozza
+se vuoto(bozza.voci)
+  termina "Il computo non ha ancora voci."
+fine
+imposta errori = filtra(bozza.avvisi, "gravita", "errore")
+se bozza.avvisi
+  tabella bozza.avvisi titolo "Controlli" colonne {"Gravità": "gravita", "Voce": "voce", "Codice": "codice", "Controllo": "messaggio"}
+fine
+scegli quali "Che cosa ti serve?" da [{v: "computo", etichetta: "Computo metrico estimativo"}, {v: "misure", etichetta: "Computo con le righe di misura"}, {v: "elenco_prezzi", etichetta: "Elenco dei prezzi"}, {v: "manodopera", etichetta: "Incidenza della manodopera"}, {v: "xpwe", etichetta: "File per PriMus (XPWE)"}] multiplo obbligatorio
+scegli formato "Formato dei prospetti" da ["pdf", "xlsx", "ods"] obbligatorio predefinito "xlsx"
+per ogni q in quali
+  prova
+    se q.v = "xpwe"
+      esegui contabilita_computi.xpwe_bozza percorso {bozza_id: bozza.id} come prodotto
+    altrimenti
+      esegui contabilita_computi.documento_bozza percorso {bozza_id: bozza.id, nome: q.v} parametri {formato: formato} come prodotto
+    fine
+    scarica prodotto
+  se errore
+    avviso "{{q.etichetta}}: {{errore.messaggio}}"
+  fine
+fine
+se errori
+  termina "Ci sono {{lunghezza(errori)}} errori: correggili prima di mettere il computo fra i file del contratto."
+fine
+se vuoto(bozza.contratto_id)
+  conferma "Il computo non è collegato a un contratto. Lo archivio lo stesso?" come archivia
+altrimenti
+  conferma "Metto il computo fra i file del contratto?" come archivia
+fine
+se archivia
+  esegui contabilita_computi.archivia_bozza percorso {bozza_id: bozza.id} come fatto
+  mostra "Archiviato come «{{fatto.file.titolo}}», {{euro(numero(bozza.totale))}}. La bozza resta modificabile."
+fine
+apri "contabilita.computi"
+
+
+# Sceglie un computo in preparazione, di un contratto o fra quelli senza contratto → {id, titolo…}.
+procedura contabilita.comune.bozza
+titolo "Scelta del computo in preparazione"
+
+chiedi cerca_contratto testo "Contratto del computo" aiuto "Codice, CIG o parole dell'oggetto. Vuoto: i computi non collegati a un contratto"
+imposta contratto_id = nullo
+se non vuoto(cerca_contratto)
+  esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+  se vuoto(trovati.contratti)
+    fallisci "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+  fine
+  scegli contratto_id "Contratto" da trovati.contratti valore "id" etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+fine
+esegui contabilita_computi.bozze parametri {contratto_id: contratto_id} come elenco
+se vuoto(elenco.bozze)
+  fallisci "Qui non ci sono computi in preparazione: creane uno con «Prepara un computo dal prezzario»."
+fine
+scegli b "Computo" da elenco.bozze etichetta "{{voce.titolo}} ({{voce.numero_voci}} voci, {{voce.prezzario}})" obbligatorio predefinito primo(elenco.bozze)
+restituisci b
+
+
+# Aggiunge a una bozza le lavorazioni abbinate: le sicure da sole, le altre dopo una domanda → la bozza salvata.
+procedura contabilita.comune.aggiungi_voci
+titolo "Voci proposte dal prezzario"
+parametri bozza, proposte
+
+se vuoto(proposte)
+  avviso "Nessuna lavorazione letta."
+  restituisci bozza
+fine
+imposta nomi_esito = {codice: "Stesso codice", probabile: "Probabile", dubbia: "Dubbia", nessuna: "Nessuna voce trovata"}
+tabella proposte titolo "Lavorazioni e voci proposte" colonne {"Lavorazione": "descrizione", "Quantità": "quantita", "Abbinamento": "{{nomi_esito[voce.esito]}}", "Codice proposto": "{{voce.candidati[0].codice}}", "Voce proposta": "{{voce.candidati[0].descrizione}}"}
+conferma "Accetto da solo gli abbinamenti probabili? Restano segnati «da verificare». Con No li vediamo uno per uno." come da_solo
+imposta voci = bozza.voci
+imposta saltate = 0
+per ogni p in proposte
+  imposta scelta = nullo
+  imposta incerta = p.esito != "codice"
+  se p.esito = "codice" o (p.esito = "probabile" e da_solo)
+    imposta scelta = p.candidati[0]
+  altrimenti se p.candidati
+    scegli scelta "«{{p.descrizione}}» ({{p.quantita}} {{p.um}}): quale voce?" da p.candidati etichetta "{{voce.codice}} – {{voce.descrizione}} ({{voce.um}}, {{euro(numero(voce.prezzo))}})" aiuto "Nessuna scelta: diventa un nuovo prezzo o si salta"
+    imposta incerta = falso
+  fine
+  se non vuoto(scelta)
+    imposta motivo = nullo
+    se incerta
+      imposta motivo = "Abbinata da AURA a «{{p.descrizione}}»"
+    altrimenti se non vuoto(p.um) e minuscolo(p.um) != minuscolo(se_vuoto(scelta.um, ""))
+      imposta incerta = vero
+      imposta motivo = "Nel foglio l'unità è {{p.um}}, nella voce {{scelta.um}}"
+    fine
+    imposta voci = voci + [{voce_id: scelta.id, categoria: p.categoria, quantita: p.quantita, misure: se_vuoto(p.misure, []), da_verificare: incerta, motivo: motivo}]
+  altrimenti
+    chiedi prezzo numero "«{{p.descrizione}}» non è nel prezzario: prezzo unitario in euro" minimo 0 aiuto "Diventa un nuovo prezzo da giustificare. Vuoto: la lavorazione si salta"
+    se vuoto(prezzo)
+      imposta saltate = saltate + 1
+    altrimenti
+      imposta voci = voci + [{codice: "NP.{{lunghezza(voci) + 1}}", descrizione: p.descrizione, um: se_vuoto(p.um, "cad"), prezzo: testo(prezzo), categoria: p.categoria, quantita: p.quantita, misure: se_vuoto(p.misure, []), da_verificare: vero, motivo: "Nuovo prezzo: serve l'analisi"}]
+    fine
+  fine
+fine
+se saltate > 0
+  avviso "Lavorazioni saltate: {{saltate}}."
+fine
+esegui contabilita_computi.salva_bozza percorso {bozza_id: bozza.id} corpo {versione: bozza.versione, titolo: bozza.titolo, oggetto: bozza.oggetto, voci: voci} come salvata
+restituisci salvata

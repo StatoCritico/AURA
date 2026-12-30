@@ -1,0 +1,1279 @@
+# Affitti: quadro, scadenze, indagini, documenti, immobili da reddito, spese condominiali, aste e indici.
+# Le locazioni attive e passive sono in affitti_locazioni.aura.
+
+procedura affitti.quadro.priorita
+titolo "Che cosa fare questa settimana negli affitti"
+descrizione "Le cifre principali, le scadenze dei prossimi trenta giorni con quelle passate e le segnalazioni gravi, in una pagina."
+pagine affitti.quadro, affitti
+permesso mostra
+durata 1
+
+esegui affitti.quadro come q
+tabella q.voci titolo "Cifre principali" colonne {"Voce": "titolo", "Valore": "valore", "Dettaglio": "nota"}
+prova
+  esegui affitti.scadenze parametri {entro: 30} come s
+  tabella s.righe titolo "Scadenze: passate e dei prossimi 30 giorni" colonne {"Data": "{{data_it(voce.data)}}", "Giorni": "giorni", "Scadenza": "tipo", "Riguarda": "soggetto", "Sede": "sede", "Dettaglio": "dettaglio"}
+se errore
+  avviso "Scadenze non lette: {{errore.messaggio}}"
+fine
+prova
+  esegui affitti.indagini come i
+  tabella filtra(i.righe, "gravita", "alta") titolo "Segnalazioni gravi" colonne {"Controllo": "controllo", "Riguarda": "soggetto", "Sede": "sede", "Che cosa risulta": "dettaglio"}
+se errore
+  avviso "Indagini non lette: {{errore.messaggio}}"
+fine
+mostra "Rate, solleciti e ISTAT hanno le loro procedure guidate in Locazioni attive e Locazioni passive."
+
+
+procedura affitti.quadro.trasparenza
+titolo "Prepara l'elenco dei canoni per la trasparenza"
+descrizione "Canoni versati e percepiti nell'anno (D.Lgs. 33/2013, art. 30) senza nomi: controlla che i dati siano completi e scarica il foglio Excel."
+pagine affitti.quadro
+permesso usa
+durata 2
+
+chiedi anno_t numero "Anno" obbligatorio minimo 2000 massimo 2100 predefinito anno(oggi())
+esegui affitti.trasparenza parametri {anno: anno_t} come t
+se vuoto(t.righe)
+  termina "Nessun contratto nel {{anno_t}}."
+fine
+imposta incompleti = []
+per ogni r in t.righe
+  imposta note = []
+  se vuoto(r.indirizzo)
+    imposta note = note + ["indirizzo della sede"]
+  fine
+  se vuoto(r.comune)
+    imposta note = note + ["comune della sede"]
+  fine
+  se r.importo = 0
+    imposta note = note + ["nessuna rata pagata nell'anno"]
+  fine
+  se note
+    imposta incompleti = incompleti + [con(r, {note: unisci(note, ", ")})]
+  fine
+fine
+se incompleti
+  tabella incompleti titolo "Da controllare prima di pubblicare" colonne {"Canone": "tipo", "Immobile": "immobile", "Che cosa manca": "note"}
+  conferma "Righe da controllare: {{lunghezza(incompleti)}}. Preparo lo stesso il foglio?"
+fine
+esegui affitti.trasparenza parametri {anno: anno_t, formato: "xlsx"} come foglio
+scarica foglio "canoni {{anno_t}}"
+mostra "Righe: {{lunghezza(t.righe)}}. Il foglio non ha i nomi delle controparti. AURA non pubblica niente: si carica in Amministrazione trasparente."
+
+
+procedura affitti.quadro.confronto_anni
+titolo "Confronta canoni percepiti e versati fra due anni"
+descrizione "Per ogni immobile l'importo pagato nei due anni scelti e la differenza, più il saldo fra canoni attivi e passivi."
+pagine affitti.quadro
+permesso mostra
+durata 1
+
+chiedi primo_anno numero "Primo anno" obbligatorio minimo 2000 massimo 2100 predefinito anno(oggi()) - 1
+chiedi secondo_anno numero "Secondo anno" obbligatorio minimo 2000 massimo 2100 predefinito primo_anno + 1
+esegui affitti.trasparenza parametri {anno: primo_anno} come a
+esegui affitti.trasparenza parametri {anno: secondo_anno} come b
+imposta righe = []
+per ogni r in b.righe
+  imposta prima = 0
+  per ogni x in filtra(a.righe, "id", r.id)
+    se x.scheda = r.scheda
+      imposta prima = x.importo
+    fine
+  fine
+  imposta righe = righe + [{tipo: r.tipo, immobile: r.immobile, prima: prima, dopo: r.importo, differenza: arrotonda(r.importo - prima, 2)}]
+fine
+# contratti che c'erano solo nel primo anno
+per ogni r in a.righe
+  imposta ancora = falso
+  per ogni x in filtra(b.righe, "id", r.id)
+    se x.scheda = r.scheda
+      imposta ancora = vero
+    fine
+  fine
+  se non ancora
+    imposta righe = righe + [{tipo: r.tipo, immobile: r.immobile, prima: r.importo, dopo: 0, differenza: -r.importo}]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun contratto nei due anni."
+fine
+tabella righe titolo "Importi pagati nel {{primo_anno}} e nel {{secondo_anno}}" colonne {"Canone": "tipo", "Immobile": "immobile", "Primo anno €": "prima", "Secondo anno €": "dopo", "Differenza €": "differenza"}
+imposta attivi = filtra(righe, "tipo", "Percepito")
+imposta passivi = filtra(righe, "tipo", "Versato")
+mostra "Percepiti: {{euro(somma(attivi, "prima"))}} nel {{primo_anno}}, {{euro(somma(attivi, "dopo"))}} nel {{secondo_anno}}. Versati: {{euro(somma(passivi, "prima"))}} e {{euro(somma(passivi, "dopo"))}}."
+
+
+procedura affitti.configurazione
+titolo "Prepara gli affitti la prima volta"
+descrizione "Controlla modelli dei documenti, intestazione, indice ISTAT, interessi legali e contratti, e guida a completare ciò che manca."
+pagine affitti, affitti.documenti, affitti.indici
+permesso usa
+durata 8
+
+esegui affitti.documenti come d
+imposta assenti = filtra(d.modelli, "installato", falso)
+se assenti
+  avviso "Modelli dei documenti non caricati: {{lunghezza(assenti)}} su {{lunghezza(d.modelli)}}."
+  apri "amministrazione.pacchetti"
+  istruzione "Un amministratore carica il pacchetto «Documenti degli affitti» da questa pagina. Se non sei amministratore chiedilo e prosegui: i modelli servono solo per le lettere."
+altrimenti
+  mostra "Modelli dei documenti: a posto."
+fine
+se d.intestazione.usata = nullo o d.intestazione.mancano
+  chiama affitti.documenti.intestazione
+altrimenti
+  mostra "Intestazione dei documenti: {{d.intestazione.usata}}."
+fine
+esegui affitti.stato_foi come foi
+se foi.manca
+  chiedi scarico si_no "Manca l'indice ISTAT di {{foi.manca}}: lo chiedo adesso?" predefinito vero
+  se scarico
+    chiama affitti.indici.foi
+  fine
+altrimenti
+  mostra "Indice ISTAT: aggiornato."
+fine
+esegui patrimonio.elenco percorso {tabella: "affitti_tassi"} parametri {"f.anno": anno(oggi()), per_pagina: 1} come tassi
+se tassi.totale = 0
+  avviso "Manca l'interesse legale del {{anno(oggi())}}: si inserisce con «Registra il tasso di interesse legale»."
+fine
+imposta conti = []
+per ogni t in [{tabella: "affitti_attive", nome: "Locazioni attive"}, {tabella: "affitti_passive", nome: "Locazioni passive"}, {tabella: "affitti_condomini", nome: "Condomini"}, {tabella: "affitti_stime", nome: "Stime"}, {tabella: "affitti_aste", nome: "Aste"}]
+  esegui patrimonio.elenco percorso {tabella: t.tabella} parametri {per_pagina: 1} come c
+  imposta conti = conti + [{nome: t.nome, righe: c.totale}]
+fine
+tabella conti titolo "Dati già presenti" colonne {"Tabella": "nome", "Righe": "righe"}
+se conti[0].righe + conti[1].righe = 0
+  chiedi importa si_no "Carico i contratti da un foglio?" predefinito vero aiuto "Ti do il foglio vuoto con le colonne giuste, tu lo compili"
+  se importa
+    chiama affitti.foglio
+  fine
+fine
+mostra "Preparazione finita. Il passo successivo di solito è «Crea le rate dell'anno»."
+
+
+# ---------------------------------------------------------------------------------------------------------- Scadenze
+
+procedura affitti.scadenze.elenco
+titolo "Scadenze del periodo, per tipo"
+descrizione "Fine dei contratti, disdette, registro, ISTAT, garanzie, rate, condomini e aste entro il periodo scelto, una tabella per tipo e il foglio da scaricare."
+pagine affitti.scadenze, affitti.quadro
+permesso mostra
+durata 1
+
+scegli entro "Entro" da [{nome: "1 mese", g: 30}, {nome: "3 mesi", g: 90}, {nome: "6 mesi", g: 180}, {nome: "1 anno", g: 365}, {nome: "2 anni", g: 730}] valore "g" etichetta "{{voce.nome}}" obbligatorio predefinito 90
+esegui affitti.scadenze parametri {entro: entro} come s
+se vuoto(s.righe)
+  termina "Nessuna scadenza nel periodo."
+fine
+scegli tipi "Che cosa ti interessa?" da unici(estrai(s.righe, "tipo")) multiplo aiuto "Nessuna scelta: tutto"
+per ogni t in unici(estrai(s.righe, "tipo"))
+  se vuoto(tipi) o t in tipi
+    tabella filtra(s.righe, "tipo", t) titolo "{{t}}" colonne {"Data": "{{data_it(voce.data)}}", "Giorni": "giorni", "Riguarda": "soggetto", "Sede": "sede", "Dettaglio": "dettaglio"}
+  fine
+fine
+mostra s.messaggio
+
+
+# ---------------------------------------------------------------------------------------------------------- Indagini
+
+procedura affitti.indagini.controlli
+titolo "Verifica le anomalie degli affitti"
+descrizione "Raggruppa le segnalazioni automatiche per tipo (contratti scaduti, canoni sotto mercato, immobili sfitti, garanzie) e dice come si risolvono."
+pagine affitti.indagini
+permesso mostra
+durata 2
+
+esegui affitti.indagini come i
+se vuoto(i.righe)
+  termina "Nessuna anomalia."
+fine
+imposta rimedi = [
+  {c: "Contratto scaduto", r: "Registra disdetta o riconsegna, oppure aggiorna la scadenza"}, {c: "Occupazione senza titolo", r: "Nuovo contratto o rilascio"},
+  {c: "Senza scadenza", r: "Completa i dati mancanti dei contratti"}, {c: "Senza canone", r: "Completa i dati mancanti dei contratti"},
+  {c: "Registrazione", r: "Completa i dati mancanti dei contratti"}, {c: "Congruità mancante", r: "Completa i dati mancanti dei contratti"},
+  {c: "Senza garanzia", r: "Completa i dati mancanti dei contratti"}, {c: "ISTAT non applicato", r: "Applica gli aggiornamenti ISTAT maturati"},
+  {c: "Canone sotto mercato", r: "Rivedere il canone alla scadenza; controlla la stima"}, {c: "Morosità", r: "Controlla i morosi e prepara i solleciti"},
+  {c: "Prescrizione vicina", r: "Messa in mora subito"}, {c: "Immobile sfitto", r: "Prepara un'asta o una nuova locazione"},
+  {c: "Stima mancante o vecchia", r: "Aggiorna le stime vecchie o mancanti"}, {c: "Non segnata da reddito", r: "Segna gli immobili da reddito"},
+  {c: "Sede in locazione senza contratto", r: "Registra i contratti delle sedi in locazione"}, {c: "Spese da recuperare", r: "Chiedi il rimborso delle spese ai conduttori"},
+  {c: "Asta da verificare", r: "Controlla che cosa manca alle aste"}, {c: "Avviso pubblicato con mancanze", r: "Controlla che cosa manca alle aste"}
+]
+imposta righe = []
+per ogni k in unici(estrai(i.righe, "controllo"))
+  imposta sue = filtra(i.righe, "controllo", k)
+  imposta righe = righe + [{controllo: k, gravita: sue[0].gravita, quante: lunghezza(sue), rimedio: se_vuoto(trova(rimedi, "c", k).r, "Correggi il dato nella scheda")}]
+fine
+tabella righe titolo "Segnalazioni per tipo" colonne {"Controllo": "controllo", "Gravità": "gravita", "Quante": "quante", "Come si risolve": "rimedio"}
+scegli scelti "Di quali vuoi il dettaglio?" da righe valore "controllo" etichetta "{{voce.controllo}} ({{voce.quante}})" multiplo aiuto "Nessuna scelta: mi fermo al riepilogo"
+per ogni k in scelti
+  tabella filtra(i.righe, "controllo", k) titolo "{{k}}" colonne {"Riguarda": "soggetto", "Sede": "sede", "Che cosa risulta": "dettaglio"}
+fine
+mostra i.messaggio
+
+
+procedura affitti.indagini.sedi_in_locazione
+titolo "Registra i contratti delle sedi in locazione"
+descrizione "Trova le sedi che in Patrimonio risultano prese in locazione ma non hanno un contratto passivo e crea le schede essenziali, da completare."
+pagine affitti.indagini, affitti.passive
+permesso usa
+durata 5
+
+esegui affitti.indagini come i
+imposta senza = filtra(i.righe, "controllo", "Sede in locazione senza contratto")
+se vuoto(senza)
+  termina "Ogni sede in locazione ha il suo contratto passivo."
+fine
+tabella senza titolo "Sedi in locazione senza contratto" colonne {"Sede": "sede", "Che cosa risulta": "dettaglio"}
+scegli scelte "Per quali registro il contratto?" da senza etichetta "{{voce.sede}}" multiplo obbligatorio
+imposta n = 0
+per ogni x in scelte
+  chiedi locatore testo "{{x.sede}}: locatore" massimo 200 aiuto "Vuoto: salto questa sede"
+  se locatore
+    chiedi decorrenza data "{{x.sede}}: decorrenza" obbligatorio
+    chiedi scadenza data "{{x.sede}}: scadenza" minimo decorrenza
+    chiedi canone numero "{{x.sede}}: canone annuo, IVA esclusa (€)" minimo 0
+    scegli rata "{{x.sede}}: rata" da ["Mensile", "Bimestrale", "Trimestrale", "Quadrimestrale", "Semestrale", "Annuale"] obbligatorio predefinito "Trimestrale"
+    chiedi riferimento testo "{{x.sede}}: riferimento del contratto" massimo 60
+    esegui patrimonio.crea percorso {tabella: "affitti_passive"} corpo {sede_id: x.id, controparte: locatore, data_decorrenza: decorrenza, data_scadenza: scadenza, canone_annuo: canone, periodicita: rata, riferimento: riferimento, tipo: "Uso diverso", stato: "In corso"}
+    imposta n = n + 1
+  fine
+fine
+mostra "Contratti registrati: {{n}}. Il resto si aggiunge con «Completa i dati mancanti delle locazioni passive»."
+
+
+# ---------------------------------------------------------------------------------------------------------- Modelli
+
+procedura affitti.documenti_serie
+titolo "Crea documenti già compilati per più contratti o aste"
+descrizione "Scegli il modello e le righe: AURA crea in Atti un documento per ognuna, con i dati già scritti, da controllare e completare."
+pagine affitti.documenti, affitti
+permesso usa
+durata 3
+parametri modello, tabella_doc, righe
+
+esegui affitti.documenti come d
+se modello = nullo
+  imposta pronti = filtra(d.modelli, "installato", vero)
+  se vuoto(pronti)
+    termina "I modelli non sono ancora caricati: un amministratore importa il pacchetto «Documenti degli affitti» da Amministrazione → Pacchetti."
+  fine
+  scegli scelto "Documento" da pronti etichetta "{{voce.titolo}}" obbligatorio
+  imposta modello = scelto.codice
+  imposta da_dove = []
+  per ogni x in [{tabella: "affitti_attive", nome: "Locazioni attive"}, {tabella: "affitti_passive", nome: "Locazioni passive"}, {tabella: "affitti_aste", nome: "Aste"}, {tabella: "affitti_offerte", nome: "Offerte di un'asta"}]
+    se x.tabella in scelto.tabelle
+      imposta da_dove = da_dove + [x]
+    fine
+  fine
+  scegli tabella_doc "Prendo i dati da" da da_dove valore "tabella" etichetta "{{voce.nome}}" obbligatorio predefinito da_dove[0].tabella
+  esegui patrimonio.voci percorso {tabella: tabella_doc} parametri {limite: 5000} come elenco
+  se vuoto(elenco.voci)
+    termina "Non ci sono righe da cui prendere i dati."
+  fine
+  scegli righe "Per quali righe?" da elenco.voci multiplo obbligatorio
+fine
+imposta titolo_doc = trova(d.modelli, "codice", modello)
+se non titolo_doc.installato
+  avviso "Il modello «{{titolo_doc.titolo}}» non è caricato: un amministratore importa il pacchetto «Documenti degli affitti» da Amministrazione → Pacchetti."
+  restituisci 0
+fine
+se d.intestazione.mancano
+  avviso "Nell'intestazione mancano: {{unisci(d.intestazione.mancano, ", ")}}. Si completano in Amministrazione → Strutture organizzative."
+fine
+imposta esiti = []
+imposta creati = 0
+per ogni r in righe
+  imposta nome = se_vuoto(r.contratto, r.etichetta)
+  prova
+    esegui affitti.crea_documento corpo {modello: modello, tabella: tabella_doc, id: r.id} come b
+    imposta creati = creati + 1
+    imposta esiti = esiti + [{nome: nome, esito: "creato, {{b.precompilati}} dati già scritti"}]
+  se errore
+    imposta esiti = esiti + [{nome: nome, esito: "non creato: {{errore.messaggio}}"}]
+  fine
+fine
+tabella esiti titolo "{{titolo_doc.titolo}}" colonne {"Per": "nome", "Esito": "esito"}
+mostra "Documenti creati: {{creati}}. Li trovi in Atti → I miei atti: le frasi in giallo contengono norme o termini da confermare."
+restituisci creati
+
+
+procedura affitti.documenti.intestazione
+titolo "Sistema l'intestazione dei documenti"
+descrizione "Sceglie la struttura che firma le lettere degli affitti e dice quali recapiti mancano e dove si completano."
+pagine affitti.documenti
+permesso usa
+durata 2
+
+esegui affitti.documenti come d
+se vuoto(d.strutture)
+  avviso "L'ente non ha strutture attive: le crea un amministratore in Amministrazione → Strutture organizzative."
+  restituisci falso
+fine
+imposta predefinita = d.intestazione.scelta
+scegli struttura "Struttura che scrive" da [{id: nullo, nome: "Predefinita: {{se_vuoto(d.intestazione.predefinita, "la struttura di chi scrive")}}"}] + d.strutture etichetta "{{voce.nome}}" obbligatorio predefinito {id: nullo, nome: "Predefinita: {{se_vuoto(d.intestazione.predefinita, "la struttura di chi scrive")}}"}
+se struttura.id != predefinita
+  esegui affitti.scegli_intestazione corpo {struttura_id: struttura.id}
+  esegui affitti.documenti come d
+fine
+se d.intestazione.usata = nullo
+  avviso "Nessuna struttura in uso: scegline una dall'elenco."
+altrimenti se d.intestazione.mancano
+  avviso "«{{d.intestazione.usata}}»: mancano {{unisci(d.intestazione.mancano, ", ")}}."
+  apri "amministrazione.strutture"
+  istruzione "Un amministratore apre la struttura «{{d.intestazione.usata}}» in questa pagina e completa: {{unisci(d.intestazione.mancano, ", ")}}. Se non hai il permesso, segnalalo e premi «Fatto»."
+altrimenti
+  mostra "Intestazione completa: {{d.intestazione.usata}}."
+fine
+restituisci vero
+
+
+# -------------------------------------------------------------------------------------------------- Immobili da reddito
+
+procedura affitti.reddito.rendimento
+titolo "Quanto rendono gli immobili"
+descrizione "Canone, valore, costi dell'anno e resa di ogni immobile da reddito, con gli sfitti e i canoni lontani dal mercato in evidenza."
+pagine "affitti.reddito#Rendimento", affitti.reddito
+permesso mostra
+durata 1
+
+chiedi anno_c numero "Costi dell'anno" obbligatorio minimo 2000 massimo 2100 predefinito anno(oggi())
+esegui affitti.immobili parametri {anno: anno_c} come m
+se vuoto(m.righe)
+  termina "Nessun immobile da reddito: usa «Segna gli immobili da reddito»."
+fine
+tabella m.righe titolo "Rendimento" colonne {"Immobile": "sede", "Comune": "comune", "Stato": "stato", "Canone annuo €": "canone", "Canone di mercato €": "mercato", "Scostamento %": "scostamento", "Nota": "nota", "Valore €": "valore", "Costi €": "costi", "Resa lorda %": "lordo", "Resa netta %": "netto"}
+imposta bassi = []
+imposta perdita = 0
+imposta senza_stima = 0
+per ogni x in m.righe
+  se x.stato = "sfitto"
+    imposta perdita = perdita + se_vuoto(x.mercato, 0)
+  fine
+  se x.scostamento != nullo e x.scostamento < -10
+    imposta bassi = bassi + [x]
+  fine
+  se x.valore = nullo
+    imposta senza_stima = senza_stima + 1
+  fine
+fine
+se bassi
+  tabella bassi titolo "Canone oltre il 10% sotto il mercato" colonne {"Immobile": "sede", "Canone annuo €": "canone", "Canone di mercato €": "mercato", "Scostamento %": "scostamento"}
+fine
+mostra "Canoni {{euro(somma(m.righe, "canone"))}} all'anno, costi {{euro(somma(m.righe, "costi"))}}. Sfitti: {{lunghezza(filtra(m.righe, "stato", "sfitto"))}}, canone di mercato non riscosso {{euro(perdita)}}."
+se senza_stima > 0
+  avviso "Senza un valore recente: {{senza_stima}}. La resa si calcola dopo «Aggiorna le stime vecchie o mancanti»."
+fine
+
+
+procedura affitti.reddito.segna
+titolo "Segna gli immobili da reddito"
+descrizione "Mostra le sedi di proprietà con una locazione attiva, dismesse o già da reddito, e segna in Patrimonio quelle che scegli."
+pagine affitti.reddito, "affitti.reddito#Rendimento", affitti.indagini
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {per_pagina: 1000, ordina: "codice"} come sedi
+esegui patrimonio.elenco percorso {tabella: "affitti_attive"} parametri {"f.stato": "In corso|Disdettata|Occupazione senza titolo", per_pagina: 1000} come contratti
+imposta locate = estrai(contratti.righe, "sede_id")
+imposta candidate = []
+imposta gia = 0
+per ogni s in sedi.righe
+  se s.da_reddito
+    imposta gia = gia + 1
+  altrimenti se s.tipo != "raggruppamento"
+    imposta motivo = nullo
+    se s.id in locate
+      imposta motivo = "ha una locazione attiva"
+    altrimenti se s.dismessa e s.possesso in ["proprieta", "indisponibile"]
+      imposta motivo = "di proprietà, dismessa"
+    altrimenti se s.tipo = "terreno" e s.possesso in ["proprieta", "indisponibile"]
+      imposta motivo = "terreno di proprietà"
+    fine
+    se motivo
+      imposta candidate = candidate + [{id: s.id, nome: "{{s.codice}} – {{s.denominazione}}", motivo: motivo}]
+    fine
+  fine
+fine
+se vuoto(candidate)
+  termina "Già da reddito: {{gia}}. Nessun'altra sede da proporre."
+fine
+scegli scelte "Quali sono da reddito?" da candidate etichetta "{{voce.nome}}: {{voce.motivo}}" multiplo obbligatorio predefinito filtra(candidate, "motivo", "ha una locazione attiva")
+conferma "Sedi da segnare come immobili da reddito: {{lunghezza(scelte)}}. Continuo?"
+per ogni x in scelte
+  esegui patrimonio.modifica percorso {tabella: "sedi", id_: x.id} corpo {da_reddito: vero}
+fine
+mostra "Immobili segnati: {{lunghezza(scelte)}}. In tutto adesso sono {{gia + lunghezza(scelte)}}."
+
+
+procedura affitti.reddito.stima
+titolo "Registra una stima"
+descrizione "Inserisce valore e canone di mercato di un immobile con metodo, data e autore e li confronta con la stima precedente."
+pagine "affitti.reddito#Stime", affitti.reddito
+permesso usa
+durata 2
+
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {limite: 5000} come sedi
+scegli sede "Immobile" da sedi.voci obbligatorio
+esegui patrimonio.elenco percorso {tabella: "affitti_stime"} parametri {"f.sede_id": sede.id, per_pagina: 100, ordina: "data", verso: "desc"} come vecchie
+se vecchie.righe
+  tabella vecchie.righe titolo "Stime precedenti" colonne {"Data": "{{data_it(voce.data)}}", "Porzione": "porzione", "Metodo": "metodo", "Valore €": "valore", "Canone €/anno": "canone", "Autore": "autore"}
+fine
+chiedi porzione testo "Porzione" massimo 200 aiuto "Vuota se la stima è dell'intero immobile"
+chiedi giorno data "Data della stima" obbligatorio predefinito oggi() massimo oggi()
+scegli metodo "Metodo" da ["Perizia interna", "Perizia esterna", "Agenzia Entrate", "Agenzia Demanio", "Valori OMI", "Altro"] obbligatorio predefinito "Perizia interna"
+imposta valore = nullo
+imposta canone = nullo
+se metodo = "Valori OMI"
+  chiedi mq numero "Superficie (m²)" obbligatorio minimo 1
+  chiedi v_min numero "Valore di mercato minimo (€/m²)" obbligatorio minimo 0
+  chiedi v_max numero "Valore di mercato massimo (€/m²)" obbligatorio minimo v_min
+  chiedi l_min numero "Locazione minima (€/m² al mese)" minimo 0
+  chiedi l_max numero "Locazione massima (€/m² al mese)" minimo se_vuoto(l_min, 0)
+  imposta valore = arrotonda(mq * (v_min + v_max) / 2, 2)
+  se l_min != nullo e l_max != nullo
+    imposta canone = arrotonda(mq * (l_min + l_max) / 2 * 12, 2)
+  fine
+  mostra "Valori medi OMI: {{euro(valore)}} di valore, {{se_vuoto(euro(canone), "canone non calcolato")}} all'anno. Puoi correggerli."
+fine
+chiedi valore_f numero "Valore di mercato (€)" minimo 0 predefinito valore
+chiedi canone_f numero "Canone di mercato (€/anno)" minimo 0 predefinito canone
+chiedi autore testo "Autore" massimo 200
+se valore_f = nullo e canone_f = nullo
+  fallisci "Serve almeno un importo: il valore o il canone di mercato."
+fine
+conferma "Registro la stima di {{sede.etichetta}} del {{data_it(giorno)}}?"
+esegui patrimonio.crea percorso {tabella: "affitti_stime"} corpo {sede_id: sede.id, porzione: porzione, data: giorno, metodo: metodo, valore: valore_f, canone: canone_f, autore: autore}
+mostra "Stima registrata: vale tre anni per rendimento, indagini e aste."
+
+
+procedura affitti.reddito.stime_vecchie
+titolo "Aggiorna le stime vecchie o mancanti"
+descrizione "Elenca gli immobili da reddito senza una stima degli ultimi tre anni e la chiede uno alla volta."
+pagine "affitti.reddito#Stime", affitti.reddito, "affitti.reddito#Rendimento"
+permesso usa
+durata 5
+
+esegui affitti.indagini come i
+imposta vecchie = filtra(i.righe, "controllo", "Stima mancante o vecchia")
+se vuoto(vecchie)
+  termina "Tutti gli immobili da reddito hanno una stima degli ultimi tre anni."
+fine
+scegli scelte "Immobili da stimare adesso" da vecchie etichetta "{{voce.sede}}" multiplo obbligatorio
+scegli metodo "Metodo usato" da ["Perizia interna", "Perizia esterna", "Agenzia Entrate", "Agenzia Demanio", "Valori OMI", "Altro"] obbligatorio predefinito "Valori OMI"
+chiedi giorno data "Data delle stime" obbligatorio predefinito oggi() massimo oggi()
+imposta n = 0
+per ogni x in scelte
+  chiedi valore numero "{{x.sede}}: valore di mercato (€)" minimo 0 aiuto "Valore e canone vuoti: salto l'immobile"
+  chiedi canone numero "{{x.sede}}: canone di mercato (€/anno)" minimo 0
+  se valore != nullo o canone != nullo
+    esegui patrimonio.crea percorso {tabella: "affitti_stime"} corpo {sede_id: x.id, data: giorno, metodo: metodo, valore: valore, canone: canone}
+    imposta n = n + 1
+  fine
+fine
+mostra "Stime registrate: {{n}}. Ne mancano ancora {{lunghezza(vecchie) - n}}."
+
+
+procedura affitti.reddito.costi
+titolo "Registra i costi di un anno per più immobili"
+descrizione "IMU, assicurazione, manutenzione o gestione: scegli la voce e gli immobili e scrivi un importo per ognuno."
+pagine "affitti.reddito#Costi", affitti.reddito
+permesso usa
+durata 4
+
+chiedi anno_c numero "Anno" obbligatorio minimo 2000 massimo 2100 predefinito anno(oggi())
+scegli che "Voce" da ["IMU", "Manutenzione", "Assicurazione", "Gestione", "Altro"] obbligatorio
+esegui affitti.immobili parametri {anno: anno_c} come m
+se vuoto(m.righe)
+  termina "Nessun immobile da reddito: usa prima «Segna gli immobili da reddito»."
+fine
+esegui patrimonio.elenco percorso {tabella: "affitti_costi"} parametri {"f.anno": anno_c, "f.voce": che, per_pagina: 1000} come presenti
+imposta con_costo = estrai(presenti.righe, "sede_id")
+imposta senza = []
+per ogni x in m.righe
+  se non (x.id in con_costo)
+    imposta senza = senza + [x]
+  fine
+fine
+se vuoto(senza)
+  termina "Tutti gli immobili hanno già {{che}} per il {{anno_c}}."
+fine
+scegli scelti "Immobili" da senza etichetta "{{voce.sede}}" multiplo obbligatorio aiuto "Chi ha già questa voce nell'anno non è in elenco"
+imposta scritti = []
+per ogni x in scelti
+  chiedi importo numero "{{x.sede}}: {{che}} {{anno_c}} (€)" minimo 0 aiuto "Vuoto: lo salto"
+  se importo != nullo
+    esegui patrimonio.crea percorso {tabella: "affitti_costi"} corpo {sede_id: x.id, anno: anno_c, voce: che, importo: importo}
+    imposta scritti = scritti + [importo]
+  fine
+fine
+mostra "Costi registrati: {{lunghezza(scritti)}}, per {{euro(somma(scritti))}}."
+
+
+procedura affitti.reddito.costi_copia
+titolo "Riporta i costi da un anno all'altro"
+descrizione "Copia nell'anno nuovo i costi dell'anno prima (IMU, assicurazioni, gestione), con una variazione in percentuale e senza doppioni."
+pagine "affitti.reddito#Costi"
+permesso usa
+durata 2
+
+chiedi da_anno numero "Dall'anno" obbligatorio minimo 2000 massimo 2099 predefinito anno(oggi()) - 1
+chiedi a_anno numero "All'anno" obbligatorio minimo da_anno + 1 massimo 2100 predefinito da_anno + 1
+scegli quali "Voci" da ["IMU", "Assicurazione", "Gestione", "Manutenzione", "Altro"] multiplo obbligatorio predefinito ["IMU", "Assicurazione", "Gestione"]
+chiedi aumento numero "Variazione (%)" obbligatorio predefinito 0 minimo -100 massimo 200
+esegui patrimonio.elenco percorso {tabella: "affitti_costi"} parametri {"f.anno": da_anno, "f.voce": unisci(quali, "|"), per_pagina: 1000} come vecchi
+esegui patrimonio.elenco percorso {tabella: "affitti_costi"} parametri {"f.anno": a_anno, per_pagina: 1000} come nuovi
+imposta presenti = []
+per ogni x in nuovi.righe
+  imposta presenti = presenti + ["{{x.sede_id}}|{{x["voce"]}}"]
+fine
+imposta proposte = []
+per ogni x in vecchi.righe
+  se non ("{{x.sede_id}}|{{x["voce"]}}" in presenti)
+    imposta proposte = proposte + [{sede_id: x.sede_id, nome: "{{vecchi.etichette.sede_id[x.sede_id]}}, {{x["voce"]}}", che: x["voce"], importo: arrotonda(x.importo * (100 + aumento) / 100, 2)}]
+  fine
+fine
+se vuoto(proposte)
+  termina "Non c'è niente da copiare dal {{da_anno}} al {{a_anno}}."
+fine
+tabella proposte titolo "Costi {{a_anno}}" colonne {"Immobile e voce": "nome", "Importo €": "importo"}
+scegli scelte "Quali creo?" da proposte etichetta "{{voce.nome}}: {{euro(voce.importo)}}" multiplo obbligatorio predefinito proposte
+conferma "Costi da creare nel {{a_anno}}: {{lunghezza(scelte)}}, per {{euro(somma(scelte, "importo"))}}. Continuo?"
+per ogni x in scelte
+  esegui patrimonio.crea percorso {tabella: "affitti_costi"} corpo {sede_id: x.sede_id, anno: a_anno, voce: x.che, importo: x.importo}
+fine
+mostra "Costi creati: {{lunghezza(scelte)}}."
+
+
+# ------------------------------------------------------------------------------------------------ Spese condominiali
+
+procedura affitti.condomini.nuovo
+titolo "Registra un condominio"
+descrizione "Inserisce condominio, sede, amministratore e millesimi e, se vuoi, subito la prima spesa."
+pagine "affitti.condomini#Condomini", affitti.condomini
+permesso usa
+durata 2
+
+chiedi nome testo "Nome del condominio" obbligatorio massimo 200
+esegui patrimonio.elenco percorso {tabella: "affitti_condomini"} parametri {per_pagina: 1000} come presenti
+se trova(presenti.righe, "denominazione", nome)
+  fallisci "Il condominio «{{nome}}» c'è già."
+fine
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {limite: 5000} come sedi
+scegli sede_id "Sede dell'ente nel condominio" da sedi.voci valore "id"
+scegli titolo_ente "L'ente è" da ["Proprietario", "Conduttore"] obbligatorio predefinito "Proprietario"
+chiedi amministratore testo "Amministratore" massimo 200
+chiedi contatti testo "Contatti" massimo 255
+chiedi cf testo "Codice fiscale del condominio" massimo 16
+chiedi millesimi numero "Millesimi dell'ente" minimo 0 massimo 1000
+chiedi chiusura testo "Chiusura dell'esercizio" formato "^[0-3][0-9]/[01][0-9]$" aiuto "Giorno e mese, per esempio 31/12"
+conferma "Registro il condominio «{{nome}}»?"
+esegui patrimonio.crea percorso {tabella: "affitti_condomini"} corpo {denominazione: nome, sede_id: sede_id, titolo: titolo_ente, amministratore: amministratore, contatti: contatti, codice_fiscale: cf, millesimi: millesimi, chiusura_esercizio: chiusura} come nuovo
+chiedi spesa si_no "Aggiungo subito una spesa?" predefinito falso
+se spesa
+  chiama affitti.condomini.spesa con {condominio_id: nuovo.id}
+fine
+mostra "Condominio registrato."
+
+
+procedura affitti.condomini.spesa
+titolo "Registra una spesa condominiale"
+descrizione "Preventivo o conguaglio: calcola la quota dell'ente dai millesimi, la divide in rate e indica quanto recuperare dal conduttore."
+pagine "affitti.condomini#Spese", affitti.condomini, "affitti.condomini#Da recuperare"
+permesso usa
+durata 3
+parametri condominio_id
+
+se condominio_id = nullo
+  esegui patrimonio.voci percorso {tabella: "affitti_condomini"} parametri {limite: 5000} come condomini
+  se vuoto(condomini.voci)
+    termina "Non ci sono condomini: registrane uno con «Registra un condominio»."
+  fine
+  scegli condominio_id "Condominio" da condomini.voci valore "id" obbligatorio
+fine
+esegui patrimonio.scheda percorso {tabella: "affitti_condomini", id_: condominio_id} come k
+chiedi esercizio numero "Esercizio" obbligatorio minimo 2000 massimo 2100 predefinito anno(oggi())
+scegli fase "Fase" da ["Preventivo", "Conguaglio"] obbligatorio predefinito "Preventivo"
+scegli natura "Natura" da ["Ordinaria", "Straordinaria"] obbligatorio predefinito "Ordinaria"
+chiedi descrizione testo "Descrizione" massimo 200 aiuto "Per esempio «Riscaldamento e pulizie»"
+imposta quota = nullo
+se k.riga.millesimi
+  chiedi totale numero "Spesa di tutto il condominio (€)" minimo 0 aiuto "Facoltativa: AURA calcola la quota con {{k.riga.millesimi}} millesimi"
+  se totale != nullo
+    imposta quota = arrotonda(totale * k.riga.millesimi / 1000, 2)
+  fine
+fine
+chiedi importo numero "Quota dell'ente (€)" obbligatorio minimo 0 predefinito quota
+chiedi rate numero "In quante rate?" obbligatorio minimo 1 massimo 12 predefinito 1
+chiedi prima data "Scadenza (della prima rata)" obbligatorio predefinito oggi()
+imposta mesi = 0
+se rate > 1
+  chiedi mesi numero "Mesi fra una rata e l'altra" obbligatorio minimo 1 massimo 12 predefinito 3
+fine
+chiedi delibera data "Data dell'assemblea" massimo oggi()
+esegui patrimonio.elenco percorso {tabella: "affitti_attive"} parametri {"f.sede_id": k.riga.sede_id, "f.stato": "In corso|Disdettata|Occupazione senza titolo", per_pagina: 1000} come contratti
+imposta locazione_id = nullo
+imposta perc = nullo
+se k.riga.sede_id != nullo e contratti.righe
+  scegli locazione_id "A carico di un conduttore?" da contratti.righe valore "id" etichetta "{{voce.controparte}} {{voce.porzione}}" aiuto "Nessuna scelta: resta tutto all'ente"
+  se locazione_id
+    chiedi perc numero "Quota del conduttore (%)" obbligatorio minimo 0 massimo 100 predefinito 100
+  fine
+fine
+imposta base = arrotonda(importo / rate, 2)
+imposta elenco = []
+imposta n = 0
+mentre n < rate
+  imposta parte = base
+  # l'ultima rata prende i centesimi dell'arrotondamento
+  se n = rate - 1
+    imposta parte = arrotonda(importo - base * (rate - 1), 2)
+  fine
+  imposta testo_rata = descrizione
+  se rate > 1
+    imposta testo_rata = spazi("{{se_vuoto(descrizione, fase)}} rata {{n + 1}} di {{rate}}")
+  fine
+  imposta elenco = elenco + [{scadenza: aggiungi_mesi(prima, n * mesi), importo: parte, descrizione: testo_rata}]
+  imposta n = n + 1
+fine
+tabella elenco titolo "Spese da registrare" colonne {"Descrizione": "descrizione", "Scadenza": "{{data_it(voce.scadenza)}}", "Importo €": "importo"}
+conferma "Registro {{euro(importo)}} per «{{k.riga.denominazione}}», esercizio {{esercizio}}?"
+per ogni x in elenco
+  esegui patrimonio.crea percorso {tabella: "affitti_spese"} corpo {condominio_id: condominio_id, esercizio: esercizio, fase: fase, natura: natura, descrizione: x.descrizione, delibera: delibera, scadenza: x.scadenza, importo: x.importo, locazione_id: locazione_id, quota_conduttore: perc}
+fine
+mostra "Spese registrate: {{lunghezza(elenco)}}."
+
+
+procedura affitti.condomini.paga
+titolo "Registra le spese condominiali pagate"
+descrizione "Scegli le spese aperte, scrivi data ed estremi del pagamento e toglile dallo scadenzario."
+pagine "affitti.condomini#Spese", affitti.condomini
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "affitti_spese"} parametri {"f.data_pagamento": "_vuoto", per_pagina: 1000, ordina: "scadenza"} come spese
+se vuoto(spese.righe)
+  termina "Nessuna spesa da pagare."
+fine
+scegli pagate "Spese pagate" da spese.righe etichetta "{{data_it(voce.scadenza)}} {{spese.etichette.condominio_id[voce.condominio_id]}}, {{se_vuoto(voce.descrizione, voce.fase)}} {{voce.esercizio}}: {{euro(voce.importo)}}" multiplo obbligatorio
+chiedi giorno data "Data del pagamento" obbligatorio predefinito oggi() massimo oggi()
+chiedi estremi testo "Estremi" massimo 120 aiuto "Numero del mandato"
+conferma "Spese da segnare: {{lunghezza(pagate)}}, per {{euro(somma(pagate, "importo"))}}. Continuo?"
+per ogni x in pagate
+  esegui patrimonio.modifica percorso {tabella: "affitti_spese", id_: x.id} corpo {pagato: x.importo, data_pagamento: giorno, estremi: estremi}
+fine
+mostra "Spese pagate: {{lunghezza(pagate)}}."
+
+
+procedura affitti.condomini.anno_nuovo
+titolo "Prepara i preventivi dell'esercizio nuovo"
+descrizione "Copia i preventivi ordinari dall'esercizio precedente a quello nuovo, un anno dopo, con una variazione in percentuale e senza doppioni."
+pagine "affitti.condomini#Spese"
+permesso usa
+durata 2
+
+chiedi da_anno numero "Dall'esercizio" obbligatorio minimo 2000 massimo 2099 predefinito anno(oggi()) - 1
+chiedi aumento numero "Variazione (%)" obbligatorio predefinito 0 minimo -100 massimo 200
+imposta a_anno = da_anno + 1
+esegui patrimonio.elenco percorso {tabella: "affitti_spese"} parametri {"f.esercizio": da_anno, "f.fase": "Preventivo", "f.natura": "Ordinaria", per_pagina: 1000} come vecchie
+esegui patrimonio.elenco percorso {tabella: "affitti_spese"} parametri {"f.esercizio": a_anno, per_pagina: 1000} come nuove
+imposta presenti = []
+per ogni x in nuove.righe
+  imposta presenti = presenti + ["{{x.condominio_id}}|{{x.fase}}|{{x.descrizione}}"]
+fine
+imposta proposte = []
+per ogni x in vecchie.righe
+  se non ("{{x.condominio_id}}|{{x.fase}}|{{x.descrizione}}" in presenti)
+    imposta quando = nullo
+    se x.scadenza
+      imposta quando = aggiungi_mesi(x.scadenza, 12)
+    fine
+    imposta proposte = proposte + [{riga: x, condominio: vecchie.etichette.condominio_id[x.condominio_id], descrizione: x.descrizione, scadenza: quando, importo: arrotonda(x.importo * (100 + aumento) / 100, 2)}]
+  fine
+fine
+se vuoto(proposte)
+  termina "Non c'è niente da copiare nell'esercizio {{a_anno}}."
+fine
+scegli scelte "Preventivi {{a_anno}}" da proposte etichetta "{{voce.condominio}}, {{se_vuoto(voce.descrizione, "preventivo")}}: {{euro(voce.importo)}}, scadenza {{data_it(voce.scadenza)}}" multiplo obbligatorio predefinito proposte
+conferma "Preventivi da creare nell'esercizio {{a_anno}}: {{lunghezza(scelte)}}, per {{euro(somma(scelte, "importo"))}}. Continuo?"
+per ogni x in scelte
+  esegui patrimonio.crea percorso {tabella: "affitti_spese"} corpo {condominio_id: x.riga.condominio_id, esercizio: a_anno, fase: "Preventivo", natura: "Ordinaria", descrizione: x.descrizione, scadenza: x.scadenza, importo: x.importo, locazione_id: x.riga.locazione_id, quota_conduttore: x.riga.quota_conduttore}
+fine
+mostra "Preventivi creati: {{lunghezza(scelte)}}. Correggi gli importi quando arriva il preventivo approvato."
+
+
+procedura affitti.condomini.riepilogo
+titolo "Quanto costa ogni condominio"
+descrizione "Per esercizio e condominio: preventivo, conguaglio, pagato, recuperato dai conduttori e costo che resta all'ente."
+pagine affitti.condomini, "affitti.condomini#Condomini", "affitti.condomini#Da recuperare"
+permesso mostra
+durata 1
+
+chiedi esercizio numero "Esercizio" obbligatorio minimo 2000 massimo 2100 predefinito anno(oggi())
+esegui patrimonio.elenco percorso {tabella: "affitti_spese"} parametri {"f.esercizio": esercizio, per_pagina: 1000} come spese
+esegui patrimonio.elenco percorso {tabella: "affitti_condomini"} parametri {per_pagina: 1000, ordina: "denominazione"} come condomini
+se vuoto(condomini.righe)
+  termina "Non ci sono condomini."
+fine
+imposta righe = []
+imposta senza = []
+per ogni k in condomini.righe
+  imposta sue = filtra(spese.righe, "condominio_id", k.id)
+  se vuoto(sue)
+    imposta senza = senza + [k.denominazione]
+  altrimenti
+    imposta costo = somma(sue, "importo")
+    imposta righe = righe + [{nome: k.denominazione, preventivo: somma(filtra(sue, "fase", "Preventivo"), "importo"), conguaglio: somma(filtra(sue, "fase", "Conguaglio"), "importo"), pagato: somma(sue, "pagato"), recuperato: somma(sue, "rimborsato"), costo: arrotonda(costo - somma(sue, "rimborsato"), 2)}]
+  fine
+fine
+tabella righe titolo "Condomini, esercizio {{esercizio}}" colonne {"Condominio": "nome", "Preventivo €": "preventivo", "Conguaglio €": "conguaglio", "Pagato €": "pagato", "Recuperato €": "recuperato", "Costo per l'ente €": "costo"}
+se senza
+  avviso "Senza spese nell'esercizio {{esercizio}}: {{unisci(senza, ", ")}}."
+fine
+mostra "Costo per l'ente nel {{esercizio}}: {{euro(somma(righe, "costo"))}}."
+
+
+procedura affitti.condomini.rimborsi_chiedi
+titolo "Chiedi il rimborso delle spese ai conduttori"
+descrizione "Trova le quote mai chieste, crea in Atti la richiesta già compilata per ogni conduttore e segna la data: da lì partono i due mesi."
+pagine "affitti.condomini#Da recuperare", affitti.condomini, affitti.attive
+permesso usa
+durata 4
+
+esegui affitti.rimborsi come r
+imposta da_chiedere = filtra(r.righe, "stato", "da chiedere")
+se vuoto(da_chiedere)
+  termina "Nessuna quota da chiedere. {{r.messaggio}}"
+fine
+tabella da_chiedere titolo "Quote da chiedere" colonne {"Condominio": "condominio", "Conduttore": "conduttore", "Esercizio": "esercizio", "Spesa": "descrizione", "Da rimborsare €": "resta"}
+scegli scelte "Quali chiedo?" da da_chiedere etichetta "{{voce.conduttore}}: {{voce.condominio}} {{voce.esercizio}}, {{euro(voce.resta)}}" multiplo obbligatorio predefinito da_chiedere
+chiedi lettere si_no "Preparo le lettere in Atti?" predefinito vero
+se lettere
+  imposta destinatari = []
+  per ogni x in scelte
+    esegui patrimonio.scheda percorso {tabella: "affitti_spese", id_: x.id} come s
+    se trova(destinatari, "id", s.riga.locazione_id) = nullo
+      imposta destinatari = destinatari + [{id: s.riga.locazione_id, contratto: x.conduttore}]
+    fine
+  fine
+  chiama affitti.documenti_serie con {modello: "AFFITTI_RIMBORSO_SPESE", tabella_doc: "affitti_attive", righe: destinatari} come creati
+  se creati > 0
+    avviso "Ogni lettera comprende tutte le quote aperte del conduttore: togli quelle che non vuoi chiedere."
+    apri "atti.miei_atti"
+    istruzione "Completa, fai firmare e spedisci le richieste. Quando sono partite torna qui: scrivo la data."
+  fine
+fine
+chiedi giorno data "Data della richiesta" massimo oggi() aiuto "Vuota: non scrivo niente. Il conduttore paga entro due mesi"
+se giorno
+  per ogni x in scelte
+    esegui patrimonio.modifica percorso {tabella: "affitti_spese", id_: x.id} corpo {richiesta: giorno}
+  fine
+  mostra "Richieste segnate: {{lunghezza(scelte)}}. Termine per il pagamento: {{data_it(aggiungi_mesi(giorno, 2))}}."
+fine
+
+
+procedura affitti.condomini.rimborsi_registra
+titolo "Registra i rimborsi ricevuti dai conduttori"
+descrizione "Mostra le quote chieste e non ancora rimborsate, quelle in ritardo per prime, e scrive gli importi arrivati."
+pagine "affitti.condomini#Da recuperare", affitti.condomini
+permesso usa
+durata 2
+
+esegui affitti.rimborsi come r
+se vuoto(r.righe)
+  termina "Nessuna quota da recuperare."
+fine
+scegli scelte "Rimborsi arrivati" da ordina(r.righe, "stato", vero) etichetta "{{voce.conduttore}}: {{voce.condominio}} {{voce.esercizio}}, {{euro(voce.resta)}} ({{voce.stato}})" multiplo obbligatorio
+imposta totale = 0
+per ogni x in scelte
+  chiedi importo numero "{{x.conduttore}}, {{x.descrizione}} {{x.esercizio}}: rimborsati (€)" obbligatorio minimo 0 predefinito x.resta
+  esegui patrimonio.scheda percorso {tabella: "affitti_spese", id_: x.id} come s
+  esegui patrimonio.modifica percorso {tabella: "affitti_spese", id_: x.id} corpo {rimborsato: arrotonda(se_vuoto(s.riga.rimborsato, 0) + importo, 2)}
+  imposta totale = totale + importo
+fine
+esegui affitti.rimborsi come dopo
+mostra "Rimborsi registrati per {{euro(totale)}}. Restano da recuperare {{euro(somma(dopo.righe, "resta"))}}."
+
+
+# -------------------------------------------------------------------------------------------------------------- Aste
+
+procedura affitti.aste.nuova
+titolo "Prepara un'asta"
+descrizione "Crea la procedura per vendere o dare in locazione un immobile, propone la base dalla stima più recente e dice che cosa serve prima dell'avviso."
+pagine "affitti.aste#Procedure", affitti.aste
+permesso usa
+durata 4
+
+apri "affitti.aste"
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {limite: 5000} come sedi
+scegli sede "Immobile" da sedi.voci obbligatorio
+scegli scopo "Per" da ["Vendita", "Locazione", "Permuta"] obbligatorio predefinito "Vendita"
+esegui patrimonio.elenco percorso {tabella: "affitti_stime"} parametri {"f.sede_id": sede.id, per_pagina: 1, ordina: "data", verso: "desc"} come stime
+imposta stima = primo(stime.righe)
+imposta base_proposta = nullo
+se stima = nullo
+  avviso "L'immobile non ha una stima: serve una degli ultimi tre anni prima dell'avviso."
+altrimenti
+  imposta base_proposta = stima.valore
+  se scopo = "Locazione"
+    imposta base_proposta = stima.canone
+  fine
+  mostra "Ultima stima del {{data_it(stima.data)}} ({{stima.metodo}}): valore {{se_vuoto(euro(stima.valore), "–")}}, canone {{se_vuoto(euro(stima.canone), "–")}}."
+fine
+chiedi oggetto testo "Oggetto" obbligatorio massimo 200 predefinito "{{scopo}} di {{sede.etichetta}}"
+chiedi lotto testo "Lotto" massimo 60
+scegli tipo_proc "Procedura" da ["Asta pubblica", "Trattativa privata", "Manifestazione di interesse"] obbligatorio predefinito "Asta pubblica"
+chiedi base numero "Base d'asta (€)" minimo 0 predefinito base_proposta
+imposta cauzione_proposta = nullo
+se base != nullo
+  imposta cauzione_proposta = arrotonda(base / 10, 2)
+fine
+chiedi cauzione numero "Deposito cauzionale (€)" minimo 0 predefinito cauzione_proposta aiuto "Proposto il 10% della base: cambialo se il regolamento dice altro"
+chiedi delibera testo "Delibera" massimo 200
+scegli autorizzazione "Autorizzazione regionale" da ["Da verificare", "Non necessaria", "Chiesta", "Ottenuta"] obbligatorio predefinito "Da verificare" aiuto "Serve per le vendite"
+scegli culturale "Interesse culturale" da ["Da verificare", "Non necessaria", "Chiesta", "Senza interesse", "Vincolato, autorizzato", "Vincolato"] obbligatorio predefinito "Da verificare" aiuto "La verifica serve per gli immobili con più di 70 anni"
+scegli prelazione "Prelazione" da ["Da verificare", "Nessuna", "Conduttore", "Ministero", "Coltivatore", "Rinunciata", "Esercitata"] obbligatorio predefinito "Da verificare"
+conferma "Creo l'asta «{{oggetto}}» in preparazione?"
+esegui patrimonio.crea percorso {tabella: "affitti_aste"} corpo {sede_id: sede.id, oggetto: oggetto, lotto: lotto, scopo: scopo, procedura: tipo_proc, esperimento: 1, stato: "In preparazione", base: base, cauzione: cauzione, delibera: delibera, autorizzazione: autorizzazione, interesse_culturale: culturale, prelazione: prelazione} come nuova
+esegui affitti.controlli_aste come c
+imposta mia = trova(c.righe, "id", nuova.id)
+se mia.manca
+  avviso "Prima dell'avviso mancano: {{mia.manca}}."
+fine
+mostra "Asta creata. Quando arrivano i documenti usa «Completa la preparazione di un'asta»."
+
+
+procedura affitti.aste.prepara
+titolo "Completa la preparazione di un'asta"
+descrizione "Mostra che cosa manca prima dell'avviso (delibera, autorizzazioni, conformità, APE, prelazione) e lo aggiorna in un solo giro."
+pagine "affitti.aste#Controllo", "affitti.aste#Procedure", affitti.aste
+permesso usa
+durata 3
+
+esegui affitti.controlli_aste come c
+imposta aperte = []
+per ogni x in c.righe
+  se x.manca e x.stato in ["In preparazione", "Pubblicata"]
+    imposta aperte = aperte + [x]
+  fine
+fine
+se vuoto(aperte)
+  termina "Alle aste aperte non manca niente."
+fine
+scegli a "Asta" da aperte etichetta "{{voce.asta}}: mancano {{voce.manca}}" obbligatorio
+esegui patrimonio.scheda percorso {tabella: "affitti_aste", id_: a.id} come x
+imposta dati = {}
+se contiene(a.manca, "base d'asta")
+  chiedi base numero "Base d'asta (€)" minimo 0
+  imposta dati = con(dati, {base: base})
+fine
+se contiene(a.manca, "delibera")
+  chiedi delibera testo "Delibera" massimo 200
+  imposta dati = con(dati, {delibera: delibera})
+fine
+se contiene(a.manca, "autorizzazione regionale")
+  scegli autorizzazione "Autorizzazione regionale" da ["Da verificare", "Non necessaria", "Chiesta", "Ottenuta"] obbligatorio predefinito x.riga.autorizzazione
+  imposta dati = con(dati, {autorizzazione: autorizzazione})
+fine
+se contiene(a.manca, "interesse culturale")
+  scegli culturale "Interesse culturale" da ["Da verificare", "Non necessaria", "Chiesta", "Senza interesse", "Vincolato, autorizzato", "Vincolato"] obbligatorio predefinito x.riga.interesse_culturale
+  imposta dati = con(dati, {interesse_culturale: culturale})
+fine
+se contiene(a.manca, "prelazione")
+  scegli prelazione "Prelazione" da ["Da verificare", "Nessuna", "Conduttore", "Ministero", "Coltivatore", "Rinunciata", "Esercitata"] obbligatorio predefinito x.riga.prelazione
+  imposta dati = con(dati, {prelazione: prelazione})
+  se prelazione in ["Conduttore", "Ministero", "Coltivatore"]
+    chiedi termine data "Termine per esercitare la prelazione" predefinito x.riga.prelazione_scadenza
+    imposta dati = con(dati, {prelazione_scadenza: termine})
+  fine
+fine
+se contiene(a.manca, "conformità")
+  chiedi conformita si_no "Conformità edilizia e catastale verificata?" predefinito falso
+  imposta dati = con(dati, {conformita: conformita})
+fine
+se contiene(a.manca, "APE")
+  chiedi ape si_no "L'APE è disponibile?" predefinito falso
+  imposta dati = con(dati, {ape: ape})
+fine
+se contiene(a.manca, "destinazione urbanistica")
+  chiedi cdu si_no "Il certificato di destinazione urbanistica è disponibile?" predefinito falso
+  imposta dati = con(dati, {cdu: cdu})
+fine
+se dati
+  esegui patrimonio.modifica percorso {tabella: "affitti_aste", id_: a.id} corpo dati
+fine
+se contiene(a.manca, "stima")
+  chiedi stima si_no "Manca una stima degli ultimi tre anni: la registro adesso?" predefinito vero
+  se stima
+    chiama affitti.reddito.stima
+  fine
+fine
+esegui affitti.controlli_aste come dopo
+imposta resta = trova(dopo.righe, "id", a.id).manca
+se resta
+  mostra "Aggiornata. Mancano ancora: {{resta}}."
+altrimenti
+  mostra "Non manca più niente: puoi preparare l'avviso con «Prepara e registra l'avviso d'asta»."
+fine
+
+
+procedura affitti.aste.avviso
+titolo "Prepara e registra l'avviso d'asta"
+descrizione "Crea in Atti l'avviso già compilato, controlla che fra pubblicazione e termine ci siano almeno 15 giorni e registra le date."
+pagine "affitti.aste#Procedure", affitti.aste, "affitti.aste#Controllo"
+permesso usa
+durata 5
+
+esegui affitti.controlli_aste come c
+imposta pronte = filtra(c.righe, "stato", "In preparazione")
+se vuoto(pronte)
+  termina "Nessuna asta in preparazione."
+fine
+scegli a "Asta" da pronte etichetta "{{voce.asta}}" obbligatorio
+se a.manca
+  avviso "Prima dell'avviso mancano: {{a.manca}}."
+  conferma "Prosegui lo stesso? AURA lo segnalerà fra le anomalie gravi."
+fine
+chiedi pubblicazione data "Pubblicazione dell'avviso" obbligatorio predefinito oggi()
+chiedi termine data "Termine per le offerte" obbligatorio minimo pubblicazione predefinito aggiungi_giorni(pubblicazione, 30)
+mentre giorni_fra(pubblicazione, termine) < 15
+  avviso "Fra pubblicazione e termine ci sono {{giorni_fra(pubblicazione, termine)}} giorni: ne servono almeno 15 (R.D. 827/1924, art. 64)."
+  chiedi termine data "Termine per le offerte" obbligatorio minimo aggiungi_giorni(pubblicazione, 15) predefinito aggiungi_giorni(pubblicazione, 15)
+fine
+chiedi seduta data "Seduta pubblica" obbligatorio minimo termine predefinito aggiungi_giorni(termine, 1)
+esegui patrimonio.modifica percorso {tabella: "affitti_aste", id_: a.id} corpo {pubblicazione: pubblicazione, termine_offerte: termine, seduta: seduta}
+chiedi avviso_doc si_no "Preparo l'avviso con la domanda e il modulo dell'offerta?" predefinito vero
+se avviso_doc
+  per ogni m in ["AFFITTI_AVVISO_ASTA", "AFFITTI_DOMANDA_ASTA", "AFFITTI_OFFERTA_ASTA"]
+    chiama affitti.documenti_serie con {modello: m, tabella_doc: "affitti_aste", righe: [{id: a.id, contratto: a.asta}]}
+  fine
+fine
+istruzione "Completa l'avviso in Atti, fallo firmare e pubblicalo all'albo e sul sito: AURA non pubblica da sola. Premi «Fatto» quando è uscito."
+conferma "L'avviso è stato pubblicato il {{data_it(pubblicazione)}}: segno l'asta come pubblicata?"
+esegui patrimonio.modifica percorso {tabella: "affitti_aste", id_: a.id} corpo {stato: "Pubblicata"}
+mostra "Asta pubblicata. Offerte entro il {{data_it(termine)}}, seduta il {{data_it(seduta)}}."
+
+
+procedura affitti.aste.offerte
+titolo "Registra le offerte di un'asta"
+descrizione "Inserisce le offerte una dopo l'altra con protocollo, importo, cauzione e ammissione, e mostra la graduatoria di quelle ammesse."
+pagine "affitti.aste#Offerte", affitti.aste
+permesso usa
+durata 4
+
+esegui patrimonio.elenco percorso {tabella: "affitti_aste"} parametri {"f.stato": "Pubblicata", per_pagina: 1000} come aste
+se vuoto(aste.righe)
+  termina "Nessuna asta pubblicata: le offerte si registrano dopo l'avviso."
+fine
+scegli a "Asta" da aste.righe etichetta "{{voce.oggetto}}, {{voce.esperimento}}° esperimento" obbligatorio predefinito aste.righe[0]
+imposta altro = vero
+mentre altro
+  chiedi offerente testo "Offerente" obbligatorio massimo 200
+  chiedi protocollo testo "Protocollo" massimo 60
+  chiedi importo numero "Offerta (€)" minimo 0 aiuto "Vuota finché la busta non è aperta"
+  chiedi cauzione si_no "Cauzione regolare?" predefinito vero
+  chiedi ammessa si_no "È ammessa?" predefinito cauzione
+  imposta motivo = nullo
+  se non ammessa
+    chiedi motivo testo_lungo "Motivo dell'esclusione" obbligatorio
+  fine
+  se importo != nullo e a.base != nullo e importo < a.base
+    avviso "L'offerta è sotto la base di {{euro(a.base)}}."
+  fine
+  esegui patrimonio.crea percorso {tabella: "affitti_offerte"} corpo {asta_id: a.id, offerente: offerente, protocollo: protocollo, importo: importo, cauzione: cauzione, ammessa: ammessa, motivo: motivo}
+  chiedi altro si_no "Aggiungo un'altra offerta?" predefinito falso
+fine
+esegui patrimonio.elenco percorso {tabella: "affitti_offerte"} parametri {"f.asta_id": a.id, per_pagina: 1000} come offerte
+tabella ordina(filtra(offerte.righe, "ammessa", vero), "importo", vero) titolo "Offerte ammesse" colonne {"Offerente": "offerente", "Protocollo": "protocollo", "Offerta €": "importo"}
+mostra "Offerte registrate in tutto: {{offerte.totale}}."
+
+
+procedura affitti.aste.esito
+titolo "Registra l'esito di un'asta"
+descrizione "Propone l'aggiudicatario dalla migliore offerta ammessa oppure segna l'asta deserta, e prepara verbale e comunicazioni ai partecipanti."
+pagine "affitti.aste#Offerte", affitti.aste, "affitti.aste#Procedure"
+permesso usa
+durata 5
+
+esegui affitti.controlli_aste come c
+imposta aperte = filtra(c.righe, "stato", "Pubblicata")
+se vuoto(aperte)
+  termina "Nessuna asta pubblicata in attesa di esito."
+fine
+scegli a "Asta" da aperte etichetta "{{voce.asta}}: {{voce.ammesse}} offerte ammesse, migliore {{se_vuoto(euro(voce.migliore), "nessuna")}}" obbligatorio
+se a.note
+  avviso a.note
+fine
+esegui patrimonio.elenco percorso {tabella: "affitti_offerte"} parametri {"f.asta_id": a.id, per_pagina: 1000} come offerte
+imposta ammesse = ordina(filtra(offerte.righe, "ammessa", vero), "importo", vero)
+imposta esito = "Deserta"
+se ammesse
+  scegli esito "Esito della seduta" da ["Aggiudicata", "Deserta"] obbligatorio predefinito "Aggiudicata"
+fine
+se esito = "Aggiudicata"
+  scegli vincente "Aggiudicatario" da ammesse etichetta "{{voce.offerente}}: {{se_vuoto(euro(voce.importo), "senza importo")}}" obbligatorio predefinito ammesse[0]
+  chiedi importo numero "Importo di aggiudicazione (€)" obbligatorio minimo 0 predefinito vincente.importo
+  chiedi entro data "Stipula entro il" predefinito aggiungi_giorni(oggi(), 60) minimo oggi()
+  conferma "Registro l'aggiudicazione a {{vincente.offerente}} per {{euro(importo)}}, come da verbale della seduta?"
+  esegui patrimonio.modifica percorso {tabella: "affitti_aste", id_: a.id} corpo {stato: "Aggiudicata", aggiudicatario: vincente.offerente, aggiudicazione: importo, stipula_entro: entro}
+altrimenti
+  conferma "Segno deserta l'asta «{{a.asta}}»?"
+  esegui patrimonio.modifica percorso {tabella: "affitti_aste", id_: a.id} corpo {stato: "Deserta"}
+fine
+chiedi documenti_si si_no "Preparo in Atti il verbale e le comunicazioni?" predefinito vero
+se documenti_si
+  chiama affitti.documenti_serie con {modello: "AFFITTI_VERBALE_ASTA", tabella_doc: "affitti_aste", righe: [{id: a.id, contratto: a.asta}]}
+  se offerte.righe
+    imposta destinatari = []
+    per ogni x in offerte.righe
+      imposta destinatari = destinatari + [{id: x.id, contratto: x.offerente}]
+    fine
+    chiama affitti.documenti_serie con {modello: "AFFITTI_ESITO_ASTA", tabella_doc: "affitti_offerte", righe: destinatari}
+  fine
+fine
+se esito = "Deserta"
+  mostra "Asta deserta. Per riprovare usa «Apri un nuovo esperimento d'asta»."
+altrimenti
+  mostra "Aggiudicazione registrata: la stipula entro il {{data_it(entro)}} è nello scadenzario."
+fine
+
+
+procedura affitti.aste.nuovo_esperimento
+titolo "Apri un nuovo esperimento d'asta"
+descrizione "Copia un'asta deserta in un nuovo esperimento con la base ridotta della percentuale che scegli, tenendo delibere e verifiche già fatte."
+pagine "affitti.aste#Procedure", "affitti.aste#Controllo"
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "affitti_aste"} parametri {"f.stato": "Deserta", per_pagina: 1000} come deserte
+se vuoto(deserte.righe)
+  termina "Nessuna asta deserta."
+fine
+scegli a "Asta deserta" da deserte.righe etichetta "{{voce.oggetto}}, {{voce.esperimento}}° esperimento, base {{euro(voce.base)}}" obbligatorio
+chiedi ribasso numero "Riduzione della base (%)" obbligatorio predefinito 10 minimo 0 massimo 90 aiuto "Controlla nel regolamento quanto si può ridurre a ogni esperimento"
+imposta base = nullo
+imposta cauzione = a.cauzione
+se a.base != nullo
+  imposta base = arrotonda(a.base * (100 - ribasso) / 100, 2)
+  se a.cauzione != nullo
+    imposta cauzione = arrotonda(a.cauzione * (100 - ribasso) / 100, 2)
+  fine
+fine
+chiedi delibera testo "Delibera" massimo 200 predefinito a.delibera aiuto "Quella che autorizza il nuovo esperimento, se diversa"
+imposta numero_nuovo = se_vuoto(a.esperimento, 1) + 1
+conferma "Creo il {{numero_nuovo}}° esperimento di «{{a.oggetto}}» con base {{euro(base)}}?"
+esegui patrimonio.crea percorso {tabella: "affitti_aste"} corpo {sede_id: a.sede_id, oggetto: a.oggetto, lotto: a.lotto, scopo: a.scopo, procedura: a.procedura, esperimento: numero_nuovo, stato: "In preparazione", base: base, cauzione: cauzione, delibera: delibera, autorizzazione: a.autorizzazione, interesse_culturale: a.interesse_culturale, prelazione: a.prelazione, conformita: a.conformita, ape: a.ape, cdu: a.cdu, libero: a.libero}
+mostra "Nuovo esperimento in preparazione: prosegui con «Prepara e registra l'avviso d'asta»."
+
+
+procedura affitti.aste.controllo
+titolo "Controlla che cosa manca alle aste"
+descrizione "Per ogni asta aperta: documenti mancanti prima dell'avviso, offerte ricevute, migliore ammessa e punti da verificare."
+pagine affitti.aste, "affitti.aste#Controllo", "affitti.aste#Offerte"
+permesso mostra
+durata 1
+
+esegui affitti.controlli_aste come c
+se vuoto(c.righe)
+  termina "Nessuna asta aperta."
+fine
+tabella c.righe titolo "Aste" colonne {"Asta": "asta", "Stato": "stato", "Base €": "base", "Manca prima dell'avviso": "manca", "Offerte": "offerte", "Ammesse": "ammesse", "Migliore ammessa €": "migliore", "Offerente": "offerente", "Da verificare": "note"}
+prova
+  esegui affitti.scadenze parametri {entro: 180} come s
+  tabella filtra(s.righe, "scheda", "aste") titolo "Scadenze delle aste" colonne {"Data": "{{data_it(voce.data)}}", "Giorni": "giorni", "Scadenza": "tipo", "Asta": "soggetto", "Dettaglio": "dettaglio"}
+se errore
+  avviso "Scadenze non lette: {{errore.messaggio}}"
+fine
+mostra c.messaggio
+
+
+# ------------------------------------------------------------------------------------------------------------ Indici
+
+procedura affitti.indici.foi
+titolo "Aggiorna l'indice FOI dall'ISTAT"
+descrizione "Chiede all'ISTAT i mesi nuovi dell'indice dei prezzi, aspetta la risposta e dice se manca ancora qualcosa per gli aggiornamenti dei canoni."
+pagine "affitti.indici#Indice FOI", affitti.indici, "affitti.attive#ISTAT", "affitti.passive#ISTAT"
+permesso usa
+durata 5
+
+esegui affitti.stato_foi come stato
+se stato.manca = nullo e non stato.in_corso
+  chiedi lo_stesso si_no "L'indice è già aggiornato. Controllo lo stesso?" predefinito falso
+  se non lo_stesso
+    restituisci stato
+  fine
+fine
+se non stato.in_corso
+  esegui affitti.aggiorna_foi
+fine
+mostra "Richiesta inviata: l'ISTAT può rispondere dopo qualche minuto."
+prova
+  attendi affitti.stato_foi come stato finche non stato.in_corso ogni 10 massimo 600
+  se stato.esito = "ERRORE"
+    avviso "L'ISTAT non ha risposto bene: {{stato.messaggio}} Riprova più tardi o scrivi il mese a mano con «Scrivi a mano un mese dell'indice FOI»."
+  altrimenti se stato.manca
+    avviso "Aggiornato, ma manca ancora {{stato.manca}}: di solito l'ISTAT lo pubblica a metà del mese dopo."
+  altrimenti
+    mostra "Indice aggiornato. {{stato.messaggio}}"
+  fine
+se errore
+  avviso "L'aggiornamento non è ancora finito: continua da solo, guarda più tardi in Indici → Indice FOI."
+fine
+restituisci stato
+
+
+procedura affitti.indici.mese
+titolo "Scrivi a mano un mese dell'indice FOI"
+descrizione "Per quando l'ISTAT non risponde: inserisce la variazione annua di un mese letta nel comunicato, senza doppioni."
+pagine "affitti.indici#Indice FOI", affitti.indici
+permesso usa
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "affitti_indici"} parametri {per_pagina: 1000, ordina: "anno", verso: "desc"} come indici
+imposta proposto = aggiungi_mesi(oggi(), -1)
+chiedi anno_i numero "Anno" obbligatorio minimo 1990 massimo 2100 predefinito anno(proposto)
+chiedi mese_i numero "Mese" obbligatorio minimo 1 massimo 12 aiuto "Da 1 a 12"
+imposta presente = trova(filtra(indici.righe, "anno", anno_i), "mese", mese_i)
+se presente
+  avviso "Per {{mese_i}}/{{anno_i}} c'è già {{presente.variazione}}%."
+  conferma "Vuoi correggerlo?"
+fine
+chiedi variazione numero "Variazione annua FOI senza tabacchi (%)" obbligatorio minimo -20 massimo 50 predefinito presente.variazione aiuto "La variazione sullo stesso mese dell'anno prima, non quella sul mese precedente"
+se presente
+  esegui patrimonio.modifica percorso {tabella: "affitti_indici", id_: presente.id} corpo {variazione: variazione}
+altrimenti
+  esegui patrimonio.crea percorso {tabella: "affitti_indici"} corpo {anno: anno_i, mese: mese_i, variazione: variazione}
+fine
+mostra "Indice di {{mese_i}}/{{anno_i}}: {{variazione}}%."
+
+
+procedura affitti.indici.mancanti
+titolo "Trova indici e tassi che mancano"
+descrizione "Mesi dell'indice FOI assenti negli ultimi anni, tassi legali mancanti e contratti fermi per questo."
+pagine affitti.indici, "affitti.indici#Indice FOI", "affitti.indici#Interesse legale", "affitti.attive#ISTAT"
+permesso mostra
+durata 1
+
+chiedi dal numero "Dall'anno" obbligatorio minimo 1990 massimo 2100 predefinito anno(oggi()) - 1
+esegui patrimonio.elenco percorso {tabella: "affitti_indici"} parametri {per_pagina: 1000} come indici
+esegui patrimonio.elenco percorso {tabella: "affitti_tassi"} parametri {per_pagina: 1000} come tassi
+imposta righe = []
+imposta a = dal
+mentre a <= anno(oggi())
+  imposta suoi = estrai(filtra(indici.righe, "anno", a), "mese")
+  imposta mesi = []
+  per ogni m in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    # il mese scorso esce a metà di questo: si conta fino a due mesi fa
+    se a * 12 + m <= anno(aggiungi_mesi(oggi(), -2)) * 12 + numero(testo(aggiungi_mesi(oggi(), -2))[5] + testo(aggiungi_mesi(oggi(), -2))[6]) e non (m in suoi)
+      imposta mesi = mesi + [m]
+    fine
+  fine
+  imposta tasso = trova(tassi.righe, "anno", a)
+  imposta righe = righe + [{a: a, mesi: se_vuoto(unisci(mesi, ", "), "nessuno"), tasso: tasso.tasso, manca: lunghezza(mesi) > 0 o tasso = nullo}]
+  imposta a = a + 1
+fine
+tabella righe titolo "Indici e tassi per anno" colonne {"Anno": "a", "Mesi FOI mancanti": "mesi", "Interesse legale %": "tasso"}
+prova
+  esegui affitti.istat percorso {verso: "attive"} come i
+  imposta fermi = filtra(i.righe, "stato", "manca_indice")
+  se fermi
+    tabella fermi titolo "Locazioni attive ferme per l'indice" colonne {"Contratto": "contratto", "Dal": "{{data_it(voce.ricorrenza)}}", "Indice che manca": "indice"}
+  fine
+se errore
+  avviso "Contratti non controllati: {{errore.messaggio}}"
+fine
+se filtra(righe, "manca", vero)
+  mostra "Per completare usa «Aggiorna l'indice FOI dall'ISTAT» e «Registra il tasso di interesse legale»."
+altrimenti
+  mostra "Non manca niente dal {{dal}}."
+fine
+
+
+procedura affitti.indici.tasso
+titolo "Registra il tasso di interesse legale"
+descrizione "Inserisce o corregge il tasso di un anno con il decreto che lo fissa. Serve a calcolare gli interessi degli arretrati."
+pagine "affitti.indici#Interesse legale", affitti.indici
+permesso usa
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "affitti_tassi"} parametri {per_pagina: 1000, ordina: "anno", verso: "desc"} come tassi
+se tassi.righe
+  tabella tassi.righe titolo "Tassi presenti" colonne {"Anno": "anno", "Interesse legale %": "tasso", "Decreto": "norma"}
+fine
+chiedi anno_i numero "Anno" obbligatorio minimo 1990 massimo 2100 predefinito anno(oggi()) + 1 aiuto "Il decreto esce di solito a dicembre per l'anno dopo"
+imposta presente = trova(tassi.righe, "anno", anno_i)
+chiedi tasso numero "Interesse legale (%)" obbligatorio minimo 0 massimo 30 predefinito presente.tasso
+chiedi norma testo "Decreto" massimo 120 predefinito presente.norma aiuto "Data e Gazzetta Ufficiale"
+se presente
+  conferma "Per il {{anno_i}} c'è già {{presente.tasso}}%: lo cambio in {{tasso}}%?"
+  esegui patrimonio.modifica percorso {tabella: "affitti_tassi", id_: presente.id} corpo {tasso: tasso, norma: norma}
+altrimenti
+  esegui patrimonio.crea percorso {tabella: "affitti_tassi"} corpo {anno: anno_i, tasso: tasso, norma: norma}
+fine
+mostra "Tasso legale {{anno_i}}: {{tasso}}%."
+
+
+procedura affitti.indici.interessi
+titolo "Calcola gli interessi legali su una somma"
+descrizione "Interessi semplici fra due date con il tasso di ogni anno, con il dettaglio da allegare. Non registra niente."
+pagine "affitti.indici#Interesse legale", "affitti.attive#Arretrati"
+permesso mostra
+durata 1
+
+chiedi capitale numero "Somma dovuta (€)" obbligatorio minimo 0
+chiedi dal data "Dovuta dal" obbligatorio
+chiedi al data "Fino al" obbligatorio predefinito oggi() minimo dal
+esegui patrimonio.elenco percorso {tabella: "affitti_tassi"} parametri {per_pagina: 1000} come tassi
+imposta righe = []
+imposta mancano = []
+imposta a = anno(dal)
+mentre a <= anno(al)
+  # stessi criteri degli arretrati: dal giorno dopo la scadenza, giorni effettivi su 365
+  imposta da = massimo(dal, "{{a - 1}}-12-31")
+  imposta fino = minimo(al, "{{a}}-12-31")
+  imposta giorni = giorni_fra(da, fino)
+  imposta tasso = trova(tassi.righe, "anno", a).tasso
+  se giorni > 0
+    se tasso = nullo
+      imposta mancano = mancano + [a]
+    altrimenti
+      imposta righe = righe + [{a: a, giorni: giorni, tasso: tasso, interessi: capitale * tasso / 100 * giorni / 365}]
+    fine
+  fine
+  imposta a = a + 1
+fine
+tabella righe titolo "Interessi su {{euro(capitale)}}" colonne {"Anno": "a", "Giorni": "giorni", "Tasso %": "tasso", "Interessi €": "{{arrotonda(voce.interessi, 2)}}"}
+se mancano
+  avviso "Manca il tasso legale di: {{unisci(mancano, ", ")}}. Il totale non è completo."
+fine
+mostra "Interessi dal {{data_it(dal)}} al {{data_it(al)}}: {{euro(somma(righe, "interessi"))}}. Totale dovuto: {{euro(capitale + somma(righe, "interessi"))}}."
+
+
+procedura affitti.indici.rivaluta
+titolo "Prova l'aggiornamento ISTAT di un canone"
+descrizione "Calcola il canone aggiornato con l'indice di un mese e la quota del contratto, per rispondere a una richiesta. Non cambia i contratti."
+pagine "affitti.indici#Indice FOI", "affitti.passive#ISTAT", affitti.indici
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "affitti_indici"} parametri {per_pagina: 1000, ordina: "anno", verso: "desc"} come indici
+se vuoto(indici.righe)
+  termina "Non ci sono indici: aggiornali con «Aggiorna l'indice FOI dall'ISTAT»."
+fine
+imposta mesi = []
+per ogni x in indici.righe
+  imposta mesi = mesi + [con(x, {ordine_mese: x.anno * 12 + x.mese})]
+fine
+imposta mesi = ordina(mesi, "ordine_mese", vero)
+chiedi canone numero "Canone annuo attuale (€)" obbligatorio minimo 0
+scegli indice "Mese dell'indice" da mesi etichetta "{{voce.mese}}/{{voce.anno}}: {{voce.variazione}}%" obbligatorio predefinito mesi[0] aiuto "Di solito due mesi prima della ricorrenza"
+chiedi quota numero "Quota della variazione (%)" obbligatorio predefinito 75 minimo 0 massimo 100
+imposta aumento = massimo(0, indice.variazione * quota / 100)
+imposta nuovo = arrotonda(canone * (100 + aumento) / 100, 2)
+tabella [{prima: canone, variazione: indice.variazione, quota: quota, aumento: arrotonda(aumento, 4), dopo: nuovo, differenza: arrotonda(nuovo - canone, 2), mensile: arrotonda(nuovo / 12, 2)}] titolo "Canone aggiornato" colonne {"Canone attuale €": "prima", "FOI %": "variazione", "Quota %": "quota", "Aumento %": "aumento", "Nuovo canone €": "dopo", "Differenza annua €": "differenza", "Al mese €": "mensile"}
+se indice.variazione < 0
+  mostra "La variazione è negativa: il canone resta uguale."
+altrimenti
+  mostra "Nuovo canone annuo: {{euro(nuovo)}}."
+fine

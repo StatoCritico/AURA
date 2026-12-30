@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../api/api_client.dart';
 import '../../util/download.dart';
 import '../../util/scelta_file.dart';
+import '../comune/avviso_costruzione.dart';
 import '../comuni.dart';
 import '../patrimonio/pagina_tabella.dart';
 import '../permessi.dart';
@@ -37,6 +38,20 @@ class _ContatoriPaginaState extends State<ContatoriPagina> with SingleTickerProv
   }
 
   void _ricarica() => setState(() => _versione++);
+
+  /// Il file va a fornitori e dogane: le sedi in costruzione non ci sono, e si dice qui.
+  Future<void> _agevolazioni() async {
+    final api = context.read<ApiClient>();
+    await salvaFile(api, '$percorsoForniture/agevolazioni', 'agevolazioni.xlsx');
+    Object? r;
+    try {
+      r = await api.get(percorsoInCostruzione);
+    } catch (_) {
+      return; // il file c'è già
+    }
+    final codici = r is Map ? (r['codici'] as List? ?? const []) : const [];
+    if (mounted && codici.isNotEmpty) mostraMessaggio(context, 'L\'elenco non comprende sedi e padiglioni in costruzione: ${codici.join(', ')}');
+  }
 
   Future<void> _importaConsumi() async {
     final file = await (widget.scegli?.call() ?? scegliFile(const ['xlsx', 'xls', 'xlsm', 'csv']));
@@ -73,7 +88,7 @@ class _ContatoriPaginaState extends State<ContatoriPagina> with SingleTickerProv
               key: const ValueKey('agevolazioni'),
               icon: const Icon(Icons.download_outlined),
               label: const Text('Elenco delle agevolazioni'),
-              onPressed: () => salvaFile(context.read<ApiClient>(), '$percorsoForniture/agevolazioni', 'agevolazioni.xlsx'),
+              onPressed: _agevolazioni,
             ),
           ),
         ]),

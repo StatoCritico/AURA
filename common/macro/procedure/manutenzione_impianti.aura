@@ -1,0 +1,962 @@
+# Manutenzione: impianti censiti (elettrici, meccanici, fulmini). Le schede si somigliano: qui c'è ciò che cambia, il lavoro è in
+# manutenzione_comune.aura.
+
+
+procedura manutenzione.ascensori.nuovo
+titolo "Registra un ascensore"
+descrizione "Chiede sede, padiglione e dati, salva la riga e archivia il documento, se c'è. Poi si può registrarne altri nella stessa sede."
+pagine "manutenzione.ascensori#Impianti", manutenzione.ascensori
+permesso usa
+durata 4
+
+apri "manutenzione.ascensori"
+chiama manutenzione.comune.nuovo con {tabella: "mt_ascensori", nome: "un ascensore", tipo_documento: "dichiarazione di conformità", campi: ["tipo", "descrizione", "ubicazione", "codice_impianto", "matricola_comune", "portata_kg", "fermate", "antincendio", "costruttore", "modello", "matricola", "messa_in_servizio"]}
+
+
+procedura manutenzione.ascensori.controlla
+titolo "Controlla che cosa manca: ascensori"
+descrizione "Elenca per sede le righe senza matricola del Comune, portata e fermate, e i documenti ancora da caricare."
+pagine manutenzione.ascensori, "manutenzione.ascensori#Impianti", "manutenzione.ascensori#Documenti"
+permesso mostra
+durata 1
+
+apri "manutenzione.ascensori"
+chiama manutenzione.comune.da_completare con {tabella: "mt_ascensori", nome: "ascensori", campi: ["ubicazione", "matricola_comune", "matricola", "costruttore", "portata_kg", "fermate", "messa_in_servizio"]}
+
+
+procedura manutenzione.ascensori.completa
+titolo "Completa i dati mancanti degli ascensori"
+descrizione "Passa una riga alla volta e chiede solo ciò che manca (matricola del Comune, portata e fermate). Salva a ogni riga: ci si ferma quando si vuole."
+pagine "manutenzione.ascensori#Impianti", manutenzione.ascensori
+permesso usa
+durata 10
+
+apri "manutenzione.ascensori"
+chiama manutenzione.comune.completa con {tabella: "mt_ascensori", nome: "ascensori", campi: ["ubicazione", "matricola_comune", "matricola", "costruttore", "portata_kg", "fermate", "messa_in_servizio"]}
+mostra "Per vedere che cosa resta avvia «Controlla che cosa manca»."
+
+
+procedura manutenzione.ascensori.collega
+titolo "Collega all'ascensore i file già in cartella"
+descrizione "Apre la cartella della sede nell'archivio, fa scegliere i file e li collega alla riga senza copiarli. Alla fine dice quali documenti mancano ancora."
+pagine "manutenzione.ascensori#Documenti", manutenzione.ascensori, "manutenzione.ascensori#Impianti"
+permesso usa
+durata 4
+
+apri "manutenzione.ascensori"
+chiama manutenzione.comune.collega con {tabella: "mt_ascensori", domanda: "A che cosa colleghi i file?", tipo: "dichiarazione di conformità"}
+
+
+procedura manutenzione.ascensori.documento
+titolo "Carica un documento di un ascensore"
+descrizione "Archivia uno o più file nella cartella della sede e li collega alla riga: dichiarazione di conformità, libretto, disegni, verbali."
+pagine "manutenzione.ascensori#Documenti", "manutenzione.ascensori#Impianti"
+permesso usa
+durata 3
+
+apri "manutenzione.ascensori"
+chiama manutenzione.comune.riga con {tabella: "mt_ascensori", domanda: "Di quale riga è il documento?"} come riga
+chiama manutenzione.comune.documento con {tabella: "mt_ascensori", riga_id: riga.id, tipo: "dichiarazione di conformità", con_scadenza: vero}
+mostra "Finito: {{riga.etichetta}}."
+
+
+procedura manutenzione.ascensori.cartelle
+titolo "Confronta la cartella con il registro: ascensori"
+descrizione "Trova le sedi che hanno documenti in cartella ma nessuna riga nel registro, quelle senza documenti e le cartelle senza il codice della sede."
+pagine "manutenzione.ascensori#Documenti", manutenzione.ascensori
+permesso mostra
+durata 2
+
+apri "manutenzione.ascensori"
+chiama manutenzione.comune.cartelle con {materia: "ascensori", tabella: "mt_ascensori", nome: "ascensori"}
+
+
+procedura manutenzione.ascensori.importa
+titolo "Importa o aggiorna gli ascensori da un foglio"
+descrizione "Dà il foglio con i dati di oggi o vuoto, lo ricarica dopo le modifiche, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.ascensori#Impianti", manutenzione.ascensori
+permesso usa
+durata 10
+
+apri "manutenzione.ascensori"
+chiama manutenzione.comune.importa con {tabella: "mt_ascensori", nome: "Ascensori"}
+
+
+procedura manutenzione.terra.nuovo
+titolo "Registra un impianto di terra"
+descrizione "Chiede sede, padiglione e dati, salva la riga e archivia il documento, se c'è. Poi si può registrarne altri nella stessa sede."
+pagine "manutenzione.terra#Impianti", manutenzione.terra
+permesso usa
+durata 4
+
+apri "manutenzione.terra"
+chiama manutenzione.comune.nuovo con {tabella: "mt_terra", nome: "un impianto di terra", tipo_documento: "dichiarazione di conformità", campi: ["descrizione", "ambiente", "sistema", "edifici_serviti", "ubicazione", "codice_impianto", "messa_in_servizio"]}
+
+
+procedura manutenzione.terra.controlla
+titolo "Controlla che cosa manca: impianti di terra"
+descrizione "Elenca per sede le righe senza ambiente, sistema e messa in servizio, e i documenti ancora da caricare."
+pagine manutenzione.terra, "manutenzione.terra#Impianti", "manutenzione.terra#Documenti"
+permesso mostra
+durata 1
+
+apri "manutenzione.terra"
+chiama manutenzione.comune.da_completare con {tabella: "mt_terra", nome: "impianti di terra", campi: ["ambiente", "sistema", "messa_in_servizio"]}
+
+
+procedura manutenzione.terra.completa
+titolo "Completa i dati mancanti degli impianti di terra"
+descrizione "Passa una riga alla volta e chiede solo ciò che manca (ambiente, sistema e messa in servizio). Salva a ogni riga: ci si ferma quando si vuole."
+pagine "manutenzione.terra#Impianti", manutenzione.terra
+permesso usa
+durata 10
+
+apri "manutenzione.terra"
+chiama manutenzione.comune.completa con {tabella: "mt_terra", nome: "impianti di terra", campi: ["ambiente", "sistema", "messa_in_servizio"]}
+mostra "Per vedere che cosa resta avvia «Controlla che cosa manca»."
+
+
+procedura manutenzione.terra.collega
+titolo "Collega all'impianto di terra i file già in cartella"
+descrizione "Apre la cartella della sede nell'archivio, fa scegliere i file e li collega alla riga senza copiarli. Alla fine dice quali documenti mancano ancora."
+pagine "manutenzione.terra#Documenti", manutenzione.terra, "manutenzione.terra#Impianti"
+permesso usa
+durata 4
+
+apri "manutenzione.terra"
+chiama manutenzione.comune.collega con {tabella: "mt_terra", domanda: "A che cosa colleghi i file?", tipo: "dichiarazione di conformità"}
+
+
+procedura manutenzione.terra.documento
+titolo "Carica un documento di un impianto di terra"
+descrizione "Archivia uno o più file nella cartella della sede e li collega alla riga: dichiarazione di conformità, libretto, disegni, verbali."
+pagine "manutenzione.terra#Documenti", "manutenzione.terra#Impianti"
+permesso usa
+durata 3
+
+apri "manutenzione.terra"
+chiama manutenzione.comune.riga con {tabella: "mt_terra", domanda: "Di quale riga è il documento?"} come riga
+chiama manutenzione.comune.documento con {tabella: "mt_terra", riga_id: riga.id, tipo: "dichiarazione di conformità", con_scadenza: vero}
+mostra "Finito: {{riga.etichetta}}."
+
+
+procedura manutenzione.terra.cartelle
+titolo "Confronta la cartella con il registro: impianti di terra"
+descrizione "Trova le sedi che hanno documenti in cartella ma nessuna riga nel registro, quelle senza documenti e le cartelle senza il codice della sede."
+pagine "manutenzione.terra#Documenti", manutenzione.terra
+permesso mostra
+durata 2
+
+apri "manutenzione.terra"
+chiama manutenzione.comune.cartelle con {materia: "impianti_terra", tabella: "mt_terra", nome: "impianti di terra"}
+
+
+procedura manutenzione.terra.importa
+titolo "Importa o aggiorna gli impianti di terra da un foglio"
+descrizione "Dà il foglio con i dati di oggi o vuoto, lo ricarica dopo le modifiche, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.terra#Impianti", manutenzione.terra
+permesso usa
+durata 10
+
+apri "manutenzione.terra"
+chiama manutenzione.comune.importa con {tabella: "mt_terra", nome: "Impianti di terra"}
+
+
+procedura manutenzione.atex.nuovo
+titolo "Registra un luogo con pericolo di esplosione"
+descrizione "Chiede sede, padiglione e dati, salva la riga e archivia il documento, se c'è. Poi si può registrarne altri nella stessa sede."
+pagine "manutenzione.atex#Luoghi", manutenzione.atex
+permesso usa
+durata 4
+
+apri "manutenzione.atex"
+chiama manutenzione.comune.nuovo con {tabella: "mt_atex", nome: "un luogo con pericolo di esplosione", tipo_documento: "progetto o disegno", campi: ["descrizione", "sostanza", "zona", "estensione", "apparecchi", "classificazione_del", "documento_del", "ubicazione", "codice_impianto"]}
+
+
+procedura manutenzione.atex.controlla
+titolo "Controlla che cosa manca: luoghi ATEX"
+descrizione "Elenca per sede le righe senza sostanza, zona, classificazione e documento sulla protezione, e i documenti ancora da caricare."
+pagine manutenzione.atex, "manutenzione.atex#Luoghi", "manutenzione.atex#Documenti"
+permesso mostra
+durata 1
+
+apri "manutenzione.atex"
+chiama manutenzione.comune.da_completare con {tabella: "mt_atex", nome: "luoghi ATEX", campi: ["sostanza", "zona", "estensione", "classificazione_del", "documento_del"]}
+
+
+procedura manutenzione.atex.completa
+titolo "Completa i dati mancanti dei luoghi ATEX"
+descrizione "Passa una riga alla volta e chiede solo ciò che manca (sostanza, zona, classificazione e documento sulla protezione). Salva a ogni riga: ci si ferma quando si vuole."
+pagine "manutenzione.atex#Luoghi", manutenzione.atex
+permesso usa
+durata 10
+
+apri "manutenzione.atex"
+chiama manutenzione.comune.completa con {tabella: "mt_atex", nome: "luoghi ATEX", campi: ["sostanza", "zona", "estensione", "classificazione_del", "documento_del"]}
+mostra "Per vedere che cosa resta avvia «Controlla che cosa manca»."
+
+
+procedura manutenzione.atex.collega
+titolo "Collega al luogo ATEX i file già in cartella"
+descrizione "Apre la cartella della sede nell'archivio, fa scegliere i file e li collega alla riga senza copiarli. Alla fine dice quali documenti mancano ancora."
+pagine "manutenzione.atex#Documenti", manutenzione.atex, "manutenzione.atex#Luoghi"
+permesso usa
+durata 4
+
+apri "manutenzione.atex"
+chiama manutenzione.comune.collega con {tabella: "mt_atex", domanda: "A che cosa colleghi i file?", tipo: "progetto o disegno"}
+
+
+procedura manutenzione.atex.documento
+titolo "Carica un documento di un luogo con pericolo di esplosione"
+descrizione "Archivia uno o più file nella cartella della sede e li collega alla riga: dichiarazione di conformità, libretto, disegni, verbali."
+pagine "manutenzione.atex#Documenti", "manutenzione.atex#Luoghi"
+permesso usa
+durata 3
+
+apri "manutenzione.atex"
+chiama manutenzione.comune.riga con {tabella: "mt_atex", domanda: "Di quale riga è il documento?"} come riga
+chiama manutenzione.comune.documento con {tabella: "mt_atex", riga_id: riga.id, tipo: "progetto o disegno", con_scadenza: vero}
+mostra "Finito: {{riga.etichetta}}."
+
+
+procedura manutenzione.atex.cartelle
+titolo "Confronta la cartella con il registro: luoghi ATEX"
+descrizione "Trova le sedi che hanno documenti in cartella ma nessuna riga nel registro, quelle senza documenti e le cartelle senza il codice della sede."
+pagine "manutenzione.atex#Documenti", manutenzione.atex
+permesso mostra
+durata 2
+
+apri "manutenzione.atex"
+chiama manutenzione.comune.cartelle con {materia: "atex", tabella: "mt_atex", nome: "luoghi ATEX"}
+
+
+procedura manutenzione.atex.importa
+titolo "Importa o aggiorna i luoghi ATEX da un foglio"
+descrizione "Dà il foglio con i dati di oggi o vuoto, lo ricarica dopo le modifiche, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.atex#Luoghi", manutenzione.atex
+permesso usa
+durata 10
+
+apri "manutenzione.atex"
+chiama manutenzione.comune.importa con {tabella: "mt_atex", nome: "Luoghi ATEX"}
+
+
+procedura manutenzione.illum.nuovo
+titolo "Registra un impianto di illuminazione di emergenza"
+descrizione "Chiede sede, padiglione e dati, salva la riga e archivia il documento, se c'è. Poi si può registrarne altri nella stessa sede."
+pagine "manutenzione.illum#Impianti", manutenzione.illum
+permesso usa
+durata 4
+
+apri "manutenzione.illum"
+chiama manutenzione.comune.nuovo con {tabella: "mt_illum", nome: "un impianto di illuminazione di emergenza", tipo_documento: "dichiarazione di conformità", campi: ["tipo", "descrizione", "n_apparecchi", "autonomia_h", "diagnosi", "ubicazione", "codice_impianto", "costruttore", "modello", "messa_in_servizio"]}
+
+
+procedura manutenzione.illum.controlla
+titolo "Controlla che cosa manca: illuminazione di emergenza"
+descrizione "Elenca per sede le righe senza tipo, numero di apparecchi, autonomia e prove, e i documenti ancora da caricare."
+pagine manutenzione.illum, "manutenzione.illum#Impianti", "manutenzione.illum#Documenti"
+permesso mostra
+durata 1
+
+apri "manutenzione.illum"
+chiama manutenzione.comune.da_completare con {tabella: "mt_illum", nome: "illuminazione di emergenza", campi: ["tipo", "n_apparecchi", "autonomia_h", "diagnosi", "messa_in_servizio"]}
+
+
+procedura manutenzione.illum.completa
+titolo "Completa i dati mancanti dell'illuminazione di emergenza"
+descrizione "Passa una riga alla volta e chiede solo ciò che manca (tipo, numero di apparecchi, autonomia e prove). Salva a ogni riga: ci si ferma quando si vuole."
+pagine "manutenzione.illum#Impianti", manutenzione.illum
+permesso usa
+durata 10
+
+apri "manutenzione.illum"
+chiama manutenzione.comune.completa con {tabella: "mt_illum", nome: "illuminazione di emergenza", campi: ["tipo", "n_apparecchi", "autonomia_h", "diagnosi", "messa_in_servizio"]}
+mostra "Per vedere che cosa resta avvia «Controlla che cosa manca»."
+
+
+procedura manutenzione.illum.collega
+titolo "Collega all'impianto di illuminazione i file già in cartella"
+descrizione "Apre la cartella della sede nell'archivio, fa scegliere i file e li collega alla riga senza copiarli. Alla fine dice quali documenti mancano ancora."
+pagine "manutenzione.illum#Documenti", manutenzione.illum, "manutenzione.illum#Impianti"
+permesso usa
+durata 4
+
+apri "manutenzione.illum"
+chiama manutenzione.comune.collega con {tabella: "mt_illum", domanda: "A che cosa colleghi i file?", tipo: "dichiarazione di conformità"}
+
+
+procedura manutenzione.illum.documento
+titolo "Carica un documento di un impianto di illuminazione di emergenza"
+descrizione "Archivia uno o più file nella cartella della sede e li collega alla riga: dichiarazione di conformità, libretto, disegni, verbali."
+pagine "manutenzione.illum#Documenti", "manutenzione.illum#Impianti"
+permesso usa
+durata 3
+
+apri "manutenzione.illum"
+chiama manutenzione.comune.riga con {tabella: "mt_illum", domanda: "Di quale riga è il documento?"} come riga
+chiama manutenzione.comune.documento con {tabella: "mt_illum", riga_id: riga.id, tipo: "dichiarazione di conformità", con_scadenza: vero}
+mostra "Finito: {{riga.etichetta}}."
+
+
+procedura manutenzione.illum.cartelle
+titolo "Confronta la cartella con il registro: illuminazione di emergenza"
+descrizione "Trova le sedi che hanno documenti in cartella ma nessuna riga nel registro, quelle senza documenti e le cartelle senza il codice della sede."
+pagine "manutenzione.illum#Documenti", manutenzione.illum
+permesso mostra
+durata 2
+
+apri "manutenzione.illum"
+chiama manutenzione.comune.cartelle con {materia: "illum", tabella: "mt_illum", nome: "illuminazione di emergenza"}
+
+
+procedura manutenzione.illum.importa
+titolo "Importa o aggiorna l'illuminazione di emergenza da un foglio"
+descrizione "Dà il foglio con i dati di oggi o vuoto, lo ricarica dopo le modifiche, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.illum#Impianti", manutenzione.illum
+permesso usa
+durata 10
+
+apri "manutenzione.illum"
+chiama manutenzione.comune.importa con {tabella: "mt_illum", nome: "Illuminazione di emergenza"}
+
+
+procedura manutenzione.irai.nuovo
+titolo "Registra un impianto di rivelazione incendi"
+descrizione "Chiede sede, padiglione e dati, salva la riga e archivia il documento, se c'è. Poi si può registrarne altri nella stessa sede."
+pagine "manutenzione.irai#Impianti", manutenzione.irai
+permesso usa
+durata 4
+
+apri "manutenzione.irai"
+chiama manutenzione.comune.nuovo con {tabella: "mt_irai", nome: "un impianto di rivelazione incendi", tipo_documento: "dichiarazione di conformità", campi: ["tipo", "descrizione", "n_rivelatori", "n_pulsanti", "allarme", "presidio", "copertura_totale", "ubicazione", "codice_impianto", "costruttore", "modello", "messa_in_servizio"]}
+
+
+procedura manutenzione.irai.controlla
+titolo "Controlla che cosa manca: impianti di rivelazione incendi"
+descrizione "Elenca per sede le righe senza rivelatori, pulsanti, allarme e luogo presidiato, e i documenti ancora da caricare."
+pagine manutenzione.irai, "manutenzione.irai#Impianti", "manutenzione.irai#Documenti"
+permesso mostra
+durata 1
+
+apri "manutenzione.irai"
+chiama manutenzione.comune.da_completare con {tabella: "mt_irai", nome: "impianti di rivelazione incendi", campi: ["tipo", "n_rivelatori", "n_pulsanti", "allarme", "presidio", "copertura_totale"]}
+
+
+procedura manutenzione.irai.completa
+titolo "Completa i dati mancanti degli impianti di rivelazione incendi"
+descrizione "Passa una riga alla volta e chiede solo ciò che manca (rivelatori, pulsanti, allarme e luogo presidiato). Salva a ogni riga: ci si ferma quando si vuole."
+pagine "manutenzione.irai#Impianti", manutenzione.irai
+permesso usa
+durata 10
+
+apri "manutenzione.irai"
+chiama manutenzione.comune.completa con {tabella: "mt_irai", nome: "impianti di rivelazione incendi", campi: ["tipo", "n_rivelatori", "n_pulsanti", "allarme", "presidio", "copertura_totale"]}
+mostra "Per vedere che cosa resta avvia «Controlla che cosa manca»."
+
+
+procedura manutenzione.irai.collega
+titolo "Collega all'impianto di rivelazione i file già in cartella"
+descrizione "Apre la cartella della sede nell'archivio, fa scegliere i file e li collega alla riga senza copiarli. Alla fine dice quali documenti mancano ancora."
+pagine "manutenzione.irai#Documenti", manutenzione.irai, "manutenzione.irai#Impianti"
+permesso usa
+durata 4
+
+apri "manutenzione.irai"
+chiama manutenzione.comune.collega con {tabella: "mt_irai", domanda: "A che cosa colleghi i file?", tipo: "dichiarazione di conformità"}
+
+
+procedura manutenzione.irai.documento
+titolo "Carica un documento di un impianto di rivelazione incendi"
+descrizione "Archivia uno o più file nella cartella della sede e li collega alla riga: dichiarazione di conformità, libretto, disegni, verbali."
+pagine "manutenzione.irai#Documenti", "manutenzione.irai#Impianti"
+permesso usa
+durata 3
+
+apri "manutenzione.irai"
+chiama manutenzione.comune.riga con {tabella: "mt_irai", domanda: "Di quale riga è il documento?"} come riga
+chiama manutenzione.comune.documento con {tabella: "mt_irai", riga_id: riga.id, tipo: "dichiarazione di conformità", con_scadenza: vero}
+mostra "Finito: {{riga.etichetta}}."
+
+
+procedura manutenzione.irai.cartelle
+titolo "Confronta la cartella con il registro: impianti di rivelazione incendi"
+descrizione "Trova le sedi che hanno documenti in cartella ma nessuna riga nel registro, quelle senza documenti e le cartelle senza il codice della sede."
+pagine "manutenzione.irai#Documenti", manutenzione.irai
+permesso mostra
+durata 2
+
+apri "manutenzione.irai"
+chiama manutenzione.comune.cartelle con {materia: "irai", tabella: "mt_irai", nome: "impianti di rivelazione incendi"}
+
+
+procedura manutenzione.irai.importa
+titolo "Importa o aggiorna gli impianti di rivelazione incendi da un foglio"
+descrizione "Dà il foglio con i dati di oggi o vuoto, lo ricarica dopo le modifiche, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.irai#Impianti", manutenzione.irai
+permesso usa
+durata 10
+
+apri "manutenzione.irai"
+chiama manutenzione.comune.importa con {tabella: "mt_irai", nome: "Impianti di rivelazione incendi"}
+
+
+procedura manutenzione.quadri.nuovo
+titolo "Registra un quadro elettrico"
+descrizione "Chiede sede, padiglione e dati, salva la riga e archivia il documento, se c'è. Poi si può registrarne altri nella stessa sede."
+pagine "manutenzione.quadri#Quadri", manutenzione.quadri
+permesso usa
+durata 4
+
+apri "manutenzione.quadri"
+chiama manutenzione.comune.nuovo con {tabella: "mt_quadri", nome: "un quadro elettrico", tipo_documento: "progetto o disegno", campi: ["sigla", "tipo", "alimentato_da", "alimentazione", "corrente_a", "icc_ka", "schema_del", "ubicazione", "codice_impianto", "costruttore", "modello", "matricola", "messa_in_servizio"]}
+
+
+procedura manutenzione.quadri.controlla
+titolo "Controlla che cosa manca: quadri elettrici"
+descrizione "Elenca per sede le righe senza sigla, alimentazione, corrente e data dello schema, e i documenti ancora da caricare."
+pagine manutenzione.quadri, "manutenzione.quadri#Quadri", "manutenzione.quadri#Documenti"
+permesso mostra
+durata 1
+
+apri "manutenzione.quadri"
+chiama manutenzione.comune.da_completare con {tabella: "mt_quadri", nome: "quadri elettrici", campi: ["sigla", "tipo", "alimentato_da", "alimentazione", "corrente_a", "schema_del"]}
+
+
+procedura manutenzione.quadri.completa
+titolo "Completa i dati mancanti dei quadri elettrici"
+descrizione "Passa una riga alla volta e chiede solo ciò che manca (sigla, alimentazione, corrente e data dello schema). Salva a ogni riga: ci si ferma quando si vuole."
+pagine "manutenzione.quadri#Quadri", manutenzione.quadri
+permesso usa
+durata 10
+
+apri "manutenzione.quadri"
+chiama manutenzione.comune.completa con {tabella: "mt_quadri", nome: "quadri elettrici", campi: ["sigla", "tipo", "alimentato_da", "alimentazione", "corrente_a", "schema_del"]}
+mostra "Per vedere che cosa resta avvia «Controlla che cosa manca»."
+
+
+procedura manutenzione.quadri.collega
+titolo "Collega al quadro i file già in cartella"
+descrizione "Apre la cartella della sede nell'archivio, fa scegliere i file e li collega alla riga senza copiarli. Alla fine dice quali documenti mancano ancora."
+pagine "manutenzione.quadri#Documenti", manutenzione.quadri, "manutenzione.quadri#Quadri"
+permesso usa
+durata 4
+
+apri "manutenzione.quadri"
+chiama manutenzione.comune.collega con {tabella: "mt_quadri", domanda: "A che cosa colleghi i file?", tipo: "progetto o disegno"}
+
+
+procedura manutenzione.quadri.documento
+titolo "Carica un documento di un quadro elettrico"
+descrizione "Archivia uno o più file nella cartella della sede e li collega alla riga: dichiarazione di conformità, libretto, disegni, verbali."
+pagine "manutenzione.quadri#Documenti", "manutenzione.quadri#Quadri"
+permesso usa
+durata 3
+
+apri "manutenzione.quadri"
+chiama manutenzione.comune.riga con {tabella: "mt_quadri", domanda: "Di quale riga è il documento?"} come riga
+chiama manutenzione.comune.documento con {tabella: "mt_quadri", riga_id: riga.id, tipo: "progetto o disegno", con_scadenza: vero}
+mostra "Finito: {{riga.etichetta}}."
+
+
+procedura manutenzione.quadri.cartelle
+titolo "Confronta la cartella con il registro: quadri elettrici"
+descrizione "Trova le sedi che hanno documenti in cartella ma nessuna riga nel registro, quelle senza documenti e le cartelle senza il codice della sede."
+pagine "manutenzione.quadri#Documenti", manutenzione.quadri
+permesso mostra
+durata 2
+
+apri "manutenzione.quadri"
+chiama manutenzione.comune.cartelle con {materia: "quadri", tabella: "mt_quadri", nome: "quadri elettrici"}
+
+
+procedura manutenzione.quadri.importa
+titolo "Importa o aggiorna i quadri elettrici da un foglio"
+descrizione "Dà il foglio con i dati di oggi o vuoto, lo ricarica dopo le modifiche, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.quadri#Quadri", manutenzione.quadri
+permesso usa
+durata 10
+
+apri "manutenzione.quadri"
+chiama manutenzione.comune.importa con {tabella: "mt_quadri", nome: "Quadri elettrici"}
+
+
+procedura manutenzione.ups_ge.nuovo
+titolo "Registra un UPS o un gruppo elettrogeno"
+descrizione "Chiede sede, padiglione e dati, salva la riga e archivia il documento, se c'è. Poi si può registrarne altri nella stessa sede."
+pagine "manutenzione.ups_ge#Macchine", manutenzione.ups_ge
+permesso usa
+durata 4
+
+apri "manutenzione.ups_ge"
+chiama manutenzione.comune.nuovo con {tabella: "mt_ups_ge", nome: "un UPS o un gruppo elettrogeno", tipo_documento: "libretto", campi: ["tipo", "descrizione", "potenza_kva", "servizi", "sicurezza", "autonomia_min", "batterie_del", "combustibile", "serbatoio_l", "ubicazione", "codice_impianto", "costruttore", "modello", "matricola", "messa_in_servizio"]}
+
+
+procedura manutenzione.ups_ge.controlla
+titolo "Controlla che cosa manca: UPS e gruppi elettrogeni"
+descrizione "Elenca per sede le righe senza potenza, servizi alimentati, sicurezza e autonomia, e i documenti ancora da caricare."
+pagine manutenzione.ups_ge, "manutenzione.ups_ge#Macchine", "manutenzione.ups_ge#Documenti"
+permesso mostra
+durata 1
+
+apri "manutenzione.ups_ge"
+chiama manutenzione.comune.da_completare con {tabella: "mt_ups_ge", nome: "UPS e gruppi elettrogeni", campi: ["potenza_kva", "servizi", "sicurezza", "autonomia_min", "matricola"]}
+
+
+procedura manutenzione.ups_ge.completa
+titolo "Completa i dati mancanti di UPS e gruppi elettrogeni"
+descrizione "Passa una riga alla volta e chiede solo ciò che manca (potenza, servizi alimentati, sicurezza e autonomia). Salva a ogni riga: ci si ferma quando si vuole."
+pagine "manutenzione.ups_ge#Macchine", manutenzione.ups_ge
+permesso usa
+durata 10
+
+apri "manutenzione.ups_ge"
+chiama manutenzione.comune.completa con {tabella: "mt_ups_ge", nome: "UPS e gruppi elettrogeni", campi: ["potenza_kva", "servizi", "sicurezza", "autonomia_min", "matricola"]}
+mostra "Per vedere che cosa resta avvia «Controlla che cosa manca»."
+
+
+procedura manutenzione.ups_ge.collega
+titolo "Collega alla macchina i file già in cartella"
+descrizione "Apre la cartella della sede nell'archivio, fa scegliere i file e li collega alla riga senza copiarli. Alla fine dice quali documenti mancano ancora."
+pagine "manutenzione.ups_ge#Documenti", manutenzione.ups_ge, "manutenzione.ups_ge#Macchine"
+permesso usa
+durata 4
+
+apri "manutenzione.ups_ge"
+chiama manutenzione.comune.collega con {tabella: "mt_ups_ge", domanda: "A che cosa colleghi i file?", tipo: "libretto"}
+
+
+procedura manutenzione.ups_ge.documento
+titolo "Carica un documento di un UPS o un gruppo elettrogeno"
+descrizione "Archivia uno o più file nella cartella della sede e li collega alla riga: dichiarazione di conformità, libretto, disegni, verbali."
+pagine "manutenzione.ups_ge#Documenti", "manutenzione.ups_ge#Macchine"
+permesso usa
+durata 3
+
+apri "manutenzione.ups_ge"
+chiama manutenzione.comune.riga con {tabella: "mt_ups_ge", domanda: "Di quale riga è il documento?"} come riga
+chiama manutenzione.comune.documento con {tabella: "mt_ups_ge", riga_id: riga.id, tipo: "libretto", con_scadenza: vero}
+mostra "Finito: {{riga.etichetta}}."
+
+
+procedura manutenzione.ups_ge.cartelle
+titolo "Confronta la cartella con il registro: UPS e gruppi elettrogeni"
+descrizione "Trova le sedi che hanno documenti in cartella ma nessuna riga nel registro, quelle senza documenti e le cartelle senza il codice della sede."
+pagine "manutenzione.ups_ge#Documenti", manutenzione.ups_ge
+permesso mostra
+durata 2
+
+apri "manutenzione.ups_ge"
+chiama manutenzione.comune.cartelle con {materia: "ups_ge", tabella: "mt_ups_ge", nome: "UPS e gruppi elettrogeni"}
+
+
+procedura manutenzione.ups_ge.importa
+titolo "Importa o aggiorna UPS e gruppi elettrogeni da un foglio"
+descrizione "Dà il foglio con i dati di oggi o vuoto, lo ricarica dopo le modifiche, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.ups_ge#Macchine", manutenzione.ups_ge
+permesso usa
+durata 10
+
+apri "manutenzione.ups_ge"
+chiama manutenzione.comune.importa con {tabella: "mt_ups_ge", nome: "UPS e gruppi elettrogeni"}
+
+
+procedura manutenzione.ped.nuovo
+titolo "Registra un'attrezzatura a pressione"
+descrizione "Chiede sede, padiglione e dati, salva la riga e archivia il documento, se c'è. Poi si può registrarne altri nella stessa sede."
+pagine "manutenzione.ped#Attrezzature", manutenzione.ped
+permesso usa
+durata 4
+
+apri "manutenzione.ped"
+chiama manutenzione.comune.nuovo con {tabella: "mt_ped", nome: "un'attrezzatura a pressione", tipo_documento: "dichiarazione di conformità", campi: ["tipo", "descrizione", "matricola_inail", "ps_bar", "volume_l", "ts_c", "fluido", "gruppo_fluido", "categoria_ped", "esclusa", "ubicazione", "codice_impianto", "costruttore", "modello", "matricola", "messa_in_servizio"]}
+
+
+procedura manutenzione.ped.controlla
+titolo "Controlla che cosa manca: attrezzature a pressione"
+descrizione "Elenca per sede le righe senza matricola INAIL, pressione, volume, fluido e categoria, e i documenti ancora da caricare."
+pagine manutenzione.ped, "manutenzione.ped#Attrezzature", "manutenzione.ped#Documenti"
+permesso mostra
+durata 1
+
+apri "manutenzione.ped"
+chiama manutenzione.comune.da_completare con {tabella: "mt_ped", nome: "attrezzature a pressione", campi: ["matricola_inail", "ps_bar", "volume_l", "fluido", "gruppo_fluido", "categoria_ped"]}
+
+
+procedura manutenzione.ped.completa
+titolo "Completa i dati mancanti delle attrezzature a pressione"
+descrizione "Passa una riga alla volta e chiede solo ciò che manca (matricola INAIL, pressione, volume, fluido e categoria). Salva a ogni riga: ci si ferma quando si vuole."
+pagine "manutenzione.ped#Attrezzature", manutenzione.ped
+permesso usa
+durata 10
+
+apri "manutenzione.ped"
+chiama manutenzione.comune.completa con {tabella: "mt_ped", nome: "attrezzature a pressione", campi: ["matricola_inail", "ps_bar", "volume_l", "fluido", "gruppo_fluido", "categoria_ped"]}
+mostra "Per vedere che cosa resta avvia «Controlla che cosa manca»."
+
+
+procedura manutenzione.ped.collega
+titolo "Collega all'attrezzatura i file già in cartella"
+descrizione "Apre la cartella della sede nell'archivio, fa scegliere i file e li collega alla riga senza copiarli. Alla fine dice quali documenti mancano ancora."
+pagine "manutenzione.ped#Documenti", manutenzione.ped, "manutenzione.ped#Attrezzature"
+permesso usa
+durata 4
+
+apri "manutenzione.ped"
+chiama manutenzione.comune.collega con {tabella: "mt_ped", domanda: "A che cosa colleghi i file?", tipo: "dichiarazione di conformità"}
+
+
+procedura manutenzione.ped.documento
+titolo "Carica un documento di un'attrezzatura a pressione"
+descrizione "Archivia uno o più file nella cartella della sede e li collega alla riga: dichiarazione di conformità, libretto, disegni, verbali."
+pagine "manutenzione.ped#Documenti", "manutenzione.ped#Attrezzature"
+permesso usa
+durata 3
+
+apri "manutenzione.ped"
+chiama manutenzione.comune.riga con {tabella: "mt_ped", domanda: "Di quale riga è il documento?"} come riga
+chiama manutenzione.comune.documento con {tabella: "mt_ped", riga_id: riga.id, tipo: "dichiarazione di conformità", con_scadenza: vero}
+mostra "Finito: {{riga.etichetta}}."
+
+
+procedura manutenzione.ped.cartelle
+titolo "Confronta la cartella con il registro: attrezzature a pressione"
+descrizione "Trova le sedi che hanno documenti in cartella ma nessuna riga nel registro, quelle senza documenti e le cartelle senza il codice della sede."
+pagine "manutenzione.ped#Documenti", manutenzione.ped
+permesso mostra
+durata 2
+
+apri "manutenzione.ped"
+chiama manutenzione.comune.cartelle con {materia: "ped", tabella: "mt_ped", nome: "attrezzature a pressione"}
+
+
+procedura manutenzione.ped.importa
+titolo "Importa o aggiorna le attrezzature a pressione da un foglio"
+descrizione "Dà il foglio con i dati di oggi o vuoto, lo ricarica dopo le modifiche, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.ped#Attrezzature", manutenzione.ped
+permesso usa
+durata 10
+
+apri "manutenzione.ped"
+chiama manutenzione.comune.importa con {tabella: "mt_ped", nome: "Attrezzature a pressione"}
+
+
+procedura manutenzione.sollevamento.nuovo
+titolo "Registra un apparecchio di sollevamento"
+descrizione "Chiede sede, padiglione e dati, salva la riga e archivia il documento, se c'è. Poi si può registrarne altri nella stessa sede."
+pagine "manutenzione.sollevamento#Apparecchi", manutenzione.sollevamento
+permesso usa
+durata 4
+
+apri "manutenzione.sollevamento"
+chiama manutenzione.comune.nuovo con {tabella: "mt_sollevamento", nome: "un apparecchio di sollevamento", tipo_documento: "dichiarazione di conformità", campi: ["tipo", "descrizione", "portata_kg", "manuale", "trasferibile", "matricola_inail", "ubicazione", "codice_impianto", "costruttore", "modello", "matricola", "messa_in_servizio"]}
+
+
+procedura manutenzione.sollevamento.controlla
+titolo "Controlla che cosa manca: apparecchi di sollevamento"
+descrizione "Elenca per sede le righe senza portata, azionamento e matricola INAIL, e i documenti ancora da caricare."
+pagine manutenzione.sollevamento, "manutenzione.sollevamento#Apparecchi", "manutenzione.sollevamento#Documenti"
+permesso mostra
+durata 1
+
+apri "manutenzione.sollevamento"
+chiama manutenzione.comune.da_completare con {tabella: "mt_sollevamento", nome: "apparecchi di sollevamento", campi: ["portata_kg", "manuale", "matricola_inail", "matricola", "costruttore"]}
+
+
+procedura manutenzione.sollevamento.completa
+titolo "Completa i dati mancanti degli apparecchi di sollevamento"
+descrizione "Passa una riga alla volta e chiede solo ciò che manca (portata, azionamento e matricola INAIL). Salva a ogni riga: ci si ferma quando si vuole."
+pagine "manutenzione.sollevamento#Apparecchi", manutenzione.sollevamento
+permesso usa
+durata 10
+
+apri "manutenzione.sollevamento"
+chiama manutenzione.comune.completa con {tabella: "mt_sollevamento", nome: "apparecchi di sollevamento", campi: ["portata_kg", "manuale", "matricola_inail", "matricola", "costruttore"]}
+mostra "Per vedere che cosa resta avvia «Controlla che cosa manca»."
+
+
+procedura manutenzione.sollevamento.collega
+titolo "Collega all'apparecchio i file già in cartella"
+descrizione "Apre la cartella della sede nell'archivio, fa scegliere i file e li collega alla riga senza copiarli. Alla fine dice quali documenti mancano ancora."
+pagine "manutenzione.sollevamento#Documenti", manutenzione.sollevamento, "manutenzione.sollevamento#Apparecchi"
+permesso usa
+durata 4
+
+apri "manutenzione.sollevamento"
+chiama manutenzione.comune.collega con {tabella: "mt_sollevamento", domanda: "A che cosa colleghi i file?", tipo: "dichiarazione di conformità"}
+
+
+procedura manutenzione.sollevamento.documento
+titolo "Carica un documento di un apparecchio di sollevamento"
+descrizione "Archivia uno o più file nella cartella della sede e li collega alla riga: dichiarazione di conformità, libretto, disegni, verbali."
+pagine "manutenzione.sollevamento#Documenti", "manutenzione.sollevamento#Apparecchi"
+permesso usa
+durata 3
+
+apri "manutenzione.sollevamento"
+chiama manutenzione.comune.riga con {tabella: "mt_sollevamento", domanda: "Di quale riga è il documento?"} come riga
+chiama manutenzione.comune.documento con {tabella: "mt_sollevamento", riga_id: riga.id, tipo: "dichiarazione di conformità", con_scadenza: vero}
+mostra "Finito: {{riga.etichetta}}."
+
+
+procedura manutenzione.sollevamento.cartelle
+titolo "Confronta la cartella con il registro: apparecchi di sollevamento"
+descrizione "Trova le sedi che hanno documenti in cartella ma nessuna riga nel registro, quelle senza documenti e le cartelle senza il codice della sede."
+pagine "manutenzione.sollevamento#Documenti", manutenzione.sollevamento
+permesso mostra
+durata 2
+
+apri "manutenzione.sollevamento"
+chiama manutenzione.comune.cartelle con {materia: "sollevamento", tabella: "mt_sollevamento", nome: "apparecchi di sollevamento"}
+
+
+procedura manutenzione.sollevamento.importa
+titolo "Importa o aggiorna gli apparecchi di sollevamento da un foglio"
+descrizione "Dà il foglio con i dati di oggi o vuoto, lo ricarica dopo le modifiche, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.sollevamento#Apparecchi", manutenzione.sollevamento
+permesso usa
+durata 10
+
+apri "manutenzione.sollevamento"
+chiama manutenzione.comune.importa con {tabella: "mt_sollevamento", nome: "Apparecchi di sollevamento"}
+
+
+procedura manutenzione.fgas.nuovo
+titolo "Registra un'apparecchiatura con gas fluorurati"
+descrizione "Chiede sede, padiglione e dati, salva la riga e archivia il documento, se c'è. Poi si può registrarne altri nella stessa sede."
+pagine "manutenzione.fgas#Apparecchiature", manutenzione.fgas
+permesso usa
+durata 4
+
+apri "manutenzione.fgas"
+chiama manutenzione.comune.nuovo con {tabella: "mt_fgas_apparecchiature", nome: "un'apparecchiatura con gas fluorurati", tipo_documento: "libretto", campi: ["tipo", "gas", "carica_kg", "matricola", "ermetica", "rilevamento", "codice_banca_dati", "descrizione", "installata_il", "ubicazione", "codice_impianto"]}
+
+
+procedura manutenzione.fgas.controlla
+titolo "Controlla che cosa manca: apparecchiature con F-gas"
+descrizione "Elenca per sede le righe senza carica, codice della Banca dati F-gas, tenuta ermetica e installazione, e i documenti ancora da caricare."
+pagine manutenzione.fgas, "manutenzione.fgas#Apparecchiature", "manutenzione.fgas#Documenti"
+permesso mostra
+durata 1
+
+apri "manutenzione.fgas"
+chiama manutenzione.comune.da_completare con {tabella: "mt_fgas_apparecchiature", nome: "apparecchiature con F-gas", campi: ["carica_kg", "matricola", "codice_banca_dati", "ermetica", "installata_il"]}
+
+
+procedura manutenzione.fgas.completa
+titolo "Completa i dati mancanti delle apparecchiature con F-gas"
+descrizione "Passa una riga alla volta e chiede solo ciò che manca (carica, codice della Banca dati F-gas, tenuta ermetica e installazione). Salva a ogni riga: ci si ferma quando si vuole."
+pagine "manutenzione.fgas#Apparecchiature", manutenzione.fgas
+permesso usa
+durata 10
+
+apri "manutenzione.fgas"
+chiama manutenzione.comune.completa con {tabella: "mt_fgas_apparecchiature", nome: "apparecchiature con F-gas", campi: ["carica_kg", "matricola", "codice_banca_dati", "ermetica", "installata_il"]}
+mostra "Per vedere che cosa resta avvia «Controlla che cosa manca»."
+
+
+procedura manutenzione.fgas.collega
+titolo "Collega all'apparecchiatura i file già in cartella"
+descrizione "Apre la cartella della sede nell'archivio, fa scegliere i file e li collega alla riga senza copiarli. Alla fine dice quali documenti mancano ancora."
+pagine "manutenzione.fgas#Documenti", manutenzione.fgas, "manutenzione.fgas#Apparecchiature"
+permesso usa
+durata 4
+
+apri "manutenzione.fgas"
+chiama manutenzione.comune.collega con {tabella: "mt_fgas_apparecchiature", domanda: "A che cosa colleghi i file?", tipo: "libretto"}
+
+
+procedura manutenzione.fgas.documento
+titolo "Carica un documento di un'apparecchiatura con gas fluorurati"
+descrizione "Archivia uno o più file nella cartella della sede e li collega alla riga: dichiarazione di conformità, libretto, disegni, verbali."
+pagine "manutenzione.fgas#Documenti", "manutenzione.fgas#Apparecchiature"
+permesso usa
+durata 3
+
+apri "manutenzione.fgas"
+chiama manutenzione.comune.riga con {tabella: "mt_fgas_apparecchiature", domanda: "Di quale riga è il documento?"} come riga
+chiama manutenzione.comune.documento con {tabella: "mt_fgas_apparecchiature", riga_id: riga.id, tipo: "libretto", con_scadenza: vero}
+mostra "Finito: {{riga.etichetta}}."
+
+
+procedura manutenzione.fgas.cartelle
+titolo "Confronta la cartella con il registro: apparecchiature con F-gas"
+descrizione "Trova le sedi che hanno documenti in cartella ma nessuna riga nel registro, quelle senza documenti e le cartelle senza il codice della sede."
+pagine "manutenzione.fgas#Documenti", manutenzione.fgas
+permesso mostra
+durata 2
+
+apri "manutenzione.fgas"
+chiama manutenzione.comune.cartelle con {materia: "fgas", tabella: "mt_fgas_apparecchiature", nome: "apparecchiature con F-gas"}
+
+
+procedura manutenzione.fgas.importa
+titolo "Importa o aggiorna le apparecchiature con F-gas da un foglio"
+descrizione "Dà il foglio con i dati di oggi o vuoto, lo ricarica dopo le modifiche, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.fgas#Apparecchiature", manutenzione.fgas
+permesso usa
+durata 10
+
+apri "manutenzione.fgas"
+chiama manutenzione.comune.importa con {tabella: "mt_fgas_apparecchiature", nome: "Apparecchiature con F-gas"}
+
+
+procedura manutenzione.uta.nuovo
+titolo "Registra un'UTA"
+descrizione "Chiede sede, padiglione e dati, salva la riga e archivia il documento, se c'è. Poi si può registrarne altri nella stessa sede."
+pagine "manutenzione.uta#UTA", manutenzione.uta
+permesso usa
+durata 4
+
+apri "manutenzione.uta"
+chiama manutenzione.comune.nuovo con {tabella: "mt_uta", nome: "un'UTA", tipo_documento: "libretto", campi: ["sigla", "tipo", "locali_serviti", "mandata_mc_h", "ripresa_mc_h", "tutta_esterna", "filtri", "filtri_assoluti", "umidificazione", "ubicazione", "codice_impianto", "costruttore", "modello", "matricola", "messa_in_servizio"]}
+
+
+procedura manutenzione.uta.controlla
+titolo "Controlla che cosa manca: UTA"
+descrizione "Elenca per sede le righe senza locali serviti, portate, filtri e umidificazione, e i documenti ancora da caricare."
+pagine manutenzione.uta, "manutenzione.uta#UTA", "manutenzione.uta#Documenti"
+permesso mostra
+durata 1
+
+apri "manutenzione.uta"
+chiama manutenzione.comune.da_completare con {tabella: "mt_uta", nome: "UTA", campi: ["locali_serviti", "mandata_mc_h", "ripresa_mc_h", "filtri", "filtri_assoluti", "umidificazione"]}
+
+
+procedura manutenzione.uta.completa
+titolo "Completa i dati mancanti delle UTA"
+descrizione "Passa una riga alla volta e chiede solo ciò che manca (locali serviti, portate, filtri e umidificazione). Salva a ogni riga: ci si ferma quando si vuole."
+pagine "manutenzione.uta#UTA", manutenzione.uta
+permesso usa
+durata 10
+
+apri "manutenzione.uta"
+chiama manutenzione.comune.completa con {tabella: "mt_uta", nome: "UTA", campi: ["locali_serviti", "mandata_mc_h", "ripresa_mc_h", "filtri", "filtri_assoluti", "umidificazione"]}
+mostra "Per vedere che cosa resta avvia «Controlla che cosa manca»."
+
+
+procedura manutenzione.uta.collega
+titolo "Collega all'UTA i file già in cartella"
+descrizione "Apre la cartella della sede nell'archivio, fa scegliere i file e li collega alla riga senza copiarli. Alla fine dice quali documenti mancano ancora."
+pagine "manutenzione.uta#Documenti", manutenzione.uta, "manutenzione.uta#UTA"
+permesso usa
+durata 4
+
+apri "manutenzione.uta"
+chiama manutenzione.comune.collega con {tabella: "mt_uta", domanda: "A che cosa colleghi i file?", tipo: "libretto"}
+
+
+procedura manutenzione.uta.documento
+titolo "Carica un documento di un'UTA"
+descrizione "Archivia uno o più file nella cartella della sede e li collega alla riga: dichiarazione di conformità, libretto, disegni, verbali."
+pagine "manutenzione.uta#Documenti", "manutenzione.uta#UTA"
+permesso usa
+durata 3
+
+apri "manutenzione.uta"
+chiama manutenzione.comune.riga con {tabella: "mt_uta", domanda: "Di quale riga è il documento?"} come riga
+chiama manutenzione.comune.documento con {tabella: "mt_uta", riga_id: riga.id, tipo: "libretto", con_scadenza: vero}
+mostra "Finito: {{riga.etichetta}}."
+
+
+procedura manutenzione.uta.cartelle
+titolo "Confronta la cartella con il registro: UTA"
+descrizione "Trova le sedi che hanno documenti in cartella ma nessuna riga nel registro, quelle senza documenti e le cartelle senza il codice della sede."
+pagine "manutenzione.uta#Documenti", manutenzione.uta
+permesso mostra
+durata 2
+
+apri "manutenzione.uta"
+chiama manutenzione.comune.cartelle con {materia: "uta", tabella: "mt_uta", nome: "UTA"}
+
+
+procedura manutenzione.uta.importa
+titolo "Importa o aggiorna le UTA da un foglio"
+descrizione "Dà il foglio con i dati di oggi o vuoto, lo ricarica dopo le modifiche, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.uta#UTA", manutenzione.uta
+permesso usa
+durata 10
+
+apri "manutenzione.uta"
+chiama manutenzione.comune.importa con {tabella: "mt_uta", nome: "UTA"}
+
+
+procedura manutenzione.scariche_atm.impianti.nuovo
+titolo "Registra un impianto contro i fulmini"
+descrizione "Chiede sede, padiglione e dati, salva la riga e archivia il documento, se c'è. Poi si può registrarne altri nella stessa sede."
+pagine "manutenzione.scariche_atm#Impianti di protezione", manutenzione.scariche_atm
+permesso usa
+durata 4
+
+apri "manutenzione.scariche_atm"
+chiama manutenzione.comune.nuovo con {tabella: "mt_fulmini_impianti", nome: "un impianto contro i fulmini", tipo_documento: "dichiarazione di conformità", campi: ["tipo", "livello", "edificio", "descrizione", "ubicazione", "codice_impianto", "messa_in_servizio"]}
+
+
+procedura manutenzione.scariche_atm.impianti.controlla
+titolo "Controlla che cosa manca: impianti contro i fulmini"
+descrizione "Elenca per sede le righe senza tipo, livello di protezione ed edificio, e i documenti ancora da caricare."
+pagine manutenzione.scariche_atm, "manutenzione.scariche_atm#Impianti di protezione", "manutenzione.scariche_atm#Documenti"
+permesso mostra
+durata 1
+
+apri "manutenzione.scariche_atm"
+chiama manutenzione.comune.da_completare con {tabella: "mt_fulmini_impianti", nome: "impianti contro i fulmini", campi: ["tipo", "livello", "edificio", "messa_in_servizio"]}
+
+
+procedura manutenzione.scariche_atm.impianti.completa
+titolo "Completa i dati mancanti degli impianti contro i fulmini"
+descrizione "Passa una riga alla volta e chiede solo ciò che manca (tipo, livello di protezione ed edificio). Salva a ogni riga: ci si ferma quando si vuole."
+pagine "manutenzione.scariche_atm#Impianti di protezione", manutenzione.scariche_atm
+permesso usa
+durata 10
+
+apri "manutenzione.scariche_atm"
+chiama manutenzione.comune.completa con {tabella: "mt_fulmini_impianti", nome: "impianti contro i fulmini", campi: ["tipo", "livello", "edificio", "messa_in_servizio"]}
+mostra "Per vedere che cosa resta avvia «Controlla che cosa manca»."
+
+
+procedura manutenzione.scariche_atm.impianti.collega
+titolo "Collega all'impianto di protezione i file già in cartella"
+descrizione "Apre la cartella della sede nell'archivio, fa scegliere i file e li collega alla riga senza copiarli. Alla fine dice quali documenti mancano ancora."
+pagine "manutenzione.scariche_atm#Documenti", manutenzione.scariche_atm, "manutenzione.scariche_atm#Impianti di protezione"
+permesso usa
+durata 4
+
+apri "manutenzione.scariche_atm"
+chiama manutenzione.comune.collega con {tabella: "mt_fulmini_impianti", domanda: "A che cosa colleghi i file?", tipo: "dichiarazione di conformità"}
+
+
+procedura manutenzione.scariche_atm.impianti.documento
+titolo "Carica un documento di un impianto contro i fulmini"
+descrizione "Archivia uno o più file nella cartella della sede e li collega alla riga: dichiarazione di conformità, libretto, disegni, verbali."
+pagine "manutenzione.scariche_atm#Documenti", "manutenzione.scariche_atm#Impianti di protezione"
+permesso usa
+durata 3
+
+apri "manutenzione.scariche_atm"
+chiama manutenzione.comune.riga con {tabella: "mt_fulmini_impianti", domanda: "Di quale riga è il documento?"} come riga
+chiama manutenzione.comune.documento con {tabella: "mt_fulmini_impianti", riga_id: riga.id, tipo: "dichiarazione di conformità", con_scadenza: vero}
+mostra "Finito: {{riga.etichetta}}."
+
+
+procedura manutenzione.scariche_atm.impianti.cartelle
+titolo "Confronta la cartella con il registro: impianti contro i fulmini"
+descrizione "Trova le sedi che hanno documenti in cartella ma nessuna riga nel registro, quelle senza documenti e le cartelle senza il codice della sede."
+pagine "manutenzione.scariche_atm#Documenti", manutenzione.scariche_atm
+permesso mostra
+durata 2
+
+apri "manutenzione.scariche_atm"
+chiama manutenzione.comune.cartelle con {materia: "scariche_atm", tabella: "mt_fulmini_impianti", nome: "impianti contro i fulmini"}
+
+
+procedura manutenzione.scariche_atm.impianti.importa
+titolo "Importa o aggiorna gli impianti contro i fulmini da un foglio"
+descrizione "Dà il foglio con i dati di oggi o vuoto, lo ricarica dopo le modifiche, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.scariche_atm#Impianti di protezione", manutenzione.scariche_atm
+permesso usa
+durata 10
+
+apri "manutenzione.scariche_atm"
+chiama manutenzione.comune.importa con {tabella: "mt_fulmini_impianti", nome: "Impianti contro i fulmini"}

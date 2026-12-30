@@ -1,0 +1,35 @@
+# Sottoschede di Contabilità. In Liquidazione la barra dei passi numera le voci («1. Preleva ed esamina»): qui si scrivono senza numero.
+# Non sono sottomenu: Elenco/Scadenze in Fatture, Fatture/Invii in Esiti, Riepilogo/Voci/Controlli del file XPWE, Dati/Documento della scheda.
+sottopagine:
+  - pagina: "contabilita.liquidazione#Preleva ed esamina"
+    file: contabilita/liquidazione.dart
+  - pagina: "contabilita.liquidazione#Firma"
+    file: contabilita/liquidazione.dart
+  - pagina: "contabilita.liquidazione#Assegna e trasmetti"
+    file: contabilita/liquidazione.dart
+  - pagina: "contabilita.liquidazione#Da liquidare"
+    file: contabilita/liquidazione.dart
+  - pagina: "contabilita.liquidazione#Esiti"
+    file: contabilita/liquidazione.dart
+  - pagina: "contabilita.revisione#Adeguamento"
+    file: procedimento/prezzi.dart
+  - pagina: "contabilita.revisione#Revisione"
+    file: procedimento/prezzi.dart
+  - pagina: "contabilita.revisione#Indici TOL"
+    file: procedimento/prezzi.dart
+  - pagina: "contabilita.revisione#Quale si applica"
+    file: procedimento/prezzi.dart
+  - pagina: "contabilita.prezzari#Elenco"
+    file: contabilita/prezzari.dart
+  - pagina: "contabilita.prezzari#Categorie"
+    file: contabilita/prezzari.dart
+  - pagina: "contabilita.prezzari#Aggiornamenti"
+    file: contabilita/prezzari.dart
+  - pagina: "contabilita.prezzari#Cerca voci"
+    file: contabilita/prezzari.dart
+  - pagina: "contabilita.prezzari#Confronta"
+    file: contabilita/prezzari.dart
+  - pagina: "contabilita.prezzari#Verifica XPWE"
+    file: contabilita/prezzari.dart
+  - pagina: "contabilita.prezzari#Nuovi prezzi"
+    file: contabilita/prezzari.dart

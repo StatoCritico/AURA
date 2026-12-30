@@ -1,0 +1,452 @@
+# Energia: APE, diagnosi, interventi, clienti nascosti.
+
+procedura energia.ape.nuovo
+titolo "Registra un APE"
+descrizione "Chiede sede, data, classe e codice dell'attestato e lo aggiunge all'archivio; la scadenza a dieci anni la calcola AURA."
+pagine energia.ape, "energia.ape#APE"
+permesso usa
+durata 3
+
+apri "energia.ape#APE"
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.dismessa": "0", limite: 5000} come sedi
+scegli sede_id "Sede" da sedi.voci valore "id" obbligatorio
+esegui patrimonio.elenco percorso {tabella: "energia_ape"} parametri {"f.sede_id": sede_id, per_pagina: 100} come presenti
+se non vuoto(presenti.righe)
+  tabella presenti.righe titolo "APE già registrati per la sede" colonne {"Descrizione": "descrizione", "Redatto il": "{{data_it(voce.data_redazione)}}", "Scade il": "{{data_it(voce.data_scadenza)}}", "Classe": "classe_energetica", "Stato": "stato"}
+fine
+esegui patrimonio.voci percorso {tabella: "padiglioni"} parametri {"f.sede_id": sede_id, limite: 5000} come padiglioni
+imposta padiglione_id = nullo
+se non vuoto(padiglioni.voci)
+  scegli padiglione_id "Padiglione" da padiglioni.voci valore "id" aiuto "Solo se l'attestato riguarda un padiglione; altrimenti lascia vuoto"
+fine
+chiedi descrizione testo "Descrizione" massimo 200 aiuto "Per esempio la parte dell'edificio, se gli attestati sono più di uno"
+chiedi redazione data "Data di redazione" obbligatorio massimo oggi()
+scegli classe "Classe energetica" da ["A4", "A3", "A2", "A1", "B", "C", "D", "E", "F", "G"]
+chiedi epgl numero "EPgl,nren (kWh/m² anno)" minimo 0
+chiedi sace testo "Codice SACE" massimo 40 aiuto "Il codice del catasto energetico regionale, sull'attestato"
+chiedi professionista testo "Professionista" massimo 150
+chiedi documento testo "Percorso del documento" massimo 400 aiuto "Dove si trova il file, come nella rete dell'ufficio"
+esegui patrimonio.crea percorso {tabella: "energia_ape"} corpo {sede_id: sede_id, padiglione_id: padiglione_id, descrizione: descrizione, data_redazione: redazione, stato: "Valido", classe_energetica: classe, epgl: epgl, codice_sace: sace, professionista: professionista, documento: documento} come ape
+mostra "APE registrato: scade il {{data_it(ape.data_scadenza)}}."
+
+
+procedura energia.ape.importa
+titolo "Importa gli APE da Excel o CSV"
+descrizione "Carica l'elenco degli attestati dell'ufficio o il CSV di AURA, abbina le sedi, mostra errori e avvisi e salva dopo la conferma."
+pagine "energia.ape#APE", energia.ape
+permesso usa
+durata 10
+
+apri "energia.ape#APE"
+chiama energia.importa.foglio con {tabella: "energia_ape"} come esito
+mostra "Controlla ora la scheda «Copertura delle sedi» per vedere gli attestati che mancano."
+
+
+procedura energia.ape.copertura
+titolo "Controlla gli APE che mancano o scadono"
+descrizione "Elenca le sedi e gli edifici senza un attestato energetico (APE) valido pur avendone l'obbligo, con la scadenza e il motivo."
+pagine "energia.ape#Copertura delle sedi", energia.ape, energia.sedi, energia
+permesso mostra
+durata 1
+
+esegui energia_edifici.copertura parametri {tipo: "ape"} come copertura
+imposta problemi = []
+per ogni s in copertura.sedi
+  se s.stato in ["mancante", "scaduto", "in_scadenza", "da_aggiornare", "senza_data", "redazione"] e s.obbligo != "no"
+    imposta problemi = problemi + [con(s, {situazione: copertura.stati[s.stato]})]
+  fine
+fine
+apri "energia.ape#Copertura delle sedi"
+imposta incerte = se_vuoto(copertura.obblighi.da_verificare, 0)
+se vuoto(problemi)
+  termina "Tutte le sedi con obbligo hanno un APE valido. Sedi senza superficie, da verificare: {{incerte}}."
+fine
+tabella ordina(problemi, "situazione") titolo "APE da fare o rinnovare" colonne {"Codice": "codice", "Denominazione": "denominazione", "Superficie m²": "superficie_mq", "Situazione": "situazione", "Scadenza": "{{data_it(voce.data_scadenza)}}"}
+mostra "Da sistemare {{lunghezza(problemi)}} fra sedi e padiglioni. Altre {{incerte}} sedi non hanno la superficie: l'obbligo è da verificare."
+
+
+procedura energia.ape.avvia
+titolo "Programma gli APE che mancano in più sedi"
+descrizione "Fa scegliere le sedi scoperte e crea per ognuna un attestato «in redazione» con il professionista incaricato, da completare quando arriva."
+pagine energia.ape, "energia.ape#APE", "energia.ape#Copertura delle sedi"
+permesso usa
+durata 5
+
+esegui energia_edifici.copertura parametri {tipo: "ape"} come copertura
+imposta scoperte = []
+per ogni s in copertura.sedi
+  se s.obbligo = "si" e s.stato in ["mancante", "scaduto", "in_scadenza", "da_aggiornare"]
+    imposta scoperte = scoperte + [con(s, {situazione: copertura.stati[s.stato]})]
+  fine
+fine
+se vuoto(scoperte)
+  termina "Nessuna sede con obbligo è scoperta o in scadenza."
+fine
+scegli scelte "Sedi da affidare" da scoperte etichetta "{{voce.codice}} – {{voce.denominazione}} ({{voce.situazione}})" multiplo obbligatorio
+chiedi professionista testo "Professionista incaricato" massimo 150
+chiedi nota testo "Nota per tutti" massimo 500 aiuto "Per esempio l'ordine o l'incarico"
+esegui patrimonio.elenco percorso {tabella: "energia_ape"} parametri {"f.stato": "Redazione", per_pagina: 1000} come aperti
+imposta da_creare = []
+per ogni s in scelte
+  imposta gia = falso
+  per ogni a in aperti.righe
+    se a.sede_id = s.sede_id e a.padiglione_id = s.padiglione_id
+      imposta gia = vero
+    fine
+  fine
+  se gia
+    avviso "{{s.codice}}: c'è già un APE in redazione, non ne creo un altro."
+  altrimenti
+    imposta da_creare = da_creare + [s]
+  fine
+fine
+se vuoto(da_creare)
+  termina "Tutte le sedi scelte hanno già un APE in redazione."
+fine
+conferma "Creo {{lunghezza(da_creare)}} APE in redazione?"
+per ogni s in da_creare
+  esegui patrimonio.crea percorso {tabella: "energia_ape"} corpo {sede_id: s.sede_id, padiglione_id: s.padiglione_id, stato: "Redazione", professionista: professionista, note: nota}
+fine
+apri "energia.ape#APE"
+mostra "{{lunghezza(da_creare)}} APE in redazione. Quando arrivano gli attestati usa «Completa un APE in redazione»."
+
+
+procedura energia.ape.completa
+titolo "Completa un APE in redazione"
+descrizione "Scrive data, classe, codice SACE e documento di un attestato arrivato e lo segna valido."
+pagine energia.ape, "energia.ape#APE"
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "energia_ape"} parametri {"f.stato": "Redazione|Da aggiornare", per_pagina: 1000} come aperti
+se vuoto(aperti.righe)
+  termina "Non ci sono APE in redazione o da aggiornare."
+fine
+scegli ape "Quale attestato è arrivato?" da aperti.righe etichetta "{{aperti.etichette.sede_id[testo(voce.sede_id)]}} {{aperti.etichette.padiglione_id[testo(voce.padiglione_id)]}} {{voce.descrizione}} ({{voce.stato}})" obbligatorio
+chiedi redazione data "Data di redazione" obbligatorio massimo oggi()
+scegli classe "Classe energetica" da ["A4", "A3", "A2", "A1", "B", "C", "D", "E", "F", "G"] predefinito ape.classe_energetica
+chiedi epgl numero "EPgl,nren (kWh/m² anno)" minimo 0 predefinito ape.epgl
+chiedi sace testo "Codice SACE" massimo 40 predefinito ape.codice_sace
+chiedi professionista testo "Professionista" massimo 150 predefinito ape.professionista
+chiedi documento testo "Percorso del documento" massimo 400 predefinito ape.documento
+# senza la scadenza vecchia AURA la ricalcola a dieci anni
+esegui patrimonio.modifica percorso {tabella: "energia_ape", id_: ape.id} corpo {data_redazione: redazione, data_scadenza: nullo, stato: "Valido", classe_energetica: classe, epgl: epgl, codice_sace: sace, professionista: professionista, documento: documento} come fatto
+mostra "APE completato: vale fino al {{data_it(fatto.data_scadenza)}}."
+
+
+procedura energia.diagnosi.nuova
+titolo "Registra una diagnosi energetica"
+descrizione "Chiede sede, data, professionista, consumi e documento e aggiunge la diagnosi; segna come superate quelle vecchie, se vuoi."
+pagine energia.diagnosi, "energia.diagnosi#Diagnosi"
+permesso usa
+durata 4
+
+apri "energia.diagnosi#Diagnosi"
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.dismessa": "0", limite: 5000} come sedi
+scegli sede_id "Sede" da sedi.voci valore "id" obbligatorio
+esegui patrimonio.voci percorso {tabella: "padiglioni"} parametri {"f.sede_id": sede_id, limite: 5000} come padiglioni
+imposta padiglione_id = nullo
+se non vuoto(padiglioni.voci)
+  scegli padiglione_id "Padiglione" da padiglioni.voci valore "id" aiuto "Solo se la diagnosi riguarda un padiglione; altrimenti lascia vuoto"
+fine
+chiedi descrizione testo "Descrizione" massimo 200
+chiedi redazione data "Data di redazione" obbligatorio massimo oggi()
+chiedi professionista testo "Professionista" massimo 150
+chiedi superficie numero "Superficie utile (m²)" minimo 0
+chiedi volume numero "Volume lordo riscaldato (m³)" minimo 0
+chiedi termico numero "Consumo termico (kWh all'anno)" minimo 0
+chiedi elettrico numero "Consumo elettrico (kWh all'anno)" minimo 0
+chiedi relazione si_no "C'è la relazione tecnica (RT)?" predefinito vero
+chiedi documento testo "Percorso del documento" massimo 400 aiuto "Dove si trova il file, come nella rete dell'ufficio"
+esegui patrimonio.elenco percorso {tabella: "energia_diagnosi"} parametri {"f.sede_id": sede_id, "f.stato": "Vigente|Da verificare", per_pagina: 100} come vecchie
+imposta stesse = []
+per ogni d in vecchie.righe
+  se d.padiglione_id = padiglione_id
+    imposta stesse = stesse + [d]
+  fine
+fine
+esegui patrimonio.crea percorso {tabella: "energia_diagnosi"} corpo {sede_id: sede_id, padiglione_id: padiglione_id, descrizione: descrizione, data_redazione: redazione, stato: "Vigente", professionista: professionista, superficie_utile_mq: superficie, volume_lordo_mc: volume, consumo_termico_kwh: termico, consumo_elettrico_kwh: elettrico, relazione_tecnica: relazione, documento: documento} come nuova
+se non vuoto(stesse)
+  scegli superate "Quali diagnosi precedenti segno come superate?" da stesse etichetta "{{voce.descrizione}} del {{data_it(voce.data_redazione)}} ({{voce.stato}})" multiplo aiuto "Restano in archivio ma non contano più nella copertura"
+  per ogni d in superate
+    esegui patrimonio.modifica percorso {tabella: "energia_diagnosi", id_: d.id} corpo {stato: "Superata"}
+  fine
+fine
+mostra "Diagnosi del {{data_it(redazione)}} registrata."
+
+
+procedura energia.diagnosi.importa
+titolo "Importa le diagnosi da Excel o CSV"
+descrizione "Carica l'elenco delle diagnosi dell'ufficio o il CSV di AURA, abbina le sedi, mostra errori e avvisi e salva dopo la conferma."
+pagine "energia.diagnosi#Diagnosi", energia.diagnosi
+permesso usa
+durata 10
+
+apri "energia.diagnosi#Diagnosi"
+chiama energia.importa.foglio con {tabella: "energia_diagnosi"} come esito
+mostra "Controlla ora la scheda «Copertura delle sedi» per vedere le diagnosi che mancano."
+
+
+procedura energia.diagnosi.copertura
+titolo "Controlla le diagnosi che mancano o sono vecchie"
+descrizione "Elenca le sedi con obbligo di diagnosi senza diagnosi, con una di oltre dieci anni o con la revisione da verificare."
+pagine "energia.diagnosi#Copertura delle sedi", energia.diagnosi, energia.sedi
+permesso mostra
+durata 1
+
+esegui energia_edifici.copertura parametri {tipo: "diagnosi"} come copertura
+imposta problemi = []
+per ogni s in copertura.sedi
+  se s.stato in ["mancante", "oltre_10_anni", "in_verifica"] e s.obbligo != "no"
+    imposta problemi = problemi + [con(s, {situazione: copertura.stati[s.stato]})]
+  fine
+fine
+apri "energia.diagnosi#Copertura delle sedi"
+imposta incerte = se_vuoto(copertura.obblighi.da_verificare, 0)
+se vuoto(problemi)
+  termina "Tutte le sedi con obbligo hanno una diagnosi recente. Sedi senza superficie, da verificare: {{incerte}}."
+fine
+tabella ordina(problemi, "situazione") titolo "Diagnosi da fare o aggiornare" colonne {"Codice": "codice", "Denominazione": "denominazione", "Superficie m²": "superficie_mq", "Situazione": "situazione", "Redatta il": "{{data_it(voce.data_redazione)}}"}
+mostra "Da sistemare {{lunghezza(problemi)}} fra sedi e padiglioni (obbligo da {{copertura.soglia_mq}} m²). Altre {{incerte}} sedi non hanno la superficie."
+
+
+procedura energia.diagnosi.revisione
+titolo "Registra la revisione di una diagnosi"
+descrizione "Scrive numero e data della revisione di una diagnosi da verificare o già vigente, aggiorna i consumi e la rimette vigente."
+pagine energia.diagnosi, "energia.diagnosi#Diagnosi", "energia.diagnosi#Copertura delle sedi"
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "energia_diagnosi"} parametri {"f.stato": "Da verificare|Vigente", per_pagina: 1000, ordina: "stato"} come elenco
+se vuoto(elenco.righe)
+  termina "Non ci sono diagnosi vigenti o da verificare."
+fine
+scegli d "Diagnosi rivista" da elenco.righe etichetta "{{elenco.etichette.sede_id[testo(voce.sede_id)]}} {{voce.descrizione}} del {{data_it(voce.data_redazione)}} ({{voce.stato}})" obbligatorio
+chiedi revisione testo "Revisione" obbligatorio massimo 20 predefinito d.revisione aiuto "Per esempio Rev. 1"
+chiedi quando data "Data della revisione" obbligatorio predefinito oggi() massimo oggi()
+chiedi termico numero "Consumo termico (kWh all'anno)" minimo 0 predefinito d.consumo_termico_kwh
+chiedi elettrico numero "Consumo elettrico (kWh all'anno)" minimo 0 predefinito d.consumo_elettrico_kwh
+chiedi documento testo "Percorso del documento" massimo 400 predefinito d.documento
+esegui patrimonio.modifica percorso {tabella: "energia_diagnosi", id_: d.id} corpo {revisione: revisione, data_revisione: quando, consumo_termico_kwh: termico, consumo_elettrico_kwh: elettrico, documento: documento, stato: "Vigente"}
+mostra "Revisione {{revisione}} registrata: la diagnosi è vigente."
+
+
+procedura energia.interventi.nuovo
+titolo "Registra un intervento di efficientamento"
+descrizione "Chiede sede, intervento, anno, costo e risparmi stimati e lo aggiunge all'archivio, realizzato o programmato."
+pagine energia.interventi, "energia.interventi#Interventi"
+permesso usa
+durata 4
+
+apri "energia.interventi#Interventi"
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {limite: 5000} come sedi
+scegli sede "Sede" da sedi.voci aiuto "Vuota se l'intervento riguarda più sedi"
+chiedi struttura testo "Struttura" obbligatorio massimo 200 predefinito sede.etichetta aiuto "Il nome con cui l'ufficio chiama la struttura"
+chiedi intervento testo "Intervento" obbligatorio massimo 255 aiuto "Per esempio: sostituzione dei gruppi frigo"
+scegli stato "Stato" da ["Realizzato", "In corso", "Programmato"] obbligatorio predefinito "Realizzato"
+chiedi anno numero "Anno di entrata in esercizio" minimo 1990 massimo 2100 predefinito anno(oggi())
+chiedi termico numero "Risparmio termico stimato (kWh all'anno)" aiuto "Negativo se il consumo aumenta, per esempio il gas di un cogeneratore"
+chiedi elettrico numero "Risparmio elettrico stimato (kWh all'anno)"
+chiedi euro numero "Risparmio economico stimato (€ all'anno)"
+chiedi costo numero "Costo dell'intervento (€)" minimo 0
+chiedi documento testo "Percorso del documento" massimo 400
+esegui patrimonio.crea percorso {tabella: "energia_interventi"} corpo {sede_id: sede.id, struttura: struttura, intervento: intervento, stato: stato, anno: intero(anno), risparmio_termico_kwh: termico, risparmio_elettrico_kwh: elettrico, risparmio_euro: euro, costo: costo, documento: documento} come riga
+mostra "Intervento registrato: «{{riga.intervento}}», {{riga.stato}}."
+
+
+procedura energia.interventi.importa
+titolo "Importa gli interventi da Excel o CSV"
+descrizione "Carica il foglio degli interventi di efficientamento dell'ufficio, abbina le strutture alle sedi e salva dopo la conferma."
+pagine "energia.interventi#Interventi", energia.interventi
+permesso usa
+durata 10
+
+apri "energia.interventi#Interventi"
+chiama energia.importa.foglio con {tabella: "energia_interventi"} come esito
+mostra "I risparmi sommati per anno e per sede sono nella scheda «Riepilogo»."
+
+
+procedura energia.interventi.riepilogo
+titolo "Risparmi degli interventi in un periodo"
+descrizione "Somma kWh, tep ed euro risparmiati dagli interventi realizzati fra due anni, per anno e per sede, da scaricare."
+pagine "energia.interventi#Riepilogo", energia.interventi, energia
+permesso mostra
+durata 1
+
+chiedi dal numero "Dall'anno" minimo 1990 massimo 2100 aiuto "Vuoto: dal primo intervento"
+chiedi al numero "All'anno" minimo 1990 massimo 2100 predefinito anno(oggi())
+esegui energia_edifici.interventi parametri {dal: dal, al: al} come r
+apri "energia.interventi#Riepilogo"
+se r.totale.numero = 0
+  termina "Nessun intervento realizzato in questo periodo. In corso o programmati: {{r.da_realizzare}}."
+fine
+tabella r.anni titolo "Risparmi per anno di esercizio" colonne {"Anno": "{{se_vuoto(voce.anno, "non indicato")}}", "Interventi": "numero", "Termico kWh": "termico_kwh", "Elettrico kWh": "elettrico_kwh", "tep": "tep", "€ all'anno": "euro"}
+tabella r.sedi titolo "Risparmi per sede" colonne {"Sede": "sede", "Interventi": "numero", "Termico kWh": "termico_kwh", "Elettrico kWh": "elettrico_kwh", "tep": "tep", "€ all'anno": "euro"}
+mostra "{{r.totale.numero}} interventi realizzati: {{r.totale.tep}} tep e {{euro(r.totale.euro)}} all'anno. In corso o programmati: {{r.da_realizzare}}."
+
+
+procedura energia.interventi.avanza
+titolo "Segna in corso o concluso un intervento programmato"
+descrizione "Fa scegliere un intervento non ancora realizzato, ne cambia lo stato e, se è finito, chiede anno, costo e risparmi definitivi."
+pagine energia.interventi, "energia.interventi#Interventi", "energia.interventi#Riepilogo"
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "energia_interventi"} parametri {"f.stato": "In corso|Programmato", per_pagina: 1000, ordina: "struttura"} come aperti
+se vuoto(aperti.righe)
+  termina "Non ci sono interventi in corso o programmati."
+fine
+scegli x "Intervento" da aperti.righe etichetta "{{voce.struttura}}: {{voce.intervento}} ({{voce.stato}})" obbligatorio
+scegli stato "Nuovo stato" da ["Realizzato", "In corso", "Programmato"] obbligatorio predefinito "Realizzato"
+se stato != "Realizzato"
+  esegui patrimonio.modifica percorso {tabella: "energia_interventi", id_: x.id} corpo {stato: stato}
+  termina "«{{x.intervento}}» ora è {{minuscolo(stato)}}."
+fine
+chiedi anno numero "Anno di entrata in esercizio" obbligatorio minimo 1990 massimo 2100 predefinito anno(oggi())
+chiedi costo numero "Costo definitivo (€)" minimo 0 predefinito x.costo
+chiedi termico numero "Risparmio termico (kWh all'anno)" predefinito x.risparmio_termico_kwh
+chiedi elettrico numero "Risparmio elettrico (kWh all'anno)" predefinito x.risparmio_elettrico_kwh
+chiedi euro numero "Risparmio economico (€ all'anno)" predefinito x.risparmio_euro
+esegui patrimonio.modifica percorso {tabella: "energia_interventi", id_: x.id} corpo {stato: "Realizzato", anno: intero(anno), costo: costo, risparmio_termico_kwh: termico, risparmio_elettrico_kwh: elettrico, risparmio_euro: euro}
+mostra "«{{x.intervento}}» è realizzato e conta nel riepilogo del {{intero(anno)}}."
+
+
+procedura energia.interventi.incompleti
+titolo "Interventi con dati da completare"
+descrizione "Elenca gli interventi senza sede, anno o risparmi: falsano il riepilogo per sede e per anno."
+pagine "energia.interventi#Riepilogo", energia.interventi, "energia.interventi#Interventi"
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "energia_interventi"} parametri {per_pagina: 1000} come tutti
+imposta righe = []
+per ogni x in tutti.righe
+  imposta manca = []
+  se vuoto(x.sede_id)
+    imposta manca = manca + ["sede"]
+  fine
+  se vuoto(x.anno)
+    imposta manca = manca + ["anno"]
+  fine
+  se x.risparmio_termico_kwh = nullo e x.risparmio_elettrico_kwh = nullo
+    imposta manca = manca + ["risparmio in kWh"]
+  fine
+  se x.risparmio_euro = nullo
+    imposta manca = manca + ["risparmio in euro"]
+  fine
+  se non vuoto(manca)
+    imposta righe = righe + [{struttura: x.struttura, intervento: x.intervento, stato: x.stato, manca: unisci(manca, ", ")}]
+  fine
+fine
+se vuoto(righe)
+  termina "Dati completi per tutti i {{tutti.totale}} interventi."
+fine
+tabella righe titolo "Interventi da completare" colonne {"Struttura": "struttura", "Intervento": "intervento", "Stato": "stato", "Che cosa manca": "manca"}
+apri "energia.interventi#Interventi"
+mostra "{{lunghezza(righe)}} interventi da completare su {{tutti.totale}}."
+
+
+procedura energia.clienti_nascosti.nuovo
+titolo "Registra un cliente nascosto"
+descrizione "Aggiunge un'utenza di terzi dentro una sede (bar, edicola, distributori, antenne…) con allacciamento, dati catastali e lavori da fare."
+pagine energia.clienti_nascosti
+permesso usa
+durata 4
+
+apri "energia.clienti_nascosti"
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.dismessa": "0", per_pagina: 1000, ordina: "codice"} come sedi
+scegli sede "Sede" da sedi.righe etichetta "{{voce.codice}} – {{voce.denominazione}}" obbligatorio
+chiedi uso testo "Uso" obbligatorio massimo 120 aiuto "Per esempio bar interno, edicola, sportello bancario"
+chiedi destinatario testo "Destinatario" massimo 200 aiuto "L'impresa o l'ente che usa i locali"
+chiedi potenza numero "Potenza (kW)" minimo 0
+chiedi separato si_no "È già separato dall'impianto della sede, con un contatore suo?" predefinito falso
+imposta pod = nullo
+imposta allacciamento = nullo
+imposta attivita = nullo
+imposta costi = nullo
+se separato
+  chiedi pod testo "POD del suo contatore" formato "^[Ii][Tt][0-9]{3}[Ee][0-9]{8}$" aiuto "IT, tre cifre, E, otto cifre"
+  chiedi allacciamento data "Data di allacciamento"
+altrimenti
+  chiedi attivita testo "Che cosa resta da fare?" massimo 255 aiuto "Per esempio: quadro separato, richiesta del POD, accatastamento"
+  chiedi costi numero "Stima dei costi (€)" minimo 0
+fine
+chiedi foglio testo "Foglio catastale" massimo 10
+chiedi particella testo "Particella" massimo 10
+chiedi subalterno testo "Subalterno" massimo 10
+esegui patrimonio.crea percorso {tabella: "energia_clienti_nascosti"} corpo {sede_id: sede.id, riferimento_sede: sede.codice, uso: uso, destinatario: destinatario, indirizzo: sede.indirizzo, comune: sede.localita, potenza_kw: potenza, separato: separato, pod: pod, data_allacciamento: allacciamento, attivita: attivita, stima_costi: costi, foglio: foglio, particella: particella, subalterno: subalterno}
+mostra "«{{uso}}» registrato nella sede {{sede.codice}}."
+
+
+procedura energia.clienti_nascosti.importa
+titolo "Importa i clienti nascosti da Excel o CSV"
+descrizione "Carica il censimento delle utenze di terzi dell'ufficio o il CSV di AURA, abbina le sedi e salva dopo la conferma."
+pagine energia.clienti_nascosti
+permesso usa
+durata 10
+
+apri "energia.clienti_nascosti"
+chiama energia.importa.foglio con {tabella: "energia_clienti_nascosti"} come esito
+mostra "Il passo seguente è «Clienti nascosti ancora da separare»."
+
+
+procedura energia.clienti_nascosti.da_fare
+titolo "Clienti nascosti ancora da separare"
+descrizione "Elenca le utenze di terzi senza contatore proprio o senza dati catastali, con le attività da fare e la somma dei costi stimati."
+pagine energia.clienti_nascosti, energia.sedi
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "energia_clienti_nascosti"} parametri {per_pagina: 1000} come tutti
+imposta righe = []
+per ogni x in tutti.righe
+  imposta manca = []
+  se non x.separato
+    imposta manca = manca + ["separazione elettrica"]
+  fine
+  se vuoto(x.pod)
+    imposta manca = manca + ["POD"]
+  fine
+  se vuoto(x.data_voltura) e vuoto(x.voltura_stato)
+    imposta manca = manca + ["voltura"]
+  fine
+  se vuoto(x.foglio) o vuoto(x.particella)
+    imposta manca = manca + ["dati catastali"]
+  fine
+  se non vuoto(manca)
+    imposta righe = righe + [con(x, {sede: se_vuoto(tutti.etichette.sede_id[testo(x.sede_id)], x.riferimento_sede), manca: unisci(manca, ", ")})]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessuna attività aperta: {{tutti.totale}} clienti controllati."
+fine
+tabella ordina(righe, "sede") titolo "Clienti nascosti da sistemare" colonne {"Sede": "sede", "Uso": "uso", "Destinatario": "destinatario", "Che cosa manca": "manca", "Da fare": "attivita", "Stima €": "stima_costi"}
+mostra "{{lunghezza(righe)}} clienti da sistemare su {{tutti.totale}}. Costi stimati: {{euro(somma(righe, "stima_costi"))}}."
+
+
+procedura energia.clienti_nascosti.separa
+titolo "Registra la separazione o la voltura di un cliente nascosto"
+descrizione "Scrive POD, contatore, date di allacciamento e voltura dell'utenza e la segna separata."
+pagine energia.clienti_nascosti
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "energia_clienti_nascosti"} parametri {per_pagina: 1000} come tutti
+imposta aperti = []
+per ogni x in tutti.righe
+  se non x.separato o vuoto(x.data_voltura)
+    imposta aperti = aperti + [x]
+  fine
+fine
+se vuoto(aperti)
+  termina "Tutti i clienti sono separati e con la voltura fatta."
+fine
+scegli x "Cliente" da aperti etichetta "{{tutti.etichette.sede_id[testo(voce.sede_id)]}}: {{voce.uso}} {{voce.destinatario}}" obbligatorio
+chiedi pod testo "POD" formato "^[Ii][Tt][0-9]{3}[Ee][0-9]{8}$" predefinito x.pod aiuto "IT, tre cifre, E, otto cifre"
+chiedi contatore testo "Codice del contatore" massimo 40 predefinito x.codice_contatore
+chiedi allacciamento data "Data di allacciamento" predefinito x.data_allacciamento
+chiedi voltura data "Data della voltura" predefinito x.data_voltura aiuto "Vuota se non è ancora fatta"
+chiedi separato si_no "L'utenza ora è separata dalla sede?" predefinito vero
+chiedi attivita testo "Che cosa resta da fare?" massimo 255 predefinito x.attivita
+esegui patrimonio.modifica percorso {tabella: "energia_clienti_nascosti", id_: x.id} corpo {pod: pod, codice_contatore: contatore, data_allacciamento: allacciamento, data_voltura: voltura, separato: separato, attivita: attivita}
+mostra "«{{x.uso}}» aggiornato."

@@ -17,6 +17,7 @@ import 'package:provider/provider.dart';
 /// Tabelle ed elenchi senza «Scarica», con il motivo. Si aggiunge una riga solo se non è una tabella di dati (modulo da
 /// compilare, scelta di una voce, anteprima di un file importato, navigazione) o se è una pagina pubblica senza accesso.
 const eccezioni = {
+  'ui/anteprima_importazione.dart': 'anteprima di un foglio da importare: le differenze da confermare',
   'ui/comune/filtro_excel.dart': 'l\'elenco dei valori di una colonna da spuntare, nel filtro automatico',
   'ui/comune/tabella_lettura.dart': 'il contenitore delle tabelle di lettura: ScaricaTabella sta nella pagina che lo usa',
   'ui/contabilita/bozza_proposte.dart': 'proposte da spuntare (il computo si scarica nella sua finestra)',
@@ -34,6 +35,7 @@ const eccezioni = {
   'ui/bozze/scelta_riferimenti.dart': 'scelta dei riferimenti (l\'elenco si scarica in Libreria normativa)',
   'ui/comuni.dart': 'componenti comuni (schede e controlli di un modulo)',
   'ui/affitti/documenti.dart': 'scelta del modello del documento da creare (l\'elenco si scarica in Modelli e checklist)',
+  'ui/procedure/richiesta_macro.dart': 'modulo: la scelta chiesta da una procedura guidata e i file da caricare',
   'ui/procedimento/certificato.dart': 'modulo: i dati del certificato',
   'ui/procedimento/procedimento_api.dart': 'il testo di un messaggio',
   'ui/procedimento/procedimento_page.dart': 'scelta del contratto (l\'elenco si scarica in Contratti)',

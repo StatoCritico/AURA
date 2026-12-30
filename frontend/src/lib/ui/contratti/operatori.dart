@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../permessi.dart';
 import '../../util/download.dart';
 import '../../util/scelta_file.dart';
+import '../anteprima_importazione.dart';
 import '../comune/tabella_scheda.dart';
 import '../comuni.dart';
 import 'affidamenti_api.dart';
@@ -108,25 +109,30 @@ class _OperatoriPageState extends State<OperatoriPage> {
     final file = await scegliFile(const ['csv', 'txt', 'xlsx', 'ods']);
     if (file == null) return;
     try {
-      final esito = await _api.importaOperatori(file.name, file.bytes);
+      final a = await _api.importaOperatori(file.name, file.bytes);
       if (!mounted) return;
-      final scartati = (esito['scartati'] as List).cast<Map<String, dynamic>>();
-      await showDialog<void>(
-        context: context,
-        builder: (c) => AlertDialog(
-          title: const Text('Importazione degli operatori'),
-          content: SizedBox(
-            width: 480,
-            child: SingleChildScrollView(
-              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Nuovi: ${esito['creati']} · aggiornati: ${esito['aggiornati']} · scartati: ${scartati.length}'),
-                for (final s in scartati) Text('Riga ${s['riga']}: ${s['motivo']}'),
-              ]),
+      List<Map<String, dynamic>> elenco(Object? v) => (v as List).cast<Map<String, dynamic>>();
+      const nomi = {'partita_iva': 'partita IVA', 'codice_fiscale': 'codice fiscale', 'pec': 'PEC', 'localita': 'località',
+        'ordine_professionale': 'ordine professionale', 'numero_iscrizione': 'numero di iscrizione'}; // fmt: skip
+      if (!await confermaImportazione(
+        context,
+        titolo: 'Importa gli operatori',
+        invariate: a['invariati'] as int,
+        scartate: [for (final s in elenco(a['scartati'])) 'Riga ${s['riga']}: ${s['motivo']}'],
+        righe: [
+          for (final d in elenco(a['differenze']))
+            (
+              nome: '${d['nome']}',
+              nuova: d['nuovo'] == true,
+              cambi: [for (final c in elenco(d['cambi'])) (nomi[c['campo']] ?? '${c['campo']}', c['prima'], c['dopo'])],
             ),
-          ),
-          actions: [FilledButton(onPressed: () => Navigator.pop(c), child: const Text('Chiudi'))],
-        ),
-      );
+        ],
+      )) {
+        return;
+      }
+      final esito = await _api.importaOperatori(file.name, file.bytes, conferma: true);
+      if (!mounted) return;
+      mostraMessaggio(context, 'Operatori nuovi: ${esito['creati']}, aggiornati: ${esito['aggiornati']}, scartati: ${(esito['scartati'] as List).length}');
       _ricarica();
     } catch (e) {
       if (mounted) mostraErrore(context, e);

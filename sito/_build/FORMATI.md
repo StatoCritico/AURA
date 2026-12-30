@@ -33,7 +33,7 @@ laterale) sono fissi nel generatore secondo la SPEC; ecco le pagine esistenti:
 | Manuale | `manuale/index.html`, `manuale/contratto.html`, `manuale/ricerca-assistente.html`, `manuale/patrimonio-sedi.html`, `manuale/atto-da-modello.html`, `manuale/visure-catasto.html`, `manuale/modello-tavole.html` |
 | AURA per… | `per/index.html`, `per/rup.html`, `per/patrimonio.html`, `per/amministrativi.html`, `per/manutenzione-energia.html`, `per/direzione.html`, `per/ente-trasparenza.html`, `per/servizi-it.html` |
 | Guida | `guida/index.html` (il pannello «Menu» è generato da menu.json: il corpo è solo l'introduzione), `guida/home.html`, `guida/patrimonio.html`, `guida/bim.html`, `guida/contratti.html`, `guida/atti.html`, `guida/manutenzione.html`, `guida/energia.html`, `guida/archivi.html`, `guida/trasparenza.html`, `guida/strumenti.html`, `guida/amministrazione.html` |
-| Pagine singole | `assistente-ai.html`, `installazione.html`, `link.html` (l'elenco è generato da link.json: il corpo è l'introduzione), `formazione.html` (l'elenco dei deck è generato da formazione.json, scritto da `genera_deck.py`: il corpo è l'introduzione), `contatti.html`, `per-gli-llm.html` (pagina della voce «Per gli LLM»), `novita.html`, `licenza.html`, `privacy.html`, `404.html` |
+| Pagine singole | `assistente-ai.html`, `installazione.html`, `link.html` (l'elenco è generato da link.json: il corpo è l'introduzione), `formazione.html` (l'elenco dei deck è generato da formazione.json, scritto da `genera_deck.py`: il corpo è l'introduzione), `contatti.html`, `macro.html`, `procedure.html` (elenco generato), `per-gli-llm.html` (pagina della voce «Per gli LLM»), `novita.html`, `licenza.html`, `privacy.html`, `404.html` |
 | File per gli assistenti AI | `agenti/00_testa.md`, `agenti/NN_*.md` (sezioni di `AURA_PER_AGENTI.md`, in Markdown, collegamenti `@/`), `agenti/llms.txt`: li legge `genera_agenti.py` (vedi AGGIORNARE_IL_SITO.md) |
 
 ### 1.1 Intestazione `<!--meta ... -->`
@@ -77,6 +77,8 @@ HTML semplice. Regole:
 | `<!-- figura: guida/mappa.webp \| Testo alternativo \| Didascalia -->` | `<figure>` con immagine ingrandibile (clic → finestra), `width`/`height` letti dal file, `loading="lazy"`. Il percorso è relativo a `assets/img/`. La didascalia è facoltativa. |
 | `<!-- indice -->` | elenco «In questa pagina» con le `<h2>` della pagina (le pagine di Guida e Manuale lo hanno già in cima, non serve) |
 | `<!-- email -->`, `<!-- email-privacy -->` | l'indirizzo di contatto (aura@statocritico.it) o quello per la privacy, offuscati (ricomposti da main.js) |
+| `<!-- macro: guida -->`, `<!-- macro: elenco -->` | la guida del linguaggio macro e l'elenco delle procedure, dal codice di AURA (`genera_procedure.py`) |
+| `@@PROCEDURE@@`, `@@PROCEDURE_PAGINE@@` | quante procedure guidate ci sono e in quante pagine |
 | `@@REPO@@` | l'indirizzo del repository GitHub (https://github.com/StatoCritico/AURA) |
 
 ### 1.4 Classi CSS disponibili

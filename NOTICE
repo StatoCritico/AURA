@@ -77,6 +77,10 @@ IFC, BCF, IDS e bSDD sono standard e servizi di buildingSMART International (doc
 https://technical.buildingsmart.org): AURA ne usa solo gli identificatori (nomi di classi e proprieta') e i formati.
 Le classi importate da bSDD restano nel database dell'installazione con la licenza del loro dizionario.
 
+Carattere incluso senza modifiche: «Roboto Mono (https://github.com/googlefonts/robotomono)», Copyright 2015 The Roboto Mono
+Project Authors, Apache License 2.0. In AURA: RobotoMono-Regular.ttf (frontend/src/assets/fonts) per l'editor delle macro
+(Strumenti -> Macro).
+
 istat_mcp_server usato come servizio separato, non incluso: «istat_mcp_server (https://github.com/ondata/istat_mcp_server)»,
 Copyright (c) 2026 Vincenzo Patruno, autori Vincenzo Patruno e Andrea Borruso (onData), licenza MIT. In AURA: scaricato alla
 costruzione dell'immagine del servizio facoltativo `mcp-istat` di docker compose (profilo «mcp», deploy/mcp/istat-mcp), da cui

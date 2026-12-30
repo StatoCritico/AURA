@@ -271,12 +271,24 @@ def _edizione(d: Dati) -> Iterator[dict[str, Any]]:
                            "pi_scadenze_legge", x.id, "da_verificare")  # fmt: skip
 
 
+def _cantieri(d: Dati) -> Iterator[dict[str, Any]]:
+    """I testi li scrive l'ufficio: AURA non li cambia, ma avvisa se nominano una sede (o il codice di un padiglione) in costruzione, che è fuori dalle tabelle."""
+    for s in (*d.in_costruzione.sedi.values(), *d.in_costruzione.padiglioni.values()):
+        che = "padiglione" if "sede_id" in s else "sede"
+        nome = "" if che == "padiglione" else " ".join((s["denominazione"] or "").lower().split())  # «Blocco A» è di tante sedi
+        for t in testi(d):
+            testo = " ".join(t.testo.lower().split())
+            if (len(nome) > 7 and nome in testo) or re.search(rf"\b{re.escape(s['codice'].lower())}\b", testo):
+                yield t.problema(AVVISO, "sede_in_costruzione", f"nomina «{s['codice']} – {s['denominazione'] or ''}», {che} in costruzione: non è "
+                                 "nelle tabelle del documento")  # fmt: skip
+
+
 def controlla(d: Dati, documento: Documento | None = None) -> list[dict[str, Any]]:
     """Tutti i controlli, prima gli errori; senza ripetizioni."""
     documento = documento or componi(d)
     trovati = [*documento.problemi, *_edizione(d)]
     for t in testi(d):
         trovati += _controlla_testo(d, t)
-    trovati += [*_strutture(d), *_squadre(d), *_stime(d)]
+    trovati += [*_strutture(d), *_squadre(d), *_stime(d), *_cantieri(d)]
     unici = {(p["codice"], p["messaggio"], p["tabella"], p["id"]): p for p in trovati}
     return sorted(unici.values(), key=lambda p: p["gravita"] != ERRORE)

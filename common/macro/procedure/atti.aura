@@ -1,0 +1,710 @@
+# Atti → I miei atti, Assistente, Fasi: redazione guidata, controlli, archiviazione, ricerca nei documenti.
+
+procedura atti.generale.oggi
+titolo "Che cosa ho in sospeso negli Atti"
+descrizione "Raccoglie in un elenco atti da finire, controlli da decidere, regolamenti da confermare e modelli in modifica."
+pagine atti
+permesso mostra
+durata 1
+
+imposta righe = []
+# ogni gruppo vede solo alcune schede: quelle vietate si saltano
+prova
+  esegui bozze.elenco come atti
+  imposta incompleti = 0
+  imposta senza_cartella = 0
+  per ogni a in atti
+    se a.fasi_complete < a.fasi_totali
+      imposta incompleti = incompleti + 1
+    fine
+    se vuoto(a.percorso_salvataggio)
+      imposta senza_cartella = senza_cartella + 1
+    fine
+  fine
+  imposta righe = righe + [{che: "Atti da completare", n: incompleti, come: "Quali atti sono da finire e che cosa manca"}, {che: "Atti senza cartella", n: senza_cartella, come: "Assegna contratto e cartella agli atti"}]
+se errore
+  imposta righe = righe
+fine
+prova
+  esegui controllo.elenco_controlli come controlli
+  imposta pronti = 0
+  per ogni c in controlli
+    se c.atto.stato = "ANALIZZATO" o c.atto.stato = "IN_REVISIONE"
+      imposta pronti = pronti + 1
+    fine
+  fine
+  imposta righe = righe + [{che: "Controlli da decidere", n: pronti, come: "Quali controlli aspettano una decisione"}]
+se errore
+  imposta righe = righe
+fine
+prova
+  esegui norme_manuali.elenco come norme
+  imposta da_confermare = 0
+  per ogni n in norme
+    imposta da_confermare = da_confermare + lunghezza(filtra(n.testi, "stato", "DA_CONFERMARE"))
+  fine
+  imposta righe = righe + [{che: "Regolamenti da confermare", n: da_confermare, come: "Controlla e conferma i testi caricati"}]
+se errore
+  imposta righe = righe
+fine
+prova
+  esegui editor.elenco come tutto
+  esegui editor.elenco_proposte come proposte
+  imposta righe = righe + [{che: "Modelli e checklist in modifica", n: lunghezza(filtra(tutto.modelli + tutto.moduli + tutto.checklist, "stato", "IN_REDAZIONE")), come: "Controlla e pubblica le bozze"}, {che: "Proposte di modifica ai modelli", n: lunghezza(proposte), come: "Decidi sulle proposte di modifica ai modelli"}]
+se errore
+  imposta righe = righe
+fine
+imposta aperte = []
+per ogni r in righe
+  se r.n > 0
+    imposta aperte = aperte + [r]
+  fine
+fine
+se vuoto(aperte)
+  termina "Niente in sospeso negli Atti."
+fine
+tabella aperte titolo "In sospeso" colonne {"Che cosa": "che", "Quanti": "n", "Procedura per sistemarli": "come"}
+
+
+procedura atti.miei_atti.nuovo
+titolo "Scrivi un atto nuovo, guidato"
+descrizione "Sceglie contratto, fase e modello, crea la bozza con i dati che AURA conosce già e chiede soltanto quelli che mancano."
+pagine atti.miei_atti, atti
+permesso usa
+durata 10
+
+apri "atti.miei_atti"
+esegui modelli.elenco come modelli
+se vuoto(modelli)
+  termina "Non ci sono modelli di atto: l'amministratore li installa con la procedura «Installa o aggiorna i modelli standard»."
+fine
+chiedi del_contratto si_no "L'atto riguarda un contratto?" predefinito vero aiuto "No: atto libero, salvato in una cartella dell'archivio che scegli tu"
+imposta contratto_id = nullo
+imposta cartella = nullo
+se del_contratto
+  esegui atti.elenco_contratti come elenco
+  se vuoto(elenco.contratti)
+    termina "Non ci sono contratti: registra prima il contratto."
+  fine
+  scegli contratto_id "Contratto" da elenco.contratti valore "id" etichetta "{{voce.etichetta}}" obbligatorio aiuto "Si cerca per codice, oggetto o parole"
+altrimenti
+  esegui atti.elenco_percorsi come percorsi
+  scegli percorso_scelto "In quale cartella dell'archivio va salvato?" da percorsi etichetta "{{voce.etichetta}} ({{voce.percorso}})" obbligatorio
+  chiedi sotto testo "Sottocartella" aiuto "Facoltativa, per esempio Lettere/2026"
+  imposta cartella = {chiave: percorso_scelto.chiave, sottocartella: sotto}
+fine
+esegui atti.elenco_fasi come fasi
+scegli fase "Fase del procedimento" da fasi etichetta "{{voce.codice}} {{voce.nome}} – {{voce.descrizione}}" aiuto "Decide la sottocartella e i modelli proposti. Vuota: tutti i modelli"
+imposta adatti = []
+per ogni m in modelli
+  se vuoto(fase) o contiene(m.classificazione.fasi, fase.codice)
+    imposta adatti = adatti + [m]
+  fine
+fine
+se vuoto(adatti)
+  avviso "Nessun modello è indicato per la fase {{fase.codice}}: scegli fra tutti."
+  imposta adatti = modelli
+fine
+scegli modello "Che atto vuoi scrivere?" da adatti etichetta "{{voce.titolo}} ({{voce.provvedimento}})" obbligatorio
+imposta dichiarante = nullo
+se modello.dichiarante e del_contratto
+  esegui atti.dichiaranti_del_contratto parametri {contratto_id: contratto_id} come persone
+  scegli dichiarante "Chi firma la dichiarazione?" da persone valore "sigla" etichetta "{{voce.nome}} ({{unisci(voce.ruoli, ", ")}})"
+fine
+chiedi data_atto data "Data prevista dell'atto" predefinito oggi()
+esegui bozze.crea corpo {modello_id: modello.id, contratto_id: contratto_id, fase_id: fase.id, data_atto: data_atto, cartella: cartella, dichiarante: dichiarante} come bozza
+mostra "Bozza creata da «{{modello.titolo}}»."
+se vuoto(bozza.percorso_salvataggio)
+  avviso "Per ora l'atto non ha una cartella: serve la fase, e il contratto deve avere la sua cartella nell'archivio. Si sistema con «Assegna contratto e cartella agli atti»."
+fine
+chiama atti.miei_atti.completa con {bozza_id: bozza.id}
+
+
+procedura atti.miei_atti.completa
+titolo "Completa un atto: solo quello che manca"
+descrizione "Fa una per una le domande e i campi ancora vuoti dell'atto, salva a ogni risposta, poi controlla e scarica il documento."
+pagine atti.miei_atti, atti
+permesso usa
+durata 10
+parametri bozza_id
+
+se vuoto(bozza_id)
+  esegui bozze.elenco come atti
+  se vuoto(atti)
+    termina "Non hai atti in corso."
+  fine
+  scegli bozza_id "Quale atto?" da atti valore "id" etichetta "{{se_vuoto(voce.oggetto, voce.modello)}} – {{se_vuoto(voce.contratto, "atto libero")}} ({{voce.fasi_complete}} parti su {{voce.fasi_totali}})" obbligatorio
+fine
+esegui bozze.dettaglio percorso {bozza_id: bozza_id} come atto
+mostra "Atto: {{atto.modello.titolo}}. Le risposte si salvano una alla volta: puoi fermarti e riprendere."
+
+# domande iniziali: dopo ogni risposta AURA ricalcola quali servono
+per ogni d in atto.stato.domande
+  se d.tipo = "scelta_multipla" e d.risposta = nullo
+    imposta opzioni = []
+    per ogni k in chiavi(d.opzioni)
+      imposta opzioni = opzioni + [{codice: k, nome: d.opzioni[k]}]
+    fine
+    se non vuoto(opzioni)
+      scegli piu "{{d.testo}}" da opzioni valore "codice" etichetta "{{voce.nome}}" multiplo aiuto "{{se_vuoto(d.aiuto, "Nessuna, una o più voci")}}"
+      esegui bozze.aggiorna percorso {bozza_id: bozza_id} corpo {risposte: con(atto.risposte, {"{{d.id}}": se_vuoto(piu, [])})} come atto
+    fine
+  fine
+fine
+imposta d = trova(atto.stato.domande, "mancante", vero)
+mentre non vuoto(d)
+  imposta aiuto = d.aiuto
+  se non vuoto(d.suggerimento)
+    mostra "Suggerimento di AURA: {{d.suggerimento.messaggio}}"
+  fine
+  se d.tipo = "si_no"
+    chiedi risposta si_no "{{d.testo}}" aiuto "{{aiuto}}"
+    imposta r = risposta = vero
+  altrimenti se d.tipo = "scelta"
+    imposta opzioni = []
+    per ogni k in chiavi(d.opzioni)
+      imposta opzioni = opzioni + [{codice: k, nome: d.opzioni[k]}]
+    fine
+    scegli r "{{d.testo}}" da opzioni valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito d.suggerimento.valore aiuto "{{aiuto}}"
+  altrimenti se d.tipo = "importo" o d.tipo = "numero"
+    chiedi r numero "{{d.testo}}" obbligatorio aiuto "{{aiuto}}"
+  altrimenti
+    chiedi r testo "{{d.testo}}" obbligatorio aiuto "{{aiuto}}"
+  fine
+  esegui bozze.aggiorna percorso {bozza_id: bozza_id} corpo {risposte: con(atto.risposte, {"{{d.id}}": r})} come atto
+  se non vuoto(atto.stato.blocchi)
+    avviso "{{unisci(atto.stato.blocchi, " · ")}}"
+    apri "atti.miei_atti"
+    termina "Con queste risposte il modello non si può usare. Apri l'atto per correggerle, o scegli un altro modello."
+  fine
+  imposta d = trova(atto.stato.domande, "mancante", vero)
+fine
+
+# campi vuoti o scritti male
+imposta saltati = []
+imposta richiesti = []
+imposta campo = {}
+mentre campo != nullo
+  imposta campo = nullo
+  per ogni f in atto.stato.fasi
+    per ogni c in f.campi
+      se campo = nullo e (c.mancante o non vuoto(c.errore)) e non contiene(saltati, c.nome)
+        imposta campo = c
+      fine
+    fine
+  fine
+  se campo != nullo
+    se non vuoto(campo.errore)
+      avviso "{{campo.etichetta}}: {{campo.errore}}"
+    fine
+    imposta v = nullo
+    se campo.tipo = "data"
+      chiedi v data "{{campo.etichetta}}" aiuto "{{se_vuoto(campo.aiuto, "Vuoto: lo compili dopo")}}"
+    altrimenti se campo.tipo = "testo_lungo"
+      chiedi v testo_lungo "{{campo.etichetta}}" predefinito se_vuoto(campo.valore, campo.proposto) aiuto "{{se_vuoto(campo.aiuto, "Vuoto: lo compili dopo")}}"
+    altrimenti se campo.tipo = "elenco"
+      imposta righe = []
+      imposta altra = vero
+      mentre altra
+        imposta riga = {}
+        per ogni k in chiavi(campo.sottocampi)
+          imposta s = campo.sottocampi[k]
+          se s.tipo = "data"
+            chiedi x data "{{campo.etichetta}}, riga {{lunghezza(righe) + 1}}: {{s.etichetta}}" aiuto "{{s.aiuto}}"
+          altrimenti
+            chiedi x testo "{{campo.etichetta}}, riga {{lunghezza(righe) + 1}}: {{s.etichetta}}" aiuto "{{s.aiuto}}"
+          fine
+          imposta riga = con(riga, {"{{k}}": x})
+        fine
+        imposta righe = righe + [riga]
+        conferma "Aggiungi un'altra riga a «{{campo.etichetta}}»?" come altra
+      fine
+      imposta v = righe
+    altrimenti
+      chiedi v testo "{{campo.etichetta}}" predefinito se_vuoto(campo.valore, campo.proposto) aiuto "{{se_vuoto(campo.aiuto, "Vuoto: lo compili dopo")}}"
+    fine
+    imposta errore_campo = nullo
+    se non vuoto(v)
+      esegui bozze.aggiorna percorso {bozza_id: bozza_id} corpo {valori: con(atto.valori, {"{{campo.nome}}": v})} come atto
+      per ogni f in atto.stato.fasi
+        imposta errore_campo = se_vuoto(errore_campo, trova(f.campi, "nome", campo.nome).errore)
+      fine
+    fine
+    # un valore scritto male si richiede una volta, poi si lascia nell'atto
+    se vuoto(errore_campo) o contiene(richiesti, campo.nome)
+      imposta saltati = saltati + [campo.nome]
+    altrimenti
+      imposta richiesti = richiesti + [campo.nome]
+    fine
+  fine
+fine
+
+imposta mancano = []
+per ogni f in atto.stato.fasi
+  per ogni c in filtra(f.campi, "mancante", vero)
+    imposta mancano = mancano + [{parte: f.titolo, campo: c.etichetta}]
+  fine
+fine
+se non vuoto(mancano)
+  tabella mancano titolo "Campi ancora vuoti" colonne {"Parte": "parte", "Campo": "campo"}
+fine
+scegli formato "Scarico il documento?" da [{codice: "no", nome: "No, lo apro in AURA"}, {codice: "docx", nome: "Word"}, {codice: "odt", nome: "OpenDocument"}, {codice: "pdf", nome: "PDF"}, {codice: "xlsx", nome: "Excel (solo i modelli in forma di foglio)"}] valore "codice" etichetta "{{voce.nome}}" predefinito "no"
+se non vuoto(formato) e formato != "no"
+  esegui bozze.documento percorso {bozza_id: bozza_id} parametri {formato: formato} come documento
+  scarica documento
+fine
+apri "atti.miei_atti"
+mostra "Atto salvato: {{lunghezza(mancano)}} campi ancora da compilare. Rileggi sempre il testo prima di usarlo."
+
+
+procedura atti.miei_atti.da_finire
+titolo "Quali atti sono da finire e che cosa manca"
+descrizione "Elenca gli atti incompleti, dal più vecchio, con i campi vuoti e quelli senza cartella."
+pagine atti.miei_atti, atti
+permesso mostra
+durata 1
+
+esegui bozze.elenco come atti
+imposta aperti = []
+per ogni a in ordina(atti, "updated_at")
+  se a.fasi_complete < a.fasi_totali o vuoto(a.percorso_salvataggio)
+    imposta aperti = aperti + [a]
+  fine
+fine
+se vuoto(aperti)
+  termina "Nessun atto da finire: {{lunghezza(atti)}} atti, tutti completi e con la loro cartella."
+fine
+imposta righe = []
+per ogni a in aperti
+  imposta note = []
+  se lunghezza(righe) < 40
+    esegui bozze.dettaglio percorso {bozza_id: a.id} come d
+    per ogni f in d.stato.fasi
+      imposta note = note + estrai(filtra(f.campi, "mancante", vero), "etichetta")
+    fine
+    imposta note = estrai(filtra(d.stato.domande, "mancante", vero), "testo") + note
+  fine
+  se vuoto(a.percorso_salvataggio)
+    imposta note = ["cartella di salvataggio"] + note
+  fine
+  imposta righe = righe + [{atto: se_vuoto(a.oggetto, a.modello), contratto: se_vuoto(a.contratto, "atto libero"), autore: a.autore, giorni: giorni_fra(a.updated_at, oggi()), quanti: lunghezza(note), manca: unisci(note, "; ")}]
+fine
+tabella righe titolo "Atti da finire" colonne {"Atto": "atto", "Contratto": "contratto", "Autore": "autore", "Fermo da giorni": "giorni", "Quanti dati": "quanti", "Che cosa manca": "manca"}
+apri "atti.miei_atti"
+mostra "{{lunghezza(aperti)}} atti da finire su {{lunghezza(atti)}}. Per riprenderne uno: «Completa un atto: solo quello che manca»."
+
+
+procedura atti.miei_atti.controlla_e_archivia
+titolo "Controlla un atto e salvalo nella cartella"
+descrizione "Verifica campi, segnaposto e norme citate, poi salva il documento nella cartella del contratto senza sovrascrivere niente."
+pagine atti.miei_atti
+permesso usa
+durata 3
+
+esegui bozze.elenco come atti
+se vuoto(atti)
+  termina "Non hai atti in corso."
+fine
+scegli atto "Quale atto?" da atti etichetta "{{se_vuoto(voce.oggetto, voce.modello)}} – {{se_vuoto(voce.contratto, "atto libero")}}" obbligatorio
+prova
+  esegui bozze.controllo_rapido percorso {bozza_id: atto.id} come c
+  imposta problemi = []
+  per ogni x in c.blocchi
+    imposta problemi = problemi + [{tipo: "Blocco", testo: x}]
+  fine
+  per ogni x in c.campi_obbligatori_mancanti
+    imposta problemi = problemi + [{tipo: "Manca", testo: x}]
+  fine
+  per ogni x in c.segnaposto
+    imposta problemi = problemi + [{tipo: "Segnaposto da sostituire", testo: x}]
+  fine
+  per ogni r in c.riferimenti
+    se non vuoto(r.avvisi)
+      imposta problemi = problemi + [{tipo: "Norma citata", testo: "{{se_vuoto(r.citazione, r.testo)}}: {{unisci(r.avvisi, "; ")}}"}]
+    fine
+  fine
+  se vuoto(problemi)
+    mostra "Nessun problema: {{lunghezza(c.riferimenti)}} norme citate, controllate al {{data_it(c.data_riferimento)}}."
+  altrimenti
+    tabella problemi titolo "Da sistemare" colonne {"Che cosa": "tipo", "Dove": "testo"}
+  fine
+se errore
+  avviso "Il controllo automatico non è riuscito ({{errore.messaggio}}): ricontrolla l'atto a mano."
+fine
+se vuoto(atto.percorso_salvataggio)
+  termina "L'atto non ha una cartella: usa prima «Assegna contratto e cartella agli atti»."
+fine
+esegui bozze.dettaglio percorso {bozza_id: atto.id} come d
+imposta formati = ["docx", "odt", "pdf", "pdfa"]
+se d.modello.foglio
+  imposta formati = ["xlsx", "ods", "pdf"]
+fine
+scegli formato "Formato del documento" da formati obbligatorio predefinito formati[0]
+conferma "Salvo il documento in {{atto.percorso_salvataggio}}?"
+esegui bozze.archivia percorso {bozza_id: atto.id} corpo {formato: formato} come salvato
+apri "atti.miei_atti"
+mostra "Salvato «{{salvato.nome}}» in {{salvato.cartella}}."
+
+
+procedura atti.miei_atti.verifica
+titolo "Fai verificare un atto con le checklist"
+descrizione "Manda l'atto alla verifica completa (norme, dati personali, checklist), aspetta l'esito e mostra i punti da correggere."
+pagine atti.miei_atti
+permesso usa
+durata 5
+
+esegui bozze.elenco come atti
+se vuoto(atti)
+  termina "Non hai atti in corso."
+fine
+scegli atto "Quale atto?" da atti etichetta "{{se_vuoto(voce.oggetto, voce.modello)}} – {{se_vuoto(voce.contratto, "atto libero")}}" obbligatorio
+esegui verifiche.richiedi corpo {bozza_id: atto.id} come richiesta
+se vuoto(richiesta.checklist_ids)
+  avviso "Per questo tipo di atto non ci sono checklist: si controllano solo norme, segnaposto e dati personali."
+fine
+mostra "Verifica in corso: di solito bastano pochi minuti."
+prova
+  attendi verifiche.dettaglio percorso {verifica_id: richiesta.id} come v finche v.stato = "COMPLETATA" o v.stato = "ERRORE" ogni 10 massimo 1200
+se errore
+  termina "La verifica è ancora in coda: la trovi nella scheda dell'atto quando finisce."
+fine
+se v.stato = "ERRORE"
+  fallisci "La verifica non è riuscita: {{v.errore}}"
+fine
+imposta norme = []
+per ogni r in v.esito_riferimenti.riferimenti
+  se non vuoto(r.avvisi)
+    imposta norme = norme + [{citazione: se_vuoto(r.citazione, r.testo), avvisi: unisci(r.avvisi, "; ")}]
+  fine
+fine
+imposta punti = []
+per ogni p in v.esito_automatico
+  se p.esito != "CONFORME" e p.esito != "NON_APPLICABILE"
+    imposta punti = punti + [p]
+  fine
+fine
+se non vuoto(punti)
+  tabella punti titolo "Controlli da rivedere" colonne {"Checklist": "scheda_titolo", "Controllo": "titolo", "Esito": "esito", "Perché": "motivazione"}
+fine
+se non vuoto(norme)
+  tabella norme titolo "Norme citate da controllare" colonne {"Citazione": "citazione", "Avviso": "avvisi"}
+fine
+se non vuoto(v.esito_riferimenti.segnaposto)
+  avviso "Segnaposto non compilati: {{unisci(v.esito_riferimenti.segnaposto, ", ")}}"
+fine
+apri "atti.miei_atti"
+mostra "Verifica finita: {{lunghezza(punti)}} controlli e {{lunghezza(norme)}} norme da rivedere. Gli esiti sono una proposta: decidi tu."
+
+
+procedura atti.miei_atti.colloca
+titolo "Assegna contratto e cartella agli atti"
+descrizione "Prende gli atti senza cartella e per ognuno chiede contratto e fase, mostrando dove finirà il documento."
+pagine atti.miei_atti
+permesso usa
+durata 4
+
+esegui bozze.elenco come atti
+imposta senza = []
+per ogni a in atti
+  se vuoto(a.percorso_salvataggio)
+    imposta senza = senza + [a]
+  fine
+fine
+se vuoto(senza)
+  termina "Tutti i {{lunghezza(atti)}} atti hanno già la loro cartella."
+fine
+scegli scelti "Quali atti sistemo?" da senza etichetta "{{se_vuoto(voce.oggetto, voce.modello)}} – {{se_vuoto(voce.contratto, "senza contratto")}}" multiplo obbligatorio predefinito senza
+esegui atti.elenco_contratti come elenco
+esegui atti.elenco_fasi come fasi
+imposta fatti = 0
+per ogni a in scelti
+  mostra "Atto: {{se_vuoto(a.oggetto, a.modello)}}"
+  scegli contratto_id "Contratto" da elenco.contratti valore "id" etichetta "{{voce.etichetta}}" obbligatorio predefinito a.contratto_id
+  scegli fase_id "Fase" da fasi valore "id" etichetta "{{voce.codice}} {{voce.nome}}" obbligatorio predefinito a.fase_id
+  esegui atti.anteprima_destinazione parametri {contratto_id: contratto_id, fase_id: fase_id} come dove
+  se vuoto(dove.percorso)
+    avviso "Non si può ancora salvare: {{dove.motivo}}."
+  altrimenti
+    mostra "Il documento andrà in {{dove.percorso}}."
+  fine
+  esegui bozze.colloca percorso {bozza_id: a.id} corpo {contratto_id: contratto_id, fase_id: fase_id, codice_id: a.codice_id} come messo
+  se non vuoto(messo.percorso_salvataggio)
+    imposta fatti = fatti + 1
+  fine
+fine
+apri "atti.miei_atti"
+mostra "{{fatti}} atti su {{lunghezza(scelti)}} hanno ora la cartella."
+
+
+procedura atti.miei_atti.serie
+titolo "Prepara lo stesso atto per più contratti"
+descrizione "Crea in una volta una bozza dello stesso modello per ogni contratto scelto, già compilata con i dati di ciascuno."
+pagine atti.miei_atti
+permesso usa
+durata 3
+
+esegui modelli.elenco come modelli
+esegui atti.elenco_contratti come elenco
+se vuoto(modelli) o vuoto(elenco.contratti)
+  termina "Servono almeno un modello di atto e un contratto."
+fine
+scegli modello "Quale atto?" da modelli etichetta "{{voce.titolo}}" obbligatorio
+scegli scelti "Per quali contratti?" da elenco.contratti etichetta "{{voce.etichetta}}" multiplo obbligatorio
+esegui atti.elenco_fasi come fasi
+imposta prevista = nullo
+se non vuoto(modello.classificazione.fasi)
+  imposta prevista = trova(fasi, "codice", modello.classificazione.fasi[0]).id
+fine
+scegli fase_id "Fase" da fasi valore "id" etichetta "{{voce.codice}} {{voce.nome}}" obbligatorio predefinito prevista
+chiedi data_atto data "Data prevista" predefinito oggi()
+conferma "Creo {{lunghezza(scelti)}} bozze di «{{modello.titolo}}»?"
+imposta esiti = []
+per ogni c in scelti
+  prova
+    esegui bozze.crea corpo {modello_id: modello.id, contratto_id: c.id, fase_id: fase_id, data_atto: data_atto} come b
+    imposta esiti = esiti + [{contratto: c.etichetta, esito: "creata", cartella: se_vuoto(b.percorso_salvataggio, "da assegnare")}]
+  se errore
+    imposta esiti = esiti + [{contratto: c.etichetta, esito: errore.messaggio, cartella: ""}]
+  fine
+fine
+tabella esiti titolo "Bozze" colonne {"Contratto": "contratto", "Esito": "esito", "Cartella": "cartella"}
+apri "atti.miei_atti"
+mostra "{{lunghezza(filtra(esiti, "esito", "creata"))}} bozze create: completale una per una con «Completa un atto: solo quello che manca»."
+
+
+procedura atti.miei_atti.versioni
+titolo "Che cosa è cambiato fra due versioni di un atto"
+descrizione "Mostra le versioni salvate di un documento, controlla se il file in cartella è stato toccato e scarica quella che serve."
+pagine atti.miei_atti
+permesso usa
+durata 2
+
+esegui bozze.elenco come atti
+se vuoto(atti)
+  termina "Non hai atti in corso."
+fine
+scegli atto "Quale atto?" da atti etichetta "{{se_vuoto(voce.oggetto, voce.modello)}} – {{se_vuoto(voce.contratto, "atto libero")}}" obbligatorio
+esegui versioni.elenco percorso {oggetto: "bozza", oggetto_id: atto.id} come v
+se vuoto(v.versioni)
+  termina "Nessuna versione: nascono quando il documento si scarica o si salva nella cartella."
+fine
+tabella v.versioni titolo "Versioni" colonne {"N.": "numero", "File": "nome_file", "Formato": "formato", "Dove": "percorso"}
+scegli versione "Quale versione ti interessa?" da v.versioni etichetta "Versione {{voce.numero}} – {{voce.nome_file}}" obbligatorio
+prova
+  esegui versioni.verifica percorso {oggetto: "bozza", oggetto_id: atto.id, numero: versione.numero} come esito
+  mostra "Controllo del file della versione {{versione.numero}}: {{esito.esito}}."
+se errore
+  avviso "{{errore.messaggio}}"
+fine
+prova
+  esegui versioni.confronto percorso {oggetto: "bozza", oggetto_id: atto.id, numero: versione.numero} come differenze
+  tabella differenze.righe titolo "Differenze dalla versione precedente" colonne {"Riga": "tipo", "Testo": "testo"}
+se errore
+  mostra "Confronto non disponibile: {{errore.messaggio}}"
+fine
+conferma "Scarico la versione {{versione.numero}}?" come vuole
+se vuole
+  esegui versioni.scarica percorso {oggetto: "bozza", oggetto_id: atto.id, numero: versione.numero} come copia
+  scarica copia
+fine
+
+
+procedura atti.assistente.cerca
+titolo "Trova una frase in tutti i documenti"
+descrizione "Cerca le parole esatte nei documenti dei contratti e mostra dove compaiono, da leggere o da dare all'assistente."
+pagine atti.assistente, atti, atti.miei_atti
+permesso mostra
+durata 1
+
+chiedi frase testo "Che cosa cerchi?" obbligatorio minimo 3 aiuto "Le parole esatte come sono scritte nel documento, per esempio un numero di protocollo o il nome di un impianto"
+esegui ricerca_documenti.contratti come contratti
+scegli contratto_id "In quale contratto?" da contratti valore "id" etichetta "{{voce.etichetta}} ({{voce.documenti}} documenti)" aiuto "Vuoto: in tutti"
+esegui ricerca_documenti.cerca parametri {testo: frase, limite: 20, contratto_id: contratto_id} come r
+se vuoto(r.risultati)
+  termina "«{{frase}}» non c'è in nessun documento letto da AURA. Prova con meno parole, o controlla quali documenti mancano con «Quali documenti l'assistente non riesce a leggere»."
+fine
+tabella r.risultati titolo "Documenti con «{{frase}}»" colonne {"Documento": "nome", "Fase": "fase", "Pagina": "pagina", "Testo trovato": "estratto"}
+apri "atti.assistente"
+mostra "{{lunghezza(r.risultati)}} documenti: se sono 20 potrebbero essercene altri, aggiungi una parola per restringere."
+
+
+procedura atti.assistente.copertura
+titolo "Quali documenti l'assistente non riesce a leggere"
+descrizione "Per ogni contratto conta i documenti letti, in attesa, troppo grandi o scansionati senza testo: le risposte dell'assistente non ne tengono conto."
+pagine atti.assistente
+permesso mostra
+durata 2
+
+esegui ricerca_documenti.copertura come tutto
+mostra "In tutto {{tutto.totale}} documenti: {{tutto.indicizzati}} letti, {{tutto.in_attesa}} in attesa, {{tutto.ocr_incompleto}} scansioni senza testo, {{tutto.falliti}} con errori."
+se tutto.totale = 0
+  termina "AURA non ha ancora letto documenti dalla cartella dei contratti: la lettura si imposta in Archivi."
+fine
+esegui ricerca_documenti.contratti come contratti
+imposta righe = []
+per ogni c in contratti
+  se lunghezza(righe) < 200
+    esegui ricerca_documenti.copertura parametri {ambito: "contratto", contratto_id: c.id} come k
+    se non k.completa
+      imposta righe = righe + [con(k, {contratto: c.etichetta})]
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "Tutti i documenti dei {{lunghezza(contratti)}} contratti sono leggibili."
+fine
+tabella righe titolo "Contratti con documenti non letti" colonne {"Contratto": "contratto", "Documenti": "totale", "Letti": "indicizzati", "In attesa": "in_attesa", "Scansioni senza testo": "ocr_incompleto", "Troppo grandi": "troppo_grandi", "Con errori": "falliti", "Formato non leggibile": "esclusi"}
+mostra "Per le scansioni senza testo conviene sostituire il file con un PDF ricercabile."
+
+
+procedura atti.assistente.confronta_documenti
+titolo "Riassumi o confronta documenti con l'assistente"
+descrizione "Prepara la richiesta giusta e ti accompagna passo per passo: riassunto, confronto fra due versioni o estrazione di dati."
+pagine atti.assistente
+permesso usa
+durata 5
+
+scegli lavoro "Che cosa ti serve?" da [{codice: "riassunto", nome: "Un riassunto"}, {codice: "confronto", nome: "Le differenze fra due documenti"}, {codice: "estrazione", nome: "Alcuni dati da estrarre (importi, scadenze, obblighi)"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio
+imposta cosa = nullo
+se lavoro = "estrazione"
+  chiedi cosa testo_lungo "Quali dati?" obbligatorio aiuto "Uno per riga, per esempio: importo di contratto; termine dei lavori; penali"
+fine
+apri "atti.assistente"
+istruzione "Nel riquadro «Documenti» premi «Carica» e scegli i file. L'avviso della pagina dice se il testo resta interno o va a un servizio esterno: con dati personali usa solo il modello interno."
+se lavoro = "riassunto"
+  istruzione "Spunta il documento, premi «Riassumi» e aspetta la risposta."
+altrimenti se lavoro = "confronto"
+  istruzione "Spunta i due documenti, premi «Confronta» e aspetta la risposta."
+altrimenti
+  mostra "Testo da copiare nella finestra: {{cosa}}"
+  istruzione "Spunta i documenti, premi «Estrai…», incolla il testo qui sopra e conferma."
+fine
+istruzione "Controlla le citazioni sotto la risposta: aprendole vedi il passaggio del documento da cui viene ogni dato."
+mostra "Per tenere la risposta usa «Copia la risposta»."
+
+
+procedura atti.assistente.fonti
+titolo "Su quali fonti risponde l'assistente"
+descrizione "Per ogni argomento specialistico mostra norme, documenti e fonti ancora da verificare."
+pagine atti.assistente
+permesso mostra
+durata 1
+
+esegui specialistica.argomenti come argomenti
+se vuoto(argomenti)
+  termina "Non ci sono argomenti specialistici: si installano da Archivi."
+fine
+tabella argomenti titolo "Argomenti" colonne {"Argomento": "nome", "Norme vigenti": "conteggi.vigenti", "Abrogate": "conteggi.abrogate", "Documenti": "conteggi.documenti", "Da verificare": "conteggi.da_verificare", "Aggiornato il": "{{data_it(voce.aggiornato_il)}}"}
+scegli argomento "Di quale argomento vuoi l'elenco delle fonti?" da argomenti etichetta "{{voce.nome}}" aiuto "Vuoto: finisci qui"
+se vuoto(argomento)
+  termina
+fine
+esegui specialistica.fonti percorso {codice: argomento.codice} come fonti
+se vuoto(fonti)
+  termina "L'argomento «{{argomento.nome}}» non ha ancora fonti."
+fine
+tabella ordina(fonti, "stato") titolo "Fonti di «{{argomento.nome}}»" colonne {"Estremi": "estremi", "Titolo": "titolo", "Tipo": "tipo", "Stato": "stato", "Confermata": "confermata", "Ultimo controllo": "{{data_it(voce.ultimo_controllo)}}"}
+
+
+procedura atti.fasi.nuova
+titolo "Aggiungi una fase del procedimento"
+descrizione "Chiede codice e nome, controlla che il codice sia libero e propone il nome della sottocartella."
+pagine atti.fasi
+permesso usa
+durata 2
+
+esegui atti.elenco_fasi parametri {tutte: vero} come fasi
+chiedi codice testo "Codice della fase" obbligatorio formato "^[0-9]{2}$" aiuto "Due cifre, da 00 a 99: decide la posizione nell'elenco"
+mentre non vuoto(trova(fasi, "codice", codice))
+  avviso "La fase {{codice}} c'è già: «{{trova(fasi, "codice", codice).nome}}»."
+  chiedi codice testo "Codice della fase" obbligatorio formato "^[0-9]{2}$"
+fine
+chiedi nome testo "Nome" obbligatorio massimo 150
+chiedi sottocartella testo "Nome della sottocartella" obbligatorio predefinito "{{codice}}_{{nome}}" massimo 200 aiuto "La cartella in cui vanno i documenti della fase, dentro quella del contratto. Senza barre"
+chiedi descrizione testo_lungo "Che cosa contiene"
+conferma "Aggiungo la fase {{codice}} «{{nome}}», cartella «{{sottocartella}}»?"
+esegui atti.crea_fase corpo {codice: codice, nome: nome, nome_sottocartella: sottocartella, descrizione: descrizione, attiva: vero} come fase
+apri "atti.fasi"
+mostra "Fase {{fase.codice}} {{fase.nome}} aggiunta. La cartella nasce nei contratti quando serve, o con «Crea le cartelle che mancano a un contratto»."
+
+
+procedura atti.fasi.modifica
+titolo "Rinomina o disattiva una fase"
+descrizione "Mostra quanti atti la usano, poi cambia nome, sottocartella o stato. Una fase usata si disattiva, non si elimina."
+pagine atti.fasi
+permesso usa
+durata 2
+
+esegui atti.elenco_fasi parametri {tutte: vero} come fasi
+scegli fase "Quale fase?" da fasi etichetta "{{voce.codice}} {{voce.nome}}" obbligatorio
+esegui bozze.elenco come atti
+imposta usata = lunghezza(filtra(atti, "fase_id", fase.id))
+mostra "Atti che vedi in questa fase: {{usata}}."
+chiedi nome testo "Nome" obbligatorio predefinito fase.nome massimo 150
+chiedi sottocartella testo "Sottocartella" obbligatorio predefinito fase.nome_sottocartella massimo 200 aiuto "Se la cambi, le cartelle già create nei contratti non si rinominano da sole"
+chiedi descrizione testo_lungo "Che cosa contiene" predefinito fase.descrizione
+chiedi attiva si_no "La fase resta in uso?" predefinito fase.attiva aiuto "No: sparisce dalle scelte, ma gli atti che la usano restano"
+se sottocartella != fase.nome_sottocartella
+  avviso "Nei contratti esistenti la cartella resta «{{fase.nome_sottocartella}}»: i file nuovi andranno in «{{sottocartella}}»."
+fine
+conferma "Salvo la fase {{fase.codice}} «{{nome}}»?"
+esegui atti.modifica_fase percorso {fase_id: fase.id} corpo {codice: fase.codice, nome: nome, nome_sottocartella: sottocartella, descrizione: descrizione, ordine: fase.ordine, attiva: attiva} come nuova
+apri "atti.fasi"
+mostra "Fase {{nuova.codice}} {{nuova.nome}} aggiornata."
+
+
+procedura atti.fasi.controllo
+titolo "Controlla fasi, modelli e atti"
+descrizione "Per ogni fase dice quanti modelli e quanti atti ci sono, e segnala le fasi provvisorie o senza modelli."
+pagine atti.fasi
+permesso mostra
+durata 1
+
+esegui atti.elenco_fasi parametri {tutte: vero} come fasi
+esegui modelli.elenco come modelli
+esegui bozze.elenco come atti
+imposta righe = []
+imposta provvisorie = 0
+per ogni f in fasi
+  imposta suoi = 0
+  per ogni m in modelli
+    se contiene(m.classificazione.fasi, f.codice)
+      imposta suoi = suoi + 1
+    fine
+  fine
+  imposta note = []
+  se f.provvisoria
+    imposta provvisorie = provvisorie + 1
+    imposta note = note + ["da confermare"]
+  fine
+  se non f.attiva
+    imposta note = note + ["non in uso"]
+  fine
+  se suoi = 0
+    imposta note = note + ["senza modelli"]
+  fine
+  imposta righe = righe + [{codice: f.codice, nome: f.nome, chi: f.gestione, modelli: suoi, atti: lunghezza(filtra(atti, "fase_id", f.id)), note: unisci(note, ", ")}]
+fine
+tabella righe titolo "Fasi" colonne {"Codice": "codice", "Fase": "nome", "Chi la segue": "chi", "Modelli": "modelli", "Atti": "atti", "Note": "note"}
+mostra "{{lunghezza(fasi)}} fasi, {{provvisorie}} ancora da confermare."
+se provvisorie > 0
+  mostra "Se l'elenco va bene l'amministratore usa «Rendi definitivo l'elenco delle fasi»."
+fine
+
+
+procedura atti.fasi.conferma
+titolo "Rendi definitivo l'elenco delle fasi"
+descrizione "Mostra le fasi ancora provvisorie e, se vanno bene, le conferma tutte insieme."
+pagine atti.fasi
+permesso usa
+durata 1
+
+esegui atti.elenco_fasi parametri {tutte: vero} come fasi
+imposta provvisorie = filtra(fasi, "provvisoria", vero)
+se vuoto(provvisorie)
+  termina "Le {{lunghezza(fasi)}} fasi sono già definitive."
+fine
+tabella provvisorie titolo "Fasi da confermare" colonne {"Codice": "codice", "Fase": "nome", "Sottocartella": "nome_sottocartella", "Contenuto": "descrizione"}
+esegui atti.conferma_fasi come fatte
+apri "atti.fasi"
+mostra "{{lunghezza(provvisorie)}} fasi confermate."

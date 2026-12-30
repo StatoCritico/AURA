@@ -37,6 +37,7 @@ from common.mcp_server.protocollo import ErroreStrumento
 from common.dati_ente.db import colonne_tabella
 from common.dati_ente.modelli import Comune, Sede
 from common.dati_ente.scrittura import seleziona
+from common.patrimonio.in_costruzione import SUFFISSO, esclusioni, segnata
 
 log = logging.getLogger("mcp_energia")
 
@@ -124,7 +125,7 @@ def _campi(tabella: str, o: Any, sedi: dict[int, Sede], impianti: dict[int, str]
 
 
 def _nome_sede(s: Sede | None) -> str:
-    return f"{s.codice} – {s.denominazione}" if s else "(sede non trovata)"
+    return f"{s.codice} – {s.denominazione}{SUFFISSO if segnata(s) else ''}" if s else "(sede non trovata)"
 
 
 async def _sedi(db: AsyncSession) -> dict[int, Sede]:
@@ -172,7 +173,8 @@ async def cerca_sedi(db: AsyncSession, amb: Ambito, args: dict[str, Any]) -> dic
         testo = f"{s.codice} {s.denominazione} {s.indirizzo or ''} {comune or ''}".upper()
         if all(p in testo for p in parole):
             righe.append({"codice": s.codice, "denominazione": s.denominazione, "tipo": s.tipo, "indirizzo": s.indirizzo, "comune": comune,
-                          "superficie_interna_mq": _valore(s.superficie_interna_mq), "dismessa": bool(s.dismessa)})  # fmt: skip
+                          "superficie_interna_mq": _valore(s.superficie_interna_mq), "dismessa": bool(s.dismessa),
+                          "in_costruzione": segnata(s)})  # fmt: skip
     avvisi: list[str] = []
     return _risposta(amb, avvisi, totale=len(righe), sedi=_limita(righe, avvisi))
 
@@ -299,14 +301,17 @@ async def copertura_certificazioni(db: AsyncSession, amb: Ambito, args: dict[str
     if not hasattr(edifici, "copertura"):
         raise ArchivioAssente("La copertura di APE e diagnosi non è ancora disponibile in questa installazione di AURA")
     righe, conteggi = [], defaultdict(int)
-    for r in await edifici.copertura(db, tipo):
+    es = await esclusioni(db)
+    for r in await edifici.copertura(db, tipo, es=es):
         conteggi[f"obbligo {r['obbligo']}: {r['stato']}".replace("_", " ")] += 1
         if (args.get("obbligo") and r["obbligo"] != args["obbligo"]) or (args.get("solo_da_fare") and r["stato"] in _A_POSTO):
             continue
         righe.append({k: _valore(r.get(k)) for k in ("codice", "denominazione", "superficie_mq", "superficie_tipo", "obbligo", "stato", "numero",
                                                      "data_redazione", "data_scadenza")})  # fmt: skip
     avvisi = ["L'obbligo segue le soglie dell'ufficio sulla superficie interna o, se manca, su quella lorda (superficie_tipo dice quale); "
-              "senza superficie è da verificare. I codici di 7 caratteri sono padiglioni autonomi, valutati a parte dalla sede."]
+              "senza superficie è da verificare. I codici con 3 caratteri dopo quello della sede sono padiglioni autonomi, valutati a parte."]
+    if fuori := es.come_dict()["testo"]:
+        avvisi.append(f"{fuori}: l'obbligo comincia con l'uso dell'edificio.")
     if tipo == "diagnosi":
         avvisi.append("La diagnosi non scade: «oltre_10_anni» segnala soltanto quelle fatte da più di 10 anni.")
     return _risposta(amb, avvisi, tipo=tipo, conteggi=dict(conteggi), totale=len(righe), sedi=_limita(righe, avvisi))
@@ -389,7 +394,7 @@ STRUMENTI = [
                                   "description": "Predefinito: l'ultimo anno disponibile."},
                          "dettaglio": {"type": "string", "enum": ["vettore", "sede", "contatore", "mese"],
                                        "description": "Livello del risultato (predefinito: vettore)."}}), consumi),
-    Definizione("copertura_certificazioni", "Copertura di APE e diagnosi", "Per ogni edificio non dismesso: obbligo di APE o diagnosi secondo "
+    Definizione("copertura_certificazioni", "Copertura di APE e diagnosi", "Per ogni edificio in uso (non dismesso né in costruzione): obbligo di APE o diagnosi secondo "
                 "la superficie (interna o, se manca, lorda), documenti presenti o mancanti; APE scaduti o in scadenza entro 12 mesi. "
                 "Le diagnosi non scadono: quelle con più di 10 anni sono solo segnalate (oltre_10_anni).",
                 _schema({"tipo": {"type": "string", "enum": ["ape", "diagnosi"], "description": "Predefinito: ape."},

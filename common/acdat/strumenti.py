@@ -27,6 +27,7 @@ from common.acdat.cliente import schermo
 from common.bim.modelli import BimSegnalazione
 from common.bim.strumenti import AVVISO_PERSONE, Ambito, Definizione, _senza_persone, risposta
 from common.mcp_server.protocollo import ErroreStrumento
+from common.patrimonio.in_costruzione import SUFFISSO, segnata
 
 MASSIMO, PREDEFINITO = 100, 25
 COPIA = "Dati copiati in AURA all'ultimo allineamento: nell'ACDat può essere cambiato qualcosa dopo."
@@ -104,7 +105,7 @@ async def _sedi(amb: Ambito, ids: set[int | None]) -> dict[int, str]:
     from common.dati_ente.scrittura import seleziona
 
     q = (await seleziona(amb.dbn, Sede, anche_chiusi=True)).where(Sede.id.in_(ids))
-    return {s.id: f"{s.codice} – {s.denominazione}" for s in (await amb.dbn.scalars(q)).all()}
+    return {s.id: f"{s.codice} – {s.denominazione}{SUFFISSO if segnata(s) else ''}" for s in (await amb.dbn.scalars(q)).all()}
 
 
 def _documento(d: M.AcdatDocumento, nome: str | None) -> dict[str, Any]:

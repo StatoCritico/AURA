@@ -20,7 +20,7 @@ Le password e le chiavi non si mandano mai in chat.
 
 ## Parte A – La fa Claude
 
-Controlla che v1 su GitHub sia ancora **c0f846d** (Computo), pubblica, riallinea `pj\AURA` e ti dà il codice nuovo.
+Fatta il 30/12/2026: v1 = **86bbfc0**.
 
 ---
 
@@ -38,7 +38,6 @@ cd /srv/aura && sudo git --no-pager log --oneline -1
 sudo docker exec -i nocobase-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -N aura' <<< "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='aura' AND TABLE_NAME IN ('bim_modelli','bim_versioni','bim_segnalazioni','bim_esiti_stato');"; sudo grep -E '^BIM_URL=' .env
 ```
 - **Esito giusto:** `4`, poi la riga `BIM_URL=` con un indirizzo. L'avviso sulla password si ignora.
-- **Se l'indirizzo è** `http://bim:8080` il servizio sta su datitec: ti servirà il **percorso 2** della parte C. Se c'è il nome di app-ai, il **percorso 1**.
 - **Se vedi un numero diverso da 4 o nessun indirizzo:** fermati: prima va fatta `2026-12-24_bim.md`.
 
 **B.3 C'è spazio e memoria?**
@@ -48,18 +47,23 @@ free -h; df -h /var/lib/docker
 - **Esito giusto:** almeno **8 GB** liberi sul disco di Docker (il worker cresce di circa 120 MB).
 - **Se va male:** `sudo docker image prune -f` toglie solo le immagini senza nome; poi ripeti.
 
-**B.4 Copia di sicurezza del database**
+**B.4 Copia di sicurezza del database**, in `/srv/aura-copie` (la cartella personale ha poco spazio). Un comando per volta:
 ```bash
-sudo mkdir -p /srv/aura-copie && sudo docker exec nocobase-mysql-1 sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --triggers aura' | gzip | sudo tee /srv/aura-copie/aura_prima_bim2.sql.gz > /dev/null; sudo ls -lh /srv/aura-copie/aura_prima_bim2.sql.gz; sudo gzip -t /srv/aura-copie/aura_prima_bim2.sql.gz && sudo zcat /srv/aura-copie/aura_prima_bim2.sql.gz | tail -c 60
+rm -f ~/aura_prima_bim2.sql.gz; sudo install -d -m 700 -o "$USER" /srv/aura-copie; df -h ~ /srv/aura-copie; ls -lhS ~/*.sql ~/*.sql.gz
 ```
-- **Esito giusto:** un file di qualche MB almeno e, in fondo, `-- Dump completed on …`.
-- **Se manca quella riga:** la copia è a metà: ripeti.
+- **Esito giusto:** la riga di `/srv` ha almeno **5 GB** liberi. L'elenco in fondo sono le copie vecchie: per ora non toccarle.
+- **Se lo spazio è meno:** fermati e mandami il testo.
+```bash
+(set -o pipefail; sudo docker exec nocobase-mysql-1 sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --triggers aura' | gzip > /srv/aura-copie/aura_prima_bim2.sql.gz) && gzip -t /srv/aura-copie/aura_prima_bim2.sql.gz && zcat /srv/aura-copie/aura_prima_bim2.sql.gz | tail -c 60 && ls -lh /srv/aura-copie
+```
+- **Esito giusto:** `-- Dump completed on …` e il file con la sua dimensione. L'avviso sulla password si ignora.
+- **Se manca** `Dump completed` **o leggi** `No space left`: la copia non è valida. Non andare avanti e mandami il testo.
 
 **B.5 Scarica il codice nuovo**
 ```bash
 sudo git pull && sudo git --no-pager log --oneline -1
 ```
-- **Esito giusto:** `Fast-forward`; l'ultima riga inizia con il codice che ti ha dato Claude.
+- **Esito giusto:** `Fast-forward`; l'ultima riga inizia con il codice che ti ha dato Claude (`86bbfc0`).
 - **Se si ferma per** `bim/package.json`: `sudo git checkout bim/package.json bim/package-lock.json`, poi ripeti.
 
 **B.6 Ricostruisci api e worker** (alcuni minuti; AURA intanto funziona). Lascialo finire; se cade SSH rientra e ripeti lo stesso comando.
@@ -116,9 +120,7 @@ sudo docker compose ps --format '{{.Name}} {{.Status}}' && for u in api/v1/ready
 
 ---
 
-## Parte C – Il servizio `bim` (un solo percorso, quello visto in B.2)
-
-### Percorso 1 – su app-ai
+## Parte C – Il servizio `bim` su app-ai
 
 **C.1 Su datitec: prepara la cartella**
 ```bash
@@ -152,29 +154,11 @@ sudo rm -rf /srv/aura-bim/bim && sudo tar -xzf /tmp/aura-bim.tar.gz -C /srv/aura
 cd /srv/aura-bim/deploy/docker && sudo docker compose -f compose.bim.yml build
 ```
 - **Esito giusto:** `Built`: **immagine pronta**, torna a **B.8**.
-- **Se l'errore parla di rete o di** `registry.npmjs.org`: costruiscila su datitec e copiala, come in fondo al percorso 1 di `2026-12-24_bim.md`.
+- **Se l'errore parla di rete o di** `registry.npmjs.org`: costruiscila su datitec e copiala, come in fondo al percorso app-ai di `2026-12-24_bim.md`.
 
 **C.6 Su app-ai: accendilo** (quando lo dice B.10)
 ```bash
 cd /srv/aura-bim/deploy/docker && sudo docker compose -f compose.bim.yml up -d
-```
-- **Esito giusto:** `Started` per `aura-bim`. Torna al comando di B.10.
-
-### Percorso 2 – su datitec
-
-**C.3 Conserva l'immagine di adesso**
-```bash
-sudo docker tag $(sudo docker inspect aura-bim --format '{{.Image}}') aura-bim:prima-bim2 && sudo docker images aura-bim
-```
-**C.5 Costruisci l'immagine**
-```bash
-cd /srv/aura && sudo docker compose --profile bim build bim
-```
-- **Esito giusto:** `Built`: **immagine pronta**, torna a **B.8**.
-
-**C.6 Accendilo** (quando lo dice B.10)
-```bash
-sudo docker compose --profile bim up -d bim
 ```
 - **Esito giusto:** `Started` per `aura-bim`. Torna al comando di B.10.
 
@@ -237,13 +221,9 @@ sudo docker compose build api worker
 ```bash
 sudo docker compose build frontend
 ```
-Il servizio `bim` di prima, percorso 1 (su app-ai):
+Il servizio `bim` di prima, su app-ai:
 ```bash
 cd /srv/aura-bim/deploy/docker && sudo env BIM_IMMAGINE=aura-bim:prima-bim2 docker compose -f compose.bim.yml up -d
-```
-oppure percorso 2 (su datitec):
-```bash
-cd /srv/aura && sudo env BIM_IMMAGINE=aura-bim:prima-bim2 docker compose --profile bim up -d bim
 ```
 Infine su datitec:
 ```bash

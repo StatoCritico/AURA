@@ -1,0 +1,483 @@
+# BIM → Cantiere e BCF: segnalazioni e giornale dei lavori.
+
+procedura bim.segnalazioni.nuova
+titolo "Apri una segnalazione e assegnala"
+descrizione "Chiede sede, contratto, problema, responsabile e scadenza e crea la segnalazione, che poi si esporta in BCF."
+pagine "bim.cantiere#Segnalazioni", bim.cantiere, bim.visualizzatore, bim
+permesso usa
+durata 2
+
+esegui bim.sedi come sedi
+scegli sede "Sede" da sedi etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio
+chiedi titolo testo "Il problema in poche parole" obbligatorio massimo 500 aiuto "Per esempio: tubo dell'acqua contro la trave al primo piano"
+chiedi descrizione testo_lungo "Descrizione" aiuto "Che cosa si è visto e che cosa si chiede di fare"
+scegli tipo "Tipo" da ["Problema", "Interferenza", "Richiesta", "Osservazione", "Errore"] obbligatorio predefinito "Problema"
+scegli priorita "Priorità" da ["Alta", "Media", "Bassa"] predefinito "Media"
+esegui bim.elenco_segnalazioni parametri {sede_id: sede.id} come presenti
+imposta persone = []
+per ogni p in unici(estrai(presenti, "assegnato_a"))
+  se non vuoto(p)
+    imposta persone = persone + [p]
+  fine
+fine
+se vuoto(persone)
+  chiedi assegnato testo "A chi assegnarla" aiuto "Nome o e-mail di chi deve risolverla. Facoltativo"
+altrimenti
+  scegli assegnato "A chi assegnarla" da persone + ["Un'altra persona"] aiuto "Le persone che hanno già segnalazioni in questa sede. Facoltativo"
+  se assegnato = "Un'altra persona"
+    chiedi assegnato testo "Nome o e-mail" obbligatorio massimo 255
+  fine
+fine
+chiedi scadenza data "Da risolvere entro" minimo oggi() predefinito aggiungi_giorni(oggi(), 14)
+esegui patrimonio.voci_contratti come contratti
+scegli contratto_id "Contratto" da contratti.voci valore "id" aiuto "Facoltativo: serve a trovarla insieme al giornale dei lavori"
+esegui bim.elenco_modelli parametri {sede_id: sede.id} come modelli
+imposta pronti = []
+per ogni m in modelli
+  se m.ultima_versione.stato = "pronto"
+    imposta pronti = pronti + [{id: m.ultima_versione.id, titolo: "{{m.titolo}} (v{{m.ultima_versione.numero}})"}]
+  fine
+fine
+imposta versioni = []
+se non vuoto(pronti)
+  scegli versioni "Modelli a cui si riferisce" da pronti valore "id" etichetta "{{voce.titolo}}" multiplo aiuto "Facoltativo"
+fine
+conferma "Apro la segnalazione «{{titolo}}» nella sede {{sede.codice}}?"
+esegui bim.crea_segnalazione corpo {titolo: titolo, descrizione: descrizione, tipo: tipo, priorita: priorita, assegnato_a: assegnato, scadenza: scadenza, sede_id: sede.id, contratto_id: contratto_id, versioni: versioni} come nuova
+apri "bim.cantiere#Segnalazioni"
+mostra "Aperta la segnalazione n. {{nuova.numero}}. Per legarla a un punto del modello, aprila e usa «Apri nel modello»."
+
+
+procedura bim.segnalazioni.importa_bcf
+titolo "Importa le segnalazioni da un file BCF"
+descrizione "Prende il file BCF ricevuto dal progettista o dall'impresa, lo collega a sede e contratto e dice che cosa è nuovo e che cosa è cambiato."
+pagine "bim.cantiere#Segnalazioni", bim.cantiere, bim
+permesso usa
+durata 3
+
+carica bcf "File BCF" tipi "bcfzip, bcf" obbligatorio aiuto "Versione 2.1 o 3.0. Se una segnalazione c'è già, si aggiorna solo se quella del file è più recente"
+esegui bim.sedi come sedi
+scegli sede_id "Sede delle segnalazioni nuove" da sedi valore "id" etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio
+esegui patrimonio.voci_contratti come contratti
+scegli contratto_id "Contratto" da contratti.voci valore "id" aiuto "Facoltativo"
+conferma "Importo le segnalazioni di {{bcf.nome}}?"
+esegui bim.importa_bcf modulo {sede_id: sede_id, contratto_id: contratto_id} file {file: bcf} come esito
+mostra "BCF {{esito.versione}}: {{esito.create}} segnalazioni nuove, {{esito.aggiornate}} aggiornate, {{esito.invariate}} già uguali."
+per ogni a in esito.avvisi
+  avviso "{{a}}"
+fine
+apri "bim.cantiere#Segnalazioni"
+se vuoto(esito.segnalazioni)
+  termina "Il file non ha segnalazioni."
+fine
+esegui bim.elenco_segnalazioni parametri {id: unisci(esito.segnalazioni, ",")} come importate
+tabella importate titolo "Segnalazioni del file" colonne {"N.": "numero", "Titolo": "titolo", "Tipo": "tipo", "Stato": "stato", "Priorità": "priorita", "Assegnata a": "assegnato_a", "Scadenza": "scadenza"}
+
+
+procedura bim.segnalazioni.esporta_bcf
+titolo "Prepara il file BCF da mandare al progettista"
+descrizione "Sceglie le segnalazioni per sede, stato e responsabile e prepara il file BCF nella versione che serve a chi lo riceve."
+pagine "bim.cantiere#Segnalazioni", bim.cantiere
+permesso usa
+durata 2
+
+esegui bim.elenco_segnalazioni come tutte
+se vuoto(tutte)
+  termina "Non ci sono segnalazioni da esportare."
+fine
+esegui bim.sedi come sedi
+imposta con_segnalazioni = []
+per ogni s in sedi
+  imposta n = lunghezza(filtra(tutte, "sede_id", s.id))
+  se n > 0
+    imposta con_segnalazioni = con_segnalazioni + [{id: s.id, codice: s.codice, etichetta: "{{s.codice}} – {{s.nome}} ({{n}})"}]
+  fine
+fine
+imposta scelte = tutte
+se non vuoto(con_segnalazioni)
+  scegli sede "Sede" da con_segnalazioni aiuto "Vuoto: tutte le sedi"
+  se sede != nullo
+    imposta scelte = filtra(tutte, "sede_id", sede.id)
+  fine
+fine
+imposta aperte = []
+per ogni s in scelte
+  se s.stato != "Chiusa" e s.stato != "Risolta"
+    imposta aperte = aperte + [s]
+  fine
+fine
+scegli da_mandare "Segnalazioni da mettere nel file" da scelte etichetta "n. {{voce.numero}} – {{voce.titolo}} ({{voce.stato}}, {{se_vuoto(voce.assegnato_a, "non assegnata")}})" multiplo obbligatorio predefinito aperte aiuto "Sono già scelte quelle ancora aperte"
+scegli versione "Versione del BCF" da [{nome: "2.1", etichetta: "2.1 (la più diffusa)"}, {nome: "3.0", etichetta: "3.0"}] valore "nome" obbligatorio predefinito "2.1" aiuto "Se non sai quale legge il programma di chi lo riceve, scegli 2.1"
+esegui bim.esporta_bcf parametri {versione: versione, id: unisci(estrai(da_mandare, "id"), ",")} come bcf
+scarica bcf "Segnalazioni BCF {{data_it(oggi())}}"
+mostra "{{lunghezza(da_mandare)}} segnalazioni nel file, con viste e commenti. Quando torna indietro importalo con «Importa le segnalazioni da un file BCF»."
+
+
+procedura bim.segnalazioni.scadute
+titolo "Sollecita le segnalazioni scadute"
+descrizione "Elenca quelle scadute o in scadenza, senza responsabile o ferme da tempo, e sposta la scadenza con un commento."
+pagine bim.cantiere, "bim.cantiere#Segnalazioni", bim
+permesso usa
+durata 3
+
+esegui bim.elenco_segnalazioni come tutte
+imposta da_vedere = []
+imposta aperte = 0
+per ogni s in tutte
+  se s.stato != "Chiusa" e s.stato != "Risolta"
+    imposta aperte = aperte + 1
+    imposta note = []
+    se non vuoto(s.scadenza)
+      imposta giorni = giorni_fra(oggi(), s.scadenza)
+      se giorni < 0
+        imposta note = note + ["scaduta da {{0 - giorni}} giorni"]
+      altrimenti se giorni <= 7
+        imposta note = note + ["scade fra {{giorni}} giorni"]
+      fine
+    fine
+    se vuoto(s.assegnato_a)
+      imposta note = note + ["non assegnata"]
+    fine
+    se giorni_fra(se_vuoto(s.aggiornato_il, s.creato_il), oggi()) > 30
+      imposta note = note + ["ferma da più di 30 giorni"]
+    fine
+    se non vuoto(note)
+      imposta da_vedere = da_vedere + [{id: s.id, numero: s.numero, titolo: s.titolo, chi: s.assegnato_a, scadenza: s.scadenza, nota: unisci(note, ", ")}]
+    fine
+  fine
+fine
+se vuoto(da_vedere)
+  termina "Tutto in ordine: {{aperte}} segnalazioni aperte, nessuna scaduta."
+fine
+tabella da_vedere titolo "Segnalazioni da sollecitare" colonne {"N.": "numero", "Titolo": "titolo", "Assegnata a": "chi", "Scadenza": "scadenza", "Perché": "nota"}
+apri "bim.cantiere#Segnalazioni"
+scegli scelte "Quali vuoi aggiornare?" da da_vedere etichetta "n. {{voce.numero}} – {{voce.titolo}}: {{voce.nota}}" multiplo aiuto "Avranno la stessa scadenza e lo stesso commento"
+se vuoto(scelte)
+  termina "Non è cambiato niente: l'elenco si scarica dalla tabella."
+fine
+chiedi scadenza data "Nuova scadenza" obbligatorio minimo oggi() predefinito aggiungi_giorni(oggi(), 7)
+chiedi assegnato testo "A chi assegnarle" aiuto "Vuoto: restano a chi le ha già"
+chiedi commento testo_lungo "Commento" obbligatorio predefinito "Sollecito del {{data_it(oggi())}}: risolvere entro il {{data_it(scadenza)}}."
+conferma "Aggiorno {{lunghezza(scelte)}} segnalazioni? Il sollecito resta come commento: chi segue la segnalazione riceve l'avviso di AURA, se non l'ha spento."
+per ogni s in scelte
+  se vuoto(assegnato)
+    esegui bim.modifica_segnalazione percorso {id_: s.id} corpo {scadenza: scadenza}
+  altrimenti
+    esegui bim.modifica_segnalazione percorso {id_: s.id} corpo {scadenza: scadenza, assegnato_a: assegnato}
+  fine
+  esegui bim.commenta percorso {id_: s.id} corpo {testo: commento}
+fine
+mostra "{{lunghezza(scelte)}} segnalazioni aggiornate. Per scrivere a qualcuno in particolare usa «Trasforma un tuo commento in un'e-mail»."
+
+
+procedura bim.segnalazioni.email
+titolo "Trasforma un tuo commento in un'e-mail"
+descrizione "Scegli la segnalazione e uno dei tuoi commenti, o scrivine uno nuovo: AURA mostra l'e-mail pronta e la manda all'assegnatario o alle persone che indichi, dopo la tua conferma."
+pagine "bim.cantiere#Segnalazioni", bim.cantiere
+permesso usa
+durata 2
+
+esegui bim.elenco_segnalazioni come tutte
+se vuoto(tutte)
+  termina "Non ci sono segnalazioni."
+fine
+scegli s "Segnalazione" da tutte etichetta "n. {{voce.numero}} – {{voce.titolo}} ({{voce.stato}}, {{se_vuoto(voce.assegnato_a, "non assegnata")}})" obbligatorio
+esegui bim.leggi_segnalazione percorso {id_: s.id} come intera
+imposta miei = filtra(intera.commenti, "mio", vero)
+imposta commento = nullo
+se non vuoto(miei)
+  scegli commento "Quale tuo commento?" da miei etichetta "{{data_it(voce.data)}} – {{voce.testo}}" predefinito ultimo(miei) aiuto "Nessuna scelta: ne scrivi uno nuovo. I commenti degli altri li può inviare solo chi li ha scritti"
+fine
+se vuoto(commento)
+  chiedi testo_commento testo_lungo "Scrivi il commento" obbligatorio aiuto "Resta anche nella segnalazione"
+  esegui bim.commenta percorso {id_: s.id} corpo {testo: testo_commento} come commento
+fine
+esegui bim_flussi.commento_email percorso {id_: s.id, commento_id: commento.id} corpo {} come bozza
+se non bozza.posta
+  apri "bim.cantiere#Segnalazioni"
+  termina "Il commento è nella segnalazione, ma la posta in uscita dell'ente non è configurata: l'e-mail non può partire."
+fine
+imposta a_chi = bozza.destinatari
+conferma "Va all'assegnatario ({{se_vuoto(unisci(estrai(a_chi, "nome"), ", "), "nessun utente di AURA")}}). Vuoi aggiungere altre persone?" come altre
+mentre altre
+  chiedi cerca testo "Cerca una persona" obbligatorio aiuto "Nome, nome utente o ufficio"
+  esegui bim_flussi.utenti parametri {q: cerca} come trovati
+  se vuoto(trovati)
+    avviso "Nessun utente di AURA per «{{cerca}}»."
+  altrimenti
+    scegli persone "Persone" da trovati etichetta "{{voce.nome}} {{voce.ufficio}}" multiplo
+    imposta a_chi = a_chi + se_vuoto(persone, [])
+  fine
+  conferma "Destinatari: {{se_vuoto(unisci(unici(estrai(a_chi, "nome")), ", "), "nessuno")}}. Ne aggiungi altri?" come altre
+fine
+se vuoto(a_chi)
+  termina "Nessun destinatario: il commento resta nella segnalazione."
+fine
+esegui bim_flussi.commento_email percorso {id_: s.id, commento_id: commento.id} corpo {destinatari: unici(estrai(a_chi, "id"))} come bozza
+tabella bozza.destinatari titolo "Destinatari" colonne {"Nome": "nome", "E-mail": "email", "Problema": "problema"}
+imposta buoni = []
+per ogni x in bozza.destinatari
+  se vuoto(x.problema)
+    imposta buoni = buoni + [x.id]
+  fine
+fine
+se vuoto(buoni)
+  termina "Nessuno dei destinatari ha un indirizzo e-mail in AURA: il commento resta nella segnalazione."
+fine
+mostra "Oggetto: {{bozza.oggetto}}"
+mostra bozza.testo
+esegui bim_flussi.commento_email percorso {id_: s.id, commento_id: commento.id} corpo {destinatari: buoni, conferma: vero} come fatto
+apri "bim.cantiere#Segnalazioni"
+mostra "E-mail in partenza per {{unisci(estrai(fatto.destinatari, "nome"), ", ")}}: la traccia è nello storico della segnalazione n. {{s.numero}}."
+
+
+procedura bim.segnalazioni.cambia_stato
+titolo "Chiudi o riapri più segnalazioni insieme"
+descrizione "Dopo un sopralluogo o una riunione cambia lo stato delle segnalazioni scelte e scrive in ognuna il motivo."
+pagine "bim.cantiere#Segnalazioni", bim.cantiere
+permesso usa
+durata 2
+
+scegli da_stato "Stato di adesso" da ["Aperta", "In corso", "Risolta", "Chiusa"] obbligatorio predefinito "Aperta"
+esegui bim.elenco_segnalazioni parametri {stato: da_stato} come elenco
+se vuoto(elenco)
+  termina "Nessuna segnalazione è nello stato «{{da_stato}}»."
+fine
+scegli scelte "Segnalazioni" da elenco etichetta "n. {{voce.numero}} – {{voce.titolo}} ({{se_vuoto(voce.assegnato_a, "non assegnata")}})" multiplo obbligatorio
+scegli stato "Nuovo stato" da ["Aperta", "In corso", "Risolta", "Chiusa"] obbligatorio predefinito "Risolta"
+chiedi motivo testo_lungo "Motivo" obbligatorio aiuto "Per esempio: verificato in sopralluogo, tubo spostato"
+conferma "Porto {{lunghezza(scelte)}} segnalazioni da «{{da_stato}}» a «{{stato}}»?"
+per ogni s in scelte
+  esegui bim.modifica_segnalazione percorso {id_: s.id} corpo {stato: stato}
+  esegui bim.commenta percorso {id_: s.id} corpo {testo: motivo}
+fine
+apri "bim.cantiere#Segnalazioni"
+mostra "{{lunghezza(scelte)}} segnalazioni ora sono «{{stato}}»."
+
+
+procedura bim.giornale.pagina
+titolo "Compila la pagina di oggi del giornale dei lavori"
+descrizione "Riprende operai e mezzi dell'ultima pagina, chiede tempo, lavorazioni e disposizioni e prepara la bozza da chiudere."
+pagine "bim.cantiere#Giornale dei lavori", bim.cantiere, bim
+permesso usa
+durata 5
+
+apri "bim.cantiere#Giornale dei lavori"
+esegui patrimonio.voci_contratti come contratti
+scegli contratto "Contratto" da contratti.voci obbligatorio
+chiedi giorno data "Giorno" obbligatorio predefinito oggi() massimo oggi()
+esegui bim.elenco_giornale parametri {contratto_id: contratto.id, dal: giorno, al: giorno} come uguali
+se non vuoto(uguali)
+  termina "La pagina del {{data_it(giorno)}} c'è già (n. {{uguali[0].progressivo}}, {{uguali[0].stato}}): aprila dal calendario per completarla o rettificarla."
+fine
+esegui bim.proposta_giornale parametri {contratto_id: contratto.id, data: giorno} come proposta
+
+# operai
+imposta operai = []
+se non vuoto(proposta.operai)
+  tabella proposta.operai titolo "Operai della pagina {{proposta.da_pagina}} del {{data_it(proposta.da_data)}}" colonne {"Impresa": "impresa", "Qualifica": "qualifica", "Numero": "numero"}
+  conferma "Gli operai sono gli stessi?" come stessi
+  se stessi
+    imposta operai = proposta.operai
+  fine
+fine
+chiedi altri si_no "Aggiungo operai?" predefinito vuoto(operai) aiuto "Rispondi no se oggi non ha lavorato nessuno"
+mentre altri
+  chiedi impresa testo "Impresa" massimo 255 predefinito primo(operai).impresa
+  chiedi qualifica testo "Qualifica" obbligatorio massimo 255 aiuto "Per esempio: muratore, elettricista, operaio comune"
+  chiedi quanti numero "Quanti" obbligatorio predefinito 1 minimo 1 massimo 9999
+  imposta operai = operai + [{impresa: impresa, qualifica: qualifica, numero: intero(quanti)}]
+  chiedi altri si_no "Un'altra qualifica?" predefinito falso
+fine
+
+# mezzi
+imposta mezzi = []
+se non vuoto(proposta.mezzi)
+  scegli mezzi "Mezzi e attrezzature ancora in cantiere" da proposta.mezzi etichetta "{{voce.numero}} {{voce.descrizione}} {{se_vuoto(voce.impresa, "")}}" multiplo predefinito proposta.mezzi
+fine
+chiedi nuovi_mezzi testo "Altri mezzi" aiuto "Separati da virgola, per esempio: gru, escavatore. Facoltativo"
+per ogni n in dividi(se_vuoto(nuovi_mezzi, ""), ",")
+  se non vuoto(n)
+    imposta mezzi = mezzi + [{descrizione: spazi(n), numero: 1}]
+  fine
+fine
+
+# lavorazioni
+imposta lavorazioni = []
+chiedi lavori si_no "Ci sono state lavorazioni?" predefinito vero
+mentre lavori
+  chiedi testo_lavoro testo_lungo "Lavorazione" obbligatorio aiuto "Che cosa si è fatto e come procede"
+  chiedi luogo testo "Dove" massimo 255 aiuto "Piano, locale o zona. Facoltativo"
+  imposta lavorazioni = lavorazioni + [{testo: testo_lavoro, luogo: luogo}]
+  chiedi lavori si_no "Un'altra lavorazione?" predefinito falso
+fine
+
+scegli meteo "Tempo" da ["Sereno", "Nuvoloso", "Pioggia", "Neve", "Vento forte", "Nebbia"] obbligatorio
+chiedi minima numero "Temperatura minima (°C)" minimo -60 massimo 60
+chiedi massima numero "Temperatura massima (°C)" minimo se_vuoto(minima, -60) massimo 60
+chiedi forniture testo_lungo "Materiali arrivati" aiuto "Con il documento di trasporto o la fattura. Facoltativo"
+chiedi disposizioni testo_lungo "Disposizioni e ordini di servizio" aiuto "Del RUP o del direttore dei lavori. Facoltativo"
+chiedi osservazioni testo_lungo "Osservazioni" aiuto "Se non ci sono state lavorazioni, scrivi qui perché" 
+chiedi compilato_da testo "Chi compila" obbligatorio predefinito proposta.compilato_da massimo 255
+scegli ruolo "In qualità di" da [{nome: "direttore_lavori", etichetta: "Direttore dei lavori"}, {nome: "direttore_operativo", etichetta: "Direttore operativo"}, {nome: "ispettore_cantiere", etichetta: "Ispettore di cantiere"}] valore "nome" obbligatorio predefinito proposta.ruolo_compilatore
+conferma "Creo la pagina del {{data_it(giorno)}}: {{somma(operai, "numero")}} operai, {{lunghezza(mezzi)}} mezzi, {{lunghezza(lavorazioni)}} lavorazioni?"
+esegui bim.nuova_pagina corpo {contratto_id: contratto.id, data: giorno, sede_id: proposta.sede_id, meteo: meteo, temperatura_min: minima, temperatura_max: massima, operai: operai, mezzi: mezzi, lavorazioni: lavorazioni, forniture: forniture, disposizioni: disposizioni, osservazioni: osservazioni, compilato_da: compilato_da, ruolo_compilatore: ruolo} come pagina
+
+carica foto "Foto o documenti da allegare" tipi "jpg, jpeg, png, webp, pdf, docx, xlsx, odt, ods" multiplo aiuto "Facoltativo"
+per ogni f in foto
+  esegui bim.nuovo_allegato percorso {id_: pagina.id} file {file: f}
+fine
+per ogni a in pagina.avvisi
+  avviso "{{a}}"
+fine
+se non vuoto(pagina.da_completare)
+  avviso "Per chiudere la pagina manca ancora: {{unisci(pagina.da_completare, "; ")}}."
+fine
+apri "bim.cantiere#Giornale dei lavori"
+istruzione "La pagina n. {{pagina.progressivo}} è in bozza. Scegli il contratto {{contratto.etichetta}}, apri il giorno {{data_it(giorno)}}, rileggi e premi «Chiudi pagina»: da quel momento non si modifica più, si può solo rettificare. Se vuoi chiuderla più tardi premi «Fatto»."
+esegui bim.leggi_pagina percorso {id_: pagina.id} come pagina
+se pagina.stato = "bozza"
+  avviso "La pagina n. {{pagina.progressivo}} è ancora in bozza."
+altrimenti
+  mostra "La pagina n. {{pagina.progressivo}} è chiusa."
+fine
+
+
+procedura bim.giornale.controllo
+titolo "Che cosa manca al giornale dei lavori"
+descrizione "Trova i giorni di lavoro senza pagina, le bozze da chiudere e le pagine dei delegati che il direttore dei lavori deve ancora verificare."
+pagine "bim.cantiere#Giornale dei lavori", bim.cantiere
+permesso mostra
+durata 1
+
+esegui patrimonio.voci_contratti come contratti
+scegli contratto "Contratto" da contratti.voci obbligatorio
+esegui bim.elenco_giornale parametri {contratto_id: contratto.id} come pagine
+se vuoto(pagine)
+  termina "Il giornale di {{contratto.etichetta}} non ha ancora pagine."
+fine
+chiedi dal data "Dal" obbligatorio predefinito massimo(minimo(estrai(pagine, "data")), aggiungi_giorni(oggi(), -30))
+chiedi al data "Al" obbligatorio predefinito oggi() massimo oggi()
+chiedi sabato si_no "Si lavora anche il sabato?" predefinito falso
+imposta mancano = []
+imposta g = dal
+mentre g <= al
+  # il 5 gennaio 1970 era un lunedì
+  imposta n = giorni_fra("1970-01-05", g)
+  imposta giorno_settimana = n - intero(n / 7) * 7
+  se giorno_settimana < 5 o (sabato e giorno_settimana = 5)
+    se trova(pagine, "data", g) = nullo
+      imposta mancano = mancano + [{giorno: g, nome: ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"][giorno_settimana]}]
+    fine
+  fine
+  imposta g = aggiungi_giorni(g, 1)
+fine
+se vuoto(mancano)
+  mostra "Nessun giorno di lavoro senza pagina."
+altrimenti
+  tabella mancano titolo "Giorni senza pagina (togli festivi e sospensioni)" colonne {"Giorno": "giorno", "": "nome"}
+fine
+imposta bozze = filtra(pagine, "stato", "bozza")
+se non vuoto(bozze)
+  tabella bozze titolo "Bozze da chiudere" colonne {"Pagina": "progressivo", "Giorno": "data", "Compilata da": "creato_da", "Rettifica di una pagina chiusa": "motivo_rettifica"}
+fine
+imposta da_verificare = filtra(pagine, "da_verificare_dl", vero)
+se non vuoto(da_verificare)
+  tabella da_verificare titolo "Da verificare dal direttore dei lavori" colonne {"Pagina": "progressivo", "Giorno": "data", "Compilata da": "compilato_da", "Chiusa il": "chiuso_il"}
+fine
+apri "bim.cantiere#Giornale dei lavori"
+mostra "{{lunghezza(pagine)}} pagine: {{lunghezza(mancano)}} giorni da spiegare, {{lunghezza(bozze)}} bozze, {{lunghezza(da_verificare)}} da verificare."
+
+
+procedura bim.giornale.scarica
+titolo "Scarica il giornale dei lavori per la contabilità"
+descrizione "Prepara il giornale del periodo scelto in PDF da firmare o in Word, e avvisa se ci sono ancora bozze."
+pagine "bim.cantiere#Giornale dei lavori", bim.cantiere
+permesso usa
+durata 2
+
+esegui patrimonio.voci_contratti come contratti
+scegli contratto "Contratto" da contratti.voci obbligatorio
+esegui bim.elenco_giornale parametri {contratto_id: contratto.id} come pagine
+se vuoto(pagine)
+  termina "Il giornale di {{contratto.etichetta}} non ha ancora pagine."
+fine
+chiedi dal data "Dal" obbligatorio predefinito minimo(estrai(pagine, "data"))
+chiedi al data "Al" obbligatorio predefinito massimo(estrai(pagine, "data")) minimo dal
+esegui bim.elenco_giornale parametri {contratto_id: contratto.id, dal: dal, al: al} come nel_periodo
+imposta bozze = filtra(nel_periodo, "stato", "bozza")
+imposta solo_chiuse = falso
+se vuoto(nel_periodo)
+  termina "Nessuna pagina dal {{data_it(dal)}} al {{data_it(al)}}."
+fine
+se non vuoto(bozze)
+  tabella bozze titolo "Pagine ancora in bozza" colonne {"Pagina": "progressivo", "Giorno": "data", "Compilata da": "creato_da"}
+  chiedi solo_chiuse si_no "Lascio fuori le {{lunghezza(bozze)}} bozze?" predefinito vero aiuto "Se le tieni, nel documento sono segnate come bozze"
+fine
+se solo_chiuse e lunghezza(bozze) = lunghezza(nel_periodo)
+  termina "Nel periodo ci sono solo bozze: chiudile prima di scaricare il giornale."
+fine
+scegli formato "Formato" da [{nome: "pdf", etichetta: "PDF"}, {nome: "docx", etichetta: "Word"}] valore "nome" obbligatorio predefinito "pdf"
+esegui bim.esporta_giornale parametri {contratto_id: contratto.id, dal: dal, al: al, formato: formato, solo_chiuse: solo_chiuse} come documento
+scarica documento
+mostra "Giornale dal {{data_it(dal)}} al {{data_it(al)}} pronto. La firma si mette sul documento scaricato."
+
+
+procedura bim.giornale.rettifica
+titolo "Rettifica una pagina già chiusa"
+descrizione "La pagina chiusa resta com'è: si apre una pagina nuova con lo stesso contenuto e il motivo, da correggere e chiudere."
+pagine "bim.cantiere#Giornale dei lavori"
+permesso usa
+durata 3
+
+esegui patrimonio.voci_contratti come contratti
+scegli contratto "Contratto" da contratti.voci obbligatorio
+esegui bim.elenco_giornale parametri {contratto_id: contratto.id} come pagine
+imposta chiuse = filtra(pagine, "stato", "chiuso")
+se vuoto(chiuse)
+  termina "Nessuna pagina chiusa: le bozze si modificano direttamente."
+fine
+scegli pagina "Pagina da rettificare" da chiuse etichetta "n. {{voce.progressivo}} del {{data_it(voce.data)}}" obbligatorio
+chiedi motivo testo_lungo "Motivo della rettifica" obbligatorio minimo 3 massimo 5000
+esegui bim.rettifica_pagina percorso {id_: pagina.id} corpo {motivo: motivo} come nuova
+chiedi osservazioni testo_lungo "Osservazioni corrette" predefinito nuova.osservazioni aiuto "Operai, mezzi e lavorazioni si correggono nella pagina"
+esegui bim.modifica_pagina percorso {id_: nuova.id} corpo {osservazioni: osservazioni}
+apri "bim.cantiere#Giornale dei lavori"
+istruzione "Scegli il contratto {{contratto.etichetta}} e apri la pagina n. {{nuova.progressivo}} (rettifica della n. {{pagina.progressivo}}). Correggi quello che serve e premi «Chiudi pagina»."
+mostra "Rettifica n. {{nuova.progressivo}} preparata: la pagina n. {{pagina.progressivo}} resta nel giornale con il rimando."
+
+
+procedura bim.giornale.allegati
+titolo "Allega foto e documenti a una bozza del giornale"
+descrizione "Carica in una volta tutte le foto della giornata nella pagina ancora in bozza."
+pagine "bim.cantiere#Giornale dei lavori"
+permesso usa
+durata 2
+
+esegui bim.elenco_giornale come pagine
+imposta bozze = filtra(pagine, "stato", "bozza")
+se vuoto(bozze)
+  termina "Nessuna pagina in bozza: a una pagina chiusa non si aggiungono allegati, si fa una rettifica."
+fine
+esegui patrimonio.voci_contratti come contratti
+imposta voci = []
+per ogni p in bozze
+  imposta voci = voci + [{id: p.id, etichetta: "{{data_it(p.data)}} – n. {{p.progressivo}}, {{trova(contratti.voci, "id", p.contratto_id).etichetta}} ({{lunghezza(p.allegati)}} allegati)"}]
+fine
+scegli pagina "Pagina" da voci obbligatorio
+carica foto "Foto o documenti" tipi "jpg, jpeg, png, webp, pdf, docx, xlsx, odt, ods" multiplo obbligatorio
+imposta scartati = []
+imposta presi = 0
+per ogni f in foto
+  prova
+    esegui bim.nuovo_allegato percorso {id_: pagina.id} file {file: f}
+    imposta presi = presi + 1
+  se errore
+    imposta scartati = scartati + [{nome: f.nome, motivo: errore.messaggio}]
+  fine
+fine
+se non vuoto(scartati)
+  tabella scartati titolo "File non presi" colonne {"File": "nome", "Motivo": "motivo"}
+fine
+apri "bim.cantiere#Giornale dei lavori"
+mostra "{{presi}} file allegati alla pagina del {{pagina.etichetta}}."

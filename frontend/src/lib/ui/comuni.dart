@@ -13,10 +13,14 @@ import 'chat_ai.dart' show ChatAi, PulsanteChatAi, StatoChatAi;
 import 'colori_voci.dart';
 import 'crediti.dart';
 import 'guida.dart';
+import 'pagina_aperta.dart' show SegnaSchede;
 import 'permessi.dart';
+import 'procedure/pulsante_procedure.dart' show PulsanteProcedure;
+import 'procedure/stato_procedure.dart' show Procedure, StatoProcedure;
 
 export 'guida.dart'
     show Guida, MarcaGuida, ModalitaGuida, TestoGuida, apriGuida, guidaDi, guidaVoce, ritardoSuggerimento, suggerimentoDi;
+export 'pagina_aperta.dart' show SegnaSchede;
 
 ApiClient apiDi(BuildContext context) => context.read<ApiClient>();
 
@@ -356,6 +360,8 @@ class BarraSchede extends StatelessWidget {
   /// dentro una scheda) colora le schede secondo permesso e configurazione (colori_voci.dart):
   /// testo, icona e linea della scheda aperta in verde per «Mostra», in arancio se la funzione
   /// non è configurata; «Usa» resta com'è. Il «?» di ogni scheda inizia con il suo stato.
+  ///
+  /// La barra si registra ([BarraNelPercorso]): AURA sa quale pagina è aperta, sottoschede comprese (procedure guidate).
   @override
   Widget build(BuildContext context) {
     return BarraNelPercorso(
@@ -393,24 +399,28 @@ class BarraSchede extends StatelessWidget {
     final conIcone = schede.every((s) => s.icona != null);
     final conAiuto = aiuto ?? context.findAncestorWidgetOfExactType<TabBarView>() == null;
     // Chat AI: solo nella prima barra della voce, non nelle pagine aperte sopra (lì sta nella barra con il nome)
-    final chat = conAiuto && VoceAttiva.di(context) != null && !dentroScheda(context) && (ModalRoute.of(context)?.isFirst ?? true)
-        ? ChatAi.di(context)
-        : null;
+    final prima = conAiuto && VoceAttiva.di(context) != null && !dentroScheda(context) && (ModalRoute.of(context)?.isFirst ?? true);
+    final chat = prima ? ChatAi.di(context) : null;
+    // Procedure (26/12/2026): fra il «Guida» e la Chat AI, con le stesse regole
+    final procedure = prima ? Procedure.di(context) : null;
+    final riquadri = (chat == null ? 0 : 1) + (procedure == null ? 0 : 1);
+    final larghezzaIcone = riquadri * PulsanteChatAi.larghezzaIcona;
     final larghezzaGuida = conAiuto ? PulsanteGuida.larghezza(context) : 0.0;
     final linea = BorderSide(color: tema.tabBarTheme.dividerColor ?? tema.colorScheme.outlineVariant);
     return MarcaGuida(
       sezione: true,
       guida: () => _guida,
-      child: _conAzione(context, chat, LayoutBuilder(
+      child: _conAzione(context, procedure, chat, LayoutBuilder(
         builder: (context, vincoli) {
           ModoSchede modoCon(double occupata) =>
               BarraSchede.modo(vincoli.maxWidth - occupata, testi, conIcone: conIcone, scorrevole: scorrevole);
-          // i nomi delle schede contano più della Chat AI: se manca poco spazio il suo pulsante resta con la sola icona e,
-          // se nemmeno così ci stanno, passa nella barra con il nome della voce, sempre all'estrema destra
+          // i nomi delle schede contano più di Procedure e Chat AI: se manca poco spazio i loro pulsanti restano con la sola icona e,
+          // se nemmeno così ci stanno, passano nella barra con il nome della voce, sempre all'estrema destra
           bool nomiCon(double chat) => modoCon(larghezzaGuida + chat) == ModoSchede.intera;
-          final conChat = chat != null && azione == null && !(conIcone && nomiCon(0) && !nomiCon(PulsanteChatAi.larghezzaIcona));
-          final chatSoloIcona = conChat && conIcone && !nomiCon(PulsanteChatAi.larghezza(context));
-          final larghezzaChat = !conChat ? 0.0 : (chatSoloIcona ? PulsanteChatAi.larghezzaIcona : PulsanteChatAi.larghezza(context));
+          final conChat = riquadri > 0 && azione == null && !(conIcone && nomiCon(0) && !nomiCon(larghezzaIcone));
+          final larghezzaScritte = (chat == null ? 0.0 : PulsanteChatAi.larghezza(context)) + (procedure == null ? 0.0 : PulsanteProcedure.larghezza(context));
+          final chatSoloIcona = conChat && conIcone && !nomiCon(larghezzaScritte);
+          final larghezzaChat = !conChat ? 0.0 : (chatSoloIcona ? larghezzaIcone : larghezzaScritte);
           final larghezzaAiuto = larghezzaGuida + larghezzaChat;
           final modo = modoCon(larghezzaAiuto);
           if (!conAiuto && modo != ModoSchede.intera && BarraSchede.righe(vincoli.maxWidth, testi, conIcone: conIcone) != null) {
@@ -439,7 +449,8 @@ class BarraSchede extends StatelessWidget {
                 children: [
                   Expanded(child: selettore),
                   PulsanteGuida(sezione: () => _guida, soloIcona: true),
-                  if (conChat) PulsanteChatAi(stato: chat, soloIcona: true),
+                  if (conChat && procedure != null) PulsanteProcedure(stato: procedure, soloIcona: true),
+                  if (conChat && chat != null) PulsanteChatAi(stato: chat, soloIcona: true),
                 ],
               ),
             );
@@ -488,7 +499,14 @@ class BarraSchede extends StatelessWidget {
                   senzaIcona: !conIcone,
                 ),
                 const Spacer(),
-                if (conChat)
+                if (conChat && procedure != null)
+                  PulsanteProcedure(
+                    stato: procedure,
+                    soloIcona: chatSoloIcona || !conIcone,
+                    senzaIcona: !conIcone,
+                    alto: modo == ModoSchede.intera && conIcone,
+                  ),
+                if (conChat && chat != null)
                   PulsanteChatAi(
                     stato: chat,
                     soloIcona: chatSoloIcona || !conIcone,
@@ -503,12 +521,13 @@ class BarraSchede extends StatelessWidget {
     );
   }
 
-  /// La barra con il pulsante [azione] della pagina e poi la Chat AI, che resta all'estrema destra.
-  Widget _conAzione(BuildContext context, StatoChatAi? chat, Widget barra) => azione == null
+  /// La barra con il pulsante [azione] della pagina e poi Procedure e la Chat AI, che resta all'estrema destra.
+  Widget _conAzione(BuildContext context, StatoProcedure? procedure, StatoChatAi? chat, Widget barra) => azione == null
       ? barra
       : Row(children: [
           Expanded(child: barra),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: azione),
+          if (procedure != null) PulsanteProcedure(stato: procedure, soloIcona: MediaQuery.sizeOf(context).width < 1700),
           if (chat != null) PulsanteChatAi(stato: chat, soloIcona: MediaQuery.sizeOf(context).width < 1700),
         ]);
 

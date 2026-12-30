@@ -92,7 +92,8 @@ class PrevenzioneSgsaApi(unittest.TestCase):
         self._crea("pi_piani_emergenza", sede_id=b, revisione="1", data="2022-01-01", prossima_revisione=ieri.isoformat())
         r = self._get(PI + "/sgsa/piani")
         self.assertEqual((r["sedi"], [x["sede_id"] for x in r["senza_piano"]]), (3, [d]))
-        self.assertEqual([(x["sede_id"], x["giorni"]) for x in r["da_rivedere"]], [(b, -1)])
+        self.assertEqual({x["sede_id"]: x["revisione"] for x in r["piani"]}, {a: "2", b: "1"})  # il più recente, nessuna scadenza a tempo
+        self.assertNotIn("da_rivedere", r)
         self.assertIn(" – ", r["senza_piano"][0]["sede"])
 
     def test_formazione_e_spese(self):

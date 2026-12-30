@@ -141,7 +141,7 @@ class Oggetto:
     percorso: str
     sorgente: str
     impronta: str
-    ambito: str | None = None  # processi: solo comuni (COMUNE) o solo province (PROVINCIA)
+    ambito: str | None = None  # processi: solo comuni (COMUNE), province (PROVINCIA) o aziende sanitarie (AZIENDA_SANITARIA)
 
     @property
     def chiave(self) -> str:
@@ -762,12 +762,17 @@ async def importa(
     ambito: str | None = None,
 ) -> Resoconto:
     """Importa il pacchetto con le decisioni dell'ente ({chiave: azione}); per le voci senza
-    decisione vale l'azione proposta dall'analisi. Con [ambito] (tipo di ente: COMUNE o
-    PROVINCIA) i processi nuovi e i procedimenti dell'altro tipo non si importano, salvo
-    decisione esplicita per il processo. Non fa il commit."""
+    decisione vale l'azione proposta dall'analisi. Con [ambito] (tipo di ente: COMUNE,
+    PROVINCIA o AZIENDA_SANITARIA) i processi nuovi e i procedimenti degli altri tipi non si importano, salvo
+    decisione esplicita per il processo; quelli senza tipo valgono per tutti. Non fa il commit."""
     decisioni = decisioni or {}
     r = Resoconto(pacchetto=pacchetto.manifesto.etichetta)
     await _tipologie(db, pacchetto.manifesto)
+    processi = pacchetto.di_tipo("processo")
+    if ambito == ac.AZIENDA_SANITARIA and processi and not any(p.ambito == ambito for p in processi):
+        r.avvisi.append(f"Il pacchetto non classifica processi propri delle aziende sanitarie: arrivano i {sum(p.ambito is None for p in processi)} trasversali, "
+                        "scritti per gli enti locali. Rivedi quelli che non riguardano l'azienda (per esempio tributi e codice della strada) e aggiungi i "
+                        "processi sanitari.")  # fmt: skip
     if pacchetto.aree and await _con_anticorruzione(db, ente_id):
         await ac.crea_aree(db, ente_id, pacchetto.aree)
     # prima dei processi, perché i loro elementi si colleghino alle voci standard

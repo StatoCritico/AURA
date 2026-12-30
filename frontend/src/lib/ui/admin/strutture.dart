@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../util/codici.dart';
 import '../../util/scelta_file.dart';
+import '../anteprima_importazione.dart';
 import '../comuni.dart';
 import '../scarica_tabella.dart';
 import 'tre_colonne.dart';
@@ -181,15 +182,37 @@ class _StrutturePageState extends State<StrutturePage> {
   Future<void> _importa() async {
     final file = await scegliFile(['xlsx', 'ods', 'csv']);
     if (file == null || !mounted) return;
+    final api = apiDi(context);
+    Future<Map<String, dynamic>> manda({bool conferma = false}) async => await api.postMultipart(
+          '/api/v1/ente/strutture/importa',
+          campi: {if (conferma) 'conferma': '1'},
+          campoFile: 'file',
+          bytes: file.bytes,
+          nomeFile: file.name,
+        ) as Map<String, dynamic>;
+    List<Map<String, dynamic>> elenco(Object? v) => (v as List).cast<Map<String, dynamic>>();
     try {
-      final r = await apiDi(context).postMultipart(
-        '/api/v1/ente/strutture/importa',
-        campi: {},
-        campoFile: 'file',
-        bytes: file.bytes,
-        nomeFile: file.name,
-      ) as Map<String, dynamic>;
-      if (mounted) mostraMessaggio(context, 'Strutture create: ${r['create']}, aggiornate: ${r['aggiornate']}');
+      final a = await manda();
+      if (!mounted) return;
+      const nomi = {'padre': 'struttura superiore', 'peo': 'e-mail', 'pec': 'PEC'};
+      if (!await confermaImportazione(
+        context,
+        titolo: 'Importa le strutture',
+        invariate: a['invariate'] as int,
+        avvisi: (a['avvisi'] as List).cast<String>(),
+        righe: [
+          for (final d in elenco(a['differenze']))
+            (
+              nome: '${d['codice']} – ${d['descrizione']}',
+              nuova: d['nuova'] == true,
+              cambi: [for (final c in elenco(d['cambi'])) if (d['nuova'] != true || c['campo'] != 'descrizione') (nomi[c['campo']] ?? '${c['campo']}', c['prima'], c['dopo'])],
+            ),
+        ],
+      )) {
+        return;
+      }
+      final r = await manda(conferma: true);
+      if (mounted) mostraMessaggio(context, 'Strutture create: ${r['create']}, aggiornate: ${(r['aggiornate'] as int) - (r['invariate'] as int)}');
       _carica();
     } catch (e) {
       if (mounted) mostraErrore(context, e);
@@ -242,7 +265,8 @@ class _StrutturePageState extends State<StrutturePage> {
               const SizedBox(height: 4),
               Text('Il file ha le colonne codice, descrizione, padre (codice della struttura superiore) e i recapiti '
                   '(telefono, fax, peo, pec, sede, responsabile, qualifica). «Scarica» dà il modello con le strutture '
-                  'presenti. L\'importazione crea o aggiorna le strutture per codice e non sposta gli utenti.',
+                  'presenti. Senza la colonna padre la gerarchia non cambia. Prima di scrivere '
+                  'si vedono le differenze; gli utenti non si spostano.',
                   style: TextStyle(color: colori.onSurfaceVariant)),
             ]),
           ),

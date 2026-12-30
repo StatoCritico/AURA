@@ -22,6 +22,8 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
+from common.patrimonio.codici_sede import valido
+
 CODICE_AMBITO = "{n}XXX"
 ORIGINE = "agenzia"
 
@@ -31,7 +33,7 @@ def codice_ambito(numero: int) -> str:
 
 
 def e_sede_ambito(codice: str | None) -> bool:
-    return bool(re.fullmatch(r"[1-6]XXX", str(codice or "")))
+    return valido(codice) and str(codice).endswith("XXX")
 
 
 def _n(x: Any) -> str:

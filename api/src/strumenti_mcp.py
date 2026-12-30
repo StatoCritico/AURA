@@ -37,6 +37,9 @@ from common.normattiva import ATTRIBUZIONE, AttoNonTrovato, NormattivaError, Ris
 from common.normattiva.citazioni import citazione_riferimento
 from common.normattiva.urn import AUTORITA_LOCALE, e_manuale
 from common.patrimonio import tabelle
+from common.patrimonio.in_costruzione import NOTA as NOTA_COSTRUZIONE
+from common.patrimonio.in_costruzione import NOTA_PADIGLIONE
+from common.patrimonio.in_costruzione import segnata
 # _risolvi_urn: la stessa risoluzione degli estremi incompleti («d.lgs. 36/2023») della verifica degli atti
 from common.verifica import _risolvi_urn, abrogazione, verifica_riferimenti
 
@@ -206,7 +209,7 @@ def _richiede_dati() -> None:
 
 
 _CAMPI_SEDE = ("codice", "denominazione", "tipo", "categoria", "destinazione", "indirizzo", "localita", "possesso",
-               "dismessa", "in_manutenzione")
+               "dismessa", "in_costruzione", "fine_lavori_prevista", "in_manutenzione")
 
 
 async def cerca_sedi(a: dict[str, Any]) -> dict[str, Any]:
@@ -258,10 +261,13 @@ async def sede(a: dict[str, Any]) -> dict[str, Any]:
     q = (await scrittura.seleziona(s, Padiglione)).where(Padiglione.sede_id == o.id).order_by(Padiglione.codice)
     pad_presenti = set(await colonne_presenti(s, Padiglione))
     padiglioni = [{k: v for k, v in tabelle.riga(p, pad_presenti).items() if k in ("codice", "nome", "descrizione",
-                                                                                   "indirizzo", "localita")}
+                                                                                   "indirizzo", "localita", "in_costruzione",
+                                                                                   "fine_lavori_prevista")}
                   for p in (await s.scalars(q.limit(200))).all()]  # fmt: skip
     chiusa = getattr(o, "valido_al", None) is not None and o.valido_al <= date.today()
-    return _con_fonte({"sede": riga, "padiglioni": padiglioni, "chiusa": chiusa}, FONTE_PATRIMONIO)
+    return _con_fonte({"sede": riga, "padiglioni": padiglioni, "chiusa": chiusa,
+                       **({"nota": NOTA_COSTRUZIONE} if segnata(o) else
+                          {"nota": NOTA_PADIGLIONE} if any(p.get("in_costruzione") for p in padiglioni) else {})}, FONTE_PATRIMONIO)
 
 
 # --- contratti e atti -------------------------------------------------------------------------------------

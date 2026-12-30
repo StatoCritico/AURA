@@ -1,0 +1,850 @@
+# Energia: comunità energetiche, GSE, ARERA e rendicontazioni.
+
+procedura energia.cer.nuova
+titolo "Registra una comunità energetica"
+descrizione "Crea la CER con adesione, atto e documenti, le sue cabine primarie e il ruolo dell'ente, in una volta sola."
+pagine "energia.cer#Comunità", energia.cer
+permesso usa
+durata 5
+
+apri "energia.cer#Comunità"
+chiedi nome testo "Denominazione" obbligatorio massimo 200
+esegui patrimonio.elenco percorso {tabella: "energia_cer"} parametri {per_pagina: 1000} come tutte
+se non vuoto(filtra(tutte.righe, "denominazione", nome))
+  fallisci "La comunità «{{nome}}» c'è già."
+fine
+chiedi forma testo "Forma giuridica" massimo 80 aiuto "Per esempio associazione, cooperativa, fondazione"
+chiedi referente testo "Referente" massimo 150
+scegli stato "Stato" da ["in valutazione", "in costituzione", "attiva", "recesso", "cessata"] obbligatorio predefinito "in valutazione"
+chiedi costituita data "Data di costituzione"
+imposta adesione = nullo
+se stato in ["in costituzione", "attiva"]
+  chiedi adesione data "Adesione dell'ente" minimo costituita
+fine
+chiedi atto testo "Atto di adesione" massimo 200 aiuto "Numero e data della deliberazione"
+chiedi link testo "Link all'atto" formato "^https?://[^ ]+$" aiuto "Comincia con https://"
+chiedi cartella testo "Cartella dei documenti" massimo 400
+chiedi cabine testo "Codici delle cabine primarie" aiuto "Separati da virgola, come nella mappa delle aree convenzionali del GSE (per esempio AC001E00001)"
+imposta codici = []
+per ogni c in dividi(cabine, ",")
+  se non vuoto(c)
+    se lunghezza(c) != 11
+      fallisci "«{{c}}» non è il codice di una cabina primaria: servono 11 caratteri, come AC001E00001. Non ho salvato niente."
+    fine
+    imposta codici = unici(codici + [maiuscolo(c)])
+  fine
+fine
+scegli ruoli "Ruoli dell'ente" da ["socio fondatore", "prosumer", "produttore", "consumer"] multiplo
+esegui patrimonio.crea percorso {tabella: "energia_cer"} corpo {denominazione: nome, forma_giuridica: forma, referente: referente, stato: stato, data_costituzione: costituita, data_adesione: adesione, atto_adesione: atto, atto_link: link, cartella_documenti: cartella} come cer
+per ogni c in codici
+  esegui patrimonio.crea percorso {tabella: "energia_cer_cabine"} corpo {cer_id: cer.id, codice_ac: c}
+fine
+per ogni r in ruoli
+  esegui patrimonio.crea percorso {tabella: "energia_cer_ruoli"} corpo {cer_id: cer.id, ruolo: r, dal: adesione}
+fine
+mostra "«{{nome}}» registrata con {{lunghezza(codici)}} cabine e {{lunghezza(ruoli)}} ruoli. Il passo seguente è «Aggiungi POD dell'ente a una comunità»."
+
+
+procedura energia.cer.pod
+titolo "Aggiungi POD dell'ente a una comunità"
+descrizione "Fa scegliere più contatori insieme e li iscrive alla CER con ruolo, cabina primaria e potenza dell'impianto, saltando quelli già presenti."
+pagine "energia.cer#POD", energia.cer, "energia.cer#Quadro", "energia.cer#Comunità"
+permesso usa
+durata 5
+
+esegui patrimonio.elenco percorso {tabella: "energia_cer"} parametri {"f.stato": "in valutazione|in costituzione|attiva", per_pagina: 1000} come comunita
+se vuoto(comunita.righe)
+  termina "Non ci sono comunità in corso: prima registrane una."
+fine
+scegli cer "Comunità" da comunita.righe etichetta "{{voce.denominazione}} ({{voce.stato}})" obbligatorio predefinito primo(comunita.righe)
+scegli ruolo "Ruolo dei POD" da ["consumer", "prosumer", "produttore"] obbligatorio predefinito "consumer" aiuto "Prosumer o produttore se dietro al POD c'è un impianto"
+esegui patrimonio.elenco percorso {tabella: "energia_cer_pod"} parametri {"f.cer_id": cer.id, per_pagina: 1000} come presenti
+imposta gia = []
+per ogni p in presenti.righe
+  se vuoto(p.al) o p.al >= oggi()
+    imposta gia = gia + [p.pod]
+  fine
+fine
+esegui patrimonio.elenco percorso {tabella: "energia_contatori"} parametri {"f.vettore": "Energia elettrica", "f.stato": "attivo", per_pagina: 1000, ordina: "codice"} come contatori
+imposta liberi = []
+per ogni k in contatori.righe
+  se non (k.codice in gia)
+    imposta liberi = liberi + [k]
+  fine
+fine
+se vuoto(liberi)
+  termina "Tutti i POD attivi sono già nella comunità, o non ci sono contatori elettrici."
+fine
+scegli scelti "POD da aggiungere" da liberi etichetta "{{voce.codice}} – {{contatori.etichette.sede_id[testo(voce.sede_id)]}} {{voce.descrizione}}" multiplo obbligatorio
+esegui patrimonio.voci percorso {tabella: "energia_cer_cabine"} parametri {"f.cer_id": cer.id, limite: 5000} come cabine
+imposta cabina_id = nullo
+se non vuoto(cabine.voci)
+  scegli cabina_id "Cabina primaria di questi POD" da cabine.voci valore "id" aiuto "Vuota se sono sotto cabine diverse o non la sai"
+fine
+chiedi dal data "Dal" predefinito oggi()
+esegui patrimonio.elenco percorso {tabella: "energia_impianti"} parametri {"f.stato": "esercizio", per_pagina: 1000} come impianti
+imposta fatti = 0
+per ogni k in scelti
+  imposta potenza = nullo
+  se ruolo != "consumer"
+    imposta suoi = filtra(impianti.righe, "pod", k.codice)
+    se non vuoto(suoi)
+      imposta potenza = somma(suoi, "potenza_kw")
+    fine
+  fine
+  prova
+    esegui patrimonio.crea percorso {tabella: "energia_cer_pod"} corpo {cer_id: cer.id, pod: k.codice, ruolo: ruolo, cabina_id: cabina_id, sede_id: k.sede_id, contatore_id: k.id, potenza_kw: potenza, dal: dal}
+    imposta fatti = fatti + 1
+  se errore
+    avviso "{{k.codice}}: {{errore.messaggio}}"
+  fine
+fine
+apri "energia.cer#POD"
+mostra "{{fatti}} POD aggiunti a «{{cer.denominazione}}»."
+
+
+procedura energia.cer.controllo
+titolo "Controlla POD, cabine e ruoli delle comunità"
+descrizione "Riassume ogni CER e segnala POD in più comunità, POD senza cabina primaria, comunità senza ruolo, senza cabine o senza atto."
+pagine "energia.cer#Quadro", energia.cer, "energia.cer#POD", "energia.cer#Cabine primarie", "energia.cer#Ruoli"
+permesso mostra
+durata 1
+
+esegui energia_gse.riepilogo_cer come r
+se vuoto(r.cer)
+  termina "Nessuna comunità registrata."
+fine
+tabella r.cer titolo "Quadro delle CER" colonne {"Comunità": "denominazione", "Stato": "stato", "Ruoli": "ruoli", "Cabine primarie": "cabine", "POD": "pod", "Impianti kW": "potenza_kw", "Atto": "atto_adesione"}
+imposta note = []
+per ogni a in r.avvisi
+  imposta note = note + [{nota: a}]
+fine
+per ogni c in r.cer
+  se c.stato = "attiva"
+    se vuoto(c.ruoli)
+      imposta note = note + [{nota: "{{c.denominazione}}: manca il ruolo dell'ente"}]
+    fine
+    se vuoto(c.cabine)
+      imposta note = note + [{nota: "{{c.denominazione}}: manca la cabina primaria"}]
+    fine
+    se c.pod = 0
+      imposta note = note + [{nota: "{{c.denominazione}}: nessun POD dell'ente"}]
+    fine
+    se vuoto(c.atto_adesione)
+      imposta note = note + [{nota: "{{c.denominazione}}: manca l'atto di adesione"}]
+    fine
+  fine
+fine
+se vuoto(note)
+  termina "Nessun problema nelle {{lunghezza(r.cer)}} comunità."
+fine
+tabella note titolo "Da sistemare" colonne {"Che cosa": "nota"}
+mostra "{{lunghezza(note)}} cose da sistemare."
+
+
+procedura energia.cer.cabine
+titolo "Assegna la cabina primaria ai POD che non l'hanno"
+descrizione "Aggiunge, se serve, una cabina primaria alla comunità e la assegna in un colpo ai POD che ne sono privi."
+pagine "energia.cer#Cabine primarie", energia.cer, "energia.cer#POD"
+permesso usa
+durata 3
+
+esegui patrimonio.elenco percorso {tabella: "energia_cer"} parametri {"f.stato": "in valutazione|in costituzione|attiva", per_pagina: 1000} come comunita
+se vuoto(comunita.righe)
+  termina "Non ci sono comunità in corso: prima registrane una."
+fine
+scegli cer "Comunità" da comunita.righe etichetta "{{voce.denominazione}} ({{voce.stato}})" obbligatorio predefinito primo(comunita.righe)
+esegui patrimonio.voci percorso {tabella: "energia_cer_cabine"} parametri {"f.cer_id": cer.id, limite: 5000} come cabine
+scegli cabina "Cabina primaria" da [{id: nullo, etichetta: "Una cabina nuova"}] + cabine.voci obbligatorio
+imposta cabina_id = cabina.id
+se vuoto(cabina_id)
+  chiedi codice testo "Codice della cabina primaria" obbligatorio formato "^[A-Za-z0-9]{11}$" aiuto "11 caratteri, dalla mappa interattiva delle cabine primarie del GSE, per esempio AC001E00001"
+  chiedi nome testo "Denominazione" massimo 150
+  esegui patrimonio.crea percorso {tabella: "energia_cer_cabine"} corpo {cer_id: cer.id, codice_ac: maiuscolo(codice), denominazione: nome} come nuova
+  imposta cabina_id = nuova.id
+fine
+esegui patrimonio.elenco percorso {tabella: "energia_cer_pod"} parametri {"f.cer_id": cer.id, "f.cabina_id": "_vuoto", per_pagina: 1000} come senza
+se vuoto(senza.righe)
+  termina "Cabina pronta. Tutti i POD della comunità hanno già la loro cabina."
+fine
+scegli scelti "POD sotto questa cabina" da senza.righe etichetta "{{voce.pod}} – {{senza.etichette.sede_id[testo(voce.sede_id)]}}" multiplo
+per ogni p in scelti
+  esegui patrimonio.modifica percorso {tabella: "energia_cer_pod", id_: p.id} corpo {cabina_id: cabina_id}
+fine
+mostra "Cabina assegnata a {{lunghezza(scelti)}} POD. Senza cabina ne restano {{lunghezza(senza.righe) - lunghezza(scelti)}}."
+
+
+procedura energia.cer.ruolo
+titolo "Registra o cambia il ruolo dell'ente in una comunità"
+descrizione "Mostra i ruoli attuali, chiude quello che finisce e apre quello nuovo dal giorno dopo."
+pagine "energia.cer#Ruoli", energia.cer, "energia.cer#Comunità"
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "energia_cer"} parametri {per_pagina: 1000} come comunita
+se vuoto(comunita.righe)
+  termina "Non ci sono comunità: prima registrane una."
+fine
+scegli cer "Comunità" da comunita.righe etichetta "{{voce.denominazione}} ({{voce.stato}})" obbligatorio predefinito primo(comunita.righe)
+esegui patrimonio.elenco percorso {tabella: "energia_cer_ruoli"} parametri {"f.cer_id": cer.id, per_pagina: 100} come ruoli
+imposta aperti = []
+per ogni r in ruoli.righe
+  se vuoto(r.al) o r.al >= oggi()
+    imposta aperti = aperti + [r]
+  fine
+fine
+imposta da_chiudere = []
+imposta liberi = ["socio fondatore", "prosumer", "produttore", "consumer"]
+se non vuoto(aperti)
+  tabella aperti titolo "Ruoli in corso" colonne {"Ruolo": "ruolo", "Dal": "{{data_it(voce.dal)}}", "Al": "{{data_it(voce.al)}}"}
+  scegli da_chiudere "Quali ruoli finiscono?" da aperti etichetta "{{voce.ruolo}}" multiplo aiuto "Si chiudono il giorno prima del nuovo. Vuoto se il nuovo ruolo si aggiunge agli altri"
+fine
+imposta primo_giorno = "2000-01-01"
+per ogni r in da_chiudere
+  se non vuoto(r.dal)
+    imposta primo_giorno = massimo(primo_giorno, aggiungi_giorni(r.dal, 1))
+  fine
+fine
+chiedi dal data "Da quando cambia il ruolo?" obbligatorio minimo primo_giorno predefinito massimo(primo_giorno, oggi())
+se non vuoto(aperti)
+  per ogni r in da_chiudere
+    esegui patrimonio.modifica percorso {tabella: "energia_cer_ruoli", id_: r.id} corpo {al: aggiungi_giorni(dal, -1)}
+  fine
+  imposta restano = []
+  per ogni r in aperti
+    se non (r.id in estrai(da_chiudere, "id"))
+      imposta restano = restano + [r.ruolo]
+    fine
+  fine
+  imposta possibili = []
+  per ogni r in liberi
+    se non (r in restano)
+      imposta possibili = possibili + [r]
+    fine
+  fine
+  imposta liberi = possibili
+fine
+scegli nuovo "Nuovo ruolo" da liberi aiuto "Vuoto se volevi solo chiudere quelli vecchi"
+se vuoto(nuovo)
+  termina "Ruoli aggiornati."
+fine
+chiedi nota testo "Nota" massimo 300
+esegui patrimonio.crea percorso {tabella: "energia_cer_ruoli"} corpo {cer_id: cer.id, ruolo: nuovo, dal: dal, note: nota}
+mostra "Dal {{data_it(dal)}} l'ente è «{{nuovo}}» in «{{cer.denominazione}}»."
+
+
+procedura energia.cer.adesione
+titolo "Fai avanzare l'adesione a una comunità"
+descrizione "Aggiorna stato, date, atto e link di una CER; se l'ente recede mostra ruoli e POD da chiudere, chiede due conferme e li chiude alla data del recesso."
+pagine energia.cer, "energia.cer#Comunità", "energia.cer#Quadro"
+permesso usa
+durata 3
+
+esegui patrimonio.elenco percorso {tabella: "energia_cer"} parametri {per_pagina: 1000} come comunita
+se vuoto(comunita.righe)
+  termina "Non ci sono comunità: prima registrane una."
+fine
+scegli cer "Comunità" da comunita.righe etichetta "{{voce.denominazione}} ({{voce.stato}})" obbligatorio predefinito primo(comunita.righe)
+scegli stato "Nuovo stato" da ["in valutazione", "in costituzione", "attiva", "recesso", "cessata"] obbligatorio predefinito cer.stato
+se stato in ["recesso", "cessata"]
+  chiedi quando data "Data in cui finisce l'adesione" obbligatorio predefinito oggi()
+  imposta righe = []
+  per ogni t in ["energia_cer_ruoli", "energia_cer_pod"]
+    esegui patrimonio.elenco percorso {tabella: t} parametri {"f.cer_id": cer.id, per_pagina: 1000} come elenco
+    per ogni r in elenco.righe
+      se (vuoto(r.al) o r.al > quando) e (vuoto(r.dal) o r.dal <= quando)
+        imposta che = "POD"
+        imposta nome_riga = "{{r.pod}} ({{r.ruolo}})"
+        se t = "energia_cer_ruoli"
+          imposta che = "Ruolo"
+          imposta nome_riga = r.ruolo
+        fine
+        imposta righe = righe + [{t: t, id: r.id, che: che, nome: nome_riga, dal: r.dal}]
+      fine
+    fine
+  fine
+  tabella righe titolo "Si chiudono al {{data_it(quando)}}" colonne {"Che cosa": "che", "Nome": "nome", "Dal": "{{data_it(voce.dal)}}"}
+  imposta elenco_chiusi = "nessun ruolo o POD aperto"
+  se righe
+    imposta elenco_chiusi = unisci(estrai(righe, "nome"), "; ")
+  fine
+  conferma "Prima conferma. Comunità «{{cer.denominazione}}», stato «{{stato}}», fine dell'adesione {{data_it(quando)}}. Si chiudono {{lunghezza(righe)}} fra ruoli e POD: {{elenco_chiusi}}. Vado avanti?"
+  chiedi nome_scritto testo "Seconda conferma: riscrivi il nome della comunità" obbligatorio aiuto "«{{cer.denominazione}}». Solo dopo AURA scrive lo stato e le date di chiusura"
+  se minuscolo(spazi(nome_scritto)) != minuscolo(spazi(cer.denominazione))
+    termina "Il nome scritto non è quello della comunità: non ho cambiato niente."
+  fine
+  per ogni r in righe
+    esegui patrimonio.modifica percorso {tabella: r.t, id_: r.id} corpo {al: quando}
+  fine
+  esegui patrimonio.modifica percorso {tabella: "energia_cer", id_: cer.id} corpo {stato: stato}
+  termina "«{{cer.denominazione}}»: {{stato}}, con ruoli e POD chiusi al {{data_it(quando)}}."
+fine
+chiedi costituita data "Data di costituzione" predefinito cer.data_costituzione
+chiedi adesione data "Adesione dell'ente" minimo costituita predefinito cer.data_adesione
+chiedi atto testo "Atto di adesione" massimo 200 predefinito cer.atto_adesione aiuto "Numero e data della deliberazione"
+chiedi link testo "Link all'atto" formato "^https?://[^ ]+$" predefinito cer.atto_link
+chiedi cartella testo "Cartella dei documenti" massimo 400 predefinito cer.cartella_documenti
+esegui patrimonio.modifica percorso {tabella: "energia_cer", id_: cer.id} corpo {stato: stato, data_costituzione: costituita, data_adesione: adesione, atto_adesione: atto, atto_link: link, cartella_documenti: cartella}
+mostra "«{{cer.denominazione}}» aggiornata: {{stato}}."
+
+
+procedura energia.gse.convenzione
+titolo "Registra una convenzione GSE"
+descrizione "Chiede tipo, numero, impianto, attività e date; sede e POD si prendono dall'impianto."
+pagine "energia.gse#Convenzioni", energia.gse
+permesso usa
+durata 3
+
+apri "energia.gse#Convenzioni"
+scegli tipo "Tipo" da ["SSP", "RID", "Conto energia II", "Conto energia III", "Conto energia IV", "Conto energia V", "Conto termico", "TIP/CER", "Altro"] obbligatorio
+esegui patrimonio.elenco percorso {tabella: "energia_impianti"} parametri {"f.stato": "allacciamento|esercizio", per_pagina: 1000, ordina: "denominazione"} come impianti
+imposta impianto = nullo
+imposta sede_id = nullo
+se non vuoto(impianti.righe)
+  scegli impianto "Impianto" da impianti.righe etichetta "{{voce.denominazione}} – {{voce.tipo}} ({{impianti.etichette.sede_id[testo(voce.sede_id)]}})" aiuto "Vuoto se la convenzione non riguarda un impianto solo"
+fine
+se vuoto(impianto)
+  esegui patrimonio.voci percorso {tabella: "sedi"} parametri {limite: 5000} come sedi
+  scegli sede_id "Sede" da sedi.voci valore "id"
+fine
+chiedi numero_ testo "Numero della convenzione" massimo 40
+se non vuoto(numero_)
+  esegui patrimonio.elenco percorso {tabella: "energia_gse_convenzioni"} parametri {"f.numero": numero_} come uguali
+  se uguali.totale > 0
+    fallisci "La convenzione {{numero_}} c'è già."
+  fine
+fine
+scegli attivita "Attività" da ["istituzionale", "commerciale"] aiuto "Come è trattata per l'IVA e le imposte"
+chiedi decorrenza data "Decorrenza"
+chiedi scadenza data "Scadenza" minimo decorrenza
+chiedi tariffa numero "Tariffa (€/kWh)" minimo 0 aiuto "Solo se la convenzione ne riporta una fissa"
+scegli stato "Stato" da ["in attivazione", "attiva", "sospesa", "scaduta", "risolta"] obbligatorio predefinito "attiva"
+chiedi cartella testo "Cartella dei documenti" massimo 400
+esegui patrimonio.crea percorso {tabella: "energia_gse_convenzioni"} corpo {tipo: tipo, numero: numero_, impianto_id: impianto.id, sede_id: sede_id, attivita: attivita, decorrenza: decorrenza, scadenza: scadenza, tariffa: tariffa, stato: stato, cartella_documenti: cartella}
+mostra "Convenzione {{tipo}} {{numero_}} registrata."
+
+
+procedura energia.gse.controllo
+titolo "Controlla convenzioni e pratiche GSE"
+descrizione "Trova convenzioni attive ma scadute, senza numero, attività o impianto, pratiche di conto termico in ritardo e impianti in esercizio senza convenzione."
+pagine energia.gse, "energia.gse#Convenzioni", "energia.gse#Conto termico"
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "energia_gse_convenzioni"} parametri {per_pagina: 1000} come convenzioni
+imposta righe = []
+imposta coperti = []
+per ogni c in convenzioni.righe
+  se c.stato in ["in attivazione", "attiva", "sospesa"]
+    imposta coperti = coperti + [c.impianto_id]
+    imposta note = []
+    se c.scadenza < oggi()
+      imposta note = note + ["scaduta il {{data_it(c.scadenza)}}"]
+    fine
+    se vuoto(c.numero)
+      imposta note = note + ["manca il numero"]
+    fine
+    se vuoto(c.attivita)
+      imposta note = note + ["attività istituzionale o commerciale da indicare"]
+    fine
+    se vuoto(c.impianto_id) e c.tipo != "Conto termico"
+      imposta note = note + ["impianto non collegato"]
+    fine
+    se non vuoto(note)
+      imposta righe = righe + [{cosa: "Convenzione {{c.tipo}}", voce: "{{c.numero}} {{convenzioni.etichette.sede_id[testo(c.sede_id)]}}", nota: unisci(note, ", ")}]
+    fine
+  fine
+fine
+esegui patrimonio.elenco percorso {tabella: "energia_gse_conto_termico"} parametri {per_pagina: 1000} come termico
+per ogni c in termico.righe
+  se non (c.stato in ["conclusa", "respinta", "annullata"])
+    se c.prossima_scadenza < oggi()
+      imposta righe = righe + [{cosa: "Conto termico", voce: c.intervento, nota: "scadenza passata il {{data_it(c.prossima_scadenza)}}: {{c.scadenza_descrizione}}"}]
+    altrimenti se c.stato = "integrazioni richieste" e vuoto(c.prossima_scadenza)
+      imposta righe = righe + [{cosa: "Conto termico", voce: c.intervento, nota: "integrazioni richieste senza una scadenza scritta"}]
+    fine
+  fine
+fine
+esegui patrimonio.elenco percorso {tabella: "energia_impianti"} parametri {"f.stato": "esercizio", "f.tipo": "Fotovoltaico|Cogenerazione|Trigenerazione|Fuel cell", per_pagina: 1000} come impianti
+per ogni i in impianti.righe
+  se non (i.id in coperti)
+    imposta righe = righe + [{cosa: "Impianto senza convenzione", voce: "{{i.denominazione}} ({{impianti.etichette.sede_id[testo(i.sede_id)]}})", nota: "verifica se cede energia in rete o ha un incentivo"}]
+  fine
+fine
+se vuoto(righe)
+  termina "Convenzioni e pratiche GSE sono in ordine."
+fine
+tabella righe titolo "GSE: da sistemare" colonne {"Che cosa": "cosa", "Voce": "voce", "Nota": "nota"}
+mostra "{{lunghezza(righe)}} voci da controllare."
+
+
+procedura energia.gse.attivita
+titolo "Indica se le convenzioni sono istituzionali o commerciali"
+descrizione "Prende le convenzioni e le domande di conto termico senza attività indicata e la scrive in blocco su quelle che scegli."
+pagine energia.gse, "energia.gse#Convenzioni", "energia.gse#Conto termico"
+permesso usa
+durata 2
+
+imposta righe = []
+per ogni t in ["energia_gse_convenzioni", "energia_gse_conto_termico"]
+  esegui patrimonio.elenco percorso {tabella: t} parametri {"f.attivita": "_vuoto", per_pagina: 1000} come elenco
+  per ogni r in elenco.righe
+    imposta righe = righe + [{t: t, id: r.id, nome: spazi("{{se_vuoto(r.tipo, "Conto termico")}} {{r.numero}} {{r.intervento}} {{elenco.etichette.sede_id[testo(r.sede_id)]}}")}]
+  fine
+fine
+se vuoto(righe)
+  termina "Tutte le convenzioni e le domande hanno l'attività indicata."
+fine
+per ogni a in ["commerciale", "istituzionale"]
+  se non vuoto(righe)
+    scegli scelte "Quali sono di attività {{a}}?" da righe etichetta "{{voce.nome}}" multiplo
+    imposta restano = []
+    per ogni r in righe
+      se r in scelte
+        esegui patrimonio.modifica percorso {tabella: r.t, id_: r.id} corpo {attivita: a}
+      altrimenti
+        imposta restano = restano + [r]
+      fine
+    fine
+    imposta righe = restano
+  fine
+fine
+mostra "Attività salvata. Restano da indicare {{lunghezza(righe)}} righe."
+
+
+procedura energia.gse.conto_termico
+titolo "Apri una domanda di conto termico"
+descrizione "Registra la domanda con intervento, spesa, incentivo e prossima scadenza, partendo se vuoi da un intervento già in archivio."
+pagine "energia.gse#Conto termico", energia.gse
+permesso usa
+durata 4
+
+esegui patrimonio.elenco percorso {tabella: "energia_interventi"} parametri {per_pagina: 1000, ordina: "anno", verso: "desc"} come interventi
+imposta x = nullo
+se non vuoto(interventi.righe)
+  scegli x "Intervento di efficientamento collegato" da interventi.righe etichetta "{{voce.struttura}}: {{voce.intervento}} ({{voce.anno}})" aiuto "Vuoto se non è in archivio"
+fine
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {limite: 5000} come sedi
+scegli sede_id "Sede" da sedi.voci valore "id" obbligatorio predefinito x.sede_id
+chiedi intervento testo "Intervento" obbligatorio massimo 255 predefinito x.intervento
+chiedi codice testo "Codice intervento" massimo 20 aiuto "Come nelle regole applicative, per esempio 1.A"
+scegli versione "Conto termico" da ["2.0", "3.0"] obbligatorio predefinito "3.0"
+scegli modalita "Modalità" da ["accesso diretto", "prenotazione"] obbligatorio predefinito "accesso diretto" aiuto "Prenotazione: prima dei lavori. Accesso diretto: a lavori finiti"
+scegli attivita "Attività" da ["istituzionale", "commerciale"]
+chiedi spesa numero "Spesa ammissibile (€)" minimo 0 predefinito x.costo
+chiedi incentivo numero "Incentivo richiesto (€)" minimo 0
+chiedi fine_lavori data "Fine dei lavori" aiuto "Vuota se non sono finiti"
+chiedi scadenza data "Prossima scadenza" aiuto "La scrive l'ufficio secondo le regole applicative: AURA non la calcola"
+imposta che = nullo
+se non vuoto(scadenza)
+  chiedi che testo "Che cosa scade?" obbligatorio massimo 200 predefinito "Invio della domanda"
+fine
+chiedi cartella testo "Cartella dei documenti" massimo 400
+esegui patrimonio.crea percorso {tabella: "energia_gse_conto_termico"} corpo {sede_id: sede_id, intervento: intervento, intervento_codice: codice, versione: versione, modalita: modalita, attivita: attivita, stato: "da preparare", spesa_ammissibile: spesa, incentivo_richiesto: incentivo, data_fine_lavori: fine_lavori, prossima_scadenza: scadenza, scadenza_descrizione: che, cartella_documenti: cartella}
+apri "energia.gse#Conto termico"
+mostra "Domanda per «{{intervento}}» aperta, da preparare. La domanda si manda dal portale del GSE."
+
+
+procedura energia.gse.conto_termico_avanza
+titolo "Aggiorna una domanda di conto termico"
+descrizione "Registra invio, istruttoria, integrazioni, ammissione o erogazione chiedendo solo date e importi di quel passaggio."
+pagine "energia.gse#Conto termico", energia.gse
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "energia_gse_conto_termico"} parametri {"f.stato": "da preparare|inviata|in istruttoria|integrazioni richieste|ammessa|in erogazione", per_pagina: 1000} come elenco
+se vuoto(elenco.righe)
+  termina "Non ci sono domande in corso."
+fine
+scegli d "Domanda" da elenco.righe etichetta "{{voce.intervento}} – {{elenco.etichette.sede_id[testo(voce.sede_id)]}} ({{voce.stato}})" obbligatorio
+scegli stato "Nuovo stato" da ["inviata", "in istruttoria", "integrazioni richieste", "ammessa", "in erogazione", "conclusa", "respinta", "annullata"] obbligatorio
+imposta campi = {stato: stato}
+se stato = "inviata"
+  chiedi richiesta testo "Codice richiesta GSE" massimo 40 predefinito d.codice_richiesta
+  chiedi invio data "Data di invio" obbligatorio predefinito oggi() massimo oggi()
+  imposta campi = con(campi, {codice_richiesta: richiesta, data_invio: invio})
+altrimenti se stato in ["ammessa", "in erogazione"]
+  chiedi ammissione data "Data di ammissione" predefinito se_vuoto(d.data_ammissione, oggi()) massimo oggi()
+  chiedi riconosciuto numero "Incentivo riconosciuto (€)" minimo 0 predefinito se_vuoto(d.incentivo_riconosciuto, d.incentivo_richiesto)
+  chiedi rate numero "Numero di rate" minimo 1 massimo 30 predefinito d.rate
+  imposta campi = con(campi, {data_ammissione: ammissione, incentivo_riconosciuto: riconosciuto, rate: intero(rate)})
+fine
+se stato in ["conclusa", "respinta", "annullata"]
+  imposta campi = con(campi, {prossima_scadenza: nullo, scadenza_descrizione: nullo})
+altrimenti
+  chiedi scadenza data "Prossima scadenza" predefinito d.prossima_scadenza aiuto "Per esempio il termine per le integrazioni. Vuota se non ce n'è"
+  chiedi che testo "Che cosa scade?" massimo 200 predefinito d.scadenza_descrizione
+  imposta campi = con(campi, {prossima_scadenza: scadenza, scadenza_descrizione: che})
+fine
+esegui patrimonio.modifica percorso {tabella: "energia_gse_conto_termico", id_: d.id} corpo campi
+mostra "«{{d.intervento}}»: {{stato}}."
+
+
+procedura energia.gse.car_anno
+titolo "Apri le pratiche CAR di un anno per tutti i cogeneratori"
+descrizione "Crea una pratica da preparare per ogni cogeneratore in esercizio che non ce l'ha ancora per l'anno scelto."
+pagine "energia.gse#CAR", energia.gse, energia.autoproduzione
+permesso usa
+durata 2
+
+chiedi anno_dati numero "Anno di produzione" obbligatorio predefinito anno(oggi()) - 1 minimo 2000 massimo 2100
+esegui patrimonio.elenco percorso {tabella: "energia_impianti"} parametri {"f.tipo": "Cogenerazione|Trigenerazione|Fuel cell", "f.stato": "esercizio", per_pagina: 1000} come impianti
+se vuoto(impianti.righe)
+  termina "Non ci sono cogeneratori, trigeneratori o fuel cell in esercizio."
+fine
+esegui patrimonio.elenco percorso {tabella: "energia_gse_car"} parametri {"f.anno": anno_dati, per_pagina: 1000} come pratiche
+imposta mancanti = []
+per ogni i in impianti.righe
+  se non (i.id in estrai(pratiche.righe, "impianto_id")) e (vuoto(i.data_esercizio) o anno(i.data_esercizio) <= anno_dati)
+    imposta mancanti = mancanti + [i]
+  fine
+fine
+se vuoto(mancanti)
+  termina "Le pratiche {{intero(anno_dati)}} ci sono già per tutti i {{lunghezza(impianti.righe)}} impianti."
+fine
+scegli scelti "Impianti di cui aprire la pratica {{intero(anno_dati)}}" da mancanti etichetta "{{voce.denominazione}} – {{impianti.etichette.sede_id[testo(voce.sede_id)]}}" multiplo obbligatorio predefinito mancanti
+per ogni i in scelti
+  esegui patrimonio.crea percorso {tabella: "energia_gse_car"} corpo {impianto_id: i.id, anno: intero(anno_dati), stato: "da preparare"}
+fine
+apri "energia.gse#CAR"
+mostra "Aperte {{lunghezza(scelti)}} pratiche CAR per il {{intero(anno_dati)}}. Compilale con «Compila una pratica CAR»."
+
+
+procedura energia.gse.car_compila
+titolo "Compila una pratica CAR"
+descrizione "Scrive energia elettrica, calore, gas e PES di un impianto e registra invio o esito del GSE, con i certificati bianchi."
+pagine "energia.gse#CAR"
+permesso usa
+durata 3
+
+esegui patrimonio.elenco percorso {tabella: "energia_gse_car"} parametri {"f.stato": "da preparare|inviata|in istruttoria|integrazioni richieste", per_pagina: 1000, ordina: "anno", verso: "desc"} come elenco
+se vuoto(elenco.righe)
+  termina "Non ci sono pratiche CAR aperte."
+fine
+scegli p "Pratica" da elenco.righe etichetta "{{voce.anno}} – {{elenco.etichette.impianto_id[testo(voce.impianto_id)]}} ({{voce.stato}})" obbligatorio
+chiedi elettrica numero "Energia elettrica prodotta (MWh)" minimo 0 predefinito p.energia_elettrica_mwh
+chiedi calore numero "Calore utile (MWh)" minimo 0 predefinito p.calore_utile_mwh
+chiedi gas numero "Gas (Smc)" minimo 0 predefinito p.gas_smc
+chiedi pes numero "PES (%)" minimo -100 massimo 100 predefinito p.pes aiuto "Risparmio di energia primaria, dal calcolo del consulente o del portale"
+scegli stato "Stato della pratica" da ["da preparare", "inviata", "in istruttoria", "integrazioni richieste", "riconosciuta", "non riconosciuta"] obbligatorio predefinito p.stato
+imposta campi = {energia_elettrica_mwh: elettrica, calore_utile_mwh: calore, gas_smc: gas, pes: pes, stato: stato}
+se stato != "da preparare"
+  chiedi invio data "Data di invio" massimo oggi() predefinito se_vuoto(p.data_invio, oggi())
+  imposta campi = con(campi, {data_invio: invio})
+fine
+se stato in ["riconosciuta", "non riconosciuta"]
+  chiedi esito data "Data dell'esito" obbligatorio predefinito oggi() massimo oggi()
+  chiedi certificati numero "Certificati bianchi riconosciuti" minimo 0 predefinito p.certificati_bianchi
+  imposta campi = con(campi, {data_esito: esito, certificati_bianchi: intero(certificati), car: stato = "riconosciuta"})
+fine
+esegui patrimonio.modifica percorso {tabella: "energia_gse_car", id_: p.id} corpo campi
+mostra "Pratica {{p.anno}} aggiornata: {{stato}}."
+
+
+procedura energia.arera.quadro
+titolo "Situazione verso ARERA"
+descrizione "Dice se l'iscrizione all'anagrafica è dovuta, quali scadenze e variazioni sono aperte e se i dati di produzione dell'anno scorso sono completi."
+pagine energia.arera, "energia.arera#Anagrafica", "energia.arera#Indagini", "energia.arera#Contributo"
+permesso mostra
+durata 1
+
+esegui energia_arera.riepilogo come r
+mostra "In esercizio {{r.impianti}} impianti per {{r.potenza_kw}} kW ({{r.senza_potenza}} senza potenza)."
+se r.oltre_soglia
+  mostra "Sopra {{r.soglia_esonero_kw}} kW: l'iscrizione all'Anagrafica operatori è dovuta."
+altrimenti
+  mostra "Fino a {{r.soglia_esonero_kw}} kW l'iscrizione non è dovuta, ma solo se l'ente non svolge altre attività nei settori di ARERA."
+fine
+se non vuoto(r.variazioni)
+  tabella r.variazioni titolo "Variazioni da comunicare" colonne {"Voce": "voce", "Termine": "{{data_it(voce.termine)}}", "Giorni": "giorni"}
+fine
+se non vuoto(r.scadenze)
+  tabella r.scadenze titolo "Scadenze aperte" colonne {"Scadenza": "{{data_it(voce.scadenza)}}", "Giorni": "giorni", "Adempimento": "tipo", "Anno": "anno", "Stato": "stato", "Importo €": "importo"}
+fine
+esegui energia_arera.produzioni come p
+mostra "Dati di produzione {{p.anno}}: {{p.righe}} impianti compilati, {{lunghezza(p.mancanti)}} senza dati, {{lunghezza(p.da_controllare)}} da controllare."
+mostra "Scadenze aperte: {{lunghezza(r.scadenze)}}. Variazioni da comunicare: {{lunghezza(r.variazioni)}}."
+
+
+procedura energia.arera.variazione
+titolo "Registra una variazione dell'anagrafica ARERA"
+descrizione "Scrive la variazione di operatore, attività, rappresentante o delegato e calcola il termine di 15 giorni, oppure segna comunicata una già registrata."
+pagine "energia.arera#Anagrafica", energia.arera
+permesso usa
+durata 3
+
+apri "energia.arera#Anagrafica"
+esegui energia_arera.riepilogo come r
+imposta fare = "Una variazione nuova"
+se non vuoto(r.variazioni)
+  tabella r.variazioni titolo "Variazioni ancora da comunicare" colonne {"Voce": "voce", "Termine": "{{data_it(voce.termine)}}", "Giorni": "giorni"}
+  scegli fare "Che cosa registri?" da ["Ho comunicato una di queste variazioni", "Una variazione nuova"] obbligatorio predefinito "Ho comunicato una di queste variazioni"
+fine
+se fare != "Una variazione nuova"
+  scegli v "Variazione comunicata" da r.variazioni etichetta "{{voce.voce}} (entro il {{data_it(voce.termine)}})" obbligatorio predefinito primo(r.variazioni)
+  chiedi quando data "Comunicata il" obbligatorio predefinito oggi() massimo oggi()
+  chiedi ricevuta testo "Ricevuta" massimo 255 aiuto "Protocollo o percorso del file"
+  esegui patrimonio.modifica percorso {tabella: "energia_arera_anagrafica", id_: v.id} corpo {data_comunicazione: quando, ricevuta: ricevuta}
+  termina "Comunicazione del {{data_it(quando)}} registrata."
+fine
+esegui patrimonio.elenco percorso {tabella: "energia_arera_anagrafica"} parametri {per_pagina: 1000} come voci
+scegli x "Che cosa cambia?" da [{id: nullo, denominazione: "Una voce che non c'è ancora", sezione: "nuova"}] + voci.righe etichetta "{{voce.sezione}}: {{voce.denominazione}}" obbligatorio
+imposta sezione = x.sezione
+imposta nome_prima = nullo
+se vuoto(x.id)
+  scegli sezione "Sezione" da ["operatore", "attività", "legale rappresentante", "delegato"] obbligatorio
+altrimenti
+  imposta nome_prima = x.denominazione
+fine
+chiedi nome testo "Denominazione" obbligatorio massimo 200 predefinito nome_prima aiuto "Ragione sociale, attività o nome e cognome. Senza codici fiscali né documenti"
+chiedi dettaglio testo_lungo "Dettaglio" predefinito x.dettaglio
+chiedi quando data "Data della variazione" obbligatorio predefinito oggi() aiuto "Il giorno in cui è certa e conosciuta: da qui decorrono i 15 giorni"
+se vuoto(x.id)
+  esegui patrimonio.crea percorso {tabella: "energia_arera_anagrafica"} corpo {sezione: sezione, denominazione: nome, dettaglio: dettaglio, dal: quando, data_variazione: quando} come riga
+altrimenti
+  esegui patrimonio.modifica percorso {tabella: "energia_arera_anagrafica", id_: x.id} corpo {denominazione: nome, dettaglio: dettaglio, data_variazione: quando} come riga
+fine
+mostra "Variazione registrata: va comunicata sul portale di ARERA entro il {{data_it(riga.termine_comunicazione)}}."
+
+
+procedura energia.arera.calendario
+titolo "Prepara gli adempimenti ARERA di un anno"
+descrizione "Crea in serie indagine sui produttori, contributo, comunicazione del contributo e separazione contabile con le scadenze pubblicate, saltando quelli già presenti."
+pagine "energia.arera#Indagini", energia.arera, "energia.arera#Contributo"
+permesso usa
+durata 4
+
+chiedi anno_scelto numero "Anno dell'adempimento" obbligatorio predefinito anno(oggi()) minimo 2000 massimo 2100 aiuto "I dati sono di norma dell'anno prima"
+esegui patrimonio.elenco percorso {tabella: "energia_arera_adempimenti"} parametri {"f.anno": anno_scelto, per_pagina: 1000} come presenti
+imposta mancanti = []
+per ogni t in ["indagine produttori", "contributo", "comunicazione contributo", "separazione contabile"]
+  se vuoto(filtra(presenti.righe, "tipo", t))
+    imposta mancanti = mancanti + [t]
+  fine
+fine
+se vuoto(mancanti)
+  termina "Gli adempimenti {{intero(anno_scelto)}} ci sono già tutti."
+fine
+scegli scelti "Adempimenti da creare" da mancanti multiplo obbligatorio predefinito mancanti
+imposta creati = 0
+per ogni t in scelti
+  scegli dovuto "{{t}}: è dovuto?" da ["da fare", "da verificare", "non dovuto"] obbligatorio predefinito "da fare"
+  imposta scadenza = nullo
+  imposta fonte = nullo
+  se dovuto != "non dovuto"
+    chiedi scadenza data "{{t}}: scadenza" aiuto "Quella pubblicata da ARERA per il {{intero(anno_scelto)}}. Vuota se non è ancora uscita"
+    chiedi fonte testo "{{t}}: dove è pubblicata" massimo 255 aiuto "Comunicato o deliberazione"
+  fine
+  esegui patrimonio.crea percorso {tabella: "energia_arera_adempimenti"} corpo {tipo: t, anno: intero(anno_scelto), stato: dovuto, scadenza: scadenza, fonte: fonte}
+  imposta creati = creati + 1
+fine
+mostra "Creati {{creati}} adempimenti per il {{intero(anno_scelto)}}."
+
+
+procedura energia.arera.invio
+titolo "Registra l'invio di un'indagine o di un adempimento"
+descrizione "Segna inviato un adempimento ARERA aperto, con data e ricevuta, dopo che l'hai trasmesso dal portale."
+pagine "energia.arera#Indagini", energia.arera
+permesso usa
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "energia_arera_adempimenti"} parametri {"f.stato": "da verificare|da fare|in corso", "f.tipo": "indagine produttori|separazione contabile|altro", per_pagina: 1000, ordina: "scadenza"} come aperti
+se vuoto(aperti.righe)
+  termina "Non ci sono indagini o altri adempimenti aperti. Per il contributo usa «Registra contributo e ricavi ARERA»."
+fine
+scegli a "Adempimento" da aperti.righe etichetta "{{voce.tipo}} {{voce.anno}}, scadenza {{se_vuoto(data_it(voce.scadenza), "da pubblicare")}}" obbligatorio predefinito primo(aperti.righe)
+se a.tipo = "indagine produttori"
+  esegui energia_arera.produzioni parametri {anno: a.anno - 1} come p
+  se non vuoto(p.mancanti) o non vuoto(p.da_controllare)
+    avviso "I dati di produzione {{a.anno - 1}} non sono a posto: {{lunghezza(p.mancanti)}} impianti senza dati, {{lunghezza(p.da_controllare)}} da controllare."
+  fine
+fine
+chiedi quando data "Inviato il" obbligatorio predefinito oggi() massimo oggi()
+chiedi ricevuta testo "Ricevuta" massimo 255 predefinito a.ricevuta aiuto "Protocollo o percorso del file"
+esegui patrimonio.modifica percorso {tabella: "energia_arera_adempimenti", id_: a.id} corpo {data_invio: quando, ricevuta: ricevuta, stato: "inviato"}
+mostra "{{a.tipo}} {{a.anno}}: inviato il {{data_it(quando)}}."
+
+
+procedura energia.arera.contributo
+titolo "Registra contributo e ricavi ARERA"
+descrizione "Scrive ricavi A1 e A5, importo calcolato dal portale, versamento e ricevuta del contributo di funzionamento."
+pagine "energia.arera#Contributo", energia.arera
+permesso usa
+durata 3
+
+apri "energia.arera#Contributo"
+esegui patrimonio.elenco percorso {tabella: "energia_arera_adempimenti"} parametri {"f.stato": "da verificare|da fare|in corso", "f.tipo": "contributo|comunicazione contributo", per_pagina: 1000, ordina: "scadenza"} come aperti
+se vuoto(aperti.righe)
+  termina "Non ci sono contributi aperti: crea prima l'anno con «Prepara gli adempimenti ARERA di un anno»."
+fine
+scegli a "Adempimento" da aperti.righe etichetta "{{voce.tipo}} {{voce.anno}}, scadenza {{se_vuoto(data_it(voce.scadenza), "da pubblicare")}}" obbligatorio predefinito primo(aperti.righe)
+chiedi a1 numero "Ricavi A1 (€)" minimo 0 predefinito a.ricavi_a1 aiuto "Ricavi del settore elettrico, voce A1"
+chiedi a5 numero "Ricavi A5 (€)" minimo 0 predefinito a.ricavi_a5 aiuto "Altri ricavi del settore elettrico, voce A5"
+chiedi importo numero "Importo (€)" minimo 0 predefinito a.importo aiuto "Quello calcolato dal portale di ARERA: AURA non lo calcola"
+imposta campi = {ricavi_a1: a1, ricavi_a5: a5, importo: importo, stato: "in corso"}
+chiedi concluso si_no "È già versato o inviato?" predefinito falso
+se concluso
+  chiedi quando data "Versato o inviato il" obbligatorio predefinito oggi() massimo oggi()
+  chiedi ricevuta testo "Ricevuta" massimo 255 predefinito a.ricevuta aiuto "Protocollo, CRO o percorso del file"
+  imposta campi = con(campi, {stato: "inviato", data_invio: quando, ricevuta: ricevuta})
+fine
+esegui patrimonio.modifica percorso {tabella: "energia_arera_adempimenti", id_: a.id} corpo campi
+mostra "{{a.tipo}} {{a.anno}} salvato."
+
+
+procedura energia.arera.produzione
+titolo "Compila i dati di produzione per l'indagine ARERA"
+descrizione "Prepara una riga per ogni impianto in esercizio, fa scrivere potenze, generazione, autoconsumi e immissioni e controlla che i conti tornino."
+pagine "energia.arera#Produzione", energia.arera, energia.autoproduzione
+permesso usa
+durata 15
+
+chiedi anno_dati numero "Anno dei dati" obbligatorio predefinito anno(oggi()) - 1 minimo 2000 massimo 2100
+apri "energia.arera#Produzione"
+esegui energia_arera.prepara_anno corpo {anno: intero(anno_dati)} come preparate
+mostra "Righe nuove preparate: {{preparate.create}}."
+esegui energia_arera.produzioni parametri {anno: intero(anno_dati)} come controllo
+esegui patrimonio.elenco percorso {tabella: "energia_arera_produzioni"} parametri {"f.anno": intero(anno_dati), per_pagina: 1000} come elenco
+se vuoto(elenco.righe)
+  termina "Nessun impianto in esercizio nel {{intero(anno_dati)}}."
+fine
+imposta da_fare = []
+per ogni p in elenco.righe
+  imposta c = trova(controllo.da_controllare, "id", p.id)
+  se non vuoto(c)
+    imposta da_fare = da_fare + [con(p, {impianto: c.impianto, controlli: unisci(c.controlli, "; ")})]
+  fine
+fine
+se vuoto(da_fare)
+  termina "Dati {{intero(anno_dati)}} completi e coerenti per {{lunghezza(elenco.righe)}} impianti."
+fine
+tabella da_fare titolo "Impianti da completare" colonne {"Impianto": "impianto", "Da controllare": "controlli"}
+scegli scelti "Quali compili adesso?" da da_fare etichetta "{{voce.impianto}}" multiplo obbligatorio
+esegui patrimonio.elenco percorso {tabella: "energia_impianti"} parametri {per_pagina: 1000} come impianti
+per ogni p in scelti
+  imposta i = trova(impianti.righe, "id", p.impianto_id)
+  scegli stato "{{p.impianto}}: nell'anno era" da ["attivo", "fermo"] obbligatorio predefinito se_vuoto(p.stato_impianto, "attivo") aiuto "Fermo: mai disponibile nell'anno"
+  se stato = "fermo"
+    esegui patrimonio.modifica percorso {tabella: "energia_arera_produzioni", id_: p.id} corpo {stato_impianto: "fermo", generazione_lorda_kwh: 0, generazione_netta_kwh: 0, autoconsumi_kwh: 0, immissioni_kwh: 0}
+  altrimenti
+    chiedi lorda_kw numero "{{p.impianto}}: potenza lorda (kW)" minimo 0 predefinito se_vuoto(p.potenza_lorda_kw, i.potenza_kw)
+    chiedi netta_kw numero "{{p.impianto}}: potenza netta (kW)" minimo 0 massimo lorda_kw predefinito se_vuoto(p.potenza_netta_kw, lorda_kw) aiuto "Per il fotovoltaico di solito uguale alla lorda"
+    chiedi lorda numero "{{p.impianto}}: generazione lorda (kWh)" minimo 0 predefinito p.generazione_lorda_kwh
+    chiedi netta numero "{{p.impianto}}: generazione netta (kWh)" minimo 0 massimo lorda predefinito se_vuoto(p.generazione_netta_kwh, lorda)
+    chiedi immessa numero "{{p.impianto}}: energia immessa o ceduta (kWh)" minimo 0 massimo netta predefinito p.immissioni_kwh aiuto "Il resto della generazione netta è autoconsumo"
+    imposta quantita = p.combustibile_quantita
+    se i.tipo in ["Cogenerazione", "Trigenerazione"]
+      chiedi quantita numero "{{p.impianto}}: quantità di {{se_vuoto(p.combustibile, "combustibile")}}" minimo 0 predefinito p.combustibile_quantita aiuto "Smc per il gas naturale"
+    fine
+    imposta autoconsumo = nullo
+    se netta != nullo e immessa != nullo
+      imposta autoconsumo = netta - immessa
+    fine
+    esegui patrimonio.modifica percorso {tabella: "energia_arera_produzioni", id_: p.id} corpo {stato_impianto: "attivo", potenza_lorda_kw: lorda_kw, potenza_netta_kw: netta_kw, generazione_lorda_kwh: lorda, generazione_netta_kwh: netta, immissioni_kwh: immessa, autoconsumi_kwh: autoconsumo, combustibile_quantita: quantita}
+  fine
+fine
+esegui energia_arera.produzioni parametri {anno: intero(anno_dati)} come finale
+se non vuoto(finale.da_controllare)
+  tabella finale.da_controllare titolo "Ancora da controllare" colonne {"Impianto": "impianto", "Che cosa": "controlli"}
+fine
+mostra "Generazione netta {{finale.totali.generazione_netta_kwh}} kWh = autoconsumi {{finale.totali.autoconsumi_kwh}} + immissioni {{finale.totali.immissioni_kwh}}. Impianti da controllare: {{lunghezza(finale.da_controllare)}}."
+
+
+procedura energia.arera.esporta
+titolo "Controlla e scarica i dati di produzione per ARERA"
+descrizione "Verifica i dati di un anno, elenca impianti senza dati e incoerenze e scarica il foglio Excel da cui compilare l'indagine."
+pagine "energia.arera#Produzione", energia.arera, "energia.arera#Indagini"
+permesso usa
+durata 2
+
+chiedi anno_dati numero "Anno dei dati" obbligatorio predefinito anno(oggi()) - 1 minimo 2000 massimo 2100
+esegui energia_arera.produzioni parametri {anno: intero(anno_dati)} come p
+imposta righe = []
+per ogni m in p.mancanti
+  imposta righe = righe + [{impianto: m, nota: "senza dati"}]
+fine
+per ogni c in p.da_controllare
+  imposta righe = righe + [{impianto: c.impianto, nota: unisci(c.controlli, "; ")}]
+fine
+se non vuoto(righe)
+  tabella righe titolo "Da sistemare prima dell'invio" colonne {"Impianto": "impianto", "Che cosa": "nota"}
+fine
+se p.righe = 0
+  termina "Nessun dato per il {{intero(anno_dati)}}: usa «Compila i dati di produzione per l'indagine ARERA»."
+fine
+esegui energia_arera.esporta parametri {anno: intero(anno_dati)} come foglio
+scarica foglio "Produzioni ARERA {{intero(anno_dati)}}"
+mostra "Foglio pronto con {{p.righe}} impianti; {{lunghezza(righe)}} da sistemare. Non è il formato di caricamento di ARERA: serve per compilare il portale."
+
+
+procedura energia.rendicontazioni.nuova
+titolo "Registra una comunicazione annuale da fare"
+descrizione "Aggiunge al registro una comunicazione alla Regione o a un altro ente, con periodo dei dati e scadenza."
+pagine energia.rendicontazioni, "energia.rendicontazioni#Regione"
+permesso usa
+durata 2
+
+apri "energia.rendicontazioni#Regione"
+scegli destinatario "Destinatario" da ["Regione", "Altro"] obbligatorio predefinito "Regione" aiuto "La scheda mostra solo quelle alla Regione"
+chiedi anno_scelto numero "Anno" obbligatorio predefinito anno(oggi()) minimo 2000 massimo 2100
+chiedi oggetto testo "Oggetto" obbligatorio massimo 255
+esegui patrimonio.elenco percorso {tabella: "energia_rendicontazioni"} parametri {"f.anno": anno_scelto, "f.destinatario": destinatario, per_pagina: 1000} come presenti
+se non vuoto(filtra(presenti.righe, "oggetto", oggetto))
+  fallisci "Questa comunicazione del {{intero(anno_scelto)}} c'è già."
+fine
+chiedi periodo testo "Periodo dei dati" massimo 100 predefinito "anno {{intero(anno_scelto) - 1}}"
+chiedi scadenza data "Scadenza"
+chiedi nota testo "Nota" massimo 1000 aiuto "Per esempio chi la prepara o dove sono i dati"
+esegui patrimonio.crea percorso {tabella: "energia_rendicontazioni"} corpo {destinatario: destinatario, anno: intero(anno_scelto), oggetto: oggetto, periodo: periodo, scadenza: scadenza, stato: "da preparare", note: nota}
+mostra "«{{oggetto}}» {{intero(anno_scelto)}} aggiunta, da preparare."
+
+
+procedura energia.rendicontazioni.invio
+titolo "Registra l'invio di una comunicazione"
+descrizione "Segna inviata una comunicazione aperta con data, protocollo e percorso del file mandato."
+pagine "energia.rendicontazioni#Regione", energia.rendicontazioni
+permesso usa
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "energia_rendicontazioni"} parametri {"f.stato": "da preparare|in preparazione|da integrare", per_pagina: 1000, ordina: "scadenza"} come aperte
+se vuoto(aperte.righe)
+  termina "Non ci sono comunicazioni da inviare."
+fine
+scegli r "Comunicazione" da aperte.righe etichetta "{{voce.anno}} – {{voce.oggetto}} ({{voce.destinatario}}, {{voce.stato}})" obbligatorio predefinito primo(aperte.righe)
+chiedi quando data "Inviata il" obbligatorio predefinito oggi() massimo oggi()
+chiedi protocollo testo "Protocollo" massimo 60 predefinito r.protocollo
+chiedi percorso_file testo "Percorso del file inviato" massimo 400 predefinito r.file
+esegui patrimonio.modifica percorso {tabella: "energia_rendicontazioni", id_: r.id} corpo {data_invio: quando, protocollo: protocollo, file: percorso_file, stato: "inviata"}
+mostra "«{{r.oggetto}}» {{r.anno}} inviata il {{data_it(quando)}}."
+
+
+procedura energia.rendicontazioni.anno_nuovo
+titolo "Riporta le comunicazioni all'anno nuovo"
+descrizione "Copia le comunicazioni di un anno in quello seguente, con la scadenza spostata di un anno e lo stato da preparare."
+pagine energia.rendicontazioni, "energia.rendicontazioni#Regione"
+permesso usa
+durata 2
+
+chiedi vecchio numero "Anno da cui copiare" obbligatorio predefinito anno(oggi()) minimo 2000 massimo 2099
+imposta seguente = intero(vecchio) + 1
+esegui patrimonio.elenco percorso {tabella: "energia_rendicontazioni"} parametri {"f.anno": vecchio, per_pagina: 1000} come prima
+esegui patrimonio.elenco percorso {tabella: "energia_rendicontazioni"} parametri {"f.anno": seguente, per_pagina: 1000} come dopo
+imposta copiabili = []
+per ogni r in prima.righe
+  se r.stato != "non dovuta" e vuoto(filtra(filtra(dopo.righe, "oggetto", r.oggetto), "destinatario", r.destinatario))
+    imposta copiabili = copiabili + [r]
+  fine
+fine
+se vuoto(copiabili)
+  termina "Niente da copiare: nel {{intero(vecchio)}} non ci sono comunicazioni, o ci sono già tutte nel {{seguente}}."
+fine
+scegli scelte "Comunicazioni da riportare al {{seguente}}" da copiabili etichetta "{{voce.oggetto}} ({{voce.destinatario}})" multiplo obbligatorio predefinito copiabili
+conferma "Creo {{lunghezza(scelte)}} comunicazioni per il {{seguente}}, con le scadenze spostate di un anno?"
+per ogni r in scelte
+  imposta scadenza = nullo
+  se non vuoto(r.scadenza)
+    imposta scadenza = aggiungi_mesi(r.scadenza, 12)
+  fine
+  esegui patrimonio.crea percorso {tabella: "energia_rendicontazioni"} corpo {destinatario: r.destinatario, anno: seguente, oggetto: r.oggetto, periodo: "anno {{intero(vecchio)}}", scadenza: scadenza, stato: "da preparare", note: r.note}
+fine
+mostra "{{lunghezza(scelte)}} comunicazioni create per il {{seguente}}: controlla le scadenze, sono quelle vecchie spostate di un anno."

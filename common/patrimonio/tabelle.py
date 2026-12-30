@@ -21,6 +21,7 @@ from sqlalchemy.sql import Select
 
 from common.manutenzione.registri import REGISTRI as REGISTRI_MT
 from common.dati_ente.modelli import Padiglione, Sede
+from common.patrimonio import in_costruzione as IC
 from common.patrimonio import suggerimenti as SUG
 from common.patrimonio.modelli import MODELLI, REGISTRI, STRATEGIA, TABELLE_SOLA_LETTURA
 
@@ -300,9 +301,9 @@ def etichetta(tabella: str, o) -> str:
     if tabella == "comuni":
         return f"{o.denominazione} ({o.provincia})" if o.provincia else o.denominazione
     if tabella == "sedi":
-        return f"{o.codice} – {o.denominazione}"
+        return f"{o.codice} – {o.denominazione}{IC.SUFFISSO if IC.segnata(o) else ''}"
     if tabella == "padiglioni":
-        return f"{o.codice} – {o.nome}" if o.nome else o.codice
+        return (f"{o.codice} – {o.nome}" if o.nome else o.codice) + (IC.SUFFISSO if IC.segnata(o) else "")
     if tabella == "catasto":
         sub = f" sub {o.subalterno}" if o.subalterno else ""
         return f"fg {o.foglio} part {o.particella}{sub}"
@@ -362,7 +363,9 @@ def applica_filtri(query: Select, tabella: str, filtri: dict[str, str], q: str |
         if col is not None and _info(col).get("facoltativa") and not _info(col).get("nascosta") \
                 and presenti is not None and col.name not in presenti:
             # colonna facoltativa non ancora nello schema reale (es. sedi.da_reddito prima della v10):
-            # nessuna riga la soddisfa, invece di un errore
+            # nessuna riga la soddisfa, invece di un errore. Senza la 0231 e la 0232 niente è in costruzione: «no» le prende tutte
+            if col.name == IC.CAMPO and converti(tabella, campo, valore) is False:
+                continue
             query = query.where(false())
             continue
         if col is None or not visibile(col, presenti):

@@ -25,7 +25,7 @@ class BimSegnalazioneStorico(Base):
 
     id: Mapped[int] = mapped_column(INTERO, primary_key=True, autoincrement=True)
     segnalazione_id: Mapped[str] = mapped_column(ForeignKey("bim_segnalazioni.id", ondelete="CASCADE"))
-    campo: Mapped[str] = mapped_column(String(30))  # uno di CAMPI_STORICO, o «documento»
+    campo: Mapped[str] = mapped_column(String(30))  # uno di CAMPI_STORICO, «documento», o «email» (30/12/2026: a chi è andato un commento)
     prima: Mapped[str | None] = mapped_column(Text)
     dopo: Mapped[str | None] = mapped_column(Text)
     utente: Mapped[str | None] = mapped_column(String(255))

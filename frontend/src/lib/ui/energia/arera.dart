@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
 import '../../util/download.dart';
+import '../comune/avviso_costruzione.dart';
 import '../comuni.dart';
 import '../patrimonio/pagina_tabella.dart';
 import '../permessi.dart';
@@ -86,7 +87,7 @@ class RiepilogoArera extends StatelessWidget {
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: anagrafica ? _anagrafica(context, d) : _scadenze(context, d),
+            children: anagrafica ? [..._anagrafica(context, d), AvvisoCostruzione(d['in_costruzione'])] : _scadenze(context, d),
           ),
         ),
         if (anagrafica)
@@ -218,6 +219,7 @@ class _ControlloProduzioniState extends State<ControlloProduzioni> {
           Text('Generazione netta ${numeroItaliano(t['generazione_netta_kwh'])} kWh = autoconsumi '
               '${numeroItaliano(t['autoconsumi_kwh'])} + immissioni e cessioni ${numeroItaliano(t['immissioni_kwh'])}: '
               'per l\'indagine i due valori devono coincidere.'),
+          AvvisoCostruzione(d['in_costruzione']),
           if (mancanti.isNotEmpty) Text('Impianti in esercizio senza dati: ${mancanti.join(', ')}'),
           for (final r in daControllare)
             Text('${r['impianto']}: ${(r['controlli'] as List).join('; ')}', style: TextStyle(color: Colors.orange.shade800)),
@@ -243,8 +245,11 @@ class RendicontazioniEnergiaPagina extends StatelessWidget {
               controllerSchede: c,
               filtriFissi: const {'destinatario': 'Regione'},
             ),
-            riquadro: const Text('Registro delle comunicazioni: anno, scadenza, stato, invio e file. '
-                'I dati da comunicare e il modello non sono ancora definiti: finché l\'ufficio non li indica, AURA non li prepara.'),
+            riquadro: const Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text('Registro delle comunicazioni: anno, scadenza, stato, invio e file. '
+                  'I dati da comunicare e il modello non sono ancora definiti: finché l\'ufficio non li indica, AURA non li prepara.'),
+              SediFuoriDalleRendicontazioni(),
+            ]),
           ),
         ),
       ]);

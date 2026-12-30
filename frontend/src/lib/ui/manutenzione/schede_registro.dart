@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../comune/avviso_costruzione.dart';
 import '../comuni.dart';
 import '../scarica_tabella.dart';
 
@@ -61,9 +62,11 @@ class RiepilogoSedi extends StatefulWidget {
 
 class _RiepilogoSediState extends State<RiepilogoSedi> {
   late Future<List<Map<String, dynamic>>> _dati = _leggi();
+  Object? _fuori; // sedi in costruzione escluse
 
   Future<List<Map<String, dynamic>>> _leggi() async {
     final r = await apiDi(context).get(widget.percorso) as Map<String, dynamic>;
+    _fuori = r['in_costruzione'];
     return (r['sedi'] as List).cast<Map<String, dynamic>>();
   }
 
@@ -82,7 +85,10 @@ class _RiepilogoSediState extends State<RiepilogoSedi> {
           riprova: _ricarica,
           builder: (context, sedi) {
             if (sedi.isEmpty) {
-              return Center(child: Padding(padding: const EdgeInsets.all(16), child: Text(widget.vuoto, textAlign: TextAlign.center)));
+              return Center(child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [Text(widget.vuoto, textAlign: TextAlign.center), AvvisoCostruzione(_fuori)]),
+              ));
             }
             return ListView.separated(
               itemCount: sedi.length + 1,
@@ -93,7 +99,9 @@ class _RiepilogoSediState extends State<RiepilogoSedi> {
                   return Padding(
                     padding: const EdgeInsets.all(12),
                     child: Row(children: [
-                      Expanded(child: Text(widget.introduzione(sedi))),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(widget.introduzione(sedi)), AvvisoCostruzione(_fuori)]),
+                      ),
                       ScaricaTabella(
                         titolo: 'Riepilogo per sede',
                         intestazioni: ['Sede', for (final k in campi) '${k[0].toUpperCase()}${k.substring(1).replaceAll('_', ' ')}', 'Avviso'],

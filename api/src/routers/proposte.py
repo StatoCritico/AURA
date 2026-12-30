@@ -373,6 +373,15 @@ def _pacchetto(nome: str):
     return modulo if hasattr(modulo, "suggerisci") else None
 
 
+CPV_NON_AMMESSO = "Il codice è un raggruppamento o non esiste: scegli un codice più preciso"
+
+
+def _cpv_ammesso(cpv: str) -> bool:
+    """La stessa regola per il RUP (invio) e per chi attiva il contratto; senza il vocabolario dei CPV non si controlla."""
+    modulo = _pacchetto("cpv")
+    return modulo is None or not hasattr(modulo, "proponibile") or bool(modulo.proponibile(cpv))
+
+
 @bp.get("/proposte/riferimenti")
 @richiede_voce(V_PROPOSTE, G.MOSTRA)
 async def riferimenti_proposte():
@@ -751,6 +760,8 @@ async def invia_proposta(proposta_id: str):
             p.struttura_id = unita[0]["id"]
         elif unita:
             errori["struttura_id"] = "Scegli per quale unità operativa fai l'affidamento"
+    if "cpv_rup" not in errori and p.cpv_rup and not _cpv_ammesso(p.cpv_rup):
+        errori["cpv_rup"] = CPV_NON_AMMESSO
     if errori:
         return _errore_campi("Completa o correggi i campi segnati in rosso", errori)
     await _rifai_controllo(p)
@@ -1290,10 +1301,8 @@ async def campi_amministrativo(proposta_id: str):
         if cpv and not P.cpv_formato_valido(cpv):
             return _errore_campi("Codice CPV non valido", {"cpv": "Codice CPV non valido: otto cifre, trattino e cifra "
                                                                   "di controllo (es. 45331000-6)"})  # fmt: skip
-        modulo = _pacchetto("cpv")
-        if cpv and modulo is not None and hasattr(modulo, "proponibile") and not modulo.proponibile(cpv):
-            return _errore_campi("Codice CPV non ammesso", {"cpv": "Il codice è un raggruppamento o non esiste: scegli "
-                                                                  "un codice più preciso"})  # fmt: skip
+        if cpv and not _cpv_ammesso(cpv):
+            return _errore_campi("Codice CPV non ammesso", {"cpv": CPV_NON_AMMESSO})
         p.cpv = cpv
     if "cpv_secondari" in d:
         secondari = [x.strip() for x in d["cpv_secondari"] or [] if x and x.strip()]

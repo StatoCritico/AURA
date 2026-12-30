@@ -1,0 +1,847 @@
+# BIM → Modelli (Cronologia, Approvazioni, Rilievi) e Verifica progetto (Gruppi e matrici, IDS, Codici, Automazioni).
+# Le approvazioni si danno sempre a mano, nella pagina.
+
+# Sceglie una sede con modelli → {sede, pronti: [{id, modello_id, titolo, disciplina, numero}]}, solo le ultime versioni pronte.
+procedura bim.comune.sede_pronti
+titolo "Sede e modelli pronti"
+
+esegui bim.sedi parametri {con_modelli: 1} come sedi
+se vuoto(sedi)
+  fallisci "Nessuna sede ha ancora un modello: caricane uno in BIM → Modelli."
+fine
+scegli sede "Sede" da sedi etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio predefinito primo(sedi)
+esegui bim.elenco_modelli parametri {sede_id: sede.id} come modelli
+imposta pronti = []
+per ogni m in modelli
+  se m.ultima_versione.stato = "pronto"
+    imposta pronti = pronti + [{id: m.ultima_versione.id, modello_id: m.id, titolo: m.titolo, disciplina: se_vuoto(m.disciplina, "senza disciplina"), numero: m.ultima_versione.numero}]
+  fine
+fine
+se vuoto(pronti)
+  fallisci "Nessun modello di {{sede.codice}} è pronto: guarda lo stato in BIM → Modelli."
+fine
+restituisci {sede: sede, pronti: pronti}
+
+
+# Aspetta che finiscano le verifiche indicate (al più un'ora ognuna) → [{titolo, stato, errore, totale, id}].
+procedura bim.comune.attendi_verifiche
+titolo "Attesa delle verifiche"
+parametri verifiche
+
+imposta esiti = []
+per ogni v in verifiche
+  attendi bim.leggi_verifica percorso {id_: v} parametri {pagina: 1, per_pagina: 1} come x finche x.stato = "pronto" o x.stato = "errore" ogni 10 massimo 3600
+  imposta esiti = esiti + [{id: v, titolo: x.titolo, stato: x.stato, errore: x.errore, totale: se_vuoto(x.totale, 0)}]
+fine
+restituisci esiti
+
+
+# --------------------------------------------------------------------------------------------------- Modelli: cronologia
+
+procedura bim.cronologia.novita
+titolo "Che cosa è cambiato nei modelli in un periodo"
+descrizione "Elenca le versioni caricate nel periodo con chi, nota ed elementi aggiunti, tolti e modificati, e fa partire i confronti che mancano."
+pagine "bim.modelli#Cronologia", "bim.modelli#Modelli"
+permesso usa
+durata 4
+
+chiedi dal data "Dal" obbligatorio predefinito aggiungi_mesi(oggi(), -1) massimo oggi()
+chiedi al data "Al" obbligatorio predefinito oggi() minimo dal
+esegui bim_flussi.cronologia parametri {dal: dal, al: al} come c
+se vuoto(c.righe)
+  termina "Nessuna versione caricata in questo periodo."
+fine
+imposta da_fare = []
+per ogni r in c.righe
+  se r.confrontabile e (vuoto(r.confronto) o r.confronto.stato = "errore")
+    imposta da_fare = da_fare + [r]
+  fine
+fine
+se da_fare
+  conferma "{{lunghezza(da_fare)}} versioni non sono ancora state confrontate con la precedente. Lo faccio adesso?" come confronta
+  se confronta
+    imposta chiesti = []
+    per ogni r in da_fare
+      esegui bim_flussi.chiedi_confronto corpo {versione_id: r.id} come k
+      imposta chiesti = chiesti + [k.id]
+    fine
+    chiama bim.comune.attendi_verifiche con {verifiche: chiesti}
+    esegui bim_flussi.cronologia parametri {dal: dal, al: al} come c
+  fine
+fine
+tabella c.righe titolo "Versioni dal {{data_it(dal)}} al {{data_it(al)}}" colonne {"Modello": "modello", "Disciplina": "disciplina", "Versione": "numero", "Caricata il": "{{data_it(voce.creato_il)}}", "Da": "caricata_da", "Aggiunti": "confronto.aggiunti", "Modificati": "confronto.modificati", "Tolti": "confronto.tolti", "Nota": "nota"}
+imposta senza_nota = 0
+per ogni r in c.righe
+  se vuoto(r.nota)
+    imposta senza_nota = senza_nota + 1
+  fine
+fine
+mostra "{{c.totale}} versioni. Senza nota: {{senza_nota}}."
+
+
+procedura bim.cronologia.note
+titolo "Scrivi le note delle versioni che non ne hanno"
+descrizione "Prende le versioni senza nota, dalla più recente, dice quanto sono cambiate e chiede perché: la nota resta nella cronologia."
+pagine "bim.modelli#Cronologia"
+permesso usa
+durata 4
+
+esegui bim_flussi.cronologia come c
+imposta senza = []
+per ogni r in c.righe
+  se vuoto(r.nota)
+    imposta quanto = "non confrontata"
+    se r.confronto.stato = "pronto"
+      imposta quanto = "{{r.confronto.aggiunti}} aggiunti, {{r.confronto.modificati}} modificati, {{r.confronto.tolti}} tolti"
+    altrimenti se vuoto(r.precedente)
+      imposta quanto = "prima versione"
+    fine
+    imposta senza = senza + [con(r, {quanto: quanto})]
+  fine
+fine
+se vuoto(senza)
+  termina "Tutte le versioni hanno la loro nota."
+fine
+scegli scelte "Versioni di cui scrivere la nota" da senza etichetta "{{voce.modello}} v{{voce.numero}} del {{data_it(voce.creato_il)}}: {{voce.quanto}}" multiplo obbligatorio
+imposta scritte = 0
+per ogni r in scelte
+  chiedi nota testo_lungo "{{r.modello}}, versione {{r.numero}} ({{r.quanto}}): che cosa cambia?" massimo 5000 aiuto "Per esempio: spostata la scala B, tolte le porte del piano primo. Vuoto: passa alla prossima"
+  se non vuoto(nota)
+    esegui bim_flussi.nota_versione percorso {id_: r.id} corpo {nota: nota}
+    imposta scritte = scritte + 1
+  fine
+fine
+mostra "Note scritte: {{scritte}}. Senza nota restano {{lunghezza(senza) - scritte}} versioni."
+
+
+# --------------------------------------------------------------------------------------------------- Modelli: approvazioni
+
+procedura bim.approvazioni.situazione
+titolo "A che punto sono le approvazioni"
+descrizione "Per modelli e serie di tavole dice che cosa aspetta te, che cosa aspetta altri e da quanto, che cosa è stato respinto."
+pagine "bim.modelli#Approvazioni", bim.tavole
+permesso mostra
+durata 1
+
+imposta tutte = []
+per ogni t in [{tipo: "versione", nome: "Modello"}, {tipo: "serie", nome: "Serie di tavole"}]
+  prova
+    esegui bim_flussi.elenco_approvazioni parametri {oggetto_tipo: t.tipo} come elenco
+    per ogni a in elenco
+      imposta giorni = nullo
+      se non vuoto(a.aggiornato_il)
+        imposta giorni = giorni_fra(a.aggiornato_il, oggi())
+      fine
+      imposta chi = a.approva.nome
+      se non vuoto(a.verifica) e vuoto(a.verificata_il)
+        imposta chi = a.verifica.nome
+      fine
+      imposta tutte = tutte + [con(a, {che: t.nome, giorni: giorni, chi: chi})]
+    fine
+  se errore
+    avviso "{{t.nome}}: non letto ({{errore.messaggio}})"
+  fine
+fine
+se vuoto(tutte)
+  termina "Non c'è ancora niente da approvare: servono un modello pronto o una serie di tavole."
+fine
+imposta mie = filtra(tutte, "tocca_a_me", vero)
+imposta attesa = filtra(filtra(tutte, "stato", "in_verifica"), "tocca_a_me", falso)
+imposta respinte = filtra(tutte, "stato", "respinta")
+se mie
+  tabella mie titolo "Tocca a te" colonne {"Che cosa": "che", "Titolo": "titolo", "Caricato da": "autore", "In attesa da giorni": "giorni"}
+fine
+se attesa
+  tabella ordina(attesa, "giorni", vero) titolo "In verifica da altri" colonne {"Che cosa": "che", "Titolo": "titolo", "Aspetta": "chi", "Da giorni": "giorni"}
+fine
+se respinte
+  tabella respinte titolo "Respinte, da sistemare" colonne {"Che cosa": "che", "Titolo": "titolo", "Caricato da": "autore", "Da giorni": "giorni"}
+fine
+mostra "Tocca a te: {{lunghezza(mie)}}. In verifica da altri: {{lunghezza(attesa)}}. Respinte: {{lunghezza(respinte)}}. In lavorazione: {{lunghezza(filtra(tutte, "stato", "in_lavorazione"))}}. Approvate: {{lunghezza(filtra(tutte, "stato", "approvata"))}}."
+
+
+procedura bim.approvazioni.manda
+titolo "Prepara un modello e mandalo in verifica"
+descrizione "Controlla che la versione sia pronta, abbia la nota e non abbia interferenze o dati mancanti ancora aperti, poi ti porta alla pagina: chi verifica e chi approva li scegli tu."
+pagine "bim.modelli#Approvazioni"
+permesso usa
+durata 4
+
+esegui bim_flussi.elenco_approvazioni parametri {oggetto_tipo: "versione"} come elenco
+imposta mandabili = []
+per ogni a in elenco
+  se "manda" in a.azioni
+    imposta mandabili = mandabili + [a]
+  fine
+fine
+se vuoto(mandabili)
+  termina "Nessuna versione si può mandare in verifica: sono già in verifica o approvate, oppure i modelli non sono pronti."
+fine
+scegli a "Versione" da mandabili etichetta "{{voce.titolo}} – {{voce.nome_stato}}" obbligatorio
+esegui bim.leggi_versione percorso {id_: a.oggetto_id} come v
+se vuoto(v.nota)
+  chiedi nota testo_lungo "La versione non ha una nota: che cosa cambia?" massimo 5000 aiuto "Chi verifica la legge per prima. Facoltativa"
+  se non vuoto(nota)
+    esegui bim_flussi.nota_versione percorso {id_: a.oggetto_id} corpo {nota: nota}
+  fine
+fine
+esegui bim.elenco_verifiche parametri {sede_id: a.sede_id} come verifiche
+imposta aperte = []
+imposta fatte = 0
+per ogni x in verifiche
+  se a.oggetto_id in x.versioni e x.stato = "pronto" e x.tipo != "confronto"
+    imposta fatte = fatte + 1
+    esegui bim.leggi_verifica percorso {id_: x.id} parametri {stato: "nuovo", pagina: 1, per_pagina: 1} come letta
+    se letta.totale > 0
+      imposta aperte = aperte + [{titolo: x.titolo, tipo: x.tipo, quanti: letta.totale}]
+    fine
+  fine
+fine
+se fatte = 0
+  avviso "Su questa versione non è stata ancora fatta nessuna verifica: puoi farla in BIM → Verifica progetto prima di mandarla."
+altrimenti se vuoto(aperte)
+  mostra "Le {{fatte}} verifiche fatte su questa versione non hanno esiti da valutare."
+altrimenti
+  tabella aperte titolo "Verifiche con esiti ancora da valutare" colonne {"Verifica": "titolo", "Tipo": "tipo", "Esiti nuovi": "quanti"}
+fine
+conferma "Mando in verifica «{{a.titolo}}»? Il passaggio lo fai tu nella pagina."
+apri "bim.modelli#Approvazioni"
+istruzione "Trova «{{a.titolo}}», premi «Manda in verifica», scegli chi verifica e chi approva e conferma. Poi premi «Fatto»."
+esegui bim_flussi.leggi_approvazione percorso {tipo: "versione", id_: a.oggetto_id} come dopo
+mostra "«{{a.titolo}}»: {{dopo.nome_stato}}."
+
+
+procedura bim.approvazioni.decidi
+titolo "Verifica o approva quello che aspetta te"
+descrizione "Uno per uno: riassume nota, novità ed esiti delle verifiche, poi ti porta alla pagina dove decidi tu. AURA non approva mai al posto tuo."
+pagine "bim.modelli#Approvazioni"
+permesso usa
+durata 6
+
+esegui bim_flussi.elenco_approvazioni parametri {oggetto_tipo: "versione"} come elenco
+imposta mie = filtra(elenco, "tocca_a_me", vero)
+se vuoto(mie)
+  termina "Nessun modello aspetta la tua verifica o la tua approvazione."
+fine
+esegui bim_flussi.cronologia come c
+imposta decise = 0
+per ogni a in mie
+  imposta r = trova(c.righe, "id", a.oggetto_id)
+  mostra "«{{a.titolo}}», caricato da {{se_vuoto(r.caricata_da, a.autore)}}. Nota: {{se_vuoto(r.nota, "nessuna")}}."
+  se r.confronto.stato = "pronto"
+    mostra "Rispetto alla versione {{r.precedente.numero}}: {{r.confronto.aggiunti}} elementi aggiunti, {{r.confronto.modificati}} modificati, {{r.confronto.tolti}} tolti."
+  fine
+  esegui bim.elenco_verifiche parametri {sede_id: a.sede_id} come verifiche
+  imposta sue = []
+  per ogni x in verifiche
+    se a.oggetto_id in x.versioni
+      imposta sue = sue + [x]
+    fine
+  fine
+  se sue
+    tabella sue titolo "Verifiche di «{{a.titolo}}»" colonne {"Verifica": "titolo", "Tipo": "tipo", "Stato": "stato", "Fatta il": "{{data_it(voce.finita_il)}}"}
+  altrimenti
+    avviso "Su questa versione non risultano verifiche."
+  fine
+  apri "bim.modelli#Approvazioni"
+  istruzione "Apri «{{a.titolo}}» e decidi: approva, oppure respingi scrivendo il motivo. Se vuoi pensarci lascialo com'è. Poi premi «Fatto»."
+  esegui bim_flussi.leggi_approvazione percorso {tipo: "versione", id_: a.oggetto_id} come dopo
+  se dopo.aggiornato_il != a.aggiornato_il
+    imposta decise = decise + 1
+  fine
+fine
+mostra "Decise {{decise}} su {{lunghezza(mie)}}."
+
+
+# --------------------------------------------------------------------------------------------------- Modelli: rilievi
+
+procedura bim.rilievi.da_archivio
+titolo "Aggiungi un rilievo che è già nell'archivio"
+descrizione "Sfoglia le cartelle dell'archivio, sceglie la nuvola di punti e la prepara per il visualizzatore senza copiarla."
+pagine "bim.modelli#Rilievi"
+permesso usa
+durata 5
+
+imposta cartella = ""
+imposta file_ = nullo
+mentre vuoto(file_)
+  esegui bim_nuvole.sfoglia parametri {cartella: cartella} come d
+  imposta voci = []
+  imposta prima = ""
+  se cartella != ""
+    imposta prima = "{{cartella}}/"
+    imposta voci = [{tipo: "su", nome: "← Torna all'inizio", percorso: ""}]
+  fine
+  per ogni x in d.file
+    imposta voci = voci + [{tipo: "file", nome: x.nome, percorso: "{{prima}}{{x.nome}}"}]
+  fine
+  per ogni x in d.cartelle
+    imposta voci = voci + [{tipo: "cartella", nome: "{{x}}/", percorso: "{{prima}}{{x}}"}]
+  fine
+  se vuoto(voci)
+    termina "Nell'archivio non ci sono nuvole di punti: caricala dal computer con il pulsante della pagina."
+  fine
+  scegli scelta "Cartella o file ({{se_vuoto(cartella, "inizio dell'archivio")}})" da voci etichetta "{{voce.nome}}" obbligatorio aiuto "Si aprono le cartelle finché non scegli un file E57, LAS, LAZ o PLY"
+  se scelta.tipo = "file"
+    imposta file_ = scelta
+  altrimenti
+    imposta cartella = scelta.percorso
+  fine
+fine
+chiedi titolo_r testo "Titolo del rilievo" obbligatorio massimo 255 predefinito file_.nome
+esegui bim.sedi come sedi
+scegli sede_id "Sede" da sedi valore "id" etichetta "{{voce.codice}} – {{voce.nome}}"
+chiedi quando data "Data del rilievo" massimo oggi()
+chiedi chi testo "Eseguito da" massimo 255
+scegli unita "Unità di misura del file" da [{v: "m", etichetta: "Metri"}, {v: "cm", etichetta: "Centimetri"}, {v: "mm", etichetta: "Millimetri"}, {v: "ft", etichetta: "Piedi"}] valore "v" obbligatorio predefinito "m"
+esegui bim_nuvole.nuova corpo {titolo: titolo_r, sede_id: sede_id, data_rilievo: quando, eseguito_da: chi, percorso: file_.percorso, unita: unita} come rilievo
+apri "bim.modelli#Rilievi"
+mostra "Rilievo aggiunto. La preparazione può durare molti minuti."
+conferma "Aspetto che sia pronto?" come aspetta
+se aspetta
+  attendi bim_nuvole.leggi percorso {id_: rilievo.id} come r finche r.stato = "pronto" o r.stato = "errore" ogni 15 massimo 3600
+  se r.stato = "errore"
+    fallisci "La preparazione non è riuscita: {{r.errore}}"
+  fine
+  mostra "Pronto: {{r.punti}} punti. Per sovrapporlo al modello usa «Allinea» nel visualizzatore."
+fine
+
+
+procedura bim.rilievi.completa
+titolo "Completa i dati dei rilievi"
+descrizione "Trova i rilievi senza sede, data o autore e li completa uno per uno."
+pagine "bim.modelli#Rilievi"
+permesso usa
+durata 3
+
+esegui bim_nuvole.elenco come rilievi
+se vuoto(rilievi)
+  termina "Non ci sono ancora rilievi."
+fine
+imposta incompleti = []
+per ogni r in rilievi
+  imposta manca = []
+  per ogni k in [{c: "sede_id", n: "sede"}, {c: "data_rilievo", n: "data"}, {c: "eseguito_da", n: "autore"}]
+    se vuoto(r[k.c])
+      imposta manca = manca + [k.n]
+    fine
+  fine
+  se manca
+    imposta incompleti = incompleti + [con(r, {manca: unisci(manca, ", ")})]
+  fine
+fine
+se vuoto(incompleti)
+  termina "Tutti i {{lunghezza(rilievi)}} rilievi hanno sede, data e autore."
+fine
+scegli scelti "Rilievi da completare" da incompleti etichetta "{{voce.titolo}}: manca {{voce.manca}}" multiplo obbligatorio predefinito incompleti
+esegui bim.sedi come sedi
+per ogni r in scelti
+  imposta dati = {}
+  se vuoto(r.sede_id)
+    scegli sede_id "{{r.titolo}}: sede" da sedi valore "id" etichetta "{{voce.codice}} – {{voce.nome}}"
+    imposta dati = con(dati, {sede_id: sede_id})
+  fine
+  se vuoto(r.data_rilievo)
+    chiedi quando data "{{r.titolo}}: data del rilievo" massimo oggi()
+    imposta dati = con(dati, {data_rilievo: quando})
+  fine
+  se vuoto(r.eseguito_da)
+    chiedi chi testo "{{r.titolo}}: eseguito da" massimo 255
+    imposta dati = con(dati, {eseguito_da: chi})
+  fine
+  esegui bim_nuvole.modifica percorso {id_: r.id} corpo dati
+fine
+mostra "Rilievi aggiornati: {{lunghezza(scelti)}}."
+
+
+procedura bim.rilievi.da_sistemare
+titolo "Rilievi non riusciti, spazio occupato e recuperi"
+descrizione "Dice quali rilievi non si sono preparati e perché, quanto spazio occupano, e rimette in coda o recupera dal cestino quelli che scegli."
+pagine "bim.modelli#Rilievi"
+permesso usa
+durata 3
+
+esegui bim_nuvole.elenco come rilievi
+esegui bim_nuvole.elenco parametri {eliminate: 1} come cestino
+se vuoto(rilievi) e vuoto(cestino)
+  termina "Non ci sono ancora rilievi."
+fine
+tabella rilievi titolo "Rilievi" colonne {"Titolo": "titolo", "Sede": "sede", "Stato": "stato", "Punti": "punti", "Spazio MB": "{{arrotonda(voce.spazio / 1048576, 0)}}", "Errore": "errore"}
+imposta rotti = filtra(rilievi, "stato", "errore")
+imposta rimessi = 0
+se rotti
+  scegli scelti "Quali preparo di nuovo?" da rotti etichetta "{{voce.titolo}}: {{voce.errore}}" multiplo aiuto "Con un passo più grande servono meno memoria e meno tempo"
+  se non vuoto(scelti)
+    chiedi passo numero "Distanza minima fra i punti (mm)" obbligatorio predefinito 20 minimo 1 massimo 1000
+    per ogni r in scelti
+      prova
+        esegui bim_nuvole.riprepara percorso {id_: r.id} corpo {passo_mm: passo}
+        imposta rimessi = rimessi + 1
+      se errore
+        avviso "{{r.titolo}}: {{errore.messaggio}}"
+      fine
+    fine
+  fine
+fine
+imposta recuperati = 0
+se cestino
+  scegli ripresi "Rilievi eliminati da recuperare" da cestino etichetta "{{voce.titolo}} ({{se_vuoto(voce.sede, "senza sede")}})" multiplo
+  per ogni r in se_vuoto(ripresi, [])
+    esegui bim_nuvole.ripristina percorso {id_: r.id}
+    imposta recuperati = recuperati + 1
+  fine
+fine
+mostra "Rimessi in coda: {{rimessi}}. Recuperati: {{recuperati}}. Spazio dei rilievi in uso: {{arrotonda(somma(rilievi, "spazio") / 1048576, 0)}} MB."
+
+
+# --------------------------------------------------------------------------------------------------- Verifica: gruppi e matrici
+
+procedura bim.matrici.prepara
+titolo "Prepara la matrice delle interferenze di una sede"
+descrizione "Crea un gruppo per ogni modello pronto della sede e una matrice con tutte le coppie: da lì i controlli si ripetono con un clic."
+pagine "bim.verifica#Gruppi e matrici"
+permesso usa
+durata 4
+
+apri "bim.verifica#Gruppi e matrici"
+chiama bim.comune.sede_pronti come d
+se lunghezza(d.pronti) < 2
+  termina "Serve più di un modello pronto: in {{d.sede.codice}} ce n'è uno solo."
+fine
+scegli scelti "Modelli da confrontare fra loro" da d.pronti etichetta "{{voce.titolo}} ({{voce.disciplina}}, v{{voce.numero}})" multiplo obbligatorio predefinito d.pronti
+se lunghezza(scelti) < 2
+  termina "Scegli almeno due modelli."
+fine
+chiedi titolo_m testo "Nome della matrice" obbligatorio massimo 255 predefinito "{{d.sede.codice}} – interferenze"
+chiedi tolleranza numero "Tolleranza (mm)" obbligatorio predefinito 10 minimo 0 massimo 10000 aiuto "Le compenetrazioni più piccole non si segnalano"
+chiedi condivisa si_no "La vedono anche i colleghi?" predefinito vero
+esegui bim_coordinamento.elenco_gruppi parametri {sede_id: d.sede.id} come gruppi
+imposta suoi = []
+imposta nuovi = 0
+per ogni m in scelti
+  # un gruppo che prende già tutto quel modello si riusa
+  imposta gia = nullo
+  per ogni g in gruppi
+    se vuoto(g.filtri) e lunghezza(g.modelli) = 1 e g.modelli[0] = m.modello_id e (g.condivisa o non condivisa)
+      imposta gia = g
+    fine
+  fine
+  se vuoto(gia)
+    esegui bim_coordinamento.nuovo_gruppo corpo {titolo: "{{d.sede.codice}} – {{m.titolo}}", sede_id: d.sede.id, condivisa: condivisa, modelli: [m.modello_id], filtri: []} come gia
+    imposta nuovi = nuovi + 1
+  fine
+  imposta suoi = suoi + [gia]
+fine
+imposta coppie = []
+imposta n = 0
+per ogni a in suoi
+  imposta n = n + 1
+  imposta k = 0
+  per ogni b in suoi
+    imposta k = k + 1
+    se k > n
+      imposta coppie = coppie + [{a: a.id, b: b.id}]
+    fine
+  fine
+fine
+conferma "Creo la matrice «{{titolo_m}}» con {{lunghezza(coppie)}} coppie?"
+esegui bim_coordinamento.nuova_matrice corpo {titolo: titolo_m, sede_id: d.sede.id, condivisa: condivisa, tipo: "rigido", tolleranza_mm: tolleranza, coppie: coppie} come matrice
+mostra "Matrice creata, gruppi nuovi: {{nuovi}}. Per restringere un gruppo a certe classi modificalo nella pagina."
+conferma "Faccio partire adesso il controllo di tutte le coppie?" come adesso
+se adesso
+  chiama bim.matrici.controlla con {matrice_id: matrice.id}
+fine
+
+
+procedura bim.matrici.controlla
+titolo "Ripeti i controlli di una matrice"
+descrizione "Controlla tutte le coppie della matrice sulle ultime versioni, o solo gli elementi cambiati, aspetta la fine e dice quante interferenze ci sono."
+pagine "bim.verifica#Gruppi e matrici"
+permesso usa
+durata 10
+parametri matrice_id
+
+se vuoto(matrice_id)
+  esegui bim_coordinamento.elenco_matrici come matrici
+  se vuoto(matrici)
+    termina "Non ci sono matrici: creane una con «Prepara la matrice delle interferenze di una sede»."
+  fine
+  scegli matrice_id "Matrice" da matrici valore "id" etichetta "{{voce.titolo}} ({{lunghezza(voce.coppie)}} coppie)" obbligatorio
+fine
+chiedi solo_cambiati si_no "Solo gli elementi cambiati dall'ultimo controllo?" predefinito falso aiuto "Più veloce; la prima volta serve il controllo intero"
+esegui bim_coordinamento.controlla_matrice percorso {id_: matrice_id} corpo {cambiate: solo_cambiati} come avviate
+se avviate.saltate
+  tabella avviate.saltate titolo "Coppie non controllate" colonne {"Coppia": "nome", "Perché": "motivo"}
+fine
+se vuoto(avviate.verifiche)
+  termina "Nessun controllo da fare."
+fine
+mostra "Controlli avviati: {{lunghezza(avviate.verifiche)}}. Con modelli grandi ci vogliono alcuni minuti."
+chiama bim.comune.attendi_verifiche con {verifiche: avviate.verifiche} come esiti
+tabella ordina(esiti, "totale", vero) titolo "Interferenze per coppia" colonne {"Coppia": "titolo", "Interferenze": "totale", "Stato": "stato", "Errore": "errore"}
+apri "bim.verifica#Gruppi e matrici"
+mostra "Interferenze in tutto: {{somma(esiti, "totale")}}. Gli esiti si smistano in Verifiche con «Smista gli esiti nuovi di una verifica»."
+
+
+procedura bim.matrici.situazione
+titolo "Situazione delle matrici di interferenza"
+descrizione "Per ogni matrice dice quali coppie non sono mai state controllate, quando è stato l'ultimo controllo e quali non sono riuscite."
+pagine "bim.verifica#Gruppi e matrici"
+permesso mostra
+durata 1
+
+esegui bim_coordinamento.elenco_matrici come matrici
+se vuoto(matrici)
+  termina "Non ci sono matrici: creane una con «Prepara la matrice delle interferenze di una sede»."
+fine
+imposta righe = []
+imposta mai = 0
+per ogni m in matrici
+  per ogni c in m.coppie
+    imposta stato = se_vuoto(c.controllo.stato, "mai controllata")
+    se vuoto(c.controllo)
+      imposta mai = mai + 1
+    fine
+    imposta righe = righe + [{matrice: m.titolo, coppia: "{{se_vuoto(c.titolo_a, "gruppo eliminato")}} / {{se_vuoto(c.titolo_b, "gruppo eliminato")}}", stato: stato, quando: c.controllo.ultimo.data, trovati: c.controllo.ultimo.trovati, da_guardare: c.controllo.ultimo.da_guardare}]
+  fine
+fine
+tabella righe titolo "Coppie delle matrici" colonne {"Matrice": "matrice", "Coppia": "coppia", "Stato": "stato", "Ultimo controllo": "{{data_it(voce.quando)}}", "Interferenze": "trovati", "Ancora da guardare": "da_guardare"}
+mostra "{{lunghezza(matrici)}} matrici, {{lunghezza(righe)}} coppie, {{mai}} mai controllate. Interferenze ancora da guardare: {{somma(righe, "da_guardare")}}."
+
+
+# --------------------------------------------------------------------------------------------------- Verifica: IDS
+
+procedura bim.ids.archivia
+titolo "Archivia un file IDS o una sua versione nuova"
+descrizione "Carica i requisiti informativi in formato IDS, come IDS nuovo o come versione di uno che c'è già, e mostra le specifiche lette."
+pagine "bim.verifica#IDS"
+permesso usa
+durata 3
+
+apri "bim.verifica#IDS"
+esegui bim_automazioni.elenco_ids come elenco
+imposta voci = [{id: nullo, titolo: "Un IDS nuovo"}]
+per ogni x in elenco
+  se non x.ontologia
+    imposta voci = voci + [x]
+  fine
+fine
+imposta quale = voci[0]
+se lunghezza(voci) > 1
+  scegli quale "Che cosa carichi?" da voci etichetta "{{voce.titolo}}" obbligatorio predefinito voci[0] aiuto "Una versione nuova prende il posto della precedente nei controlli"
+fine
+carica documento "File IDS" tipi "ids, xml" obbligatorio
+prova
+  se vuoto(quale.id)
+    chiedi titolo_ids testo "Titolo" massimo 255 aiuto "Vuoto: quello scritto nel file"
+    esegui bim_automazioni.nuovo_ids file {file: documento} modulo {titolo: titolo_ids} come fatto
+  altrimenti
+    chiedi nota testo_lungo "Che cosa cambia in questa versione?"
+    esegui bim_automazioni.nuova_versione_ids percorso {id_: quale.id} file {file: documento} modulo {nota: nota} come fatto
+  fine
+se errore
+  fallisci "Il file non è stato archiviato: {{errore.messaggio}}"
+fine
+tabella fatto.elenco_specifiche titolo "Specifiche di «{{fatto.titolo}}»" colonne {"Specifica": "nome", "Si applica a": "{{unisci(voce.si_applica_a, "; ")}}", "Richiede": "{{unisci(voce.richiede, "; ")}}"}
+mostra "«{{fatto.titolo}}», versione {{fatto.numero}}: {{fatto.specifiche}} specifiche."
+se fatto.con_problemi > 0
+  avviso "{{fatto.con_problemi}} specifiche hanno parti che AURA non sa controllare: aprile nella pagina per vedere quali."
+fine
+
+
+procedura bim.ids.esegui
+titolo "Controlla i modelli di una sede con gli IDS"
+descrizione "Sceglie gli IDS e i modelli, fa partire i controlli, aspetta la fine e dice quanti elementi non rispettano i requisiti."
+pagine "bim.verifica#IDS"
+permesso usa
+durata 8
+
+esegui bim_automazioni.elenco_ids come elenco
+se vuoto(elenco)
+  termina "Non ci sono IDS: caricane uno con «Archivia un file IDS», o prepara l'ontologia in BIM → Configurazione."
+fine
+scegli scelti "IDS da controllare" da elenco etichetta "{{voce.titolo}} ({{voce.specifiche}} specifiche)" multiplo obbligatorio
+chiama bim.comune.sede_pronti come d
+scegli modelli "Modelli" da d.pronti etichetta "{{voce.titolo}} ({{voce.disciplina}}, v{{voce.numero}})" multiplo obbligatorio predefinito d.pronti
+esegui bim_automazioni.esegui_ids corpo {ids: estrai(scelti, "id"), versioni: estrai(modelli, "id"), sede_id: d.sede.id} come avviate
+mostra "Controlli avviati: {{lunghezza(avviate.verifiche)}}."
+chiama bim.comune.attendi_verifiche con {verifiche: avviate.verifiche} come esiti
+tabella esiti titolo "Esito degli IDS" colonne {"IDS": "titolo", "Elementi non conformi": "totale", "Stato": "stato", "Errore": "errore"}
+apri "bim.verifica#Verifiche"
+imposta falliti = lunghezza(filtra(esiti, "stato", "errore"))
+se falliti > 0
+  avviso "Controlli non riusciti: {{falliti}}. Il motivo è nella tabella: finché non si ripetono, di quei modelli non si sa nulla."
+fine
+se falliti = lunghezza(esiti)
+  termina "Nessun controllo è riuscito."
+fine
+se somma(esiti, "totale") = 0
+  mostra "Nessun elemento fuori dai requisiti nei controlli riusciti."
+altrimenti
+  mostra "Elementi da correggere: {{somma(esiti, "totale")}}. L'elenco con le segnalazioni è in Verifiche."
+fine
+
+
+# --------------------------------------------------------------------------------------------------- Verifica: codici
+
+procedura bim.codici.controlla
+titolo "Controlla i codici di locali e impianti nei modelli"
+descrizione "Cerca codici mancanti, doppi, scritti male o di un'altra sede nei modelli di una sede e scarica l'elenco da correggere."
+pagine "bim.verifica#Codici"
+permesso usa
+durata 4
+
+esegui bim_codici.leggi_codici come c
+se vuoto(c.config.formati) o vuoto(c.config.regole)
+  apri "bim.verifica#Codici"
+  termina "I formati dei codici non sono ancora scritti: si preparano nella pagina, sezione dei formati, con il permesso «Usa» su BIM → Configurazione."
+fine
+chiama bim.comune.sede_pronti come d
+esegui bim_codici.controlla_codici corpo {sede_id: d.sede.id} come v
+esegui bim.leggi_verifica percorso {id_: v.id} parametri {pagina: 1, per_pagina: 1000} come letta
+imposta visti = se_vuoto(v.riepilogo.elementi, 0)
+se visti = 0
+  termina "Nei modelli di {{d.sede.codice}} non c'è nessun elemento delle classi scritte nelle regole dei codici: controlla le regole nella pagina."
+fine
+se vuoto(letta.esiti)
+  termina "Nessun errore nei {{v.riepilogo.con_codice}} codici dei modelli di {{d.sede.codice}} ({{visti}} elementi guardati)."
+fine
+tabella letta.esiti titolo "Codici da correggere in {{d.sede.codice}}" colonne {"Controllo": "tipo", "Codice": "codice", "Elemento": "nome", "Classe": "classe", "Piano": "piano", "Che cosa non va": "motivo"}
+apri "bim.verifica#Codici"
+mostra "{{letta.totale}} esiti. La tabella si scarica e si manda a chi aggiorna il modello; il controllo resta anche in Verifiche."
+
+
+procedura bim.codici.elenco
+titolo "Carica l'elenco dei codici dal gestionale"
+descrizione "Legge il foglio esportato dal gestionale tecnico, propone quali colonne usare e lo tiene in AURA per il confronto con i modelli."
+pagine "bim.verifica#Codici"
+permesso usa
+durata 4
+
+scegli tipo "Che cosa contiene il foglio?" da [{v: "locali", etichetta: "Locali"}, {v: "asset", etichetta: "Impianti e attrezzature"}] valore "v" obbligatorio
+carica foglio "Foglio esportato dal gestionale" tipi "xlsx, ods, csv" obbligatorio
+esegui bim_codici.leggi_elenco modulo {tipo: tipo} file {file: foglio} come letto
+mostra "{{letto.nome_file}}: {{letto.totale}} righe."
+imposta colonne = se_vuoto(letto.associazione, {})
+imposta associazione = {}
+per ogni k in [{c: "codice", n: "Colonna con il codice"}, {c: "descrizione", n: "Colonna con la descrizione"}, {c: "sede", n: "Colonna con la sede"}, {c: "piano", n: "Colonna con il piano"}]
+  imposta proposta = nullo
+  se colonne[k.c] in letto.titoli
+    imposta proposta = colonne[k.c]
+  fine
+  scegli colonna "{{k.n}}" da letto.titoli predefinito proposta aiuto "Serve almeno il codice; le altre migliorano il confronto"
+  se non vuoto(colonna)
+    imposta associazione = con(associazione, {"{{k.c}}": colonna})
+  fine
+fine
+se vuoto(associazione.codice)
+  termina "Senza la colonna del codice il foglio non serve: niente è cambiato."
+fine
+chiedi quando data "Data dell'esportazione dal gestionale" predefinito oggi() massimo oggi()
+esegui bim_codici.importa_elenco modulo {tipo: tipo, associazione: associazione, estratto_il: quando} file {file: foglio} come fatto
+mostra "Elenco salvato: {{fatto.numero_righe}} codici, {{fatto.senza_codice}} righe senza codice. Adesso puoi confrontarlo con i modelli."
+
+
+procedura bim.codici.confronta
+titolo "Confronta i codici dei modelli con il gestionale"
+descrizione "Dice quali codici sono solo nel modello, solo nel gestionale o con dati diversi, e scarica le differenze in Excel."
+pagine "bim.verifica#Codici"
+permesso usa
+durata 2
+
+esegui bim_codici.leggi_codici come c
+imposta pronti = []
+se non vuoto(c.elenchi.locali)
+  imposta pronti = pronti + [{v: "locali", etichetta: "Locali ({{c.elenchi.locali.nome_file}})"}]
+fine
+se non vuoto(c.elenchi.asset)
+  imposta pronti = pronti + [{v: "asset", etichetta: "Impianti e attrezzature ({{c.elenchi.asset.nome_file}})"}]
+fine
+se vuoto(pronti)
+  termina "Manca l'elenco del gestionale: caricalo con «Carica l'elenco dei codici dal gestionale»."
+fine
+scegli tipo "Che cosa confronti?" da pronti valore "v" obbligatorio predefinito pronti[0].v
+chiama bim.comune.sede_pronti come d
+esegui bim_codici.confronto parametri {tipo: tipo, sede_id: d.sede.id} come r
+per ogni x in r.note
+  avviso x
+fine
+se vuoto(r.righe)
+  termina "Nessun codice da confrontare per {{d.sede.codice}}, né nei modelli né nell'elenco: controlla la colonna della sede e le regole dei codici."
+fine
+imposta diverse = []
+per ogni x in r.righe
+  se x.esito != "uguali"
+    imposta diverse = diverse + [x]
+  fine
+fine
+se vuoto(diverse)
+  termina "Modelli e gestionale hanno gli stessi codici per {{d.sede.codice}}: {{lunghezza(r.righe)}} controllati."
+fine
+imposta nomi = {solo_modello: "Solo nel modello", solo_gestionale: "Solo nel gestionale", diversi: "Dati diversi"}
+tabella diverse titolo "Differenze in {{d.sede.codice}}" colonne {"Esito": "{{nomi[voce.esito]}}", "Codice": "codice", "Descrizione": "descrizione", "Piano": "piano"}
+esegui bim_codici.confronto parametri {tipo: tipo, sede_id: d.sede.id, formato: "xlsx"} come foglio
+scarica foglio "Differenze codici {{d.sede.codice}}"
+mostra "Differenze: {{lunghezza(diverse)}}. Il foglio riporta anche i dati diversi e gli elementi del modello."
+
+
+procedura bim.codici.trova
+titolo "Trova un impianto o un locale dal suo codice"
+descrizione "Dal codice, anche solo una parte, trova gli elementi nei modelli, l'impianto nei registri di Manutenzione e i suoi documenti."
+pagine "bim.verifica#Codici", bim.visualizzatore
+permesso mostra
+durata 1
+
+esegui bim.sedi parametri {con_modelli: 1} come sedi
+se vuoto(sedi)
+  termina "Nessuna sede ha ancora un modello."
+fine
+scegli sede "Sede" da sedi etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio predefinito primo(sedi)
+chiedi codice testo "Codice, o una sua parte" obbligatorio minimo 3 massimo 200
+prova
+  esegui bim_codici.cerca_codice parametri {sede_id: sede.id, codice: codice} come r
+se errore
+  termina "Non si può cercare: {{errore.messaggio}}."
+fine
+se r.elementi
+  tabella r.elementi titolo "Nei modelli" colonne {"Codice": "codice", "Nome": "nome", "Classe": "classe", "Piano": "piano", "Modello": "modello"}
+fine
+se r.impianti
+  imposta documenti = []
+  per ogni i in r.impianti
+    per ogni x in i.documenti
+      imposta documenti = documenti + [{impianto: i.etichetta, nome: x.nome, tipo: x.tipo, data: x.data}]
+    fine
+  fine
+  tabella r.impianti titolo "Nei registri di Manutenzione" colonne {"Registro": "registro", "Impianto": "etichetta", "Codice": "codice"}
+  se documenti
+    tabella documenti titolo "Documenti" colonne {"Impianto": "impianto", "Documento": "nome", "Tipo": "tipo", "Data": "{{data_it(voce.data)}}"}
+  fine
+fine
+mostra "«{{codice}}»: {{lunghezza(r.elementi)}} elementi nei modelli, {{lunghezza(r.impianti)}} impianti nei registri."
+
+
+# --------------------------------------------------------------------------------------------------- Verifica: automazioni
+
+procedura bim.automazioni.nuova
+titolo "Fai controllare da sole le versioni nuove"
+descrizione "Crea un'automazione per una sede o un modello: a ogni versione nuova partono confronto, dati richiesti, codici, matrici e IDS che scegli."
+pagine "bim.verifica#Automazioni"
+permesso usa
+durata 4
+
+apri "bim.verifica#Automazioni"
+chiama bim.comune.sede_pronti come d
+imposta voci = [{id: nullo, titolo: "Tutti i modelli della sede"}]
+per ogni m in d.pronti
+  imposta voci = voci + [{id: m.modello_id, titolo: "Solo {{m.titolo}}"}]
+fine
+scegli quale "Su quali modelli?" da voci etichetta "{{voce.titolo}}" obbligatorio predefinito voci[0]
+scegli controlli "Che cosa controllare ogni volta" da [{c: "confronto", etichetta: "Che cosa è cambiato rispetto alla versione prima"}, {c: "ontologia", etichetta: "I dati richiesti dall'ente"}, {c: "codici", etichetta: "I codici di locali e impianti"}] etichetta "{{voce.etichetta}}" multiplo
+esegui bim_coordinamento.elenco_matrici parametri {sede_id: d.sede.id} come matrici
+imposta scelte_m = []
+se matrici
+  scegli scelte_m "Matrici di interferenza da ripetere" da matrici etichetta "{{voce.titolo}}" multiplo
+fine
+esegui bim_automazioni.elenco_ids come ids
+imposta scelti_i = []
+se ids
+  scegli scelti_i "IDS da controllare" da ids etichetta "{{voce.titolo}}" multiplo
+fine
+imposta quali = estrai(se_vuoto(controlli, []), "c")
+se vuoto(quali) e vuoto(scelte_m) e vuoto(scelti_i)
+  termina "Non hai scelto nessun controllo: l'automazione non serve."
+fine
+imposta segnalazioni = falso
+se non vuoto(scelte_m)
+  chiedi segnalazioni si_no "Apro una segnalazione per le interferenze nuove?" predefinito falso
+fine
+chiedi titolo_a testo "Nome dell'automazione" obbligatorio massimo 255 predefinito "{{d.sede.codice}} – controlli a ogni versione"
+imposta passi = {confronto: "confronto" in quali, ontologia: "ontologia" in quali, codici: "codici" in quali, matrici: estrai(se_vuoto(scelte_m, []), "id"), ids: estrai(se_vuoto(scelti_i, []), "id")}
+esegui bim_automazioni.nuova_automazione corpo {titolo: titolo_a, sede_id: d.sede.id, modello_id: quale.id, passi: passi, segnalazioni: segnalazioni, attiva: vero} come a
+scegli quando "Vuoi un'e-mail?" da [{v: "problemi", etichetta: "Solo se ci sono problemi nuovi"}, {v: "tutte", etichetta: "A ogni controllo"}, {v: nullo, etichetta: "No"}] etichetta "{{voce.etichetta}}" obbligatorio
+se non vuoto(quando.v)
+  esegui bim_automazioni.segui percorso {id_: a.id} corpo {quando: quando.v}
+fine
+mostra "Automazione accesa: parte da sola alla prossima versione caricata. Per provarla subito usa «Esegui adesso i controlli automatici»."
+
+
+procedura bim.automazioni.esegui
+titolo "Esegui adesso i controlli automatici"
+descrizione "Fa partire un'automazione sulle ultime versioni, senza aspettare un caricamento, e riporta l'esito modello per modello."
+pagine "bim.verifica#Automazioni"
+permesso usa
+durata 8
+
+esegui bim_automazioni.elenco_automazioni come elenco
+se vuoto(elenco)
+  termina "Non ci sono automazioni: creane una con «Fai controllare da sole le versioni nuove»."
+fine
+scegli a "Automazione" da elenco etichetta "{{voce.titolo}} ({{se_vuoto(voce.modello, se_vuoto(voce.sede, "tutto l'ente"))}})" obbligatorio
+prova
+  esegui bim_automazioni.esegui_adesso percorso {id_: a.id} corpo {} come avviate
+se errore
+  termina "Non è partita: {{errore.messaggio}}."
+fine
+imposta fatte = []
+per ogni x in avviate.esecuzioni
+  attendi bim_automazioni.esecuzioni_sede parametri {id: x} come fatta finche non (fatta[0].stato in ["in_coda", "in_corso"]) ogni 10 massimo 3600
+  imposta fatte = fatte + fatta
+fine
+tabella fatte titolo "Esito di «{{a.titolo}}»" colonne {"Modello": "modello", "Versione": "versione", "Stato": "stato", "Problemi": "problemi", "Nuovi": "nuovi", "Errore": "errore"}
+apri "bim.verifica#Automazioni"
+mostra "Modelli controllati: {{lunghezza(fatte)}}. Problemi nuovi: {{somma(fatte, "nuovi")}}."
+
+
+procedura bim.automazioni.situazione
+titolo "Che cosa hanno trovato i controlli automatici"
+descrizione "Elenca le automazioni accese e spente e le ultime esecuzioni con problemi nuovi o non riuscite."
+pagine "bim.verifica#Automazioni", "bim.verifica#Verifiche"
+permesso mostra
+durata 1
+
+esegui bim_automazioni.elenco_automazioni come elenco
+se vuoto(elenco)
+  termina "Non ci sono automazioni: creane una con «Fai controllare da sole le versioni nuove»."
+fine
+tabella elenco titolo "Automazioni" colonne {"Nome": "titolo", "Sede": "sede", "Modello": "modello", "Accesa": "attiva", "Ultimo esito": "ultima.stato", "Problemi nuovi": "ultima.nuovi", "Quando": "{{data_it(voce.ultima.creato_il)}}"}
+esegui bim_automazioni.esecuzioni_sede come registro
+imposta da_vedere = []
+per ogni x in registro
+  se x.stato = "errore" o x.nuovi > 0
+    imposta da_vedere = da_vedere + [x]
+  fine
+fine
+se da_vedere
+  tabella da_vedere titolo "Esecuzioni da guardare" colonne {"Automazione": "automazione", "Modello": "modello", "Versione": "versione", "Quando": "{{data_it(voce.creato_il)}}", "Problemi nuovi": "nuovi", "Errore": "errore"}
+fine
+mostra "{{lunghezza(elenco)}} automazioni, {{lunghezza(filtra(elenco, "attiva", vero))}} accese. Esecuzioni con novità o errori: {{lunghezza(da_vedere)}} su {{lunghezza(registro)}}."
+
+
+procedura bim.automazioni.accendi_spegni
+titolo "Accendi o spegni i controlli automatici"
+descrizione "Mostra quali automazioni sono accese e cambia quelle che scegli, per esempio a lavori finiti."
+pagine "bim.verifica#Automazioni"
+permesso usa
+durata 1
+
+esegui bim_automazioni.elenco_automazioni come elenco
+se vuoto(elenco)
+  termina "Non ci sono automazioni."
+fine
+scegli accese "Automazioni che devono restare accese" da elenco etichetta "{{voce.titolo}} ({{se_vuoto(voce.modello, se_vuoto(voce.sede, "tutto l'ente"))}})" multiplo predefinito filtra(elenco, "attiva", vero)
+imposta ids_accese = estrai(se_vuoto(accese, []), "id")
+imposta cambiate = []
+per ogni a in elenco
+  se a.attiva != (a.id in ids_accese)
+    imposta cambiate = cambiate + [a]
+  fine
+fine
+se vuoto(cambiate)
+  termina "Non cambia niente."
+fine
+conferma "Cambio {{lunghezza(cambiate)}} automazioni: {{unisci(estrai(cambiate, "titolo"), "; ")}}?"
+per ogni a in cambiate
+  esegui bim_automazioni.modifica_automazione percorso {id_: a.id} corpo {attiva: a.id in ids_accese}
+fine
+mostra "Fatto. Una riaccesa controlla solo le versioni caricate da adesso in poi."

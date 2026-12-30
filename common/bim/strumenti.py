@@ -46,6 +46,7 @@ from common.bim import ontologia as O
 from common.bim import verifiche as V
 from common.mcp_server.protocollo import ErroreStrumento
 from common.models import User
+from common.patrimonio.in_costruzione import SUFFISSO, segnata
 from common.riservatezza import istruzioni_ostili as I
 from common.riservatezza.pseudonimi import Tabella, pseudonimizza
 
@@ -159,7 +160,7 @@ async def _sedi(amb: Ambito) -> dict[int, str]:
     from common.dati_ente.modelli import Sede
     from common.dati_ente.scrittura import seleziona
 
-    return {s.id: f"{s.codice} – {s.denominazione}" for s in (await amb.dbn.scalars(await seleziona(amb.dbn, Sede, anche_chiusi=True))).all()}
+    return {s.id: f"{s.codice} – {s.denominazione}{SUFFISSO if segnata(s) else ''}" for s in (await amb.dbn.scalars(await seleziona(amb.dbn, Sede, anche_chiusi=True))).all()}
 
 
 def _id_sedi(sedi: dict[int, str], cercata: str) -> list[int]:

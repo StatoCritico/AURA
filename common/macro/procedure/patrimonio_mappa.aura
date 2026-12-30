@@ -1,0 +1,470 @@
+# Mappa, Identifica e Catasto.
+
+procedura patrimonio.mappa.posiziona
+titolo "Metti sulla mappa le sedi senza posizione"
+descrizione "Elenca le sedi che non compaiono sulla mappa e chiede le coordinate di quelle che scegli."
+pagine patrimonio.mappa, "patrimonio.sedi#Terreni", patrimonio.sedi
+permesso usa
+durata 5
+
+esegui patrimonio.mappa_sedi parametri {anche_senza_posizione: 1, "f.dismessa": "0"} come mappa
+imposta senza = []
+per ogni s in mappa.sedi
+  se vuoto(s.lat) o vuoto(s.lon)
+    imposta senza = senza + [{id: s.id, codice: s.codice, denominazione: s.denominazione, indirizzo: s.indirizzo, comune: s.comune}]
+  fine
+fine
+se vuoto(senza)
+  termina "Tutte le {{lunghezza(mappa.sedi)}} sedi in uso sono sulla mappa."
+fine
+tabella senza titolo "Sedi senza posizione" colonne {"Codice": "codice", "Denominazione": "denominazione", "Indirizzo": "indirizzo", "Comune": "comune"}
+scegli scelte "Sedi da posizionare adesso" da senza etichetta "{{voce.codice}} – {{voce.denominazione}}" multiplo obbligatorio
+imposta fatte = 0
+per ogni s in scelte
+  chiedi posizione testo "{{s.codice}} – {{s.denominazione}}: latitudine e longitudine" formato "^[34][0-9]\.[0-9]{4,12}, ?1?[0-9]\.[0-9]{4,12}$" aiuto "{{s.indirizzo}} {{s.comune}}. Scrivi 44.12345, 12.12345, con almeno quattro decimali. Vuoto: passa alla prossima"
+  se non vuoto(posizione)
+    imposta punto = dividi(posizione, ",")
+    esegui patrimonio.modifica percorso {tabella: "sedi", id_: s.id} corpo {latitudine: punto[0], longitudine: punto[1]}
+    imposta fatte = fatte + 1
+  fine
+fine
+apri "patrimonio.mappa"
+mostra "{{fatte}} sedi posizionate; ne restano {{lunghezza(senza) - fatte}}. Il contorno catastale arriva con il giro della notte."
+
+
+procedura patrimonio.mappa.scambiate
+titolo "Correggi latitudine e longitudine scambiate"
+descrizione "Trova le sedi con le due coordinate invertite (AURA le mostra giuste, ma il dato è sbagliato) e le rimette a posto."
+pagine patrimonio.mappa
+permesso usa
+durata 1
+
+esegui patrimonio.mappa_sedi come mappa
+mostra "{{mappa.diagnosi.messaggio}}"
+imposta scambiate = filtra(mappa.sedi, "invertite", vero)
+se vuoto(scambiate)
+  termina "Nessuna sede ha latitudine e longitudine scambiate."
+fine
+tabella scambiate titolo "Coordinate da correggere" colonne {"Codice": "codice", "Denominazione": "denominazione", "Latitudine giusta": "lat", "Longitudine giusta": "lon"}
+conferma "Correggo {{lunghezza(scambiate)}} sedi?"
+per ogni s in scambiate
+  esegui patrimonio.modifica percorso {tabella: "sedi", id_: s.id} corpo {latitudine: s.lat, longitudine: s.lon}
+fine
+mostra "Corrette {{lunghezza(scambiate)}} sedi."
+
+
+procedura patrimonio.mappa.non_si_vede
+titolo "La mappa resta grigia: controlla perché"
+descrizione "Prova le fonti della mappa e l'ultimo giro dei contorni catastali, e dice che cosa non risponde."
+pagine patrimonio.mappa, "patrimonio.identifica#Mappa"
+permesso mostra
+durata 1
+
+esegui patrimonio.prova_tessere come prova_fonti
+imposta righe = []
+per ogni k in chiavi(prova_fonti.fonti)
+  imposta f = prova_fonti.fonti[k]
+  imposta esito = "non risponde"
+  se f.ok
+    imposta esito = "risponde"
+  fine
+  imposta righe = righe + [{nome: f.nome, esito: esito, motivo: f.motivo, indirizzo: f.indirizzo}]
+fine
+tabella righe titolo "Fonti della mappa" colonne {"Fonte": "nome", "Esito": "esito", "Motivo": "motivo", "Indirizzo": "indirizzo"}
+esegui patrimonio.mappa_contorni_riepilogo come contorni
+se vuoto(contorni.finestra)
+  avviso "Il giro notturno dei contorni catastali è spento."
+altrimenti
+  mostra "Contorni catastali pronti: {{contorni.file_pronti}}. Il giro notturno lavora fra le {{contorni.finestra}}."
+fine
+imposta ferme = filtra(righe, "esito", "non risponde")
+se vuoto(ferme)
+  termina "Tutte le fonti rispondono dal server: se la mappa resta grigia ricarica la pagina con Ctrl+F5 o prova un altro browser."
+fine
+avviso "{{lunghezza(ferme)}} fonti su {{lunghezza(righe)}} non rispondono: nella mappa scegli un altro sfondo dai livelli. Se non risponde nessuna, segnala all'amministratore che il server non raggiunge questi indirizzi."
+
+
+procedura patrimonio.identifica.associa
+titolo "Assegna unità catastali a una sede"
+descrizione "Sceglie le unità ancora da associare e le assegna alla sede giusta, con le particelle nel contorno e i documenti già scaricati."
+pagine patrimonio.identifica, "patrimonio.identifica#Tabelle", "patrimonio.identifica#Mappa", patrimonio.catasto
+permesso usa
+durata 3
+
+esegui patrimonio.elenco percorso {tabella: "catasto"} parametri {"f.associata": "0", per_pagina: 1000} come prime
+se prime.totale = 0
+  termina "Tutte le unità del catasto hanno già la loro sede."
+fine
+mostra "{{prime.totale}} unità ancora senza sede."
+imposta comuni = []
+per ogni k in chiavi(prime.etichette.comune_catastale_id)
+  imposta comuni = comuni + [{id: k, nome: prime.etichette.comune_catastale_id[k]}]
+fine
+imposta prime = nullo
+scegli comune "Comune" da ordina(comuni, "nome") etichetta "{{voce.nome}}" obbligatorio aiuto "Un comune alla volta"
+esegui patrimonio.elenco percorso {tabella: "catasto"} parametri {"f.associata": "0", "f.comune_catastale_id": comune.id, per_pagina: 1000, ordina: "foglio"} come libere
+scegli unita "Unità da assegnare" da libere.righe valore "id" etichetta "fg {{voce.foglio}} part {{voce.particella}} sub {{voce.subalterno}} – {{voce.categoria}} {{voce.indirizzo_catastale}}" multiplo obbligatorio
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.dismessa": "0", "f.tipo": "edificio|terreno", per_pagina: 1000, ordina: "codice"} come sedi
+imposta vicine = []
+imposta lontane = []
+per ogni s in sedi.righe
+  imposta x = {id: s.id, codice: s.codice, denominazione: s.denominazione, comune: sedi.etichette.comune_id[testo(s.comune_id)]}
+  se s.comune_id = comune.id
+    imposta vicine = vicine + [x]
+  altrimenti
+    imposta lontane = lontane + [x]
+  fine
+fine
+imposta sedi = nullo
+scegli sede "Sede" da vicine + lontane etichetta "{{voce.codice}} – {{voce.denominazione}} ({{voce.comune}})" obbligatorio aiuto "Prima le sedi dello stesso comune"
+conferma "Assegno {{lunghezza(unita)}} unità alla sede {{sede.codice}} – {{sede.denominazione}}?"
+esegui patrimonio_catasto.identifica_associa corpo {catasto_ids: unita, sede_id: sede.id} come fatto
+apri "patrimonio.identifica#Tabelle"
+mostra "{{fatto.associate}} unità assegnate a {{sede.codice}}; {{fatto.contorno}} particelle aggiunte al contorno, {{fatto.documenti}} documenti copiati."
+
+
+procedura patrimonio.identifica.accetta_proposte
+titolo "Accetta le associazioni proposte da AURA"
+descrizione "Mostra le unità per cui AURA ha trovato la sede probabile, con il motivo: scegli quelle giuste e le associa tutte insieme."
+pagine "patrimonio.identifica#Tabelle", patrimonio.identifica
+permesso usa
+durata 3
+
+esegui patrimonio_catasto.identifica_dati come dati
+imposta proposte = []
+per ogni u in filtra(dati.unita, "associata", falso)
+  se non vuoto(u.sede_proposta_id)
+    imposta s = trova(dati.sedi, "id", u.sede_proposta_id)
+    se non vuoto(s)
+      imposta proposte = proposte + [{id: u.id, sede_id: s.id, sede: "{{s.codice}} – {{s.denominazione}}", unita: "{{u.comune}} fg {{u.foglio}} part {{u.particella}} sub {{u.subalterno}}", motivo: u.proposta_motivo}]
+    fine
+  fine
+fine
+se vuoto(proposte)
+  termina "Nessuna proposta da valutare. Le proposte nascono quando si legge l'elenco degli immobili dell'ente (Visure → Scarica)."
+fine
+tabella proposte titolo "Proposte di AURA" colonne {"Unità": "unita", "Sede proposta": "sede", "Perché": "motivo"}
+scegli scelte "Proposte da accettare" da proposte etichetta "{{voce.unita}} → {{voce.sede}}" multiplo obbligatorio aiuto "Lascia fuori quelle dubbie: restano da associare"
+conferma "Associo {{lunghezza(scelte)}} unità su {{lunghezza(proposte)}} proposte?"
+per ogni sede_id in unici(estrai(scelte, "sede_id"))
+  esegui patrimonio_catasto.identifica_associa corpo {catasto_ids: estrai(filtra(scelte, "sede_id", sede_id), "id"), sede_id: sede_id}
+fine
+apri "patrimonio.identifica#Tabelle"
+mostra "{{lunghezza(scelte)}} unità associate."
+
+
+procedura patrimonio.identifica.sede_da_particella
+titolo "Crea una sede da una particella del catasto"
+descrizione "Dalle unità ancora senza sede: AURA propone codice, nome, indirizzo e punto sulla mappa, tu li correggi e la sede nasce già collegata al catasto."
+pagine "patrimonio.identifica#Tabelle", patrimonio.identifica, "patrimonio.identifica#Mappa"
+permesso usa
+durata 4
+
+esegui patrimonio.elenco percorso {tabella: "catasto"} parametri {"f.associata": "0", per_pagina: 1000} come prime
+se prime.totale = 0
+  termina "Tutte le unità del catasto hanno già la loro sede."
+fine
+mostra "{{prime.totale}} unità ancora senza sede."
+imposta comuni = []
+per ogni k in chiavi(prime.etichette.comune_catastale_id)
+  imposta comuni = comuni + [{id: k, nome: prime.etichette.comune_catastale_id[k]}]
+fine
+imposta prime = nullo
+scegli comune "Comune" da ordina(comuni, "nome") etichetta "{{voce.nome}}" obbligatorio aiuto "Un comune alla volta"
+esegui patrimonio.elenco percorso {tabella: "catasto"} parametri {"f.associata": "0", "f.comune_catastale_id": comune.id, per_pagina: 1000, ordina: "foglio"} come libere
+imposta particelle = []
+per ogni u in libere.righe
+  imposta chiave = "fg {{u.foglio}} part {{u.particella}}"
+  se vuoto(trova(particelle, "chiave", chiave))
+    imposta particelle = particelle + [{chiave: chiave, foglio: u.foglio, particella: u.particella, indirizzo: u.indirizzo_catastale}]
+  fine
+fine
+scegli p "Particella" da particelle etichetta "{{voce.chiave}} {{voce.indirizzo}}" obbligatorio
+imposta ids = []
+per ogni u in libere.righe
+  se u.foglio = p.foglio e u.particella = p.particella
+    imposta ids = ids + [u.id]
+  fine
+fine
+esegui patrimonio_catasto.identifica_nuova_sede_proposta parametri {catasto_ids: unisci(ids, ",")} come proposta
+mostra "Unità della particella: {{lunghezza(ids)}}. Controlla i valori proposti."
+chiedi codice testo "Codice della sede" obbligatorio predefinito proposta.codice formato "^[1-9][0-9]?[A-Z0-9]{3}$" aiuto "Il numero dell'ambito e tre lettere maiuscole o cifre"
+chiedi nome testo "Denominazione" obbligatorio predefinito proposta.denominazione massimo 200
+scegli tipo "Tipo" da ["edificio", "terreno"] obbligatorio predefinito proposta.tipo
+scegli categoria "Categoria" da ["ospedale", "distretto", "supporto", "territorio", "terreno"] predefinito proposta.categoria
+scegli possesso "Possesso" da ["proprieta", "indisponibile", "locazione", "comodato", "concessione"] predefinito proposta.possesso
+chiedi indirizzo testo "Indirizzo" predefinito proposta.indirizzo massimo 200
+chiedi cantiere si_no "È in costruzione?" predefinito falso aiuto "Sì: resta fuori dalle rendicontazioni fino alla fine dei lavori"
+conferma "Creo {{codice}} – {{nome}} e le collego {{lunghezza(ids)}} unità?"
+esegui patrimonio_catasto.identifica_nuova_sede corpo {catasto_ids: ids, codice: codice, denominazione: nome, tipo: tipo, categoria: categoria, possesso: possesso, comune_id: proposta.comune_id, indirizzo: indirizzo, lat: proposta.lat, lon: proposta.lon} come fatto
+se cantiere
+  esegui patrimonio.modifica percorso {tabella: "sedi", id_: fatto.sede.id} corpo {in_costruzione: vero}
+fine
+apri "patrimonio.identifica#Mappa"
+mostra "Sede {{codice}} – {{nome}} creata con {{fatto.associate}} unità."
+
+
+procedura patrimonio.identifica.controlli
+titolo "Incongruenze fra sedi e catasto"
+descrizione "Raccoglie i controlli di Identifica (sedi senza catasto, unità lontane, non più intestate…), dai più gravi, in una tabella da scaricare."
+pagine "patrimonio.identifica#Controlli", patrimonio.identifica, patrimonio.catasto, patrimonio.mappa
+permesso mostra
+durata 1
+
+esegui patrimonio_catasto.identifica_controlli come esito
+se vuoto(esito.controlli)
+  termina "Nessuna incongruenza fra sedi e catasto."
+fine
+imposta nomi = {sede_senza_punto: "Sede senza punto sulla mappa", sede_senza_catasto: "Sede senza unità catastali", area_senza_catasto: "Particella nel contorno ma non nel catasto", unita_lontana: "Unità lontana dalla sede", non_piu_intestata: "Non più nell'elenco dell'Agenzia", non_in_agenzia: "Mai vista nell'elenco dell'Agenzia", fuori_ente: "Comune fuori dall'area dell'ente", proposta: "Proposta da confermare", da_associare: "Unità da associare"}
+imposta conto = []
+per ogni k in chiavi(esito.conteggi)
+  imposta conto = conto + [{chiave: k, nome: se_vuoto(nomi[k], k), quanti: esito.conteggi[k]}]
+fine
+tabella ordina(conto, "quanti", vero) titolo "Quante" colonne {"Controllo": "nome", "Numero": "quanti"}
+scegli tipo "Quali vuoi vedere?" da conto valore "chiave" etichetta "{{voce.nome}} ({{voce.quanti}})" aiuto "Nessuna scelta: tutte"
+imposta righe = esito.controlli
+se non vuoto(tipo)
+  imposta righe = filtra(righe, "tipo", tipo)
+fine
+tabella righe titolo "Da verificare" colonne {"Gravità": "gravita", "Che cosa": "testo", "Comune": "comune", "Ambito": "ambito"}
+se non vuoto(esito.ultimo_elenco)
+  mostra "Confronto con l'elenco dell'Agenzia del {{data_it(esito.ultimo_elenco)}}."
+fine
+
+
+procedura patrimonio.identifica.non_intestate
+titolo "Verifica le unità non più intestate all'ente"
+descrizione "Mostra le unità che non compaiono più nell'elenco dell'Agenzia, sede per sede, e chiude quelle che confermi vendute o soppresse."
+pagine "patrimonio.identifica#Controlli"
+permesso usa
+durata 5
+
+esegui patrimonio_catasto.identifica_controlli come esito
+imposta perse = filtra(esito.controlli, "tipo", "non_piu_intestata")
+se vuoto(perse)
+  termina "Nessuna unità è uscita dall'elenco dell'Agenzia."
+fine
+tabella perse titolo "Non più nell'elenco dell'Agenzia" colonne {"Unità": "testo", "Comune": "comune"}
+scegli scelte "Unità da chiudere" da perse etichetta "{{voce.testo}}" multiplo obbligatorio aiuto "Solo quelle vendute, soppresse o fuse in un'altra: la riga non si cancella, si chiude alla data di oggi"
+per ogni x in scelte
+  esegui patrimonio.elimina percorso {tabella: "catasto", id_: x.catasto_ids[0]}
+fine
+mostra "{{lunghezza(scelte)}} unità chiuse. Se una era solo cambiata di identificativo, aggiungi quella nuova con «Aggiungi un'unità catastale»."
+
+
+procedura patrimonio.identifica.sedi_scoperte
+titolo "Trova il catasto delle sedi che non ce l'hanno"
+descrizione "Per ogni sede senza unità catastali cerca fra le unità libere dello stesso comune e propone di associarle."
+pagine "patrimonio.identifica#Controlli", "patrimonio.identifica#Mappa"
+permesso usa
+durata 5
+
+esegui patrimonio_catasto.identifica_controlli come esito
+imposta scoperte = filtra(esito.controlli, "tipo", "sede_senza_catasto")
+se vuoto(scoperte)
+  termina "Tutte le sedi in uso hanno almeno un'unità catastale."
+fine
+tabella scoperte titolo "Sedi senza catasto" colonne {"Sede": "testo", "Comune": "comune"}
+scegli scelte "Sedi da sistemare adesso" da scoperte etichetta "{{voce.testo}} ({{voce.comune}})" multiplo obbligatorio
+imposta fatte = 0
+per ogni x in scelte
+  imposta vicine = []
+  se non vuoto(x.comune_id)
+    esegui patrimonio.elenco percorso {tabella: "catasto"} parametri {"f.associata": "0", "f.comune_catastale_id": x.comune_id, per_pagina: 1000} come libere
+    imposta vicine = libere.righe
+  fine
+  se vuoto(x.comune)
+    avviso "{{x.testo}} – la sede non ha il comune: scrivilo nella sua scheda e riprova."
+  altrimenti se vuoto(vicine)
+    avviso "{{x.testo}} – nessuna unità libera in {{x.comune}}: aggiungila in Patrimonio → Catasto."
+  altrimenti
+    scegli unita "{{x.testo}} – unità di {{x.comune}}" da vicine valore "id" etichetta "fg {{voce.foglio}} part {{voce.particella}} sub {{voce.subalterno}} – {{voce.categoria}} {{voce.indirizzo_catastale}}" multiplo aiuto "Nessuna scelta: passa alla sede successiva"
+    se non vuoto(unita)
+      esegui patrimonio_catasto.identifica_associa corpo {catasto_ids: unita, sede_id: x.sede_id}
+      imposta fatte = fatte + 1
+    fine
+  fine
+fine
+mostra "{{fatte}} sedi hanno adesso il loro catasto."
+
+
+procedura patrimonio.identifica.disegna_particelle
+titolo "Aggiungi alla sede le particelle attorno al suo punto"
+descrizione "Legge dall'Agenzia delle entrate le particelle vicine alla sede, ti fa scegliere quelle giuste e le mette nel catasto e nel contorno sulla mappa."
+pagine "patrimonio.identifica#Mappa"
+permesso usa
+durata 4
+
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.dismessa": "0", per_pagina: 1000, ordina: "codice"} come sedi
+imposta con_punto = []
+per ogni s in sedi.righe
+  se non vuoto(s.latitudine) e non vuoto(s.longitudine)
+    imposta con_punto = con_punto + [{id: s.id, codice: s.codice, denominazione: s.denominazione}]
+  fine
+fine
+scegli scelta "Sede" da con_punto etichetta "{{voce.codice}} – {{voce.denominazione}}" obbligatorio aiuto "Solo sedi con la posizione sulla mappa"
+esegui patrimonio.identifica_stato parametri {sede_id: scelta.id} come stato
+chiedi raggio numero "Raggio in metri" predefinito 80 minimo 20 massimo 600 aiuto "Per un edificio bastano 50-100 metri, per un ospedale 200-300"
+esegui patrimonio.identifica_particelle parametri {lat: stato.sede.lat, lon: stato.sede.lon, raggio: raggio} come vicine
+imposta possibili = []
+per ogni f in vicine.features
+  imposta altre = estrai(f.properties.sedi, "codice")
+  se non (stato.sede.codice in altre)
+    imposta possibili = possibili + [{rif: f.properties.rif, geometria: f.geometry, nome: "fg {{f.properties.foglio}} part {{f.properties.numero}}", sedi: unisci(altre, ", ")}]
+  fine
+fine
+se vuoto(possibili)
+  termina "Entro {{raggio}} metri non ci sono particelle che la sede non abbia già."
+fine
+scegli scelte "Particelle da aggiungere" da possibili etichetta "{{voce.nome}} {{voce.sedi}}" multiplo obbligatorio aiuto "Accanto a una particella c'è il codice della sede che l'ha già"
+esegui patrimonio.identifica_anteprima corpo {sede_id: scelta.id, aggiungi: scelte} come anteprima
+tabella anteprima.operazioni titolo "Che cosa cambia" colonne {"Operazione": "testo"}
+per ogni a in anteprima.avvisi
+  avviso "{{a}}"
+fine
+esegui patrimonio.identifica_conferma corpo {sede_id: scelta.id, aggiungi: scelte} come fatto
+apri "patrimonio.identifica#Mappa"
+mostra "{{fatto.fatto.righe_create}} righe nuove nel catasto, {{fatto.fatto.incluse}} particelle nel contorno di {{scelta.codice}}."
+
+
+procedura patrimonio.identifica.forme
+titolo "Scarica i disegni delle particelle di un comune"
+descrizione "Chiede all'Agenzia delle entrate le forme delle particelle di un comune, così la mappa le colora per sede. Dura qualche minuto."
+pagine patrimonio.identifica, "patrimonio.identifica#Mappa"
+permesso usa
+durata 10
+
+esegui patrimonio_catasto.identifica_dati come dati
+imposta comuni = []
+per ogni u in dati.unita
+  se non vuoto(u.belfiore) e non u.forma
+    imposta c = trova(comuni, "belfiore", u.belfiore)
+    se vuoto(c)
+      imposta comuni = comuni + [{belfiore: u.belfiore, comune: u.comune}]
+    fine
+  fine
+fine
+se vuoto(comuni)
+  termina "Tutte le particelle del catasto hanno già il loro disegno."
+fine
+scegli comune "Comune" da comuni etichetta "{{voce.comune}} ({{voce.belfiore}})" obbligatorio aiuto "Solo i comuni con particelle ancora senza disegno"
+esegui patrimonio_catasto.catasto_ricerca_avvia corpo {belfiore: comune.belfiore} come avviata
+prova
+  attendi patrimonio_catasto.catasto_ricerca_stato come stato finche non (comune.belfiore in stato.in_corso) ogni 10 massimo 900
+  apri "patrimonio.identifica#Mappa"
+  mostra "Ricerca finita per {{comune.comune}}: ricarica la mappa per vedere le particelle."
+se errore
+  avviso "La ricerca continua sul server: {{errore.messaggio}}. Torna in Identifica fra qualche minuto."
+fine
+
+
+procedura patrimonio.catasto.nuova_unita
+titolo "Aggiungi un'unità catastale a una sede"
+descrizione "Chiede sede, foglio, particella e subalterno, controlla che l'unità non ci sia già e la registra."
+pagine patrimonio.catasto, "patrimonio.sedi#Terreni"
+permesso usa
+durata 2
+
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.dismessa": "0", limite: 5000} come sedi
+scegli sede_id "Sede" da sedi.voci valore "id" obbligatorio
+esegui patrimonio.scheda percorso {tabella: "sedi", id_: sede_id} come sede
+esegui patrimonio.voci percorso {tabella: "comuni"} parametri {limite: 5000} come comuni
+scegli comune_id "Comune catastale" da comuni.voci valore "id" obbligatorio predefinito sede.riga.comune_id
+scegli tipo "Catasto" da [{v: "F", etichetta: "Fabbricati"}, {v: "T", etichetta: "Terreni"}] valore "v" obbligatorio predefinito "F"
+chiedi foglio testo "Foglio" obbligatorio massimo 10
+chiedi particella testo "Particella" obbligatorio massimo 10
+imposta subalterno = nullo
+imposta categoria_catastale = nullo
+se tipo = "F"
+  chiedi subalterno testo "Subalterno" massimo 10
+  chiedi categoria_catastale testo "Categoria catastale" massimo 10 formato "^[A-F]/[0-9]{1,2}$" aiuto "Per esempio B/2, B/4, C/2"
+fine
+esegui patrimonio.elenco percorso {tabella: "catasto"} parametri {"f.foglio": foglio, "f.particella": particella, "f.comune_catastale_id": comune_id, per_pagina: 1000} come uguali
+per ogni u in uguali.righe
+  se se_vuoto(u.subalterno, "") = se_vuoto(subalterno, "")
+    fallisci "Questa unità c'è già: {{uguali.etichette.sede_id[testo(u.sede_id)]}}, fg {{foglio}} part {{particella}} sub {{subalterno}}."
+  fine
+fine
+chiedi rendita numero "Rendita in euro" minimo 0
+esegui patrimonio.elenco percorso {tabella: "catasto"} parametri {"f.sede_id": sede_id, per_pagina: 1} come sue
+conferma "Aggiungo fg {{foglio}} part {{particella}} sub {{subalterno}} alla sede {{sede.etichetta}}?"
+esegui patrimonio.crea percorso {tabella: "catasto"} corpo {sede_id: sede_id, comune_catastale_id: comune_id, tipo_catasto: tipo, foglio: foglio, particella: particella, subalterno: subalterno, categoria: categoria_catastale, rendita_euro: rendita, principale: sue.totale = 0}
+apri "patrimonio.catasto"
+mostra "Unità registrata."
+
+
+procedura patrimonio.catasto.controllo
+titolo "Controlla la tabella del catasto"
+descrizione "Cerca unità doppie, senza comune catastale, senza sede o senza categoria."
+pagine patrimonio.catasto
+permesso mostra
+durata 2
+
+imposta viste = {}
+imposta righe = []
+imposta pagina = 1
+imposta altre = vero
+mentre altre
+  esegui patrimonio.elenco percorso {tabella: "catasto"} parametri {per_pagina: 500, pagina: pagina} come unita
+  imposta trovate = []
+  imposta nuove = {}
+  per ogni u in unita.righe
+    imposta nome = "fg {{u.foglio}} part {{u.particella}} sub {{u.subalterno}}"
+    imposta sede = unita.etichette.sede_id[testo(u.sede_id)]
+    imposta note = []
+    imposta chiave = "{{u.comune_catastale_id}}|{{u.tipo_catasto}}|{{u.foglio}}|{{u.particella}}|{{u.subalterno}}"
+    se chiave in viste o chiave in nuove
+      imposta note = note + ["doppia"]
+    fine
+    imposta nuove = con(nuove, {"{{chiave}}": 1})
+    se vuoto(u.comune_catastale_id)
+      imposta note = note + ["senza comune catastale"]
+    fine
+    se vuoto(u.sede_id)
+      imposta note = note + ["senza sede"]
+    fine
+    se vuoto(u.categoria) e non vuoto(u.subalterno)
+      imposta note = note + ["senza categoria"]
+    fine
+    se non vuoto(note)
+      imposta trovate = trovate + [{id: u.id, unita: nome, sede: sede, problema: unisci(note, ", ")}]
+    fine
+  fine
+  imposta righe = righe + trovate
+  imposta viste = con(viste, nuove)
+  imposta altre = pagina * 500 < unita.totale
+  imposta pagina = pagina + 1
+fine
+se vuoto(righe)
+  termina "{{unita.totale}} unità controllate: tutto a posto."
+fine
+tabella righe titolo "Unità da sistemare" colonne {"ID": "id", "Unità": "unita", "Sede": "sede", "Che cosa risulta": "problema"}
+mostra "{{lunghezza(righe)}} unità da sistemare su {{unita.totale}}: si correggono nella griglia, cercando per ID."
+
+
+procedura patrimonio.catasto.rendite
+titolo "Rendite catastali per sede"
+descrizione "Somma rendite e redditi dominicali delle unità di ogni sede: utile per IMU e bilancio. Tabella da scaricare."
+pagine patrimonio.catasto, patrimonio.rendicontazioni
+permesso mostra
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.dismessa": "0", per_pagina: 1000, ordina: "codice"} come sedi
+imposta righe = []
+imposta scartate = 0
+per ogni s in sedi.righe
+  se s.tipo != "raggruppamento"
+    esegui patrimonio.elenco percorso {tabella: "catasto"} parametri {"f.sede_id": s.id, per_pagina: 1000} come unita
+    se unita.totale > 0
+      imposta senza = lunghezza(filtra(unita.righe, "rendita_euro", nullo))
+      imposta righe = righe + [{sede: "{{s.codice}} – {{s.denominazione}}", possesso: s.possesso, unita: unita.totale, rendita: arrotonda(somma(unita.righe, "rendita_euro"), 2), dominicale: arrotonda(somma(unita.righe, "reddito_dominicale_euro"), 2), senza: senza}]
+    altrimenti
+      imposta scartate = scartate + 1
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "Nessuna sede ha unità catastali."
+fine
+tabella righe titolo "Rendite per sede" colonne {"Sede": "sede", "Possesso": "possesso", "Unità": "unita", "Rendita €": "rendita", "Reddito dominicale €": "dominicale", "Unità senza rendita": "senza"}
+mostra "Rendita totale: {{euro(somma(righe, "rendita"))}}. Sedi senza catasto, non conteggiate: {{scartate}}."

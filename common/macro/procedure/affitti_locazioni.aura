@@ -1,0 +1,817 @@
+# Affitti: locazioni attive e passive. Le procedure generali chiedono se il contratto è attivo o passivo; quelle delle due schede
+# le chiamano con «verso» già deciso (attive = l'ente è locatore, passive = l'ente è conduttore).
+
+procedura affitti.contratto_nuovo
+titolo "Registra un contratto di locazione"
+descrizione "Inserimento guidato di una locazione attiva o passiva: controparte, durata, canone, ISTAT, registro e garanzia. Alla fine può creare le rate dell'anno."
+pagine affitti
+permesso usa
+durata 6
+parametri verso
+
+se verso = nullo
+  scegli verso "L'ente dà o prende in locazione?" da [{v: "attive", nome: "Dà in locazione (attiva)"}, {v: "passive", nome: "Prende in locazione (passiva)"}] valore "v" etichetta "{{voce.nome}}" obbligatorio
+fine
+imposta tabella_c = "affitti_" + verso
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {limite: 5000} come sedi
+scegli sede "Sede o immobile" da sedi.voci obbligatorio aiuto "Se manca, si crea prima in Patrimonio → Sedi"
+esegui patrimonio.elenco percorso {tabella: tabella_c} parametri {"f.sede_id": sede.id, per_pagina: 1000} come presenti
+se presenti.righe
+  tabella presenti.righe titolo "Contratti già registrati per questa sede" colonne {"Riferimento": "riferimento", "Controparte": "controparte", "Stato": "stato", "Scadenza": "{{data_it(voce.data_scadenza)}}", "Canone annuo €": "canone_annuo"}
+fine
+chiedi controparte testo "Controparte" obbligatorio massimo 200 aiuto "Il conduttore nelle attive, il locatore nelle passive"
+chiedi cf testo "Codice fiscale o partita IVA" massimo 16
+chiedi contatti testo "Indirizzo e contatti" massimo 255
+chiedi riferimento testo "Riferimento" massimo 60 aiuto "Il numero o la sigla con cui l'ufficio chiama il contratto"
+chiedi porzione testo "Porzione" massimo 200 aiuto "Solo se non è l'intero immobile"
+scegli tipo "Tipo" da ["Uso diverso", "Abitativa", "Fondo rustico", "Concessione", "Area o antenna", "Comodato", "Altro"] obbligatorio predefinito "Uso diverso"
+chiedi uso testo "Destinazione d'uso" massimo 200
+chiedi mq numero "Superficie locata (m²)" minimo 0
+chiedi stipula data "Data di stipula"
+chiedi decorrenza data "Decorrenza" obbligatorio predefinito stipula
+imposta anni_proposti = 6
+se tipo = "Abitativa"
+  imposta anni_proposti = 4
+fine
+chiedi durata_anni numero "Durata in anni" minimo 0 massimo 99 predefinito anni_proposti aiuto "Serve solo a proporre la scadenza"
+chiedi scadenza data "Scadenza" minimo decorrenza predefinito aggiungi_giorni(aggiungi_mesi(decorrenza, 12 * se_vuoto(durata_anni, 6)), -1)
+scegli rinnovo "Rinnovo" da ["Tacito", "Espresso", "Nessuno"] obbligatorio predefinito "Tacito" aiuto "Tacito: senza disdetta si rinnova da solo"
+imposta rinnovo_anni = nullo
+imposta preavviso = nullo
+se rinnovo = "Tacito"
+  chiedi rinnovo_anni numero "Per quanti anni si rinnova?" minimo 1 massimo 99 predefinito durata_anni
+  chiedi preavviso numero "Preavviso per la disdetta (mesi)" minimo 0 massimo 36 aiuto "Vuoto: 12 mesi per uso diverso e fondi rustici, 6 per le abitative"
+fine
+imposta dati = {sede_id: sede.id, controparte: controparte, controparte_cf: cf, contatti: contatti, riferimento: riferimento, porzione: porzione, tipo: tipo, stato: "In corso", uso: uso, superficie_mq: mq, data_stipula: stipula, data_decorrenza: decorrenza, data_scadenza: scadenza, rinnovo: rinnovo, rinnovo_anni: rinnovo_anni, preavviso_mesi: preavviso}
+imposta canone = nullo
+se tipo != "Comodato"
+  chiedi canone numero "Canone annuo, IVA esclusa (€)" minimo 0
+  scegli rata "Rata" da ["Mensile", "Bimestrale", "Trimestrale", "Quadrimestrale", "Semestrale", "Annuale"] obbligatorio predefinito "Trimestrale"
+  chiedi giorno_rata numero "Giorno del mese in cui scade la rata" minimo 1 massimo 28 predefinito 5
+  chiedi iva numero "IVA %" minimo 0 massimo 30 aiuto "Vuota se il canone è esente"
+  chiedi istat numero "Aggiornamento ISTAT: quota della variazione %" minimo 0 massimo 100 predefinito 75 aiuto "75 di solito, 100 solo dove la legge lo permette. Vuoto se il contratto non lo prevede"
+  chiedi mese_istat numero "Mese dell'indice ISTAT" minimo 1 massimo 12 aiuto "Vuoto: due mesi prima della ricorrenza"
+  scegli registro "Imposta di registro" da ["Annuale", "Unica", "Non dovuta"] predefinito "Annuale"
+  scegli garanzia "Garanzia" da ["Contante", "Fideiussione", "Polizza", "Nessuna"]
+  imposta deposito = nullo
+  imposta garanzia_fine = nullo
+  se garanzia != nullo e garanzia != "Nessuna"
+    chiedi deposito numero "Importo della garanzia (€)" minimo 0
+    se garanzia != "Contante"
+      chiedi garanzia_fine data "Scadenza della garanzia"
+    fine
+  fine
+  imposta dati = con(dati, {canone_annuo: canone, periodicita: rata, giorno_scadenza: giorno_rata, aliquota_iva: iva, istat_percentuale: istat, istat_mese: mese_istat, deposito_forma: garanzia, deposito: deposito, deposito_scadenza: garanzia_fine})
+  se registro
+    imposta dati = con(dati, {registro_modo: registro})
+  fine
+fine
+chiedi registrazione testo "Estremi di registrazione" massimo 120 aiuto "Vuoti se il contratto non è ancora registrato: va fatto entro 30 giorni dalla stipula"
+chiedi atto testo "Atto" massimo 200 aiuto "Delibera o determina che lo autorizza"
+conferma "Registro il contratto con {{controparte}} per {{sede.etichetta}}, dal {{data_it(decorrenza)}} al {{data_it(scadenza)}}, canone annuo {{se_vuoto(euro(canone), "nessuno")}}?"
+esegui patrimonio.crea percorso {tabella: tabella_c} corpo con(dati, {registrazione: registrazione, atto: atto}) come nuovo
+mostra "Contratto registrato. Scadenze, disdetta e imposta di registro compaiono da sole in Affitti → Scadenze."
+se canone > 0
+  chiedi subito si_no "Creo adesso le rate che mancano per l'anno in corso?" predefinito falso aiuto "Le crea per tutti i contratti dello stesso tipo che ne sono senza"
+  se subito
+    chiama affitti.rate con {verso: verso, anno_r: anno(oggi())}
+  fine
+fine
+
+
+procedura affitti.contratti_quadro
+titolo "Elenco dei contratti in corso con canoni e arretrati"
+descrizione "Tutti i contratti attivi o passivi in una tabella: sede, scadenza, canone, costo al metro quadro e somme scadute, con il totale."
+pagine affitti.quadro
+permesso mostra
+durata 1
+parametri verso
+
+se verso = nullo
+  scegli verso "Quali contratti?" da [{v: "attive", nome: "Locazioni attive"}, {v: "passive", nome: "Locazioni passive"}] valore "v" etichetta "{{voce.nome}}" obbligatorio predefinito "attive"
+fine
+esegui patrimonio.elenco percorso {tabella: "affitti_{{verso}}"} parametri {"f.stato": "In corso|Disdettata|Occupazione senza titolo", per_pagina: 1000, ordina: "data_scadenza"} come contratti
+se vuoto(contratti.righe)
+  termina "Nessun contratto in corso."
+fine
+esegui affitti.morosita percorso {verso: verso} come m
+imposta righe = []
+per ogni c in contratti.righe
+  imposta al_mq = nullo
+  se c.superficie_mq > 0 e c.canone_annuo != nullo
+    imposta al_mq = arrotonda(c.canone_annuo / c.superficie_mq, 2)
+  fine
+  imposta righe = righe + [con(c, {sede: contratti.etichette.sede_id[c.sede_id], al_mq: al_mq, scaduto: trova(m.righe, "id", c.id).dovuto})]
+fine
+tabella righe titolo "Locazioni {{verso}} in corso" colonne {"Riferimento": "riferimento", "Controparte": "controparte", "Sede": "sede", "Tipo": "tipo", "Stato": "stato", "Scadenza": "{{data_it(voce.data_scadenza)}}", "Rinnovo": "rinnovo", "Canone annuo €": "canone_annuo", "€ al m² l'anno": "al_mq", "Scaduto non pagato €": "scaduto"}
+mostra "Contratti: {{lunghezza(righe)}}. Canoni {{euro(somma(righe, "canone_annuo"))}} all'anno, scaduti e non pagati {{euro(somma(righe, "scaduto"))}}."
+
+
+procedura affitti.rate
+titolo "Crea le rate dell'anno"
+descrizione "Mostra le rate del canone che mancano per l'anno scelto e le crea in una volta. Quelle già presenti non cambiano."
+pagine affitti, affitti.scadenze
+permesso usa
+durata 2
+parametri verso, anno_r
+
+imposta versi = [verso]
+se verso = nullo
+  scegli versi "Per quali contratti?" da [{v: "attive", nome: "Locazioni attive"}, {v: "passive", nome: "Locazioni passive"}] valore "v" etichetta "{{voce.nome}}" multiplo obbligatorio predefinito ["attive", "passive"]
+fine
+se anno_r = nullo
+  chiedi anno_r numero "Anno" obbligatorio minimo 2000 massimo 2100 predefinito anno(oggi())
+fine
+imposta create = 0
+per ogni v in versi
+  esegui affitti.anteprima_rate percorso {verso: v} parametri {anno: anno_r} come a
+  mostra a.messaggio
+  se a.righe
+    tabella a.righe titolo "Rate da creare, locazioni {{v}} {{anno_r}}" colonne {"Contratto": "contratto", "Dal": "{{data_it(voce.periodo_dal)}}", "Al": "{{data_it(voce.periodo_al)}}", "Scadenza": "{{data_it(voce.scadenza)}}", "Importo €": "importo"}
+    mostra "Totale {{euro(somma(a.righe, "importo"))}}."
+    # la conferma la chiede il motore
+    esegui affitti.crea_rate percorso {verso: v} parametri {anno: anno_r} come fatto
+    imposta create = create + fatto.create
+  fine
+fine
+mostra "Rate create: {{create}}."
+
+
+procedura affitti.pagamenti
+titolo "Registra incassi e pagamenti delle rate"
+descrizione "Scegli le rate aperte di uno o più contratti e scrivi data, estremi e importo: segna subito quelle pagate."
+pagine affitti, affitti.scadenze
+permesso usa
+durata 3
+parametri verso
+
+se verso = nullo
+  scegli verso "Che cosa registri?" da [{v: "attive", nome: "Incassi delle locazioni attive"}, {v: "passive", nome: "Pagamenti delle locazioni passive"}] valore "v" etichetta "{{voce.nome}}" obbligatorio
+fine
+imposta tab_rate = "affitti_incassi"
+se verso = "passive"
+  imposta tab_rate = "affitti_pagamenti"
+fine
+esegui patrimonio.voci percorso {tabella: "affitti_{{verso}}"} parametri {limite: 5000} come contratti
+scegli solo "Contratto" da contratti.voci valore "id" aiuto "Nessuna scelta: le rate di tutti i contratti"
+imposta aperte = []
+imposta pagina = 1
+imposta altre = vero
+mentre altre
+  esegui patrimonio.elenco percorso {tabella: tab_rate} parametri {"f.contratto_id": solo, per_pagina: 1000, pagina: pagina, ordina: "scadenza"} come rate
+  per ogni r in rate.righe
+    imposta resta = arrotonda(r.importo - se_vuoto(r.pagato, 0), 2)
+    se resta > 0
+      imposta aperte = aperte + [{id: r.id, resta: resta, pagato: se_vuoto(r.pagato, 0), nome: "{{data_it(r.scadenza)}} {{rate.etichette.contratto_id[r.contratto_id]}}: {{r["voce"]}} {{euro(resta)}}"}]
+    fine
+  fine
+  imposta altre = pagina * 1000 < rate.totale
+  imposta pagina = pagina + 1
+fine
+se vuoto(aperte)
+  termina "Nessuna rata aperta."
+fine
+scegli pagate "Rate pagate" da aperte etichetta "{{voce.nome}}" multiplo obbligatorio
+chiedi giorno data "Data del pagamento" obbligatorio predefinito oggi() massimo oggi()
+chiedi estremi testo "Estremi" massimo 120 aiuto "Numero del mandato, della reversale o del bonifico"
+imposta parziale = nullo
+se lunghezza(pagate) = 1
+  chiedi parziale numero "Importo pagato adesso (€)" obbligatorio minimo 0.01 predefinito pagate[0].resta
+fine
+conferma "Rate da segnare: {{lunghezza(pagate)}}, per {{euro(se_vuoto(parziale, somma(pagate, "resta")))}} al {{data_it(giorno)}}. Continuo?"
+per ogni r in pagate
+  esegui patrimonio.modifica percorso {tabella: tab_rate, id_: r.id} corpo {pagato: arrotonda(r.pagato + se_vuoto(parziale, r.resta), 2), data_pagamento: giorno, estremi: estremi}
+fine
+mostra "Rate registrate: {{lunghezza(pagate)}}."
+se parziale != nullo e parziale < pagate[0].resta
+  avviso "Restano aperti {{euro(pagate[0].resta - parziale)}}: la rata compare ancora fra gli arretrati."
+fine
+
+
+procedura affitti.rata_extra
+titolo "Aggiungi oneri, imposta di registro o un'altra somma"
+descrizione "Registra una rata che non è il canone (registro, oneri accessori, interessi) per un contratto, anche già pagata."
+pagine affitti.scadenze
+permesso usa
+durata 2
+parametri verso
+
+se verso = nullo
+  scegli verso "Il contratto è" da [{v: "attive", nome: "Una locazione attiva"}, {v: "passive", nome: "Una locazione passiva"}] valore "v" etichetta "{{voce.nome}}" obbligatorio
+fine
+imposta tab_rate = "affitti_incassi"
+se verso = "passive"
+  imposta tab_rate = "affitti_pagamenti"
+fine
+esegui patrimonio.voci percorso {tabella: "affitti_{{verso}}"} parametri {limite: 5000} come contratti
+scegli c "Contratto" da contratti.voci obbligatorio
+scegli che "Che cos'è" da ["Imposta di registro", "Oneri accessori", "Spese condominiali", "Interessi", "Altro"] obbligatorio predefinito "Imposta di registro"
+chiedi importo numero "Importo (€)" obbligatorio minimo 0
+chiedi dal data "Periodo dal" aiuto "Facoltativo"
+imposta al = nullo
+se dal
+  chiedi al data "Periodo al" minimo dal predefinito aggiungi_giorni(aggiungi_mesi(dal, 12), -1)
+fine
+chiedi scadenza data "Scadenza" obbligatorio predefinito oggi()
+chiedi pagata si_no "È già pagata?" predefinito falso
+imposta dati = {contratto_id: c.id, voce: che, importo: importo, periodo_dal: dal, periodo_al: al, scadenza: scadenza}
+se pagata
+  chiedi giorno data "Pagata il" obbligatorio predefinito oggi() massimo oggi()
+  chiedi estremi testo "Estremi" massimo 120
+  imposta dati = con(dati, {pagato: importo, data_pagamento: giorno, estremi: estremi})
+fine
+conferma "Aggiungo {{che}} di {{euro(importo)}} al contratto {{c.etichetta}}?"
+esegui patrimonio.crea percorso {tabella: tab_rate} corpo dati
+se che = "Imposta di registro" e pagata
+  mostra "Registrata: la scadenza dell'imposta di registro di quest'anno sparisce dallo scadenzario."
+altrimenti
+  mostra "Registrata."
+fine
+
+
+procedura affitti.arretrati
+titolo "Controlla gli arretrati e prepara i solleciti"
+descrizione "Rate scadute con interessi legali e prescrizione. Per le attive scrive la data del sollecito e crea in Atti la messa in mora già compilata."
+pagine affitti
+permesso usa
+durata 4
+parametri verso
+
+se verso = nullo
+  scegli verso "Quali arretrati?" da [{v: "attive", nome: "Da incassare (locazioni attive)"}, {v: "passive", nome: "Da pagare (locazioni passive)"}] valore "v" etichetta "{{voce.nome}}" obbligatorio
+fine
+esegui affitti.morosita percorso {verso: verso} come m
+se vuoto(m.righe)
+  termina "Nessuna rata scaduta e non pagata."
+fine
+tabella m.righe titolo "Arretrati" colonne {"Contratto": "contratto", "Sede": "sede", "Rate": "rate", "Dovuto €": "dovuto", "Dal": "{{data_it(voce.dal)}}", "Giorni": "giorni", "Interessi legali €": "interessi", "Ultimo sollecito": "{{data_it(voce.sollecito)}}", "Prescrizione": "{{data_it(voce.prescrizione)}}", "Note": "note"}
+mostra "In tutto {{euro(somma(m.righe, "dovuto"))}}, più {{euro(somma(m.righe, "interessi"))}} di interessi legali."
+per ogni r in m.righe
+  se r.prescrizione <= aggiungi_mesi(oggi(), 12)
+    avviso "{{r.contratto}}: la rata più vecchia si prescrive il {{data_it(r.prescrizione)}}. Serve una messa in mora che interrompa il termine."
+  fine
+fine
+se verso = "passive"
+  termina "Per pagare usa «Registra i pagamenti delle rate»."
+fine
+scegli scelti "Per quali preparo il sollecito?" da m.righe etichetta "{{voce.contratto}}: {{euro(voce.dovuto)}}, ultimo sollecito {{se_vuoto(data_it(voce.sollecito), "mai")}}" multiplo aiuto "Nessuna scelta: mi fermo all'elenco"
+se vuoto(scelti)
+  termina "Nessun sollecito preparato."
+fine
+chiama affitti.documenti_serie con {modello: "AFFITTI_SOLLECITO", tabella_doc: "affitti_attive", righe: scelti} come creati
+se creati > 0
+  apri "atti.miei_atti"
+  istruzione "Completa e fai firmare i solleciti in Atti → I miei atti, poi spediscili. Quando sono partiti torna qui: scrivo la data del sollecito sulle rate."
+fine
+chiedi giorno data "Data in cui i solleciti sono partiti" massimo oggi() aiuto "Vuota: non scrivo niente. Conta per la prescrizione solo se è una messa in mora"
+se giorno
+  imposta n = 0
+  per ogni c in scelti
+    esegui patrimonio.elenco percorso {tabella: "affitti_incassi"} parametri {"f.contratto_id": c.id, per_pagina: 1000} come rate
+    per ogni r in rate.righe
+      se r.scadenza < oggi() e se_vuoto(r.pagato, 0) < r.importo
+        esegui patrimonio.modifica percorso {tabella: "affitti_incassi", id_: r.id} corpo {sollecito: giorno}
+        imposta n = n + 1
+      fine
+    fine
+  fine
+  mostra "Data del sollecito scritta su {{n}} rate."
+fine
+
+
+procedura affitti.istat
+titolo "Applica gli aggiornamenti ISTAT maturati"
+descrizione "Calcola il nuovo canone dei contratti arrivati alla ricorrenza, chiede quali aggiornare e ricalcola le rate non pagate. Se manca l'indice lo scarica."
+pagine affitti, affitti.scadenze
+permesso usa
+durata 4
+parametri verso
+
+se verso = nullo
+  scegli verso "Quali contratti?" da [{v: "attive", nome: "Locazioni attive"}, {v: "passive", nome: "Locazioni passive"}] valore "v" etichetta "{{voce.nome}}" obbligatorio predefinito "attive"
+fine
+esegui affitti.istat percorso {verso: verso} come i
+se vuoto(i.righe)
+  termina "Nessun aggiornamento maturato."
+fine
+se filtra(i.righe, "stato", "manca_indice")
+  avviso "Per alcuni contratti manca l'indice ISTAT."
+  chiedi scarico si_no "Lo chiedo adesso all'ISTAT?" predefinito vero aiuto "Può durare qualche minuto"
+  se scarico
+    chiama affitti.indici.foi
+    esegui affitti.istat percorso {verso: verso} come i
+  fine
+fine
+tabella i.righe titolo "Aggiornamenti maturati" colonne {"Contratto": "contratto", "Dal": "{{data_it(voce.ricorrenza)}}", "Indice": "indice", "FOI %": "variazione", "Quota %": "percentuale", "Canone €": "canone_prima", "Nuovo canone €": "canone_dopo", "Aumento annuo €": "aumento", "Esito": "esito", "Avvisi": "avvisi"}
+imposta pronti = []
+per ogni r in i.righe
+  se r.stato in ["da_applicare", "invariato"]
+    imposta pronti = pronti + [r]
+  fine
+fine
+se vuoto(pronti)
+  termina "Nessun contratto si può aggiornare: manca l'indice del mese."
+fine
+se verso = "passive"
+  avviso "Per le locazioni passive è l'aumento che il locatore può chiedere: applicalo solo dopo la sua richiesta."
+fine
+scegli scelti "Contratti da aggiornare" da pronti etichetta "{{voce.contratto}}: da {{euro(voce.canone_prima)}} a {{euro(voce.canone_dopo)}} dal {{data_it(voce.ricorrenza)}}" multiplo obbligatorio
+esegui affitti.applica_istat percorso {verso: verso} corpo {contratti: estrai(scelti, "id")} come fatto
+mostra "Contratti aggiornati: {{fatto.aggiornati}}. Rate ricalcolate: {{fatto.rate}}. Aumento annuo: {{euro(somma(scelti, "aumento"))}}."
+se verso = "attive"
+  chiedi lettere si_no "Preparo le comunicazioni ai conduttori?" predefinito vero aiuto "Nascono in Atti, già compilate: le controlli, le firmi e le spedisci tu"
+  se lettere
+    chiama affitti.documenti_serie con {modello: "AFFITTI_ISTAT", tabella_doc: "affitti_attive", righe: scelti} come creati
+    se creati > 0
+      apri "atti.miei_atti"
+    fine
+  fine
+fine
+
+
+procedura affitti.disdetta
+titolo "Registra una disdetta o la fine di un contratto"
+descrizione "Controlla se la disdetta è nei termini, la registra, prepara la lettera e, a immobile riconsegnato, chiude il contratto."
+pagine affitti.scadenze
+permesso usa
+durata 3
+parametri verso
+
+se verso = nullo
+  scegli verso "Il contratto è" da [{v: "attive", nome: "Una locazione attiva"}, {v: "passive", nome: "Una locazione passiva"}] valore "v" etichetta "{{voce.nome}}" obbligatorio
+fine
+imposta tabella_c = "affitti_" + verso
+esegui patrimonio.elenco percorso {tabella: tabella_c} parametri {"f.stato": "In corso|Disdettata|Occupazione senza titolo", per_pagina: 1000, ordina: "data_scadenza"} come contratti
+se vuoto(contratti.righe)
+  termina "Non ci sono contratti in corso."
+fine
+scegli c "Contratto" da contratti.righe etichetta "{{voce.riferimento}} {{voce.controparte}} – {{contratti.etichette.sede_id[voce.sede_id]}} (scade il {{data_it(voce.data_scadenza)}}, {{voce.stato}})" obbligatorio
+scegli cosa "Che cosa registri?" da [{v: "disdetta", nome: "Una disdetta o un recesso: il contratto finirà"}, {v: "chiusura", nome: "La fine: immobile riconsegnato"}, {v: "occupazione", nome: "Contratto finito, ma l'immobile è ancora occupato"}] valore "v" etichetta "{{voce.nome}}" obbligatorio
+se cosa = "disdetta"
+  esegui affitti.scadenze parametri {entro: 3660} come s
+  per ogni x in filtra(s.righe, "id", c.id)
+    se x.tabella = tabella_c e x.tipo = "Termine per la disdetta"
+      mostra "Ultimo giorno utile per la disdetta: {{data_it(x.data)}} (fra {{x.giorni}} giorni)."
+    fine
+  fine
+  chiedi giorno data "Data della disdetta" obbligatorio predefinito oggi()
+  chiedi fine_c data "Il contratto finisce il" obbligatorio predefinito c.data_scadenza minimo c.data_decorrenza
+  conferma "Registro la disdetta del {{data_it(giorno)}}: il contratto con {{c.controparte}} finisce il {{data_it(fine_c)}} e non si rinnova. Continuo?"
+  esegui patrimonio.modifica percorso {tabella: tabella_c, id_: c.id} corpo {data_disdetta: giorno, data_scadenza: fine_c, stato: "Disdettata"}
+  chiedi lettera si_no "Preparo la lettera di disdetta dell'ente?" predefinito falso aiuto "No se la disdetta è arrivata dalla controparte"
+  se lettera
+    imposta modello = "AFFITTI_DISDETTA_LOCATORE"
+    se verso = "passive"
+      imposta modello = "AFFITTI_RECESSO_CONDUTTORE"
+    fine
+    chiama affitti.documenti_serie con {modello: modello, tabella_doc: tabella_c, righe: [{id: c.id, contratto: c.controparte}]}
+  fine
+  mostra "Disdetta registrata: la fine del contratto resta nello scadenzario."
+altrimenti se cosa = "occupazione"
+  conferma "Segno il contratto con {{c.controparte}} come occupazione senza titolo? L'indennità resta dovuta fino alla riconsegna."
+  esegui patrimonio.modifica percorso {tabella: tabella_c, id_: c.id} corpo {stato: "Occupazione senza titolo"}
+  mostra "Contratto aggiornato: compare fra le indagini finché non si regolarizza."
+altrimenti
+  chiedi fine_c data "Riconsegnato il" obbligatorio predefinito oggi() massimo oggi() minimo c.data_decorrenza
+  esegui affitti.morosita percorso {verso: verso} come m
+  imposta aperto = trova(m.righe, "id", c.id)
+  se aperto
+    avviso "Restano aperte {{aperto.rate}} rate per {{euro(aperto.dovuto)}}: si seguono in Arretrati anche dopo la chiusura."
+  fine
+  se c.deposito != nullo e c.deposito > 0
+    avviso "C'è una garanzia di {{euro(c.deposito)}} ({{se_vuoto(c.deposito_forma, "forma non indicata")}}): va restituita o svincolata."
+  fine
+  conferma "Chiudo il contratto con {{c.controparte}} al {{data_it(fine_c)}}?"
+  esegui patrimonio.modifica percorso {tabella: tabella_c, id_: c.id} corpo {data_scadenza: fine_c, stato: "Cessata"}
+  mostra "Contratto cessato."
+fine
+
+
+procedura affitti.contratti_da_completare
+titolo "Completa i dati mancanti dei contratti"
+descrizione "Trova i contratti in corso senza canone, scadenza, registrazione, garanzia, congruità o codice fiscale e chiede solo ciò che manca."
+pagine affitti.indagini
+permesso usa
+durata 5
+parametri verso
+
+se verso = nullo
+  scegli verso "Quali contratti?" da [{v: "attive", nome: "Locazioni attive"}, {v: "passive", nome: "Locazioni passive"}] valore "v" etichetta "{{voce.nome}}" obbligatorio predefinito "attive"
+fine
+imposta tabella_c = "affitti_" + verso
+esegui patrimonio.elenco percorso {tabella: tabella_c} parametri {"f.stato": "In corso|Disdettata|Occupazione senza titolo", per_pagina: 1000} come contratti
+imposta campi = [{campo: "data_scadenza", nome: "scadenza"}, {campo: "canone_annuo", nome: "canone"}, {campo: "registrazione", nome: "registrazione"}, {campo: "controparte_cf", nome: "codice fiscale"}]
+se verso = "attive"
+  imposta campi = campi + [{campo: "deposito_forma", nome: "garanzia"}]
+altrimenti
+  imposta campi = campi + [{campo: "congruita", nome: "parere di congruità"}]
+fine
+imposta incompleti = []
+per ogni c in contratti.righe
+  imposta manca = []
+  per ogni x in campi
+    se vuoto(c[x.campo]) e non (c.tipo = "Comodato" e x.campo in ["canone_annuo", "deposito_forma", "congruita"])
+      imposta manca = manca + [x.nome]
+    fine
+  fine
+  se manca
+    imposta incompleti = incompleti + [con(c, {manca: manca, sede: contratti.etichette.sede_id[c.sede_id]})]
+  fine
+fine
+se vuoto(incompleti)
+  termina "Contratti controllati: {{contratti.totale}}. Non manca niente."
+fine
+tabella incompleti titolo "Contratti da completare" colonne {"Riferimento": "riferimento", "Controparte": "controparte", "Sede": "sede", "Che cosa manca": "{{unisci(voce.manca, ", ")}}"}
+scegli scelti "Quali completi adesso?" da incompleti etichetta "{{voce.controparte}} – {{voce.sede}}: {{unisci(voce.manca, ", ")}}" multiplo obbligatorio
+imposta n = 0
+per ogni c in scelti
+  imposta dati = {}
+  se "scadenza" in c.manca
+    chiedi scadenza data "{{c.controparte}}: scadenza" minimo c.data_decorrenza
+    imposta dati = con(dati, {data_scadenza: scadenza})
+  fine
+  se "canone" in c.manca
+    chiedi canone numero "{{c.controparte}}: canone annuo, IVA esclusa (€)" minimo 0
+    imposta dati = con(dati, {canone_annuo: canone})
+  fine
+  se "registrazione" in c.manca
+    chiedi registrazione testo "{{c.controparte}}: estremi di registrazione" massimo 120
+    imposta dati = con(dati, {registrazione: registrazione})
+  fine
+  se "codice fiscale" in c.manca
+    chiedi cf testo "{{c.controparte}}: codice fiscale o partita IVA" massimo 16
+    imposta dati = con(dati, {controparte_cf: cf})
+  fine
+  se "garanzia" in c.manca
+    scegli garanzia "{{c.controparte}}: garanzia" da ["Contante", "Fideiussione", "Polizza", "Nessuna"]
+    imposta dati = con(dati, {deposito_forma: garanzia})
+  fine
+  se "parere di congruità" in c.manca
+    chiedi congruita testo "{{c.controparte}}: parere di congruità" massimo 200 aiuto "Protocollo e data"
+    imposta dati = con(dati, {congruita: congruita})
+  fine
+  imposta scritti = {}
+  per ogni k in chiavi(dati)
+    se non vuoto(dati[k])
+      imposta scritti = con(scritti, {scrivi: vero})
+    fine
+  fine
+  se scritti
+    esegui patrimonio.modifica percorso {tabella: tabella_c, id_: c.id} corpo dati
+    imposta n = n + 1
+  fine
+fine
+mostra "Contratti aggiornati: {{n}} su {{lunghezza(incompleti)}} incompleti."
+
+
+procedura affitti.contratto_riepilogo
+titolo "Situazione di un contratto"
+descrizione "Dati principali, rate pagate e aperte, prossime scadenze e segnalazioni di un contratto, da leggere o scaricare."
+pagine affitti
+permesso mostra
+durata 1
+parametri verso
+
+se verso = nullo
+  scegli verso "Il contratto è" da [{v: "attive", nome: "Una locazione attiva"}, {v: "passive", nome: "Una locazione passiva"}] valore "v" etichetta "{{voce.nome}}" obbligatorio
+fine
+imposta tabella_c = "affitti_" + verso
+imposta tab_rate = "affitti_incassi"
+se verso = "passive"
+  imposta tab_rate = "affitti_pagamenti"
+fine
+esegui patrimonio.voci percorso {tabella: tabella_c} parametri {limite: 5000} come contratti
+se vuoto(contratti.voci)
+  termina "Non ci sono contratti."
+fine
+scegli scelto "Contratto" da contratti.voci obbligatorio
+esegui patrimonio.scheda percorso {tabella: tabella_c, id_: scelto.id} come c
+tabella [c.riga] titolo "{{scelto.etichetta}}" colonne {"Sede": "{{c.etichette.sede_id[voce.sede_id]}}", "Tipo": "tipo", "Stato": "stato", "Decorrenza": "{{data_it(voce.data_decorrenza)}}", "Scadenza": "{{data_it(voce.data_scadenza)}}", "Rinnovo": "rinnovo", "Canone annuo €": "canone_annuo", "Rata": "periodicita", "ISTAT %": "istat_percentuale", "Ultimo ISTAT": "{{data_it(voce.ultimo_aggiornamento)}}", "Registrazione": "registrazione", "Garanzia €": "deposito"}
+esegui patrimonio.elenco percorso {tabella: tab_rate} parametri {"f.contratto_id": scelto.id, per_pagina: 1000, ordina: "scadenza"} come rate
+imposta righe = []
+imposta resta = 0
+per ogni r in rate.righe
+  imposta aperto = r.importo - se_vuoto(r.pagato, 0)
+  se r.scadenza < oggi()
+    imposta resta = resta + aperto
+  fine
+  imposta righe = righe + [con(r, {aperto: arrotonda(aperto, 2), che: r["voce"]})]
+fine
+tabella righe titolo "Rate" colonne {"Scadenza": "{{data_it(voce.scadenza)}}", "Voce": "che", "Dal": "{{data_it(voce.periodo_dal)}}", "Al": "{{data_it(voce.periodo_al)}}", "Importo €": "importo", "Pagato €": "pagato", "Pagato il": "{{data_it(voce.data_pagamento)}}", "Da pagare €": "aperto"}
+mostra "Scaduto e non pagato: {{euro(resta)}}."
+prova
+  esegui affitti.scadenze parametri {entro: 730} come s
+  imposta sue = []
+  per ogni x in filtra(s.righe, "id", scelto.id)
+    se x.tabella = tabella_c
+      imposta sue = sue + [x]
+    fine
+  fine
+  tabella sue titolo "Scadenze dei prossimi due anni" colonne {"Data": "{{data_it(voce.data)}}", "Scadenza": "tipo", "Dettaglio": "dettaglio"}
+  esegui affitti.indagini come i
+  per ogni x in filtra(i.righe, "id", scelto.id)
+    se x.tabella = tabella_c
+      avviso "{{x.controllo}}: {{x.dettaglio}}"
+    fine
+  fine
+se errore
+  avviso "Scadenze e segnalazioni non lette: {{errore.messaggio}}"
+fine
+
+
+procedura affitti.foglio
+titolo "Aggiorna una tabella degli affitti da un foglio"
+descrizione "Scarica contratti, rate, spese, stime o indici di oggi, li rilegge dopo le modifiche in Excel, mostra le differenze e le applica se confermi."
+pagine affitti, "affitti.attive#Contratti", "affitti.attive#Incassi", "affitti.passive#Contratti", "affitti.passive#Pagamenti", "affitti.condomini#Condomini", "affitti.condomini#Spese", "affitti.reddito#Stime", "affitti.reddito#Costi", affitti.indici
+permesso usa
+durata 10
+
+scegli t "Quale tabella vuoi aggiornare?" da [
+  {tabella: "affitti_attive", nome: "Locazioni attive: contratti"}, {tabella: "affitti_incassi", nome: "Locazioni attive: incassi"},
+  {tabella: "affitti_passive", nome: "Locazioni passive: contratti"}, {tabella: "affitti_pagamenti", nome: "Locazioni passive: pagamenti"},
+  {tabella: "affitti_condomini", nome: "Condomini"}, {tabella: "affitti_spese", nome: "Spese condominiali"},
+  {tabella: "affitti_stime", nome: "Stime"}, {tabella: "affitti_costi", nome: "Costi degli immobili"},
+  {tabella: "affitti_aste", nome: "Aste"}, {tabella: "affitti_offerte", nome: "Offerte delle aste"},
+  {tabella: "affitti_indici", nome: "Indice FOI"}, {tabella: "affitti_tassi", nome: "Interesse legale"}
+] etichetta "{{voce.nome}}" obbligatorio
+chiedi serve si_no "Ti serve il foglio con i dati di oggi?" predefinito vero aiuto "Va bene anche per partire da zero: il foglio vuoto ha già le colonne giuste"
+se serve
+  esegui patrimonio.esporta percorso {tabella: t.tabella} parametri {formato: "xlsx"} come foglio
+  scarica foglio "{{t.nome}} {{data_it(oggi())}}"
+  istruzione "Modifica il foglio in Excel e salvalo. Non toccare la colonna ID: le righe senza ID diventano nuove. La sede si può scrivere con il solo codice nella colonna «(nome)»."
+fine
+carica modificato "Il foglio modificato" tipi "xlsx, ods, csv" obbligatorio
+esegui patrimonio.importa percorso {tabella: t.tabella} file {file: modificato} come anteprima
+se anteprima.errori
+  tabella anteprima.errori titolo "Errori da correggere nel foglio" colonne {"Riga": "riga", "Colonna": "campo", "Errore": "messaggio"}
+  fallisci "Il foglio ha {{anteprima.conteggi.errori}} errori: niente è stato salvato. Correggilo e riparti."
+fine
+se anteprima.colonne_ignorate
+  avviso "Colonne non riconosciute, ignorate: {{unisci(anteprima.colonne_ignorate, ", ")}}."
+fine
+se anteprima.conteggi.modificate + anteprima.conteggi.nuove = 0
+  termina "Il foglio è uguale ai dati di AURA: non c'è niente da aggiornare."
+fine
+tabella anteprima.modificate titolo "Righe che cambiano" colonne {"Riga del foglio": "riga", "Voce": "etichetta", "Valori prima e dopo": "differenze"}
+mostra "Righe da modificare: {{anteprima.conteggi.modificate}}. Righe nuove: {{anteprima.conteggi.nuove}}."
+esegui patrimonio.importa percorso {tabella: t.tabella} modulo {conferma: 1} file {file: modificato} come fatto
+se non fatto.applicata
+  fallisci "Il foglio non è stato applicato: nel frattempo i dati sono cambiati. Riparti dall'inizio."
+fine
+mostra "{{t.nome}}: {{fatto.conteggi.modificate}} righe modificate, {{fatto.conteggi.nuove}} nuove."
+
+
+# ------------------------------------------------------------------------------------------------- Locazioni attive
+
+procedura affitti.attive.quadro
+titolo "Elenco delle locazioni attive in corso"
+descrizione "Sede, controparte, scadenza, canone, costo al metro quadro e somme scadute di ogni contratto, con il totale."
+pagine affitti.attive
+permesso mostra
+durata 1
+
+chiama affitti.contratti_quadro con {verso: "attive"}
+
+
+procedura affitti.attive.nuova
+titolo "Registra una locazione attiva"
+descrizione "Inserimento guidato di un immobile dato in locazione: conduttore, durata, canone, ISTAT, registro e garanzia."
+pagine "affitti.attive#Contratti", affitti.attive
+permesso usa
+durata 6
+
+chiama affitti.contratto_nuovo con {verso: "attive"}
+
+
+procedura affitti.attive.rate
+titolo "Crea le rate di un anno per le locazioni attive"
+descrizione "Mostra le rate del canone da incassare che mancano per l'anno scelto e le crea in una volta."
+pagine "affitti.attive#Crea rate", affitti.attive
+permesso usa
+durata 2
+
+chiama affitti.rate con {verso: "attive"}
+
+
+procedura affitti.attive.incassi
+titolo "Registra gli incassi"
+descrizione "Scegli le rate incassate, scrivi data ed estremi: AURA le segna pagate e le toglie dagli arretrati."
+pagine "affitti.attive#Incassi", affitti.attive, "affitti.attive#Arretrati", "affitti.attive#Crea rate"
+permesso usa
+durata 3
+
+chiama affitti.pagamenti con {verso: "attive"}
+
+
+procedura affitti.attive.oneri
+titolo "Aggiungi oneri o imposta di registro a un conduttore"
+descrizione "Registra una somma diversa dal canone (registro, oneri, spese condominiali, interessi), anche già incassata."
+pagine "affitti.attive#Incassi", "affitti.attive#Crea rate"
+permesso usa
+durata 2
+
+chiama affitti.rata_extra con {verso: "attive"}
+
+
+procedura affitti.attive.arretrati
+titolo "Controlla i morosi e prepara i solleciti"
+descrizione "Rate scadute con interessi legali e prescrizione; crea in Atti le messe in mora già compilate e ricorda la data del sollecito."
+pagine "affitti.attive#Arretrati", affitti.attive
+permesso usa
+durata 4
+
+chiama affitti.arretrati con {verso: "attive"}
+
+
+procedura affitti.attive.istat
+titolo "Aggiorna i canoni attivi con l'ISTAT"
+descrizione "Calcola il nuovo canone dei contratti alla ricorrenza, aggiorna quelli scelti con le rate non pagate e prepara le comunicazioni."
+pagine "affitti.attive#ISTAT", affitti.attive
+permesso usa
+durata 4
+
+chiama affitti.istat con {verso: "attive"}
+
+
+procedura affitti.attive.disdetta
+titolo "Registra disdetta o riconsegna di una locazione attiva"
+descrizione "Controlla i termini, registra la disdetta e prepara la lettera, oppure chiude il contratto a immobile riconsegnato."
+pagine "affitti.attive#Contratti", affitti.attive
+permesso usa
+durata 3
+
+chiama affitti.disdetta con {verso: "attive"}
+
+
+procedura affitti.attive.completa
+titolo "Completa i dati mancanti delle locazioni attive"
+descrizione "Trova i contratti senza canone, scadenza, registrazione, codice fiscale o garanzia e chiede solo ciò che manca."
+pagine "affitti.attive#Contratti", affitti.attive, "affitti.attive#Crea rate"
+permesso usa
+durata 5
+
+chiama affitti.contratti_da_completare con {verso: "attive"}
+
+
+procedura affitti.attive.riepilogo
+titolo "Situazione di un conduttore"
+descrizione "Contratto, rate pagate e aperte, prossime scadenze e segnalazioni di una locazione attiva."
+pagine "affitti.attive#Contratti", affitti.attive, "affitti.attive#Incassi", "affitti.attive#Arretrati"
+permesso mostra
+durata 1
+
+chiama affitti.contratto_riepilogo con {verso: "attive"}
+
+
+# ------------------------------------------------------------------------------------------------- Locazioni passive
+
+procedura affitti.passive.quadro
+titolo "Elenco delle locazioni passive in corso"
+descrizione "Sede, controparte, scadenza, canone, costo al metro quadro e somme scadute di ogni contratto, con il totale."
+pagine affitti.passive
+permesso mostra
+durata 1
+
+chiama affitti.contratti_quadro con {verso: "passive"}
+
+
+procedura affitti.passive.nuova
+titolo "Registra una locazione passiva"
+descrizione "Inserimento guidato di un immobile preso in locazione: locatore, durata, canone, ISTAT, registro e garanzia."
+pagine "affitti.passive#Contratti", affitti.passive
+permesso usa
+durata 6
+
+chiama affitti.contratto_nuovo con {verso: "passive"}
+
+
+procedura affitti.passive.rate
+titolo "Crea le rate di un anno per le locazioni passive"
+descrizione "Mostra le rate del canone da pagare che mancano per l'anno scelto e le crea in una volta."
+pagine "affitti.passive#Crea rate", affitti.passive
+permesso usa
+durata 2
+
+chiama affitti.rate con {verso: "passive"}
+
+
+procedura affitti.passive.pagamenti
+titolo "Registra i pagamenti delle rate"
+descrizione "Scegli le rate pagate, scrivi data e numero del mandato: AURA le toglie da scadenze e arretrati."
+pagine "affitti.passive#Pagamenti", affitti.passive, "affitti.passive#Arretrati", "affitti.passive#Crea rate"
+permesso usa
+durata 3
+
+chiama affitti.pagamenti con {verso: "passive"}
+
+
+procedura affitti.passive.oneri
+titolo "Aggiungi oneri o imposta di registro a un locatore"
+descrizione "Registra una somma diversa dal canone (registro, oneri accessori, interessi), anche già pagata."
+pagine "affitti.passive#Pagamenti", "affitti.passive#Crea rate"
+permesso usa
+durata 2
+
+chiama affitti.rata_extra con {verso: "passive"}
+
+
+procedura affitti.passive.arretrati
+titolo "Controlla le rate passive non pagate"
+descrizione "Rate scadute verso i locatori, con i giorni di ritardo e gli interessi legali maturati."
+pagine "affitti.passive#Arretrati", affitti.passive
+permesso usa
+durata 1
+
+chiama affitti.arretrati con {verso: "passive"}
+
+
+procedura affitti.passive.istat
+titolo "Applica l'ISTAT chiesto dal locatore"
+descrizione "Calcola l'aumento che il locatore può chiedere e aggiorna canone e rate non pagate dei contratti scelti."
+pagine "affitti.passive#ISTAT", affitti.passive
+permesso usa
+durata 4
+
+chiama affitti.istat con {verso: "passive"}
+
+
+procedura affitti.passive.disdetta
+titolo "Registra disdetta o rilascio di una locazione passiva"
+descrizione "Controlla i termini, registra disdetta o recesso e prepara la lettera, oppure chiude il contratto alla riconsegna."
+pagine "affitti.passive#Contratti", affitti.passive
+permesso usa
+durata 3
+
+chiama affitti.disdetta con {verso: "passive"}
+
+
+procedura affitti.passive.completa
+titolo "Completa i dati mancanti delle locazioni passive"
+descrizione "Trova i contratti senza canone, scadenza, registrazione, codice fiscale o parere di congruità e chiede solo ciò che manca."
+pagine "affitti.passive#Contratti", affitti.passive, "affitti.passive#Crea rate"
+permesso usa
+durata 5
+
+chiama affitti.contratti_da_completare con {verso: "passive"}
+
+
+procedura affitti.passive.riepilogo
+titolo "Situazione di un locatore"
+descrizione "Contratto, rate pagate e aperte, prossime scadenze e segnalazioni di una locazione passiva."
+pagine "affitti.passive#Contratti", affitti.passive, "affitti.passive#Pagamenti"
+permesso mostra
+durata 1
+
+chiama affitti.contratto_riepilogo con {verso: "passive"}
+
+
+procedura affitti.passive.verifica_istat
+titolo "Verifica l'aumento chiesto da un locatore"
+descrizione "Confronta il nuovo canone scritto nella richiesta con quello che risulta dall'indice FOI e dalla quota del contratto. Non cambia niente."
+pagine "affitti.passive#ISTAT"
+permesso mostra
+durata 2
+
+esegui affitti.istat percorso {verso: "passive"} come i
+imposta pronti = []
+per ogni r in i.righe
+  se r.canone_dopo != nullo
+    imposta pronti = pronti + [r]
+  fine
+fine
+se vuoto(pronti)
+  termina "Nessun aggiornamento maturato con l'indice già disponibile: controlla la ricorrenza del contratto e l'indice FOI."
+fine
+scegli r "Contratto" da pronti etichetta "{{voce.contratto}} – {{voce.sede}}" obbligatorio
+chiedi chiesto numero "Nuovo canone annuo chiesto dal locatore (€)" obbligatorio minimo 0
+tabella [con(r, {chiesto: chiesto, differenza: arrotonda(chiesto - r.canone_dopo, 2)})] titolo "{{r.contratto}}" colonne {"Dal": "{{data_it(voce.ricorrenza)}}", "Indice": "indice", "FOI %": "variazione", "Quota %": "percentuale", "Canone attuale €": "canone_prima", "Canone calcolato €": "canone_dopo", "Canone chiesto €": "chiesto", "Differenza €": "differenza"}
+se r.avvisi
+  avviso r.avvisi
+fine
+se chiesto > r.canone_dopo + 1
+  avviso "Il locatore chiede {{euro(chiesto - r.canone_dopo)}} in più all'anno di quanto risulta: chiedi il conteggio prima di applicare l'aumento."
+altrimenti
+  mostra "La richiesta non supera il calcolo: puoi applicarla con «Applica l'ISTAT chiesto dal locatore»."
+fine
+
+
+procedura affitti.passive.da_pagare
+titolo "Prepara l'elenco delle rate da pagare"
+descrizione "Rate passive in scadenza nel periodo scelto, comprese quelle già scadute, con sede, importo e totale: pronto per la liquidazione."
+pagine "affitti.passive#Arretrati", "affitti.passive#Pagamenti", affitti.scadenze
+permesso mostra
+durata 1
+
+chiedi fino data "Fino al" obbligatorio predefinito aggiungi_giorni(oggi(), 30) minimo oggi()
+esegui affitti.scadenze parametri {entro: massimo(giorni_fra(oggi(), fino), 1)} come s
+imposta rate = filtra(s.righe, "tipo", "Rata da pagare")
+se vuoto(rate)
+  termina "Nessuna rata da pagare entro il {{data_it(fino)}}. Se manca qualcosa controlla di avere creato le rate dell'anno."
+fine
+imposta righe = []
+per ogni r in rate
+  esegui patrimonio.scheda percorso {tabella: "affitti_pagamenti", id_: r.id} come x
+  imposta righe = righe + [{scadenza: r.data, contratto: r.soggetto, sede: r.sede, che: x.riga["voce"], dal: x.riga.periodo_dal, al: x.riga.periodo_al, importo: arrotonda(x.riga.importo - se_vuoto(x.riga.pagato, 0), 2)}]
+fine
+tabella righe titolo "Rate da pagare entro il {{data_it(fino)}}" colonne {"Scadenza": "{{data_it(voce.scadenza)}}", "Contratto": "contratto", "Sede": "sede", "Voce": "che", "Dal": "{{data_it(voce.dal)}}", "Al": "{{data_it(voce.al)}}", "Importo €": "importo"}
+mostra "Rate: {{lunghezza(righe)}}, totale {{euro(somma(righe, "importo"))}}."

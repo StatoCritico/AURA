@@ -35,6 +35,9 @@ const schedaDellaTabella = <String, (String scheda, String permesso)>{
   'pi_gruppo': ('Riferimenti', 'Riferimenti'),
 };
 
+/// Schede dei permessi che non sono nella barra di Prev. incendi: sono sottoschede di «Attività soggette».
+const sottoschedeAttivita = {'Scadenze', 'Elenco DPR 151'};
+
 /// Apre la riga [id] di [tabella] nella sua scheda; null (riga non cliccabile) fuori da Prev. incendi o se l'utente
 /// non vede quella scheda.
 VoidCallback? apriRiga(BuildContext context, String tabella, int? id) {

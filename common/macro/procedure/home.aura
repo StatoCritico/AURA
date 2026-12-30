@@ -1,0 +1,197 @@
+# AURA-Home: la giornata, le scadenze di tutte le aree, gli avvisi, la qualità dei dati. Ogni area si legge con i permessi di chi avvia.
+
+procedura home.giornata
+titolo "Che cosa devo fare oggi"
+descrizione "Mette in fila le cose in sospeso, le scadenze passate o dei prossimi 7 giorni di tutte le aree che vedi e gli avvisi da leggere."
+pagine home
+permesso mostra
+durata 1
+
+esegui home.home come casa
+se vuoto(casa.da_fare)
+  mostra "Niente in sospeso fra atti, proposte e avvisi."
+altrimenti
+  tabella casa.da_fare titolo "In sospeso" colonne {"Che cosa": "testo", "Dove": "{{voce.voce}} → {{voce.dove}}"}
+fine
+chiama home.scadenze con {giorni: 7, per_altri: vero} come righe
+se vuoto(righe)
+  mostra "Nessuna scadenza passata o entro 7 giorni."
+altrimenti
+  tabella righe titolo "Scadenze passate e dei prossimi 7 giorni" colonne {"Data": "{{data_it(voce.data)}}", "Giorni": "giorni", "Area": "area", "Che cosa": "cosa", "Riguarda": "chi"}
+fine
+prova
+  esegui monitoraggio.avvisi come avvisi
+  se avvisi.da_leggere > 0
+    mostra "{{avvisi.da_leggere}} avvisi normativi da leggere: aprili con «Leggi gli avvisi normativi»."
+  fine
+se errore
+  mostra "Avvisi normativi non disponibili."
+fine
+
+
+procedura home.scadenze
+titolo "Scadenze di tutte le aree in un elenco solo"
+descrizione "Unisce contratti, affitti, impianti e autorizzazioni, prevenzione incendi e fatture da pagare, dalla più urgente, in una tabella da scaricare."
+pagine home
+permesso mostra
+durata 1
+parametri giorni, per_altri
+
+se non per_altri
+  chiedi giorni numero "Entro quanti giorni" obbligatorio predefinito 60 minimo 1 massimo 365
+fine
+imposta limite = aggiungi_giorni(oggi(), giorni)
+imposta righe = []
+imposta nascoste = []
+prova
+  chiama contratti.contratti.elenco con {per_altri: vero} come tutti
+  imposta blocco = []
+  per ogni c in tutti
+    se non c.chiuso e c.fine_ <= limite
+      imposta blocco = blocco + [{data: c.fine_, area: "Contratti", cosa: "Fine del contratto", chi: "{{c.codice}} – {{c.titolo}}", dove: "Contratti"}]
+    fine
+  fine
+  imposta righe = righe + blocco
+se errore
+  imposta nascoste = nascoste + ["Contratti"]
+fine
+imposta tutti = nullo
+prova
+  esegui affitti.scadenze parametri {entro: giorni} come a
+  imposta blocco = []
+  per ogni x in a.righe
+    imposta blocco = blocco + [{data: x.data, area: "Affitti", cosa: "{{x.tipo}} {{x.dettaglio}}", chi: "{{x.soggetto}} {{x.sede}}", dove: "Affitti → Scadenze"}]
+  fine
+  imposta righe = righe + blocco
+se errore
+  imposta nascoste = nascoste + ["Affitti"]
+fine
+imposta a = nullo
+prova
+  esegui manutenzione.scadenze parametri {entro: giorni} come m
+  imposta blocco = []
+  per ogni x in m.scadenze
+    imposta blocco = blocco + [{data: x.scadenza, area: x.etichetta_materia, cosa: se_vuoto(x.che_cosa, x.registro), chi: "{{x.etichetta}} – {{x.sede}}", dove: x.registro}]
+  fine
+  imposta righe = righe + blocco
+se errore
+  imposta nascoste = nascoste + ["Manutenzione"]
+  prova
+    esegui prevenzione_incendi.scadenze parametri {entro: giorni} come f
+    per ogni x in f.scadenze
+      imposta righe = righe + [{data: x.prossimo_rinnovo, area: "Prevenzione incendi", cosa: "Rinnovo periodico", chi: "Attività {{x.codice}} – {{x.sede}}", dove: "Prev. incendi"}]
+    fine
+  se errore
+    imposta nascoste = nascoste + ["Prev. incendi"]
+  fine
+fine
+imposta m = nullo
+prova
+  esegui contabilita_fatture.scadenzario come s
+  imposta blocco = []
+  per ogni x in s.fatture
+    se x.data_scadenza <= limite
+      imposta blocco = blocco + [{data: x.data_scadenza, area: "Fatture", cosa: "Da pagare {{euro(x.resta)}}", chi: "{{x.fornitore}} n. {{x.numero}}", dove: "Contabilità → Fatture"}]
+    fine
+  fine
+  imposta righe = righe + blocco
+se errore
+  imposta nascoste = nascoste + ["Fatture"]
+fine
+imposta s = nullo
+imposta complete = []
+per ogni x in ordina(righe, "data")
+  imposta complete = complete + [con(x, {giorni: giorni_fra(oggi(), x.data)})]
+fine
+se per_altri
+  restituisci complete
+fine
+se non vuoto(nascoste)
+  mostra "Non comprese, perché non le vedi con i tuoi permessi: {{unisci(nascoste, ", ")}}."
+fine
+se vuoto(complete)
+  termina "Nessuna scadenza entro {{giorni}} giorni."
+fine
+tabella complete titolo "Scadenze entro {{giorni}} giorni" colonne {"Data": "{{data_it(voce.data)}}", "Giorni": "giorni", "Area": "area", "Che cosa": "cosa", "Riguarda": "chi", "Dove si gestisce": "dove"}
+imposta passate = 0
+per ogni x in complete
+  se x.giorni < 0
+    imposta passate = passate + 1
+  fine
+fine
+mostra "{{lunghezza(complete)}} scadenze, {{passate}} già passate."
+
+
+procedura home.avvisi
+titolo "Leggi gli avvisi normativi"
+descrizione "Mostra gli avvisi sulle norme non ancora letti e, se vuoi, li segna tutti come letti."
+pagine home
+permesso mostra
+durata 1
+
+esegui monitoraggio.avvisi come esito
+imposta nuovi = []
+per ogni a in esito.avvisi
+  se vuoto(a.letto_il)
+    imposta nuovi = nuovi + [a]
+  fine
+fine
+se vuoto(nuovi)
+  termina "Nessun avviso da leggere."
+fine
+tabella nuovi titolo "Avvisi da leggere" colonne {"Data": "{{data_it(voce.created_at)}}", "Oggetto": "oggetto", "Testo": "testo"}
+se esito.da_leggere > lunghezza(nuovi)
+  avviso "Si vedono i {{lunghezza(nuovi)}} più recenti su {{esito.da_leggere}}."
+fine
+chiedi letti si_no "Li segno tutti come letti?" predefinito falso
+se letti
+  esegui monitoraggio.avvisi_letti come fatto
+  mostra "Segnati come letti {{fatto.segnati}} avvisi."
+fine
+
+
+procedura home.qualita_dati
+titolo "Quanto sono completi i dati di AURA"
+descrizione "Conta i dati che mancano in sedi, catasto, contratti e operatori e dice da quale procedura partire per sistemarli."
+pagine home, patrimonio
+permesso mostra
+durata 1
+
+imposta righe = []
+prova
+  esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.dismessa": "0", per_pagina: 1000} come sedi
+  imposta in_uso = filtra(sedi.righe, "tipo", "edificio") + filtra(sedi.righe, "tipo", "terreno")
+  imposta n = lunghezza(in_uso)
+  imposta righe = righe + [{che: "Sedi senza posizione sulla mappa", mancano: lunghezza(filtra(in_uso, "latitudine", nullo)), su: n, come_fare: "Metti sulla mappa le sedi senza posizione"}]
+  imposta righe = righe + [{che: "Sedi senza comune", mancano: lunghezza(filtra(in_uso, "comune_id", nullo)), su: n, come_fare: "Assegna il comune alle sedi che non ce l'hanno"}]
+  imposta edifici = filtra(in_uso, "tipo", "edificio")
+  imposta righe = righe + [{che: "Edifici senza superficie", mancano: lunghezza(filtra(edifici, "superficie_interna_mq", nullo)), su: lunghezza(edifici), come_fare: "Compila le superfici mancanti degli edifici"}]
+  esegui patrimonio.elenco percorso {tabella: "catasto"} parametri {per_pagina: 1} come unita
+  esegui patrimonio.elenco percorso {tabella: "catasto"} parametri {"f.associata": "0", per_pagina: 1} come libere
+  imposta righe = righe + [{che: "Unità catastali senza sede", mancano: libere.totale, su: unita.totale, come_fare: "Assegna unità catastali a una sede"}]
+se errore
+  mostra "Patrimonio: non compreso ({{errore.messaggio}})."
+fine
+imposta sedi = nullo
+prova
+  chiama contratti.contratti.elenco con {per_altri: vero} come tutti
+  imposta aperti = filtra(tutti, "chiuso", falso)
+  imposta n = lunghezza(aperti)
+  per ogni k in [{campo: "cig", che: "Contratti aperti senza CIG", come_fare: "Controlla tutti i CIG"}, {campo: "rup_email", che: "Contratti aperti senza RUP", come_fare: "Assegna il RUP a più contratti"}, {campo: "fine_", che: "Contratti aperti senza data di fine", come_fare: "Contratti con dati mancanti"}, {campo: "classificazione_id", che: "Contratti aperti senza classificazione", come_fare: "Classifica i contratti ancora da classificare"}]
+    imposta righe = righe + [{che: k.che, mancano: lunghezza(filtra(aperti, k.campo, nullo)), su: n, come_fare: k.come_fare}]
+  fine
+se errore
+  mostra "Contratti: non compresi ({{errore.messaggio}})."
+fine
+se vuoto(righe)
+  termina "Con i tuoi permessi non ci sono dati da controllare."
+fine
+imposta finali = []
+per ogni r in righe
+  imposta quota = "–"
+  se r.su > 0
+    imposta quota = "{{arrotonda((r.su - r.mancano) * 100 / r.su)}}%"
+  fine
+  imposta finali = finali + [con(r, {quota: quota})]
+fine
+tabella ordina(finali, "mancano", vero) titolo "Completezza dei dati" colonne {"Che cosa": "che", "Mancano": "mancano", "Su": "su", "Completi": "quota", "Procedura per sistemarli": "come_fare"}

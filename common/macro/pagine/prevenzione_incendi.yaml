@@ -1,0 +1,29 @@
+# Sottoschede di Prev. incendi. «Compila/anteprima» dei testi e i riquadri sopra le tabelle non sono sottomenu.
+# «Attività soggette» contiene le voci Scadenze ed Elenco DPR 151, che nei permessi sono anche schede a sé.
+sottopagine:
+  - {pagina: "prevenzione_incendi.adeguamento#Albero", file: prevenzione_incendi/adeguamento.dart}
+  - {pagina: "prevenzione_incendi.adeguamento#Piano delle strutture", file: prevenzione_incendi/adeguamento.dart}
+  - {pagina: "prevenzione_incendi.adeguamento#Lotti e padiglioni", file: prevenzione_incendi/adeguamento.dart}
+  - {pagina: "prevenzione_incendi.adeguamento#Interventi e costi", file: prevenzione_incendi/adeguamento.dart}
+  - {pagina: "prevenzione_incendi.adeguamento#Incarichi", file: prevenzione_incendi/adeguamento.dart}
+  - {pagina: "prevenzione_incendi.attivita#Attività delle sedi", file: prevenzione_incendi/prevenzione_incendi_page.dart}
+  - {pagina: "prevenzione_incendi.attivita#Pratiche", file: prevenzione_incendi/prevenzione_incendi_page.dart}
+  - {pagina: "prevenzione_incendi.attivita#Scadenze", file: prevenzione_incendi/prevenzione_incendi_page.dart}
+  - {pagina: "prevenzione_incendi.attivita#Elenco DPR 151", file: prevenzione_incendi/prevenzione_incendi_page.dart}
+  - {pagina: "prevenzione_incendi.squadra#Squadre e CGE", file: prevenzione_incendi/sgsa.dart}
+  - {pagina: "prevenzione_incendi.squadra#Calcolo squadra", file: prevenzione_incendi/sgsa.dart}
+  - {pagina: "prevenzione_incendi.squadra#Addetti", file: prevenzione_incendi/sgsa.dart}
+  - {pagina: "prevenzione_incendi.squadra#Formazione ed esercitazioni", file: prevenzione_incendi/sgsa.dart}
+  - {pagina: "prevenzione_incendi.squadra#Piani di emergenza", file: prevenzione_incendi/sgsa.dart}
+  - {pagina: "prevenzione_incendi.squadra#Eventi", file: prevenzione_incendi/sgsa.dart}
+  - {pagina: "prevenzione_incendi.programma#Fabbisogno", file: prevenzione_incendi/programma.dart}
+  - {pagina: "prevenzione_incendi.programma#Finanziamenti", file: prevenzione_incendi/programma.dart}
+  - {pagina: "prevenzione_incendi.programma#Stime comunicate", file: prevenzione_incendi/programma.dart}
+  - {pagina: "prevenzione_incendi.programma#Spese SGSA", file: prevenzione_incendi/programma.dart}
+  - {pagina: "prevenzione_incendi.documento#Edizioni", file: prevenzione_incendi/documento_strategia.dart}
+  - {pagina: "prevenzione_incendi.documento#Testi", file: prevenzione_incendi/documento_strategia.dart}
+  - {pagina: "prevenzione_incendi.documento#Controlli", file: prevenzione_incendi/documento_strategia.dart}
+  - {pagina: "prevenzione_incendi.documento#Anteprima", file: prevenzione_incendi/documento_strategia.dart}
+  - {pagina: "prevenzione_incendi.riferimenti#Scadenze di legge", file: prevenzione_incendi/riferimenti.dart}
+  - {pagina: "prevenzione_incendi.riferimenti#Norme e procedure", file: prevenzione_incendi/riferimenti.dart}
+  - {pagina: "prevenzione_incendi.riferimenti#Gruppo di lavoro", file: prevenzione_incendi/riferimenti.dart}

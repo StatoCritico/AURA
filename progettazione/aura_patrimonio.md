@@ -64,7 +64,7 @@ stesso che servirebbe a Collabora: l'opzione (a) si può aggiungere sopra senza 
 
 Ambiti, comuni, sedi, padiglioni e catasto sono le tabelle del database NocoBase su datitec,
 lette e scritte direttamente (progettazione/aura_dati_ente.md, `common/dati_ente/modelli.py`): la
-griglia e la scheda mostrano tutte le colonne reali (sedi: codice NXXX, tipo
+griglia e la scheda mostrano tutte le colonne reali (sedi: codice = numero dell'ambito 1-99 + 3 caratteri, tipo
 edificio/terreno/raggruppamento, categoria, possesso e dicitura, dismessa, superfici interna,
 pavimentata, verde, scoperta, lat/long, centro di costo, Infocad, planimetrie…), le colonne di
 sistema (uuid, valido_dal/al, origine, creato/modificato, bitrix_id) in fondo e in sola lettura.

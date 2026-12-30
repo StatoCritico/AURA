@@ -1,0 +1,18 @@
+# Sottoschede di Atti. Le etichette di «Modelli e checklist» a video hanno in coda il numero di voci («Checklist (12)»): qui si scrivono senza.
+# Non sono sottomenu: Compila/Atto (editor dell'atto), Articoli riconosciuti/Testo/Originale (norma caricata), Struttura/Elemento/Anteprima e
+# Controlli/Controllo scelto (editor dei modelli e delle checklist).
+sottopagine:
+  - pagina: "atti.libreria#Riferimenti"
+    file: libreria/libreria_page.dart
+  - pagina: "atti.libreria#Norme (Normattiva)"
+    file: libreria/libreria_page.dart
+  - pagina: "atti.libreria#Regolamenti e altre norme"
+    file: libreria/libreria_page.dart
+  - pagina: "atti.libreria#Consulta articolo"
+    file: libreria/libreria_page.dart
+  - pagina: "atti.modelli#Modelli di atto"
+    file: configurazione/configurazione_page.dart
+  - pagina: "atti.modelli#Specificità"
+    file: configurazione/configurazione_page.dart
+  - pagina: "atti.modelli#Checklist"
+    file: configurazione/configurazione_page.dart

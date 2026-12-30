@@ -1,0 +1,348 @@
+# Manutenzione: controlli e lavori propri di ogni registro (quelli uguali per tutti sono in manutenzione_impianti.aura).
+
+procedura manutenzione.terra.sedi_senza
+titolo "Edifici senza impianto di terra censito"
+descrizione "Elenca gli edifici in uso che non hanno nessuna riga nel registro degli impianti di terra."
+pagine manutenzione.terra, "manutenzione.terra#Impianti"
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.sedi_senza con {tabella: "mt_terra", nome: "impianti di terra"}
+mostra "Per aggiungerli in una volta avvia «Registra lo stesso impianto in più padiglioni o sedi»."
+
+
+procedura manutenzione.terra.denunce
+titolo "Impianti di terra senza denuncia INAIL"
+descrizione "Confronta gli impianti di terra con le pratiche INAIL della stessa sede e, per quelli scelti, apre la pratica da presentare."
+pagine manutenzione.terra, "manutenzione.terra#Impianti"
+permesso usa
+durata 3
+
+esegui patrimonio.elenco percorso {tabella: "mt_terra"} parametri {"f.stato": "in esercizio|in allestimento|fermo", per_pagina: 1000, ordina: "sede_id"} come impianti
+esegui patrimonio.elenco percorso {tabella: "mt_inail_pratiche"} parametri {"f.riguarda": "impianto di messa a terra", per_pagina: 1000} come pratiche
+imposta scoperti = []
+per ogni r in impianti.righe
+  se vuoto(trova(pratiche.righe, "sede_id", r.sede_id))
+    imposta scoperti = scoperti + [con(r, {sede: impianti.etichette.sede_id[r.sede_id]})]
+  fine
+fine
+se vuoto(scoperti)
+  termina "Ogni sede con un impianto di terra ha almeno una pratica INAIL ({{impianti.totale}} impianti)."
+fine
+tabella scoperti titolo "Impianti di terra senza pratica nella sede" colonne {"Sede": "sede", "Riga": "id", "Descrizione": "descrizione", "Messa in servizio": "{{data_it(voce.messa_in_servizio)}}"}
+scegli scelti "Per quali apro una pratica da presentare?" da scoperti etichetta "{{voce.sede}} – {{voce.descrizione}} (n. {{voce.id}})" multiplo aiuto "Nessuna scelta: solo l'elenco. Prima cerca la denuncia fra i documenti: gli impianti vecchi possono averla su carta"
+per ogni r in scelti
+  esegui patrimonio.crea percorso {tabella: "mt_inail_pratiche"} corpo {sede_id: r.sede_id, padiglione_id: r.padiglione_id, riguarda: "impianto di messa a terra", tipo: "invio della dichiarazione di conformità", oggetto: r.descrizione, codice_impianto: r.codice_impianto, stato: "da presentare"}
+fine
+mostra "Pratiche aperte: {{lunghezza(scelti)}}. Si presentano da Manutenzione → INAIL."
+
+
+procedura manutenzione.atex.vecchie
+titolo "Classificazioni ATEX da rivedere"
+descrizione "Elenca i luoghi con la classificazione mancante o più vecchia degli anni scelti."
+pagine manutenzione.atex, "manutenzione.atex#Luoghi"
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.date_vecchie con {tabella: "mt_atex", nome: "Classificazione dei luoghi", campo: "classificazione_del", domanda: "Segnala le classificazioni più vecchie di quanti anni?"}
+
+
+procedura manutenzione.illum.sedi_senza
+titolo "Edifici senza illuminazione di emergenza censita"
+descrizione "Elenca gli edifici in uso che non hanno nessuna riga in questo registro."
+pagine manutenzione.illum, "manutenzione.illum#Impianti"
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.sedi_senza con {tabella: "mt_illum", nome: "illuminazione di emergenza"}
+mostra "Per aggiungerli in una volta avvia «Registra lo stesso impianto in più padiglioni o sedi»."
+
+
+procedura manutenzione.irai.sedi_senza
+titolo "Edifici senza rivelazione incendi censita"
+descrizione "Elenca gli edifici in uso che non hanno nessuna riga in questo registro."
+pagine manutenzione.irai, "manutenzione.irai#Impianti"
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.sedi_senza con {tabella: "mt_irai", nome: "rivelazione incendi"}
+mostra "Per aggiungerli in una volta avvia «Registra lo stesso impianto in più padiglioni o sedi»."
+
+
+procedura manutenzione.quadri.schemi
+titolo "Quadri con lo schema da aggiornare"
+descrizione "Elenca i quadri con lo schema unifilare mancante o più vecchio degli anni scelti."
+pagine manutenzione.quadri, "manutenzione.quadri#Quadri"
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.date_vecchie con {tabella: "mt_quadri", nome: "Schema unifilare", campo: "schema_del", domanda: "Segnala gli schemi più vecchi di quanti anni?"}
+
+
+procedura manutenzione.ups_ge.batterie
+titolo "Batterie degli UPS da sostituire"
+descrizione "Elenca UPS e soccorritori con batterie più vecchie degli anni scelti o senza data."
+pagine manutenzione.ups_ge, "manutenzione.ups_ge#Macchine"
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.date_vecchie con {tabella: "mt_ups_ge", nome: "Batterie", campo: "batterie_del", domanda: "Segnala le batterie più vecchie di quanti anni?", filtri: {tipo: "UPS|soccorritore (CPSS)"}}
+
+
+procedura manutenzione.ups_ge.batterie_sostituite
+titolo "Registra la sostituzione delle batterie"
+descrizione "Scrive la data delle batterie nuove su tutte le macchine scelte di una sede."
+pagine "manutenzione.ups_ge#Macchine", manutenzione.ups_ge
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "mt_ups_ge"} parametri {"f.tipo": "UPS|soccorritore (CPSS)|gruppo elettrogeno", "f.stato": "in esercizio|in allestimento|fermo", per_pagina: 1000, ordina: "sede_id"} come macchine
+se macchine.totale = 0
+  termina "Nel registro non ci sono macchine con batterie."
+fine
+scegli scelte "Macchine" da macchine.righe etichetta "{{macchine.etichette.sede_id[voce.sede_id]}} – {{voce.tipo}} {{voce.descrizione}} {{voce.ubicazione}} – batterie: {{se_vuoto(data_it(voce.batterie_del), "senza data")}}" multiplo obbligatorio
+chiedi quando data "Data delle batterie nuove" obbligatorio predefinito oggi() massimo oggi()
+per ogni m in scelte
+  esegui patrimonio.modifica percorso {tabella: "mt_ups_ge", id_: m.id} corpo {batterie_del: quando}
+fine
+mostra "Macchine aggiornate: {{lunghezza(scelte)}}."
+
+
+procedura manutenzione.ped.criter
+titolo "Generatori di vapore non ancora in PED"
+descrizione "Confronta i generatori a vapore di CRITER con le attrezzature a pressione e trova quelli senza riga."
+pagine manutenzione.ped, "manutenzione.ped#Attrezzature"
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "mt_criter_generatori"} parametri {"f.fluido": "vapore", "f.stato": "in esercizio|in allestimento|fermo", per_pagina: 1000} come generatori
+se generatori.totale = 0
+  termina "In CRITER non ci sono generatori di vapore in uso."
+fine
+esegui patrimonio.elenco percorso {tabella: "mt_ped"} parametri {per_pagina: 1000} come attrezzature
+imposta elenco = []
+per ogni g in generatori.righe
+  se vuoto(trova(attrezzature.righe, "generatore_id", g.id))
+    imposta elenco = elenco + [con(g, {impianto: generatori.etichette.impianto_id[g.impianto_id]})]
+  fine
+fine
+se vuoto(elenco)
+  termina "I {{generatori.totale}} generatori di vapore di CRITER sono tutti in PED."
+fine
+tabella elenco titolo "Generatori di vapore senza riga in PED" colonne {"Impianto termico": "impianto", "Generatore": "tipo", "Descrizione": "descrizione", "Potenza (kW)": "potenza_kw"}
+mostra "AURA crea la riga PED da sola quando si salva il generatore: apri e salva di nuovo quelli in elenco."
+
+
+procedura manutenzione.fgas.riepilogo
+titolo "Gas fluorurati: quantità, controlli e divieti"
+descrizione "Somma carica e CO₂ equivalente per tipo di gas e mostra le apparecchiature con divieti di ricarica o controllo delle perdite dovuto."
+pagine manutenzione.fgas, "manutenzione.fgas#Apparecchiature"
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "mt_fgas_apparecchiature"} parametri {"f.stato": "in esercizio|in allestimento|fermo", per_pagina: 1000} come tutte
+se tutte.totale = 0
+  termina "Nel registro non c'è ancora nessuna apparecchiatura."
+fine
+imposta gas = []
+per ogni nome in ordina(unici(estrai(tutte.righe, "gas")))
+  imposta sue = filtra(tutte.righe, "gas", nome)
+  imposta gas = gas + [{gas: nome, quante: lunghezza(sue), carica: somma(sue, "carica_kg"), co2: somma(sue, "co2eq_t")}]
+fine
+tabella ordina(gas, "co2", vero) titolo "Gas nelle apparecchiature in uso" colonne {"Gas": "gas", "Apparecchiature": "quante", "Carica (kg)": "carica", "CO₂ equivalente (t)": "co2"}
+imposta elenco = []
+per ogni r in tutte.righe
+  se non vuoto(r.controllo_mesi) o non vuoto(r.divieto_ricarica)
+    imposta che = spazi("{{r.tipo}} {{r.descrizione}} {{r.matricola}}")
+    imposta elenco = elenco + [con(r, {sede: tutte.etichette.sede_id[r.sede_id], che: che})]
+  fine
+fine
+se non vuoto(elenco)
+  tabella ordina(elenco, "co2eq_t", vero) titolo "Controlli delle perdite e divieti" colonne {"Sede": "sede", "Apparecchiatura": "che", "Gas": "gas", "CO₂ equivalente (t)": "co2eq_t", "Controllo perdite ogni (mesi)": "controllo_mesi", "Divieti di ricarica": "divieto_ricarica"}
+fine
+mostra "In tutto {{somma(gas, "carica")}} kg, {{somma(gas, "co2")}} t di CO₂ equivalente in {{tutte.totale}} apparecchiature."
+
+
+procedura manutenzione.fgas.dichiarazioni_apri
+titolo "Apri le dichiarazioni F-gas dell'anno per tutte le sedi"
+descrizione "Trova le sedi con apparecchiature che non hanno ancora la riga dell'anno scelto e la crea, con il termine se lo indichi."
+pagine "manutenzione.fgas#Dichiarazioni annuali", manutenzione.fgas
+permesso usa
+durata 2
+
+apri "manutenzione.fgas#Dichiarazioni annuali"
+chiedi anno_dati numero "Anno dei dati" obbligatorio predefinito anno(oggi()) - 1 minimo 2000 massimo anno(oggi())
+esegui patrimonio.elenco percorso {tabella: "mt_fgas_apparecchiature"} parametri {"f.stato": "in esercizio|in allestimento|fermo", per_pagina: 1000} come tutte
+esegui patrimonio.elenco percorso {tabella: "mt_fgas_dichiarazioni"} parametri {"f.anno": anno_dati, per_pagina: 1000} come fatte
+imposta sedi = []
+per ogni chiave in chiavi(tutte.etichette.sede_id)
+  se vuoto(trova(fatte.righe, "sede_id", chiave))
+    imposta sedi = sedi + [{id: chiave, etichetta: tutte.etichette.sede_id[chiave]}]
+  fine
+fine
+se vuoto(sedi)
+  termina "Ogni sede con apparecchiature ha già la riga del {{anno_dati}} ({{fatte.totale}})."
+fine
+scegli scelte "Sedi" da ordina(sedi, "etichetta") multiplo obbligatorio predefinito ordina(sedi, "etichetta")
+chiedi termine data "Da presentare entro il" aiuto "Facoltativo: se lo scrivi compare fra le scadenze finché non è presentata"
+conferma "Apro {{lunghezza(scelte)}} dichiarazioni per il {{anno_dati}}?"
+per ogni s in scelte
+  esegui patrimonio.crea percorso {tabella: "mt_fgas_dichiarazioni"} corpo {sede_id: intero(s.id), anno: anno_dati, termine: termine}
+fine
+mostra "Dichiarazioni aperte: {{lunghezza(scelte)}}. Quando le presenti avvia «Segna le dichiarazioni F-gas presentate»."
+
+
+procedura manutenzione.fgas.dichiarazioni_presentate
+titolo "Segna le dichiarazioni F-gas presentate"
+descrizione "Scrive data e protocollo su tutte le dichiarazioni scelte fra quelle ancora aperte, e allega la ricevuta."
+pagine "manutenzione.fgas#Dichiarazioni annuali"
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "mt_fgas_dichiarazioni"} parametri {"f.presentata_il": "_vuoto", per_pagina: 1000} come aperte
+se aperte.totale = 0
+  termina "Nessuna dichiarazione da presentare."
+fine
+scegli scelte "Dichiarazioni presentate" da aperte.righe etichetta "{{voce.anno}} – {{aperte.etichette.sede_id[voce.sede_id]}}" multiplo obbligatorio
+chiedi quando data "Presentate il" obbligatorio predefinito oggi() massimo oggi()
+chiedi protocollo testo "Protocollo o ricevuta" massimo 100
+per ogni d in scelte
+  esegui patrimonio.modifica percorso {tabella: "mt_fgas_dichiarazioni", id_: d.id} corpo {presentata_il: quando, protocollo: protocollo}
+fine
+mostra "Dichiarazioni segnate presentate: {{lunghezza(scelte)}}."
+se lunghezza(scelte) = 1
+  chiama manutenzione.comune.documento con {tabella: "mt_fgas_dichiarazioni", riga_id: scelte[0].id, tipo: "ricevuta", prima: vero}
+fine
+
+
+procedura manutenzione.fgas.dichiarazioni_aperte
+titolo "Sedi con dichiarazioni F-gas mancanti"
+descrizione "Per gli ultimi anni dice quali sedi con apparecchiature non hanno la dichiarazione o non l'hanno ancora presentata."
+pagine "manutenzione.fgas#Dichiarazioni annuali", manutenzione.fgas
+permesso mostra
+durata 1
+
+chiedi anni numero "Quanti anni indietro?" obbligatorio predefinito 3 minimo 1 massimo 10
+esegui patrimonio.elenco percorso {tabella: "mt_fgas_apparecchiature"} parametri {per_pagina: 1000} come tutte
+se tutte.totale = 0
+  termina "Nel registro non c'è ancora nessuna apparecchiatura."
+fine
+esegui patrimonio.elenco percorso {tabella: "mt_fgas_dichiarazioni"} parametri {per_pagina: 1000} come dichiarazioni
+imposta elenco = []
+imposta quale = anno(oggi()) - anni
+mentre quale < anno(oggi())
+  imposta sue = filtra(dichiarazioni.righe, "anno", quale)
+  per ogni chiave in chiavi(tutte.etichette.sede_id)
+    imposta d = trova(sue, "sede_id", chiave)
+    se vuoto(d)
+      imposta elenco = elenco + [{anno: quale, sede: tutte.etichette.sede_id[chiave], che: "nessuna riga"}]
+    altrimenti se vuoto(d.presentata_il)
+      imposta elenco = elenco + [{anno: quale, sede: tutte.etichette.sede_id[chiave], che: "da presentare {{data_it(d.termine)}}"}]
+    fine
+  fine
+  imposta quale = quale + 1
+fine
+se vuoto(elenco)
+  termina "Negli ultimi {{anni}} anni non manca nessuna dichiarazione."
+fine
+tabella elenco titolo "Dichiarazioni mancanti o da presentare" colonne {"Anno": "anno", "Sede": "sede", "Situazione": "che"}
+mostra "Un'apparecchiatura installata dopo non rende dovuta la dichiarazione degli anni prima: controlla la data di installazione."
+
+
+procedura manutenzione.uta.portate
+titolo "Portate d'aria e filtri per sede"
+descrizione "Somma mandata e ripresa delle UTA di ogni sede e segnala quelle senza portata o senza filtri scritti."
+pagine manutenzione.uta, "manutenzione.uta#UTA"
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "mt_uta"} parametri {"f.stato": "in esercizio|in allestimento|fermo", per_pagina: 1000} come tutte
+se tutte.totale = 0
+  termina "Nel registro non c'è ancora nessuna UTA."
+fine
+imposta elenco = []
+per ogni chiave in chiavi(tutte.etichette.sede_id)
+  imposta sue = filtra(tutte.righe, "sede_id", chiave)
+  imposta elenco = elenco + [{sede: tutte.etichette.sede_id[chiave], uta: lunghezza(sue), mandata: somma(sue, "mandata_mc_h"), ripresa: somma(sue, "ripresa_mc_h"), assoluti: lunghezza(filtra(sue, "filtri_assoluti", vero)), senza_portata: lunghezza(filtra(sue, "mandata_mc_h", nullo)), senza_filtri: lunghezza(filtra(sue, "filtri", nullo))}]
+fine
+tabella ordina(elenco, "sede") titolo "UTA per sede" colonne {"Sede": "sede", "UTA": "uta", "Mandata (m³/h)": "mandata", "Ripresa (m³/h)": "ripresa", "Con filtri assoluti": "assoluti", "Senza portata": "senza_portata", "Senza filtri scritti": "senza_filtri"}
+mostra "{{tutte.totale}} UTA, {{somma(elenco, "mandata")}} m³/h di mandata."
+
+
+procedura manutenzione.scariche_atm.valutazione
+titolo "Registra una valutazione del rischio da fulmine"
+descrizione "Scrive data, norma, esito e misure previste, archivia la relazione e segna superate le valutazioni precedenti dello stesso edificio."
+pagine "manutenzione.scariche_atm#Valutazioni", manutenzione.scariche_atm
+permesso usa
+durata 4
+
+apri "manutenzione.scariche_atm#Valutazioni"
+chiama manutenzione.comune.sede come sede
+chiama manutenzione.comune.padiglione con {sede_id: sede.id} come padiglione_id
+chiama manutenzione.comune.salva con {tabella: "mt_fulmini_valutazioni", campi: ["edificio", "data", "norma", "esito", "misure", "professionista"], valori: {data: oggi(), norma: "CEI EN 62305-2"}, fissi: {sede_id: sede.id, padiglione_id: padiglione_id}, domanda: "Registro la valutazione di {{sede.etichetta}}?"} come nuova
+chiama manutenzione.comune.documento con {tabella: "mt_fulmini_valutazioni", riga_id: nuova.id, tipo: "progetto o disegno", prima: vero}
+esegui patrimonio.elenco percorso {tabella: "mt_fulmini_valutazioni"} parametri {"f.sede_id": sede.id, "f.superata": 0, per_pagina: 1000} come attuali
+imposta precedenti = []
+per ogni r in attuali.righe
+  se r.id != nuova.id e r.padiglione_id = nuova.padiglione_id
+    imposta precedenti = precedenti + [{id: r.id, etichetta: "{{se_vuoto(r.edificio, "tutta la sede")}} del {{data_it(r.data)}}: {{r.esito}}"}]
+  fine
+fine
+se non vuoto(precedenti)
+  scegli superate "Quali valutazioni sono superate da questa?" da precedenti valore "id" multiplo
+  per ogni id in superate
+    esegui patrimonio.modifica percorso {tabella: "mt_fulmini_valutazioni", id_: id} corpo {superata: vero}
+  fine
+fine
+se nuova.esito = "servono misure di protezione"
+  avviso "Servono misure di protezione: quando sono realizzate avvia «Valutazioni con misure ancora da realizzare»."
+fine
+
+
+procedura manutenzione.scariche_atm.misure
+titolo "Valutazioni con misure ancora da realizzare"
+descrizione "Elenca le valutazioni in vigore che chiedono misure di protezione non ancora fatte e permette di segnare quelle realizzate."
+pagine "manutenzione.scariche_atm#Valutazioni", manutenzione.scariche_atm, "manutenzione.scariche_atm#Impianti di protezione"
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "mt_fulmini_valutazioni"} parametri {"f.esito": "servono misure di protezione", "f.superata": 0, "f.misure_fatte_il": "_vuoto", per_pagina: 1000, ordina: "data"} come aperte
+se aperte.totale = 0
+  termina "Nessuna valutazione in vigore ha misure da realizzare."
+fine
+tabella aperte.righe titolo "Misure da realizzare" colonne {"Sede": "{{aperte.etichette.sede_id[voce.sede_id]}}", "Edificio": "edificio", "Valutazione del": "{{data_it(voce.data)}}", "Misure previste": "misure", "Professionista": "professionista"}
+scegli fatte "Quali misure sono state realizzate?" da aperte.righe etichetta "{{aperte.etichette.sede_id[voce.sede_id]}} – {{voce.edificio}}: {{voce.misure}}" multiplo aiuto "Nessuna scelta: solo l'elenco"
+se vuoto(fatte)
+  termina "Restano {{aperte.totale}} valutazioni con misure da realizzare."
+fine
+chiedi quando data "Misure realizzate il" obbligatorio predefinito oggi() massimo oggi()
+imposta segnate = 0
+per ogni v in fatte
+  prova
+    esegui patrimonio.modifica percorso {tabella: "mt_fulmini_valutazioni", id_: v.id} corpo {misure_fatte_il: quando}
+    imposta segnate = segnate + 1
+  se errore
+    avviso "Valutazione del {{data_it(v.data)}}: {{errore.messaggio}}"
+  fine
+fine
+mostra "Valutazioni aggiornate: {{segnate}}. Registra anche l'impianto di protezione, se è nuovo."
+
+
+procedura manutenzione.scariche_atm.sedi_senza
+titolo "Edifici senza valutazione del rischio da fulmine"
+descrizione "Elenca gli edifici in uso senza una valutazione in vigore."
+pagine "manutenzione.scariche_atm#Valutazioni", manutenzione.scariche_atm
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.sedi_senza con {tabella: "mt_fulmini_valutazioni", nome: "valutazioni del rischio da fulmine", filtri: {superata: falso}}
+
+
+procedura manutenzione.scariche_atm.valutazioni_importa
+titolo "Importa le valutazioni da un foglio"
+descrizione "Dà il foglio con i dati di oggi o vuoto, lo ricarica, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.scariche_atm#Valutazioni"
+permesso usa
+durata 10
+
+chiama manutenzione.comune.importa con {tabella: "mt_fulmini_valutazioni", nome: "Valutazioni del rischio da fulmine"}

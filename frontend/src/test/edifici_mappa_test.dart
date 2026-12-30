@@ -118,6 +118,20 @@ void main() {
     expect(codiciInElenco(tester), containsAll(['edificio-5', 'edificio-6']));
   });
 
+  testWidgets('elenco degli edifici: in uso e in costruzione', (tester) async {
+    sedi[1]['in_costruzione'] = true;
+    addTearDown(() => sedi[1].remove('in_costruzione'));
+    await apri(tester);
+    expect(codiciInElenco(tester), hasLength(3)); // di partenza ci sono tutte
+    expect(find.byIcon(Icons.construction_outlined), findsOneWidget);
+    await tester.tap(find.text('In costruzione'));
+    await tester.pump();
+    expect(codiciInElenco(tester), ['edificio-2']);
+    await tester.tap(find.text('In uso'));
+    await tester.pump();
+    expect(codiciInElenco(tester), ['edificio-1', 'edificio-3']); // dalla superficie più grande
+  });
+
   testWidgets('elenco degli edifici: comune e categorie', (tester) async {
     await apri(tester);
     Future<void> tocca(Finder f) async {

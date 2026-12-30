@@ -1,0 +1,544 @@
+# Contratti: elenchi, controlli e nuovi contratti delle cinque famiglie.
+# contratti.contratti.elenco e contratti.contratti.trova si usano da soli e sono chiamate dalle altre (per_altri: vero).
+
+procedura contratti.contratti.elenco
+titolo "Prepara un elenco di contratti da scaricare"
+descrizione "Sceglie famiglia, anno e fase e prepara la tabella con CIG, RUP, operatore, importo e date."
+pagine contratti.contratti, contratti
+permesso mostra
+durata 1
+parametri famiglia, per_altri
+
+imposta anno_scelto = nullo
+imposta fase = nullo
+se non per_altri
+  esegui contratti.riferimenti come rif
+  scegli famiglia "Quali contratti" da [{v: "diretto", etichetta: "Diretti"}, {v: "accordo_quadro", etichetta: "Accordi quadro"}, {v: "contratto_applicativo", etichetta: "Contratti applicativi"}, {v: "gara", etichetta: "Gare"}, {v: "global", etichetta: "Global"}] valore "v" aiuto "Nessuna scelta: tutti"
+  esegui contratti.anni_contratti come anni
+  scegli anno_scelto "Anno" da anni.anni aiuto "Nessuna scelta: tutti gli anni"
+  scegli fase "Fase" da rif.fasi aiuto "Nessuna scelta: tutte le fasi"
+fine
+imposta righe = []
+imposta letti = 0
+imposta altri = vero
+mentre altri
+  esegui contratti.elenco_contratti parametri {macro: famiglia, anno: anno_scelto, stato: fase, limit: 200, offset: letti} come pagina
+  imposta blocco = []
+  per ogni c in pagina.contratti
+    imposta blocco = blocco + [{id: c.id, codice: c.codice, titolo: c.titolo, anno: c.anno, categoria: c.categoria, macro: c.macro, tipo_id: c.tipo_contratto_id, tipo: c.tipo, fase: c.stato, cig: c.cig, cig_valido: c.cig_valido, cup: c.cup, rup: c.rup, rup_email: c.rup_email, operatore: c.operatore, operatore_id: c.operatore_id, importo: c.importo, inizio: c.data_inizio, fine_: c.data_fine, avvio: c.data_avvio_procedura, determina: c.determina_data, classificazione_id: c.classificazione_id, codice_appalti_id: c.codice_appalti_aura_id, padre_id: c.padre_id, cpv: c.cpv, natura: c.natura, chiuso: c.stato in ["chiusura", "revoca"]}]
+  fine
+  imposta righe = righe + blocco
+  imposta letti = letti + 200
+  imposta altri = letti < pagina.totale
+fine
+se per_altri
+  restituisci righe
+fine
+se vuoto(righe)
+  termina "Nessun contratto con questi filtri."
+fine
+tabella righe titolo "Contratti" colonne {"Codice": "codice", "Titolo": "titolo", "Tipo": "tipo", "Fase": "fase", "CIG": "cig", "CUP": "cup", "RUP": "rup", "Operatore": "operatore", "Importo €": "importo", "Inizio": "{{data_it(voce.inizio)}}", "Fine": "{{data_it(voce.fine_)}}"}
+mostra "{{lunghezza(righe)}} contratti, importo totale {{euro(somma(righe, "importo"))}} (gli applicativi stanno anche nel loro accordo quadro)."
+
+
+procedura contratti.contratti.trova
+titolo "Trova un contratto da codice, CIG, ordine di lavoro o parole"
+descrizione "Riconosce codici anche scritti male (AQ3CA4, OdL 2), CIG non principali, CUP e parole dell'oggetto, e mostra i dati essenziali."
+pagine contratti.contratti, "contratti.contratti#Dati", home
+permesso mostra
+durata 1
+parametri famiglia, per_altri, cerca
+
+chiedi cerca testo "Quale contratto" obbligatorio aiuto "Codice, CIG, CUP, ordine di lavoro o parole dell'oggetto"
+esegui contratti.elenco_contratti parametri {q: cerca, macro: famiglia, limit: 100} come trovati
+se vuoto(trovati.contratti)
+  se non vuoto(famiglia)
+    fallisci "Nessun contratto adatto a questa procedura con «{{cerca}}»."
+  fine
+  fallisci "Nessun contratto con «{{cerca}}»."
+fine
+se trovati.totale > 100
+  avviso "Trovati {{trovati.totale}} contratti: si vedono i 100 più recenti."
+fine
+scegli c "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio predefinito trovati.contratti[0]
+se per_altri
+  restituisci c
+fine
+tabella [c] titolo "{{c.codice}} – {{c.titolo}}" colonne {"Famiglia": "famiglia", "Fase": "stato", "RUP": "rup", "Operatore": "operatore", "Importo €": "importo", "CIG": "cig", "CUP": "cup", "Inizio": "{{data_it(voce.data_inizio)}}", "Fine": "{{data_it(voce.data_fine)}}", "Codice degli appalti": "codice_appalti"}
+se lunghezza(c.cig_tutti) > 1
+  tabella c.cig_tutti titolo "Tutti i CIG" colonne {"CIG": "cig", "Tipo": "tipo", "Stato": "stato", "Importo €": "importo"}
+fine
+
+
+procedura contratti.contratti.in_scadenza
+titolo "Contratti in scadenza"
+descrizione "Contratti non chiusi la cui data di fine è passata o arriva entro i giorni che scegli, dal più urgente."
+pagine contratti.contratti, contratti, "contratti.contratti#Diretti", "contratti.contratti#Global", home
+permesso mostra
+durata 1
+
+chiedi giorni numero "Entro quanti giorni" obbligatorio predefinito 90 minimo 1 massimo 1000
+chiama contratti.contratti.elenco con {per_altri: vero} come tutti
+imposta limite = aggiungi_giorni(oggi(), giorni)
+imposta righe = []
+imposta senza = 0
+per ogni c in tutti
+  se non c.chiuso
+    se vuoto(c.fine_)
+      imposta senza = senza + 1
+    altrimenti se c.fine_ <= limite
+      imposta righe = righe + [con(c, {giorni: giorni_fra(oggi(), c.fine_)})]
+    fine
+  fine
+fine
+se senza > 0
+  avviso "{{senza}} contratti aperti non hanno la data di fine: qui non possono comparire. Li elenca «Contratti con dati mancanti»."
+fine
+se vuoto(righe)
+  termina "Nessun contratto scade entro {{giorni}} giorni."
+fine
+tabella ordina(righe, "fine_") titolo "In scadenza entro {{giorni}} giorni" colonne {"Fine": "{{data_it(voce.fine_)}}", "Giorni": "giorni", "Codice": "codice", "Titolo": "titolo", "Fase": "fase", "RUP": "rup", "Operatore": "operatore", "Importo €": "importo"}
+mostra "I giorni negativi sono scadenze già passate: aggiorna la data o porta il contratto in chiusura con «Cambia la fase di più contratti»."
+
+
+procedura contratti.contratti.dati_mancanti
+titolo "Contratti con dati mancanti"
+descrizione "Cerca nei contratti aperti CIG, RUP, operatore, importo, date, tipo o CPV assenti, e i CIG scritti male."
+pagine contratti.contratti, contratti, "contratti.contratti#Dati", "contratti.contratti#Diretti", "contratti.contratti#Gare"
+permesso mostra
+durata 1
+
+chiama contratti.contratti.elenco con {per_altri: vero} come tutti
+imposta righe = []
+imposta aperti = 0
+per ogni c in tutti
+  se non c.chiuso
+    imposta aperti = aperti + 1
+    imposta note = []
+    per ogni k in [{campo: "cig", nome: "CIG"}, {campo: "rup", nome: "RUP"}, {campo: "operatore", nome: "operatore"}, {campo: "importo", nome: "importo"}, {campo: "inizio", nome: "inizio"}, {campo: "fine_", nome: "fine"}, {campo: "tipo", nome: "tipo di contratto"}, {campo: "cpv", nome: "CPV"}]
+      se vuoto(c[k.campo]) e non (c.fase in ["pianificazione", "istruttoria", "gara"] e k.campo in ["cig", "operatore", "inizio", "fine_"])
+        imposta note = note + [k.nome]
+      fine
+    fine
+    se c.cig_valido = falso
+      imposta note = note + ["CIG da ricontrollare"]
+    fine
+    se non vuoto(note)
+      imposta righe = righe + [{codice: c.codice, titolo: c.titolo, fase: c.fase, rup: c.rup, manca: unisci(note, ", "), quanti: lunghezza(note)}]
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "I {{aperti}} contratti aperti sono completi."
+fine
+tabella ordina(righe, "quanti", vero) titolo "Contratti da completare" colonne {"Codice": "codice", "Titolo": "titolo", "Fase": "fase", "RUP": "rup", "Che cosa manca": "manca"}
+mostra "{{lunghezza(righe)}} contratti da completare su {{aperti}} aperti. CIG, operatore e date non si segnalano prima dell'affidamento."
+
+
+procedura contratti.contratti.cambia_fase
+titolo "Cambia la fase di più contratti"
+descrizione "Porta più contratti nella stessa fase in una volta: per esempio in chiusura quelli finiti."
+pagine contratti.contratti, "contratti.contratti#Diretti", "contratti.contratti#Contratti applicativi", "contratti.contratti#Gare"
+permesso usa
+durata 2
+
+esegui contratti.riferimenti come rif
+scegli da_fase "Fase di adesso" da rif.fasi obbligatorio predefinito "esecuzione"
+chiedi solo_finiti si_no "Solo quelli con la data di fine già passata?" predefinito vero
+chiama contratti.contratti.elenco con {per_altri: vero} come tutti
+imposta possibili = []
+per ogni c in filtra(tutti, "fase", da_fase)
+  se non solo_finiti o c.fine_ < oggi()
+    imposta possibili = possibili + [c]
+  fine
+fine
+se vuoto(possibili)
+  termina "Nessun contratto in fase «{{da_fase}}» con queste condizioni."
+fine
+scegli scelti "Contratti" da possibili etichetta "{{voce.codice}} – {{voce.titolo}} (fine {{se_vuoto(data_it(voce.fine_), "senza data")}})" multiplo obbligatorio
+scegli a_fase "Nuova fase" da rif.fasi obbligatorio
+conferma "Porto {{lunghezza(scelti)}} contratti da «{{da_fase}}» a «{{a_fase}}»?"
+imposta fatti = 0
+imposta rifiutati = []
+per ogni c in scelti
+  prova
+    esegui contratti.modifica_contratto percorso {contratto_id: c.id} corpo {stato: a_fase}
+    imposta fatti = fatti + 1
+  se errore
+    imposta rifiutati = rifiutati + [{codice: c.codice, motivo: errore.messaggio}]
+  fine
+fine
+se non vuoto(rifiutati)
+  tabella rifiutati titolo "Non cambiati" colonne {"Contratto": "codice", "Motivo": "motivo"}
+fine
+mostra "{{fatti}} contratti in fase «{{a_fase}}». Il cambio è nello storico di ognuno."
+
+
+procedura contratti.contratti.assegna_rup
+titolo "Assegna il RUP a più contratti"
+descrizione "Mostra i contratti senza RUP, o quelli di un RUP che ha lasciato, e li passa a un altro in una volta."
+pagine contratti, contratti.contratti, contratti.assistenti, "contratti.contratti#Dati"
+permesso usa
+durata 2
+
+esegui contratti.riferimenti come rif
+chiama contratti.contratti.elenco con {per_altri: vero} come tutti
+imposta aperti = filtra(tutti, "chiuso", falso)
+imposta attuali = [{email: "", etichetta: "Senza RUP ({{lunghezza(filtra(aperti, "rup_email", nullo))}})"}]
+per ogni m in ordina(unici(estrai(aperti, "rup_email")))
+  se non vuoto(m)
+    imposta suoi = filtra(aperti, "rup_email", m)
+    imposta attuali = attuali + [{email: m, etichetta: "{{se_vuoto(suoi[0].rup, m)}} ({{lunghezza(suoi)}})"}]
+  fine
+fine
+scegli da_rup "Contratti di chi" da attuali valore "email" obbligatorio predefinito ""
+imposta possibili = []
+per ogni c in aperti
+  se se_vuoto(c.rup_email, "") = da_rup
+    imposta possibili = possibili + [c]
+  fine
+fine
+se vuoto(possibili)
+  termina "Non ci sono contratti aperti da riassegnare."
+fine
+scegli scelti "Contratti da passare" da possibili etichetta "{{voce.codice}} – {{voce.titolo}}" multiplo obbligatorio
+scegli nuovo "Nuovo RUP" da rif.rup etichetta "{{voce.nome}} ({{voce.email}})" obbligatorio aiuto "Se non c'è, si aggiunge in Amministrazione → Organizzazione → RUP"
+conferma "Assegno {{lunghezza(scelti)}} contratti a {{nuovo.nome}}?"
+imposta avvisi = []
+per ogni c in scelti
+  esegui contratti.modifica_contratto percorso {contratto_id: c.id} corpo {rup_email: nuovo.email} come fatto
+  se non vuoto(fatto.avviso_assistente)
+    imposta avvisi = avvisi + [{codice: c.codice, testo: fatto.avviso_assistente}]
+  fine
+fine
+se non vuoto(avvisi)
+  tabella avvisi titolo "Assistenti da confermare" colonne {"Contratto": "codice", "Avviso": "testo"}
+fine
+mostra "{{lunghezza(scelti)}} contratti sono adesso di {{nuovo.nome}}."
+
+
+procedura contratti.contratti.nuovo
+titolo "Registra un contratto già affidato"
+descrizione "Chiede categoria, oggetto, operatore, CIG, importo e date, controlla il CIG e crea il contratto con il codice e, se vuoi, la cartella."
+pagine "contratti.contratti#Diretti", contratti, contratti.contratti, contratti.categorie
+permesso usa
+durata 5
+parametri tipo_sigla
+
+esegui contratti.riferimenti come rif
+se vuoto(tipo_sigla)
+  scegli tipo_id "Tipo di contratto" da rif.tipi valore "id" etichetta "{{voce.sigla}} – {{voce.nome}}" obbligatorio predefinito trova(rif.tipi, "sigla", "AD").id aiuto "Per accordi quadro, applicativi, gare e global ci sono procedure apposite"
+altrimenti
+  imposta tipo_id = trova(rif.tipi, "sigla", tipo_sigla).id
+  se vuoto(tipo_id)
+    fallisci "Manca il tipo di contratto {{tipo_sigla}}: aggiungilo in Contratti → Tipi di contratto."
+  fine
+fine
+imposta categorie = rif.categorie
+se tipo_sigla = "AQ"
+  imposta categorie = filtra(rif.categorie, "codice", "L") + filtra(rif.categorie, "codice", "S")
+fine
+scegli categoria "Categoria" da categorie valore "codice" etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio aiuto "La lettera entra nel codice e poi non si cambia"
+imposta codice = nullo
+se categoria = "U"
+  scegli utenza "Tipo di utenza" da [{v: "MT", etichetta: "Energia elettrica media tensione"}, {v: "BT", etichetta: "Energia elettrica bassa tensione"}, {v: "GN", etichetta: "Gas naturale"}, {v: "GC", etichetta: "Gas GC"}, {v: "AA", etichetta: "Acqua"}] valore "v" obbligatorio
+fine
+chiedi anno_contratto numero "Anno" obbligatorio predefinito anno(oggi()) minimo 2000 massimo 2099
+se categoria = "U"
+  imposta anno_testo = testo(anno_contratto)
+  imposta codice = "{{anno_testo[2]}}{{anno_testo[3]}}U{{utenza}}"
+fine
+chiedi titolo testo_lungo "Oggetto del contratto" obbligatorio massimo 255 aiuto "Per esteso: da qui AURA ricava il nome della cartella"
+chiedi cerca_op testo "Operatore economico" aiuto "Nome o partita IVA; vuoto se non c'è ancora"
+imposta operatore_id = nullo
+se non vuoto(cerca_op)
+  esegui contratti.autocompleta_operatori parametri {q: cerca_op} come ops
+  se vuoto(ops.operatori)
+    avviso "Nessun operatore con «{{cerca_op}}»: aggiungilo in Contratti → Operatori e poi scrivilo nella scheda del contratto."
+  altrimenti
+    scegli operatore_id "Operatore" da ops.operatori valore "id" etichetta "{{voce.denominazione}} {{voce.partita_iva}}" predefinito ops.operatori[0].id
+  fine
+fine
+imposta cig = nullo
+imposta cig_ok = falso
+mentre non cig_ok
+  chiedi cig testo "CIG" massimo 12 aiuto "Vuoto se non è ancora stato preso"
+  se vuoto(cig)
+    imposta cig_ok = vero
+  altrimenti
+    esegui contratti.cerca_cig percorso {codice: cig} come esito
+    se non esito.valido
+      avviso "{{esito.messaggio}}"
+    altrimenti se non vuoto(esito.contratto)
+      avviso "Il CIG {{cig}} è già del contratto {{esito.contratto.codice}} – {{esito.contratto.titolo}}."
+    altrimenti
+      imposta cig_ok = vero
+    fine
+  fine
+fine
+chiedi cup testo "CUP" formato "^[A-Z][0-9]{2}[A-Z][0-9]{11}$" aiuto "Quindici caratteri maiuscoli; vuoto se non serve"
+chiedi importo numero "Importo contrattuale in euro, IVA esclusa" minimo 0
+scegli rup "RUP" da rif.rup valore "email" etichetta "{{voce.nome}}"
+scegli fase "Fase" da rif.fasi obbligatorio predefinito "istruttoria"
+chiedi inizio data "Inizio"
+chiedi fine_contratto data "Fine" minimo inizio
+chiedi cartella si_no "Creo anche la cartella nell'archivio dei contratti?" predefinito vero
+conferma "Creo il contratto «{{titolo}}»? Il codice lo assegna il database."
+esegui contratti.nuovo_contratto parametri {cartella: cartella} corpo {anno: anno_contratto, categoria: categoria, codice: codice, titolo: titolo, oggetto_esteso: titolo, tipo_contratto_id: tipo_id, operatore_id: operatore_id, cig: cig, cup: cup, importo: importo, rup_email: rup, stato: fase, data_inizio: inizio, data_fine: fine_contratto} come nuovo
+per ogni a in nuovo.avvisi
+  avviso "{{a}}"
+fine
+apri "contratti.contratti"
+mostra "Contratto {{nuovo.codice}} creato. Codice degli appalti: {{se_vuoto(nuovo.codice_appalti, "da scegliere nella scheda")}}."
+restituisci nuovo
+
+
+procedura contratti.accordi.nuovo
+titolo "Registra un accordo quadro"
+descrizione "Crea l'accordo quadro (lavori o servizi) con il codice AQ e, se vuoi, subito il primo contratto applicativo."
+pagine "contratti.contratti#Accordi quadro"
+permesso usa
+durata 6
+
+chiama contratti.contratti.nuovo con {tipo_sigla: "AQ"} come aq
+chiedi subito si_no "Aggiungo adesso il primo contratto applicativo?" predefinito falso
+se subito
+  chiama contratti.applicativi.nuovo con {accordo: aq.codice}
+fine
+
+
+procedura contratti.accordi.residuo
+titolo "Quanto resta su ogni accordo quadro"
+descrizione "Per ogni accordo quadro somma i contratti applicativi e mostra residuo, percentuale usata e scadenza."
+pagine "contratti.contratti#Accordi quadro", "contratti.contratti#Contratti applicativi", contratti.contratti
+permesso mostra
+durata 1
+
+chiama contratti.contratti.elenco con {famiglia: "accordo_quadro", per_altri: vero} come accordi
+se vuoto(accordi)
+  termina "Non ci sono accordi quadro."
+fine
+chiama contratti.contratti.elenco con {famiglia: "contratto_applicativo", per_altri: vero} come applicativi
+imposta righe = []
+per ogni a in accordi
+  imposta suoi = []
+  per ogni x in filtra(applicativi, "padre_id", a.id)
+    se x.fase != "revoca"
+      imposta suoi = suoi + [x]
+    fine
+  fine
+  imposta usato = somma(suoi, "importo")
+  imposta residuo = nullo
+  imposta percento = nullo
+  se se_vuoto(a.importo, 0) > 0
+    imposta residuo = arrotonda(a.importo - usato, 2)
+    imposta percento = arrotonda(usato * 100 / a.importo)
+  fine
+  imposta righe = righe + [{codice: a.codice, titolo: a.titolo, fase: a.fase, importo: a.importo, quanti: lunghezza(suoi), usato: arrotonda(usato, 2), residuo: residuo, percento: percento, fine_: a.fine_}]
+fine
+tabella ordina(righe, "percento", vero) titolo "Accordi quadro" colonne {"Codice": "codice", "Titolo": "titolo", "Fase": "fase", "Importo €": "importo", "Applicativi": "quanti", "Affidato €": "usato", "Residuo €": "residuo", "Usato %": "percento", "Fine": "{{data_it(voce.fine_)}}"}
+per ogni r in righe
+  se r.residuo < 0
+    avviso "{{r.codice}}: gli applicativi superano l'importo dell'accordo quadro di {{euro(0 - r.residuo)}}."
+  fine
+fine
+imposta senza = lunghezza(filtra(righe, "residuo", nullo))
+se senza > 0
+  avviso "{{senza}} accordi quadro non hanno l'importo: il residuo non si calcola."
+fine
+
+
+procedura contratti.applicativi.nuovo
+titolo "Aggiungi un contratto applicativo a un accordo quadro"
+descrizione "Prende dall'accordo quadro categoria, RUP e operatore, controlla il residuo e crea l'applicativo con il suo codice."
+pagine "contratti.contratti#Contratti applicativi", "contratti.contratti#Accordi quadro"
+permesso usa
+durata 4
+parametri accordo
+
+chiama contratti.contratti.trova con {famiglia: "accordo_quadro", per_altri: vero, cerca: accordo} come aq
+esegui contratti.applicativi percorso {contratto_id: aq.id} come figli
+imposta usato = 0
+per ogni x in figli.contratti
+  se x.stato != "revoca"
+    imposta usato = usato + se_vuoto(x.importo, 0)
+  fine
+fine
+imposta residuo = nullo
+se vuoto(aq.importo)
+  avviso "L'accordo quadro {{aq.codice}} non ha l'importo: non posso controllare il residuo."
+altrimenti
+  imposta residuo = arrotonda(aq.importo - usato, 2)
+  mostra "{{aq.codice}}: {{lunghezza(figli.contratti)}} applicativi per {{euro(usato)}}, residuo {{euro(residuo)}}."
+fine
+esegui contratti.riferimenti come rif
+chiedi titolo testo_lungo "Oggetto dell'applicativo" obbligatorio massimo 255
+chiedi importo numero "Importo in euro, IVA esclusa" obbligatorio minimo 0
+se non vuoto(residuo) e importo > residuo
+  conferma "L'importo supera il residuo di {{euro(importo - residuo)}}. Continuo lo stesso?"
+fine
+imposta cig = nullo
+imposta cig_ok = falso
+mentre non cig_ok
+  chiedi cig testo "CIG derivato" massimo 12 aiuto "Vuoto se non è ancora stato preso"
+  imposta cig_ok = vuoto(cig)
+  se non cig_ok
+    esegui contratti.cerca_cig percorso {codice: cig} come esito
+    imposta cig_ok = esito.valido e vuoto(esito.contratto)
+    se non cig_ok
+      avviso "{{se_vuoto(esito.messaggio, "Questo CIG è già di un altro contratto")}}"
+    fine
+  fine
+fine
+scegli rup "RUP" da rif.rup valore "email" etichetta "{{voce.nome}}" predefinito aq.rup_email
+chiedi inizio data "Inizio"
+chiedi fine_contratto data "Fine" minimo inizio
+chiedi cartella si_no "Creo anche la cartella nell'archivio dei contratti?" predefinito vero
+conferma "Creo l'applicativo «{{titolo}}» di {{aq.codice}} per {{euro(importo)}}?"
+esegui contratti.nuovo_contratto parametri {cartella: cartella} corpo {anno: anno(oggi()), categoria: aq.categoria, titolo: titolo, oggetto_esteso: titolo, tipo_contratto_id: trova(rif.tipi, "sigla", "CA").id, padre_id: aq.id, operatore_id: aq.operatore_id, cig: cig, importo: importo, rup_email: rup, stato: "istruttoria", data_inizio: inizio, data_fine: fine_contratto} come nuovo
+per ogni a in nuovo.avvisi
+  avviso "{{a}}"
+fine
+apri "contratti.contratti#Contratti applicativi"
+mostra "Contratto applicativo {{nuovo.codice}} creato. Gli ordini di lavoro si aggiungono con «Nuovo ordine di lavoro»."
+
+
+procedura contratti.applicativi.ordinato
+titolo "Contratti applicativi: ordinato e residuo"
+descrizione "Per un accordo quadro, o per tutti, confronta l'importo di ogni applicativo con gli ordini di lavoro emessi e segnala chi ha finito i soldi."
+pagine "contratti.contratti#Contratti applicativi", "contratti.contratti#Accordi quadro", "contratti.contratti#Ordini di lavoro"
+permesso mostra
+durata 2
+
+chiama contratti.contratti.elenco con {famiglia: "accordo_quadro", per_altri: vero} come accordi
+se vuoto(accordi)
+  termina "Non ci sono accordi quadro."
+fine
+scegli aq "Accordo quadro" da accordi etichetta "{{voce.codice}} – {{voce.titolo}}" aiuto "Nessuna scelta: tutti quelli non chiusi"
+imposta scelti = filtra(accordi, "chiuso", falso)
+se non vuoto(aq)
+  imposta scelti = [aq]
+fine
+imposta righe = []
+per ogni a in scelti
+  esegui contratti.applicativi percorso {contratto_id: a.id} come figli
+  per ogni x in figli.contratti
+    imposta esito = "a posto"
+    se x.odl_residuo < 0
+      imposta esito = "ordinato oltre l'importo"
+    altrimenti se vuoto(x.importo)
+      imposta esito = "manca l'importo"
+    altrimenti se x.odl_residuo < x.importo * 0.1
+      imposta esito = "quasi esaurito"
+    fine
+    imposta righe = righe + [{accordo: a.codice, codice: x.codice, titolo: x.titolo, importo: x.importo, ordini: x.odl, ordinato: x.odl_ordinato, residuo: x.odl_residuo, esito: esito}]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun contratto applicativo."
+fine
+tabella righe titolo "Applicativi e ordini di lavoro" colonne {"Accordo quadro": "accordo", "Applicativo": "codice", "Titolo": "titolo", "Importo €": "importo", "Ordini": "ordini", "Ordinato €": "ordinato", "Residuo €": "residuo", "Esito": "esito"}
+
+
+procedura contratti.gare.nuova
+titolo "Registra una gara"
+descrizione "Crea la gara con il codice dell'anno (AAGNN), la procedura scelta e la data di avvio."
+pagine "contratti.contratti#Gare"
+permesso usa
+durata 4
+
+chiama contratti.contratti.nuovo con {tipo_sigla: "BG"} come gara
+esegui contratti.riferimenti come rif
+scegli tipo_procedura "Procedura di scelta" da rif.procedure valore "codice" etichetta "{{voce.nome}}" predefinito "aperta"
+chiedi avvio data "Avvio della procedura" predefinito oggi() aiuto "Decide il codice degli appalti da applicare"
+chiedi base numero "Importo a base di gara in euro" minimo 0
+esegui contratti.modifica_contratto percorso {contratto_id: gara.id} corpo {procedura: tipo_procedura, data_avvio_procedura: avvio, importo_base: base}
+apri "contratti.contratti#Gare"
+mostra "Gara {{gara.codice}} pronta."
+
+
+procedura contratti.gare.situazione
+titolo "A che punto sono le gare"
+descrizione "Elenca le gare non chiuse per fase, con i giorni dall'avvio, l'operatore e ciò che manca per andare avanti."
+pagine "contratti.contratti#Gare", contratti
+permesso mostra
+durata 1
+
+chiama contratti.contratti.elenco con {famiglia: "gara", per_altri: vero} come gare
+imposta righe = []
+per ogni g in gare
+  se non g.chiuso
+    imposta giorni = nullo
+    se non vuoto(g.avvio)
+      imposta giorni = giorni_fra(g.avvio, oggi())
+    fine
+    imposta manca = []
+    se vuoto(g.avvio)
+      imposta manca = manca + ["data di avvio"]
+    fine
+    se vuoto(g.cig) e g.fase != "pianificazione" e g.fase != "istruttoria"
+      imposta manca = manca + ["CIG"]
+    fine
+    se vuoto(g.operatore) e g.fase in ["affidamento", "esecuzione", "collaudo"]
+      imposta manca = manca + ["operatore"]
+    fine
+    se vuoto(g.rup)
+      imposta manca = manca + ["RUP"]
+    fine
+    imposta righe = righe + [con(g, {giorni: giorni, manca: unisci(manca, ", ")})]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessuna gara in corso."
+fine
+tabella ordina(righe, "giorni", vero) titolo "Gare in corso" colonne {"Codice": "codice", "Titolo": "titolo", "Fase": "fase", "Avvio": "{{data_it(voce.avvio)}}", "Giorni dall'avvio": "giorni", "RUP": "rup", "Operatore": "operatore", "Importo €": "importo", "Manca": "manca"}
+
+
+procedura contratti.global.nuovo
+titolo "Registra un global service"
+descrizione "Crea il global service con il suo codice GSNN; se il tipo di contratto GS non c'è ancora, lo aggiunge."
+pagine "contratti.contratti#Global"
+permesso usa
+durata 5
+
+esegui contratti.riferimenti come rif
+se vuoto(trova(rif.tipi, "sigla", "GS"))
+  conferma "Manca il tipo di contratto GS: lo aggiungo?"
+  esegui contratti.nuova_voce percorso {tabella: "tipi"} corpo {sigla: "GS", denominazione: "Global service"}
+fine
+chiama contratti.contratti.nuovo con {tipo_sigla: "GS"}
+apri "contratti.contratti#Global"
+
+
+procedura contratti.global.andamento
+titolo "Andamento dei global service"
+descrizione "Per ogni global service confronta importo, ordini di lavoro emessi e tempo trascorso."
+pagine "contratti.contratti#Global"
+permesso mostra
+durata 1
+
+chiama contratti.contratti.elenco con {famiglia: "global", per_altri: vero} come tutti
+se vuoto(tutti)
+  termina "Non ci sono global service."
+fine
+imposta righe = []
+per ogni g in tutti
+  esegui contratti.elenco_ordini percorso {contratto_id: g.id} come odl
+  imposta tempo = nullo
+  se non vuoto(g.inizio) e non vuoto(g.fine_)
+    se g.fine_ > g.inizio
+      imposta tempo = massimo(0, minimo(100, arrotonda(giorni_fra(g.inizio, oggi()) * 100 / giorni_fra(g.inizio, g.fine_))))
+    fine
+  fine
+  imposta speso = nullo
+  se se_vuoto(g.importo, 0) > 0
+    imposta speso = arrotonda(odl.ordinato * 100 / g.importo)
+  fine
+  imposta righe = righe + [{codice: g.codice, titolo: g.titolo, fine_: g.fine_, importo: g.importo, ordini: odl.ordini_validi, ordinato: odl.ordinato, residuo: odl.residuo, tempo: tempo, speso: speso}]
+fine
+tabella righe titolo "Global service" colonne {"Codice": "codice", "Titolo": "titolo", "Fine": "{{data_it(voce.fine_)}}", "Importo €": "importo", "Ordini": "ordini", "Ordinato €": "ordinato", "Residuo €": "residuo", "Tempo trascorso %": "tempo", "Ordinato %": "speso"}
+per ogni r in righe
+  se non vuoto(r.tempo) e r.speso > se_vuoto(r.tempo, 0) + 15
+    avviso "{{r.codice}}: ordinato {{r.speso}}% con il {{r.tempo}}% del tempo trascorso."
+  fine
+fine

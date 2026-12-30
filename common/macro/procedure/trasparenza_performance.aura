@@ -1,0 +1,633 @@
+# Trasparenza → Performance: obiettivi, proposte, riepilogo, radici, PIAO, relazione.
+# Approvare, respingere o restituire una proposta: sempre a mano, dalla pagina.
+
+procedura trasparenza.performance.ritardi
+titolo "Azioni e misure in ritardo o in scadenza"
+descrizione "Elenca le azioni e le misure non concluse che sono scadute o scadono nei giorni che indichi, con struttura e completamento."
+pagine trasparenza.performance, "trasparenza.performance#Obiettivi", "trasparenza.performance#Riepilogo", trasparenza
+permesso mostra
+durata 2
+
+esegui performance.elenco_piao come elenco
+se vuoto(elenco)
+  termina "Non c'è ancora nessun PIAO: si crea con «Apri il PIAO del nuovo triennio»."
+fine
+scegli piao "PIAO" da elenco etichetta "{{voce.titolo}}" obbligatorio predefinito primo(elenco)
+scegli anno_scelto "Anno" da piao.anni etichetta "{{voce}}" obbligatorio predefinito anno(oggi())
+chiedi giorni numero "Scadono entro quanti giorni?" obbligatorio predefinito 30 minimo 0 massimo 366
+esegui performance.obiettivi parametri {piao_id: piao.id, anno: anno_scelto} come esito
+esegui ente.elenco_strutture come strutture
+imposta limite = aggiungi_giorni(oggi(), giorni)
+imposta righe = []
+per ogni ob in esito.obiettivi
+  esegui performance.obiettivo percorso {obiettivo_id: ob.id} come pieno
+  per ogni x in pieno.elementi
+    se x.completamento < 100 e giorni_fra(x.scadenza, limite) >= 0
+      imposta righe = righe + [{struttura: trova(strutture, "id", ob.struttura_id).descrizione, obiettivo: ob.titolo, azione: x.descrizione, scadenza: x.scadenza, giorni: giorni_fra(oggi(), x.scadenza), completamento: x.completamento}]
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "Nessuna azione o misura in ritardo o in scadenza entro {{giorni}} giorni ({{lunghezza(esito.obiettivi)}} obiettivi controllati)."
+fine
+tabella ordina(righe, "scadenza") titolo "In ritardo o in scadenza – {{piao.titolo}}, {{anno_scelto}}" colonne {"Struttura": "struttura", "Obiettivo": "obiettivo", "Azione o misura": "azione", "Scadenza": "scadenza", "Giorni": "giorni", "Completamento %": "completamento"}
+mostra "{{lunghezza(righe)}} da seguire. I giorni negativi sono di ritardo."
+
+
+procedura trasparenza.performance.avanzamento
+titolo "Aggiorna l'avanzamento di un obiettivo"
+descrizione "Passa in rassegna le azioni e misure di un obiettivo e chiede i valori rilevati degli indicatori o la percentuale di completamento."
+pagine "trasparenza.performance#Obiettivi", trasparenza.performance
+permesso usa
+durata 5
+
+esegui performance.elenco_piao come elenco
+imposta aperti = filtra(elenco, "stato", "APERTO")
+se vuoto(aperti)
+  termina "Nessun PIAO aperto: l'avanzamento non si può aggiornare."
+fine
+scegli piao "PIAO" da aperti etichetta "{{voce.titolo}}" obbligatorio predefinito primo(aperti)
+scegli anno_scelto "Anno" da piao.anni etichetta "{{voce}}" obbligatorio predefinito anno(oggi())
+esegui performance.obiettivi parametri {piao_id: piao.id, anno: anno_scelto} come esito
+imposta miei = filtra(esito.obiettivi, "avanzamento", vero)
+se vuoto(miei)
+  termina "Non ci sono obiettivi del {{anno_scelto}} di cui puoi aggiornare l'avanzamento."
+fine
+scegli ob "Obiettivo" da miei etichetta "{{se_vuoto(voce.codice, "")}} {{voce.titolo}} ({{se_vuoto(voce.completamento, 0)}}%)" obbligatorio
+esegui performance.obiettivo percorso {obiettivo_id: ob.id} come pieno
+se vuoto(pieno.elementi)
+  termina "L'obiettivo non ha ancora azioni o misure."
+fine
+scegli scelti "Che cosa aggiorni?" da pieno.elementi etichetta "{{voce.descrizione}} – scade il {{data_it(voce.scadenza)}} ({{voce.completamento}}%)" multiplo obbligatorio predefinito pieno.elementi
+imposta righe = []
+per ogni x in scelti
+  mostra "{{x.descrizione}}"
+  imposta corpo_x = {}
+  se vuoto(x.indicatori)
+    chiedi quanto numero "Completamento % di «{{x.descrizione}}»" obbligatorio predefinito x.completamento minimo 0 massimo 100
+    imposta corpo_x = {completamento: intero(quanto)}
+  altrimenti
+    imposta valori = []
+    per ogni i in x.indicatori
+      se i.tipo = "DATA"
+        chiedi v data "{{i.descrizione}}: raggiunto il" predefinito i.rilevato_data massimo oggi() aiuto "Obiettivo: entro il {{data_it(i.target_data)}}. Vuoto: non ancora"
+        imposta valori = valori + [{id: i.id, rilevato_data: v}]
+      altrimenti se i.tipo = "SI_NO"
+        scegli v "{{i.descrizione}}" da [{v: 1, etichetta: "Sì"}, {v: 0, etichetta: "No"}] valore "v" predefinito i.rilevato aiuto "Nessuna scelta: non rilevato"
+        imposta valori = valori + [{id: i.id, rilevato: v}]
+      altrimenti
+        chiedi v numero "{{i.descrizione}}" predefinito i.rilevato aiuto "Valore rilevato. Target: {{i.target}} {{se_vuoto(i.unita, "")}}. Vuoto: non rilevato"
+        imposta valori = valori + [{id: i.id, rilevato: v}]
+      fine
+    fine
+    imposta corpo_x = {indicatori: valori}
+  fine
+  chiedi nota testo "Nota su «{{x.descrizione}}»" massimo 5000 aiuto "Facoltativa, resta nello storico"
+  prova
+    esegui performance.aggiorna_avanzamento percorso {elemento_id: x.id} corpo con(corpo_x, {nota: nota}) come fatto
+    imposta righe = righe + [{azione: x.descrizione, prima: x.completamento, ora: fatto.completamento}]
+  se errore
+    avviso "{{x.descrizione}}: {{errore.messaggio}}"
+  fine
+fine
+tabella righe titolo "Avanzamento aggiornato" colonne {"Azione o misura": "azione", "Prima %": "prima", "Ora %": "ora"}
+esegui performance.obiettivo percorso {obiettivo_id: ob.id} come pieno
+mostra "L'obiettivo ora è al {{se_vuoto(pieno.completamento, 0)}}%."
+
+
+procedura trasparenza.performance.obiettivo_nuovo
+titolo "Crea un obiettivo con le sue azioni"
+descrizione "Chiede titolo, impegno, azioni, scadenze e indicatori. Se non sei tu ad approvare, prepara una bozza di proposta da inviare."
+pagine "trasparenza.performance#Obiettivi", "trasparenza.performance#Proposte", trasparenza.performance
+permesso usa
+durata 8
+
+esegui performance.elenco_piao come elenco
+imposta aperti = filtra(elenco, "stato", "APERTO")
+se vuoto(aperti)
+  termina "Nessun PIAO aperto."
+fine
+scegli piao "PIAO" da aperti etichetta "{{voce.titolo}}" obbligatorio predefinito primo(aperti)
+scegli anno_scelto "Anno" da piao.anni etichetta "{{voce}}" obbligatorio predefinito anno(oggi())
+esegui performance.contesto come chi_sono
+esegui ente.elenco_strutture come tutte
+imposta strutture = []
+per ogni s in tutte
+  se s.attiva e (chi_sono.visibili = nullo o s.id in chi_sono.visibili)
+    imposta strutture = strutture + [s]
+  fine
+fine
+scegli struttura_id "Struttura" da strutture valore "id" etichetta "{{voce.codice}} – {{voce.descrizione}}" obbligatorio predefinito chi_sono.struttura_id
+esegui performance.obiettivi parametri {piao_id: piao.id, anno: anno_scelto, struttura_id: struttura_id} come esito
+se vuoto(esito.aggiunta)
+  termina "Non puoi aggiungere obiettivi a questa struttura. {{se_vuoto(esito.motivo_aggiunta, "")}}"
+fine
+imposta liberi = 100 - esito.impegno_totale
+mostra "Impegno già assegnato alla struttura: {{esito.impegno_totale}}%. Resta {{liberi}}%."
+chiedi titolo testo "Titolo dell'obiettivo" obbligatorio massimo 500
+chiedi codice testo "Codice" massimo 100 aiuto "Facoltativo"
+chiedi descrizione testo_lungo "Descrizione" massimo 10000
+scegli tipo "Tipo" da [{v: "OPERATIVO", etichetta: "Operativo"}, {v: "FUNZIONAMENTO", etichetta: "Funzionamento"}, {v: "MIGLIORAMENTO", etichetta: "Miglioramento"}] valore "v" obbligatorio predefinito "OPERATIVO"
+chiedi impegno numero "Impegno %" obbligatorio predefinito liberi minimo 0 massimo liberi aiuto "Quanto pesa fra gli obiettivi della struttura: in tutto devono fare 100"
+imposta azioni = []
+imposta resta = 100
+imposta ancora = vero
+mentre ancora
+  chiedi azione testo "Azione {{lunghezza(azioni) + 1}}" obbligatorio massimo 2000
+  chiedi scadenza data "Scadenza" obbligatorio predefinito "{{anno_scelto}}-12-31"
+  chiedi peso numero "Impegno % dell'azione" obbligatorio predefinito resta minimo 0 massimo resta aiuto "Quanto pesa nell'obiettivo: le azioni devono fare 100"
+  imposta indicatori = []
+  chiedi indicatore testo "Indicatore" massimo 2000 aiuto "Come si misura. Vuoto: nessuno, si aggiorna la percentuale a mano"
+  se non vuoto(indicatore)
+    scegli tipo_i "Tipo di indicatore" da [{v: "NUMERO", etichetta: "Un numero"}, {v: "PERCENTUALE", etichetta: "Una percentuale"}, {v: "SI_NO", etichetta: "Fatto o non fatto"}, {v: "DATA", etichetta: "Una data entro cui farlo"}] valore "v" obbligatorio predefinito "SI_NO"
+    imposta ind = {descrizione: indicatore, tipo: tipo_i}
+    se tipo_i = "DATA"
+      chiedi entro data "Entro quando?" obbligatorio predefinito scadenza
+      imposta ind = con(ind, {target_data: entro})
+    altrimenti se tipo_i = "PERCENTUALE"
+      chiedi target numero "Percentuale da raggiungere" obbligatorio minimo 0 massimo 100
+      imposta ind = con(ind, {target: target})
+    altrimenti se tipo_i = "NUMERO"
+      chiedi target numero "Valore da raggiungere" obbligatorio
+      chiedi unita testo "Unità di misura" massimo 50 aiuto "Per esempio: giorni, interventi"
+      imposta ind = con(ind, {target: target, unita: unita})
+    fine
+    imposta indicatori = [ind]
+  fine
+  imposta azioni = azioni + [{tipo: "AZIONE", descrizione: azione, scadenza: scadenza, impegno: intero(peso), indicatori: indicatori}]
+  imposta resta = resta - intero(peso)
+  imposta ancora = falso
+  se resta > 0
+    chiedi ancora si_no "Aggiungo un'altra azione? Resta il {{resta}}% da assegnare" predefinito vero
+  fine
+fine
+tabella azioni titolo "{{titolo}}" colonne {"Azione": "descrizione", "Scadenza": "scadenza", "Impegno %": "impegno"}
+se esito.aggiunta = "DIRETTA"
+  conferma "Creo l'obiettivo con {{lunghezza(azioni)}} azioni?"
+  esegui performance.crea_obiettivo corpo {piao_id: piao.id, anno: anno_scelto, struttura_id: struttura_id, codice: codice, titolo: titolo, descrizione: descrizione, tipo: tipo, impegno: intero(impegno)} come nuovo
+  per ogni a in azioni
+    prova
+      esegui performance.crea_elemento percorso {obiettivo_id: nuovo.id} corpo a
+    se errore
+      avviso "«{{a.descrizione}}» non aggiunta: {{errore.messaggio}}"
+    fine
+  fine
+  apri "trasparenza.performance#Obiettivi"
+  mostra "Obiettivo «{{titolo}}» creato."
+altrimenti
+  conferma "Preparo la proposta con {{lunghezza(azioni)}} azioni? Resta in bozza finché non la invii."
+  esegui performance.crea_proposta corpo {tipo: "CREA", piao_id: piao.id, anno: anno_scelto, struttura_id: struttura_id, dati: {codice: codice, titolo: titolo, descrizione: descrizione, tipo: tipo, impegno: intero(impegno), elementi: azioni}}
+  apri "trasparenza.performance#Proposte"
+  mostra "Proposta «{{titolo}}» in bozza. Per mandarla all'approvatore usa «Invia le proposte pronte»."
+fine
+
+
+procedura trasparenza.performance.importa
+titolo "Importa gli obiettivi da un documento"
+descrizione "Legge gli obiettivi dal PIAO o dal piano della performance, li mostra con la struttura proposta e crea quelli che scegli."
+pagine "trasparenza.performance#Obiettivi", "trasparenza.performance#PIAO", trasparenza.performance
+permesso usa
+durata 15
+
+esegui performance.elenco_piao come elenco
+imposta aperti = filtra(elenco, "stato", "APERTO")
+se vuoto(aperti)
+  termina "Nessun PIAO aperto: creane uno con «Apri il PIAO del nuovo triennio»."
+fine
+scegli piao "In quale PIAO?" da aperti etichetta "{{voce.titolo}}" obbligatorio predefinito primo(aperti)
+scegli anno_scelto "Anno degli obiettivi" da piao.anni etichetta "{{voce}}" obbligatorio predefinito anno(oggi())
+scegli fonte "Da dove li leggo?" da [{v: "file", etichetta: "Da un documento che carico"}, {v: "pagina", etichetta: "Dall'indirizzo di un documento"}] valore "v" obbligatorio predefinito "file"
+se fonte = "file"
+  carica file "Il documento con gli obiettivi" tipi "pdf, doc, docx, odt, xls, xlsx, ods" multiplo obbligatorio
+  imposta nome_fonte = "un documento caricato"
+  esegui performance.importa_obiettivi modulo {dati: {}} file {file: file} come lavoro
+altrimenti
+  chiedi url testo "Indirizzo del documento" obbligatorio formato "^https?://[^ ]+$" massimo 2000
+  imposta nome_fonte = url
+  esegui performance.importa_obiettivi corpo {url: url} come lavoro
+fine
+mostra "Lettura avviata: un documento lungo può richiedere anche mezz'ora."
+attendi performance.importazione_obiettivi percorso {lavoro_id: lavoro.id} parametri {piao_id: piao.id, anno: anno_scelto} come letti finche letti.stato in ["COMPLETATA", "ERRORE"] ogni 15 massimo 7200
+se letti.stato = "ERRORE"
+  fallisci "Lettura non riuscita: {{letti.errore}}"
+fine
+per ogni a in letti.avvisi
+  avviso "{{a}}"
+fine
+se vuoto(letti.obiettivi)
+  termina "Nel documento non ho trovato obiettivi."
+fine
+esegui ente.elenco_strutture come tutte
+imposta strutture = filtra(tutte, "attiva", vero)
+imposta righe = []
+imposta nuovi = []
+imposta n = 0
+per ogni ob in letti.obiettivi
+  imposta n = n + 1
+  imposta gia = nullo
+  se non vuoto(ob.presente)
+    imposta gia = "C'è già: {{ob.presente.titolo}}"
+  fine
+  imposta riga = {n: n, codice: ob.codice, titolo: ob.titolo, scritta: ob.struttura, struttura: trova(strutture, "id", ob.struttura_id).descrizione, azioni: lunghezza(ob.elementi), note: se_vuoto(gia, ob.avvisi), dati: ob}
+  imposta righe = righe + [riga]
+  se vuoto(gia)
+    imposta nuovi = nuovi + [riga]
+  fine
+fine
+imposta letti = nullo
+tabella righe titolo "Obiettivi letti" colonne {"N.": "n", "Codice": "codice", "Obiettivo": "titolo", "Struttura nel documento": "scritta", "Struttura in AURA": "struttura", "Azioni": "azioni", "Note": "note"}
+se vuoto(nuovi)
+  termina "Gli obiettivi letti ci sono già tutti."
+fine
+scegli scelti "Quali creo?" da nuovi etichetta "{{voce.n}}. {{voce.titolo}}" multiplo obbligatorio predefinito nuovi aiuto "Quelli già presenti non sono nell'elenco"
+imposta pronti = []
+per ogni r in scelti
+  imposta struttura_id = r.dati.struttura_id
+  se vuoto(struttura_id)
+    scegli struttura_id "Struttura di «{{r.titolo}}»" da strutture valore "id" etichetta "{{voce.codice}} – {{voce.descrizione}}" aiuto "Nel documento: {{se_vuoto(r.scritta, "non indicata")}}. Nessuna scelta: non lo importo"
+  fine
+  se non vuoto(struttura_id)
+    imposta pronti = pronti + [{struttura_id: struttura_id, codice: r.dati.codice, titolo: r.dati.titolo, descrizione: r.dati.descrizione, tipo: r.dati.tipo, elementi: r.dati.elementi}]
+  fine
+fine
+se vuoto(pronti)
+  termina "Nessun obiettivo con una struttura: non è stato creato niente."
+fine
+# tutti insieme o nessuno: la conferma la chiede il motore
+esegui performance.salva_obiettivi_importati corpo {piao_id: piao.id, anno: anno_scelto, obiettivi: pronti, fonte: nome_fonte} come fatto
+apri "trasparenza.performance#Obiettivi"
+mostra "{{fatto.creati}} obiettivi creati, con impegno 0: ora usa «Distribuisci gli impegni» per portarli a 100."
+
+
+procedura trasparenza.performance.impegni
+titolo "Distribuisci gli impegni di una struttura"
+descrizione "Mostra gli obiettivi di una struttura nell'anno e fa riscrivere le percentuali finché non fanno 100, poi le salva."
+pagine "trasparenza.performance#Obiettivi", "trasparenza.performance#Riepilogo"
+permesso usa
+durata 3
+
+esegui performance.elenco_piao come elenco
+imposta aperti = filtra(elenco, "stato", "APERTO")
+se vuoto(aperti)
+  termina "Nessun PIAO aperto."
+fine
+scegli piao "PIAO" da aperti etichetta "{{voce.titolo}}" obbligatorio predefinito primo(aperti)
+scegli anno_scelto "Anno" da piao.anni etichetta "{{voce}}" obbligatorio predefinito anno(oggi())
+esegui performance.riepilogo parametri {piao_id: piao.id, anno: anno_scelto} come gruppi
+imposta con_obiettivi = []
+per ogni g in gruppi
+  se g.obiettivi > 0
+    imposta con_obiettivi = con_obiettivi + [g]
+  fine
+fine
+se vuoto(con_obiettivi)
+  termina "Nessuna struttura ha obiettivi per il {{anno_scelto}}."
+fine
+scegli g "Struttura" da con_obiettivi etichetta "{{voce.struttura}} – impegno {{voce.impegno_totale}}%" obbligatorio
+esegui performance.obiettivi parametri {piao_id: piao.id, anno: anno_scelto, struttura_id: g.struttura_id} come esito
+imposta modificabili = filtra(esito.obiettivi, "modificabile", vero)
+se vuoto(modificabili)
+  termina "Gli impegni li cambia l'approvatore: tu puoi proporre una modifica dell'obiettivo dalla pagina."
+fine
+imposta totale = 0
+mentre totale != 100
+  imposta nuovi = []
+  imposta totale = 0
+  per ogni ob in modificabili
+    imposta resta = 100 - totale
+    chiedi quanto numero "Impegno % di «{{ob.titolo}}»" obbligatorio predefinito minimo(ob.impegno, resta) minimo 0 massimo resta aiuto "Adesso: {{ob.impegno}}%. Restano da assegnare: {{resta}}%"
+    imposta nuovi = nuovi + [con(ob, {nuovo: intero(quanto)})]
+    imposta totale = totale + intero(quanto)
+  fine
+  se totale != 100
+    chiedi riprovo si_no "Il totale è {{totale}}%, non 100. Li riscrivi?" predefinito vero
+    se non riprovo
+      imposta totale = 100
+      avviso "Salvo un totale diverso da 100: la struttura resta segnata come incompleta."
+    fine
+  fine
+fine
+tabella nuovi titolo "Impegni di {{g.struttura}}" colonne {"Obiettivo": "titolo", "Prima %": "impegno", "Nuovo %": "nuovo"}
+conferma "Salvo i nuovi impegni?"
+# prima quelli che calano: il totale non deve mai superare 100
+imposta cambiati = 0
+per ogni giro in ["cala", "cresce"]
+  per ogni ob in nuovi
+    se (giro = "cala" e ob.nuovo < ob.impegno) o (giro = "cresce" e ob.nuovo > ob.impegno)
+      esegui performance.aggiorna_obiettivo percorso {obiettivo_id: ob.id} corpo {codice: ob.codice, titolo: ob.titolo, descrizione: ob.descrizione, tipo: ob.tipo, impegno: ob.nuovo, nota: "Impegni ridistribuiti"}
+      imposta cambiati = cambiati + 1
+    fine
+  fine
+fine
+mostra "{{cambiati}} obiettivi aggiornati."
+
+
+procedura trasparenza.performance.da_decidere
+titolo "Proposte da approvare"
+descrizione "Mostra le proposte inviate dalle strutture con i controlli automatici, dalla più vecchia, e porta alla pagina per decidere."
+pagine "trasparenza.performance#Proposte", trasparenza.performance
+permesso mostra
+durata 5
+
+esegui performance.proposte parametri {stato: "INVIATA"} come proposte
+se vuoto(proposte)
+  termina "Nessuna proposta in attesa."
+fine
+esegui ente.elenco_strutture come strutture
+imposta tipi = {CREA: "Nuovo obiettivo", MODIFICA: "Modifica", ELIMINA: "Eliminazione"}
+imposta righe = []
+per ogni p in ordina(proposte, "inviata_il")
+  esegui performance.proposta percorso {proposta_id: p.id} come piena
+  imposta righe = righe + [{tipo: tipi[p.tipo], titolo: p.titolo, struttura: trova(strutture, "id", p.struttura_id).descrizione, anno: p.anno, autore: p.autore, giorni: giorni_fra(p.inviata_il, oggi()), controlli: se_vuoto(estrai(piena.controlli, "testo"), "Nessun rilievo")}]
+fine
+tabella righe titolo "Proposte in attesa" colonne {"Proposta": "tipo", "Obiettivo": "titolo", "Struttura": "struttura", "Anno": "anno", "Di": "autore", "Giorni di attesa": "giorni", "Controlli": "controlli"}
+apri "trasparenza.performance#Proposte"
+istruzione "La decisione è dell'approvatore. Nella scheda Proposte apri ogni proposta, leggi che cosa cambia, poi «Approva», «Restituisci» o «Respingi» (per le ultime due serve la motivazione). Quando hai finito torna qui."
+esegui performance.proposte parametri {stato: "INVIATA"} come dopo
+mostra "Proposte decise: {{lunghezza(proposte) - lunghezza(dopo)}}. Ancora in attesa: {{lunghezza(dopo)}}."
+
+
+procedura trasparenza.performance.invia
+titolo "Invia le proposte pronte"
+descrizione "Controlla le bozze e le proposte restituite della tua struttura, dice che cosa non torna e invia quelle che scegli all'approvatore."
+pagine "trasparenza.performance#Proposte"
+permesso usa
+durata 3
+
+esegui performance.proposte parametri {stato: "BOZZA"} come bozze
+esegui performance.proposte parametri {stato: "RESTITUITA"} come restituite
+imposta tutte = restituite + bozze
+se vuoto(tutte)
+  termina "Nessuna bozza e nessuna proposta restituita da inviare."
+fine
+imposta righe = []
+per ogni p in tutte
+  esegui performance.proposta percorso {proposta_id: p.id} come piena
+  imposta righe = righe + [{id: p.id, titolo: p.titolo, stato: p.stato, motivazione: p.motivazione, controlli: se_vuoto(unisci(estrai(piena.controlli, "testo"), "; "), "Nessun rilievo")}]
+fine
+tabella righe titolo "Proposte da inviare" colonne {"Obiettivo": "titolo", "Stato": "stato", "Motivazione dell'approvatore": "motivazione", "Controlli": "controlli"}
+scegli scelte "Quali invii?" da righe etichetta "{{voce.titolo}} – {{voce.controlli}}" multiplo obbligatorio aiuto "Le altre restano come sono"
+chiedi nota testo_lungo "Nota per l'approvatore" massimo 5000 aiuto "Facoltativa, vale per tutte"
+per ogni p in scelte
+  esegui performance.invia_proposta percorso {proposta_id: p.id} corpo {nota: nota}
+fine
+mostra "{{lunghezza(scelte)}} proposte inviate all'approvatore."
+
+
+procedura trasparenza.performance.riepilogo
+titolo "Strutture con obiettivi da sistemare"
+descrizione "Segnala le strutture con impegni che non fanno 100, azioni in ritardo o senza indicatori e quelle senza nessun obiettivo."
+pagine "trasparenza.performance#Riepilogo", trasparenza.performance, "trasparenza.performance#PIAO", "trasparenza.performance#Relazione"
+permesso mostra
+durata 1
+
+esegui performance.elenco_piao come elenco
+se vuoto(elenco)
+  termina "Non c'è ancora nessun PIAO."
+fine
+scegli piao "PIAO" da elenco etichetta "{{voce.titolo}}" obbligatorio predefinito primo(elenco)
+scegli anno_scelto "Anno" da piao.anni etichetta "{{voce}}" obbligatorio predefinito anno(oggi())
+esegui performance.riepilogo parametri {piao_id: piao.id, anno: anno_scelto} come gruppi
+esegui ente.elenco_strutture come strutture
+imposta righe = []
+imposta con_obiettivi = []
+per ogni g in gruppi
+  imposta note = []
+  se g.obiettivi > 0
+    imposta con_obiettivi = con_obiettivi + [g.struttura_id]
+    se non g.completo
+      imposta note = note + ["impegni al {{g.impegno_totale}}%"]
+    fine
+  fine
+  se g.obiettivi_incompleti > 0
+    imposta note = note + ["{{g.obiettivi_incompleti}} obiettivi con azioni che non fanno 100"]
+  fine
+  se g.ritardi > 0
+    imposta note = note + ["{{g.ritardi}} azioni in ritardo"]
+  fine
+  se g.senza_indicatori > 0
+    imposta note = note + ["{{g.senza_indicatori}} azioni senza indicatori"]
+  fine
+  se g.proposte > 0
+    imposta note = note + ["{{g.proposte}} proposte in attesa"]
+  fine
+  imposta righe = righe + [{struttura: g.struttura, obiettivi: g.obiettivi, completamento: g.completamento, note: se_vuoto(unisci(note, ", "), "A posto")}]
+fine
+per ogni s in strutture
+  se s.attiva e s.id non in con_obiettivi e vuoto(trova(gruppi, "struttura_id", s.id))
+    imposta righe = righe + [{struttura: "{{s.codice}} - {{s.descrizione}}", obiettivi: 0, completamento: nullo, note: "Nessun obiettivo"}]
+  fine
+fine
+se vuoto(righe)
+  termina "Non ci sono strutture attive né obiettivi."
+fine
+tabella righe titolo "Obiettivi per struttura – {{anno_scelto}}" colonne {"Struttura": "struttura", "Obiettivi": "obiettivi", "Completamento %": "completamento", "Da sistemare": "note"}
+
+
+procedura trasparenza.performance.radici_libere
+titolo "Misure anticorruzione non ancora negli obiettivi"
+descrizione "Confronta il catalogo delle misure con gli obiettivi dell'anno ed elenca quelle che nessun obiettivo usa."
+pagine "trasparenza.performance#Radici", "trasparenza.anticorruzione#Catalogo"
+permesso mostra
+durata 1
+
+esegui performance.elenco_piao come elenco
+se vuoto(elenco)
+  termina "Non c'è ancora nessun PIAO."
+fine
+scegli piao "PIAO" da elenco etichetta "{{voce.titolo}}" obbligatorio predefinito primo(elenco)
+scegli anno_scelto "Anno" da piao.anni etichetta "{{voce}}" obbligatorio predefinito anno(oggi())
+esegui performance.voci_usate parametri {piao_id: piao.id, anno: anno_scelto} come usate
+esegui performance.catalogo parametri {tipo: "MISURA"} come misure
+imposta usate_id = estrai(usate, "voce_id")
+imposta libere = []
+per ogni v in misure
+  se v.id non in usate_id
+    imposta libere = libere + [v]
+  fine
+fine
+se vuoto(misure)
+  termina "Il catalogo non ha misure: le voci arrivano dalla mappatura dell'anticorruzione."
+fine
+se vuoto(libere)
+  termina "Tutte le {{lunghezza(misure)}} misure del catalogo sono in almeno un obiettivo."
+fine
+tabella libere titolo "Misure non collegate a obiettivi del {{anno_scelto}}" colonne {"Codice": "codice", "Misura": "descrizione", "Categoria": "categoria"}
+mostra "{{lunghezza(libere)}} misure su {{lunghezza(misure)}} non sono negli obiettivi. Per portarne una usa «Porta una misura in un obiettivo»."
+
+
+procedura trasparenza.performance.radici_collega
+titolo "Porta una misura in un obiettivo"
+descrizione "Aggiunge a un obiettivo una misura o un'attività presa dal catalogo della mappatura, con scadenza e impegno."
+pagine "trasparenza.performance#Radici", "trasparenza.performance#Obiettivi"
+permesso usa
+durata 3
+
+esegui performance.elenco_piao come elenco
+imposta aperti = filtra(elenco, "stato", "APERTO")
+se vuoto(aperti)
+  termina "Nessun PIAO aperto."
+fine
+scegli piao "PIAO" da aperti etichetta "{{voce.titolo}}" obbligatorio predefinito primo(aperti)
+scegli anno_scelto "Anno" da piao.anni etichetta "{{voce}}" obbligatorio predefinito anno(oggi())
+esegui performance.obiettivi parametri {piao_id: piao.id, anno: anno_scelto} come esito
+imposta modificabili = filtra(esito.obiettivi, "modificabile", vero)
+se vuoto(modificabili)
+  termina "Non ci sono obiettivi del {{anno_scelto}} che puoi modificare: se non sei l'approvatore, proponi la modifica dalla pagina Obiettivi."
+fine
+scegli ob "Obiettivo" da modificabili etichetta "{{se_vuoto(voce.codice, "")}} {{voce.titolo}} (azioni al {{voce.impegno_elementi}}%)" obbligatorio
+scegli tipo "Che cosa aggiungi?" da [{v: "MISURA", etichetta: "Una misura anticorruzione"}, {v: "AZIONE", etichetta: "Un'attività della mappatura"}] valore "v" obbligatorio predefinito "MISURA"
+se tipo = "MISURA"
+  esegui performance.catalogo parametri {tipo: "MISURA"} come voci
+altrimenti
+  esegui performance.catalogo parametri {tipo: "ATTIVITA"} come voci
+fine
+esegui performance.obiettivo percorso {obiettivo_id: ob.id} come pieno
+imposta gia = estrai(pieno.elementi, "voce_id")
+imposta libere = []
+per ogni v in voci
+  se v.id non in gia
+    imposta libere = libere + [v]
+  fine
+fine
+se vuoto(libere)
+  termina "Nel catalogo non ci sono altre voci da aggiungere a questo obiettivo."
+fine
+scegli v "Voce del catalogo" da libere etichetta "{{voce.codice}} – {{voce.descrizione}}" obbligatorio
+imposta resta = massimo(0, 100 - ob.impegno_elementi)
+chiedi scadenza data "Scadenza" obbligatorio predefinito "{{anno_scelto}}-12-31"
+chiedi impegno numero "Impegno %" obbligatorio predefinito resta minimo 0 massimo resta aiuto "Le altre azioni e misure occupano già il {{ob.impegno_elementi}}%"
+esegui performance.crea_elemento percorso {obiettivo_id: ob.id} corpo {tipo: tipo, voce_id: v.id, scadenza: scadenza, impegno: intero(impegno)} come nuovo
+apri "trasparenza.performance#Radici"
+mostra "{{v.codice}} aggiunta a «{{ob.titolo}}»."
+
+
+procedura trasparenza.performance.radici_usate
+titolo "Dove sono usate le voci della mappatura"
+descrizione "Per ogni attività o misura del catalogo dice in quali obiettivi è, con impegno e completamento."
+pagine "trasparenza.performance#Radici", "trasparenza.performance#Relazione"
+permesso mostra
+durata 1
+
+esegui performance.elenco_piao come elenco
+se vuoto(elenco)
+  termina "Non c'è ancora nessun PIAO."
+fine
+scegli piao "PIAO" da elenco etichetta "{{voce.titolo}}" obbligatorio predefinito primo(elenco)
+esegui performance.voci_usate parametri {piao_id: piao.id} come usate
+se vuoto(usate)
+  termina "Nessuna voce del catalogo è usata negli obiettivi di «{{piao.titolo}}»."
+fine
+esegui ente.elenco_strutture come strutture
+imposta righe = []
+per ogni v in usate
+  per ogni ob in v.obiettivi
+    imposta righe = righe + [{codice: v.codice, voce_testo: v.descrizione, obiettivo: ob.titolo, anno: ob.anno, struttura: trova(strutture, "id", ob.struttura_id).descrizione, impegno: ob.impegno, completamento: ob.completamento}]
+  fine
+fine
+tabella righe titolo "Voci della mappatura negli obiettivi" colonne {"Codice": "codice", "Voce": "voce_testo", "Obiettivo": "obiettivo", "Anno": "anno", "Struttura": "struttura", "Impegno %": "impegno", "Completamento %": "completamento"}
+mostra "{{lunghezza(usate)}} voci usate in {{lunghezza(unici(estrai(righe, "obiettivo")))}} obiettivi."
+
+
+procedura trasparenza.performance.piao_nuovo
+titolo "Apri il PIAO del nuovo triennio"
+descrizione "Crea il PIAO con il triennio, il titolo e l'atto, controllando che non ci sia già."
+pagine "trasparenza.performance#PIAO"
+permesso usa
+durata 2
+
+esegui performance.elenco_piao come elenco
+imposta prossimo = anno(oggi())
+se non vuoto(elenco)
+  imposta prossimo = primo(elenco).anno_inizio + 1
+fine
+chiedi anno_inizio numero "Primo anno del triennio" obbligatorio predefinito prossimo minimo 2000 massimo 2100
+imposta gia = trova(elenco, "anno_inizio", anno_inizio)
+se non vuoto(gia)
+  fallisci "Il PIAO {{anno_inizio}}-{{anno_inizio + 2}} c'è già: «{{gia.titolo}}»."
+fine
+chiedi titolo testo "Titolo" obbligatorio massimo 255 predefinito "PIAO {{anno_inizio}}-{{anno_inizio + 2}}"
+chiedi atto testo "Atto di approvazione" massimo 255 aiuto "Facoltativo, si può scrivere dopo"
+esegui performance.crea_piao corpo {anno_inizio: intero(anno_inizio), titolo: titolo, atto: atto} come nuovo
+apri "trasparenza.performance#PIAO"
+mostra "«{{nuovo.titolo}}» aperto. Gli obiettivi si creano uno per uno o si importano da un documento."
+
+
+procedura trasparenza.performance.piao_chiusura
+titolo "Controlli prima di chiudere un PIAO"
+descrizione "Verifica impegni, azioni aperte e proposte in attesa dei tre anni e spiega come chiudere il PIAO, che poi è in sola lettura."
+pagine "trasparenza.performance#PIAO"
+permesso mostra
+durata 3
+
+esegui performance.elenco_piao come elenco
+imposta aperti = filtra(elenco, "stato", "APERTO")
+se vuoto(aperti)
+  termina "Nessun PIAO aperto."
+fine
+scegli piao "Quale PIAO?" da aperti etichetta "{{voce.titolo}}" obbligatorio predefinito ultimo(aperti)
+esegui performance.riepilogo parametri {piao_id: piao.id} come gruppi
+esegui performance.proposte parametri {piao_id: piao.id, stato: "APERTE"} come proposte
+imposta righe = []
+per ogni g in gruppi
+  se (g.obiettivi > 0 e non g.completo) o g.ritardi > 0 o g.obiettivi_incompleti > 0
+    imposta righe = righe + [g]
+  fine
+fine
+se vuoto(righe) e vuoto(proposte)
+  mostra "Nessun problema: impegni al 100%, niente in ritardo, nessuna proposta aperta."
+altrimenti
+  tabella righe titolo "Da sistemare prima di chiudere" colonne {"Anno": "anno", "Struttura": "struttura", "Impegno %": "impegno_totale", "Obiettivi incompleti": "obiettivi_incompleti", "In ritardo": "ritardi"}
+  mostra "Proposte ancora aperte: {{lunghezza(proposte)}}. Con il PIAO chiuso non si potranno più decidere."
+fine
+apri "trasparenza.performance#PIAO"
+istruzione "Per chiudere «{{piao.titolo}}» premi «Chiudi» sulla sua riga nella scheda PIAO e conferma. Se non vuoi chiuderlo ora, vai avanti senza fare niente."
+esegui performance.elenco_piao come dopo
+se trova(dopo, "id", piao.id).stato = "CHIUSO"
+  mostra "«{{piao.titolo}}» è chiuso. Si può riaprire dalla stessa scheda."
+altrimenti
+  mostra "«{{piao.titolo}}» è ancora aperto."
+fine
+
+
+procedura trasparenza.performance.relazione
+titolo "Prepara la bozza della Relazione sulla performance"
+descrizione "Raccoglie risultati e indicatori dell'anno, fa scrivere una bozza di ogni sezione all'intelligenza artificiale, te la fa correggere e la scarica in Word."
+pagine "trasparenza.performance#Relazione"
+permesso usa
+durata 15
+
+esegui performance.elenco_piao come elenco
+se vuoto(elenco)
+  termina "Non c'è ancora nessun PIAO."
+fine
+scegli piao "PIAO" da elenco etichetta "{{voce.titolo}}" obbligatorio predefinito primo(elenco)
+scegli anno_scelto "Anno" da piao.anni etichetta "{{voce}}" obbligatorio predefinito anno(oggi())
+esegui relazioni.relazione percorso {tipo: "PERFORMANCE"} parametri {anno: anno_scelto, piao_id: piao.id} come relazione
+imposta sintesi = primo(relazione.sezioni).dati
+se sintesi.obiettivi = 0
+  termina "Nessun obiettivo per il {{anno_scelto}}: non c'è niente da relazionare."
+fine
+mostra "{{sintesi.obiettivi}} obiettivi, {{sintesi.obiettivi_completati_al_100}} al 100%, {{sintesi.azioni_e_misure_in_ritardo}} azioni in ritardo."
+chiedi con_ia si_no "Faccio scrivere una prima bozza all'intelligenza artificiale?" predefinito vero aiuto "Usa solo i dati di AURA. Senza, le sezioni escono con le sole tabelle e il testo che scrivi tu"
+imposta sezioni = []
+per ogni s in relazione.sezioni
+  imposta bozza = nullo
+  se con_ia
+    prova
+      esegui relazioni.testo percorso {tipo: "PERFORMANCE"} corpo {anno: anno_scelto, piao_id: piao.id, sezione: s.id} come scritta
+      imposta bozza = scritta.testo
+      se non vuoto(scritta.numeri_da_verificare)
+        avviso "{{s.titolo}}: numeri da verificare {{unisci(scritta.numeri_da_verificare, ", ")}}."
+      fine
+    se errore
+      avviso "Bozza non disponibile: {{errore.messaggio}}"
+      imposta con_ia = falso
+    fine
+  fine
+  chiedi testo_sezione testo_lungo "Testo di «{{s.titolo}}»" predefinito bozza massimo 50000 aiuto "Correggi e completa. Vuoto: solo le tabelle"
+  imposta sezioni = sezioni + [{titolo: s.titolo, testo: se_vuoto(testo_sezione, ""), tabelle: s.tabelle}]
+fine
+esegui relazioni.esporta corpo {titolo: relazione.titolo, sottotitolo: relazione.sottotitolo, formato: "docx", sezioni: sezioni} come documento
+scarica documento "{{relazione.titolo}} {{anno_scelto}}"
+mostra "Bozza pronta in Word: va riletta, validata e pubblicata a mano."

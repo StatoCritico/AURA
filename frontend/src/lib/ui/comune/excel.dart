@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -544,7 +545,7 @@ Future<void> menuExcel(BuildContext context, Offset dove, FoglioExcel f) async {
   final tema = Theme.of(context);
   final piano = Overlay.of(context, rootOverlay: true).context.findRenderObject()! as RenderBox;
   final punto = piano.globalToLocal(dove);
-  final scelta = await showMenu<String>(
+  final scelta = await SenzaMenuBrowser.durante(() => showMenu<String>(
     context: context,
     useRootNavigator: true,
     position: RelativeRect.fromRect(punto & Size.zero, Offset.zero & piano.size),
@@ -574,7 +575,7 @@ Future<void> menuExcel(BuildContext context, Offset dove, FoglioExcel f) async {
             ),
           ),
     ],
-  );
+  ));
   if (scelta != null && context.mounted) voci.nonNulls.firstWhere((v) => v.$1 == scelta).$5?.call();
 }
 
@@ -584,19 +585,41 @@ class SenzaMenuBrowser extends StatefulWidget {
 
   final Widget child;
 
+  static int _motivi = 0;
+
+  /// Il menu del browser è fermo: il mouse è su una tabella o il menu di AURA è aperto.
+  @visibleForTesting
+  static bool get fermo => _motivi > 0;
+
+  static void _conta(int quanti) {
+    _motivi += quanti;
+    if (!kIsWeb) return;
+    _motivi > 0 ? BrowserContextMenu.disableContextMenu() : BrowserContextMenu.enableContextMenu();
+  }
+
+  /// Tiene fermo il menu del browser finché [menu] è aperto. Su Windows il browser apre il suo quando si rilascia il tasto: a quel
+  /// punto il menu di AURA copre già la tabella e per lei il mouse è uscito. Lo stesso chiudendo il menu con il tasto destro, quindi
+  /// si aspetta anche un momento dopo la chiusura.
+  static Future<T?> durante<T>(Future<T?> Function() menu) async {
+    _conta(1);
+    try {
+      return await menu();
+    } finally {
+      kIsWeb ? Timer(const Duration(milliseconds: 600), () => _conta(-1)) : _conta(-1);
+    }
+  }
+
   @override
   State<SenzaMenuBrowser> createState() => _SenzaMenuBrowserState();
 }
 
 class _SenzaMenuBrowserState extends State<SenzaMenuBrowser> {
-  static int _dentro = 0;
   bool _qui = false;
 
   void _cambia(bool dentro) {
-    if (!kIsWeb || dentro == _qui) return;
+    if (dentro == _qui) return;
     _qui = dentro;
-    _dentro += dentro ? 1 : -1;
-    _dentro > 0 ? BrowserContextMenu.disableContextMenu() : BrowserContextMenu.enableContextMenu();
+    SenzaMenuBrowser._conta(dentro ? 1 : -1);
   }
 
   @override

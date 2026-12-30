@@ -10,7 +10,7 @@
 
 Un'attività di un processo standard nasce da una voce del catalogo oppure è un procedimento
 standard (`procedimento: PRC-0012`), come nella mappatura dell'ente. Un processo può valere
-solo per i comuni o solo per le province (`ambito`): l'importazione lo segnala e l'ente sceglie.
+solo per i comuni, solo per le province o solo per le aziende sanitarie (`ambito`): l'importazione lo segnala e l'ente sceglie.
 
 Un processo standard porta attività, rischi (con una valutazione proposta) e misure. Il
 confronto a tre vie usa l'impronta del contenuto standard: codici e testi di processo,
@@ -96,8 +96,9 @@ class AttivitaStd(BaseModel):
     rischi: list[RischioStd] = []
 
 
-Ambito = Literal["COMUNE", "PROVINCIA"]
-AMBITI = {"COMUNE": "solo comuni", "PROVINCIA": "solo province e città metropolitane"}
+AZIENDA_SANITARIA = "AZIENDA_SANITARIA"
+Ambito = Literal["COMUNE", "PROVINCIA", "AZIENDA_SANITARIA"]
+AMBITI = {"COMUNE": "solo comuni", "PROVINCIA": "solo province e città metropolitane", AZIENDA_SANITARIA: "solo aziende sanitarie"}
 
 
 class ProcessoStd(BaseModel):

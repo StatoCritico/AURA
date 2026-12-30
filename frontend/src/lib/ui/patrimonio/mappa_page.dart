@@ -81,6 +81,7 @@ class MappaPatrimonio extends StatefulWidget {
     'terreno': true,
     'altro': true,
     'dismesse': false,
+    'costruzione': true,
     'contorni': true,
     'catasto': false,
     'fabbricati': false,
@@ -196,11 +197,15 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> with VistaMappaModo<M
 
   bool _dismessa(Map<String, dynamic> s) => s['dismessa'] == true || s['dismesso'] == true;
 
+  bool _inCostruzione(Map<String, dynamic> s) => s['in_costruzione'] == true;
+
   static int livelloCategoria(Map<String, dynamic> s) => MappaPatrimonioLivelli.categoria(s);
 
   List<Map<String, dynamic>> get _visibili => [
         for (final s in _sedi)
-          if (_livelli[_tipo(s)] == true && (!_dismessa(s) || _livelli['dismesse'] == true)) s,
+          if (_livelli[_tipo(s)] == true && (!_dismessa(s) || _livelli['dismesse'] == true) &&
+              (!_inCostruzione(s) || _livelli['costruzione'] != false))
+            s,
       ];
 
   int _conta(bool Function(Map<String, dynamic>) prova) => _sedi.where(prova).length;
@@ -348,6 +353,9 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> with VistaMappaModo<M
                     simbolo: _icona(_stili[t]!.forma, _stili[t]!.colore),
                     nota: t == 'edificio' ? 'ad anello da zoom $z' : null),
               _casella('dismesse', 'Sedi dismesse (${_conta(_dismessa)})', simbolo: _icona(_Forma.cerchio, _grigio)),
+              _casella('costruzione', 'Sedi in costruzione (${_conta(_inCostruzione)})',
+                  simbolo: CustomPaint(size: const Size.square(14), painter: _Simbolo(_Forma.cerchio, _stili['edificio']!.colore, cantiere: true)),
+                  nota: 'bordo arancione tratteggiato'),
               _casella('contorni', 'Contorni delle sedi',
                   simbolo: CustomPaint(size: const Size.square(14), painter: _Retino(_stili['edificio']!.colore)),
                   nota: 'retino sulle particelle catastali (AdE) e sui corpi degli edifici (DBTR)',
@@ -518,12 +526,13 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> with VistaMappaModo<M
       ScaricaTabella.mappe(titolo: 'Sedi sulla mappa', compatto: true, elenco: visibili, colonne: {
         'Codice': 'codice', 'Denominazione': 'denominazione', 'Tipo': (s) => _etichette[_tipo(s.cast())], 'Ambito': 'ambito', 'Comune': 'comune',
         'Indirizzo': 'indirizzo', 'Latitudine': 'lat', 'Longitudine': 'lon', 'Dismessa': (s) => _dismessa(s.cast()),
+        'In costruzione': (s) => _inCostruzione(s.cast()),
       }),
       _sceltaAmbito(),
       _sceltaEtichette('scelta-nomi', 'Nomi delle sedi',
           'Nomi interi delle sedi sulla mappa fino a questa categoria', _nomi, (v) => _cambiaEtichette(nomi: v)),
       _sceltaEtichette('scelta-codici', 'Codici delle sedi',
-          'Codici di 4 caratteri delle sedi sulla mappa fino a questa categoria', _codici, (v) => _cambiaEtichette(codici: v)),
+          'Codici delle sedi sulla mappa fino a questa categoria', _codici, (v) => _cambiaEtichette(codici: v)),
     ]);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(padding: const EdgeInsets.fromLTRB(12, 12, 12, 4), child: strumenti),
@@ -590,9 +599,10 @@ class _Retino extends CustomPainter {
 /// Simbolo di una sede nella legenda (cerchio con bordo scuro, rombo, quadrato, triangolo); sulla
 /// mappa li disegna web/mappa3d/aura_mappa.js con le stesse forme e colori.
 class _Simbolo extends CustomPainter {
-  _Simbolo(this.forma, this.colore);
+  _Simbolo(this.forma, this.colore, {this.cantiere = false});
   final _Forma forma;
   final Color colore;
+  final bool cantiere; // bordo arancione tratteggiato (solo per il cerchio della legenda)
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -607,6 +617,16 @@ class _Simbolo extends CustomPainter {
       case _Forma.cerchio:
         canvas.drawCircle(c, l / 2 - bordo.strokeWidth / 2, pieno);
         canvas.drawCircle(c, l / 2 - bordo.strokeWidth / 2, bordo);
+        if (cantiere) {
+          final tratto = Paint()
+            ..color = const Color(0xFFFF6D00)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.5;
+          final arco = Rect.fromCircle(center: c, radius: l / 2 - 1.25);
+          for (var i = 0; i < 6; i++) {
+            canvas.drawArc(arco, i * math.pi / 3, math.pi / 5, false, tratto);
+          }
+        }
       case _Forma.rombo:
         final m = bordo.strokeWidth / 2;
         final p = Path()
@@ -634,5 +654,5 @@ class _Simbolo extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Simbolo vecchio) => vecchio.forma != forma || vecchio.colore != colore;
+  bool shouldRepaint(_Simbolo vecchio) => vecchio.forma != forma || vecchio.colore != colore || vecchio.cantiere != cantiere;
 }

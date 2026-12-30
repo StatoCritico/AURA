@@ -150,6 +150,42 @@ class Flussi(unittest.TestCase):
         d = self._ok(c.patch(p, base_url=ENTE, json={"assegnato_id": None, "assegnato_a": "Impresa Rossi", "tavola": None}))
         self.assertEqual((d["assegnato_a"], d["assegnato_id"], d["tavola"]), ("Impresa Rossi", None, None))
 
+    def test_commento_per_email(self):
+        """Solo l'autore, con l'anteprima; un'e-mail per destinatario e la traccia nello storico (30/12/2026)."""
+        c, collega, let = self._client(), self._client("collega"), self._client("lettore")
+        ids = self._utenti(c)
+        self._sql("DELETE FROM notifiche_email")
+        s = self._ok(c.post(B + "/segnalazioni", base_url=ENTE, json={"titolo": "Quota", "assegnato_id": ids["collega"], "scadenza": "2030-01-31"}), 201)
+        k = self._ok(c.post(f"{B}/segnalazioni/{s['id']}/commenti", base_url=ENTE, json={"testo": "Sollecito: risolvere"}), 201)
+        p = f"{B}/segnalazioni/{s['id']}/commenti/{k['id']}/email"
+        self.assertEqual([x["mio"] for x in self._get(collega, f"/segnalazioni/{s['id']}")["commenti"] + [k]], [False, True])
+        self._no(collega.post(p, base_url=ENTE, json={"conferma": True}), 403, "Solo chi")
+        self._no(let.post(p, base_url=ENTE, json={}), 403)
+        self._no(c.post(p.replace(k["id"], "x"), base_url=ENTE, json={}), 404)
+        self._no(c.post(p, base_url=ENTE, json={"destinatari": ["x"]}), 422, "utente attivo")
+        prima = self._sql(f"SELECT id FROM enti WHERE codice = 'e{T.SUFFISSO}'")
+        self._sql(f"UPDATE enti SET smtp_json = NULL WHERE id = '{prima[0]}'")
+        self._sql("UPDATE users SET email = NULL WHERE username = 'lettore'")
+        self._sql("UPDATE users SET email = 'collega@example.it' WHERE username = 'collega'")
+        a = self._ok(c.post(p, base_url=ENTE, json={}))
+        self.assertEqual(([x["nome"] for x in a["destinatari"]], a["posta"], a["inviata"]), (["collega"], False, False))
+        for pezzo in ("Sollecito: risolvere", "31/01/2030", "tecnico ti scrive", "/bim"):
+            self.assertIn(pezzo, a["testo"])
+        self.assertIn(s["id"], a["testo"])
+        self._no(c.post(p, base_url=ENTE, json={"conferma": True}), 409, "posta in uscita")
+        self._sql(f"""UPDATE enti SET smtp_json = '{{"host": "smtp.example.it", "porta": 587, "mittente": "aura@example.it"}}' WHERE id = '{prima[0]}'""")
+        try:
+            self._no(c.post(p, base_url=ENTE, json={"destinatari": [], "conferma": True}), 422, "almeno un")
+            self._no(c.post(p, base_url=ENTE, json={"destinatari": [ids["lettore"]], "conferma": True}), 422, "lettore")
+            self.assertEqual(self._sql("SELECT COUNT(*) FROM notifiche_email WHERE origine = 'bim_commento'"), [0])
+            self.assertTrue(self._ok(c.post(p, base_url=ENTE, json={"conferma": True}))["inviata"])
+            self.assertEqual(self._sql("SELECT destinatario FROM notifiche_email WHERE origine = 'bim_commento'"), ["collega@example.it"])
+            x = self._get(let, f"/segnalazioni/{s['id']}")["storico"][0]
+            self.assertEqual((x["campo"], x["dopo"], x["utente"]), ("email", "collega", "tecnico"))
+        finally:
+            self._sql(f"UPDATE enti SET smtp_json = NULL WHERE id = '{prima[0]}'")
+            self._sql("DELETE FROM notifiche_email")
+
     def test_documenti(self):
         c, let, altro = self._client(), self._client("lettore"), self._client(base=ALTRO)
         contratto = self._sql("SELECT id FROM contratti WHERE valido_al IS NULL AND codice = '25L07'")[0]

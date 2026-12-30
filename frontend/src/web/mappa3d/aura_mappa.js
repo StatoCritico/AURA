@@ -14,7 +14,9 @@
 //    (tastiera3d), passaggio 2D ↔ 3D (esci3d);
 //  - confini_gl.js (copiato senza modifiche): confini di regioni, province e comuni (ISTAT) sopra la foto;
 //  - simboli delle sedi con le convenzioni di EuGEnio (fv_cer.js, patrimonio.js): edifici cerchi azzurri, ad anello da
-//    vicino; terreni rombi verdi; dismesse in grigio (niente raggruppamenti: entità di area senza luogo).
+//    vicino; terreni rombi verdi; dismesse in grigio (niente raggruppamenti: entità di area senza luogo);
+//    in costruzione (26/12/2026) con il colore del tipo e il bordo arancione tratteggiato, livello «costruzione» (acceso se
+//    l'app non lo indica);
 // Aggiunte di AURA (01/12/2026):
 //  - categoria della sede (sedi.categoria): ospedali più grandi del 25% e più chiari, distretto come sono, territorio
 //    (e supporto, terreni, senza categoria) più piccoli del 25% e più scuri;
@@ -52,7 +54,7 @@
 
   // colori e forme di EuGEnio (fase5-sito/sito/fv_cer.js: COLORE_EDIFICI, COLORI_TERRENI)
   const COLORI_STATO = { rosso: "#c62828", giallo: "#f9a825", verde: "#2e7d32", grigio: "#9e9e9e" };   // scadenze (Manutenzione)
-  const BORDO = "#1a1a1a", GRIGIO = "#9a9a9a";
+  const BORDO = "#1a1a1a", GRIGIO = "#9a9a9a", CANTIERE = "#ff6d00";
   const STILI = { edificio: ["cerchio", "#1e88e5"], terreno: ["rombo", "#2e9d4f"], altro: ["triangolo", "#f08a00"] };
   const COLORE_EDIFICI = "#b9b2a8";          // corpi 3D del DB topografico (EuGEnio: --serie-6, grigio)
   // viste come in mappa3d.js / edificio3d.js di EuGEnio
@@ -126,34 +128,41 @@
 
   // ------------------------------------------------------------------ simboli delle sedi (immagini per MapLibre)
   const LATO = 28, PR = 2;                   // lato logico dei simboli (EuGEnio: 14 → 28 px tra zoom 8 e 17)
-  function simbolo(forma, colore) {
+  function simbolo(forma, colore, cantiere) {
     const n = LATO * PR, c = document.createElement("canvas"); c.width = n; c.height = n;
     const g = c.getContext("2d"), m = n / 2, sp = Math.max(1.5, n / 10);
     g.fillStyle = colore; g.strokeStyle = BORDO; g.lineWidth = sp; g.lineJoin = "round";
     g.beginPath();
     if (forma === "cerchio") g.arc(m, m, m - sp / 2, 0, 2 * Math.PI);
-    else if (forma === "anello") { g.strokeStyle = colore; g.lineWidth = 3.5 * PR; g.arc(m, m, m - 2 * PR, 0, 2 * Math.PI); g.stroke(); return g.getImageData(0, 0, n, n); }
+    else if (forma === "anello") { g.strokeStyle = colore; g.lineWidth = 3.5 * PR; g.arc(m, m, m - 2 * PR, 0, 2 * Math.PI); g.stroke(); if (cantiere) bordoCantiere(g, n); return g.getImageData(0, 0, n, n); }
     else if (forma === "rombo") { const k = sp / 2; g.moveTo(m, k); g.lineTo(n - k, m); g.lineTo(m, n - k); g.lineTo(k, m); g.closePath(); }
     else if (forma === "quadrato") { const l = n * 0.8, o = (n - l) / 2, r = n / 8; g.roundRect ? g.roundRect(o, o, l, l, r) : g.rect(o, o, l, l); }
     else { g.moveTo(m, sp); g.lineTo(n - sp, n - sp); g.lineTo(sp, n - sp); g.closePath(); }
     g.fill(); g.stroke();
+    if (cantiere) bordoCantiere(g, n);
     return g.getImageData(0, 0, n, n);
   }
-  // un'immagine per tipo, categoria e dismessa (la grandezza la dà icon-size con la scala della categoria)
-  const nomeSimbolo = (tipo, cat, dism) => `sede-${tipo}-${cat}${dism ? "-dismessa" : ""}`;
+  // bordo tratteggiato arancione sopra quello del simbolo (il tracciato è quello appena disegnato)
+  function bordoCantiere(g, n) {
+    g.strokeStyle = CANTIERE; g.lineWidth = Math.max(g.lineWidth, n / 7); g.setLineDash([n / 6, n / 9]); g.stroke(); g.setLineDash([]);
+  }
+  // un'immagine per tipo, categoria e condizione: in uso, dismessa, in costruzione (la grandezza la dà icon-size con la scala
+  // della categoria)
+  const nomeSimbolo = (tipo, cat, cond) => `sede-${tipo}-${cat}${cond ? `-${cond}` : ""}`;
   function aggiungiSimboli(m) {
     for (const [tipo, [forma, colore]] of Object.entries(STILI)) {
       for (const cat of [1, 2, 3]) {
-        for (const dism of [false, true]) {
-          const col = tono(dism ? GRIGIO : colore, CATEGORIE[cat].luce), nome = nomeSimbolo(tipo, cat, dism);
-          m.addImage(nome, simbolo(forma, col), { pixelRatio: PR });
-          if (forma === "cerchio") m.addImage(`${nome}-vicino`, simbolo("anello", col), { pixelRatio: PR });
+        for (const cond of ["", "dismessa", "cantiere"]) {
+          const col = tono(cond === "dismessa" ? GRIGIO : colore, CATEGORIE[cat].luce), nome = nomeSimbolo(tipo, cat, cond);
+          m.addImage(nome, simbolo(forma, col, cond === "cantiere"), { pixelRatio: PR });
+          if (forma === "cerchio") m.addImage(`${nome}-vicino`, simbolo("anello", col, cond === "cantiere"), { pixelRatio: PR });
         }
       }
     }
   }
   const tipoDi = (s) => (STILI[String(s.tipo || "").toLowerCase()] ? String(s.tipo).toLowerCase() : "altro");
   const dismessa = (s) => s.dismessa === true || s.dismesso === true;
+  const inCostruzione = (s) => s.in_costruzione === true;
   const numero = (v) => (typeof v === "number" ? v : Number(String(v ?? "").replace(",", ".")));
 
   // ------------------------------------------------------------------ configurazione e mappa
@@ -299,6 +308,7 @@
         ? `particell${k.particelle.length > 1 ? "e" : "a"} ${k.particelle.slice(0, 4).map((x) => `${x.foglio}/${x.numero}`).join(", ")}`
           + `${k.particelle.length > 4 ? " …" : ""}${k.esito === "punto" ? " (quella del punto: nessuna in catasto qui)" : ""}` : "";
       const righe = [p.stato_testo, p.indirizzo, p.comune, p.categoria ? `categoria: ${p.categoria}` : "", p.dismessa ? "dismessa" : "",
+        p.in_costruzione ? "in costruzione (fuori dalle rendicontazioni)" : "",
         p.invertite ? "latitudine e longitudine scambiate nel database" : "", m.getZoom() >= ZOOM_CONTORNI ? part : ""].filter(Boolean);
       for (const t of righe) { box.appendChild(h("br")); box.append(t); }
       box.appendChild(h("br")); box.appendChild(h("i", null, "clic: apri la scheda della sede"));
@@ -369,9 +379,9 @@
   function sedi(elenco, inquadraDopo) {
     stato.sedi = elenco.filter((s) => Number.isFinite(numero(s.lat)) && Number.isFinite(numero(s.lon)));
     const features = stato.sedi.map((s) => {
-      const t = tipoDi(s), d = dismessa(s), cat = livelloCategoria(s), base = nomeSimbolo(t, cat, d);
+      const t = tipoDi(s), d = dismessa(s), cat = livelloCategoria(s), base = nomeSimbolo(t, cat, d ? "dismessa" : inCostruzione(s) ? "cantiere" : "");
       return { type: "Feature", geometry: { type: "Point", coordinates: [numero(s.lon), numero(s.lat)] },
-        properties: { id: s.id, codice: s.codice || "", denominazione: s.denominazione || "", tipo: t, dismessa: d,
+        properties: { id: s.id, codice: s.codice || "", denominazione: s.denominazione || "", tipo: t, dismessa: d, in_costruzione: inCostruzione(s),
           stato: s.stato || "", stato_testo: s.stato_testo || "",
           invertite: s.invertite === true, indirizzo: s.indirizzo || "", comune: s.comune || "",
           livello: cat, categoria: CATEGORIE[cat].nome, scala: CATEGORIE[cat].scala,
@@ -386,12 +396,14 @@
     else contorniNellaVista();
   }
   function visibili() {
-    return stato.sedi.filter((s) => stato.livelli[tipoDi(s)] && (!dismessa(s) || stato.livelli.dismesse));
+    return stato.sedi.filter((s) => stato.livelli[tipoDi(s)] && (!dismessa(s) || stato.livelli.dismesse)
+      && (!inCostruzione(s) || stato.livelli.costruzione !== false));
   }
   function filtroSedi() {
     const tipi = Object.keys(STILI).filter((t) => stato.livelli[t]);
     const f = ["all", ["in", ["get", "tipo"], ["literal", tipi]]];
     if (!stato.livelli.dismesse) f.push(["!", ["get", "dismessa"]]);
+    if (stato.livelli.costruzione === false) f.push(["!", ["get", "in_costruzione"]]);
     return f;
   }
   function filtri() {
@@ -625,7 +637,7 @@
         }
       }
       features.push({ type: "Feature", geometry: k.geometria,
-        properties: { id, tipo: t, dismessa: dismessa(s), retino, codice: s.codice || "" } });
+        properties: { id, tipo: t, dismessa: dismessa(s), in_costruzione: inCostruzione(s), retino, codice: s.codice || "" } });
     }
     m.getSource("contorni").setData({ type: "FeatureCollection", features });
     for (const a of stato.chiaviCorpi.keys()) corpiContorni(a);

@@ -50,8 +50,8 @@ final _risposte = <String, Object>{
   '$_pi/sgsa/piani': {
     'sedi': 3,
     'senza_piano': [{'sede_id': 1, 'sede': '1ABC – Ospedale Nord'}],
-    'da_rivedere': [
-      {'id': 8, 'sede_id': 2, 'sede': '2ABC – Ambulatori Sud', 'revisione': '1', 'prossima_revisione': '2026-12-01', 'giorni': -20},
+    'piani': [
+      {'id': 8, 'sede_id': 2, 'sede': '2ABC – Ambulatori Sud', 'revisione': '1', 'data': '2024-12-01', 'atto': null, 'note': null},
     ],
   },
   '$_pi/sgsa/formazione': {
@@ -266,7 +266,7 @@ void main() {
     await tester.tap(find.text('Piani di emergenza'));
     await tester.pumpAndSettle();
     expect(find.text('Sedi soggette a SGSA senza piano: 1 su 3'), findsOneWidget);
-    expect(find.textContaining('01/12/2026 (scaduta da 20 giorni)'), findsOneWidget);
+    expect(find.textContaining('quando si rivede il documento di strategia'), findsOneWidget);
     await tester.tap(find.text('Formazione ed esercitazioni'));
     await tester.pumpAndSettle();
     expect(find.text('5.600,50 €'), findsNWidgets(2));

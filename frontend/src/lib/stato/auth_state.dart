@@ -76,6 +76,12 @@ class Utente {
   /// La voce si usa per intero (non solo in consultazione).
   bool usaVoce(String chiave) => permessoVoce(chiave) == 'usa';
 
+  /// Procedure guidate nella voce principale [principale]: la sua riga «Macro» dei permessi (30/12/2026). AURA-Home non ce l'ha: ne
+  /// basta una attiva. Quali procedure si vedono lo decide l'API.
+  bool vedeProcedure(String principale) => principale == 'home'
+      ? vociMenu.any((v) => (v.rigaMacro || v.chiave == 'strumenti.macro') && vedeVoce(v.chiave))
+      : vedeVoce('$principale.macro');
+
   /// Permesso della scheda [etichetta] della voce [principale]; una scheda che non è in
   /// [vociMenu] ha quello della voce principale.
   String permessoScheda(String principale, String etichetta) =>

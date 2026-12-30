@@ -1,0 +1,758 @@
+# Amministrazione: quadro generale, Accesso, Configurazione (percorsi, RAG, posta, servizi), Riservatezza, Registro IA, Pacchetti.
+# Password, chiavi, riservatezza e conservazione del registro si cambiano solo a mano, nella pagina.
+
+procedura amministrazione.da_configurare
+titolo "Che cosa resta da configurare in AURA"
+descrizione "Elenca le voci del menu che non funzionano ancora, o funzionano solo in parte, con che cosa manca e dove si sistema."
+pagine amministrazione, "amministrazione#Configurazione", amministrazione.stato_servizi
+permesso mostra
+durata 1
+
+esegui configurazione.voci parametri {aggiorna: 1} come stato
+esegui gruppi.elenco_gruppi come menu
+imposta nomi = menu.voci
+imposta menu = nullo
+imposta righe = []
+per ogni k in chiavi(stato.voci)
+  imposta s = stato.voci[k]
+  se non s.configurata o s.limitata
+    imposta v = trova(nomi, "chiave", k)
+    imposta nome = se_vuoto(v.etichetta, k)
+    se non vuoto(v.principale)
+      imposta nome = "{{trova(nomi, "chiave", v.principale).etichetta}} → {{nome}}"
+    fine
+    per ogni m in s.mancanti
+      imposta righe = righe + [{voce_menu: nome, effetto: "Non funziona", cosa: m.cosa, dove: m.dove}]
+    fine
+    per ogni m in s.limitazioni
+      imposta righe = righe + [{voce_menu: nome, effetto: "Funziona in parte", cosa: m.cosa, dove: m.dove}]
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "Tutte le voci del menu sono configurate."
+fine
+tabella ordina(righe, "effetto", vero) titolo "Da configurare" colonne {"Voce": "voce_menu", "Effetto": "effetto", "Che cosa manca": "cosa", "Dove si sistema": "dove"}
+# la stessa mancanza ferma spesso più voci: prima quelle che ne sbloccano di più
+imposta cause = []
+per ogni c in unici(estrai(righe, "cosa"))
+  imposta uguali = filtra(righe, "cosa", c)
+  imposta cause = cause + [{cosa: c, dove: primo(uguali).dove, quante: lunghezza(uguali)}]
+fine
+tabella ordina(cause, "quante", vero) titolo "Da dove cominciare" colonne {"Che cosa manca": "cosa", "Dove si sistema": "dove", "Voci che sblocca": "quante"}
+
+
+procedura amministrazione.prima_configurazione
+titolo "Prima configurazione dell'ente, passo per passo"
+descrizione "Accompagna in ordine: dati dell'ente, strutture, cartelle, posta, utenti. Salta quello che è già fatto e si può riprendere."
+pagine amministrazione, "amministrazione#Organizzazione"
+permesso usa
+durata 20
+
+esegui ente.profilo come profilo
+mostra "1 di 5 – Dati dell'ente: {{profilo.nome}}"
+se vuoto(profilo.codice_fiscale) o vuoto(profilo.territorio) o vuoto(profilo.assistenza)
+  chiama amministrazione.profilo.completa
+altrimenti
+  mostra "Già compilati."
+fine
+
+mostra "2 di 5 – Strutture organizzative"
+esegui ente.elenco_strutture come strutture
+se vuoto(strutture)
+  chiedi ora si_no "Non c'è ancora nessuna struttura: le importi da un foglio adesso?" predefinito vero
+  se ora
+    chiama amministrazione.strutture.importa
+  fine
+altrimenti
+  mostra "Ci sono già {{lunghezza(strutture)}} strutture."
+fine
+
+mostra "3 di 5 – Cartelle dell'archivio"
+esegui gruppi.percorsi come percorsi
+se non percorsi.radice_esiste
+  avviso "La cartella CONTRATTI ({{percorsi.radice}}) non si vede dal server: va montata da chi gestisce il server (variabile {{percorsi.variabile}})."
+altrimenti
+  imposta mancano = filtra(percorsi.percorsi, "esiste", falso)
+  se vuoto(mancano)
+    mostra "Tutte le cartelle ci sono."
+  altrimenti
+    mostra "Mancano {{lunghezza(mancano)}} cartelle: {{unisci(estrai(mancano, "sottocartella"), ", ")}}."
+    esegui gruppi.crea_cartelle come percorsi
+    mostra "Cartelle create: {{lunghezza(percorsi.create)}}."
+  fine
+fine
+
+mostra "4 di 5 – Posta in uscita"
+esegui ente.configurazione_posta come posta
+se posta.configurata
+  mostra "Già configurata: le e-mail partono da {{posta.mittente}}."
+altrimenti
+  apri "amministrazione.posta"
+  istruzione "Scrivi server, porta, sicurezza, utente, password e mittente, poi «Salva». La password la scrivi solo tu, nella pagina. Se non hai i dati, vai avanti: gli avvisi per e-mail partiranno quando li avrai."
+fine
+
+mostra "5 di 5 – Utenti"
+esegui gruppi.elenco_utenti come utenti
+esegui gruppi.elenco_gruppi come gruppi
+imposta visitatori = trova(gruppi.gruppi, "codice", "VISITATORI")
+imposta da_mettere = filtra(utenti, "gruppo_id", visitatori.id)
+mostra "{{lunghezza(utenti)}} utenti, {{lunghezza(da_mettere)}} ancora in Visitatori."
+se non vuoto(da_mettere)
+  apri "amministrazione.utenti"
+  istruzione "I permessi li dai tu: a sinistra scegli il visitatore, al centro il suo gruppo, poi premi la freccia che lo sposta nel gruppo. Ripeti per tutti."
+fine
+esegui configurazione.voci parametri {aggiorna: 1} come stato
+imposta ferme = 0
+per ogni k in chiavi(stato.voci)
+  se non stato.voci[k].configurata
+    imposta ferme = ferme + 1
+  fine
+fine
+mostra "Finito. Voci del menu ancora da configurare: {{ferme}}. Per l'elenco usa «Che cosa resta da configurare in AURA»."
+
+
+# --- Configurazione ------------------------------------------------------------------------
+
+procedura amministrazione.configurazione.controllo
+titolo "Controlla percorsi, RAG e posta in una volta"
+descrizione "Verifica le cartelle dell'archivio, il collegamento al RAG e la posta in uscita, e dice che cosa sistemare."
+pagine "amministrazione#Configurazione", amministrazione.percorsi, amministrazione.rag, amministrazione.posta, amministrazione
+permesso mostra
+durata 1
+
+imposta righe = []
+esegui gruppi.percorsi come p
+se p.radice_esiste
+  imposta mancano = estrai(filtra(p.percorsi, "esiste", falso), "sottocartella")
+  se vuoto(mancano)
+    imposta righe = righe + [{cosa: "Cartelle dell'archivio", esito: "A posto", fare: ""}]
+  altrimenti
+    imposta righe = righe + [{cosa: "Cartelle dell'archivio", esito: "Mancano: {{unisci(mancano, ", ")}}", fare: "Percorsi → «Crea le cartelle mancanti»"}]
+  fine
+altrimenti
+  imposta righe = righe + [{cosa: "Cartelle dell'archivio", esito: "La cartella {{p.radice}} non si vede dal server", fare: "Montare la condivisione sul server ({{p.variabile}})"}]
+fine
+esegui ente.rag come rag
+se vuoto(rag.url)
+  imposta righe = righe + [{cosa: "RAG", esito: "Non collegato", fare: "Collegamento al RAG → indirizzo e chiave"}]
+altrimenti
+  esegui ente.prova_rag come prova_rag
+  se prova_rag.esito = "OK"
+    imposta righe = righe + [{cosa: "RAG", esito: "Risponde: {{lunghezza(prova_rag.topics)}} argomenti", fare: ""}]
+  altrimenti
+    imposta righe = righe + [{cosa: "RAG", esito: prova_rag.messaggio, fare: "Controllare indirizzo e chiave"}]
+  fine
+fine
+esegui ente.configurazione_posta come posta
+se posta.configurata
+  imposta righe = righe + [{cosa: "Posta in uscita", esito: "Configurata: {{posta.host}}, mittente {{posta.mittente}}", fare: "Se le e-mail non arrivano, «Invia un'e-mail di prova»"}]
+altrimenti
+  imposta righe = righe + [{cosa: "Posta in uscita", esito: "Non configurata: nessun avviso parte", fare: "Posta in uscita → server e mittente"}]
+fine
+tabella righe titolo "Configurazione" colonne {"Che cosa": "cosa", "Esito": "esito", "Che cosa fare": "fare"}
+
+
+procedura amministrazione.percorsi.cartelle
+titolo "Crea le cartelle dell'archivio che mancano"
+descrizione "Controlla le sottocartelle di CONTRATTI usate da AURA e crea quelle che non ci sono."
+pagine amministrazione.percorsi
+permesso usa
+durata 1
+
+esegui gruppi.percorsi come p
+tabella p.percorsi titolo "Cartelle in {{p.radice}}" colonne {"Funzione": "etichetta", "Sottocartella": "sottocartella", "C'è": "esiste"}
+se non p.radice_esiste
+  fallisci "La cartella {{p.radice}} non si vede dal server: la condivisione non è montata. Va sistemata sul server (variabile {{p.variabile}}), poi si riparte da qui."
+fine
+se vuoto(filtra(p.percorsi, "esiste", falso))
+  termina "Ci sono tutte."
+fine
+esegui gruppi.crea_cartelle come dopo
+mostra "Cartelle create: {{unisci(dopo.create, ", ")}}."
+
+
+procedura amministrazione.percorsi.cambia
+titolo "Cambia la cartella di una funzione"
+descrizione "Sposta una funzione di AURA su un'altra sottocartella di CONTRATTI e controlla che esista. I file già salvati non si spostano."
+pagine amministrazione.percorsi
+permesso usa
+durata 2
+
+esegui gruppi.percorsi come p
+scegli voce_p "Quale funzione?" da p.percorsi etichetta "{{voce.etichetta}}: {{voce.sottocartella}}" obbligatorio
+chiedi nuova testo "Nuova sottocartella" massimo 255 predefinito voce_p.sottocartella aiuto "Relativa a CONTRATTI, anche su più livelli (GARE/2026). Vuota: torna quella iniziale ({{voce_p.predefinita}})"
+se nuova = voce_p.sottocartella
+  termina "La cartella è già questa."
+fine
+avviso "I file già in «{{voce_p.sottocartella}}» restano lì: se servono, spostali a mano."
+esegui gruppi.aggiorna_percorsi corpo {sottocartelle: {"{{voce_p.chiave}}": nuova}} come dopo
+imposta ora = trova(dopo.percorsi, "chiave", voce_p.chiave)
+mostra "{{ora.etichetta}}: ora usa «{{ora.sottocartella}}»."
+se non ora.esiste
+  avviso "La cartella non esiste ancora: si crea con «Crea le cartelle dell'archivio che mancano»."
+fine
+
+
+procedura amministrazione.rag.collega
+titolo "Collega AURA al RAG dell'ente"
+descrizione "Controlla se il collegamento c'è, ti porta a scrivere indirizzo e chiave e poi prova se risponde."
+pagine amministrazione.rag
+permesso usa
+durata 3
+
+esegui ente.rag come prima
+se vuoto(prima.url)
+  mostra "Il RAG non è collegato."
+altrimenti
+  esegui ente.prova_rag come prova_1
+  se prova_1.esito = "OK"
+    mostra "Il collegamento a {{prima.url}} funziona: {{lunghezza(prova_1.topics)}} argomenti."
+    chiedi cambia si_no "Vuoi cambiarlo lo stesso?" predefinito falso
+    se non cambia
+      termina
+    fine
+  altrimenti
+    avviso "{{prima.url}} non funziona: {{prova_1.messaggio}}"
+  fine
+fine
+apri "amministrazione.rag"
+istruzione "Scrivi «Indirizzo dell'API» (comincia con https://) e «Chiave», poi «Salva». La chiave la scrivi solo tu, nella pagina: AURA la conserva cifrata. Poi torna qui."
+esegui ente.prova_rag come esito
+se esito.esito != "OK"
+  fallisci "Il RAG non risponde: {{esito.messaggio}}"
+fine
+tabella esito.topics titolo "Argomenti consultabili" colonne {"Argomento": "id", "Descrizione": "descrizione"}
+mostra "Collegamento riuscito."
+
+
+procedura amministrazione.rag.argomenti
+titolo "Argomenti del RAG che la chiave può leggere"
+descrizione "Interroga il RAG ed elenca gli argomenti consultabili: serve quando una ricerca non trova documenti che dovrebbero esserci."
+pagine amministrazione.rag
+permesso mostra
+durata 1
+
+esegui ente.prova_rag come esito
+se esito.esito != "OK"
+  termina "Il RAG non risponde: {{esito.messaggio}}"
+fine
+se vuoto(esito.topics)
+  termina "Il RAG risponde, ma la chiave dell'ente non può leggere nessun argomento: chiedi a chi lo gestisce di abilitarla."
+fine
+tabella esito.topics titolo "Argomenti consultabili" colonne {"Argomento": "id", "Descrizione": "descrizione"}
+mostra "{{lunghezza(esito.topics)}} argomenti. Se ne manca uno, va abilitato per la chiave dell'ente nel RAG."
+
+
+procedura amministrazione.posta.prova
+titolo "Invia un'e-mail di prova"
+descrizione "Manda subito un'e-mail di prova con la configurazione salvata e, se non parte, spiega che cosa controllare."
+pagine amministrazione.posta, "amministrazione#Configurazione"
+permesso usa
+durata 2
+
+esegui ente.configurazione_posta come posta
+se non posta.configurata
+  termina "La posta in uscita non è configurata: usa prima «Configura la posta in uscita»."
+fine
+mostra "Server {{posta.host}}, porta {{posta.porta}}, sicurezza {{posta.sicurezza}}, mittente {{posta.mittente}}."
+chiedi a_chi testo "A chi la mando?" formato "^[^@ ]+@[^@ ]+[.][^@ ]+$" aiuto "Vuoto: al tuo indirizzo"
+esegui ente.prova_posta corpo {destinatario: a_chi} come esito
+se esito.esito = "OK"
+  termina "{{esito.messaggio}}. Se non arriva entro qualche minuto guarda nella posta indesiderata."
+fine
+avviso "{{esito.messaggio}}"
+imposta aiuti = [{caso: "Il server non risponde", fare: "Controllare nome del server e porta; il server di AURA deve poterlo raggiungere"}, {caso: "Accesso rifiutato", fare: "Riscrivere utente e password nella pagina"}, {caso: "Errore del certificato", fare: "Controllare la sicurezza: STARTTLS di solito con la porta 587, SSL con la 465"}, {caso: "Mittente rifiutato", fare: "Usare un mittente che quel server può inviare"}]
+tabella aiuti titolo "Che cosa controllare" colonne {"Caso": "caso", "Che cosa fare": "fare"}
+
+
+procedura amministrazione.posta.configura
+titolo "Configura la posta in uscita"
+descrizione "Ti porta a scrivere i dati del server di posta, controlla che siano salvati e coerenti e manda una prova."
+pagine amministrazione.posta
+permesso usa
+durata 5
+
+esegui ente.configurazione_posta come prima
+se prima.configurata
+  tabella [prima] titolo "Configurazione attuale" colonne {"Server": "host", "Porta": "porta", "Sicurezza": "sicurezza", "Utente": "utente", "Password salvata": "password_impostata", "Mittente": "mittente", "Rispondi a": "rispondi_a"}
+altrimenti
+  mostra "La posta in uscita non è ancora configurata. Servono: server, porta, sicurezza, utente, password e indirizzo del mittente. Li dà chi gestisce la posta dell'ente."
+fine
+apri "amministrazione.posta"
+istruzione "Compila «Server SMTP», «Porta», «Sicurezza», «Utente», «Password» e «Mittente», poi «Salva». La password la scrivi solo tu, nella pagina. Poi torna qui."
+esegui ente.configurazione_posta come dopo
+se non dopo.configurata
+  termina "Non è stato salvato niente."
+fine
+se (dopo.porta = 465 e dopo.sicurezza != "SSL") o (dopo.porta = 587 e dopo.sicurezza = "SSL")
+  avviso "Porta {{dopo.porta}} con sicurezza {{dopo.sicurezza}} è insolito: di solito 587 va con STARTTLS e 465 con SSL."
+fine
+se non vuoto(dopo.utente) e non dopo.password_impostata
+  avviso "C'è l'utente ma non la password: il server probabilmente rifiuterà l'accesso."
+fine
+se dopo.sicurezza = "NESSUNA"
+  avviso "Senza sicurezza le e-mail viaggiano in chiaro fino al server."
+fine
+chiama amministrazione.posta.prova
+
+
+procedura amministrazione.stato_servizi.problemi
+titolo "Che cosa non funziona e come si sistema"
+descrizione "Rifà adesso il controllo di tutti i servizi e mostra solo quelli con un problema, con l'effetto e il rimedio."
+pagine amministrazione.stato_servizi, amministrazione, "amministrazione#Configurazione"
+permesso mostra
+durata 1
+
+esegui stato_servizi.stato_servizi come stato
+imposta nomi = {errore: "Non funziona", avviso: "Da controllare", non_configurato: "Non configurato"}
+imposta righe = []
+per ogni k in ["errore", "avviso", "non_configurato"]
+  per ogni s in filtra(stato.servizi, "stato", k)
+    imposta righe = righe + [con(s, {nome_stato: nomi[k]})]
+  fine
+fine
+se vuoto(righe)
+  termina "Tutti i {{lunghezza(stato.servizi)}} servizi funzionano."
+fine
+tabella righe titolo "Servizi con un problema" colonne {"Servizio": "nome", "Stato": "nome_stato", "Dettaglio": "dettaglio", "Che cosa non va in AURA": "impatto", "Rimedio": "rimedio"}
+mostra "Funzionano: {{stato.riepilogo.ok}}. Non funzionano: {{stato.riepilogo.errore}}. Da controllare: {{stato.riepilogo.avviso}}. Non configurati: {{stato.riepilogo.non_configurato}} (alcuni sono facoltativi)."
+
+
+procedura amministrazione.stato_servizi.attesa
+titolo "Avvisami quando un servizio torna"
+descrizione "Dopo un riavvio o una riparazione ricontrolla un servizio ogni mezzo minuto circa e ti dice quando funziona. Tieni aperto il riquadro."
+pagine amministrazione.stato_servizi
+permesso mostra
+durata 15
+
+esegui stato_servizi.stato_servizi come stato
+imposta fermi = filtra(stato.servizi, "stato", "errore") + filtra(stato.servizi, "stato", "avviso")
+se vuoto(fermi)
+  termina "Non ci sono servizi fermi."
+fine
+scegli servizio "Quale servizio aspetti?" da fermi etichetta "{{voce.nome}} – {{voce.dettaglio}}" obbligatorio
+mostra "Rimedio consigliato: {{se_vuoto(servizio.rimedio, "nessuno indicato")}}"
+chiedi minuti numero "Per quanti minuti aspetto?" obbligatorio predefinito 15 minimo 1 massimo 120
+prova
+  attendi stato_servizi.stato_servizi come stato finche trova(stato.servizi, "codice", servizio.codice).stato = "ok" ogni 35 massimo minuti * 60
+  mostra "{{servizio.nome}} funziona di nuovo."
+se errore
+  avviso "Dopo {{minuti}} minuti {{servizio.nome}} non funziona ancora: {{trova(stato.servizi, "codice", servizio.codice).dettaglio}}"
+fine
+
+
+# --- Accesso -------------------------------------------------------------------------------
+
+procedura amministrazione.accesso.controllo
+titolo "Controlla come si entra in AURA"
+descrizione "Riassume i modi di accesso attivi, chi li usa e i punti deboli: nessuna alternativa, certificato non verificato, utenti mai entrati."
+pagine amministrazione.accesso, amministrazione.utenti
+permesso mostra
+durata 1
+
+esegui ente.accesso come a
+esegui gruppi.elenco_utenti come utenti
+esegui gruppi.elenco_gruppi come gruppi
+imposta admin = trova(gruppi.gruppi, "codice", "ADMIN")
+imposta locali = filtra(filtra(utenti, "origine", "LOCALE"), "attivo", vero)
+imposta righe = [
+  {modo: "Utenti dell'app", attivo: a.accesso_locale, dettaglio: "{{lunghezza(locali)}} utenti attivi"},
+  {modo: "Active Directory", attivo: non vuoto(a.ldap), dettaglio: a.ldap.url},
+  {modo: "Keycloak", attivo: a.keycloak.attivo, dettaglio: a.keycloak.issuer}]
+tabella righe titolo "Modi di accesso" colonne {"Modo": "modo", "Attivo": "attivo", "Dettaglio": "dettaglio"}
+imposta rilievi = []
+se vuoto(filtra(locali, "gruppo_id", admin.id))
+  imposta rilievi = rilievi + ["Nessun amministratore con accesso locale: se la rete dell'ente si ferma non entra nessuno"]
+fine
+se non vuoto(a.ldap) e a.ldap.verifica_certificato = falso
+  imposta rilievi = rilievi + ["Active Directory: il certificato del server non viene verificato"]
+fine
+se non vuoto(a.ldap) e non contiene(a.ldap.url, "ldaps://")
+  imposta rilievi = rilievi + ["Active Directory: il collegamento non comincia con ldaps://"]
+fine
+imposta mai = 0
+per ogni u in utenti
+  se u.attivo e vuoto(u.ultimo_accesso)
+    imposta mai = mai + 1
+  fine
+fine
+se mai > 0
+  imposta rilievi = rilievi + ["{{mai}} utenti attivi non sono mai entrati: vedi «Controlla gli utenti»"]
+fine
+se vuoto(rilievi)
+  mostra "Nessun punto debole trovato."
+altrimenti
+  per ogni r in rilievi
+    avviso "{{r}}"
+  fine
+fine
+
+
+procedura amministrazione.accesso.active_directory
+titolo "Collega Active Directory"
+descrizione "Prepara i dati da chiedere, ti guida nella pagina per scriverli e provarli, poi controlla che cosa è stato salvato."
+pagine amministrazione.accesso
+permesso usa
+durata 10
+
+esegui ente.accesso come prima
+se vuoto(prima.ldap)
+  mostra "Active Directory non è collegato. Da chiedere a chi gestisce la rete: indirizzo del server (ldaps://…), dominio, base di ricerca (DC=…) e, se serve, il certificato dell'autorità in formato PEM."
+altrimenti
+  tabella [prima.ldap] titolo "Collegamento attuale" colonne {"Server": "url", "Dominio": "dominio", "Base di ricerca": "base_dn", "Certificato verificato": "verifica_certificato"}
+fine
+apri "amministrazione.accesso"
+istruzione "1. Accendi «Active Directory dell'ente» e compila il riquadro «Active Directory». 2. Tieni accesa «Verifica il certificato del server». 3. Premi «Prova con un account» e scrivi un utente e la sua password: la prova vale anche prima di salvare. 4. Se la prova riesce premi «Salva». Lascia acceso anche l'accesso degli utenti dell'app, come riserva. Poi torna qui."
+esegui ente.accesso come dopo
+se vuoto(dopo.ldap)
+  termina "Il collegamento non è stato salvato."
+fine
+se dopo.ldap = prima.ldap
+  termina "Il collegamento è rimasto com'era."
+fine
+se non dopo.ldap.verifica_certificato
+  avviso "Il certificato non viene verificato: qualcuno in rete potrebbe fingersi il server."
+fine
+se non dopo.accesso_locale
+  avviso "L'accesso degli utenti dell'app è spento: se Active Directory si ferma non entra nessuno."
+fine
+mostra "Collegato a {{dopo.ldap.url}}. Chi entra la prima volta compare in Visitatori: gli si dà un gruppo in Utenti."
+
+
+procedura amministrazione.accesso.keycloak
+titolo "Attiva l'accesso unico con Keycloak"
+descrizione "Mostra se la configurazione arriva già dal server, ti guida a completarla e provarla e controlla il risultato."
+pagine amministrazione.accesso
+permesso usa
+durata 10
+
+esegui ente.accesso come prima
+imposta k = prima.keycloak
+se k.attivo
+  mostra "Keycloak è attivo: {{k.issuer}}, client {{k.client_id}}."
+altrimenti se k.ambiente_disponibile
+  mostra "Il server ha già una configurazione di Keycloak pronta: basta accenderla e scegliere «Usa la configurazione dell'installazione»."
+altrimenti
+  mostra "Da chiedere a chi gestisce Keycloak: indirizzo del realm (issuer), nome del client e, se il client è riservato, il suo segreto."
+fine
+apri "amministrazione.accesso"
+istruzione "1. Accendi «Keycloak». 2. Compila indirizzo del realm e client; il segreto lo scrivi solo tu, nella pagina. 3. Premi «Prova il collegamento»: copia l'indirizzo di ritorno che compare e fallo registrare nel client di Keycloak. 4. Se la prova riesce premi «Salva». Poi torna qui."
+esegui ente.accesso come dopo
+se non dopo.keycloak.attivo
+  termina "Keycloak non è attivo."
+fine
+mostra "Keycloak attivo: {{dopo.keycloak.issuer}}. Prova a entrare da un'altra finestra prima di chiudere questa."
+se non dopo.accesso_locale
+  avviso "L'accesso degli utenti dell'app è spento: se Keycloak si ferma non entra nessuno."
+fine
+
+
+# --- Riservatezza --------------------------------------------------------------------------
+
+procedura amministrazione.riservatezza.prova
+titolo "Prova che cosa uscirebbe di un testo"
+descrizione "Mostra i dati personali riconosciuti in un testo, se ogni modalità lo farebbe uscire e come lo vedrebbe il modello esterno. Non invia niente."
+pagine amministrazione.riservatezza
+permesso mostra
+durata 2
+
+chiedi testo_prova testo_lungo "Testo di prova" obbligatorio massimo 20000 aiuto "Meglio un testo inventato che somigli a quelli veri"
+chiedi nomi testo "Nomi di persona da nascondere" aiuto "Separati da virgole, facoltativi"
+esegui riservatezza.stato come stato
+esegui riservatezza.prova corpo {testo: testo_prova} come esito
+se vuoto(esito.rilevamenti)
+  mostra "Nessun dato riconosciuto. Il riconoscitore non trova tutto: riduce il rischio, non lo azzera."
+altrimenti
+  tabella esito.rilevamenti titolo "Dati riconosciuti" colonne {"Categoria": "categoria", "Forza": "forza", "Testo": "testo"}
+fine
+imposta righe = []
+per ogni m in chiavi(esito.decisioni)
+  imposta in_uso = ""
+  se m = stato.modalita
+    imposta in_uso = "sì"
+  fine
+  imposta righe = righe + [{modalita: m, esito: esito.decisioni[m].esito, motivo: esito.decisioni[m].motivo, in_uso: in_uso}]
+fine
+tabella righe titolo "Che cosa deciderebbe ogni modalità" colonne {"Modalità": "modalita", "In uso": "in_uso", "Decisione": "esito", "Motivo": "motivo"}
+esegui riservatezza.prova_pseudonimi corpo {testo: testo_prova, nomi: dividi(nomi, ",")} come finto
+mostra "Come lo riceverebbe il modello esterno:\n{{finto.pseudonimizzato}}"
+
+
+procedura amministrazione.riservatezza.uscite
+titolo "Che cosa è uscito o è stato fermato"
+descrizione "Riassume le uscite verso l'esterno nel periodo: quante bloccate, confermate o permesse, per destinazione, e quelle da guardare."
+pagine amministrazione.riservatezza
+permesso mostra
+durata 1
+
+scegli giorni "Periodo" da [{v: 7, etichetta: "Ultimi 7 giorni"}, {v: 30, etichetta: "Ultimi 30 giorni"}, {v: 365, etichetta: "Ultimo anno"}] valore "v" obbligatorio predefinito 30
+esegui riservatezza.uscite parametri {giorni: giorni, limite: 500} come registro
+se vuoto(registro.uscite)
+  termina "Nessuna uscita verso l'esterno negli ultimi {{giorni}} giorni."
+fine
+imposta gruppi = []
+per ogni d in unici(estrai(registro.uscite, "destinazione"))
+  imposta u = filtra(registro.uscite, "destinazione", d)
+  imposta gruppi = gruppi + [{destinazione: d, totale: lunghezza(u), permesse: lunghezza(filtra(u, "esito", "consenti")), confermate: lunghezza(filtra(u, "esito", "confermato")), bloccate: lunghezza(filtra(u, "esito", "blocca"))}]
+fine
+tabella gruppi titolo "Uscite per destinazione" colonne {"Destinazione": "destinazione", "Totale": "totale", "Permesse": "permesse", "Confermate dall'utente": "confermate", "Bloccate": "bloccate"}
+imposta da_vedere = filtra(registro.uscite, "esito", "confermato") + filtra(registro.uscite, "esito", "blocca")
+se vuoto(da_vedere)
+  mostra "Nessuna uscita bloccata o confermata a mano."
+altrimenti
+  tabella da_vedere titolo "Bloccate o confermate a mano" colonne {"Data": "data", "Utente": "utente", "Destinazione": "destinazione", "Contesto": "contesto", "Dati rilevati": "categorie", "Esito": "esito", "Motivo": "motivo"}
+fine
+se lunghezza(registro.uscite) = 500
+  avviso "Ci sono più di 500 uscite: il riepilogo riguarda le più recenti."
+fine
+
+
+procedura amministrazione.riservatezza.scelte
+titolo "Rivedi le scelte di riservatezza"
+descrizione "Spiega modalità, modelli e pseudonimi in uso, segnala che cosa non torna e ti porta alla pagina se vuoi cambiarli."
+pagine amministrazione.riservatezza
+permesso mostra
+durata 3
+
+esegui riservatezza.stato come prima
+tabella prima.modalita_possibili titolo "Modalità possibili (in uso: {{prima.modalita}})" colonne {"Modalità": "codice", "Che cosa fa": "descrizione"}
+mostra "{{prima.modelli.nota}}"
+se prima.modelli.esterno.configurato
+  se non prima.pseudonimi.attiva
+    avviso "C'è un modello esterno ma gli pseudonimi sono spenti: i dati personali permessi dalla modalità escono in chiaro."
+  fine
+  se prima.modalita = "aperta"
+    avviso "La modalità «aperta» ferma solo i testi riservati e quelli con codici fiscali o IBAN."
+  fine
+fine
+se prima.scelta_dall_ente
+  mostra "Modalità scelta da {{prima.modificata_da}} il {{data_it(prima.modificata_il)}}."
+altrimenti
+  mostra "L'ente non ha ancora scelto: vale la modalità dell'installazione."
+fine
+se non prima.puo_modificare
+  termina "Le scelte le cambia solo l'amministratore."
+fine
+chiedi cambia si_no "Vuoi cambiare qualcosa?" predefinito falso
+se non cambia
+  termina
+fine
+apri "amministrazione.riservatezza"
+istruzione "La scelta è tua, meglio con il responsabile della protezione dei dati. In «Modalità del controllo delle uscite» scegli la modalità; più sotto accendi o spegni «Pseudonimizza i testi inviati al modello esterno». Si salva subito. Poi torna qui."
+esegui riservatezza.stato come dopo
+mostra "Adesso: modalità {{dopo.modalita}} (prima {{prima.modalita}}), pseudonimi {{dopo.pseudonimi.attiva}} (prima {{prima.pseudonimi.attiva}})."
+
+
+# --- Registro IA ---------------------------------------------------------------------------
+
+procedura amministrazione.registro_ia.riepilogo
+titolo "Riepilogo dell'uso dell'intelligenza artificiale"
+descrizione "Conta le attività svolte con l'IA nel periodo, per funzione, utente, destinazione ed esito, e scarica il registro se serve."
+pagine amministrazione.registro_ia
+permesso mostra
+durata 2
+
+chiedi dal data "Dal" obbligatorio predefinito aggiungi_mesi(oggi(), -1) massimo oggi()
+chiedi al data "Al" obbligatorio predefinito oggi() minimo dal massimo oggi()
+esegui registro_ia.riepilogo parametri {dal: dal, al: al} come r
+se r.totale = 0
+  termina "Nessuna attività con l'IA dal {{data_it(dal)}} al {{data_it(al)}}."
+fine
+mostra "{{r.totale}} attività dal {{data_it(r.dal)}} al {{data_it(r.al)}}."
+tabella r.per_funzione titolo "Per funzione" colonne {"Funzione": "etichetta", "Attività": "conteggio"}
+tabella r.per_utente titolo "Per utente" colonne {"Utente": "etichetta", "Attività": "conteggio"}
+tabella r.per_destinazione titolo "Per destinazione" colonne {"Destinazione": "etichetta", "Attività": "conteggio"}
+tabella r.per_esito titolo "Per esito" colonne {"Esito": "etichetta", "Attività": "conteggio"}
+chiedi scarico si_no "Scarico anche il registro completo del periodo?" predefinito falso aiuto "Un foglio con una riga per attività, senza i testi inviati o ricevuti (al massimo 10.000 righe)"
+se scarico
+  esegui registro_ia.esporta parametri {dal: dal, al: al} come foglio
+  scarica foglio "Registro IA dal {{data_it(dal)}} al {{data_it(al)}}"
+fine
+
+
+procedura amministrazione.registro_ia.problemi
+titolo "Attività dell'IA non riuscite o segnalate"
+descrizione "Elenca errori, rifiuti e segnalazioni del periodo e dice quali funzioni e modelli ne hanno di più."
+pagine amministrazione.registro_ia
+permesso mostra
+durata 1
+
+chiedi dal data "Dal" obbligatorio predefinito aggiungi_giorni(oggi(), -30) massimo oggi()
+imposta righe = []
+per ogni esito in ["errore", "rifiutato", "segnalato"]
+  esegui registro_ia.elenco parametri {dal: dal, esito: esito} come r
+  imposta righe = righe + r.righe
+  se r.pagine > 1
+    avviso "Esito «{{esito}}»: {{r.totale}} attività, qui le {{r.per_pagina}} più recenti."
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun errore, rifiuto o segnalazione dal {{data_it(dal)}}."
+fine
+imposta gruppi = []
+per ogni f in unici(estrai(righe, "funzione_etichetta"))
+  imposta u = filtra(righe, "funzione_etichetta", f)
+  imposta gruppi = gruppi + [{funzione: f, quante: lunghezza(u), modelli: unici(estrai(u, "modello"))}]
+fine
+tabella ordina(gruppi, "quante", vero) titolo "Funzioni con più problemi" colonne {"Funzione": "funzione", "Problemi": "quante", "Modelli": "modelli"}
+tabella righe titolo "Attività da guardare" colonne {"Data": "data", "Utente": "utente", "Funzione": "funzione_etichetta", "Modello": "modello", "Destinazione": "destinazione", "Esito": "esito", "Controllo": "uscita.motivo"}
+
+
+procedura amministrazione.registro_ia.conservazione
+titolo "Controlla per quanto si conserva il registro"
+descrizione "Dice per quanti giorni resta il registro dell'IA e se rispetta i sei mesi dell'AI Act, e ti porta a cambiarlo."
+pagine amministrazione.registro_ia
+permesso mostra
+durata 2
+
+esegui registro_ia.conservazione come prima
+se prima.giorni = 0
+  mostra "Il registro non si cancella mai."
+altrimenti
+  mostra "Il registro si conserva {{prima.giorni}} giorni (predefiniti: {{prima.predefiniti}})."
+fine
+se non vuoto(prima.avviso)
+  avviso "{{prima.avviso}}"
+fine
+chiedi cambia si_no "Vuoi cambiare la durata?" predefinito falso
+se non cambia
+  termina
+fine
+avviso "Con una durata più corta le righe più vecchie si cancellano già dal giorno dopo: se servono, scaricale prima."
+apri "amministrazione.registro_ia"
+istruzione "Premi «Conservazione: … giorni» in alto, scrivi i giorni (0 = non si cancella mai, al massimo {{prima.massimo}}) e «Salva». Poi torna qui."
+esegui registro_ia.conservazione come dopo
+se dopo.giorni = prima.giorni
+  mostra "La durata è rimasta {{dopo.giorni}} giorni."
+altrimenti
+  mostra "Durata cambiata: da {{prima.giorni}} a {{dopo.giorni}} giorni."
+fine
+se non vuoto(dopo.avviso)
+  avviso "{{dopo.avviso}}"
+fine
+
+
+# --- Pacchetti -----------------------------------------------------------------------------
+
+procedura amministrazione.pacchetti.importa
+titolo "Importa un pacchetto di modelli"
+descrizione "Carica il pacchetto, mostra che cosa è nuovo, cambiato o in conflitto con le modifiche dell'ente, ti fa decidere e lo applica."
+pagine amministrazione.pacchetti, amministrazione
+permesso usa
+durata 10
+
+esegui pacchetti.elenco come elenco
+imposta sospesi = filtra(elenco, "stato", "ANALIZZATO")
+imposta p = nullo
+se non vuoto(sospesi)
+  scegli p "C'è un pacchetto già caricato e non applicato: riprendo da lì?" da sospesi etichetta "{{voce.nome}} {{voce.versione}}, caricato il {{data_it(voce.created_at)}}" aiuto "Nessuna scelta: ne carichi un altro"
+fine
+se vuoto(p)
+  carica file "Il pacchetto (.zip)" tipi "zip" obbligatorio
+  esegui pacchetti.carica file {file: file} come p
+fine
+mostra "{{p.nome}} {{p.versione}}. {{se_vuoto(p.descrizione, "")}}"
+imposta voci = p.analisi_json
+imposta cambiano = []
+imposta conflitti = []
+imposta da_scegliere = []
+imposta con_ambito = falso
+per ogni v in voci
+  se non vuoto(v.ambito)
+    imposta con_ambito = vero
+  fine
+  se v.stato = "CONFLITTO"
+    imposta conflitti = conflitti + [v]
+  altrimenti se v.stato in ["DISATTIVATO", "RIMOSSO"]
+    imposta da_scegliere = da_scegliere + [v]
+  altrimenti se v.azione = "applica"
+    imposta cambiano = cambiano + [v]
+  fine
+fine
+se vuoto(cambiano) e vuoto(conflitti) e vuoto(da_scegliere)
+  mostra "Nessuna differenza rispetto a quello che c'è già."
+  esegui pacchetti.annulla percorso {pacchetto_id: p.id}
+  termina "Pacchetto annullato: non c'era niente da applicare."
+fine
+se non vuoto(cambiano)
+  tabella cambiano titolo "Si aggiungono o si aggiornano" colonne {"Tipo": "tipo", "Codice": "codice", "Titolo": "titolo", "Stato": "stato", "Nota": "nota"}
+fine
+imposta decisioni = {}
+se non vuoto(conflitti)
+  tabella conflitti titolo "Modificati sia dall'ente sia nel pacchetto" colonne {"Tipo": "tipo", "Codice": "codice", "Titolo": "titolo", "Versione dell'ente": "versione_ente"}
+  scegli da_sostituire "Quali sostituisci con la versione del pacchetto?" da conflitti etichetta "{{voce.codice}} – {{voce.titolo}}" multiplo aiuto "Le altre restano come le ha modificate l'ente"
+  per ogni v in da_sostituire
+    imposta decisioni = con(decisioni, {"{{v.chiave}}": "applica"})
+  fine
+fine
+per ogni v in da_scegliere
+  se lunghezza(v.azioni) > 1
+    scegli azione "{{v.codice}} – {{v.titolo}}. {{v.nota}}" da v.azioni obbligatorio predefinito v.azione
+    imposta decisioni = con(decisioni, {"{{v.chiave}}": azione})
+  fine
+fine
+imposta ambito = nullo
+se con_ambito
+  scegli ambito "Che tipo di ente è?" da [{v: "COMUNE", etichetta: "Comune"}, {v: "PROVINCIA", etichetta: "Provincia o città metropolitana"}, {v: "AZIENDA_SANITARIA", etichetta: "Azienda sanitaria"}] valore "v" aiuto "I processi degli altri tipi non si importano; quelli comuni a tutti gli enti sì. Nessuna scelta: si importano tutti"
+fine
+esegui pacchetti.importa_pacchetto percorso {pacchetto_id: p.id} corpo {decisioni: decisioni, ambito: ambito} come fatto
+imposta r = fatto.resoconto_json
+per ogni x in r.errori
+  avviso "{{x}}"
+fine
+se non vuoto(r.avvisi)
+  imposta note = []
+  per ogni x in r.avvisi
+    imposta note = note + [{testo: x}]
+  fine
+  tabella note titolo "Avvisi da controllare" colonne {"Avviso": "testo"}
+fine
+apri "amministrazione.pacchetti"
+mostra "Applicati: {{lunghezza(r.applicati)}}. Lasciati come sono: {{lunghezza(r.mantenuti)}}. Disattivati: {{lunghezza(r.disattivati)}}. Errori: {{lunghezza(r.errori)}}."
+
+
+procedura amministrazione.pacchetti.esporta
+titolo "Salva una copia della configurazione dell'ente"
+descrizione "Scarica modelli, specificità e checklist attivi in un pacchetto, da conservare o da portare in un'altra installazione."
+pagine amministrazione.pacchetti
+permesso usa
+durata 1
+
+esegui modelli.tutti come modelli
+imposta attivi = filtra(modelli, "attivo", vero)
+se vuoto(attivi)
+  avviso "Non c'è nessun modello attivo: il pacchetto conterrà al massimo le checklist."
+fine
+esegui pacchetti.esporta_configurazione come file
+scarica file "Configurazione dell'ente {{data_it(oggi())}}"
+mostra "Copia pronta con {{lunghezza(attivi)}} modelli attivi. Conviene farne una prima di importare un pacchetto nuovo. Non contiene atti, utenti né password."
+
+
+procedura amministrazione.pacchetti.modificati
+titolo "Modelli che l'ente ha cambiato rispetto allo standard"
+descrizione "Distingue i modelli attivi standard, modificati e creati dall'ente: quelli modificati andranno in conflitto al prossimo pacchetto."
+pagine amministrazione.pacchetti, amministrazione.dati_atti
+permesso mostra
+durata 1
+
+esegui modelli.tutti come modelli
+imposta attivi = filtra(modelli, "attivo", vero)
+se vuoto(attivi)
+  termina "Nessun modello attivo: si comincia importando il pacchetto standard."
+fine
+imposta righe = []
+imposta standard = 0
+per ogni m in attivi
+  se vuoto(m.pacchetto)
+    imposta righe = righe + [con(m, {origine: "Creato dall'ente"})]
+  altrimenti se m.impronta != m.impronta_base
+    imposta righe = righe + [con(m, {origine: "Modificato dall'ente"})]
+  altrimenti
+    imposta standard = standard + 1
+  fine
+fine
+mostra "{{lunghezza(attivi)}} modelli attivi: {{standard}} standard, {{lunghezza(righe)}} modificati o creati dall'ente."
+se non vuoto(righe)
+  tabella righe titolo "Modelli dell'ente" colonne {"Codice": "codice", "Titolo": "titolo", "Versione": "versione", "Origine": "origine", "Pacchetto": "pacchetto"}
+fine

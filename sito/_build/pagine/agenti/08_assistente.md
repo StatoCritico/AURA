@@ -46,6 +46,23 @@ Legge anche i **modelli BIM** (elementi, quantità, scheda di un elemento, segna
 sotto la risposta ci sono modello, versione e data. Funziona **solo con un modello interno** che sappia chiamare le funzioni. Per testi, documenti e norme si usa Atti → Assistente.
 @/guida/index.html#chat-ai · @/assistente-ai.html#chat-ai
 
+A «che cosa posso fare qui?» o alla descrizione di un lavoro risponde con al più tre **procedure guidate**, ognuna con il pulsante «Avvia» (prima della prima domanda fino a dieci della pagina):
+non le avvia mai da sola. @/assistente-ai.html#chat-ai-procedure
+
+### Procedure guidate e macro
+
+Pulsante **Procedure**, fra «Guida» e «Chat AI», in ogni voce: {{PROCEDURE_TOTALE}} lavori già pronti. AURA esegue i passi con i permessi dell'utente, apre le
+pagine e si ferma per chiedere un dato, una scelta o un file. Prima di eliminare, inviare, pubblicare o sostituire in blocco c'è sempre una
+conferma; firme, approvazioni, password e permessi si fanno a mano («Tocca a te», poi «Fatto»). Chiuso il browser si riprende da «In sospeso».
+In **Strumenti → Macro** (permesso `strumenti.macro`) si leggono, si
+duplicano e si scrivono in un linguaggio in italiano; «Prova» esegue davvero. Esecuzioni conservate 90 giorni, file 7.
+Chi può usarle lo dice la riga «Macro» di ogni voce nei Gruppi: «Usa» tutte, «Mostra» solo quelle che leggono, «Inattivo» nessuna. @/guida/amministrazione.html#gruppi-macro
+Se un utente chiede come si fa un lavoro, indica prima la procedura e poi i passi a mano. Linguaggio: @/macro.html · elenco: @/procedure.html
+
+Quante per voce, con qualche titolo:
+
+{{PROCEDURE}}
+
 ### Citazioni verificate
 
 Quando cita un documento l'assistente scrive `[Documento, parte N: «frase breve»]`. AURA cerca la frase nel

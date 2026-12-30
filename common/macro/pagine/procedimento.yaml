@@ -1,0 +1,11 @@
+# Sottoschede di Procedimento → Revisione prezzi (la stessa scheda è in Contabilità). Non sono sottomenu: Per data/Per fase in Attività, i pulsanti del
+# verso in Corrispondenza.
+sottopagine:
+  - pagina: "procedimento.revisione#Adeguamento"
+    file: procedimento/prezzi.dart
+  - pagina: "procedimento.revisione#Revisione"
+    file: procedimento/prezzi.dart
+  - pagina: "procedimento.revisione#Indici TOL"
+    file: procedimento/prezzi.dart
+  - pagina: "procedimento.revisione#Quale si applica"
+    file: procedimento/prezzi.dart

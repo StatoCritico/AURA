@@ -1,0 +1,523 @@
+# Manutenzione → CRITER e INAIL.
+
+procedura manutenzione.criter.nuovo
+titolo "Registra un impianto termico con i suoi generatori"
+descrizione "Chiede targa, responsabile e, uno per uno, caldaie e gruppi frigoriferi: AURA calcola potenza complessiva, cadenza dei controlli e pratiche INAIL."
+pagine "manutenzione.criter#Impianti", manutenzione.criter
+permesso usa
+durata 6
+
+apri "manutenzione.criter#Impianti"
+chiama manutenzione.comune.sede come sede
+chiama manutenzione.comune.padiglione con {sede_id: sede.id} come padiglione_id
+chiama manutenzione.comune.salva con {tabella: "mt_criter_impianti", campi: ["descrizione", "targa", "libretto_del", "ubicazione", "codice_impianto", "acs_centralizzata", "responsabile"], fissi: {sede_id: sede.id, padiglione_id: padiglione_id}, domanda: "Registro l'impianto nella sede {{sede.etichetta}}?"} come impianto
+se impianto.responsabile = "terzo responsabile"
+  chiama manutenzione.comune.salva con {tabella: "mt_criter_impianti", riga_id: impianto.id, campi: ["terzo_responsabile", "incarico_dal", "incarico_al", "incarico_comunicato"], obbligatori: ["terzo_responsabile"], domanda: "Scrivo l'incarico del terzo responsabile?"}
+fine
+chiama manutenzione.comune.generatori con {impianto_id: impianto.id}
+
+
+# Aggiunge generatori a un impianto termico e mostra che cosa AURA ha calcolato.
+procedura manutenzione.comune.generatori
+titolo "Generatori di un impianto termico"
+parametri impianto_id
+
+imposta altro = vero
+imposta proposta = {fluido: "acqua calda"}
+mentre altro
+  chiama manutenzione.comune.salva con {tabella: "mt_criter_generatori", campi: ["tipo", "descrizione", "fluido", "potenza_kw", "potenza_elettrica_kw", "installato_il", "manutenzione_mesi"], valori: proposta, obbligatori: ["potenza_kw"], fissi: {impianto_id: impianto_id}, domanda: "Registro il generatore?"} come proposta
+  chiedi altro si_no "C'è un altro generatore in questo impianto?" predefinito falso
+fine
+esegui patrimonio.elenco percorso {tabella: "mt_criter_generatori"} parametri {"f.impianto_id": impianto_id, per_pagina: 200} come generatori
+tabella generatori.righe titolo "Generatori dell'impianto" colonne {"Tipo": "tipo", "Descrizione": "descrizione", "Potenza (kW)": "potenza_kw", "Controllo ogni (mesi)": "cadenza_mesi", "Prossimo controllo": "{{data_it(voce.prossimo_controllo)}}"}
+esegui patrimonio.scheda percorso {tabella: "mt_criter_impianti", id_: impianto_id} come dopo
+mostra "Potenza complessiva: {{dopo.riga.potenza_totale_kw}} kW. Prossimo termine: {{se_vuoto(data_it(dopo.riga.prossimo_termine), "nessuno")}} {{dopo.riga.termine_di}}"
+se non vuoto(dopo.riga.da_fare)
+  avviso "Da sistemare: {{dopo.riga.da_fare}}."
+fine
+
+
+procedura manutenzione.criter.scadenze
+titolo "Che cosa scade in CRITER"
+descrizione "Elenca controlli di efficienza, manutenzioni, incarichi e prescrizioni passati o vicini, impianto per impianto."
+pagine manutenzione.criter, "manutenzione.criter#Impianti", "manutenzione.criter#Controlli"
+permesso mostra
+durata 1
+
+apri "manutenzione.criter"
+chiama manutenzione.comune.scadenze con {tabella: "mt_criter_impianti", nome: "impianti termici", campo: "prossimo_termine", cosa: "termine_di", senza_data: "Impianti senza un termine: mancano generatori o controlli"}
+
+
+procedura manutenzione.criter.controlla
+titolo "Impianti termici da sistemare"
+descrizione "Elenca gli impianti senza targa, libretto o responsabile e tutto ciò che AURA segnala da fare."
+pagine "manutenzione.criter#Impianti", manutenzione.criter
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.da_completare con {tabella: "mt_criter_impianti", nome: "impianti termici", nota: "da_fare", campi: ["targa", "libretto_del", "responsabile", "ubicazione"]}
+
+
+procedura manutenzione.criter.completa
+titolo "Completa targhe, libretti e responsabili"
+descrizione "Un impianto termico alla volta chiede solo ciò che manca e lo salva subito."
+pagine "manutenzione.criter#Impianti"
+permesso usa
+durata 10
+
+chiama manutenzione.comune.completa con {tabella: "mt_criter_impianti", nome: "impianti termici", campi: ["targa", "libretto_del", "responsabile", "ubicazione"]}
+
+
+procedura manutenzione.criter.terzo_responsabile
+titolo "Assegna o rinnova il terzo responsabile su più impianti"
+descrizione "Scrive in una volta sola ditta, inizio e fine dell'incarico sugli impianti scelti, e la data della comunicazione al catasto."
+pagine "manutenzione.criter#Impianti", manutenzione.criter
+permesso usa
+durata 3
+
+esegui patrimonio.elenco percorso {tabella: "mt_criter_impianti"} parametri {"f.stato": "in esercizio|in allestimento|fermo", per_pagina: 1000, ordina: "sede_id"} come impianti
+se impianti.totale = 0
+  termina "Non c'è ancora nessun impianto termico: registralo o importalo."
+fine
+scegli scelti "Impianti dell'incarico" da impianti.righe etichetta "{{impianti.etichette.sede_id[voce.sede_id]}} – {{se_vuoto(voce.targa, "senza targa")}} {{voce.descrizione}} – ora: {{se_vuoto(voce.terzo_responsabile, "nessun terzo responsabile")}} {{data_it(voce.incarico_al)}}" multiplo obbligatorio
+chiedi ditta testo "Terzo responsabile" obbligatorio massimo 100 predefinito scelti[0].terzo_responsabile
+chiedi dal data "Incarico dal" obbligatorio predefinito oggi()
+chiedi al data "Incarico al" minimo dal
+chiedi comunicato data "Incarico comunicato al catasto il" aiuto "Vuota se non è ancora stato comunicato: AURA lo ricorderà"
+conferma "Scrivo {{ditta}} come terzo responsabile di {{lunghezza(scelti)}} impianti?"
+per ogni i in scelti
+  prova
+    esegui patrimonio.modifica percorso {tabella: "mt_criter_impianti", id_: i.id} corpo {responsabile: "terzo responsabile", terzo_responsabile: ditta, incarico_dal: dal, incarico_al: al, incarico_comunicato: comunicato}
+  se errore
+    avviso "{{se_vuoto(i.targa, "Impianto n. {{i.id}}")}}: {{errore.messaggio}}"
+  fine
+fine
+mostra "Incarico scritto su {{lunghezza(scelti)}} impianti."
+
+
+procedura manutenzione.criter.importa
+titolo "Importa impianti, generatori o controlli da un foglio"
+descrizione "Scegli che cosa importare: AURA dà il foglio giusto, lo ricarica, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.criter#Impianti", "manutenzione.criter#Generatori", "manutenzione.criter#Controlli", manutenzione.criter
+permesso usa
+durata 10
+
+scegli che "Che cosa importi?" da [{tabella: "mt_criter_impianti", nome: "Impianti termici"}, {tabella: "mt_criter_generatori", nome: "Generatori"}, {tabella: "mt_criter_controlli", nome: "Controlli"}] etichetta "{{voce.nome}}" obbligatorio
+mostra "L'ordine giusto è: prima gli impianti, poi i generatori, poi i controlli."
+chiama manutenzione.comune.importa con {tabella: che.tabella, nome: che.nome}
+
+
+procedura manutenzione.criter.generatore
+titolo "Aggiungi un generatore a un impianto termico"
+descrizione "Caldaia, gruppo frigorifero, scambiatore o cogeneratore: AURA ricalcola potenza complessiva e cadenza dei controlli."
+pagine "manutenzione.criter#Generatori", "manutenzione.criter#Impianti"
+permesso usa
+durata 3
+
+apri "manutenzione.criter#Generatori"
+chiama manutenzione.comune.riga con {tabella: "mt_criter_impianti", domanda: "Impianto termico", filtri: {stato: "in esercizio|in allestimento|fermo"}} come impianto
+chiama manutenzione.comune.generatori con {impianto_id: impianto.id}
+
+
+procedura manutenzione.criter.generatore_sostituito
+titolo "Sostituisci un generatore"
+descrizione "Segna dismesso il vecchio, registra il nuovo nello stesso impianto e ricorda gli adempimenti della sostituzione."
+pagine "manutenzione.criter#Generatori"
+permesso usa
+durata 4
+
+chiama manutenzione.comune.generatore come vecchio
+chiama manutenzione.comune.salva con {tabella: "mt_criter_generatori", campi: ["tipo", "descrizione", "fluido", "potenza_kw", "potenza_elettrica_kw", "installato_il", "manutenzione_mesi"], valori: {tipo: vecchio.tipo, fluido: vecchio.fluido, installato_il: oggi(), manutenzione_mesi: vecchio.manutenzione_mesi}, obbligatori: ["potenza_kw", "installato_il"], fissi: {impianto_id: vecchio.impianto_id}, domanda: "Registro il generatore nuovo e segno dismesso quello vecchio?"} come nuovo
+esegui patrimonio.modifica percorso {tabella: "mt_criter_generatori", id_: vecchio.id} corpo {stato: "dismesso"}
+mostra "Generatore sostituito. Ricorda: libretto aggiornato nel catasto (la targa resta la stessa) e controllo di efficienza dopo la sostituzione."
+mostra "Per l'elenco completo delle denunce registra l'intervento in Manutenzione → Nuovi impianti."
+
+
+# Sceglie impianto e generatore in uso → la riga del generatore
+procedura manutenzione.comune.generatore
+titolo "Scelta di un generatore"
+
+chiama manutenzione.comune.riga con {tabella: "mt_criter_impianti", domanda: "Impianto termico", filtri: {stato: "in esercizio|in allestimento|fermo"}} come impianto
+esegui patrimonio.elenco percorso {tabella: "mt_criter_generatori"} parametri {"f.impianto_id": impianto.id, "f.stato": "in esercizio|in allestimento|fermo", per_pagina: 200} come generatori
+se generatori.totale = 0
+  termina "Questo impianto non ha ancora generatori: aggiungili con «Aggiungi un generatore a un impianto termico»."
+fine
+scegli generatore "Generatore" da generatori.righe etichetta "{{voce.tipo}} {{voce.descrizione}} – {{voce.potenza_kw}} kW – prossimo controllo: {{se_vuoto(data_it(voce.prossimo_controllo), "non calcolato")}}" obbligatorio predefinito generatori.righe[0]
+restituisci generatore
+
+
+procedura manutenzione.criter.generatori_controlla
+titolo "Generatori senza potenza, fluido o data"
+descrizione "Elenca i dati che mancano ai generatori e per cui AURA non sa calcolare la cadenza dei controlli."
+pagine "manutenzione.criter#Generatori"
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "mt_criter_generatori"} parametri {"f.stato": "in esercizio|in allestimento|fermo", per_pagina: 1000} come generatori
+imposta elenco = []
+per ogni g in generatori.righe
+  imposta manca = []
+  se vuoto(g.potenza_kw)
+    imposta manca = manca + ["potenza"]
+  fine
+  se vuoto(g.fluido)
+    imposta manca = manca + ["fluido"]
+  fine
+  se vuoto(g.installato_il)
+    imposta manca = manca + ["data di installazione"]
+  fine
+  se non vuoto(g.cadenza_mesi) e vuoto(g.ultimo_controllo)
+    imposta manca = manca + ["ultimo controllo di efficienza"]
+  fine
+  se non vuoto(manca)
+    imposta elenco = elenco + [{impianto: generatori.etichette.impianto_id[g.impianto_id], tipo: g.tipo, descrizione: g.descrizione, manca: unisci(manca)}]
+  fine
+fine
+se vuoto(elenco)
+  termina "Non manca niente: {{generatori.totale}} generatori controllati."
+fine
+tabella ordina(elenco, "impianto") titolo "Generatori da completare" colonne {"Impianto": "impianto", "Tipo": "tipo", "Descrizione": "descrizione", "Manca": "manca"}
+mostra "{{lunghezza(elenco)}} generatori su {{generatori.totale}}."
+
+
+procedura manutenzione.criter.controllo
+titolo "Registra un controllo o una manutenzione"
+descrizione "Scegli il generatore, scrivi data, esito e bollino: AURA sposta la prossima scadenza e dice entro quando trasmetterlo."
+pagine "manutenzione.criter#Controlli", manutenzione.criter, "manutenzione.criter#Generatori"
+permesso usa
+durata 4
+
+apri "manutenzione.criter#Controlli"
+chiama manutenzione.comune.generatore come generatore
+chiama manutenzione.comune.salva con {tabella: "mt_criter_controlli", campi: ["data", "tipo", "esito", "bollino", "impresa", "raccomandazioni", "prescrizioni", "prescrizioni_entro", "trasmesso_il"], valori: {data: oggi(), tipo: "manutenzione ed efficienza energetica", esito: "positivo"}, obbligatori: ["tipo", "esito"], fissi: {generatore_id: generatore.id}, domanda: "Registro il controllo?"} come controllo
+esegui patrimonio.scheda percorso {tabella: "mt_criter_generatori", id_: generatore.id} come dopo
+mostra "Prossimo controllo di efficienza: {{se_vuoto(data_it(dopo.riga.prossimo_controllo), "non dovuto")}}; prossima manutenzione: {{se_vuoto(data_it(dopo.riga.prossima_manutenzione), "non programmata")}}."
+se vuoto(controllo.trasmesso_il) e non vuoto(controllo.trasmettere_entro)
+  avviso "Il rapporto va trasmesso al catasto entro il {{data_it(controllo.trasmettere_entro)}}."
+fine
+
+
+procedura manutenzione.criter.da_trasmettere
+titolo "Rapporti da trasmettere e prescrizioni aperte"
+descrizione "Elenca i controlli non ancora trasmessi al catasto e le prescrizioni da chiudere, con le date."
+pagine "manutenzione.criter#Controlli", manutenzione.criter
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "mt_criter_controlli"} parametri {"f.trasmesso_il": "_vuoto", per_pagina: 1000, ordina: "trasmettere_entro"} come controlli
+imposta elenco = []
+per ogni c in controlli.righe
+  se non vuoto(c.trasmettere_entro)
+    imposta elenco = elenco + [{entro: c.trasmettere_entro, che: "Trasmettere il rapporto", generatore: controlli.etichette.generatore_id[c.generatore_id], data: c.data, impresa: c.impresa}]
+  fine
+fine
+esegui patrimonio.elenco percorso {tabella: "mt_criter_controlli"} parametri {"f.prescrizioni_chiuse": "_vuoto", per_pagina: 1000} come aperti
+per ogni c in aperti.righe
+  se non vuoto(c.prescrizioni)
+    imposta elenco = elenco + [{entro: c.prescrizioni_entro, che: "Chiudere le prescrizioni: {{c.prescrizioni}}", generatore: aperti.etichette.generatore_id[c.generatore_id], data: c.data, impresa: c.impresa}]
+  fine
+fine
+se vuoto(elenco)
+  termina "Nessun rapporto da trasmettere e nessuna prescrizione aperta."
+fine
+tabella ordina(elenco, "entro") titolo "Da trasmettere o chiudere" colonne {"Entro": "{{data_it(voce.entro)}}", "Che cosa": "che", "Generatore": "generatore", "Controllo del": "{{data_it(voce.data)}}", "Impresa": "impresa"}
+
+
+procedura manutenzione.criter.trasmessi
+titolo "Segna i rapporti trasmessi e le prescrizioni chiuse"
+descrizione "Dopo la trasmissione al catasto regionale, scrive la data su tutti i controlli scelti; lo stesso per le prescrizioni risolte."
+pagine "manutenzione.criter#Controlli"
+permesso usa
+durata 2
+
+scegli che "Che cosa segni?" da [{campo: "trasmesso_il", etichetta: "Rapporti trasmessi al catasto"}, {campo: "prescrizioni_chiuse", etichetta: "Prescrizioni chiuse"}] obbligatorio
+imposta righe = []
+imposta nomi = {}
+se che.campo = "trasmesso_il"
+  esegui patrimonio.elenco percorso {tabella: "mt_criter_controlli"} parametri {"f.trasmesso_il": "_vuoto", per_pagina: 1000, ordina: "data"} come controlli
+altrimenti
+  esegui patrimonio.elenco percorso {tabella: "mt_criter_controlli"} parametri {"f.prescrizioni_chiuse": "_vuoto", per_pagina: 1000, ordina: "data"} come controlli
+fine
+per ogni c in controlli.righe
+  se che.campo = "trasmesso_il" o non vuoto(c.prescrizioni)
+    imposta righe = righe + [c]
+  fine
+fine
+se vuoto(righe)
+  termina "Non c'è niente da segnare: {{minuscolo(che.etichetta)}} a posto."
+fine
+scegli scelti "{{che.etichetta}}" da righe etichetta "{{data_it(voce.data)}} – {{controlli.etichette.generatore_id[voce.generatore_id]}} – {{voce.tipo}} {{voce.prescrizioni}}" multiplo obbligatorio
+chiedi quando data "In data" obbligatorio predefinito oggi() massimo oggi()
+imposta fatti = 0
+per ogni c in scelti
+  prova
+    esegui patrimonio.modifica percorso {tabella: "mt_criter_controlli", id_: c.id} corpo {"{{che.campo}}": quando}
+    imposta fatti = fatti + 1
+  se errore
+    avviso "Controllo del {{data_it(c.data)}}: {{errore.messaggio}}"
+  fine
+fine
+mostra "Righe aggiornate: {{fatti}}."
+
+
+# --------------------------------------------------------------------------------------------------------- INAIL
+
+procedura manutenzione.inail.nuova
+titolo "Registra una pratica INAIL (CIVA)"
+descrizione "Denuncia, messa in servizio, prima verifica, cessazione: scrive che cosa riguarda, date e protocollo e archivia la ricevuta."
+pagine "manutenzione.inail#Pratiche CIVA", manutenzione.inail
+permesso usa
+durata 4
+
+apri "manutenzione.inail#Pratiche CIVA"
+scegli stato "La pratica è già stata presentata?" da [{valore: "in corso", etichetta: "Sì, è in corso"}, {valore: "accolta", etichetta: "Sì, ed è conclusa"}, {valore: "da presentare", etichetta: "No, è da presentare"}] valore "valore" obbligatorio
+imposta campi = ["riguarda", "tipo", "oggetto", "matricola", "data", "protocollo", "termine", "codice_impianto"]
+imposta servono = ["data"]
+se stato = "da presentare"
+  imposta campi = ["riguarda", "tipo", "oggetto", "matricola", "termine", "codice_impianto"]
+  imposta servono = []
+altrimenti se stato = "accolta"
+  imposta campi = ["riguarda", "tipo", "oggetto", "matricola", "data", "protocollo", "data_esito", "codice_impianto"]
+fine
+chiama manutenzione.comune.nuovo con {tabella: "mt_inail_pratiche", nome: "la pratica", campi: campi, obbligatori: servono, fissi: {stato: stato}, tipo_documento: "ricevuta"} come pratica
+se non vuoto(pratica.termine)
+  mostra "Termine: {{data_it(pratica.termine)}}."
+fine
+chiama manutenzione.comune.inail_impianti come d
+imposta candidati = []
+per ogni i in filtra(d.impianti, "sede_id", pratica.sede_id)
+  se i.riguarda = pratica.riguarda e vuoto(i.pratica_id)
+    imposta candidati = candidati + [i]
+  fine
+fine
+se non vuoto(candidati)
+  scegli impianti "Quali impianti riguarda?" da candidati etichetta "{{voce.nome}}" multiplo aiuto "Anche più d'uno. Si può fare dopo con «Collega le pratiche INAIL ai loro impianti»"
+  per ogni i in se_vuoto(impianti, [])
+    esegui patrimonio.modifica percorso {tabella: i.tabella, id_: i.id} corpo {pratica_inail_id: pratica.id}
+  fine
+fine
+
+
+procedura manutenzione.inail.scadenze
+titolo "Pratiche INAIL aperte e termini"
+descrizione "Elenca le pratiche da presentare, in corso o da integrare con il termine passato o vicino."
+pagine manutenzione.inail, "manutenzione.inail#Pratiche CIVA"
+permesso mostra
+durata 1
+
+apri "manutenzione.inail"
+chiama manutenzione.comune.scadenze con {tabella: "mt_inail_pratiche", nome: "pratiche INAIL", campo: "termine", cosa: "tipo", filtri: {stato: "da presentare|in corso|integrazione richiesta"}, senza_data: "Pratiche aperte senza un termine"}
+
+
+procedura manutenzione.inail.presenta
+titolo "Presenta le pratiche in attesa, una per una"
+descrizione "Per ogni pratica da presentare mostra i dati da scrivere nel portale CIVA, aspetta che tu l'abbia inviata e registra data, protocollo e ricevuta."
+pagine "manutenzione.inail#Pratiche CIVA", manutenzione.inail
+permesso usa
+durata 10
+
+esegui patrimonio.elenco percorso {tabella: "mt_inail_pratiche"} parametri {"f.stato": "da presentare", per_pagina: 1000, ordina: "termine"} come aperte
+se aperte.totale = 0
+  termina "Nessuna pratica da presentare."
+fine
+scegli scelte "Pratiche da presentare adesso" da aperte.righe etichetta "{{aperte.etichette.sede_id[voce.sede_id]}} – {{voce.tipo}}, {{voce.riguarda}} {{voce.oggetto}}" multiplo obbligatorio
+imposta fatte = 0
+per ogni p in scelte
+  tabella [con(p, {sede: aperte.etichette.sede_id[p.sede_id], padiglione: aperte.etichette.padiglione_id[p.padiglione_id]})] titolo "Dati per il portale" colonne {"Sede": "sede", "Padiglione": "padiglione", "Pratica": "tipo", "Riguarda": "riguarda", "Oggetto": "oggetto", "Matricola": "matricola", "Note": "note"}
+  istruzione "Entra nel portale CIVA dell'INAIL con le tue credenziali, invia la pratica «{{p.tipo}}» e salva la ricevuta. AURA non entra nel portale. Poi torna qui."
+  chiedi inviata si_no "Hai inviato la pratica?" predefinito vero
+  se inviata
+    chiama manutenzione.comune.salva con {tabella: "mt_inail_pratiche", riga_id: p.id, campi: ["data", "protocollo", "termine"], valori: {data: oggi()}, obbligatori: ["data"], fissi: {stato: "in corso"}, domanda: "Segno la pratica come presentata?"}
+    chiama manutenzione.comune.documento con {tabella: "mt_inail_pratiche", riga_id: p.id, tipo: "ricevuta", prima: vero}
+    imposta fatte = fatte + 1
+  fine
+fine
+mostra "Pratiche presentate: {{fatte}} su {{lunghezza(scelte)}}."
+
+
+procedura manutenzione.inail.esito
+titolo "Registra l'esito o un'integrazione richiesta"
+descrizione "Scegli la pratica in corso e scrivi che cosa ha risposto l'INAIL: accolta con la matricola, da integrare con il termine, respinta."
+pagine "manutenzione.inail#Pratiche CIVA", manutenzione.inail
+permesso usa
+durata 2
+
+chiama manutenzione.comune.riga con {tabella: "mt_inail_pratiche", domanda: "Pratica", filtri: {stato: "in corso|integrazione richiesta"}, senza_righe: "Nessuna pratica in corso."} come pratica
+esegui patrimonio.scheda percorso {tabella: "mt_inail_pratiche", id_: pratica.id} come attuale
+scegli esito "Che cosa è successo?" da [
+  {stato: "accolta", campi: ["data_esito", "matricola"], etichetta: "Accolta"},
+  {stato: "integrazione richiesta", campi: ["termine", "note"], etichetta: "Chiedono integrazioni"},
+  {stato: "in corso", campi: ["protocollo", "termine"], etichetta: "Ho mandato le integrazioni"},
+  {stato: "respinta", campi: ["data_esito", "note"], etichetta: "Respinta"},
+  {stato: "annullata", campi: ["data_esito", "note"], etichetta: "Annullata"}] obbligatorio
+imposta proposta = attuale.riga
+se "data_esito" in esito.campi
+  imposta proposta = con(proposta, {data_esito: oggi()})
+fine
+chiama manutenzione.comune.salva con {tabella: "mt_inail_pratiche", riga_id: pratica.id, campi: esito.campi, valori: proposta, fissi: {stato: esito.stato}, domanda: "Segno la pratica «{{esito.stato}}»?"} come dopo
+chiama manutenzione.comune.documento con {tabella: "mt_inail_pratiche", riga_id: pratica.id, tipo: "denuncia o comunicazione", prima: vero}
+
+
+procedura manutenzione.inail.senza_pratica
+titolo "Impianti senza una pratica INAIL"
+descrizione "Controlla uno per uno attrezzature a pressione, apparecchi di sollevamento e impianti di terra: a posto è chi ha la matricola INAIL o una pratica collegata. Il risultato è diviso per sede."
+pagine manutenzione.inail, "manutenzione.inail#Pratiche CIVA", manutenzione.ped, manutenzione.sollevamento, manutenzione.terra
+permesso mostra
+durata 2
+
+chiama manutenzione.comune.inail_impianti come d
+imposta scoperti = filtra(d.impianti, "a_posto", falso)
+se vuoto(scoperti)
+  termina "Ognuno dei {{lunghezza(d.impianti)}} impianti controllati ha una matricola INAIL o una pratica collegata."
+fine
+imposta righe = []
+per ogni s in unici(estrai(ordina(scoperti, "sede"), "sede_id"))
+  imposta suoi = filtra(scoperti, "sede_id", s)
+  imposta libere = filtra(d.pratiche, "sede_id", s)
+  imposta righe = righe + [{sede: suoi[0].sede, quanti: lunghezza(suoi), impianti: unisci(estrai(suoi, "nome"), "; "), libere: unisci(estrai(libere, "nome"), "; ")}]
+fine
+tabella righe titolo "Impianti senza matricola INAIL e senza pratica" colonne {"Sede": "sede", "Impianti": "quanti", "Quali": "impianti", "Pratiche della sede da collegare": "libere"}
+imposta con_libere = 0
+per ogni r in righe
+  se non vuoto(r.libere)
+    imposta con_libere = con_libere + 1
+  fine
+fine
+se con_libere > 0
+  avviso "In {{con_libere}} di queste sedi ci sono pratiche non collegate a nessun impianto: abbinale con «Collega le pratiche INAIL ai loro impianti», poi ripeti il controllo."
+fine
+mostra "{{lunghezza(scoperti)}} impianti da verificare in {{lunghezza(righe)}} sedi, su {{lunghezza(d.impianti)}} controllati. Valuta se la pratica è dovuta: gli impianti esenti si segnano nel loro registro."
+
+
+procedura manutenzione.inail.collega_impianti
+titolo "Collega le pratiche INAIL ai loro impianti"
+descrizione "Prende una per una le pratiche non ancora collegate, propone gli impianti della stessa sede e scrive il collegamento su quelli che scegli."
+pagine manutenzione.inail, "manutenzione.inail#Pratiche CIVA", manutenzione.ped, manutenzione.sollevamento
+permesso usa
+durata 5
+
+chiama manutenzione.comune.inail_impianti come d
+se vuoto(d.pratiche)
+  termina "Nessuna pratica da collegare: quelle di attrezzature a pressione, sollevamento e impianti di terra hanno già il loro impianto."
+fine
+scegli scelte "Pratiche da abbinare adesso" da ordina(d.pratiche, "sede") etichetta "{{voce.sede}} – {{voce.nome}}" multiplo obbligatorio predefinito ordina(d.pratiche, "sede")
+imposta fatti = 0
+imposta senza = []
+per ogni p in scelte
+  imposta candidati = []
+  imposta proposti = []
+  per ogni i in filtra(d.impianti, "sede_id", p.sede_id)
+    se i.riguarda = p.riguarda e vuoto(i.pratica_id)
+      imposta candidati = candidati + [i]
+      se non vuoto(p.codice_impianto) e i.codice_impianto = p.codice_impianto
+        imposta proposti = proposti + [i]
+      fine
+    fine
+  fine
+  se vuoto(candidati)
+    imposta senza = senza + [p]
+  altrimenti
+    se vuoto(proposti) e lunghezza(candidati) = 1
+      imposta proposti = candidati
+    fine
+    scegli impianti "{{p.sede}}: quali impianti riguarda «{{p.nome}}»?" da candidati etichetta "{{voce.nome}}" multiplo predefinito proposti aiuto "Anche più d'uno. Nessuna scelta: la pratica resta da collegare"
+    per ogni i in se_vuoto(impianti, [])
+      esegui patrimonio.modifica percorso {tabella: i.tabella, id_: i.id} corpo {pratica_inail_id: p.id}
+      imposta fatti = fatti + 1
+      # non si ripropone per la pratica dopo
+      imposta resto = []
+      per ogni x in d.impianti
+        se x.tabella = i.tabella e x.id = i.id
+          imposta x = con(x, {pratica_id: p.id})
+        fine
+        imposta resto = resto + [x]
+      fine
+      imposta d = con(d, {impianti: resto})
+    fine
+  fine
+fine
+se non vuoto(senza)
+  tabella senza titolo "Pratiche senza un impianto libero nella loro sede" colonne {"Sede": "sede", "Pratica": "nome"}
+  avviso "Per queste manca l'impianto nel registro: aggiungilo in PED, Sollevamento o Impianti di terra, poi ripeti."
+fine
+mostra "Impianti collegati alla loro pratica: {{fatti}}."
+
+
+# Impianti da denunciare all'INAIL, uno per riga, con «a_posto», e le pratiche valide che non hanno ancora un impianto.
+procedura manutenzione.comune.inail_impianti
+titolo "Impianti e pratiche INAIL"
+
+esegui patrimonio.elenco percorso {tabella: "mt_inail_pratiche"} parametri {"f.stato": "da presentare|in corso|integrazione richiesta|accolta", per_pagina: 1000} come pratiche
+imposta valide = estrai(pratiche.righe, "id")
+imposta impianti = []
+imposta usate = []
+imposta letti = []
+per ogni registro in [
+  {tabella: "mt_ped", nome: "Attrezzatura a pressione", riguarda: "attrezzatura a pressione"},
+  {tabella: "mt_sollevamento", nome: "Apparecchio di sollevamento", riguarda: "apparecchio di sollevamento"},
+  {tabella: "mt_terra", nome: "Impianto di terra", riguarda: "impianto di messa a terra"}]
+  prova
+    esegui patrimonio.elenco percorso {tabella: registro.tabella} parametri {per_pagina: 1000} come righe
+    imposta letti = letti + [registro.riguarda]
+    per ogni r in righe.righe
+      se non vuoto(r.pratica_inail_id)
+        imposta usate = usate + [r.pratica_inail_id]
+      fine
+      # niente per dismessi, esclusi, azionati a mano e portate fino a 200 kg
+      imposta esente = r.esclusa = vero o r.manuale = vero o (registro.tabella = "mt_sollevamento" e r.portata_kg <= 200)
+      se r.stato in ["in esercizio", "in allestimento", "fermo"] e non esente
+        imposta impianti = impianti + [{tabella: registro.tabella, id: r.id, riguarda: registro.riguarda, sede_id: r.sede_id, sede: righe.etichette.sede_id[testo(r.sede_id)], codice_impianto: r.codice_impianto, pratica_id: se_vuoto(trova(pratiche.righe, "id", r.pratica_inail_id).id, nullo), a_posto: non vuoto(r.matricola_inail) o r.pratica_inail_id in valide, nome: spazi("{{registro.nome}} n. {{r.id}} {{r.tipo}} {{r.codice_impianto}} {{r.descrizione}} {{r.ubicazione}}")}]
+      fine
+    fine
+  se errore
+    avviso "Non controllato ({{registro.nome}}): {{errore.messaggio}}"
+  fine
+fine
+imposta libere = []
+per ogni p in pratiche.righe
+  se p.riguarda in letti e non (p.id in usate)
+    imposta libere = libere + [{id: p.id, sede_id: p.sede_id, sede: pratiche.etichette.sede_id[testo(p.sede_id)], riguarda: p.riguarda, codice_impianto: p.codice_impianto, nome: spazi("{{p.tipo}}, {{p.riguarda}} {{p.oggetto}} {{p.matricola}} {{data_it(p.data)}}")}]
+  fine
+fine
+restituisci {impianti: impianti, pratiche: libere}
+
+
+procedura manutenzione.inail.importa
+titolo "Importa o aggiorna le pratiche INAIL da un foglio"
+descrizione "Dà il foglio con i dati di oggi o vuoto, lo ricarica, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.inail#Pratiche CIVA", manutenzione.inail
+permesso usa
+durata 10
+
+chiama manutenzione.comune.importa con {tabella: "mt_inail_pratiche", nome: "Pratiche INAIL"}
+
+
+procedura manutenzione.inail.collega
+titolo "Collega alla pratica i file già in cartella"
+descrizione "Apre la cartella dell'ambito, fa scegliere denunce, ricevute e libretti e li collega alla pratica senza copiarli."
+pagine "manutenzione.inail#Documenti", manutenzione.inail
+permesso usa
+durata 4
+
+chiama manutenzione.comune.collega con {tabella: "mt_inail_pratiche", domanda: "Pratica", tipo: "denuncia o comunicazione"}
+
+
+procedura manutenzione.inail.documento
+titolo "Carica un documento di una pratica"
+descrizione "Archivia ricevuta, denuncia o libretto matricolare e lo collega alla pratica."
+pagine "manutenzione.inail#Documenti", "manutenzione.inail#Pratiche CIVA"
+permesso usa
+durata 3
+
+chiama manutenzione.comune.riga con {tabella: "mt_inail_pratiche", domanda: "Pratica"} come riga
+chiama manutenzione.comune.documento con {tabella: "mt_inail_pratiche", riga_id: riga.id, tipo: "ricevuta"}
+
+
+procedura manutenzione.inail.cartelle
+titolo "Confronta la cartella INAIL con le pratiche"
+descrizione "Trova le sedi con documenti INAIL in cartella ma nessuna pratica nel registro, e le cartelle senza il codice della sede."
+pagine "manutenzione.inail#Documenti"
+permesso mostra
+durata 2
+
+chiama manutenzione.comune.cartelle con {materia: "inail", tabella: "mt_inail_pratiche", nome: "pratiche INAIL"}

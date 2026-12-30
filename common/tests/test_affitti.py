@@ -127,6 +127,14 @@ class SulDatabase(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(A.da_recuperare(d)[0]["resta"], D(300))
         self.assertIn("Canone sotto mercato", {i["controllo"] for i in A.indagini(d)})
 
+    async def test_comodato_fuori_dal_confronto(self):
+        stima = M.Stima(sede_id=9, data=date(2025, 1, 1), metodo="Perizia interna", valore=D(200000), canone=D(15000))
+        d = await self.dati(attiva(tipo=M.COMODATO, canone_annuo=None), stima)
+        x = next(i for i in A.immobili(d) if i["id"] == 9)
+        self.assertEqual((x["stato"], x["scostamento"], x["mercato"]), ("in comodato", None, D(15000)))
+        self.assertIn("nullo per titolo", x["nota"])
+        self.assertNotIn("Canone sotto mercato", {i["controllo"] for i in A.indagini(d)})
+
     async def test_asta(self):
         d = await self.dati(
             M.Asta(id=1, oggetto="Alloggio", sede_id=9, stato="Pubblicata", base=D(100), pubblicazione=date(2026, 12, 20), termine_offerte=date(2026, 12, 30)),

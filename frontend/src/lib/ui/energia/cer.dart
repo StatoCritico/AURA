@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../api/api_client.dart';
+import '../comune/avviso_costruzione.dart';
 import '../comuni.dart';
 import '../patrimonio/pagina_tabella.dart';
 import '../scarica_tabella.dart';
@@ -86,6 +87,7 @@ class QuadroCer extends StatelessWidget {
               }),
               aggiorna,
             ]),
+            AvvisoCostruzione(dati['in_costruzione']),
             for (final a in (dati['avvisi'] as List).cast<String>())
               Row(children: [
                 Icon(Icons.warning_amber_outlined, size: 18, color: Colors.orange.shade800),

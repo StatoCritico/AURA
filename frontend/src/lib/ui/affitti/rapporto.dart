@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
+import '../comune/avviso_costruzione.dart';
 import '../comune/tabella_lettura.dart';
 import '../comuni.dart';
 import '../scarica_tabella.dart';
@@ -138,7 +139,10 @@ class _RapportoState extends State<Rapporto> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-              child: Text('${d['messaggio']}', style: Theme.of(context).textTheme.bodySmall),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${d['messaggio']}', style: Theme.of(context).textTheme.bodySmall),
+                AvvisoCostruzione(d['in_costruzione']),
+              ]),
             ),
             const Divider(height: 1),
             Expanded(

@@ -21,6 +21,7 @@ I file di altri si toccano solo con aggiunte piccole e indispensabili. Router, s
 registrati (scheletri): si riempiono, non si rinominano.
 
 ## Accordi fra i lavori
+- **Commento per e-mail** (30/12/2026): `POST /segnalazioni/<id>/commenti/<commento>/email`, solo l'autore; senza `conferma` è l'anteprima. Non è un avviso: parte anche a chi li ha spenti, e lascia `campo = email` nello storico.
 - **Avvisi** (C): `common/bim/avvisi.py`, `async accoda(db, *, ente_id, destinatari: list[str] (User.id), tipo, titolo, testo, scheda=None, oggetto_id=None) -> int`, senza commit;
   li manda il worker. B e gli altri la chiamano; finché C non ha finito c'è uno scheletro che non manda niente.
 - **Coordinamento** (A): `async avvia_matrice(db, *, ente_id, matrice_id, versioni=None, cambiate_da=None, origine="utente", creato_da=None) -> list[str]` (id delle

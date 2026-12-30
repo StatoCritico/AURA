@@ -1,0 +1,41 @@
+# Sottoschede di Trasparenza: BarraSchede dentro Verifiche ANAC, Anticorruzione e Performance.
+# «Relazioni», «PIAO», «Relazione» e «Radici» si vedono solo con il ruolo o il modulo adatto.
+# Non sono sottoschede (sono viste della stessa scheda): Catalogo (Attività, Rischi, Misure, Procedimenti), Monitoraggio
+# (Da dichiarare, Dichiarazioni, Cruscotto), l'anno negli Obiettivi, i filtri di Contratti pubblicati.
+sottopagine:
+  - pagina: "trasparenza.verifiche_anac#Analisi"
+    file: trasparenza/trasparenza_page.dart
+  - pagina: "trasparenza.verifiche_anac#Schede"
+    file: trasparenza/trasparenza_page.dart
+  - pagina: "trasparenza.verifiche_anac#Risultati"
+    file: trasparenza/trasparenza_page.dart
+  - pagina: "trasparenza.verifiche_anac#Analisi avviate"
+    file: trasparenza/trasparenza_page.dart
+  - pagina: "trasparenza.verifiche_anac#Procedimenti"
+    file: trasparenza/trasparenza_page.dart
+  - pagina: "trasparenza.anticorruzione#Mappatura"
+    file: anticorruzione/anticorruzione_page.dart
+  - pagina: "trasparenza.anticorruzione#Elenco"
+    file: anticorruzione/anticorruzione_page.dart
+  - pagina: "trasparenza.anticorruzione#Catalogo"
+    file: anticorruzione/anticorruzione_page.dart
+  - pagina: "trasparenza.anticorruzione#Proposte"
+    file: anticorruzione/anticorruzione_page.dart
+  - pagina: "trasparenza.anticorruzione#Monitoraggio"
+    file: anticorruzione/anticorruzione_page.dart
+  - pagina: "trasparenza.anticorruzione#Riepilogo"
+    file: anticorruzione/anticorruzione_page.dart
+  - pagina: "trasparenza.anticorruzione#Relazioni"
+    file: anticorruzione/anticorruzione_page.dart
+  - pagina: "trasparenza.performance#Obiettivi"
+    file: performance/performance_page.dart
+  - pagina: "trasparenza.performance#Proposte"
+    file: performance/performance_page.dart
+  - pagina: "trasparenza.performance#Riepilogo"
+    file: performance/performance_page.dart
+  - pagina: "trasparenza.performance#Radici"
+    file: performance/performance_page.dart
+  - pagina: "trasparenza.performance#PIAO"
+    file: performance/performance_page.dart
+  - pagina: "trasparenza.performance#Relazione"
+    file: performance/performance_page.dart

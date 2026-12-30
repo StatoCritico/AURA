@@ -8,6 +8,7 @@ from deps import db_dati, richiede_ente_dati
 from flask import Blueprint
 
 from common.manutenzione import emissioni
+from common.patrimonio.in_costruzione import esclusioni
 
 bp = Blueprint("manutenzione_ambiente", __name__, url_prefix="/api/v1/manutenzione")
 
@@ -17,4 +18,5 @@ bp = Blueprint("manutenzione_ambiente", __name__, url_prefix="/api/v1/manutenzio
 async def emissioni_riepilogo():
     """Impianti di combustione per sede, potenza sommata e aggregazioni da valutare."""
     richiede_ente_dati()
-    return {"sedi": await emissioni.riepilogo(db_dati())}
+    es = await esclusioni(db_dati())
+    return {"sedi": await emissioni.riepilogo(db_dati(), es), "in_costruzione": es.come_dict()}

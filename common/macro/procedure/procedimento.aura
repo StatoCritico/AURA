@@ -1,0 +1,591 @@
+# Procedimento → Quadro economico, Collegamenti, Fasi, Attività.
+
+procedura procedimento.quadro.da_foglio
+titolo "Crea un quadro economico da Excel"
+descrizione "Ti dà il modello da compilare (o legge il foglio che hai già), mostra voci e totali e crea il quadro, con o senza contratto."
+pagine procedimento.quadro, procedimento
+permesso usa
+durata 6
+
+scegli tipo "Tipo di quadro" da [{codice: "lavori", nome: "Lavori"}, {codice: "servizi_forniture", nome: "Servizi e forniture"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "lavori"
+chiedi pronto si_no "Hai già il foglio compilato?" predefinito vero
+se non pronto
+  esegui contabilita_fatture.modello_quadro parametri {tipo: tipo} come modello
+  scarica modello
+  istruzione "Compila importi e aliquote IVA nel modello, senza cambiare i codici delle voci, e salvalo."
+fine
+carica foglio "Il foglio del quadro economico" tipi "xlsx" obbligatorio
+esegui contabilita_fatture.leggi_foglio file {file: foglio} come letto
+tabella letto.voci titolo "Voci lette" colonne {"Codice": "codice", "Voce": "descrizione", "Importo €": "{{euro(voce.importo)}}", "IVA %": "aliquota_iva"}
+per ogni a in letto.avvisi
+  avviso "{{a}}"
+fine
+mostra "Imponibile {{euro(letto.totali.imponibile)}}, IVA {{euro(letto.totali.iva)}}, totale {{euro(letto.totali.totale)}}. Voci senza importo: {{letto.totali.senza_importo}}."
+chiedi del_contratto si_no "C'è già il contratto?" predefinito falso aiuto "No: il quadro si scrive prima dell'appalto e si collega dopo"
+scegli fase "A che punto è?" da [{codice: "iniziale", nome: "Iniziale (progetto o richiesta)"}, {codice: "affidamento", nome: "Dopo l'affidamento"}, {codice: "variante", nome: "Variante"}, {codice: "assestato", nome: "Assestato o finale"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "iniziale"
+chiedi atto testo "Atto di approvazione" massimo 255 aiuto "Numero e data, se c'è"
+chiedi giorno data "Data del quadro" predefinito oggi()
+se del_contratto
+  chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+  esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+  se vuoto(trovati.contratti)
+    termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+  fine
+  scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+  conferma "Aggiungo il quadro al contratto {{contratto.codice}}? Diventa la versione vigente."
+  esegui contabilita_fatture.nuovo_quadro percorso {contratto_id: contratto.id} corpo {tipo: tipo, fase: fase, data: giorno, atto: atto, voci: letto.voci} come quadro
+altrimenti
+  chiedi oggetto testo "Oggetto dell'intervento" obbligatorio massimo 255
+  chiedi cup testo "CUP" formato "^[A-Za-z][0-9]{2}[A-Za-z][0-9]{11}$" aiuto "Facoltativo, 15 caratteri"
+  esegui contabilita_fatture.nuovo_libero corpo {tipo: tipo, fase: fase, data: giorno, atto: atto, oggetto: oggetto, cup: cup, voci: letto.voci} come quadro
+fine
+apri "procedimento.quadro"
+mostra "Quadro «{{quadro.nome}}» creato: totale {{euro(quadro.totali.totale)}}."
+
+
+procedura procedimento.quadro.guidato
+titolo "Scrivi un quadro economico voce per voce"
+descrizione "Fa scegliere le voci che servono, chiede importo e IVA di ognuna e crea il quadro con i totali."
+pagine procedimento.quadro
+permesso usa
+durata 6
+
+scegli tipo "Tipo di quadro" da [{codice: "lavori", nome: "Lavori"}, {codice: "servizi_forniture", nome: "Servizi e forniture"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "lavori"
+chiedi oggetto testo "Oggetto dell'intervento" obbligatorio massimo 255
+esegui contabilita_fatture.modello_quadro parametri {tipo: tipo} come modello
+esegui contabilita_fatture.leggi_foglio file {file: modello} come vuoto_letto
+scegli scelte "Quali voci servono?" da vuoto_letto.voci etichetta "{{voce.codice}} {{voce.descrizione}}" multiplo obbligatorio aiuto "Le altre restano nel quadro senza importo: si possono compilare dopo"
+imposta voci = []
+per ogni v in vuoto_letto.voci
+  se contiene(estrai(scelte, "codice"), v.codice)
+    chiedi importo numero "{{v.codice}} {{v.descrizione}}: importo senza IVA" obbligatorio minimo 0
+    chiedi aliquota numero "{{v.codice}}: IVA %" minimo 0 massimo 100 predefinito se_vuoto(v.aliquota_iva, 22) aiuto "0 se la voce non ha IVA"
+    imposta voci = voci + [con(v, {importo: importo, aliquota_iva: aliquota})]
+  altrimenti
+    imposta voci = voci + [v]
+  fine
+fine
+imposta pieni = []
+per ogni v in voci
+  se non vuoto(v.importo)
+    imposta pieni = pieni + [v]
+  fine
+fine
+tabella pieni titolo "Quadro economico" colonne {"Codice": "codice", "Voce": "descrizione", "Importo €": "{{euro(voce.importo)}}", "IVA %": "aliquota_iva"}
+conferma "Creo il quadro «{{oggetto}}», imponibile {{euro(somma(pieni, "importo"))}}?"
+esegui contabilita_fatture.nuovo_libero corpo {tipo: tipo, fase: "iniziale", data: oggi(), oggetto: oggetto, voci: voci} come quadro
+apri "procedimento.quadro"
+mostra "Quadro creato, totale con IVA {{euro(quadro.totali.totale)}}. Quando c'è il contratto usa «Collega un quadro al contratto»."
+
+
+procedura procedimento.quadro.collega
+titolo "Collega un quadro al contratto"
+descrizione "Prende un quadro scritto prima dell'appalto e lo mette fra le versioni del contratto."
+pagine procedimento.quadro, procedimento
+permesso usa
+durata 2
+
+esegui contabilita_fatture.quadri_liberi come liberi
+se vuoto(liberi.quadri)
+  termina "Tutti i quadri sono già collegati a un contratto."
+fine
+scegli quadro "Quale quadro?" da liberi.quadri etichetta "{{voce.oggetto}} – {{euro(voce.totali.totale)}}" obbligatorio
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+conferma "Collego «{{quadro.oggetto}}» al contratto {{contratto.codice}}? Non torna più fra i quadri liberi."
+esegui contabilita_fatture.collega_quadro percorso {quadro_id: quadro.id} corpo {contratto_id: contratto.id} come messo
+se messo.vigente
+  mostra "È la versione vigente del contratto {{contratto.codice}}."
+altrimenti
+  avviso "Il contratto ha già un quadro vigente: questo è la versione {{messo.versione}}, da confrontare."
+fine
+apri "procedimento.quadro"
+
+
+procedura procedimento.quadro.variante
+titolo "Aggiorna il quadro per una variante"
+descrizione "Copia la versione vigente, chiede le voci che cambiano e mostra prima e dopo: la versione di prima resta."
+pagine procedimento.quadro
+permesso usa
+durata 4
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui contabilita_fatture.scheda_contratto percorso {contratto_id: contratto.id} come scheda
+imposta vigente = trova(scheda.quadri, "vigente", vero)
+se vuoto(vigente)
+  termina "Il contratto non ha ancora un quadro: usa «Crea un quadro economico da Excel»."
+fine
+scegli fase "Che versione è?" da [{codice: "variante", nome: "Variante"}, {codice: "affidamento", nome: "Dopo l'affidamento"}, {codice: "assestato", nome: "Assestato o finale"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "variante"
+chiedi atto testo "Atto di approvazione" massimo 255 aiuto "Numero e data"
+chiedi giorno data "Data" predefinito oggi()
+scegli cambiate "Quali voci cambiano?" da vigente.voci etichetta "{{voce.codice}} {{voce.descrizione}}: {{euro(voce.importo)}}" multiplo obbligatorio
+imposta voci = []
+imposta diff = []
+per ogni v in vigente.voci
+  se contiene(estrai(cambiate, "codice"), v.codice)
+    chiedi importo numero "{{v.codice}} {{v.descrizione}}: importo nuovo, senza IVA" obbligatorio predefinito numero(v.importo)
+    imposta voci = voci + [con(v, {importo: importo})]
+    imposta diff = diff + [{codice: v.codice, voce: v.descrizione, prima: v.importo, dopo: importo, differenza: importo - se_vuoto(numero(v.importo), 0)}]
+  altrimenti
+    imposta voci = voci + [v]
+  fine
+fine
+tabella diff titolo "Che cosa cambia" colonne {"Codice": "codice", "Voce": "voce", "Prima €": "{{euro(voce.prima)}}", "Dopo €": "{{euro(voce.dopo)}}", "Differenza €": "{{euro(voce.differenza)}}"}
+conferma "Creo la versione nuova? Differenza {{euro(somma(diff, "differenza"))}} senza IVA. Diventa quella vigente."
+esegui contabilita_fatture.nuovo_quadro percorso {contratto_id: contratto.id} corpo {tipo: vigente.tipo, fase: fase, data: giorno, atto: atto, voci: voci} come nuovo
+apri "procedimento.quadro"
+mostra "Versione {{nuovo.versione}} «{{nuovo.nome}}» creata: totale {{euro(nuovo.totali.totale)}}, prima {{euro(vigente.totali.totale)}}."
+
+
+procedura procedimento.quadro.aggiorna_da_foglio
+titolo "Correggi un quadro con Excel"
+descrizione "Scarica il quadro, lo rilegge dopo le tue modifiche, mostra le differenze e le applica se confermi."
+pagine procedimento.quadro
+permesso usa
+durata 5
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui contabilita_fatture.scheda_contratto percorso {contratto_id: contratto.id} come scheda
+se vuoto(scheda.quadri)
+  termina "Il contratto non ha ancora un quadro economico."
+fine
+scegli quadro "Quale versione?" da scheda.quadri etichetta "Versione {{voce.versione}} – {{voce.nome}}, {{euro(voce.totali.totale)}}" obbligatorio predefinito trova(scheda.quadri, "vigente", vero)
+esegui contabilita_fatture.esporta_quadro percorso {quadro_id: quadro.id} parametri {formato: "xlsx"} come foglio
+scarica foglio
+istruzione "Modifica importi e aliquote nel foglio, senza cambiare i codici, e salvalo."
+carica modificato "Il foglio modificato" tipi "xlsx" obbligatorio
+esegui contabilita_fatture.importa_quadro percorso {quadro_id: quadro.id} file {file: modificato} come prova_foglio
+imposta diff = []
+per ogni v in prova_foglio.confronto
+  se non vuoto(v.differenza) e numero(v.differenza) != 0
+    imposta diff = diff + [v]
+  fine
+fine
+per ogni a in prova_foglio.avvisi
+  avviso "{{a}}"
+fine
+se vuoto(diff)
+  termina "Gli importi sono uguali: non c'è niente da aggiornare."
+fine
+tabella diff titolo "Che cosa cambia" colonne {"Codice": "codice", "Voce": "descrizione", "Prima €": "{{euro(voce.prima)}}", "Dopo €": "{{euro(voce.dopo)}}", "Differenza €": "{{euro(voce.differenza)}}"}
+esegui contabilita_fatture.importa_quadro percorso {quadro_id: quadro.id} modulo {conferma: 1} file {file: modificato} come fatto
+apri "procedimento.quadro"
+mostra "Quadro aggiornato: totale {{euro(fatto.totali.totale)}}."
+
+
+procedura procedimento.quadro.stampa
+titolo "Prepara il quadro da allegare a un atto"
+descrizione "Scarica il quadro in PDF, Excel o OpenDocument, anche con le differenze dalla versione precedente."
+pagine procedimento.quadro
+permesso usa
+durata 1
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui contabilita_fatture.scheda_contratto percorso {contratto_id: contratto.id} come scheda
+se vuoto(scheda.quadri)
+  termina "Il contratto non ha ancora un quadro economico."
+fine
+scegli quadro "Quale versione?" da scheda.quadri etichetta "Versione {{voce.versione}} – {{voce.nome}}, {{euro(voce.totali.totale)}}" obbligatorio predefinito trova(scheda.quadri, "vigente", vero)
+se quadro.totali.senza_importo > 0
+  avviso "{{quadro.totali.senza_importo}} voci sono senza importo."
+fine
+imposta confronto = falso
+se quadro.versione > 1
+  chiedi confronto si_no "Aggiungo le differenze dalla versione precedente?" predefinito vero
+fine
+scegli formato "Formato" da ["pdf", "xlsx", "ods"] obbligatorio predefinito "pdf"
+esegui contabilita_fatture.esporta_quadro percorso {quadro_id: quadro.id} parametri {formato: formato, confronto: confronto} come documento
+scarica documento
+
+
+procedura procedimento.collegamenti.ruoli
+titolo "Completa i ruoli di un contratto di lavori"
+descrizione "Mostra quali incarichi servono (direttore dei lavori, coordinatori, collaudatore…) e chiede chi manca, proponendo gli incarichi con lo stesso CUP."
+pagine procedimento.collegamenti, procedimento
+permesso usa
+durata 4
+
+esegui procedimento.contratti come contratti
+se vuoto(contratti)
+  termina "Non ci sono contratti: si registrano in Contratti."
+fine
+scegli contratto "Contratto" da contratti etichetta "{{voce.etichetta}}" obbligatorio aiuto "Si cerca per codice, oggetto o parole"
+esegui procedimento.collegamenti percorso {contratto_id: contratto.id} come c
+se non c.lavori
+  termina "{{contratto.etichetta}} non è un contratto di lavori: i ruoli si collegano dal contratto dei lavori."
+fine
+tabella c.ruoli titolo "Ruoli" colonne {"Ruolo": "nome", "Serve?": "{{voce.regola.esito}}", "Perché": "{{voce.regola.motivo}}", "Chi": "{{se_vuoto(unisci(estrai(voce.incarichi, "nome"), ", "), se_vuoto(voce.nel_contratto, ""))}}"}
+imposta mancano = []
+per ogni r in c.ruoli
+  se r.regola.esito = "NECESSARIA" e vuoto(r.incarichi)
+    imposta mancano = mancano + [r]
+  fine
+fine
+se vuoto(mancano)
+  termina "I ruoli necessari sono tutti coperti."
+fine
+esegui procedimento.candidati percorso {contratto_id: contratto.id} come candidati
+imposta fatti = 0
+per ogni r in mancano
+  mostra "{{r.nome}}: {{r.regola.motivo}} ({{r.regola.riferimento}})."
+  scegli modo "Chi fa «{{r.nome}}»?" da [{codice: "incarico", nome: "Un professionista o una società con un contratto"}, {codice: "interno", nome: "Un dipendente"}, {codice: "dopo", nome: "Non lo so ancora"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "dopo"
+  se modo != "dopo"
+    imposta incarico = nullo
+    imposta persona = nullo
+    se modo = "incarico"
+      scegli incarico "Quale incarico?" da candidati valore "id" etichetta "{{voce.codice}} – {{voce.oggetto}} ({{voce.operatore}})" aiuto "Per primi quelli con lo stesso CUP"
+    altrimenti
+      chiedi persona testo "Nome e cognome" obbligatorio massimo 100
+    fine
+    se non vuoto(incarico) o non vuoto(persona)
+      chiedi inizio data "Dal" aiuto "Data della nomina, se la sai"
+      prova
+        esegui procedimento.collega percorso {contratto_id: contratto.id} corpo {tipo_ruolo: r.nome, contratto_id: incarico, collega: persona, data_inizio: inizio} come c
+        imposta fatti = fatti + 1
+      se errore
+        avviso "{{r.nome}} non collegato: {{errore.messaggio}}"
+      fine
+    fine
+  fine
+fine
+apri "procedimento.collegamenti"
+mostra "{{fatti}} ruoli collegati su {{lunghezza(mancano)}} che mancavano."
+
+
+procedura procedimento.collegamenti.scoperti
+titolo "Quali contratti di lavori hanno ruoli scoperti"
+descrizione "Controlla tutti i contratti di lavori in corso ed elenca i ruoli obbligatori senza un nome."
+pagine procedimento.collegamenti, procedimento
+permesso mostra
+durata 3
+
+esegui procedimento.contratti come contratti
+imposta righe = []
+imposta lavori = 0
+per ogni k in contratti
+  se k.stato != "chiusura" e k.stato != "revoca"
+    esegui procedimento.collegamenti percorso {contratto_id: k.id} come c
+    se c.lavori
+      imposta lavori = lavori + 1
+      imposta nomi = []
+      per ogni r in c.ruoli
+        se r.regola.esito = "NECESSARIA" e vuoto(r.incarichi) e vuoto(r.nel_contratto)
+          imposta nomi = nomi + [r.nome]
+        fine
+      fine
+      se non vuoto(nomi)
+        imposta righe = righe + [{contratto: k.etichetta, stato: k.stato, manca: unisci(nomi, ", ")}]
+      fine
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun ruolo scoperto nei {{lavori}} contratti di lavori in corso."
+fine
+tabella righe titolo "Ruoli da coprire" colonne {"Contratto": "contratto", "Fase": "stato", "Ruoli che mancano": "manca"}
+apri "procedimento.collegamenti"
+mostra "{{lunghezza(righe)}} contratti su {{lavori}}. Per completarne uno usa «Completa i ruoli di un contratto di lavori»."
+
+
+procedura procedimento.collegamenti.stesso_cup
+titolo "Collega gli incarichi con lo stesso CUP"
+descrizione "Trova incarichi e servizi con il CUP dei lavori, non ancora collegati, e chiede solo il ruolo di ognuno."
+pagine procedimento.collegamenti
+permesso usa
+durata 2
+
+esegui procedimento.contratti come contratti
+se vuoto(contratti)
+  termina "Non ci sono contratti: si registrano in Contratti."
+fine
+scegli contratto "Contratto" da contratti etichetta "{{voce.etichetta}}" obbligatorio aiuto "Si cerca per codice, oggetto o parole"
+esegui procedimento.collegamenti percorso {contratto_id: contratto.id} come c
+se non c.lavori
+  termina "Scegli il contratto dei lavori: gli incarichi si collegano da lì."
+fine
+imposta gia = []
+per ogni r in c.ruoli
+  imposta gia = gia + estrai(r.incarichi, "contratto_id")
+fine
+esegui procedimento.candidati percorso {contratto_id: contratto.id} come candidati
+imposta nuovi = []
+per ogni x in candidati
+  se x.stesso_cup e non contiene(gia, x.id)
+    imposta nuovi = nuovi + [x]
+  fine
+fine
+se vuoto(nuovi)
+  termina "Nessun altro incarico con lo stesso CUP. Controlla che il CUP sia scritto in tutti i contratti."
+fine
+scegli scelti "Quali collego?" da nuovi etichetta "{{voce.codice}} – {{voce.oggetto}} ({{voce.operatore}}), {{euro(voce.importo)}}" multiplo obbligatorio predefinito nuovi
+imposta fatti = 0
+per ogni x in scelti
+  scegli ruolo "Ruolo di {{x.codice}} ({{x.operatore}})" da c.tipi aiuto "Vuoto: lo salto"
+  se non vuoto(ruolo)
+    esegui procedimento.collega percorso {contratto_id: contratto.id} corpo {tipo_ruolo: ruolo, contratto_id: x.id} come c
+    imposta fatti = fatti + 1
+  fine
+fine
+apri "procedimento.collegamenti"
+mostra "{{fatti}} incarichi collegati."
+
+
+procedura procedimento.fasi.manca
+titolo "Che cosa manca a un contratto"
+descrizione "Elenca le fasi necessarie saltate o ancora da fare, con la norma e la cartella dove va il documento."
+pagine procedimento.fasi, procedimento.attivita, procedimento
+permesso mostra
+durata 1
+
+esegui procedimento.contratti come contratti
+se vuoto(contratti)
+  termina "Non ci sono contratti: si registrano in Contratti."
+fine
+scegli contratto "Contratto" da contratti etichetta "{{voce.etichetta}}" obbligatorio aiuto "Si cerca per codice, oggetto o parole"
+esegui procedimento.fasi percorso {contratto_id: contratto.id} come p
+per ogni a in p.avvisi
+  avviso "{{a}}"
+fine
+imposta righe = []
+per ogni f in p.fasi
+  se f.stato = "SALTATA" o f.stato = "DA_FARE"
+    imposta che = "Da fare"
+    se f.stato = "SALTATA"
+      imposta che = "Saltata: le fasi dopo sono già avviate"
+    fine
+    imposta righe = righe + [{fase: "{{f.codice}} {{f.nome}}", che: che, perche: f.regola.motivo, norma: f.regola.riferimento, cartella: f.cartella}]
+  fine
+fine
+se vuoto(righe)
+  termina "Tutte le {{p.riepilogo.necessarie}} fasi necessarie hanno i loro documenti."
+fine
+tabella righe titolo "Fasi senza documenti" colonne {"Fase": "fase", "Situazione": "che", "Perché serve": "perche", "Norma": "norma", "Cartella": "cartella"}
+apri "procedimento.fasi"
+mostra "Necessarie {{p.riepilogo.necessarie}}, fatte {{p.riepilogo.necessarie_fatte}}, saltate {{p.riepilogo.saltata}}. «Saltata» vuol dire che in cartella non c'è il documento: può essere altrove."
+
+
+procedura procedimento.fasi.sistema_saltate
+titolo "Sistema le fasi saltate"
+descrizione "Passa una per una le fasi saltate: la segni fatta altrove, non necessaria con il motivo, o la lasci da fare."
+pagine procedimento.fasi
+permesso usa
+durata 4
+
+esegui procedimento.contratti come contratti
+se vuoto(contratti)
+  termina "Non ci sono contratti: si registrano in Contratti."
+fine
+scegli contratto "Contratto" da contratti etichetta "{{voce.etichetta}}" obbligatorio aiuto "Si cerca per codice, oggetto o parole"
+esegui procedimento.fasi percorso {contratto_id: contratto.id} come p
+imposta saltate = filtra(p.fasi, "stato", "SALTATA")
+se vuoto(saltate)
+  termina "Nessuna fase saltata."
+fine
+imposta fatte = 0
+per ogni f in saltate
+  mostra "{{f.codice}} {{f.nome}}: {{f.regola.motivo}} {{f.regola.riferimento}}"
+  scegli esito "Che cosa è successo?" da [{codice: "dopo", nome: "La lascio così"}, {codice: "fatta", nome: "È stata fatta, il documento è altrove"}, {codice: "no", nome: "Non è necessaria"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "dopo"
+  se esito != "dopo"
+    chiedi motivo testo "Motivo" obbligatorio massimo 1000 aiuto "Resta agli atti del procedimento: scrivi dove si trova il documento o perché la fase non serve"
+    se esito = "fatta"
+      esegui procedimento.scegli_fase percorso {contratto_id: contratto.id, codice: f.codice} corpo {completata: vero, motivo: motivo}
+    altrimenti
+      esegui procedimento.scegli_fase percorso {contratto_id: contratto.id, codice: f.codice} corpo {necessaria: falso, motivo: motivo}
+    fine
+    imposta fatte = fatte + 1
+  fine
+fine
+apri "procedimento.fasi"
+mostra "{{fatte}} fasi sistemate su {{lunghezza(saltate)}}."
+
+
+procedura procedimento.fasi.cartelle
+titolo "Crea le cartelle che mancano a un contratto"
+descrizione "Crea nella cartella del contratto le sottocartelle delle fasi necessarie, con il nome giusto."
+pagine procedimento.fasi
+permesso usa
+durata 1
+
+esegui procedimento.contratti come contratti
+se vuoto(contratti)
+  termina "Non ci sono contratti: si registrano in Contratti."
+fine
+scegli contratto "Contratto" da contratti etichetta "{{voce.etichetta}}" obbligatorio aiuto "Si cerca per codice, oggetto o parole"
+esegui procedimento.fasi percorso {contratto_id: contratto.id} come p
+se non p.cartella_trovata
+  termina "{{unisci(p.avvisi, "; ")}}. La cartella si indica nella scheda del contratto."
+fine
+imposta mancano = []
+imposta necessarie = []
+per ogni f in p.fasi
+  se non f.cartella_creata
+    imposta mancano = mancano + [f]
+    se f.necessita = "NECESSARIA"
+      imposta necessarie = necessarie + [f]
+    fine
+  fine
+fine
+se vuoto(mancano)
+  termina "Le cartelle ci sono già tutte."
+fine
+scegli scelte "Quali cartelle creo?" da mancano etichetta "{{voce.cartella}}" multiplo obbligatorio predefinito necessarie aiuto "Già scelte quelle delle fasi necessarie"
+imposta esiti = []
+per ogni f in scelte
+  prova
+    esegui procedimento.crea_cartella percorso {contratto_id: contratto.id, codice: f.codice} come nuova
+    imposta esiti = esiti + [{cartella: nuova.creata, esito: "creata"}]
+  se errore
+    imposta esiti = esiti + [{cartella: f.cartella, esito: errore.messaggio}]
+  fine
+fine
+tabella esiti titolo "Cartelle" colonne {"Cartella": "cartella", "Esito": "esito"}
+apri "procedimento.fasi"
+
+
+procedura procedimento.fasi.tutti
+titolo "A che punto sono tutti i contratti"
+descrizione "Per ogni contratto in corso conta le fasi necessarie fatte, saltate e da fare: i più indietro per primi."
+pagine procedimento, procedimento.fasi
+permesso mostra
+durata 4
+
+esegui procedimento.contratti come contratti
+chiedi solo_miei si_no "Solo i contratti che seguo?" predefinito vero
+imposta righe = []
+per ogni k in contratti
+  se k.stato != "chiusura" e k.stato != "revoca" e (non solo_miei o k.modificabile)
+    prova
+      esegui procedimento.fasi percorso {contratto_id: k.id} come p
+      imposta righe = righe + [{contratto: k.etichetta, stato: k.stato, necessarie: p.riepilogo.necessarie, fatte: p.riepilogo.necessarie_fatte, saltate: p.riepilogo.saltata, da_fare: p.riepilogo.da_fare, prima: primo(filtra(p.fasi, "stato", "SALTATA")).cartella}]
+    se errore
+      avviso "{{k.etichetta}}: {{errore.messaggio}}"
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "Nessun contratto in corso fra quelli scelti."
+fine
+tabella ordina(righe, "saltate", vero) titolo "Avanzamento delle fasi" colonne {"Contratto": "contratto", "Fase del contratto": "stato", "Necessarie": "necessarie", "Fatte": "fatte", "Saltate": "saltate", "Da fare": "da_fare", "Prima saltata": "prima"}
+apri "procedimento.fasi"
+mostra "{{lunghezza(righe)}} contratti, {{somma(righe, "saltate")}} fasi saltate in tutto."
+
+
+procedura procedimento.attivita.cronologia
+titolo "Ricostruisci la storia di un contratto"
+descrizione "Mette in ordine di data atti, lettere, documenti e date di un periodo, da leggere o scaricare."
+pagine procedimento.attivita
+permesso mostra
+durata 1
+
+esegui procedimento.contratti come contratti
+se vuoto(contratti)
+  termina "Non ci sono contratti: si registrano in Contratti."
+fine
+scegli contratto "Contratto" da contratti etichetta "{{voce.etichetta}}" obbligatorio aiuto "Si cerca per codice, oggetto o parole"
+chiedi dal data "Dal" aiuto "Vuoto: dall'inizio"
+chiedi al data "Al" aiuto "Vuoto: fino a oggi"
+scegli tipi "Che cosa ti interessa?" da [{codice: "atto", nome: "Atti"}, {codice: "corrispondenza", nome: "Lettere e PEC"}, {codice: "documento", nome: "Documenti in cartella"}, {codice: "dato", nome: "Date del contratto"}] valore "codice" etichetta "{{voce.nome}}" multiplo aiuto "Vuoto: tutto"
+esegui procedimento.attivita percorso {contratto_id: contratto.id} come p
+per ogni a in p.avvisi
+  avviso "{{a}}"
+fine
+imposta righe = []
+per ogni x in p.attivita
+  se (vuoto(tipi) o x.tipo in tipi) e (vuoto(dal) o se_vuoto(x.data, "") >= dal) e (vuoto(al) o se_vuoto(x.data, "9999") <= al)
+    imposta righe = righe + [x]
+  fine
+fine
+se vuoto(righe)
+  termina "Nessuna attività con questi filtri."
+fine
+tabella righe titolo "Storia di {{contratto.etichetta}}" colonne {"Data": "data_testo", "Certa": "certa", "Che cosa": "etichetta", "Titolo": "titolo", "Fase": "fase", "File": "file"}
+apri "procedimento.attivita"
+mostra "{{lunghezza(righe)}} attività su {{lunghezza(p.attivita)}}."
+
+
+procedura procedimento.attivita.recenti
+titolo "Che cosa è successo di recente nei miei contratti"
+descrizione "Raccoglie le attività degli ultimi giorni di tutti i contratti che segui, dalla più recente."
+pagine procedimento.attivita
+permesso mostra
+durata 4
+
+chiedi giorni numero "Quanti giorni indietro?" obbligatorio predefinito 30 minimo 1 massimo 365
+imposta dal = aggiungi_giorni(oggi(), 0 - giorni)
+esegui procedimento.contratti come contratti
+imposta righe = []
+per ogni k in contratti
+  se k.modificabile e k.stato != "chiusura" e k.stato != "revoca"
+    prova
+      esegui procedimento.attivita percorso {contratto_id: k.id} come p
+      per ogni x in p.attivita
+        se non vuoto(x.data) e x.data >= dal e x.data <= oggi()
+          imposta righe = righe + [{data: x.data, contratto: k.etichetta, che: x.etichetta, titolo: x.titolo, fase: x.fase}]
+        fine
+      fine
+    se errore
+      avviso "{{k.etichetta}}: {{errore.messaggio}}"
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "Nessuna attività dal {{data_it(dal)}}."
+fine
+tabella ordina(righe, "data", vero) titolo "Attività dal {{data_it(dal)}}" colonne {"Data": "{{data_it(voce.data)}}", "Contratto": "contratto", "Che cosa": "che", "Titolo": "titolo", "Fase": "fase"}
+
+
+procedura procedimento.attivita.prossimo_atto
+titolo "Prepara il prossimo atto del contratto"
+descrizione "Trova la prima fase necessaria non fatta che ha un modello, crea la bozza dell'atto e ti chiede i dati che mancano."
+pagine procedimento.attivita, procedimento.fasi
+permesso usa
+durata 8
+
+esegui procedimento.contratti come contratti
+se vuoto(contratti)
+  termina "Non ci sono contratti: si registrano in Contratti."
+fine
+scegli contratto "Contratto" da contratti etichetta "{{voce.etichetta}}" obbligatorio aiuto "Si cerca per codice, oggetto o parole"
+esegui procedimento.fasi percorso {contratto_id: contratto.id} come p
+esegui modelli.elenco come modelli
+esegui atti.elenco_fasi come fasi
+imposta possibili = []
+per ogni f in p.fasi
+  se f.stato = "DA_FARE" o f.stato = "SALTATA"
+    per ogni m in modelli
+      se contiene(m.classificazione.fasi, f.codice)
+        imposta possibili = possibili + [{fase: f, modello: m, fase_id: trova(fasi, "codice", f.codice).id}]
+      fine
+    fine
+  fine
+fine
+se vuoto(possibili)
+  termina "Nessuna fase da fare ha un modello di atto: guarda «Che cosa manca a un contratto»."
+fine
+scegli scelta "Quale atto prepariamo?" da possibili etichetta "{{voce.fase.codice}} {{voce.fase.nome}}: {{voce.modello.titolo}}" obbligatorio predefinito possibili[0]
+imposta dichiarante = nullo
+se scelta.modello.dichiarante
+  esegui atti.dichiaranti_del_contratto parametri {contratto_id: contratto.id} come persone
+  scegli dichiarante "Chi firma la dichiarazione?" da persone valore "sigla" etichetta "{{voce.nome}} ({{unisci(voce.ruoli, ", ")}})"
+fine
+esegui bozze.crea corpo {modello_id: scelta.modello.id, contratto_id: contratto.id, fase_id: scelta.fase_id, data_atto: oggi(), dichiarante: dichiarante} come bozza
+chiama atti.miei_atti.completa con {bozza_id: bozza.id}

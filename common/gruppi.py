@@ -34,7 +34,8 @@ _LIVELLO = {INATTIVO: 0, MOSTRA: 1, USA: 2}
 # Le voci del menu: (chiave, etichetta, voce principale). Le principali (None) sono le voci del
 # menu verticale (home_shell.dart), nell'ordine del menu; le secondarie sono le schede della
 # prima riga della barra orizzontale della voce, con l'etichetta della scheda. Il pulsante
-# «Guida» delle barre non è una funzione e non c'è. Stessa tabella di voci_menu.dart.
+# «Guida» delle barre non è una funzione e non c'è. Stessa tabella di voci_menu.dart. La riga «Macro» in fondo a ogni voce
+# (30/12/2026) è solo un permesso, senza scheda: le procedure guidate di quella voce ([RIGHE_MACRO]).
 VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("home", "AURA-Home", None),
     ("patrimonio", "Patrimonio", None),
@@ -47,6 +48,7 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("patrimonio.catasto", "Catasto", "patrimonio"),
     ("patrimonio.visure", "Visure", "patrimonio"),
     ("patrimonio.rendicontazioni", "Rendicontazioni", "patrimonio"),
+    ("patrimonio.macro", "Macro", "patrimonio"),
     ("contratti", "Contratti", None),
     ("contratti.contratti", "Contratti", "contratti"),
     ("contratti.proposte", "Nuovi affidamenti", "contratti"),
@@ -58,6 +60,7 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("contratti.categorie", "Categorie", "contratti"),
     ("contratti.operatori", "Operatori", "contratti"),
     ("contratti.assistenti", "Assistenti", "contratti"),  # assistenti al RUP (19/12/2026)
+    ("contratti.macro", "Macro", "contratti"),
     ("atti", "Atti", None),
     ("atti.miei_atti", "I miei atti", "atti"),
     ("atti.assistente", "Assistente", "atti"),
@@ -65,6 +68,7 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("atti.libreria", "Libreria normativa", "atti"),
     ("atti.controllo", "Controllo atti", "atti"),
     ("atti.modelli", "Modelli e checklist", "atti"),
+    ("atti.macro", "Macro", "atti"),
     ("procedimento", "Procedimento", None),  # 23/12/2026: fasi e attività di un affidamento (common/procedimento)
     ("procedimento.quadro", "Quadro economico", "procedimento"),  # si scrive prima dell'appalto
     ("procedimento.collegamenti", "Collegamenti", "procedimento"),
@@ -75,6 +79,7 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("procedimento.revisione", "Revisione prezzi", "procedimento"),  # adeguamento e revisione: la stessa scheda di Contabilità
     ("procedimento.riepilogo", "Riepilogo", "procedimento"),  # la stessa scheda di Contabilità → Riepilogo
     ("procedimento.certificato", "CRE e collaudo", "procedimento"),
+    ("procedimento.macro", "Macro", "procedimento"),
     ("contabilita", "Contabilità", None),  # 23/12/2026: documenti dai file XPWE, fatture, quadro economico (common/contabilita)
     ("contabilita.riepilogo", "Riepilogo", "contabilita"),  # la stessa scheda di Procedimento → Riepilogo
     ("contabilita.fatture", "Fatture", "contabilita"),
@@ -84,6 +89,7 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("contabilita.revisione", "Revisione prezzi", "contabilita"),
     ("contabilita.prezzari", "Prezzari", "contabilita"),
     ("contabilita.collegamento", "Gestionale contabile", "contabilita"),
+    ("contabilita.macro", "Macro", "contabilita"),
     ("bim", "BIM", None),  # 24/12/2026: modelli IFC delle sedi (common/bim)
     ("bim.sedi", "Sedi", "bim"),
     ("bim.modelli", "Modelli", "bim"),
@@ -94,6 +100,7 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("bim.cantiere", "Cantiere e BCF", "bim"),
     ("bim.acdat", "ACDat", "bim"),  # collegamenti con ACDat esterni (common/acdat)
     ("bim.configurazione", "Configurazione", "bim"),
+    ("bim.macro", "Macro", "bim"),
     ("affitti", "Affitti", None),  # 23/12/2026: locazioni, condomini, immobili da reddito, aste (common/affitti)
     ("affitti.quadro", "Quadro", "affitti"),
     ("affitti.scadenze", "Scadenze", "affitti"),
@@ -105,6 +112,7 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("affitti.aste", "Aste", "affitti"),
     ("affitti.indici", "Indici", "affitti"),
     ("affitti.documenti", "Modelli", "affitti"),
+    ("affitti.macro", "Macro", "affitti"),
     ("manutenzione", "Manutenzione", None),
     # 24/12/2026: nell'ordine dei gruppi della pagina (Sedi, Fascicolo, Autorizzazioni, Impianti elettrici, meccanici, Sanità, Referenti)
     ("manutenzione.sedi", "Sedi", "manutenzione"),
@@ -131,6 +139,7 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("manutenzione.registro_eventi", "Registro eventi", "manutenzione"),  # 25/12/2026: legionella
     ("manutenzione.sanitaria", "Accreditamento", "manutenzione"),
     ("manutenzione.referenti", "Referenti", "manutenzione"),  # 25/12/2026: chi firma e le richieste di sottoscrizione
+    ("manutenzione.macro", "Macro", "manutenzione"),
     ("prevenzione_incendi", "Prev. incendi", None),  # 21/12/2026: prevenzione incendi (common/prevenzione_incendi)
     ("prevenzione_incendi.sedi", "Sedi", "prevenzione_incendi"),
     ("prevenzione_incendi.adeguamento", "Adeguamento", "prevenzione_incendi"),  # 23/12/2026: strategia antincendio (0190)
@@ -142,6 +151,7 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("prevenzione_incendi.programma", "Programma e risorse", "prevenzione_incendi"),
     ("prevenzione_incendi.documento", "Documento di strategia", "prevenzione_incendi"),
     ("prevenzione_incendi.riferimenti", "Riferimenti", "prevenzione_incendi"),
+    ("prevenzione_incendi.macro", "Macro", "prevenzione_incendi"),
     ("energia", "Energia", None),  # schede dal 23/12/2026 (common/energia)
     ("energia.sedi", "Sedi", "energia"),
     ("energia.ape", "APE", "energia"),
@@ -159,6 +169,7 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("energia.arera", "ARERA", "energia"),
     ("energia.rendicontazioni", "Rendicontazioni", "energia"),
     ("energia.collegamenti", "Collegamenti", "energia"),
+    ("energia.macro", "Macro", "energia"),
     ("archivi", "Archivi", None),
     ("archivi.pacchetti", "Pacchetti", "archivi"),
     ("archivi.censimento_mef", "Censimento MEF", "archivi"),
@@ -170,15 +181,18 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("archivi.ricerca_web", "Ricerca web", "archivi"),
     ("archivi.webhook", "Webhook", "archivi"),
     ("archivi.percorsi", "Percorsi", "archivi"),
+    ("archivi.macro", "Macro", "archivi"),
     ("trasparenza", "Trasparenza", None),
     ("trasparenza.obblighi", "Obblighi", "trasparenza"),  # 22/12/2026: registro e scadenze (common/trasparenza_sito)
     ("trasparenza.contratti", "Contratti pubblicati", "trasparenza"),  # confronto dei CIG con il sito
     ("trasparenza.verifiche_anac", "Verifiche ANAC", "trasparenza"),
     ("trasparenza.anticorruzione", "Anticorruzione", "trasparenza"),
     ("trasparenza.performance", "Performance", "trasparenza"),
+    ("trasparenza.macro", "Macro", "trasparenza"),
     ("strumenti", "Strumenti", None),
     ("strumenti.da_pdf", "Da PDF a documento modificabile", "strumenti"),
     ("strumenti.feedback", "Ricerche e feedback", "strumenti"),
+    ("strumenti.macro", "Macro", "strumenti"),  # 26/12/2026: macro e procedure guidate (common/macro)
     ("amministrazione", "Amministrazione", None),
     # Accesso; Organizzazione (da profilo a dati per gli atti); Configurazione (da percorsi a stato dei servizi); le altre
     ("amministrazione.accesso", "Accesso", "amministrazione"),
@@ -195,14 +209,20 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("amministrazione.riservatezza", "Riservatezza", "amministrazione"),
     ("amministrazione.registro_ia", "Registro IA", "amministrazione"),  # S2: solo l'amministratore (API)
     ("amministrazione.pacchetti", "Pacchetti", "amministrazione"),
+    ("amministrazione.macro", "Macro", "amministrazione"),
 )
 
 # chiave -> etichetta di tutte le voci (principali e secondarie), nell'ordine del menu
 VOCI: dict[str, str] = {k: e for k, e, _ in VOCI_MENU}
 PRINCIPALI: dict[str, str] = {k: e for k, e, p in VOCI_MENU if p is None}
-# voce principale -> chiavi delle sue schede (vuoto: la voce non ha schede)
+# voce principale -> riga «Macro», il permesso delle sue procedure guidate (common/macro). «Inattivo»: in quella voce niente procedure;
+# «Mostra»: solo quelle di sola lettura; «Usa»: tutte. In Strumenti è anche la scheda Macro (scrivere le proprie). AURA-Home non ce l'ha.
+MACRO: dict[str, str] = {p: k for k, _, p in VOCI_MENU if p is not None and k == f"{p}.macro"}
+# le righe che sono solo quel permesso: non sono schede, non fanno comparire la voce nel menu e non sono pagine
+RIGHE_MACRO: frozenset[str] = frozenset(MACRO.values()) - {"strumenti.macro"}
+# voce principale -> chiavi delle sue schede (vuoto: la voce non ha schede), senza la riga «Macro»
 SECONDARIE: dict[str, list[str]] = {
-    pr: [k for k, _, p in VOCI_MENU if p == pr] for pr in PRINCIPALI
+    pr: [k for k, _, p in VOCI_MENU if p == pr and k not in RIGHE_MACRO] for pr in PRINCIPALI
 }  # fmt: skip
 # le voci per cui si memorizza il permesso: le schede e le principali senza schede
 FOGLIE: tuple[str, ...] = tuple(k for k, _, p in VOCI_MENU if p is not None or not SECONDARIE[k])
@@ -250,6 +270,7 @@ _PRECEDENTI = {
     # gestionale contabile no: lo configura l'amministratore (PREDEFINITI_SCHEDE)
     "contabilita.riepilogo": "contabilita.quadro",  # fino al 24/12/2026 «Quadro economico»
     **{f"contabilita.{k}": "contratti.contratti" for k in ("fatture", "liquidazione", "computi", "certificati", "revisione", "prezzari")},
+    "strumenti.macro": "strumenti.macro",  # non eredita da «strumenti»: vale PREDEFINITI_SCHEDE (Visitatori no)
     # RUP (23/12/2026) è passata da Contratti ad Amministrazione → Organizzazione: vedi [_ereditato]
     "amministrazione.rup": "contratti.rup",
     # BIM (24/12/2026) nasce con il permesso di Patrimonio → Sedi del gruppo; Configurazione no (PREDEFINITI_SCHEDE)
@@ -297,9 +318,11 @@ def _ereditato(voce: str, permesso: str) -> str:
 
 
 def foglie_di(voce: str) -> list[str]:
-    """Le voci memorizzate che [voce] comprende: le schede di una principale, sé stessa
-    altrimenti."""
-    return SECONDARIE.get(voce) or [voce]
+    """Le voci memorizzate che [voce] comprende: le schede di una principale con la riga «Macro»,
+    sé stessa altrimenti."""
+    if not (schede := SECONDARIE.get(voce)):
+        return [voce]
+    return [*schede, *(k for k in [MACRO.get(voce)] if k in RIGHE_MACRO)]
 
 
 def piu_ampio(permessi) -> str:
@@ -370,8 +393,14 @@ PREDEFINITI_SCHEDE: dict[str, dict[str | None, str]] = {
     "contratti.presa_in_carico": {"AMMINISTRATIVI": USA, None: INATTIVO},  # solo permesso, senza scheda
     "bim.acdat": {None: INATTIVO},  # come Configurazione: da qui i dati escono verso altri enti
     "bim.configurazione": {None: INATTIVO},  # solo Admin, finché non lo si concede (24/12/2026)
+    "strumenti.macro": {VISITATORI: INATTIVO, None: USA},  # le procedure di Strumenti e le macro proprie
     "contabilita.collegamento": {None: INATTIVO},  # indirizzo e credenziali del gestionale: solo Admin
 }
+
+
+def macro_iniziale(codice: str, schede) -> str:
+    """Permesso con cui nasce una riga «Macro»: «Usa» se il gruppo vede la voce ([schede]: i permessi delle sue schede); Visitatori mai."""
+    return INATTIVO if codice == VISITATORI or piu_ampio(schede) == INATTIVO else USA
 
 
 def permesso_iniziale(codice: str, voce: str | None = None) -> str:
@@ -383,6 +412,8 @@ def permesso_iniziale(codice: str, voce: str | None = None) -> str:
     if (scheda := PREDEFINITI_SCHEDE.get(voce or "")) is not None:
         return scheda.get(codice, scheda.get(None, MOSTRA))
     principale = (voce or "").split(".", 1)[0]
+    if voce in RIGHE_MACRO:
+        return macro_iniziale(codice, (permesso_iniziale(codice, k) for k in SECONDARIE[principale]))
     return PREDEFINITI_VOCI_GRUPPO.get(codice, {}).get(principale) or PREDEFINITI_VOCI.get(principale, MOSTRA)
 
 
@@ -424,7 +455,16 @@ async def assicura_gruppi(sessione: AsyncSession, ente_id: str) -> dict[str, Gru
                    or permesso_iniziale(g.codice, voce))
         for g in gruppi.values()
         for voce in FOGLIE
-        if (g.id, voce) not in righe
+        if (g.id, voce) not in righe and voce not in RIGHE_MACRO
+    ]  # fmt: skip
+    # le righe «Macro» dopo le altre: dipendono dai permessi delle schede, anche appena create
+    tutte = righe | {(v.gruppo_id, v.voce): v.permesso for v in mancanti}
+    mancanti += [
+        GruppoVoce(gruppo_id=g.id, voce=voce,
+                   permesso=permesso_bloccato(g.codice) or macro_iniziale(g.codice, (tutte.get((g.id, k), INATTIVO) for k in SECONDARIE[pr])))
+        for g in gruppi.values()
+        for pr, voce in MACRO.items()
+        if voce in RIGHE_MACRO and (g.id, voce) not in righe
     ]  # fmt: skip
     if mancanti:
         sessione.add_all(mancanti)

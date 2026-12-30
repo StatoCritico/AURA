@@ -1,0 +1,66 @@
+<!--meta
+titolo: Macro e procedure guidate
+descrizione: Il pulsante Procedure di AURA, i lavori già pronti di ogni pagina, le conferme, le macro da scrivere in Strumenti → Macro e la guida completa del linguaggio.
+lead: AURA esegue al posto tuo i lavori più lunghi: apre le pagine, legge e scrive i dati, e si ferma quando le serve una risposta, una scelta o un file.
+-->
+<h2 id="in-breve">In breve</h2>
+<ul>
+<li>Ogni pagina ha il pulsante <span class="tasto">Procedure</span>, fra <span class="tasto">Guida</span> e <span class="tasto">Chat AI</span>: propone i lavori adatti alla scheda aperta.</li>
+<li>Le procedure già pronte sono @@PROCEDURE@@, in @@PROCEDURE_PAGINE@@ pagine di AURA: l'<a href="@/procedure.html">elenco completo</a>.</li>
+<li>Una procedura è un testo scritto in un linguaggio semplice, la <strong>macro</strong>. In <a href="@/guida/strumenti.html#macro">Strumenti → Macro</a> si leggono quelle pronte, si copiano e se ne scrivono di nuove.</li>
+<li>Lavora con i tuoi permessi: non fa niente che tu non possa fare a mano.</li>
+</ul>
+
+<h2 id="eseguire">Eseguire una procedura</h2>
+<ol class="passi">
+<li>Apri la pagina su cui devi lavorare e premi <span class="tasto">Procedure</span>. A destra si apre un riquadro, sul telefono a tutta pagina, con i lavori della scheda aperta. <strong>Cerca fra tutte le procedure</strong> trova anche le altre.</li>
+<li>Scegli una procedura: vedi a che cosa serve, quanto dura e che cosa fa, passo per passo. Premi <span class="tasto">Avvia</span>.</li>
+<li>Rispondi alle domande: un testo, un numero, una data, una scelta da un elenco, un file. <span class="tasto">Continua</span> manda la risposta. AURA intanto apre le pagine giuste dietro il riquadro.</li>
+<li>Prima di eliminare, inviare, pubblicare o sostituire molti dati compare <strong>«Controlla prima di continuare»</strong>, in rosso, con l'elenco di ciò che sta per fare. <span class="tasto">Sì, esegui</span> va avanti, <span class="tasto">Annulla</span> no. Questa conferma c'è sempre.</li>
+<li>Con <strong>«Tocca a te»</strong> il passo lo fai tu nella pagina: firme, approvazioni, password, permessi. Poi premi <span class="tasto">Fatto</span>.</li>
+<li>Alla fine trovi nel riquadro il risultato, con le tabelle e i file da scaricare.</li>
+</ol>
+<!-- figura: macro/procedure.webp | Riquadro Procedure aperto a destra sulla pagina Sedi, con il campo di ricerca e le procedure della pagina | Le procedure della pagina aperta -->
+<!-- figura: macro/conferma.webp | Riquadro con una procedura in corso ferma sulla conferma in rosso: elenco di ciò che sta per fare, Annulla e «Sì, esegui» | La conferma prima di un'operazione che non si annulla -->
+
+<h2 id="interruzioni">Se ti interrompi o qualcosa va storto</h2>
+<ul>
+<li><strong>Chiudi il riquadro o il browser</strong>: la procedura resta <strong>In sospeso</strong>. La ritrovi nel riquadro o in Strumenti → Macro → Esecuzioni, con <span class="tasto">Riprendi</span>. Un puntino rosso sul pulsante dice che ce n'è una in corso.</li>
+<li><strong>«La procedura si è fermata»</strong>: c'è scritto il motivo. Sistemato quello, <span class="tasto">Riprova</span> riparte da quel punto.</li>
+<li><strong>«Da verificare»</strong>: la connessione o il server si sono fermati durante una scrittura. Guarda nella pagina se il dato c'è: se manca <span class="tasto">Ripeti</span>, se c'è già <span class="tasto">Salta</span>. Una scrittura non si ripete mai da sola.</li>
+<li><strong>Annullare</strong> ferma la procedura; ciò che ha già fatto resta.</li>
+</ul>
+
+<h2 id="assistente">Con la Chat AI</h2>
+<p>Alla <a href="@/guida/index.html#chat-ai">Chat AI</a> puoi chiedere «che cosa posso fare qui?» o descrivere il lavoro, per esempio «devo registrare una sede nuova». Appena la apri trovi fino a dieci lavori della pagina, prima di qualunque domanda. Alla domanda risponde con le procedure adatte e un pulsante <span class="tasto">Avvia</span> per ognuna, al massimo tre. I dati che hai già scritto li trovi proposti nelle domande, da confermare. L'assistente non avvia niente da solo.</p>
+
+<h2 id="permessi">Chi le può usare</h2>
+<p>Ogni voce del menu ha la sua riga <strong>Macro</strong> in <a href="@/guida/amministrazione.html#gruppi-macro">Amministrazione → Gruppi</a>:</p>
+<table class="tabella">
+<thead><tr><th>Permesso</th><th>Che cosa si può fare</th></tr></thead>
+<tbody>
+<tr><td><span class="perm usa">Usa</span></td><td>tutte le procedure della voce (permesso iniziale dei gruppi che vedono la voce, tranne i Visitatori)</td></tr>
+<tr><td><span class="perm mostra">Mostra</span></td><td>solo le procedure che leggono, senza scrivere</td></tr>
+<tr><td><span class="perm inattivo">Inattivo</span></td><td>nessuna procedura e niente pulsante (permesso iniziale dei Visitatori)</td></tr>
+</tbody>
+</table>
+<p>In più serve il permesso sulla pagina: una procedura che scrive chiede «Usa», una di sola lettura «Mostra». Quando non basta, il riquadro dice perché. Poche procedure sono riservate a un gruppo, per esempio i termini di pagamento agli Amministrativi. Per scrivere macro proprie serve la scheda <a href="@/guida/strumenti.html#macro">Strumenti → Macro</a>, per le bozze dell'assistente anche la riga Macro di Atti. Le macro condivise con tutto l'ente le decide l'amministratore; ognuno le esegue con i propri permessi.</p>
+
+<h2 id="scrivere">Scriverne una nuova</h2>
+<ol>
+<li>In <span class="percorso">Strumenti → Macro → Procedure</span> trova quella che somiglia di più al tuo lavoro e scegli <span class="tasto">Duplica</span>. Oppure parti da zero con <span class="tasto">Nuova macro</span>.</li>
+<li>Se c'è un modello linguistico interno, <strong>Scrivi con l'assistente</strong> prepara una bozza dalla tua descrizione. La bozza è controllata, ma non si salva e non si esegue da sola: leggila.</li>
+<li>L'editor segna gli errori con il numero di riga. A fianco ci sono il catalogo delle operazioni e questa guida.</li>
+<li><span class="tasto">Prova</span> esegue il testo anche senza salvarlo. <strong>Scrive davvero in AURA</strong>, come un'esecuzione normale: per le prime prove usa dati che puoi eliminare.</li>
+</ol>
+<p>Da qui in poi la pagina descrive il linguaggio. È la stessa guida che trovi nell'editor.</p>
+
+<!-- macro: guida -->
+
+<h2 id="sicurezza">Sicurezza</h2>
+<ul>
+<li>Ogni operazione passa dalle stesse regole di un clic: permessi, controlli, registro delle attività.</li>
+<li>Nessuna macro gira da sola di notte o senza una persona collegata.</li>
+<li>Password, chiavi e codici di accesso non si possono leggere né mandare con una macro.</li>
+<li>Lo stato di un'esecuzione si conserva cifrato, se l'installazione ha la chiave di cifratura. A esecuzione finita i dati di lavoro si eliminano.</li>
+</ul>

@@ -12,7 +12,7 @@ import io
 import logging
 from http import HTTPStatus
 
-from flask import Blueprint
+from flask import Blueprint, request
 from ldap3.core.exceptions import LDAPException
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func, select
@@ -669,7 +669,8 @@ def _righe_importazione(contenuto: bytes, nome: str) -> list[dict[str, str]]:
     for r in tabella[1:]:
         valori = dict(zip(intestazione, r, strict=False))
         if valori.get("codice"):
-            riga = {k: valori.get(k, "") for k in ("codice", "descrizione", "padre")}
+            # senza la colonna «padre» la chiave non c'è: chi ha già una struttura superiore la conserva (30/12/2026)
+            riga = {k: valori.get(k, "") for k in ("codice", "descrizione", *(("padre",) if "padre" in intestazione else ()))}
             # recapiti: si aggiornano solo le colonne presenti nel file (vuota = tolto)
             riga.update({k: valori.get(k, "") for k in _RECAPITI if k in intestazione})
             righe.append(riga)
@@ -681,7 +682,8 @@ def _righe_importazione(contenuto: bytes, nome: str) -> list[dict[str, str]]:
 async def importa_strutture():
     """Crea o aggiorna (per codice) le strutture di un file, nell'ordine del file; quelle che
     non compaiono restano come sono. Le colonne dei recapiti (telefono, peo, pec, sede,
-    responsabile, qualifica), se presenti, si aggiornano; gli utenti assegnati restano."""
+    responsabile, qualifica), se presenti, si aggiornano; gli utenti assegnati restano. Senza la colonna «padre» la
+    gerarchia non cambia. `conferma` = 1 scrive, altrimenti è l'anteprima delle differenze."""
     file = file_caricato()
     contenuto = file.read(IMPORTAZIONE_MAX_BYTE + 1)
     if len(contenuto) > IMPORTAZIONE_MAX_BYTE:
@@ -696,7 +698,7 @@ async def importa_strutture():
     errori = [
         f"{r['codice']}: struttura superiore {r['padre']} non trovata"
         for r in righe
-        if r["padre"] and r["padre"] not in esistenti and r["padre"] not in nel_file
+        if r.get("padre") and r["padre"] not in esistenti and r["padre"] not in nel_file
     ]
     errori += [f"{r['codice']}: descrizione mancante" for r in righe if not r["descrizione"]]
     errori += [f"{r['codice']}: codice o descrizione troppo lunghi" for r in righe
@@ -707,6 +709,10 @@ async def importa_strutture():
                if len(r.get(k) or "") > (50 if k in ("telefono", "fax") else 255)]  # fmt: skip
     if errori:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "; ".join(errori[:20]))
+    scrive = request.form.get("conferma") == "1"
+    codici = {s.id: s.codice for s in esistenti.values()}
+    prima = {c: {**{k: getattr(s, k) or "" for k in ("descrizione", *_RECAPITI)}, "padre": codici.get(s.padre_id, ""), "ordine": s.ordine}
+             for c, s in esistenti.items()}  # fmt: skip
     create = aggiornate = 0
     for ordine, r in enumerate(righe, start=1):
         s = esistenti.get(r["codice"])
@@ -723,7 +729,8 @@ async def importa_strutture():
                 setattr(s, k, r[k] or None)
     await sessione.flush()
     for r in righe:  # i padri dopo: possono comparire più avanti nel file
-        esistenti[r["codice"]].padre_id = esistenti[r["padre"]].id if r["padre"] else None
+        if "padre" in r:
+            esistenti[r["codice"]].padre_id = esistenti[r["padre"]].id if r["padre"] else None
     padri = {s.id: s.padre_id for s in esistenti.values()}
     for s in esistenti.values():
         visti, corrente = set(), s.id
@@ -732,9 +739,28 @@ async def importa_strutture():
                 raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Gerarchia circolare a partire da {s.codice}")
             visti.add(corrente)
             corrente = padri.get(corrente)
+    differenze = []
+    for r in {r["codice"]: r for r in righe}.values():
+        vecchia = prima.get(r["codice"])
+        cambi = [{"campo": k, "prima": (vecchia or {}).get(k, ""), "dopo": r[k]} for k in ("descrizione", "padre", *_RECAPITI)
+                 if k in r and r[k] != (vecchia or {}).get(k, "")]  # fmt: skip
+        if vecchia is None or cambi:
+            differenze.append({"codice": r["codice"], "descrizione": r["descrizione"], "nuova": vecchia is None, "cambi": cambi})
+    avvisi = []
+    if righe and "padre" not in righe[0]:
+        avvisi.append("Il file non ha la colonna «padre»: le strutture che ci sono conservano la loro posizione"
+                      + (", quelle nuove finiscono in cima" if create else "") + ".")  # fmt: skip
+    sposta = [c for c in dict.fromkeys(r["codice"] for r in righe) if c in prima]
+    if sposta != sorted(sposta, key=lambda c: (prima[c]["ordine"] or 0, c)):
+        avvisi.append("L'ordine delle strutture diventa quello del file.")
+    esito = {"create": create, "aggiornate": aggiornate, "invariate": len(sposta) - sum(not d["nuova"] for d in differenze),
+             "differenze": differenze, "avvisi": avvisi, "scritto": scrive}  # fmt: skip
+    if not scrive:
+        await sessione.rollback()
+        return esito
     audit(sessione, utente(), "struttura", ente().id, "IMPORTATE", {"create": create, "aggiornate": aggiornate})
     await sessione.commit()
-    return {"create": create, "aggiornate": aggiornate}
+    return esito
 
 
 # --- utenti --------------------------------------------------------------------------------

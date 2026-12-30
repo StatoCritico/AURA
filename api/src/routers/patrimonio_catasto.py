@@ -40,7 +40,9 @@ from common.patrimonio import cartelle_visure as CV
 from common.patrimonio import catasto_agenzia as CA
 from common.patrimonio import catasto_ricerca as CR
 from common.patrimonio import elenco_ente as EE
+from common.patrimonio import codici_sede
 from common.patrimonio import sede_ambito as SA
+from common.patrimonio.in_costruzione import segnata
 from common.patrimonio.modelli import CatastoMappa, CatastoParticella, VisuraDocumento, VisuraLavoro
 from common.patrimonio.visure_sister import ErroreServizio
 
@@ -125,7 +127,7 @@ def _sede_json(x: Sede, ctx: dict) -> dict:
     luogo = _luogo_comune(ctx["comuni"].get(x.comune_id or 0), ctx)
     return {"id": x.id, "codice": x.codice, "denominazione": x.denominazione, "tipo": mappa.tipo_sede(x.tipo),
             "categoria": x.categoria, "possesso": x.possesso, "da_reddito": _c(x, "da_reddito", ctx["col_sedi"]),
-            "dismessa": bool(x.dismessa), "indirizzo": " ".join(v for v in (x.indirizzo, x.localita) if v) or None,
+            "dismessa": bool(x.dismessa), "in_costruzione": segnata(x), "indirizzo": " ".join(v for v in (x.indirizzo, x.localita) if v) or None,
             "lat": lat, "lon": lon, "sede_ambito": CA.e_sede_ambito(x.codice), **luogo,
             "ambito": a.numero if a else luogo["ambito"], "ambito_nome": a.nome if a else None}  # fmt: skip
 
@@ -389,13 +391,14 @@ async def identifica_nuova_sede():
     righe = await _righe(corpo.get("catasto_ids"))
     ctx = await _contesto()
     codice = str(corpo.get("codice") or "").strip().upper()
-    if not CA.re.fullmatch(r"[1-6][A-Z0-9]{3}", codice) or CA.e_sede_ambito(codice):
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Codice non valido: NXXX (ambito 1-6 e tre lettere o cifre)")
+    numero = codici_sede.ambito(codice)
+    if numero is None or CA.e_sede_ambito(codice):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Codice non valido: numero dell'ambito e 3 lettere o cifre (1ABC, 12ABC)")
     if any(x.codice == codice for x in ctx["sedi"]):
         raise ErroreApi(HTTPStatus.CONFLICT, f"Il codice {codice} è già di un'altra sede")
-    a = next((x for x in ctx["ambiti"].values() if x.numero == int(codice[0])), None)
+    a = next((x for x in ctx["ambiti"].values() if x.numero == numero), None)
     if a is None:
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Non c'è l'ambito {codice[0]}")
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, f"Non c'è l'ambito {numero}")
     denominazione = str(corpo.get("denominazione") or "").strip()[:200]
     if not denominazione:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Scrivi la denominazione")

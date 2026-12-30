@@ -26,6 +26,7 @@ from common.dati_ente import scrittura
 from common.dati_ente.db import colonne_tabella
 from common.dati_ente.modelli import Catasto, Comune, Sede
 from common.patrimonio import import_mef
+from common.patrimonio.in_costruzione import esclusioni
 from common.patrimonio.tabelle import norma, norma_comune
 
 TABELLA_SEDI = "sedi"
@@ -135,7 +136,9 @@ def _differenze_sede(p: dict, s: Sede, comuni_per_nome: dict[str, int]) -> dict[
 
 
 async def confronta_sedi(db: AsyncSession, dbn: AsyncSession, ente_id: str, anno: int) -> dict[str, Any]:
-    """Anteprima: sedi del censimento abbinate (con i dati mancanti da completare) e non abbinate."""
+    """Anteprima: sedi del censimento abbinate (con i dati mancanti da completare) e non abbinate. Quelle abbinate a una sede in
+    costruzione restano fuori da entrambi gli elenchi: il conto e i codici sono in `in_costruzione`."""
+    es = await esclusioni(dbn)
     righe = await righe_censimento(db, ente_id, anno)
     proposte = import_mef.sedi_da_mef(righe, anno)
     sedi, comuni, unita = await _reali(dbn)
@@ -146,6 +149,8 @@ async def confronta_sedi(db: AsyncSession, dbn: AsyncSession, ente_id: str, anno
         if p["codice_mef"] in abbinate_ids:
             sede_id, criterio = abbinate_ids[p["codice_mef"]]
             s = sedi[sede_id]
+            if not es.tiene(sede_id):
+                continue
             abbinate.append({"chiave": p["codice_mef"], "nome": p["nome"], "comune": p.get("comune"),
                              "indirizzo": p.get("indirizzo"), "sede_id": s.id, "sede": f"{s.codice} – {s.denominazione}",
                              "criterio": criterio, "differenze": _differenze_sede(p, s, comuni_per_nome)})  # fmt: skip
@@ -153,7 +158,7 @@ async def confronta_sedi(db: AsyncSession, dbn: AsyncSession, ente_id: str, anno
             non_abbinate.append({"chiave": p["codice_mef"], "nome": p["nome"], "comune": p.get("comune"),
                                  "indirizzo": p.get("indirizzo"), "n_beni": p.get("n_beni")})  # fmt: skip
     return {"anno": anno, "proposte": len(proposte), "abbinate": abbinate, "non_abbinate": non_abbinate,
-            "con_differenze": sum(1 for a in abbinate if a["differenze"])}  # fmt: skip
+            "con_differenze": sum(1 for a in abbinate if a["differenze"]), "in_costruzione": es.come_dict()}  # fmt: skip
 
 
 async def applica_sedi(db: AsyncSession, dbn: AsyncSession, ente_id: str, anno: int, utente: str | None,
@@ -180,7 +185,8 @@ def _chiave_unita(comune: str, foglio, particella, subalterno) -> tuple[str, str
 
 async def confronta_catasto(db: AsyncSession, dbn: AsyncSession, ente_id: str, anno: int) -> dict[str, Any]:
     """Anteprima: unità del censimento delle sedi abbinate che la tabella catasto non ha (nuove),
-    già presenti, e unità di sedi non abbinate (senza sede, da valutare)."""
+    già presenti, e unità di sedi non abbinate (senza sede, da valutare). Niente per le sedi in costruzione."""
+    es = await esclusioni(dbn)
     righe = await righe_censimento(db, ente_id, anno)
     proposte = import_mef.sedi_da_mef(righe, anno)
     unita_mef = import_mef.unita_da_mef(righe, anno)
@@ -205,10 +211,13 @@ async def confronta_catasto(db: AsyncSession, dbn: AsyncSession, ente_id: str, a
             senza_sede.append(voce)
             continue
         sede_id = abbinate[u["sede_codice_mef"]][0]
+        if not es.tiene(sede_id):
+            continue
         voce |= {"sede_id": sede_id, "sede": f"{sedi[sede_id].codice} – {sedi[sede_id].denominazione}",
                  "comune_catastale_id": comuni_per_nome.get(norma_comune(u.get("comune")))}  # fmt: skip
         nuove.append(voce)
-    return {"anno": anno, "proposte": len(unita_mef), "nuove": nuove, "gia_presenti": gia_presenti, "senza_sede": senza_sede}
+    return {"anno": anno, "proposte": len(unita_mef), "nuove": nuove, "gia_presenti": gia_presenti, "senza_sede": senza_sede,
+            "in_costruzione": es.come_dict()}  # fmt: skip
 
 
 async def applica_catasto(db: AsyncSession, dbn: AsyncSession, ente_id: str, anno: int, utente: str | None,

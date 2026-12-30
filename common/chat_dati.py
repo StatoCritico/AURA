@@ -69,9 +69,11 @@ _CONTRATTI = ("contratti.contratti",)
 _RIEPILOGO = ("contabilita.riepilogo", "procedimento.riepilogo")
 
 CATALOGO: dict[str, Voce] = {
-    "sedi": Voce(nb.Sede, "Sedi", ("patrimonio.sedi", *_BASE), "edifici, terreni e raggruppamenti; superfici, posti letto, possesso"),
-    "padiglioni": Voce(nb.Padiglione, "Padiglioni", ("patrimonio.padiglioni", *_BASE), "corpi delle sedi divise in più edifici"),
-    "ambiti": Voce(nb.Ambito, "Ambiti", ("patrimonio.ambiti", *_BASE), "ambiti territoriali; la prima cifra del codice sede"),
+    "sedi": Voce(nb.Sede, "Sedi", ("patrimonio.sedi", *_BASE), "edifici, terreni e raggruppamenti; superfici, posti letto, possesso; "
+                 "in_costruzione = in uso in AURA ma fuori dalle rendicontazioni ufficiali: dirlo se si contano le sedi"),
+    "padiglioni": Voce(nb.Padiglione, "Padiglioni", ("patrimonio.padiglioni", *_BASE), "corpi delle sedi divise in più edifici; "
+                       "in_costruzione = come per le sedi, ma solo per il padiglione"),
+    "ambiti": Voce(nb.Ambito, "Ambiti", ("patrimonio.ambiti", *_BASE), "ambiti territoriali; il numero con cui comincia il codice della sede (tolti gli ultimi 3 caratteri)"),
     "comuni": Voce(nb.Comune, "Comuni", ("patrimonio.comuni", *_BASE)),
     "catasto": Voce(nb.Catasto, "Catasto", ("patrimonio.catasto",), "unità catastali delle sedi, rendite"),
     "contratti": Voce(nb.Contratto, "Contratti", _CONTRATTI, "importo, fase (campo stato), RUP, date, CIG, CUP; accordo quadro = padre"),

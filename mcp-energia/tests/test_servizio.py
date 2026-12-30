@@ -181,7 +181,7 @@ class Servizio(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(errore)
             self.assertIn("non è ancora disponibile", dati["errore"])
 
-        async def finta(_db, _tipo):
+        async def finta(_db, _tipo, es=None):
             return [{"codice": c, "denominazione": "x", "obbligo": o, "stato": s} for c, o, s in
                     (("1AAA", "si", "mancante"), ("1BBB", "si", "valido"), ("1CCC", "no", "non_dovuto"))]  # fmt: skip
 

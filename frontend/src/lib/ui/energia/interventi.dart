@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
+import '../comune/avviso_costruzione.dart';
 import '../comune/tabella_lettura.dart';
 import '../comuni.dart';
 import '../patrimonio/navigazione.dart';
@@ -85,7 +86,12 @@ class _RiepilogoInterventiState extends State<RiepilogoInterventi> {
           final t = d['totale'] as Map<String, dynamic>;
           final f = d['fattori'] as Map<String, dynamic>;
           if (t['numero'] == 0) {
-            return const Center(child: Text('Nessun intervento realizzato in archivio. Importa il foglio dell\'ufficio dalla scheda Interventi.'));
+            return Center(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const Text('Nessun intervento realizzato in archivio. Importa il foglio dell\'ufficio dalla scheda Interventi.'),
+                AvvisoCostruzione(d['in_costruzione']),
+              ]),
+            );
           }
           final daFare = d['da_realizzare'] as int;
           return ListView(padding: const EdgeInsets.all(16), children: [
@@ -102,6 +108,7 @@ class _RiepilogoInterventiState extends State<RiepilogoInterventi> {
               '${daFare > 0 ? ' Fuori dal conto $daFare ${daFare == 1 ? 'intervento' : 'interventi'} in corso o programmati.' : ''}',
               style: tema.textTheme.bodySmall,
             ),
+            AvvisoCostruzione(d['in_costruzione']),
             const SizedBox(height: 20),
             Text('Per anno di esercizio', style: tema.textTheme.titleSmall),
             _tabella('Anno', [

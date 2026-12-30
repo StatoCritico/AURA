@@ -16,6 +16,9 @@ import 'comuni.dart';
 import 'icone_aura.dart';
 import 'navigazione.dart';
 import 'permessi.dart';
+import 'procedure/modelli.dart' show ProceduraProposta;
+import 'procedure/stato_procedure.dart' show Procedure, StatoProcedure;
+import 'riquadro.dart';
 import 'scarica_tabella.dart';
 
 /// AURA – Chat AI (richiesta dell'utente del 25/12/2026, progettazione/aura_chat_ai.md): il pulsante con il
@@ -64,32 +67,32 @@ class MessaggioChatAi {
   MessaggioChatAi.utente(this.testo)
       : daUtente = true,
         dati = const [],
-        avvisi = const [];
+        avvisi = const [],
+        procedure = const [];
 
   MessaggioChatAi.risposta(Map<String, dynamic> j)
       : daUtente = false,
         testo = j['testo'] as String? ?? '',
         dati = [for (final d in j['dati'] as List? ?? const []) DatoUsato.daJson(d as Map<String, dynamic>)],
-        avvisi = [for (final a in j['avvisi'] as List? ?? const []) '$a'];
+        avvisi = [for (final a in j['avvisi'] as List? ?? const []) '$a'],
+        procedure = [for (final p in j['procedure'] as List? ?? const []) if (p is Map && p['codice'] != null) ProceduraProposta.daJson(p)];
 
   final bool daUtente;
   final String testo;
   final List<DatoUsato> dati;
   final List<String> avvisi;
+
+  /// Procedure guidate che rispondono alla domanda: le avvia sempre l'utente.
+  final List<ProceduraProposta> procedure;
 }
 
 /// Il riquadro (aperto o no, dove comincia) e la conversazione.
-class StatoChatAi extends ChangeNotifier {
-  bool aperta = false;
-
+class StatoChatAi extends StatoRiquadro {
   /// Voce del menu aperta, da cui può dipendere il permesso: la mette home_shell.dart.
   String pagina = 'home';
 
-  /// Dove comincia il riquadro nell'area della pagina: sotto la barra con il pulsante.
-  double alto = 0;
-
-  /// Area della pagina (lo Stack di home_shell.dart): da lì si misura [alto].
-  final area = GlobalKey();
+  /// Chiave completa della pagina aperta, sottoscheda compresa (`energia.arera#Indagini`): serve a proporre le procedure giuste.
+  String Function()? sottopagina;
 
   final messaggi = <MessaggioChatAi>[];
   bool inAttesa = false;
@@ -100,66 +103,8 @@ class StatoChatAi extends ChangeNotifier {
   bool _informata = false;
 
   int _turno = 0;
-  bool _chiusa = false;
-
-  // --- pulsanti ---------------------------------------------------------------------------------
-
-  final _pulsanti = <Object>{};
-  int _pagine = 1;
-  bool _inBarra = false;
-  bool _programmato = false;
-
-  /// Il pulsante è nella barra delle schede della pagina; altrimenti (Home, pagine di dettaglio aperte sopra) lo
-  /// mostra la barra con il nome della voce, in alto.
-  bool get inBarra => _inBarra;
-
-  void registra(Object pulsante) => _cambia(() => _pulsanti.add(pulsante));
-  void togli(Object pulsante) => _cambia(() => _pulsanti.remove(pulsante));
-
-  /// Quante pagine sono aperte una sopra l'altra nell'area dei contenuti.
-  void pagineAperte(int n) => _cambia(() => _pagine = n);
-
-  /// Le barre nascono e muoiono mentre Flutter costruisce la pagina: si avvisa una volta sola, a pagina finita.
-  void _cambia(VoidCallback f) {
-    f();
-    if (_programmato || _chiusa) return;
-    _programmato = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _programmato = false;
-      final ora = _pulsanti.isNotEmpty && _pagine <= 1;
-      if (ora == _inBarra) return;
-      _inBarra = ora;
-      _avvisa();
-    });
-    WidgetsBinding.instance.ensureVisualUpdate();
-  }
-
-  void misura(RenderBox pulsante) {
-    final box = area.currentContext?.findRenderObject();
-    if (box is! RenderBox || !pulsante.attached || !box.attached) return;
-    final y = pulsante.localToGlobal(Offset(0, pulsante.size.height)).dy - box.localToGlobal(Offset.zero).dy;
-    final nuovo = y.clamp(0.0, box.size.height / 2);
-    if ((nuovo - alto).abs() < 0.5) return;
-    alto = nuovo;
-    if (aperta) _avvisa();
-  }
 
   // --- conversazione ------------------------------------------------------------------------------
-
-  void _avvisa() {
-    if (!_chiusa) notifyListeners();
-  }
-
-  void apriOChiudi() {
-    aperta = !aperta;
-    _avvisa();
-  }
-
-  void chiudi() {
-    if (!aperta) return;
-    aperta = false;
-    _avvisa();
-  }
 
   Future<void> caricaInformazioni(ApiClient api) async {
     if (_informata) return;
@@ -170,8 +115,11 @@ class StatoChatAi extends ChangeNotifier {
     } catch (_) {
       _informata = false; // si riprova alla prossima apertura; intanto la domanda dirà l'errore
     }
-    _avvisa();
+    avvisa();
   }
+
+  /// Al massimo 200 caratteri: oltre l'API la rifiuterebbe.
+  String? get _sottopagina => switch (sottopagina?.call()) { final s? when s.length <= 200 => s, _ => null };
 
   Future<void> invia(ApiClient api, String testo, {String? pagina}) async {
     messaggi.add(MessaggioChatAi.utente(testo));
@@ -182,7 +130,7 @@ class StatoChatAi extends ChangeNotifier {
     final turno = ++_turno;
     inAttesa = true;
     errore = null;
-    _avvisa();
+    avvisa();
     MessaggioChatAi? risposta;
     String? problema;
     try {
@@ -193,6 +141,7 @@ class StatoChatAi extends ChangeNotifier {
             {'role': m.daUtente ? 'user' : 'assistant', 'content': m.testo},
         ],
         'pagina': pagina,
+        'sottopagina': ?_sottopagina,
       });
       risposta = MessaggioChatAi.risposta(r as Map<String, dynamic>);
     } on ApiException catch (e) {
@@ -200,11 +149,11 @@ class StatoChatAi extends ChangeNotifier {
     } catch (_) {
       problema = 'AURA non risponde: controlla la connessione e riprova';
     }
-    if (turno != _turno || _chiusa) return; // nel frattempo: conversazione nuova o uscita
+    if (turno != _turno || chiusa) return; // nel frattempo: conversazione nuova o uscita
     if (risposta != null) messaggi.add(risposta);
     errore = problema;
     inAttesa = false;
-    _avvisa();
+    avvisa();
   }
 
   void nuova() {
@@ -212,13 +161,7 @@ class StatoChatAi extends ChangeNotifier {
     messaggi.clear();
     inAttesa = false;
     errore = null;
-    _avvisa();
-  }
-
-  @override
-  void dispose() {
-    _chiusa = true;
-    super.dispose();
+    avvisa();
   }
 }
 
@@ -351,6 +294,10 @@ class PannelloChatAi extends StatefulWidget {
   /// Sul telefono il riquadro copre la pagina: aprendo un dato si chiude.
   final bool chiudiAprendo;
 
+  /// Procedure proposte prima della prima domanda, e sotto una risposta.
+  static const proposteIniziali = 10;
+  static const proposteRisposta = 3;
+
   static const _quota = 0.25;
   static const _minima = 340.0;
   static const _massima = 560.0;
@@ -415,7 +362,7 @@ class _PannelloChatAiState extends State<PannelloChatAi> {
   }
 
   void _inFondo() => WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _scorrimento.hasClients) _scorrimento.jumpTo(_scorrimento.position.maxScrollExtent);
+        if (mounted && _scorrimento.hasClients && _s.messaggi.isNotEmpty) _scorrimento.jumpTo(_scorrimento.position.maxScrollExtent);
       });
 
   /// Invio manda la domanda, Maiusc+Invio va a capo, Esc chiude il riquadro.
@@ -466,6 +413,53 @@ class _PannelloChatAiState extends State<PannelloChatAi> {
         ),
       );
 
+  Widget _avvia(StatoProcedure procedure, ProceduraProposta p) => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Tooltip(
+          message: p.descrizione,
+          waitDuration: ritardoSuggerimento,
+          child: FilledButton.tonalIcon(
+            style: FilledButton.styleFrom(alignment: Alignment.centerLeft, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+            icon: const Icon(Icons.play_arrow, size: 20),
+            label: Text('Avvia: ${p.titolo}'),
+            onPressed: () => procedure.proponi(p),
+          ),
+        ),
+      );
+
+  // le procedure della pagina aperta, per la schermata iniziale
+  Future<List<ProceduraProposta>>? _diPagina;
+  String? _paginaLetta;
+
+  Future<List<ProceduraProposta>> _leggiProcedure(StatoProcedure s) async => [
+        for (final g in await s.diPagina(apiDi(context), s.pagina.aperta))
+          for (final p in g.procedure)
+            if (p.eseguibile) ProceduraProposta(p.codice, titolo: p.titolo, descrizione: p.descrizione),
+      ].take(PannelloChatAi.proposteIniziali).toList();
+
+  /// Prima di ogni domanda: le procedure della pagina aperta, sottoscheda compresa. Se non si leggono, niente: c'è il loro riquadro.
+  Widget _procedureIniziali(StatoProcedure s, ThemeData tema) => ListenableBuilder(
+        listenable: s.pagina,
+        builder: (context, _) {
+          if (_diPagina == null || _paginaLetta != s.pagina.aperta.chiave) {
+            _paginaLetta = s.pagina.aperta.chiave;
+            _diPagina = _leggiProcedure(s);
+          }
+          return FutureBuilder<List<ProceduraProposta>>(
+            key: ValueKey(_paginaLetta),
+            future: _diPagina,
+            builder: (context, snap) => switch (snap.data) {
+              final trovate? when trovate.isNotEmpty => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  const SizedBox(height: 8),
+                  Semantics(header: true, child: Text('Attività guidate in questa pagina: ${s.pagina.aperta.nome}', style: tema.textTheme.titleSmall)),
+                  for (final p in trovate) _avvia(s, p),
+                ]),
+              _ => const SizedBox.shrink(),
+            },
+          );
+        },
+      );
+
   Widget _risposta(MessaggioChatAi m, ThemeData tema) {
     final colori = tema.colorScheme;
     final piccolo = tema.textTheme.bodySmall?.copyWith(color: colori.onSurfaceVariant);
@@ -487,6 +481,9 @@ class _PannelloChatAiState extends State<PannelloChatAi> {
         ),
         for (final a in m.avvisi)
           Padding(padding: const EdgeInsets.only(top: 6), child: Text(a, style: tema.textTheme.bodySmall?.copyWith(color: colori.error))),
+        if (Procedure.di(context) case final procedure?)
+          for (final p in m.procedure.take(PannelloChatAi.proposteRisposta))
+            _avvia(procedure, p),
         const SizedBox(height: 8),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Expanded(
@@ -551,6 +548,7 @@ class _PannelloChatAiState extends State<PannelloChatAi> {
                 child: Text(e),
               ),
             ),
+        if (Procedure.di(context) case final procedure?) _procedureIniziali(procedure, tema),
       ]);
 
   @override

@@ -1,0 +1,35 @@
+[
+ {
+  "id": "procedure",
+  "pagina": "macro",
+  "url": "patrimonio/sedi/immobili?proc=elenco",
+  "viewport": {
+   "w": 1440,
+   "h": 860
+  },
+  "alt": "Riquadro Procedure aperto a destra sulla pagina Sedi, con il campo di ricerca e le procedure della pagina"
+ },
+ {
+  "id": "conferma",
+  "pagina": "macro",
+  "url": "strumenti/da_pdf?proc=conferma",
+  "viewport": {
+   "w": 1280,
+   "h": 640
+  },
+  "evidenzia": [
+   "ui:si-esegui"
+  ],
+  "alt": "Riquadro con una procedura in corso ferma sulla conferma in rosso"
+ },
+ {
+  "id": "strumenti-macro",
+  "pagina": "macro",
+  "url": "strumenti/macro?proc=1",
+  "viewport": {
+   "w": 1280,
+   "h": 860
+  },
+  "alt": "Strumenti, scheda Macro, elenco delle procedure"
+ }
+]

@@ -114,7 +114,7 @@ assenti), i conteggi con `scrittura.conta`. `superficie_lorda_mq` è nascosta (d
    D94) e `classificazione_id` (D98) dei contratti, decisi da Bitrix24; le colonne di sistema
    (`uuid`, `valido_dal`, `creato_il`, `bitrix_id`, `createdById`…); ruoli e interventi (specchi
    di Bitrix24); tipi di contratto e classificazioni (vocabolari di NocoBase/Bitrix24).
-4. I vincoli CHECK e i formati (codice sede `^[1-6][A-Z0-9]{3}$`, padiglione NXXXZZZ, partita
+4. I vincoli CHECK e i formati (codice sede `^[1-9][0-9]?[A-Z0-9]{3}$` (0233: ambiti da 1 a 99), padiglione NXXXZZZ, partita
    IVA di 11 cifre, valori ammessi di tipo, categoria, possesso…) si controllano prima di
    scrivere, con messaggi in italiano; i rifiuti dei trigger (SIGNAL 45000) tornano come 422 con
    il loro testo, i doppioni come 409.

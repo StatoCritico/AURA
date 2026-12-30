@@ -26,6 +26,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from common.energia.registro import RegolaViolata, Sezione, Tabella, testo
 from common.energia.riferimenti import attivi, finale, impianti, in_ordine, nome_impianto, rif
 from common.dati_ente.modelli import IMPORTO, BaseDati, _i, _id, _Sistema
+from common.patrimonio.in_costruzione import esclusioni
 
 GIORNI_VARIAZIONE = 15
 SOGLIA_ESONERO_KW = 100
@@ -180,16 +181,21 @@ async def _in_esercizio(sessione, anno: int | None = None) -> dict[int, Any]:
 
 
 async def produzioni(sessione, anno: int) -> dict[str, Any]:
-    """Righe di produzione dell'anno con i controlli, gli impianti in esercizio senza dati e i totali dell'ente."""
+    """Righe di produzione dell'anno con i controlli, gli impianti in esercizio senza dati e i totali dell'ente. Senza gli
+    impianti delle sedi in costruzione (`in_costruzione`: quante e quali)."""
+    es = await esclusioni(sessione)
     archivio = await impianti(sessione)
-    righe = await attivi(sessione, "energia_arera_produzioni", lambda m: m.anno == anno)
+    righe = es.filtra(await attivi(sessione, "energia_arera_produzioni", lambda m: m.anno == anno),
+                      lambda p: getattr(archivio.get(p.impianto_id), "sede_id", None),
+                      lambda p: getattr(archivio.get(p.impianto_id), "padiglione_id", None))  # fmt: skip
     righe.sort(key=lambda p: nome_impianto(archivio.get(p.impianto_id)).lower())
     presenti = {p.impianto_id for p in righe}
     return {
         "anno": anno,
         "righe": [{"riga": p, "impianto": archivio.get(p.impianto_id), "controlli": controlla(p, archivio.get(p.impianto_id))}
                   for p in righe],
-        "mancanti": [o for i, o in (await _in_esercizio(sessione, anno)).items() if i not in presenti],
+        "mancanti": [o for i, o in (await _in_esercizio(sessione, anno)).items() if i not in presenti and es.tiene(o.sede_id, o.padiglione_id)],
+        "in_costruzione": es.come_dict(),
         "totali": {c: sum((getattr(p, c) or Decimal(0) for p in righe), Decimal(0)) for c in (
             "potenza_lorda_kw", "generazione_lorda_kwh", "generazione_netta_kwh", "autoconsumi_kwh", "immissioni_kwh")},
     }  # fmt: skip
@@ -198,7 +204,8 @@ async def produzioni(sessione, anno: int) -> dict[str, Any]:
 async def riepilogo(sessione, oggi: date | None = None) -> dict[str, Any]:
     """Potenza in esercizio (per l'esonero dall'anagrafica), scadenze aperte e variazioni da comunicare."""
     oggi = oggi or date.today()
-    attivi_ora = list((await _in_esercizio(sessione)).values())
+    es = await esclusioni(sessione)
+    attivi_ora = es.filtra((await _in_esercizio(sessione)).values())
     potenza = sum((o.potenza_kw or Decimal(0) for o in attivi_ora), Decimal(0))
     aperti = [a for a in await attivi(sessione, "energia_arera_adempimenti") if a.stato not in CHIUSI and a.scadenza]
     aperti.sort(key=lambda a: a.scadenza)
@@ -207,6 +214,7 @@ async def riepilogo(sessione, oggi: date | None = None) -> dict[str, Any]:
     variazioni.sort(key=lambda a: a.termine_comunicazione)
     return {
         "potenza_kw": float(potenza), "impianti": len(attivi_ora), "senza_potenza": sum(o.potenza_kw is None for o in attivi_ora),
+        "in_costruzione": es.come_dict(),
         "soglia_esonero_kw": SOGLIA_ESONERO_KW, "oltre_soglia": potenza > SOGLIA_ESONERO_KW,
         "scadenze": [{"id": a.id, "tipo": a.tipo, "anno": a.anno, "scadenza": a.scadenza.isoformat(), "stato": a.stato,
                       "importo": None if a.importo is None else float(a.importo),

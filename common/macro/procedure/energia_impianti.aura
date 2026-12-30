@@ -1,0 +1,412 @@
+# Energia: autoproduzione, officine elettriche.
+
+procedura energia.autoproduzione.nuovo
+titolo "Registra un impianto di produzione"
+descrizione "Chiede sede, tipo, potenza, POD, stato e finanziamento e aggiunge l'impianto; se serve lo collega subito all'officina elettrica."
+pagine energia.autoproduzione, "energia.autoproduzione#Impianti"
+permesso usa
+durata 4
+
+apri "energia.autoproduzione#Impianti"
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.dismessa": "0", limite: 5000} come sedi
+scegli sede_id "Sede" da sedi.voci valore "id" obbligatorio
+scegli tipo "Tipo di impianto" da ["Fotovoltaico", "Cogenerazione", "Trigenerazione", "Fuel cell", "Solare termico", "Altro"] obbligatorio predefinito "Fotovoltaico"
+imposta tipologia = nullo
+imposta combustibile = nullo
+imposta pdr = nullo
+imposta potenza = nullo
+imposta termica = nullo
+se tipo = "Fotovoltaico"
+  scegli tipologia "Dove sta il fotovoltaico?" da ["tetto", "terra", "pensilina"] predefinito "tetto"
+fine
+chiedi nome testo "Nome dell'impianto" obbligatorio massimo 200 aiuto "Unico fra gli impianti dello stesso tipo: serve a riconoscerlo nelle importazioni"
+se tipo = "Solare termico"
+  chiedi termica numero "Potenza termica (kW)" minimo 0
+altrimenti
+  chiedi potenza numero "Potenza elettrica (kW)" minimo 0 aiuto "Per il fotovoltaico la potenza di picco"
+fine
+se tipo in ["Cogenerazione", "Trigenerazione", "Fuel cell"]
+  chiedi termica numero "Potenza termica (kW)" minimo 0
+  chiedi combustibile testo "Combustibile" massimo 60 predefinito "gas naturale"
+  chiedi pdr testo "PDR" formato "^[0-9]{14}$" aiuto "14 cifre"
+fine
+chiedi pod testo "POD" formato "^[Ii][Tt][0-9]{3}[Ee][0-9]{8}$" aiuto "IT, tre cifre, E, otto cifre"
+scegli stato "Stato" da ["studio", "progetto", "lavori", "allacciamento", "esercizio"] obbligatorio predefinito "progetto"
+imposta esercizio = nullo
+se stato = "esercizio"
+  chiedi esercizio data "In esercizio dal" obbligatorio massimo oggi()
+fine
+scegli proprieta "Proprietà" da ["Azienda", "Terzi"] predefinito "Azienda"
+chiedi finanziamento testo "Finanziamento" massimo 60 aiuto "Per esempio PNRR, Conto termico, fondi propri"
+esegui patrimonio.voci percorso {tabella: "energia_officine"} parametri {limite: 5000} come officine
+imposta officina_id = nullo
+se non vuoto(officine.voci) e stato = "esercizio"
+  scegli officina_id "Officina elettrica" da officine.voci valore "id" aiuto "Dovuta per la cogenerazione e per il fotovoltaico sopra 20 kW"
+fine
+esegui patrimonio.crea percorso {tabella: "energia_impianti"} corpo {sede_id: sede_id, denominazione: nome, tipo: tipo, fv_tipologia: tipologia, potenza_kw: potenza, potenza_termica_kw: termica, combustibile: combustibile, pod: pod, pdr: pdr, stato: stato, data_esercizio: esercizio, proprieta: proprieta, titolo_finanziamento: finanziamento, officina_id: officina_id} come impianto
+mostra "Impianto «{{impianto.denominazione}}» registrato. Per metterlo sulla pianta dell'edificio apri la scheda «Mappa»."
+
+
+procedura energia.autoproduzione.importa
+titolo "Importa gli impianti da Excel o CSV"
+descrizione "Carica il riepilogo di fotovoltaico e cogenerazione, l'elenco dei progetti o il CSV di AURA; gli impianti senza sede restano nell'ambito, da associare."
+pagine "energia.autoproduzione#Impianti", energia.autoproduzione, "energia.autoproduzione#Da associare"
+permesso usa
+durata 10
+
+apri "energia.autoproduzione#Impianti"
+chiama energia.importa.foglio con {tabella: "energia_impianti"} come esito
+se esito.da_associare > 0
+  apri "energia.autoproduzione#Da associare"
+  mostra "{{esito.da_associare}} impianti aspettano la sede vera: usa «Associa gli impianti alle sedi»."
+fine
+
+
+procedura energia.autoproduzione.avanza
+titolo "Fai avanzare lo stato di un impianto"
+descrizione "Porta un impianto dallo studio al progetto, ai lavori, all'allacciamento o all'esercizio, chiedendo solo i dati che servono in quel passaggio."
+pagine energia.autoproduzione, "energia.autoproduzione#Impianti"
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "energia_impianti"} parametri {"f.stato": "studio|progetto|lavori|allacciamento|esercizio", per_pagina: 1000, ordina: "denominazione"} come elenco
+se vuoto(elenco.righe)
+  termina "Non ci sono impianti da aggiornare."
+fine
+scegli x "Impianto" da elenco.righe etichetta "{{voce.denominazione}} – {{voce.tipo}}, {{voce.stato}} ({{elenco.etichette.sede_id[testo(voce.sede_id)]}})" obbligatorio
+imposta seguente = {studio: "progetto", progetto: "lavori", lavori: "allacciamento", allacciamento: "esercizio", esercizio: "dismesso"}
+scegli stato "Nuovo stato" da ["studio", "progetto", "lavori", "allacciamento", "esercizio", "dismesso"] obbligatorio predefinito seguente[x.stato]
+imposta campi = {stato: stato}
+se stato in ["progetto", "lavori"]
+  chiedi finanziamento testo "Finanziamento" massimo 60 predefinito x.titolo_finanziamento
+  chiedi cup testo "CUP" formato "^[A-Za-z0-9]{15}$" predefinito x.cup aiuto "15 caratteri"
+  imposta campi = con(campi, {titolo_finanziamento: finanziamento, cup: cup})
+fine
+se stato in ["allacciamento", "esercizio"]
+  chiedi pod testo "POD" formato "^[Ii][Tt][0-9]{3}[Ee][0-9]{8}$" predefinito x.pod
+  chiedi gaudi testo "GAUDÌ: codice impianto" massimo 40 predefinito x.gaudi_impianto aiuto "Lo dà Terna alla registrazione dell'impianto"
+  chiedi censimp testo "Codice CENSIMP" massimo 40 predefinito x.censimp
+  imposta campi = con(campi, {pod: pod, gaudi_impianto: gaudi, censimp: censimp})
+fine
+se stato = "esercizio"
+  chiedi esercizio data "In esercizio dal" obbligatorio massimo oggi() predefinito se_vuoto(x.data_esercizio, oggi())
+  chiedi potenza numero "Potenza elettrica installata (kW)" minimo 0 predefinito x.potenza_kw
+  imposta campi = con(campi, {data_esercizio: esercizio, potenza_kw: potenza})
+fine
+esegui patrimonio.modifica percorso {tabella: "energia_impianti", id_: x.id} corpo campi
+mostra "«{{x.denominazione}}» passa da {{x.stato}} a {{stato}}."
+se stato = "esercizio" e vuoto(x.officina_id) e (x.tipo in ["Cogenerazione", "Trigenerazione", "Fuel cell"] o (x.tipo = "Fotovoltaico" e se_vuoto(potenza, 0) > 20))
+  avviso "Per questo impianto serve l'officina elettrica: usa «Collega gli impianti all'officina elettrica» nella scheda Officine."
+fine
+
+
+procedura energia.autoproduzione.incompleti
+titolo "Impianti in esercizio con dati che mancano"
+descrizione "Controlla gli impianti in esercizio: potenza, POD, codici GAUDÌ e CENSIMP, data di avvio, officina elettrica dove è dovuta."
+pagine energia.autoproduzione, "energia.autoproduzione#Impianti", energia.officine
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "energia_impianti"} parametri {"f.stato": "esercizio", per_pagina: 1000} come elenco
+se vuoto(elenco.righe)
+  termina "Non ci sono impianti in esercizio."
+fine
+imposta righe = []
+per ogni x in elenco.righe
+  imposta manca = []
+  se x.potenza_kw = nullo e x.tipo != "Solare termico"
+    imposta manca = manca + ["potenza"]
+  fine
+  se vuoto(x.data_esercizio)
+    imposta manca = manca + ["data di esercizio"]
+  fine
+  se x.tipo != "Solare termico"
+    se vuoto(x.pod)
+      imposta manca = manca + ["POD"]
+    fine
+    se vuoto(x.gaudi_impianto)
+      imposta manca = manca + ["GAUDÌ"]
+    fine
+    se vuoto(x.censimp)
+      imposta manca = manca + ["CENSIMP"]
+    fine
+  fine
+  se vuoto(x.officina_id) e (x.tipo in ["Cogenerazione", "Trigenerazione", "Fuel cell"] o (x.tipo = "Fotovoltaico" e se_vuoto(x.potenza_kw, 0) > 20))
+    imposta manca = manca + ["officina elettrica"]
+  fine
+  se non vuoto(manca)
+    imposta righe = righe + [{nome: x.denominazione, sede: elenco.etichette.sede_id[testo(x.sede_id)], tipo: x.tipo, kw: x.potenza_kw, manca: unisci(manca, ", ")}]
+  fine
+fine
+se vuoto(righe)
+  termina "Dati completi per i {{elenco.totale}} impianti in esercizio."
+fine
+tabella ordina(righe, "sede") titolo "Impianti da completare" colonne {"Sede": "sede", "Impianto": "nome", "Tipo": "tipo", "Potenza kW": "kw", "Che cosa manca": "manca"}
+mostra "{{lunghezza(righe)}} impianti da completare su {{elenco.totale}} in esercizio."
+
+
+procedura energia.autoproduzione.quadro
+titolo "Potenza installata per tipo e stato"
+descrizione "Conta gli impianti e somma la potenza per tipo e per stato, dallo studio alla dismissione, e scarica l'elenco completo."
+pagine energia.autoproduzione, "energia.autoproduzione#Mappa", energia
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "energia_impianti"} parametri {per_pagina: 1000} come elenco
+se vuoto(elenco.righe)
+  termina "Non ci sono impianti registrati."
+fine
+imposta righe = []
+per ogni tipo in ["Fotovoltaico", "Cogenerazione", "Trigenerazione", "Fuel cell", "Solare termico", "Altro"]
+  per ogni stato in ["studio", "progetto", "lavori", "allacciamento", "esercizio", "dismesso"]
+    imposta miei = filtra(filtra(elenco.righe, "tipo", tipo), "stato", stato)
+    se non vuoto(miei)
+      imposta righe = righe + [{tipo: tipo, stato: stato, numero: lunghezza(miei), kw: arrotonda(somma(miei, "potenza_kw"), 2), termica: arrotonda(somma(miei, "potenza_termica_kw"), 2)}]
+    fine
+  fine
+fine
+tabella righe titolo "Impianti per tipo e stato" colonne {"Tipo": "tipo", "Stato": "stato", "Impianti": "numero", "Potenza elettrica kW": "kw", "Potenza termica kW": "termica"}
+esegui patrimonio.esporta percorso {tabella: "energia_impianti"} parametri {formato: "xlsx", ordina: "denominazione"} come foglio
+scarica foglio "Impianti di autoproduzione {{data_it(oggi())}}"
+imposta attivi = filtra(elenco.righe, "stato", "esercizio")
+mostra "In esercizio {{lunghezza(attivi)}} impianti per {{arrotonda(somma(attivi, "potenza_kw"), 1)}} kW elettrici."
+
+
+procedura energia.autoproduzione.da_disegnare
+titolo "Impianti ancora da mettere sulla mappa"
+descrizione "Elenca gli impianti senza disegno e ti accompagna a disegnarli sull'edificio, uno alla volta."
+pagine "energia.autoproduzione#Mappa", energia.autoproduzione
+permesso usa
+durata 10
+
+esegui energia_impianti.elenco come mappa
+imposta mancanti = []
+per ogni i in mappa.impianti
+  se vuoto(i.geometria) e i.stato != "dismesso"
+    imposta mancanti = mancanti + [{id: i.id, nome: i.nome, tipo: i.tipo, forma: i.forma, stato: i.stato, kw: i.potenza_kw, sede: "{{i.sede.codice}} – {{i.sede.denominazione}}"}]
+  fine
+fine
+se vuoto(mancanti)
+  termina "Tutti gli impianti sono già sulla mappa."
+fine
+tabella mancanti titolo "Impianti da disegnare" colonne {"Sede": "sede", "Impianto": "nome", "Tipo": "tipo", "Potenza kW": "kw", "Stato": "stato"}
+scegli scelti "Quali disegni adesso?" da mancanti etichetta "{{voce.nome}} ({{voce.sede}})" multiplo
+imposta fatti = 0
+apri "energia.autoproduzione#Mappa"
+per ogni i in scelti
+  se i.forma = "superfici"
+    istruzione "«{{i.nome}}» ({{i.sede}}): accendi il filtro «da disegnare», sceglilo nell'elenco, disegna i vertici delle superfici sul tetto o a terra, poi conferma quota e potenza e premi «Salva»."
+  altrimenti
+    istruzione "«{{i.nome}}» ({{i.sede}}): accendi il filtro «da disegnare», sceglilo nell'elenco, fai clic nel punto in cui si trova, indica se è a terra, interrato o in copertura e premi «Salva»."
+  fine
+fine
+esegui energia_impianti.elenco come dopo
+mostra "Impianti ancora senza disegno, dismessi compresi: {{dopo.da_disegnare}} (prima {{mappa.da_disegnare}})."
+
+
+procedura energia.autoproduzione.punto_sede
+titolo "Posiziona i cogeneratori nel punto della sede"
+descrizione "Mette sulla mappa, alle coordinate della loro sede, cogeneratori, trigeneratori e fuel cell non ancora disegnati: poi basta trascinarli al posto giusto."
+pagine "energia.autoproduzione#Mappa"
+permesso usa
+durata 2
+
+esegui energia_impianti.elenco come mappa
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {per_pagina: 1000} come sedi
+imposta pronti = []
+imposta senza = []
+per ogni i in mappa.impianti
+  se vuoto(i.geometria) e i.forma = "punto" e i.stato != "dismesso"
+    imposta s = trova(sedi.righe, "id", i.sede.id)
+    se s.latitudine = nullo o s.longitudine = nullo
+      imposta senza = senza + ["{{i.nome}} ({{i.sede.codice}})"]
+    altrimenti
+      imposta pronti = pronti + [{id: i.id, nome: i.nome, tipo: i.tipo, sede: "{{i.sede.codice}} – {{i.sede.denominazione}}", lat: s.latitudine, lon: s.longitudine}]
+    fine
+  fine
+fine
+se non vuoto(senza)
+  avviso "Sedi senza coordinate, da completare prima in Patrimonio: {{unisci(senza, ", ")}}."
+fine
+se vuoto(pronti)
+  termina "Non ci sono impianti di questo tipo da posizionare."
+fine
+scegli scelti "Impianti da posizionare" da pronti etichetta "{{voce.nome}} – {{voce.tipo}} ({{voce.sede}})" multiplo obbligatorio predefinito pronti
+per ogni i in scelti
+  esegui energia_impianti.salva_geometria percorso {id_: i.id} corpo {geometria: {tipo: "punto", lon: i.lon, lat: i.lat, livello: "terra"}}
+fine
+apri "energia.autoproduzione#Mappa"
+mostra "{{lunghezza(scelti)}} impianti posizionati. Sono tutti «a terra» nel punto della sede: trascina il cerchio dove si trovano davvero e salva."
+
+
+procedura energia.autoproduzione.associa
+titolo "Associa gli impianti alle sedi"
+descrizione "Passa in rassegna gli impianti importati senza sede, propone quella più probabile e salva quella che scegli."
+pagine "energia.autoproduzione#Da associare", energia.autoproduzione
+permesso usa
+durata 5
+
+apri "energia.autoproduzione#Da associare"
+esegui energia_da_associare.da_associare come attesa
+se attesa.totale = 0
+  termina "Nessun impianto da associare."
+fine
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.dismessa": "0", limite: 5000} come sedi
+imposta fatti = 0
+imposta ricordati = 0
+per ogni a in attesa.ambiti
+  per ogni i in a.impianti
+    imposta opzioni = []
+    per ogni p in i.proposte
+      imposta opzioni = opzioni + [{id: p.id, etichetta: "★ {{p.etichetta}}"}]
+    fine
+    scegli sede "{{i.denominazione}} ({{i.tipo}}, ambito {{a.nome}})" da opzioni + sedi.voci aiuto "Nel file: {{se_vuoto(i.luogo_nel_file, se_vuoto(i.ubicazione, "nessun luogo"))}}. Con ★ le sedi proposte. Senza scelta l'impianto resta da associare"
+    se non vuoto(sede)
+      prova
+        esegui energia_da_associare.associa corpo {id: i.id, sede_id: sede.id} come esito
+        imposta fatti = fatti + 1
+        se esito.ricordato
+          imposta ricordati = ricordati + 1
+        fine
+      se errore
+        avviso "{{i.denominazione}}: {{errore.messaggio}}"
+      fine
+    fine
+  fine
+fine
+mostra "{{fatti}} impianti associati su {{attesa.totale}}. {{ricordati}} nomi di luogo ricordati per le prossime importazioni."
+
+
+procedura energia.autoproduzione.in_attesa
+titolo "Quanti impianti aspettano la sede, ambito per ambito"
+descrizione "Elenco da scaricare degli impianti senza sede vera, con il luogo scritto nel file e la sede proposta da AURA, da far verificare ai tecnici."
+pagine "energia.autoproduzione#Da associare", "energia.autoproduzione#Impianti"
+permesso mostra
+durata 1
+
+esegui energia_da_associare.da_associare come attesa
+se attesa.totale = 0
+  termina "Nessun impianto da associare."
+fine
+imposta righe = []
+per ogni a in attesa.ambiti
+  per ogni i in a.impianti
+    imposta righe = righe + [con(i, {ambito: a.nome, proposta: i.proposte[0].etichetta})]
+  fine
+fine
+tabella righe titolo "Impianti da associare" colonne {"Ambito": "ambito", "Impianto": "denominazione", "Tipo": "tipo", "Potenza kW": "potenza_kw", "Stato": "stato", "Luogo nel file": "luogo_nel_file", "Sede proposta": "proposta"}
+mostra "{{attesa.totale}} impianti da associare in {{lunghezza(attesa.ambiti)}} ambiti."
+
+
+procedura energia.officine.nuova
+titolo "Registra un'officina elettrica"
+descrizione "Chiede sede, codice ditta, licenza e ufficio delle dogane, crea l'officina e collega gli impianti che le appartengono."
+pagine energia.officine
+permesso usa
+durata 4
+
+apri "energia.officine"
+esegui patrimonio.voci percorso {tabella: "sedi"} parametri {"f.dismessa": "0", limite: 5000} come sedi
+scegli sede "Sede" da sedi.voci obbligatorio
+chiedi nome testo "Denominazione" obbligatorio massimo 200 predefinito "Officina {{sede.etichetta}}"
+esegui patrimonio.elenco percorso {tabella: "energia_officine"} parametri {q: nome, per_pagina: 100} come simili
+se non vuoto(filtra(simili.righe, "denominazione", nome))
+  fallisci "L'officina «{{nome}}» c'è già."
+fine
+scegli tipo "Tipo" da ["Produzione", "Trasformazione", "Acquisto", "Solo fotovoltaico"] obbligatorio predefinito "Produzione"
+scegli stato "Stato della licenza" da ["In corso", "Attiva", "Sospesa", "Cessata"] obbligatorio predefinito "Attiva"
+chiedi ditta testo "Codice ditta" formato "^([Ii][Tt][0-9]{2})?[A-Za-z]{3}[0-9]{5}[A-Za-z]$" aiuto "Quello della licenza: 9 caratteri come ABE00000X, o 13 con IT00 davanti"
+chiedi licenza data "Data della licenza" massimo oggi()
+chiedi ufficio testo "Ufficio ADM" massimo 100 aiuto "Ufficio delle dogane competente"
+chiedi provincia testo "Provincia" formato "^[A-Za-z]{2}$" aiuto "Sigla di due lettere"
+chiedi pod testo "POD" formato "^[Ii][Tt][0-9]{3}[Ee][0-9]{8}$"
+chiedi matricola testo "Matricola del contatore di prelievo" massimo 60
+esegui patrimonio.crea percorso {tabella: "energia_officine"} corpo {sede_id: sede.id, denominazione: nome, tipo: tipo, stato: stato, codice_ditta: ditta, data_licenza: licenza, ufficio_adm: ufficio, provincia: provincia, pod: pod, matricola_contatore: matricola} come officina
+esegui patrimonio.elenco percorso {tabella: "energia_impianti"} parametri {"f.sede_id": sede.id, "f.officina_id": "_vuoto", per_pagina: 1000} come impianti
+imposta collegati = []
+se non vuoto(impianti.righe)
+  scegli collegati "Quali impianti della sede appartengono all'officina?" da impianti.righe etichetta "{{voce.denominazione}} – {{voce.tipo}}, {{voce.stato}}" multiplo
+  per ogni i in collegati
+    esegui patrimonio.modifica percorso {tabella: "energia_impianti", id_: i.id} corpo {officina_id: officina.id}
+  fine
+fine
+mostra "Officina «{{nome}}» registrata con {{lunghezza(collegati)}} impianti."
+
+
+procedura energia.officine.collega
+titolo "Collega gli impianti all'officina elettrica"
+descrizione "Trova gli impianti in esercizio che dovrebbero avere un'officina e non ce l'hanno, e per ognuno fa scegliere quella giusta."
+pagine energia.officine, energia.autoproduzione
+permesso usa
+durata 4
+
+esegui patrimonio.elenco percorso {tabella: "energia_officine"} parametri {"f.stato": "In corso|Attiva|Sospesa", per_pagina: 1000} come officine
+se vuoto(officine.righe)
+  termina "Non ci sono officine attive: prima registrane una con «Registra un'officina elettrica»."
+fine
+esegui patrimonio.elenco percorso {tabella: "energia_impianti"} parametri {"f.stato": "esercizio", "f.officina_id": "_vuoto", per_pagina: 1000} come impianti
+imposta scoperti = []
+per ogni x in impianti.righe
+  se x.tipo in ["Cogenerazione", "Trigenerazione", "Fuel cell"] o (x.tipo = "Fotovoltaico" e se_vuoto(x.potenza_kw, 0) > 20)
+    imposta scoperti = scoperti + [x]
+  fine
+fine
+se vuoto(scoperti)
+  termina "Tutti gli impianti che devono avere un'officina sono collegati."
+fine
+imposta fatti = 0
+per ogni x in scoperti
+  # le officine della stessa sede in cima
+  imposta opzioni = filtra(officine.righe, "sede_id", x.sede_id)
+  per ogni o_ in officine.righe
+    se o_.sede_id != x.sede_id
+      imposta opzioni = opzioni + [o_]
+    fine
+  fine
+  scegli officina "Officina di «{{x.denominazione}}» ({{x.tipo}}, {{x.potenza_kw}} kW, {{impianti.etichette.sede_id[testo(x.sede_id)]}})" da opzioni etichetta "{{voce.denominazione}} {{voce.codice_ditta}}" aiuto "In cima le officine della stessa sede. Senza scelta l'impianto si salta"
+  se non vuoto(officina)
+    esegui patrimonio.modifica percorso {tabella: "energia_impianti", id_: x.id} corpo {officina_id: officina.id}
+    imposta fatti = fatti + 1
+  fine
+fine
+mostra "{{fatti}} impianti collegati. Senza officina: {{lunghezza(scoperti) - fatti}}."
+
+
+procedura energia.officine.controllo
+titolo "Controlla le officine elettriche"
+descrizione "Elenca le officine senza codice ditta, licenza o ufficio delle dogane e quelle senza impianti collegati, con la potenza di ognuna."
+pagine energia.officine
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "energia_officine"} parametri {per_pagina: 1000} come officine
+se vuoto(officine.righe)
+  termina "Non ci sono officine registrate."
+fine
+esegui patrimonio.elenco percorso {tabella: "energia_impianti"} parametri {per_pagina: 1000} come impianti
+imposta righe = []
+imposta incomplete = 0
+per ogni x in officine.righe
+  imposta miei = filtra(impianti.righe, "officina_id", x.id)
+  imposta note = []
+  se x.stato != "Cessata"
+    se vuoto(x.codice_ditta)
+      imposta note = note + ["manca il codice ditta"]
+    fine
+    se vuoto(x.data_licenza) e x.stato = "Attiva"
+      imposta note = note + ["manca la data della licenza"]
+    fine
+    se vuoto(x.ufficio_adm)
+      imposta note = note + ["manca l'ufficio ADM"]
+    fine
+    se vuoto(miei) e x.tipo in ["Produzione", "Solo fotovoltaico"]
+      imposta note = note + ["nessun impianto collegato"]
+    fine
+  fine
+  se non vuoto(note)
+    imposta incomplete = incomplete + 1
+  fine
+  imposta righe = righe + [{sede: officine.etichette.sede_id[testo(x.sede_id)], nome: x.denominazione, ditta: x.codice_ditta, stato: x.stato, impianti: lunghezza(miei), kw: arrotonda(somma(miei, "potenza_kw"), 2), note: unisci(note, ", ")}]
+fine
+tabella righe titolo "Officine elettriche" colonne {"Sede": "sede", "Officina": "nome", "Codice ditta": "ditta", "Stato": "stato", "Impianti": "impianti", "Potenza kW": "kw", "Da sistemare": "note"}
+mostra "{{incomplete}} officine da sistemare su {{lunghezza(righe)}}."

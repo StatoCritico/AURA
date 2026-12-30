@@ -1,0 +1,1005 @@
+# Manutenzione → Sanità: locali medici, acque a uso umano e legionella, registro eventi, accreditamento.
+
+procedura manutenzione.locali_medici.planimetria
+titolo "Registra la planimetria aggiornata dei locali medici"
+descrizione "Registra la planimetria con i gruppi dei locali, archivia il file e segna superate le precedenti dello stesso reparto."
+pagine manutenzione.locali_medici, "manutenzione.locali_medici#Planimetrie e verbali"
+permesso usa
+durata 4
+
+apri "manutenzione.locali_medici#Planimetrie e verbali"
+chiama manutenzione.comune.sede come sede
+chiama manutenzione.comune.padiglione con {sede_id: sede.id} come padiglione_id
+chiama manutenzione.comune.salva con {tabella: "mt_locali_medici", campi: ["data", "reparto", "riferimento", "ditta", "note"], valori: {data: oggi()}, fissi: {tipo: "planimetria", sede_id: sede.id, padiglione_id: padiglione_id}, domanda: "Registro la planimetria nella sede {{sede.etichetta}}?"} come nuova
+chiama manutenzione.comune.documento con {tabella: "mt_locali_medici", riga_id: nuova.id, tipo: "progetto o disegno", prima: vero}
+esegui patrimonio.elenco percorso {tabella: "mt_locali_medici"} parametri {"f.sede_id": sede.id, "f.tipo": "planimetria", "f.superato": 0, per_pagina: 1000} come attuali
+imposta precedenti = []
+imposta proposte = []
+per ogni r in attuali.righe
+  se r.id != nuova.id e r.padiglione_id = nuova.padiglione_id
+    imposta precedenti = precedenti + [{id: r.id, etichetta: "{{se_vuoto(r.reparto, "tutta la sede")}} – {{r.riferimento}} del {{data_it(r.data)}}"}]
+    se r.reparto = nuova.reparto
+      imposta proposte = proposte + [r.id]
+    fine
+  fine
+fine
+se non vuoto(precedenti)
+  scegli superate "Quali planimetrie sono sostituite da questa?" da precedenti valore "id" multiplo predefinito proposte aiuto "Restano nel registro, segnate come superate"
+  per ogni id in superate
+    esegui patrimonio.modifica percorso {tabella: "mt_locali_medici", id_: id} corpo {superato: vero}
+  fine
+  mostra "Planimetrie segnate superate: {{lunghezza(superate)}}."
+fine
+mostra "Per farla sottoscrivere al medico responsabile avvia «Controlla le planimetrie da sottoscrivere»."
+
+
+procedura manutenzione.locali_medici.verbale
+titolo "Registra il verbale di verifica dei locali medici"
+descrizione "Scrive data, reparto, numero e ditta della verifica e archivia il verbale nella cartella della sede."
+pagine "manutenzione.locali_medici#Planimetrie e verbali", manutenzione.locali_medici, "manutenzione.locali_medici#Documenti"
+permesso usa
+durata 3
+
+chiama manutenzione.comune.nuovo con {tabella: "mt_locali_medici", nome: "il verbale", fissi: {tipo: "verbale di verifica"}, valori: {data: oggi()}, tipo_documento: "verbale di verifica", campi: ["data", "reparto", "riferimento", "ditta", "note"]}
+
+
+procedura manutenzione.locali_medici.da_sottoscrivere
+titolo "Controlla le planimetrie da sottoscrivere"
+descrizione "Elenca le planimetrie in vigore non ancora sottoscritte e dice in quali sedi manca il referente con l'e-mail."
+pagine manutenzione.locali_medici, "manutenzione.locali_medici#Planimetrie e verbali"
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "mt_locali_medici"} parametri {"f.tipo": "planimetria", "f.superato": 0, "f.sottoscritto_il": "_vuoto", per_pagina: 1000} come aperte
+se aperte.totale = 0
+  termina "Nessuna planimetria in vigore da sottoscrivere."
+fine
+imposta referenti = nullo
+prova
+  esegui patrimonio.elenco percorso {tabella: "mt_referenti"} parametri {"f.ruolo": "classificazione dei locali medici", "f.attivo": 1, per_pagina: 1000} come referenti
+se errore
+  avviso "I referenti non si possono leggere: {{errore.messaggio}}"
+fine
+imposta elenco = []
+per ogni r in aperte.righe
+  imposta chi = trova(se_vuoto(referenti.righe, []), "sede_id", r.sede_id)
+  imposta stato = "manca il referente"
+  se non vuoto(chi) e vuoto(chi.email)
+    imposta stato = "{{chi.nome}}: manca l'e-mail"
+  altrimenti se non vuoto(chi)
+    imposta stato = "{{chi.nome}} – richiesta {{se_vuoto(data_it(chi.prossima_richiesta), "non programmata")}}"
+  fine
+  imposta elenco = elenco + [{sede: aperte.etichette.sede_id[r.sede_id], reparto: r.reparto, tavola: r.riferimento, data: r.data, referente: stato}]
+fine
+tabella ordina(elenco, "sede") titolo "Planimetrie da sottoscrivere" colonne {"Sede": "sede", "Reparto": "reparto", "Tavola": "tavola", "Data": "{{data_it(voce.data)}}", "Referente": "referente"}
+mostra "{{aperte.totale}} planimetrie. Le richieste di sottoscrizione si programmano in Manutenzione → Referenti."
+
+
+procedura manutenzione.locali_medici.verifiche_vecchie
+titolo "Sedi con locali medici senza un verbale recente"
+descrizione "Confronta planimetrie e verbali: mostra le sedi con l'ultimo verbale più vecchio di due anni, o senza verbale."
+pagine "manutenzione.locali_medici#Planimetrie e verbali", manutenzione.locali_medici
+permesso mostra
+durata 1
+
+chiedi mesi numero "Segnala i verbali più vecchi di quanti mesi?" obbligatorio predefinito 24 minimo 1 massimo 120 aiuto "Per i locali medici l'impianto di terra si verifica ogni 2 anni"
+esegui patrimonio.elenco percorso {tabella: "mt_locali_medici"} parametri {"f.tipo": "planimetria", "f.superato": 0, per_pagina: 1000} come planimetrie
+se planimetrie.totale = 0
+  termina "Nessuna planimetria registrata: non si sa quali sedi hanno locali medici."
+fine
+esegui patrimonio.elenco percorso {tabella: "mt_locali_medici"} parametri {"f.tipo": "verbale di verifica", per_pagina: 1000, ordina: "data", verso: "desc"} come verbali
+imposta limite = aggiungi_mesi(oggi(), 0 - mesi)
+imposta elenco = []
+per ogni chiave in chiavi(planimetrie.etichette.sede_id)
+  imposta ultimo = trova(verbali.righe, "sede_id", chiave)
+  se vuoto(ultimo) o ultimo.data < limite
+    imposta elenco = elenco + [{sede: planimetrie.etichette.sede_id[chiave], ultimo: se_vuoto(data_it(ultimo.data), "nessun verbale"), ditta: ultimo.ditta}]
+  fine
+fine
+se vuoto(elenco)
+  termina "Tutte le sedi con locali medici hanno un verbale degli ultimi {{mesi}} mesi."
+fine
+tabella ordina(elenco, "sede") titolo "Verbali mancanti o prima del {{data_it(limite)}}" colonne {"Sede": "sede", "Ultimo verbale": "ultimo", "Eseguito da": "ditta"}
+
+
+procedura manutenzione.locali_medici.importa
+titolo "Importa planimetrie e verbali da un foglio"
+descrizione "Dà il foglio con i dati di oggi o vuoto, lo ricarica, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.locali_medici#Planimetrie e verbali"
+permesso usa
+durata 10
+
+chiama manutenzione.comune.importa con {tabella: "mt_locali_medici", nome: "Planimetrie e verbali"}
+
+
+procedura manutenzione.locali_medici.collega
+titolo "Collega planimetrie e verbali già in cartella"
+descrizione "Apre la cartella della sede, fa scegliere DWG e PDF e li collega alla planimetria o al verbale senza copiarli."
+pagine "manutenzione.locali_medici#Documenti", manutenzione.locali_medici
+permesso usa
+durata 4
+
+chiama manutenzione.comune.collega con {tabella: "mt_locali_medici", domanda: "Planimetria o verbale", tipo: "progetto o disegno"}
+
+
+procedura manutenzione.locali_medici.cartelle
+titolo "Confronta la cartella dei locali medici con il registro"
+descrizione "Trova le sedi con documenti in cartella ma niente nel registro, quelle senza documenti e le cartelle senza il codice della sede."
+pagine "manutenzione.locali_medici#Documenti"
+permesso mostra
+durata 2
+
+chiama manutenzione.comune.cartelle con {materia: "locali_medici", tabella: "mt_locali_medici", nome: "locali medici"}
+
+
+# ---------------------------------------------------------------------------------------------- acque a uso umano
+
+procedura manutenzione.acqua.scadenze
+titolo "Che cosa scade: campionamenti, valutazioni e misure"
+descrizione "Riunisce le scadenze degli impianti idrici e le misure correttive ancora aperte."
+pagine manutenzione.acqua, "manutenzione.acqua#Impianti idrici"
+permesso mostra
+durata 1
+
+apri "manutenzione.acqua"
+esegui patrimonio.elenco percorso {tabella: "mt_acqua_misure"} parametri {"f.chiusa_il": "_vuoto", per_pagina: 1000, ordina: "termine"} come misure
+se misure.totale > 0
+  tabella misure.righe titolo "Misure correttive aperte" colonne {"Entro": "{{data_it(voce.termine)}}", "Impianto": "{{misure.etichette.impianto_id[voce.impianto_id]}}", "Misura": "misura", "Responsabile": "responsabile"}
+fine
+chiama manutenzione.comune.scadenze con {tabella: "mt_acqua_impianti", nome: "impianti idrici", campo: "prossima_scadenza", cosa: "prossimo_adempimento", senza_data: "Impianti senza una scadenza: manca la prima valutazione o il primo campionamento"}
+
+
+procedura manutenzione.acqua.impianto_nuovo
+titolo "Registra un impianto idrico"
+descrizione "Chiede tipo, classe dell'edificio, rischio dei pazienti e responsabili; AURA propone la frequenza di campionamenti e valutazioni."
+pagine "manutenzione.acqua#Impianti idrici", manutenzione.acqua
+permesso usa
+durata 4
+
+apri "manutenzione.acqua#Impianti idrici"
+chiama manutenzione.comune.nuovo con {tabella: "mt_acqua_impianti", nome: "l'impianto idrico", valori: {tipo: "rete idrico-sanitaria"}, campi: ["tipo", "descrizione", "classe", "rischio_molto_elevato", "gidi", "responsabile", "ubicazione", "codice_impianto"]} come impianto
+mostra "Campionamento ogni {{impianto.campionamento_mesi}} mesi, revisione della valutazione ogni {{impianto.valutazione_mesi}} mesi (proposta delle linee guida: si corregge nella riga)."
+se non vuoto(impianto.da_completare)
+  avviso "Da completare: {{impianto.da_completare}}."
+fine
+
+
+procedura manutenzione.acqua.controlla
+titolo "Controlla che cosa manca agli impianti idrici"
+descrizione "Elenca gli impianti senza classe, GIDI, responsabile o prima valutazione, e gli edifici in uso senza impianto."
+pagine "manutenzione.acqua#Impianti idrici", manutenzione.acqua
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.sedi_senza con {tabella: "mt_acqua_impianti", nome: "impianti idrici"}
+chiama manutenzione.comune.da_completare con {tabella: "mt_acqua_impianti", nome: "impianti idrici", nota: "da_completare", campi: ["classe", "rischio_molto_elevato", "gidi", "responsabile"]}
+
+
+procedura manutenzione.acqua.completa
+titolo "Completa i dati mancanti degli impianti idrici"
+descrizione "Un impianto alla volta chiede solo ciò che manca: classe dell'edificio, rischio, GIDI e responsabile."
+pagine "manutenzione.acqua#Impianti idrici"
+permesso usa
+durata 10
+
+chiama manutenzione.comune.completa con {tabella: "mt_acqua_impianti", nome: "impianti idrici", campi: ["classe", "rischio_molto_elevato", "gidi", "responsabile", "ubicazione"]}
+
+
+procedura manutenzione.acqua.frequenza_tll
+titolo "Scrivi la frequenza di campionamento decisa dal TLL"
+descrizione "Quando il team locale legionella stringe i controlli di un impianto scrive mesi, periodo e motivo e ricalcola il prossimo campionamento."
+pagine "manutenzione.acqua#Impianti idrici", "manutenzione.acqua#Campagne"
+permesso usa
+durata 2
+
+chiama manutenzione.comune.riga con {tabella: "mt_acqua_impianti", domanda: "Impianto idrico", filtri: {stato: "in esercizio|in allestimento|fermo"}} come impianto
+esegui patrimonio.scheda percorso {tabella: "mt_acqua_impianti", id_: impianto.id} come attuale
+mostra "Frequenza ordinaria: ogni {{attuale.riga.campionamento_mesi}} mesi. Il TLL può solo renderla più stretta."
+chiama manutenzione.comune.salva con {tabella: "mt_acqua_impianti", riga_id: impianto.id, campi: ["tll_mesi", "tll_dal", "tll_fino_al", "tll_motivo"], valori: con(attuale.riga, {tll_dal: oggi()}), obbligatori: ["tll_mesi", "tll_dal", "tll_motivo"], domanda: "Scrivo la frequenza decisa dal TLL per {{impianto.etichetta}}?"} come dopo
+mostra "Prossimo campionamento: {{se_vuoto(data_it(dopo.prossimo_campionamento), "dopo il primo")}}."
+
+
+procedura manutenzione.acqua.importa
+titolo "Importa o aggiorna gli impianti idrici da un foglio"
+descrizione "Dà il foglio con i dati di oggi o vuoto, lo ricarica, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.acqua#Impianti idrici"
+permesso usa
+durata 10
+
+chiama manutenzione.comune.importa con {tabella: "mt_acqua_impianti", nome: "Impianti idrici"}
+
+
+procedura manutenzione.acqua.valutazione
+titolo "Registra una valutazione del rischio"
+descrizione "Valutazione legionella o della distribuzione interna: scrive data, livello e chi l'ha redatta, archivia il documento e dice quando rivederla."
+pagine "manutenzione.acqua#Valutazioni", manutenzione.acqua
+permesso usa
+durata 3
+
+apri "manutenzione.acqua#Valutazioni"
+chiama manutenzione.comune.riga con {tabella: "mt_acqua_impianti", domanda: "Impianto idrico", filtri: {stato: "in esercizio|in allestimento|fermo"}} come impianto
+chiama manutenzione.comune.salva con {tabella: "mt_acqua_valutazioni", campi: ["tipo", "data", "redatta_da", "livello", "documento", "note"], valori: {data: oggi(), tipo: "rischio legionella"}, obbligatori: ["tipo"], fissi: {impianto_id: impianto.id}, domanda: "Registro la valutazione di {{impianto.etichetta}}?"} come valutazione
+chiama manutenzione.comune.documento con {tabella: "mt_acqua_valutazioni", riga_id: valutazione.id, tipo: "altro", prima: vero}
+esegui patrimonio.scheda percorso {tabella: "mt_acqua_impianti", id_: impianto.id} come dopo
+mostra "Prossima revisione: {{se_vuoto(data_it(dopo.riga.prossima_valutazione), "non calcolata")}}. Distribuzione interna entro: {{se_vuoto(data_it(dopo.riga.prossima_distribuzione), "non prevista")}}."
+
+
+procedura manutenzione.acqua.valutazioni_da_fare
+titolo "Valutazioni del rischio da rivedere"
+descrizione "Elenca gli impianti con la valutazione legionella scaduta, vicina o mai fatta."
+pagine "manutenzione.acqua#Valutazioni"
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.scadenze con {tabella: "mt_acqua_impianti", nome: "valutazioni del rischio legionella", campo: "prossima_valutazione", cosa: "classe", senza_data: "Impianti senza nessuna valutazione registrata"}
+
+
+procedura manutenzione.acqua.distribuzione_da_fare
+titolo "Valutazioni della distribuzione interna da fare"
+descrizione "Elenca gli impianti che devono avere la valutazione della distribuzione interna (D.Lgs. 18/2023) e il termine."
+pagine "manutenzione.acqua#Valutazioni"
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.scadenze con {tabella: "mt_acqua_impianti", nome: "distribuzione interna (D.Lgs. 18/2023)", campo: "prossima_distribuzione", cosa: "classe", senza_data: "Impianti per cui non è prevista o manca la classe dell'edificio"}
+
+
+procedura manutenzione.acqua.campagna
+titolo "Registra un campionamento con i suoi risultati"
+descrizione "Crea la campagna, chiede i campioni uno per uno, mostra l'indicazione delle linee guida e propone la misura correttiva."
+pagine "manutenzione.acqua#Campagne", "manutenzione.acqua#Campioni", manutenzione.acqua
+permesso usa
+durata 6
+
+apri "manutenzione.acqua#Campagne"
+mostra "Se i rapporti del laboratorio sono PDF nella cartella è più veloce «Importa i rapporti del laboratorio»."
+chiama manutenzione.comune.riga con {tabella: "mt_acqua_impianti", domanda: "Impianto idrico", filtri: {stato: "in esercizio|in allestimento|fermo"}} come impianto
+chiama manutenzione.comune.salva con {tabella: "mt_acqua_campagne", campi: ["data", "motivo", "casi", "laboratorio", "rapporto"], valori: {data: oggi(), motivo: "periodica", casi: falso}, obbligatori: ["motivo"], fissi: {impianto_id: impianto.id}, domanda: "Apro la campagna di {{impianto.etichetta}}?"} come campagna
+chiama manutenzione.comune.campioni con {campagna_id: campagna.id} come dopo
+chiama manutenzione.comune.documento con {tabella: "mt_acqua_campagne", riga_id: campagna.id, tipo: "rapporto di controllo", prima: vero}
+se dopo.n_positivi > 0
+  chiedi misura_ora si_no "Registri subito una misura correttiva?" predefinito vero
+  se misura_ora
+    chiama manutenzione.comune.salva con {tabella: "mt_acqua_misure", campi: ["misura", "responsabile", "termine"], fissi: {impianto_id: impianto.id, campagna_id: campagna.id}, domanda: "Registro la misura?"}
+  fine
+  mostra "Per aprire l'evento nel registro avvia «Apri gli eventi per i campioni positivi» in Registro eventi."
+fine
+
+
+# Aggiunge campioni a una campagna e mostra l'indicazione → la campagna aggiornata
+procedura manutenzione.comune.campioni
+titolo "Campioni di una campagna"
+parametri campagna_id
+
+imposta altro = vero
+imposta proposta = {}
+mentre altro
+  chiama manutenzione.comune.salva con {tabella: "mt_acqua_campioni", campi: ["punto", "acqua", "punto_tipo", "filtro", "temperatura", "ufc_l", "rischio_molto_elevato", "rapporto"], valori: proposta, obbligatori: ["ufc_l"], fissi: {campagna_id: campagna_id}, domanda: "Registro il campione?"} come campione
+  mostra "{{campione.punto}}: {{campione.ufc_l}} UFC/L ({{campione.fascia}})."
+  chiedi altro si_no "Un altro campione?" predefinito falso
+  # il punto e il risultato cambiano sempre, il resto si ripete spesso
+  imposta proposta = con(campione, {punto: nullo, ufc_l: nullo, temperatura: nullo})
+fine
+esegui patrimonio.scheda percorso {tabella: "mt_acqua_campagne", id_: campagna_id} come dopo
+mostra "Campioni: {{dopo.riga.n_campioni}}; oltre 100 UFC/L: {{dopo.riga.n_positivi}}; massimo: {{dopo.riga.massimo}} UFC/L."
+se non vuoto(dopo.riga.indicazione)
+  avviso "Indicazione delle linee guida (decidono il responsabile e il TLL): {{dopo.riga.indicazione}}"
+fine
+restituisci dopo.riga
+
+
+procedura manutenzione.acqua.campioni_aggiungi
+titolo "Aggiungi campioni a una campagna già aperta"
+descrizione "Scegli l'impianto e la campagna, scrivi i risultati che mancavano: AURA ricalcola positivi e indicazione."
+pagine "manutenzione.acqua#Campioni"
+permesso usa
+durata 4
+
+chiama manutenzione.comune.campagna come campagna
+chiama manutenzione.comune.campioni con {campagna_id: campagna.id}
+
+
+# Sceglie una campagna → {id, etichetta, impianto_id}
+procedura manutenzione.comune.campagna
+titolo "Scelta di una campagna"
+parametri senza_decisione
+
+imposta decisa = nullo
+se senza_decisione
+  imposta decisa = "_vuoto"
+fine
+esegui patrimonio.elenco percorso {tabella: "mt_acqua_campagne"} parametri {"f.deciso_il": decisa, per_pagina: 1000, ordina: "data", verso: "desc"} come campagne
+se campagne.totale = 0
+  termina "Nessuna campagna da mostrare: registra prima un campionamento."
+fine
+scegli campagna "Campagna" da campagne.righe etichetta "{{data_it(voce.data)}} – {{campagne.etichette.impianto_id[voce.impianto_id]}} – {{voce.motivo}}, positivi: {{se_vuoto(voce.n_positivi, 0)}}" obbligatorio
+restituisci campagna
+
+
+procedura manutenzione.acqua.decisione
+titolo "Scrivi la decisione del TLL su una campagna"
+descrizione "Mostra i risultati e l'indicazione delle linee guida, poi registra che cosa ha deciso il team e, se serve, la misura correttiva."
+pagine "manutenzione.acqua#Campagne"
+permesso usa
+durata 3
+
+chiama manutenzione.comune.campagna con {senza_decisione: vero} come campagna
+esegui patrimonio.elenco percorso {tabella: "mt_acqua_campioni"} parametri {"f.campagna_id": campagna.id, per_pagina: 1000} come campioni
+tabella ordina(campioni.righe, "ufc_l", vero) titolo "Campioni" colonne {"Punto": "punto", "Acqua": "acqua", "UFC/L": "ufc_l", "Fascia": "fascia", "Temperatura": "temperatura"}
+mostra "Indicazione delle linee guida: {{se_vuoto(campagna.indicazione, "nessuna")}}"
+chiama manutenzione.comune.salva con {tabella: "mt_acqua_campagne", riga_id: campagna.id, campi: ["decisione", "deciso_il"], valori: {deciso_il: oggi()}, obbligatori: ["decisione", "deciso_il"], domanda: "Scrivo la decisione del TLL sulla campagna del {{data_it(campagna.data)}}?"}
+chiedi serve_misura si_no "La decisione prevede una misura correttiva?" predefinito falso
+se serve_misura
+  chiama manutenzione.comune.salva con {tabella: "mt_acqua_misure", campi: ["misura", "responsabile", "termine"], fissi: {impianto_id: campagna.impianto_id, campagna_id: campagna.id}, domanda: "Registro la misura?"}
+fine
+mostra "Decisione registrata."
+
+
+procedura manutenzione.acqua.campagne_senza_decisione
+titolo "Campagne con positivi senza decisione o misure"
+descrizione "Elenca i campionamenti oltre 100 UFC/L per cui non è scritta la decisione del TLL o nessuna misura."
+pagine "manutenzione.acqua#Campagne", manutenzione.acqua
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "mt_acqua_campagne"} parametri {per_pagina: 1000, ordina: "data", verso: "desc"} come campagne
+esegui patrimonio.elenco percorso {tabella: "mt_acqua_misure"} parametri {per_pagina: 1000} come misure
+imposta elenco = []
+per ogni c in campagne.righe
+  se se_vuoto(c.n_positivi, 0) > 0
+    imposta manca = []
+    se vuoto(c.decisione)
+      imposta manca = manca + ["decisione del TLL"]
+    fine
+    se vuoto(trova(misure.righe, "campagna_id", c.id))
+      imposta manca = manca + ["misura correttiva"]
+    fine
+    se non vuoto(manca)
+      imposta elenco = elenco + [{data: c.data, impianto: campagne.etichette.impianto_id[c.impianto_id], positivi: c.n_positivi, massimo: c.massimo, manca: unisci(manca)}]
+    fine
+  fine
+fine
+se vuoto(elenco)
+  termina "Nessuna campagna positiva senza decisione o misure ({{campagne.totale}} controllate)."
+fine
+tabella elenco titolo "Campagne positive da chiudere" colonne {"Prelievo": "{{data_it(voce.data)}}", "Impianto": "impianto", "Oltre 100 UFC/L": "positivi", "Massimo": "massimo", "Manca": "manca"}
+
+
+procedura manutenzione.acqua.positivi
+titolo "Punti di prelievo positivi e ripetuti"
+descrizione "Raccoglie i campioni oltre 100 UFC/L del periodo scelto e conta quante volte lo stesso punto è risultato positivo."
+pagine "manutenzione.acqua#Campioni", "manutenzione.acqua#Campagne"
+permesso mostra
+durata 1
+
+chiedi dal data "Dal prelievo del" obbligatorio predefinito aggiungi_mesi(oggi(), -24)
+esegui patrimonio.elenco percorso {tabella: "mt_acqua_campagne"} parametri {per_pagina: 1000, ordina: "data", verso: "desc"} come campagne
+imposta trovati = []
+per ogni c in campagne.righe
+  se c.data >= dal e se_vuoto(c.n_positivi, 0) > 0
+    esegui patrimonio.elenco percorso {tabella: "mt_acqua_campioni"} parametri {"f.campagna_id": c.id, per_pagina: 1000} come campioni
+    per ogni x in campioni.righe
+      se x.ufc_l > 100
+        imposta trovati = trovati + [{impianto: campagne.etichette.impianto_id[c.impianto_id], punto: x.punto, data: c.data, ufc: x.ufc_l, temperatura: x.temperatura, chiave: "{{c.impianto_id}} {{minuscolo(x.punto)}}"}]
+      fine
+    fine
+  fine
+fine
+se vuoto(trovati)
+  termina "Nessun campione oltre 100 UFC/L dal {{data_it(dal)}}."
+fine
+imposta elenco = []
+per ogni t in trovati
+  imposta elenco = elenco + [con(t, {volte: lunghezza(filtra(trovati, "chiave", t.chiave))})]
+fine
+tabella ordina(elenco, "volte", vero) titolo "Campioni oltre 100 UFC/L dal {{data_it(dal)}}" colonne {"Impianto": "impianto", "Punto": "punto", "Prelievo": "{{data_it(voce.data)}}", "UFC/L": "ufc", "Temperatura": "temperatura", "Volte positivo": "volte"}
+mostra "{{lunghezza(trovati)}} campioni positivi in {{lunghezza(unici(estrai(trovati, "chiave")))}} punti."
+
+
+procedura manutenzione.acqua.campioni_importa
+titolo "Importa campioni da un foglio"
+descrizione "Per molti risultati insieme: dà il foglio vuoto o con i dati di oggi, lo ricarica, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.acqua#Campioni"
+permesso usa
+durata 10
+
+mostra "Ogni riga del foglio vuole la sua campagna: se manca, registrala prima nella scheda «Campagne»."
+chiama manutenzione.comune.importa con {tabella: "mt_acqua_campioni", nome: "Campioni"}
+
+
+procedura manutenzione.acqua.misura_nuova
+titolo "Registra una misura correttiva"
+descrizione "Scrive che cosa fare, chi e entro quando, legandola all'impianto e, se c'è, alla campagna che l'ha richiesta."
+pagine "manutenzione.acqua#Misure", manutenzione.acqua
+permesso usa
+durata 2
+
+apri "manutenzione.acqua#Misure"
+chiama manutenzione.comune.riga con {tabella: "mt_acqua_impianti", domanda: "Impianto idrico", filtri: {stato: "in esercizio|in allestimento|fermo"}} come impianto
+esegui patrimonio.elenco percorso {tabella: "mt_acqua_campagne"} parametri {"f.impianto_id": impianto.id, per_pagina: 200, ordina: "data", verso: "desc"} come campagne
+imposta campagna_id = nullo
+se campagne.totale > 0
+  scegli campagna_id "Campagna che l'ha richiesta" da campagne.righe valore "id" etichetta "{{data_it(voce.data)}} – {{voce.motivo}}, positivi: {{se_vuoto(voce.n_positivi, 0)}}" aiuto "Nessuna scelta se non dipende da un campionamento"
+fine
+chiama manutenzione.comune.salva con {tabella: "mt_acqua_misure", campi: ["misura", "responsabile", "termine", "note"], obbligatori: ["termine"], fissi: {impianto_id: impianto.id, campagna_id: campagna_id}, domanda: "Registro la misura per {{impianto.etichetta}}?"} come misura
+mostra "Misura registrata, da chiudere entro il {{data_it(misura.termine)}}."
+
+
+procedura manutenzione.acqua.misure_chiudi
+titolo "Chiudi le misure correttive fatte"
+descrizione "Mostra quelle aperte, chiede quando sono state fatte e con quale esito, e aggiorna le scadenze degli impianti."
+pagine "manutenzione.acqua#Misure"
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "mt_acqua_misure"} parametri {"f.chiusa_il": "_vuoto", per_pagina: 1000, ordina: "termine"} come aperte
+se aperte.totale = 0
+  termina "Nessuna misura correttiva aperta."
+fine
+scegli scelte "Misure fatte" da aperte.righe etichetta "{{voce.misura}} – {{aperte.etichette.impianto_id[voce.impianto_id]}} – entro {{se_vuoto(data_it(voce.termine), "senza termine")}}" multiplo obbligatorio
+per ogni m in scelte
+  mostra "{{m.misura}}"
+  chiedi quando data "Chiusa il" obbligatorio predefinito oggi() massimo oggi()
+  chiedi esito testo "Esito" massimo 255
+  esegui patrimonio.modifica percorso {tabella: "mt_acqua_misure", id_: m.id} corpo {chiusa_il: quando, esito: esito}
+fine
+mostra "Misure chiuse: {{lunghezza(scelte)}}. Restano aperte: {{aperte.totale - lunghezza(scelte)}}."
+
+
+procedura manutenzione.acqua.misure_aperte
+titolo "Misure correttive aperte e in ritardo"
+descrizione "Elenca le misure non chiuse con i giorni che mancano, e quelle senza responsabile o senza termine."
+pagine "manutenzione.acqua#Misure"
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "mt_acqua_misure"} parametri {"f.chiusa_il": "_vuoto", per_pagina: 1000, ordina: "termine"} come aperte
+se aperte.totale = 0
+  termina "Nessuna misura correttiva aperta."
+fine
+imposta elenco = []
+imposta ritardi = 0
+per ogni m in aperte.righe
+  imposta stato = "senza termine"
+  se non vuoto(m.termine)
+    imposta giorni = giorni_fra(oggi(), m.termine)
+    imposta stato = "mancano {{giorni}} giorni"
+    se giorni < 0
+      imposta stato = "in ritardo di {{assoluto(giorni)}} giorni"
+      imposta ritardi = ritardi + 1
+    fine
+  fine
+  imposta elenco = elenco + [con(m, {impianto: aperte.etichette.impianto_id[m.impianto_id], situazione: stato})]
+fine
+tabella elenco titolo "Misure correttive aperte" colonne {"Impianto": "impianto", "Misura": "misura", "Responsabile": "responsabile", "Entro": "{{data_it(voce.termine)}}", "Situazione": "situazione"}
+mostra "Aperte: {{aperte.totale}}. In ritardo: {{ritardi}}."
+
+
+# Naviga le cartelle dei rapporti → {ambito_id, cartella, file, per_volta} della cartella scelta
+procedura manutenzione.comune.cartella_rapporti
+titolo "Cartella dei rapporti del laboratorio"
+
+esegui patrimonio.voci percorso {tabella: "ambiti"} parametri {limite: 5000} come ambiti
+scegli ambito_id "Ambito" da ambiti.voci valore "id" obbligatorio predefinito ambiti.voci[0].id
+imposta qui = ""
+imposta scelta = nullo
+mentre vuoto(scelta)
+  esegui manutenzione_legionella.rapporti parametri {ambito_id: ambito_id, cartella: qui} come dentro
+  imposta nuovi = filtra(dentro.file, "importato", falso)
+  imposta mosse = []
+  se non vuoto(dentro.file)
+    imposta mosse = [{fai: "qui", etichetta: "Questa cartella: {{lunghezza(dentro.file)}} PDF, di cui {{lunghezza(nuovi)}} da importare"}]
+  fine
+  per ogni c in dentro.cartelle
+    imposta mosse = mosse + [{fai: "apri", percorso: c.percorso, etichetta: "Apri la cartella «{{c.nome}}»"}]
+  fine
+  se qui != ""
+    imposta mosse = mosse + [{fai: "apri", percorso: "", etichetta: "Torna alla prima cartella"}]
+  fine
+  se vuoto(mosse)
+    termina "Nella cartella della legionella di questo ambito non c'è nessun rapporto."
+  fine
+  scegli mossa "{{se_vuoto(qui, "Cartella dei rapporti")}}" da mosse obbligatorio predefinito mosse[0]
+  se mossa.fai = "qui"
+    imposta scelta = {ambito_id: ambito_id, cartella: qui, file: nuovi, tutti: lunghezza(dentro.file), per_volta: dentro.per_volta}
+  altrimenti
+    imposta qui = mossa.percorso
+  fine
+fine
+restituisci scelta
+
+
+# Legge i PDF a gruppi → l'elenco dei valori trovati
+procedura manutenzione.comune.leggi_rapporti
+titolo "Lettura dei rapporti"
+parametri ambito_id, file, per_volta
+
+imposta righe = []
+imposta gruppo = []
+imposta n = 0
+per ogni f in file
+  imposta n = n + 1
+  imposta gruppo = gruppo + [f.percorso]
+  se lunghezza(gruppo) = per_volta o n = lunghezza(file)
+    esegui manutenzione_legionella.leggi corpo {ambito_id: ambito_id, file: gruppo} come letti
+    imposta righe = righe + letti.righe
+    imposta gruppo = []
+    mostra "Letti {{n}} rapporti su {{lunghezza(file)}}."
+  fine
+fine
+restituisci righe
+
+
+procedura manutenzione.acqua.rapporti_importa
+titolo "Importa i rapporti del laboratorio (PDF)"
+descrizione "Legge i PDF di una cartella, mostra i valori trovati e i dubbi, chiede ciò che manca, poi crea campagne, campioni ed eventi per i positivi."
+pagine "manutenzione.acqua#Importa rapporti", manutenzione.acqua, "manutenzione.acqua#Campagne", "manutenzione.acqua#Campioni"
+permesso usa
+durata 8
+
+apri "manutenzione.acqua#Importa rapporti"
+chiama manutenzione.comune.cartella_rapporti come cartella
+se vuoto(cartella.file)
+  termina "I rapporti di questa cartella sono già tutti importati."
+fine
+chiama manutenzione.comune.leggi_rapporti con {ambito_id: cartella.ambito_id, file: cartella.file, per_volta: cartella.per_volta} come letti
+tabella letti titolo "Valori letti nei PDF" colonne {"File": "nome", "Prelievo": "{{data_it(voce.data)}}", "Punto": "punto", "Acqua": "acqua", "UFC/L": "ufc_l", "Temperatura": "temperatura", "Letto nel PDF": "letto", "Da controllare": "{{unisci(voce.dubbi, "; ")}}"}
+imposta buoni = []
+per ogni r in letti
+  se non r.estraneo
+    imposta buoni = buoni + [r]
+  fine
+fine
+se vuoto(buoni)
+  termina "In questa cartella non c'è nessun rapporto sulla Legionella leggibile."
+fine
+scegli scelti "Rapporti da importare" da buoni etichetta "{{voce.nome}} – {{voce.punto}}: {{se_vuoto(voce.ufc_l, "risultato non letto")}} UFC/L" multiplo obbligatorio predefinito buoni aiuto "Controlla la tabella qui sopra e togli quelli che non vanno"
+chiama manutenzione.comune.riga con {tabella: "mt_acqua_impianti", domanda: "Impianto idrico campionato", filtri: {stato: "in esercizio|in allestimento|fermo"}} come impianto
+chiedi rivedi si_no "Vuoi rivedere i valori di ogni rapporto?" predefinito falso aiuto "No: AURA chiede solo i valori mancanti o dubbi"
+imposta righe = []
+per ogni r in scelti
+  se rivedi o vuoto(r.data) o vuoto(r.punto) o vuoto(r.ufc_l) o non vuoto(r.dubbi)
+    mostra "{{r.nome}}. Da controllare: {{se_vuoto(unisci(r.dubbi, "; "), "niente")}}. Letto: «{{se_vuoto(r.letto, "risultato non trovato")}}»"
+    chiedi quando data "{{r.nome}} – data del prelievo" obbligatorio predefinito r.data massimo oggi()
+    chiedi punto testo "{{r.nome}} – punto di prelievo" obbligatorio predefinito r.punto
+    chiedi ufc numero "{{r.nome}} – Legionella (UFC/L)" obbligatorio predefinito r.ufc_l minimo 0 aiuto "0 se non rilevata"
+    scegli acqua "{{r.nome}} – acqua" da ["calda", "fredda", "altro"] predefinito r.acqua
+    imposta r = con(r, {data: quando, punto: punto, ufc_l: ufc, acqua: acqua})
+  fine
+  imposta righe = righe + [{impianto_id: impianto.id, data: r.data, percorso: r.percorso, punto: r.punto, acqua: r.acqua, punto_tipo: r.punto_tipo, filtro: r.filtro, temperatura: r.temperatura, ufc_l: r.ufc_l, limite: r.limite, biocida_mg_l: r.biocida_mg_l, specie: r.specie, rapporto: r.rapporto}]
+fine
+scegli motivo "Motivo del campionamento" da ["periodica", "ricampionamento", "dopo disinfezione", "caso di legionellosi", "riapertura di un reparto", "altro"] obbligatorio predefinito "periodica"
+chiedi casi si_no "Ci sono casi di legionellosi collegati?" predefinito falso
+chiedi laboratorio testo "Laboratorio" massimo 100
+chiedi evento si_no "Aprire un evento nel registro per i campioni positivi?" predefinito vero aiuto "Oltre 100 UFC/L, o rilevati dove i pazienti sono a rischio molto elevato"
+conferma "Importo {{lunghezza(righe)}} campioni per {{impianto.etichetta}}?"
+esegui manutenzione_legionella.importa corpo {ambito_id: cartella.ambito_id, motivo: motivo, casi: casi, laboratorio: laboratorio, evento: evento, righe: righe} come fatto
+mostra "Importati {{fatto.campioni}} campioni in {{lunghezza(fatto.campagne)}} campagne; eventi aperti: {{lunghezza(fatto.eventi)}}."
+per ogni id in fatto.campagne
+  esegui patrimonio.scheda percorso {tabella: "mt_acqua_campagne", id_: id} come campagna
+  se non vuoto(campagna.riga.indicazione)
+    avviso "Campagna del {{data_it(campagna.riga.data)}}, indicazione delle linee guida: {{campagna.riga.indicazione}}"
+  fine
+fine
+
+
+procedura manutenzione.acqua.rapporti_prova
+titolo "Prova la lettura dei PDF di un laboratorio"
+descrizione "Legge fino a 10 rapporti di una cartella e mostra che cosa AURA capisce e che cosa no, senza salvare niente: utile con un laboratorio nuovo."
+pagine "manutenzione.acqua#Importa rapporti"
+permesso usa
+durata 2
+
+chiama manutenzione.comune.cartella_rapporti come cartella
+se vuoto(cartella.file)
+  termina "In questa cartella non ci sono rapporti ancora da importare."
+fine
+scegli scelti "Rapporti da provare" da cartella.file etichetta "{{voce.nome}}" multiplo obbligatorio predefinito cartella.file[0] aiuto "Al massimo 10"
+se lunghezza(scelti) > 10
+  fallisci "Scegli al massimo 10 rapporti."
+fine
+chiama manutenzione.comune.leggi_rapporti con {ambito_id: cartella.ambito_id, file: scelti, per_volta: cartella.per_volta} come letti
+tabella letti titolo "Valori letti" colonne {"File": "nome", "Rapporto": "rapporto", "Prelievo": "{{data_it(voce.data)}}", "Punto": "punto", "Acqua": "acqua", "UFC/L": "ufc_l", "Temperatura": "temperatura", "Letto nel PDF": "letto", "Da controllare": "{{unisci(voce.dubbi, "; ")}}"}
+imposta incerti = 0
+per ogni r in letti
+  se non vuoto(r.dubbi)
+    imposta incerti = incerti + 1
+  fine
+fine
+mostra "Rapporti letti senza dubbi: {{lunghezza(letti) - incerti}} su {{lunghezza(letti)}}. Non è stato salvato niente."
+
+
+procedura manutenzione.acqua.rapporti_da_importare
+titolo "Trova le cartelle con rapporti non ancora importati"
+descrizione "Scorre le cartelle della legionella di un ambito fino a tre livelli e conta i PDF da importare."
+pagine "manutenzione.acqua#Importa rapporti", "manutenzione.acqua#Documenti"
+permesso usa
+durata 3
+
+esegui patrimonio.voci percorso {tabella: "ambiti"} parametri {limite: 5000} come ambiti
+scegli ambito_id "Ambito" da ambiti.voci valore "id" obbligatorio predefinito ambiti.voci[0].id
+imposta livello = [""]
+imposta trovate = []
+imposta aperte = 0
+per ogni giro in [1, 2, 3]
+  imposta prossimo = []
+  per ogni c in livello
+    se aperte < 300
+      imposta aperte = aperte + 1
+      esegui manutenzione_legionella.rapporti parametri {ambito_id: ambito_id, cartella: c} come dentro
+      imposta nuovi = filtra(dentro.file, "importato", falso)
+      se non vuoto(nuovi)
+        imposta trovate = trovate + [{cartella: se_vuoto(c, "(prima cartella)"), pdf: lunghezza(dentro.file), nuovi: lunghezza(nuovi)}]
+      fine
+      imposta prossimo = prossimo + estrai(dentro.cartelle, "percorso")
+    fine
+  fine
+  imposta livello = prossimo
+fine
+se aperte >= 300
+  avviso "Le cartelle sono molte: guardate le prime 300."
+fine
+se vuoto(trovate)
+  termina "Nessun rapporto da importare: {{aperte}} cartelle guardate."
+fine
+tabella trovate titolo "Cartelle con rapporti da importare" colonne {"Cartella": "cartella", "PDF": "pdf", "Da importare": "nuovi"}
+mostra "PDF da importare: {{somma(trovate, "nuovi")}} in {{lunghezza(trovate)}} cartelle. Possono esserci anche documenti che non sono rapporti."
+
+
+procedura manutenzione.acqua.collega
+titolo "Collega all'impianto idrico i file già in cartella"
+descrizione "Apre la cartella della sede, fa scegliere valutazioni, schemi o verbali e li collega all'impianto senza copiarli."
+pagine "manutenzione.acqua#Documenti"
+permesso usa
+durata 4
+
+chiama manutenzione.comune.collega con {tabella: "mt_acqua_impianti", domanda: "Impianto idrico", tipo: "altro"}
+
+
+procedura manutenzione.acqua.cartelle
+titolo "Confronta la cartella Legionella con gli impianti idrici"
+descrizione "Trova le sedi con documenti in cartella ma nessun impianto nel registro, quelle senza documenti e le cartelle senza il codice della sede."
+pagine "manutenzione.acqua#Documenti"
+permesso mostra
+durata 2
+
+chiama manutenzione.comune.cartelle con {materia: "acqua", tabella: "mt_acqua_impianti", nome: "impianti idrici"}
+
+
+# ------------------------------------------------------------------------------------------------ registro eventi
+
+procedura manutenzione.registro_eventi.nuovo
+titolo "Registra un evento di Legionella"
+descrizione "Caso, cluster o campione positivo: chiede sede, data, descrizione e ubicazione, dà il numero e fa scrivere il primo intervento."
+pagine "manutenzione.registro_eventi#Eventi", manutenzione.registro_eventi
+permesso usa
+durata 4
+
+apri "manutenzione.registro_eventi#Eventi"
+avviso "Non scrivere mai nomi o dati dei pazienti."
+chiama manutenzione.comune.sede come sede
+chiama manutenzione.comune.padiglione con {sede_id: sede.id} come padiglione_id
+chiama manutenzione.comune.salva con {tabella: "mt_legionella_eventi", campi: ["tipo", "dal", "descrizione", "ubicazione", "impianto_id", "documentazione"], valori: {dal: oggi()}, obbligatori: ["dal"], scelte: {impianto_id: {sede_id: sede.id}}, fissi: {sede_id: sede.id, padiglione_id: padiglione_id}, domanda: "Registro l'evento nella sede {{sede.etichetta}}?"} come evento
+mostra "Evento n. {{evento.numero}} registrato."
+chiedi subito si_no "Scrivi anche il primo intervento?" predefinito falso
+se subito
+  chiama manutenzione.comune.salva con {tabella: "mt_legionella_azioni", campi: ["tipo", "dal", "descrizione", "impresa", "documentazione"], valori: {dal: oggi(), tipo: "intervento correttivo"}, fissi: {evento_id: evento.id}, domanda: "Aggiungo l'intervento all'evento n. {{evento.numero}}?"}
+fine
+
+
+# Sceglie un evento aperto → {id, etichetta, …}
+procedura manutenzione.comune.evento
+titolo "Scelta di un evento aperto"
+
+esegui patrimonio.elenco percorso {tabella: "mt_legionella_eventi"} parametri {"f.chiuso_il": "_vuoto", per_pagina: 1000} come eventi
+se eventi.totale = 0
+  termina "Nel registro non c'è nessun evento aperto."
+fine
+scegli evento "Evento" da eventi.righe etichetta "{{eventi.etichette.sede_id[voce.sede_id]}} – n. {{voce.numero}}, {{voce.tipo}}, {{voce.periodo}}" obbligatorio
+mostra "{{evento.descrizione}}{{se_vuoto(evento.ultima_azione, "")}}"
+restituisci evento
+
+
+procedura manutenzione.registro_eventi.azione
+titolo "Aggiungi un intervento o un esito a un evento"
+descrizione "Scegli l'evento aperto e scrivi che cosa si è fatto; se il campione è negativo o l'esito è buono propone di chiudere l'evento."
+pagine "manutenzione.registro_eventi#Interventi ed esiti", manutenzione.registro_eventi, "manutenzione.registro_eventi#Eventi"
+permesso usa
+durata 3
+
+apri "manutenzione.registro_eventi#Interventi ed esiti"
+chiama manutenzione.comune.evento come evento
+chiama manutenzione.comune.salva con {tabella: "mt_legionella_azioni", campi: ["tipo", "dal", "descrizione", "impresa", "documentazione"], valori: {dal: oggi()}, obbligatori: ["tipo", "dal"], fissi: {evento_id: evento.id}, domanda: "Aggiungo la riga all'evento n. {{evento.numero}}?"} come azione
+chiama manutenzione.comune.documento con {tabella: "mt_legionella_azioni", riga_id: azione.id, tipo: "altro", prima: vero}
+se azione.tipo in ["campione negativo", "esito"]
+  chiedi chiudi si_no "L'evento n. {{evento.numero}} è concluso?" predefinito falso
+  se chiudi
+    chiedi quando data "Chiuso il" obbligatorio predefinito azione.dal massimo oggi()
+    esegui patrimonio.modifica percorso {tabella: "mt_legionella_eventi", id_: evento.id} corpo {chiuso_il: quando}
+    mostra "Evento n. {{evento.numero}} chiuso il {{data_it(quando)}}."
+  fine
+fine
+
+
+procedura manutenzione.registro_eventi.storia
+titolo "Storia completa di un evento"
+descrizione "Mostra l'evento aperto con tutti gli interventi in ordine di data, da leggere o scaricare."
+pagine "manutenzione.registro_eventi#Interventi ed esiti", "manutenzione.registro_eventi#Eventi"
+permesso mostra
+durata 1
+
+chiama manutenzione.comune.evento come evento
+esegui patrimonio.elenco percorso {tabella: "mt_legionella_azioni"} parametri {"f.evento_id": evento.id, per_pagina: 1000, ordina: "dal"} come azioni
+tabella azioni.righe titolo "Evento n. {{evento.numero}}: interventi ed esiti" colonne {"Data o periodo": "periodo", "Tipologia": "tipo", "Descrizione": "descrizione", "Impresa": "impresa", "Documentazione": "documentazione"}
+se azioni.totale = 0
+  avviso "Per questo evento non è ancora scritto nessun intervento."
+fine
+
+
+procedura manutenzione.registro_eventi.chiudi
+titolo "Chiudi gli eventi conclusi"
+descrizione "Mostra gli eventi aperti con l'ultima riga scritta e chiude quelli scelti, con la data."
+pagine "manutenzione.registro_eventi#Eventi", manutenzione.registro_eventi
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "mt_legionella_eventi"} parametri {"f.chiuso_il": "_vuoto", per_pagina: 1000} come eventi
+se eventi.totale = 0
+  termina "Nel registro non c'è nessun evento aperto."
+fine
+scegli scelti "Eventi conclusi" da eventi.righe etichetta "{{eventi.etichette.sede_id[voce.sede_id]}} – n. {{voce.numero}}, {{voce.tipo}} – ultima riga: {{se_vuoto(voce.ultima_azione, "nessuna")}}" multiplo obbligatorio
+chiedi quando data "Chiusi il" obbligatorio predefinito oggi() massimo oggi()
+imposta chiusi = 0
+per ogni ev in scelti
+  prova
+    esegui patrimonio.modifica percorso {tabella: "mt_legionella_eventi", id_: ev.id} corpo {chiuso_il: quando}
+    imposta chiusi = chiusi + 1
+  se errore
+    avviso "Evento n. {{ev.numero}}: {{errore.messaggio}}"
+  fine
+fine
+mostra "Eventi chiusi: {{chiusi}}."
+
+
+procedura manutenzione.registro_eventi.aperti
+titolo "Eventi aperti e fermi da tempo"
+descrizione "Elenca gli eventi non chiusi con l'ultimo intervento e mette in evidenza quelli senza righe da più di 60 giorni."
+pagine manutenzione.registro_eventi, "manutenzione.registro_eventi#Eventi", "manutenzione.registro_eventi#Interventi ed esiti"
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "mt_legionella_eventi"} parametri {"f.chiuso_il": "_vuoto", per_pagina: 1000} come eventi
+se eventi.totale = 0
+  termina "Nel registro non c'è nessun evento aperto."
+fine
+imposta elenco = []
+imposta fermi = 0
+per ogni ev in eventi.righe
+  esegui patrimonio.elenco percorso {tabella: "mt_legionella_azioni"} parametri {"f.evento_id": ev.id, per_pagina: 1, ordina: "dal", verso: "desc"} come ultime
+  imposta ultima = se_vuoto(ultime.righe[0].dal, ev.dal)
+  imposta nota = ""
+  se vuoto(ultima)
+    imposta nota = "senza date"
+  altrimenti se giorni_fra(ultima, oggi()) > 60
+    imposta nota = "fermo da {{giorni_fra(ultima, oggi())}} giorni"
+    imposta fermi = fermi + 1
+  fine
+  imposta elenco = elenco + [{sede: eventi.etichette.sede_id[ev.sede_id], numero: ev.numero, tipo: ev.tipo, periodo: ev.periodo, ultima: se_vuoto(ev.ultima_azione, "nessuna"), nota: nota}]
+fine
+tabella ordina(elenco, "sede") titolo "Eventi aperti" colonne {"Sede": "sede", "N.": "numero", "Tipologia": "tipo", "Periodo": "periodo", "Ultima riga": "ultima", "Da guardare": "nota"}
+mostra "Eventi aperti: {{eventi.totale}}. Fermi da più di 60 giorni: {{fermi}}."
+
+
+procedura manutenzione.registro_eventi.da_positivi
+titolo "Apri gli eventi per i campioni positivi"
+descrizione "Confronta i campionamenti oltre 100 UFC/L con il registro, trova quelli senza evento e li apre con i punti e i valori già scritti."
+pagine manutenzione.registro_eventi, "manutenzione.registro_eventi#Eventi"
+permesso usa
+durata 3
+
+chiedi dal data "Campionamenti dal" obbligatorio predefinito aggiungi_mesi(oggi(), -12)
+esegui patrimonio.elenco percorso {tabella: "mt_acqua_campagne"} parametri {per_pagina: 1000, ordina: "data", verso: "desc"} come campagne
+esegui patrimonio.elenco percorso {tabella: "mt_legionella_eventi"} parametri {per_pagina: 1000} come eventi
+imposta gia_scritti = []
+per ogni ev in eventi.righe
+  imposta gia_scritti = gia_scritti + ["{{ev.impianto_id}} {{ev.dal}}"]
+fine
+imposta scoperte = []
+per ogni c in campagne.righe
+  se c.data >= dal e se_vuoto(c.n_positivi, 0) > 0 e non ("{{c.impianto_id}} {{c.data}}" in gia_scritti)
+    imposta scoperte = scoperte + [con(c, {etichetta: "{{data_it(c.data)}} – {{campagne.etichette.impianto_id[c.impianto_id]}} – {{c.n_positivi}} positivi, massimo {{c.massimo}} UFC/L"})]
+  fine
+fine
+se vuoto(scoperte)
+  termina "Tutti i campionamenti positivi dal {{data_it(dal)}} hanno il loro evento."
+fine
+scegli scelte "Campionamenti senza evento" da scoperte etichetta "{{voce.etichetta}}" multiplo obbligatorio predefinito scoperte
+conferma "Apro {{lunghezza(scelte)}} eventi nel registro?"
+imposta aperti = []
+per ogni c in scelte
+  esegui patrimonio.elenco percorso {tabella: "mt_acqua_campioni"} parametri {"f.campagna_id": c.id, per_pagina: 1000} come campioni
+  esegui patrimonio.scheda percorso {tabella: "mt_acqua_impianti", id_: c.impianto_id} come impianto
+  imposta righe = []
+  imposta punti = []
+  per ogni x in campioni.righe
+    se x.ufc_l > 100
+      imposta righe = righe + ["{{x.punto}} – UFC/L={{x.ufc_l}}"]
+      imposta punti = punti + [x.punto]
+    fine
+  fine
+  prova
+    esegui patrimonio.crea percorso {tabella: "mt_legionella_eventi"} corpo {sede_id: impianto.riga.sede_id, padiglione_id: impianto.riga.padiglione_id, impianto_id: c.impianto_id, dal: c.data, tipo: "campione positivo", descrizione: unisci(righe, "; "), ubicazione: unisci(unici(punti), "; "), documentazione: c.rapporto} come evento
+    imposta aperti = aperti + [{sede: impianto.etichette.sede_id[impianto.riga.sede_id], numero: evento.numero, data: c.data, punti: evento.ubicazione}]
+  se errore
+    avviso "{{c.etichetta}}: {{errore.messaggio}}"
+  fine
+fine
+tabella aperti titolo "Eventi aperti" colonne {"Sede": "sede", "N.": "numero", "Prelievo": "{{data_it(voce.data)}}", "Punti": "punti"}
+
+
+procedura manutenzione.registro_eventi.interventi_importa
+titolo "Importa interventi ed esiti da un foglio"
+descrizione "Per molte righe insieme: dà il foglio con i dati di oggi o vuoto, lo ricarica, mostra errori e differenze e scrive solo se confermi."
+pagine "manutenzione.registro_eventi#Interventi ed esiti"
+permesso usa
+durata 10
+
+chiama manutenzione.comune.importa con {tabella: "mt_legionella_azioni", nome: "Interventi ed esiti"}
+
+
+procedura manutenzione.registro_eventi.scarica
+titolo "Scarica il registro in Excel di una o più sedi"
+descrizione "Prepara un file per ogni sede scelta, nella forma dell'allegato del programma di controllo."
+pagine "manutenzione.registro_eventi#Registro in Excel", manutenzione.registro_eventi
+permesso usa
+durata 2
+
+esegui patrimonio.elenco percorso {tabella: "mt_legionella_eventi"} parametri {per_pagina: 1000} come eventi
+se eventi.totale = 0
+  termina "Il registro è vuoto: non c'è nessun evento in nessuna sede."
+fine
+imposta sedi = []
+per ogni chiave in chiavi(eventi.etichette.sede_id)
+  imposta sedi = sedi + [{id: chiave, etichetta: "{{eventi.etichette.sede_id[chiave]}} ({{lunghezza(filtra(eventi.righe, "sede_id", chiave))}} eventi)"}]
+fine
+scegli scelte "Sedi" da ordina(sedi, "etichetta") multiplo obbligatorio
+per ogni s in scelte
+  esegui manutenzione_legionella.registro parametri {sede_id: s.id} come foglio
+  scarica foglio
+fine
+mostra "Registri pronti: {{lunghezza(scelte)}}."
+
+
+procedura manutenzione.registro_eventi.importa
+titolo "Importa il registro Excel dell'ufficio"
+descrizione "Legge il foglio con le colonne dell'allegato, mostra eventi e date dubbie, poi importa solo gli eventi che non ci sono ancora."
+pagine "manutenzione.registro_eventi#Registro in Excel", manutenzione.registro_eventi
+permesso usa
+durata 5
+
+apri "manutenzione.registro_eventi#Registro in Excel"
+chiama manutenzione.comune.sede con {domanda: "Di quale sede è il registro?"} come sede
+carica foglio "Registro degli eventi" tipi "xlsx" obbligatorio aiuto "Colonne: N, Data/Periodo, Tipologia, Descrizione, Ubicazione / Impresa, Documentazione"
+esegui manutenzione_legionella.registro_importa modulo {sede_id: sede.id} file {file: foglio} come letto
+per ogni a in letto.avvisi
+  avviso "{{a}}"
+fine
+se vuoto(letto.eventi)
+  termina "Nel foglio non c'è nessun evento."
+fine
+tabella letto.eventi titolo "Eventi letti nel foglio" colonne {"N.": "numero", "Periodo": "periodo", "Tipologia": "tipo", "Descrizione": "descrizione", "Interventi": "{{lunghezza(voce.azioni)}}", "Già presente": "presente"}
+imposta nuovi = filtra(letto.eventi, "presente", falso)
+se vuoto(nuovi)
+  termina "Tutti gli eventi del foglio sono già nel registro di questa sede."
+fine
+mostra "Da importare: {{lunghezza(nuovi)}} eventi. Già presenti, da saltare: {{lunghezza(letto.eventi) - lunghezza(nuovi)}}."
+esegui manutenzione_legionella.registro_importa modulo {sede_id: sede.id, conferma: 1} file {file: foglio} come fatto
+mostra "Importati {{fatto.creati}} eventi nella sede {{sede.etichetta}}."
+
+
+procedura manutenzione.registro_eventi.confronta
+titolo "Confronta il registro dell'ufficio con AURA"
+descrizione "Legge il foglio Excel senza importare niente e dice quali eventi mancano in AURA e quali mancano nel foglio."
+pagine "manutenzione.registro_eventi#Registro in Excel"
+permesso usa
+durata 2
+
+chiama manutenzione.comune.sede con {domanda: "Di quale sede è il registro?"} come sede
+carica foglio "Registro degli eventi" tipi "xlsx" obbligatorio aiuto "Non viene importato niente"
+esegui manutenzione_legionella.registro_importa modulo {sede_id: sede.id} file {file: foglio} come letto
+esegui patrimonio.elenco percorso {tabella: "mt_legionella_eventi"} parametri {"f.sede_id": sede.id, per_pagina: 1000} come eventi
+imposta differenze = []
+per ogni ev in letto.eventi
+  imposta suo = trova(eventi.righe, "numero", ev.numero)
+  se vuoto(suo)
+    imposta differenze = differenze + [{numero: ev.numero, che: "Manca in AURA", descrizione: ev.descrizione}]
+  altrimenti se suo.dal != ev.dal
+    imposta differenze = differenze + [{numero: ev.numero, che: "Data diversa: foglio {{se_vuoto(data_it(ev.dal), "vuota")}}, AURA {{se_vuoto(data_it(suo.dal), "vuota")}}", descrizione: ev.descrizione}]
+  fine
+fine
+per ogni ev in eventi.righe
+  se vuoto(trova(letto.eventi, "numero", ev.numero))
+    imposta differenze = differenze + [{numero: ev.numero, che: "Manca nel foglio", descrizione: ev.descrizione}]
+  fine
+fine
+se vuoto(differenze)
+  termina "Foglio e AURA coincidono: {{eventi.totale}} eventi."
+fine
+tabella ordina(differenze, "numero") titolo "Differenze" colonne {"N.": "numero", "Che cosa non torna": "che", "Descrizione": "descrizione"}
+
+
+# -------------------------------------------------------------------------------- accreditamento (pagina in costruzione)
+
+procedura manutenzione.sanitaria.verifica
+titolo "Che cosa manca a una struttura per l'accreditamento"
+descrizione "Controlla nei registri i requisiti tecnici della sede: impianti, locali medici, acqua, documenti e scadenze passate."
+pagine manutenzione.sanitaria
+permesso mostra
+durata 2
+
+chiama manutenzione.comune.sede con {domanda: "Struttura da accreditare"} come sede
+imposta materie = [{chiave: "impianti_terra", nome: "Impianti di terra"}, {chiave: "quadri", nome: "Quadri elettrici"}, {chiave: "ups_ge", nome: "UPS e gruppi elettrogeni"}, {chiave: "illum", nome: "Illuminazione di emergenza"}, {chiave: "irai", nome: "Rivelazione incendi"}, {chiave: "uta", nome: "UTA"}, {chiave: "ascensori", nome: "Ascensori"}, {chiave: "locali_medici", nome: "Locali medici"}, {chiave: "acqua", nome: "Acque a uso umano"}]
+esegui manutenzione.fascicolo parametri {sede_id: sede.id, materie: unisci(estrai(materie, "chiave"), ",")} come fascicolo
+imposta esito = []
+per ogni m in materie
+  imposta trovata = trova(fascicolo.materie, "materia", m.chiave)
+  se vuoto(trovata)
+    imposta esito = esito + [{materia: m.nome, situazione: "Nessuna riga nel registro: da censire, o non presente", righe: 0, senza: 0}]
+  altrimenti
+    imposta esito = esito + [{materia: m.nome, situazione: trovata.testo, righe: trovata.righe, senza: trovata.senza_documento}]
+  fine
+fine
+tabella esito titolo "Requisiti tecnici: {{sede.etichetta}}" colonne {"Materia": "materia", "Righe": "righe", "Senza documenti": "senza", "Situazione": "situazione"}
+imposta mancanti = []
+per ogni m in fascicolo.materie
+  per ogni v in m.voci
+    se v.senza_documento
+      imposta mancanti = mancanti + [{materia: m.etichetta, voce: v.etichetta, mancano: se_vuoto(v.mancano, "nessun documento")}]
+    fine
+  fine
+fine
+se non vuoto(mancanti)
+  tabella mancanti titolo "Documenti da trovare" colonne {"Materia": "materia", "Riga": "voce", "Documenti mancanti": "mancano"}
+fine
+se non vuoto(fascicolo.nascosti)
+  avviso "Registri che non puoi vedere, non controllati: {{unisci(fascicolo.nascosti)}}."
+fine
+mostra "I requisiti da allegare alla domanda li decide l'ente che accredita: questo elenco dice solo che cosa c'è in AURA."
+
+
+procedura manutenzione.sanitaria.fascicolo
+titolo "Prepara i documenti tecnici per l'accreditamento"
+descrizione "Mette in un file ZIP, con indice e riepilogo, i documenti di impianti, locali medici e acqua di una struttura."
+pagine manutenzione.sanitaria
+permesso usa
+durata 3
+
+chiama manutenzione.comune.sede con {domanda: "Struttura da accreditare"} come sede
+chiama manutenzione.comune.padiglione con {sede_id: sede.id} come padiglione_id
+esegui manutenzione.fascicolo_opzioni come opzioni
+imposta proposte = ["impianti_terra", "quadri", "ups_ge", "illum", "irai", "uta", "ascensori", "locali_medici", "acqua"]
+scegli materie "Materie da mettere nel fascicolo" da opzioni.materie valore "chiave" etichetta "{{voce.etichetta}}" multiplo obbligatorio predefinito proposte
+chiama manutenzione.comune.zip con {sede: sede, padiglione_id: padiglione_id, materie: materie}
+
+
+procedura manutenzione.sanitaria.scadute
+titolo "Strutture sanitarie con scadenze passate"
+descrizione "Elenca ospedali e distretti con adempimenti scaduti nei registri: da sistemare prima di una visita di accreditamento."
+pagine manutenzione.sanitaria
+permesso mostra
+durata 1
+
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {"f.categoria": "ospedale|distretto", "f.dismessa": "0", per_pagina: 1000, ordina: "codice"} come sedi
+esegui manutenzione.stato come stati
+imposta elenco = []
+per ogni s in sedi.righe
+  imposta x = stati.sedi["{{s.id}}"]
+  se x.scadute > 0
+    imposta elenco = elenco + [{sede: "{{s.codice}} – {{s.denominazione}}", scadute: x.scadute, vicine: x.in_scadenza, testo: x.testo, prossima: x.prossima}]
+  fine
+fine
+se vuoto(elenco)
+  termina "Nessuna scadenza passata nelle {{sedi.totale}} strutture controllate (vale ciò che è scritto nei registri)."
+fine
+tabella ordina(elenco, "scadute", vero) titolo "Strutture con scadenze passate" colonne {"Struttura": "sede", "Scadute": "scadute", "Vicine": "vicine", "Situazione": "testo"}
+mostra "{{lunghezza(elenco)}} strutture su {{sedi.totale}}. Il dettaglio di ognuna è in «Che cosa scade e che cosa manca in una sede» (Manutenzione → Sedi)."

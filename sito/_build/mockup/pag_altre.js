@@ -342,6 +342,14 @@ PAGINE.strumenti = st => {
   if (scheda === 'feedback') {
     corpo = barraSchede([{ chiave: 'senza', testo: 'Senza risposta' }, { chiave: 'feedback', testo: 'Feedback' }, { chiave: 'riepilogo', testo: 'Riepilogo' }], 'senza', { guida: false }) +
       `<div class="scorre pad">${card(['«orari del consultorio di Corciano» · pagina pubblica dei procedimenti · 3 volte', '«quanto costa la visura catastale» · assistente · 1 volta', '«modulo accesso agli atti di gara» · pagina pubblica dei procedimenti · 2 volte'].map(t => lt({ lead: ic('search_off'), titolo: t.split(' · ')[0], sotto: t.split(' · ').slice(1).join(' · ') })).join('<div class="divisore"></div>'), { pad: false })}</div>`;
+  } else if (scheda === 'macro') {
+    // Strumenti → Macro, «Procedure»: conteggi da common/macro/procedure al 26/12/2026
+    const righe = [['Scrivi la tua prima macro', 'Scegli che cosa deve fare e su quale tabella: ottieni il testo già pronto da incollare nell\'editor, provare e salvare.', 8], ['Capisci perché una procedura si è fermata', 'Dal messaggio di errore alla soluzione: permessi, dati sbagliati, servizio spento, macro da correggere o esecuzione interrotta a metà.', 3]];
+    const voci = [['Patrimonio', 54], ['Contratti', 68], ['Atti', 40], ['Manutenzione', 227], ['Energia', 102], ['Trasparenza', 59]];
+    corpo = barraSchede([{ chiave: 'mie', testo: 'Le mie macro' }, { chiave: 'procedure', testo: 'Procedure' }, { chiave: 'esecuzioni', testo: 'Esecuzioni' }], 'procedure', { guida: false, ui: 'barra-macro' }) +
+      `<div class="scorre pad" data-ui="elenco-macro"><div class="ca-cerca">${ic('search', 's18')}<span>Cerca</span></div>` +
+      voci.map(([v, n]) => lt({ titolo: v, sotto: `${n} procedure`, trail: ic('expand_more') })).join('') +
+      lt({ titolo: 'Strumenti', sotto: '17 procedure', trail: ic('expand_less') }) + righe.map(tesseraProcedura).join('') + '</div>';
   } else {
     corpo = '<div class="scorre pad">' + sezione('Converti un PDF', `<div>Il PDF diventa un documento da modificare con Word o LibreOffice: testo, titoli, elenchi, tabelle e immagini; le scansioni si leggono con il riconoscimento del testo.</div>` +
       `<div class="t-bs var" style="margin-top:4px">Va bene anche un PDF firmato (.p7m), fino a 50 MB. Le conversioni restano disponibili per un giorno.</div>` +

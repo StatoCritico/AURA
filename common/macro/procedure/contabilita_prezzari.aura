@@ -1,0 +1,602 @@
+# Contabilità → Prezzari: importazione, edizioni, fonti regionali, ricerca, confronti, verifica dei computi, nuovi prezzi.
+
+procedura contabilita.prezzari.importa
+titolo "Importa un prezzario da un file"
+descrizione "Legge Excel, CSV, XML o XPWE, mostra le voci riconosciute e quelle dubbie e, dopo la conferma, crea il prezzario o ne aggiorna uno."
+pagine "contabilita.prezzari#Elenco", contabilita.prezzari, contabilita
+permesso usa
+durata 6
+
+carica documento "Il prezzario" tipi "xlsx, xlsm, xls, ods, csv, txt, xpwe, xml, zip" obbligatorio aiuto "Il file dati pubblicato dalla Regione, non il PDF"
+scegli modo "Che cosa faccio?" da [{codice: "nuovo", nome: "Un'edizione o un elenco nuovo"}, {codice: "aggiorna", nome: "Aggiorno un elenco: cambio e aggiungo voci"}, {codice: "sostituisci", nome: "Sostituisco tutte le voci di un elenco"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "nuovo" aiuto "Un'edizione nuova non cancella la vecchia, che serve ai lavori già iniziati"
+imposta prezzario_id = nullo
+se modo != "nuovo"
+  esegui contabilita_prezzari.elenco come el
+  scegli prezzario_id "Quale elenco?" da el.prezzari valore "id" etichetta "{{voce.nome}} {{voce.anno}} ({{voce.numero_voci}} voci)" obbligatorio
+fine
+esegui contabilita_prezzari.importa modulo {opzioni: {modo: modo, prezzario_id: prezzario_id}} file {file: documento} come a
+se a.voci = 0 e non vuoto(a.colonne)
+  mostra "Le colonne non sono chiare: indicale tu."
+  scegli c1 "Colonna del codice" da a.colonne valore "titolo" etichetta "{{voce.titolo}} ({{unisci(voce.esempi, ", ")}})" obbligatorio
+  scegli c2 "Colonna della descrizione" da a.colonne valore "titolo" etichetta "{{voce.titolo}} ({{unisci(voce.esempi, ", ")}})" obbligatorio
+  scegli c3 "Colonna dell'unità di misura" da a.colonne valore "titolo" etichetta "{{voce.titolo}} ({{unisci(voce.esempi, ", ")}})"
+  scegli c4 "Colonna del prezzo" da a.colonne valore "titolo" etichetta "{{voce.titolo}} ({{unisci(voce.esempi, ", ")}})" obbligatorio
+  imposta mappa = {"{{c1}}": "codice", "{{c2}}": "descrizione", "{{c4}}": "prezzo"}
+  se non vuoto(c3)
+    imposta mappa = con(mappa, {"{{c3}}": "um"})
+  fine
+  esegui contabilita_prezzari.importa modulo {opzioni: {modo: modo, prezzario_id: prezzario_id, mappa: mappa}} file {file: documento} come a
+altrimenti
+  imposta mappa = nullo
+fine
+se a.voci = 0
+  fallisci "Nel file non ho trovato voci di prezzario."
+fine
+tabella a.esempio titolo "Prime voci lette" colonne {"Codice": "codice", "Descrizione": "descrizione", "U.M.": "um", "Prezzo €": "prezzo", "Manodopera %": "manodopera"}
+se non vuoto(a.problemi)
+  tabella a.problemi titolo "Voci dubbie o scartate" colonne {"Problema": "tipo", "Codice": "codice", "Dettaglio": "messaggio"}
+fine
+per ogni x in a.avvisi
+  avviso "{{x}}"
+fine
+mostra "{{a.voci}} voci lette."
+se non vuoto(a.differenze)
+  mostra "Rispetto all'elenco di oggi: {{a.differenze.nuove}} nuove, {{a.differenze.modificate}} modificate, {{a.differenze.uguali}} uguali, {{a.differenze.tolte}} non più nel file."
+fine
+imposta controllato = falso
+se a.incerto
+  chiedi controllato si_no "La lettura è incerta. Hai confrontato alcuni prezzi con il prezzario pubblicato e sono giusti?" predefinito falso
+  se non controllato
+    termina "Non ho importato niente: confronta qualche prezzo della tabella e riparti."
+  fine
+fine
+imposta dati = nullo
+se modo = "nuovo"
+  scegli tipo "Che tipo di elenco è?" da [{codice: "regionale", nome: "Prezzario regionale"}, {codice: "contratto", nome: "Elenco prezzi di un contratto"}, {codice: "altro", nome: "Altro prezzario"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "regionale"
+  chiedi nome testo "Nome" obbligatorio predefinito a.proposta.nome massimo 255
+  chiedi anno_p numero "Anno dell'edizione" predefinito a.proposta.anno minimo 1990 massimo 2100
+  chiedi territorio testo "Regione o territorio" massimo 100 aiuto "Uguale per tutte le edizioni: serve a riconoscere quella più recente"
+  imposta contratto_id = nullo
+  se tipo = "contratto"
+    chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+    esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+    se vuoto(trovati.contratti)
+      termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+    fine
+    scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+    imposta contratto_id = contratto.id
+  fine
+  imposta dati = {nome: nome, anno: intero(anno_p), territorio: territorio, tipo: tipo, contratto_id: contratto_id, fonte: documento.nome}
+fine
+esegui contabilita_prezzari.importa modulo {opzioni: {modo: modo, prezzario_id: prezzario_id, mappa: mappa, dati: dati, controllato: controllato}, conferma: 1} file {file: documento} come fatto
+apri "contabilita.prezzari#Elenco"
+mostra "«{{fatto.prezzario.nome}}» pronto: {{fatto.prezzario.numero_voci}} voci."
+
+
+procedura contabilita.prezzari.da_computo
+titolo "Ricava l'elenco prezzi del contratto dal computo"
+descrizione "Prende le voci di un file PriMus già caricato in Computi e SAL e ne fa l'elenco prezzi del contratto."
+pagine "contabilita.prezzari#Elenco", "contabilita.prezzari#Nuovi prezzi"
+permesso usa
+durata 2
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui contabilita_prezzari.file_computi parametri {contratto_id: contratto.id} come f
+se vuoto(f.file)
+  termina "Il contratto non ha file PriMus: caricane uno con «Carica un computo o una contabilità di PriMus»."
+fine
+scegli documento "Da quale file?" da f.file etichetta "{{se_vuoto(voce.titolo, voce.nome_file)}} ({{voce.tipo}}), {{euro(voce.totale)}}" obbligatorio predefinito f.file[0]
+chiedi usate si_no "Solo le voci usate nel computo?" predefinito vero aiuto "No: anche quelle dell'elenco prezzi mai misurate"
+chiedi nome testo "Nome dell'elenco" obbligatorio predefinito "Elenco prezzi {{contratto.codice}}" massimo 255
+esegui contabilita_prezzari.da_file corpo {file_id: documento.id, nome: nome, solo_usate: usate} come fatto
+se non vuoto(fatto.problemi)
+  tabella fatto.problemi titolo "Voci da controllare" colonne {"Problema": "tipo", "Codice": "codice", "Dettaglio": "messaggio"}
+fine
+apri "contabilita.prezzari#Elenco"
+mostra "«{{fatto.prezzario.nome}}» creato con {{fatto.prezzario.numero_voci}} voci."
+
+
+procedura contabilita.prezzari.validita
+titolo "Quali prezzari sono scaduti o superati"
+descrizione "Dice per ogni edizione se è in vigore, in via transitoria o scaduta, e quanti contratti la usano ancora."
+pagine contabilita.prezzari, "contabilita.prezzari#Elenco", "contabilita.prezzari#Categorie", "contabilita.prezzari#Aggiornamenti"
+permesso mostra
+durata 1
+
+esegui contabilita_prezzari.elenco come el
+se vuoto(el.prezzari)
+  termina "Non ci sono prezzari: usa «Importa un prezzario da un file»."
+fine
+tabella el.prezzari titolo "Prezzari" colonne {"Nome": "nome", "Territorio": "territorio", "Anno": "anno", "Voci": "numero_voci", "Validità": "validita.messaggio", "C'è un'edizione più recente": "superato", "Contratti che lo usano": "contratti"}
+imposta regionali = filtra(el.prezzari, "tipo", "regionale")
+imposta vigenti = 0
+per ogni p in regionali
+  se p.validita.stato = "vigente"
+    imposta vigenti = vigenti + 1
+  fine
+fine
+se vuoto(regionali)
+  avviso "Non c'è nessun prezzario regionale."
+altrimenti se vigenti = 0
+  avviso "Nessun prezzario regionale è in vigore oggi: cerca l'edizione nuova con «Controlla se la Regione ha pubblicato un prezzario nuovo»."
+altrimenti
+  mostra "{{vigenti}} prezzari regionali in vigore su {{lunghezza(regionali)}}."
+fine
+
+
+procedura contabilita.prezzari.capitolo
+titolo "Esporta un capitolo per PriMus o Excel"
+descrizione "Sceglie prezzario e capitolo e scarica le voci in XPWE, da aprire in PriMus come listino, in Excel, CSV o PDF."
+pagine "contabilita.prezzari#Categorie", "contabilita.prezzari#Elenco"
+permesso usa
+durata 1
+
+esegui contabilita_prezzari.elenco come el
+se vuoto(el.prezzari)
+  termina "Non ci sono prezzari."
+fine
+scegli prezzario "Prezzario" da el.prezzari etichetta "{{voce.nome}} {{voce.anno}} ({{voce.numero_voci}} voci)" obbligatorio predefinito el.prezzari[0]
+esegui contabilita_prezzari.capitoli percorso {prezzario_id: prezzario.id} come c
+imposta alti = []
+per ogni x in c.capitoli
+  se x.livello < 3
+    imposta alti = alti + [x]
+  fine
+fine
+scegli capitolo "Capitolo" da alti valore "percorso" etichetta "{{voce.percorso}} ({{voce.voci}} voci)" aiuto "Vuoto: tutto il prezzario"
+scegli formato "Formato" da [{codice: "xpwe", nome: "PriMus (XPWE)"}, {codice: "xlsx", nome: "Excel"}, {codice: "csv", nome: "CSV"}, {codice: "pdf", nome: "PDF"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "xpwe"
+prova
+  esegui contabilita_prezzari.esporta_prezzario percorso {prezzario_id: prezzario.id} parametri {formato: formato, capitolo: capitolo} come f
+  scarica f
+se errore
+  termina "{{errore.messaggio}}"
+fine
+
+
+procedura contabilita.prezzari.fonti
+titolo "Scegli quali Regioni seguire"
+descrizione "Accende il controllo automatico dei prezzari sui siti ufficiali e, dove serve, sceglie la zona."
+pagine "contabilita.prezzari#Aggiornamenti"
+permesso usa
+durata 2
+
+esegui contabilita_fonti.elenco come f
+imposta possibili = filtra(f.fonti, "controllabile", vero)
+se vuoto(possibili)
+  termina "Nessuna fonte si può controllare in automatico."
+fine
+scegli scelte "Quali prezzari seguo?" da possibili etichetta "{{voce.territorio}} – {{voce.cadenza}}" multiplo predefinito filtra(possibili, "attiva", vero) aiuto "Quelli già accesi sono scelti: se ne togli uno resta solo l'avviso"
+imposta note = []
+per ogni x in possibili
+  imposta voluta = contiene(estrai(scelte, "sigla"), x.sigla)
+  se voluta != x.attiva
+    imposta zona = x.variante
+    imposta importa = x.importa
+    se voluta
+      se non vuoto(x.condizioni)
+        mostra "{{x.territorio}}, condizioni d'uso: {{x.condizioni}}"
+      fine
+      se x.ha_varianti e non vuoto(x.varianti)
+        scegli zona "{{x.territorio}}: quale zona?" da x.varianti predefinito x.variante
+      fine
+      chiedi importa si_no "{{x.territorio}}: importo da sola le edizioni nuove?" predefinito x.importa aiuto "No: le scarico e aspetto che le importi tu"
+    fine
+    esegui contabilita_fonti.scegli percorso {sigla: x.sigla} corpo {attiva: voluta, importa: importa, variante: zona} come r
+    imposta note = note + [{territorio: r.territorio, attiva: r.attiva, importa: r.importa, zona: r.variante}]
+  fine
+fine
+apri "contabilita.prezzari#Aggiornamenti"
+se vuoto(note)
+  termina "Non è cambiato niente: {{lunghezza(scelte)}} prezzari seguiti."
+fine
+tabella note titolo "Che cosa è cambiato" colonne {"Prezzario": "territorio", "Seguito": "attiva", "Importa da solo": "importa", "Zona": "zona"}
+
+
+procedura contabilita.prezzari.edizioni
+titolo "Controlla se la Regione ha pubblicato un prezzario nuovo"
+descrizione "Fa controllare subito il sito ufficiale, aspetta il risultato e importa le edizioni nuove che scegli."
+pagine "contabilita.prezzari#Aggiornamenti", contabilita.prezzari
+permesso usa
+durata 10
+
+esegui contabilita_fonti.elenco come f
+imposta possibili = filtra(f.fonti, "controllabile", vero)
+se vuoto(possibili)
+  termina "Nessuna fonte si può controllare in automatico: scarica il prezzario dal sito della Regione e importalo dal file."
+fine
+scegli fonte "Quale prezzario?" da possibili valore "sigla" etichetta "{{voce.territorio}} (ultimo controllo {{se_vuoto(data_it(voce.ultimo_controllo), "mai")}})" obbligatorio predefinito filtra(possibili, "attiva", vero)[0].sigla
+esegui contabilita_fonti.controlla percorso {sigla: fonte}
+mostra "Controllo chiesto: di solito bastano pochi minuti."
+imposta riga = {in_corso: vero}
+prova
+  attendi contabilita_fonti.elenco come f finche non trova(f.fonti, "sigla", fonte).in_corso ogni 15 massimo 1800
+se errore
+  termina "Il controllo è ancora in corso: torna fra poco in Aggiornamenti."
+fine
+imposta riga = trova(f.fonti, "sigla", fonte)
+mostra "{{riga.territorio}}: {{se_vuoto(riga.messaggio, riga.esito)}}"
+imposta nuove = []
+per ogni x in riga.edizioni
+  se x.stato = "scaricata" o x.stato = "da_vedere"
+    imposta nuove = nuove + [x]
+  fine
+fine
+se vuoto(nuove)
+  apri "contabilita.prezzari#Aggiornamenti"
+  termina "Nessuna edizione da importare. Pagina ufficiale: {{riga.pagina}}"
+fine
+scegli scelte "Quali importo?" da nuove etichetta "{{voce.anno}} {{voce.variante}} – {{voce.formato}} {{voce.messaggio}}" multiplo aiuto "Vuoto: nessuna"
+per ogni x in scelte
+  esegui contabilita_fonti.importa percorso {id_: x.id} come r
+fine
+apri "contabilita.prezzari#Aggiornamenti"
+mostra "{{lunghezza(scelte)}} edizioni messe in coda: fra qualche minuto le trovi in «Elenco»."
+
+
+procedura contabilita.prezzari.cerca
+titolo "Cerca voci e portale in PriMus"
+descrizione "Fa più ricerche di seguito, raccoglie le voci che scegli ed esporta tutto insieme in XPWE, Excel o PDF."
+pagine "contabilita.prezzari#Cerca voci", "contabilita.prezzari#Categorie", contabilita.prezzari
+permesso usa
+durata 4
+
+esegui contabilita_prezzari.elenco come el
+se vuoto(el.prezzari)
+  termina "Non ci sono prezzari: usa «Importa un prezzario da un file»."
+fine
+scegli prezzario "In quale prezzario?" da el.prezzari etichetta "{{voce.nome}} {{voce.anno}}" obbligatorio predefinito el.prezzari[0]
+imposta raccolte = []
+imposta altra = vero
+mentre altra
+  chiedi parole testo "Che cosa cerchi?" obbligatorio aiuto "Parole della descrizione o inizio del codice, per esempio: tubo rame 22"
+  esegui contabilita_prezzari.cerca parametri {prezzario: prezzario.id, q: parole, n: 100} come r
+  se vuoto(r.voci)
+    avviso "Nessuna voce con «{{parole}}»: prova con meno parole."
+  altrimenti
+    scegli scelte "Quali prendo? ({{r.totale}} trovate)" da r.voci etichetta "{{voce.codice}} – {{euro(voce.prezzo)}}/{{voce.um}} – {{voce.descrizione}}" multiplo
+    imposta raccolte = unici(raccolte + scelte)
+  fine
+  conferma "{{lunghezza(raccolte)}} voci raccolte. Fai un'altra ricerca?" come altra
+fine
+se vuoto(raccolte)
+  termina "Non hai scelto nessuna voce."
+fine
+tabella raccolte titolo "Voci scelte" colonne {"Codice": "codice", "Descrizione": "descrizione", "U.M.": "um", "Prezzo €": "{{euro(voce.prezzo)}}", "Manodopera %": "manodopera"}
+chiedi titolo testo "Titolo dell'elenco" obbligatorio predefinito "Voci scelte" massimo 255
+scegli formato "Formato" da [{codice: "xpwe", nome: "PriMus (XPWE)"}, {codice: "xlsx", nome: "Excel"}, {codice: "csv", nome: "CSV"}, {codice: "pdf", nome: "PDF"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "xpwe"
+esegui contabilita_prezzari.esporta_selezione parametri {formato: formato} corpo {ids: estrai(raccolte, "id"), titolo: titolo} come f
+scarica f
+
+
+procedura contabilita.prezzari.codici
+titolo "Trova i prezzi di una lista di codici"
+descrizione "Incolli i codici del tuo computo e ottieni descrizione, unità, prezzo e manodopera di ognuno, con quelli non trovati."
+pagine "contabilita.prezzari#Cerca voci"
+permesso mostra
+durata 2
+
+esegui contabilita_prezzari.elenco come el
+se vuoto(el.prezzari)
+  termina "Non ci sono prezzari."
+fine
+scegli prezzario "In quale prezzario?" da el.prezzari etichetta "{{voce.nome}} {{voce.anno}}" obbligatorio predefinito el.prezzari[0]
+chiedi elenco testo "Codici" obbligatorio aiuto "Separati da virgola, fino a 200"
+imposta righe = []
+imposta persi = []
+per ogni c in unici(dividi(elenco, ","))
+  se non vuoto(c)
+    esegui contabilita_prezzari.cerca parametri {prezzario: prezzario.id, q: c, n: 20} come r
+    imposta v = nullo
+    per ogni x in r.voci
+      se v = nullo e maiuscolo(x.codice) = maiuscolo(c)
+        imposta v = x
+      fine
+    fine
+    se v = nullo e lunghezza(r.voci) = 1 e contiene(r.voci[0].codice, c)
+      imposta v = r.voci[0]
+    fine
+    se v = nullo
+      imposta persi = persi + [c]
+    altrimenti
+      imposta righe = righe + [con(v, {cercato: c})]
+    fine
+  fine
+fine
+se non vuoto(righe)
+  tabella righe titolo "Prezzi da {{prezzario.nome}}" colonne {"Cercato": "cercato", "Codice": "codice", "Descrizione": "descrizione", "U.M.": "um", "Prezzo €": "{{euro(voce.prezzo)}}", "Manodopera %": "manodopera"}
+fine
+se non vuoto(persi)
+  avviso "Non trovati, o con più voci simili: {{unisci(persi, ", ")}}"
+fine
+mostra "{{lunghezza(righe)}} codici trovati, {{lunghezza(persi)}} da cercare a mano."
+
+
+procedura contabilita.prezzari.storia_voce
+titolo "Come è cambiato il prezzo di una voce"
+descrizione "Mostra la stessa voce in tutte le edizioni che hai, con prezzo, manodopera e variazione."
+pagine "contabilita.prezzari#Confronta", "contabilita.prezzari#Cerca voci"
+permesso mostra
+durata 1
+
+chiedi parole testo "Codice o parole della voce" obbligatorio
+esegui contabilita_prezzari.cerca parametri {q: parole, n: 100} come r
+se vuoto(r.voci)
+  termina "Nessuna voce con «{{parole}}»."
+fine
+scegli v "Quale voce?" da r.voci etichetta "{{voce.codice}} – {{voce.descrizione}} ({{voce.prezzario}})" obbligatorio
+esegui contabilita_prezzari.leggi_voce percorso {voce_id: v.id} come d
+mostra "{{d.codice}}, {{d.prezzario.nome}}: {{euro(d.prezzo)}}/{{d.um}}. {{d.descrizione}}"
+se vuoto(d.altri)
+  termina "La voce c'è solo in questo prezzario: con lo stesso codice non ce ne sono altre."
+fine
+tabella d.altri titolo "Nelle altre edizioni" colonne {"Prezzario": "prezzario", "Anno": "anno", "Codice": "codice", "U.M.": "um", "Prezzo €": "{{euro(voce.prezzo)}}", "Manodopera %": "manodopera", "Da allora %": "variazione", "Descrizione cambiata": "descrizione_diversa"}
+
+
+procedura contabilita.prezzari.confronta
+titolo "Confronta due edizioni di un prezzario"
+descrizione "Conta voci nuove, tolte e con prezzo cambiato, dà la variazione media e scarica il confronto completo."
+pagine "contabilita.prezzari#Confronta", contabilita.prezzari
+permesso mostra
+durata 2
+
+esegui contabilita_prezzari.elenco come el
+se lunghezza(el.prezzari) < 2
+  termina "Servono almeno due prezzari."
+fine
+scegli dopo "Edizione più recente" da el.prezzari valore "id" etichetta "{{voce.nome}} {{voce.anno}}" obbligatorio predefinito el.prezzari[0].id
+scegli prima "Da confrontare con" da el.prezzari valore "id" etichetta "{{voce.nome}} {{voce.anno}}" obbligatorio predefinito el.prezzari[1].id
+se prima = dopo
+  termina "Hai scelto due volte lo stesso prezzario."
+fine
+esegui contabilita_prezzari.confronto parametri {prima: prima, dopo: dopo, n: 1} come c
+tabella [c.conteggi] titolo "Da {{c.prima.nome}} a {{c.dopo.nome}}" colonne {"Prezzi aumentati": "aumentato", "Diminuiti": "diminuito", "Uguali": "uguale", "Voci nuove": "nuova", "Voci tolte": "tolta"}
+se non vuoto(c.media)
+  mostra "Variazione media delle voci in tutte e due: {{c.media}}%."
+fine
+scegli stato "Che cosa scarico?" da [{codice: "tutto", nome: "Tutte le voci"}, {codice: "aumentato", nome: "Solo i prezzi aumentati"}, {codice: "diminuito", nome: "Solo i prezzi diminuiti"}, {codice: "nuova", nome: "Solo le voci nuove"}, {codice: "tolta", nome: "Solo le voci tolte"}] valore "codice" etichetta "{{voce.nome}}" aiuto "Vuoto: niente"
+se non vuoto(stato)
+  se stato = "tutto"
+    imposta stato = nullo
+  fine
+  prova
+    esegui contabilita_prezzari.esporta_confronto parametri {prima: prima, dopo: dopo, stato: stato, formato: "xlsx"} come f
+    scarica f
+  se errore
+    avviso "Non scaricato: {{errore.messaggio}}"
+  fine
+fine
+
+
+procedura contabilita.prezzari.aumenti
+titolo "Trova le voci aumentate di più"
+descrizione "Fra due edizioni elenca le voci cresciute oltre la percentuale che scegli, dalla più alta."
+pagine "contabilita.prezzari#Confronta"
+permesso mostra
+durata 2
+
+esegui contabilita_prezzari.elenco come el
+se lunghezza(el.prezzari) < 2
+  termina "Servono almeno due prezzari."
+fine
+scegli dopo "Edizione più recente" da el.prezzari valore "id" etichetta "{{voce.nome}} {{voce.anno}}" obbligatorio predefinito el.prezzari[0].id
+scegli prima "Da confrontare con" da el.prezzari valore "id" etichetta "{{voce.nome}} {{voce.anno}}" obbligatorio predefinito el.prezzari[1].id
+se prima = dopo
+  termina "Hai scelto due volte lo stesso prezzario."
+fine
+chiedi soglia numero "Aumento minimo, in %" obbligatorio predefinito 10 minimo 0
+chiedi parole testo "Solo i codici o i capitoli che contengono" aiuto "Per esempio l'inizio di un codice. Vuoto: tutti"
+imposta righe = []
+imposta da = 0
+imposta continua = vero
+mentre continua
+  esegui contabilita_prezzari.confronto parametri {prima: prima, dopo: dopo, stato: "aumentato", q: parole, da: da, n: 200} come c
+  per ogni r in c.righe
+    se non vuoto(r.variazione) e lunghezza(righe) < 2000
+      se numero(r.variazione) >= soglia
+        imposta righe = righe + [{codice: r.dopo.codice, descrizione: r.dopo.descrizione, um: r.dopo.um, prima: r.prima.prezzo, dopo: r.dopo.prezzo, variazione: numero(r.variazione)}]
+      fine
+    fine
+  fine
+  imposta da = da + 200
+  imposta continua = da < c.totale e da < 10000
+fine
+se vuoto(righe)
+  termina "Nessuna voce è aumentata di almeno il {{soglia}}%."
+fine
+se c.totale > 10000
+  avviso "Ho guardato le prime 10.000 voci aumentate su {{c.totale}}: restringi con qualche parola."
+fine
+tabella ordina(righe, "variazione", vero) titolo "Aumenti oltre il {{soglia}}%" colonne {"Codice": "codice", "Descrizione": "descrizione", "U.M.": "um", "Prima €": "{{euro(voce.prima)}}", "Dopo €": "{{euro(voce.dopo)}}", "Variazione %": "variazione"}
+mostra "{{lunghezza(righe)}} voci su {{c.totale}} aumentate."
+
+
+procedura contabilita.prezzari.verifica_computo
+titolo "Controlla i prezzi di un computo"
+descrizione "Confronta ogni voce di un file PriMus con il prezzario: prezzi diversi, voci mancanti, unità sbagliate, e il rapporto da scaricare."
+pagine "contabilita.prezzari#Verifica XPWE", contabilita.prezzari
+permesso usa
+durata 3
+
+esegui contabilita_prezzari.elenco come el
+se vuoto(el.prezzari)
+  termina "Non ci sono prezzari: usa «Importa un prezzario da un file»."
+fine
+imposta base = se_vuoto(primo(filtra(el.prezzari, "tipo", "regionale")), el.prezzari[0])
+scegli prezzario "Con quale prezzario?" da el.prezzari etichetta "{{voce.nome}} {{voce.anno}}" obbligatorio predefinito base aiuto "L'edizione in vigore alla data del progetto"
+se prezzario.validita.stato = "scaduto"
+  avviso "{{prezzario.validita.messaggio}}"
+fine
+carica documento "Il computo da controllare" tipi "xpwe, zip" obbligatorio aiuto "Il file esportato da PriMus"
+esegui contabilita_prezzari.esame modulo {prezzario_id: prezzario.id, opzioni: {prezzario_id: prezzario.id, solo_usate: vero}} file {file: documento} come e1
+imposta diverse = []
+per ogni r in e1.righe
+  se r.stato != "uguale" o r.um_diversa
+    imposta diverse = diverse + [r]
+  fine
+fine
+se vuoto(diverse)
+  termina "Le {{e1.riepilogo.voci}} voci hanno il prezzo del prezzario: totale {{euro(e1.riepilogo.totale)}}."
+fine
+tabella diverse titolo "Voci da guardare" colonne {"Codice": "codice", "Descrizione": "descrizione", "U.M.": "um", "Quantità": "quantita", "Prezzo nel computo €": "{{euro(voce.prezzo)}}", "Nel prezzario €": "{{euro(voce.prezzario.prezzo)}}", "Differenza sul totale €": "{{euro(voce.differenza)}}", "Esito": "stato", "Unità diversa": "um_diversa"}
+imposta k = e1.riepilogo.conteggi
+mostra "Uguali {{k.uguale}}, prezzo diverso {{k.prezzo_diverso}}, non nel prezzario {{k.assente}}. Totale {{euro(e1.riepilogo.totale)}}, ai prezzi del prezzario {{euro(e1.riepilogo.totale_aggiornato)}}."
+scegli formato "Scarico il rapporto?" da [{codice: "pdf", nome: "PDF"}, {codice: "xlsx", nome: "Excel"}] valore "codice" etichetta "{{voce.nome}}" predefinito "pdf" aiuto "Vuoto: no"
+se non vuoto(formato)
+  esegui contabilita_prezzari.rapporto parametri {formato: formato} modulo {prezzario_id: prezzario.id, opzioni: {prezzario_id: prezzario.id, solo_usate: vero}} file {file: documento} come f
+  scarica f
+fine
+
+
+procedura contabilita.prezzari.aggiorna_computo
+titolo "Aggiorna un computo al prezzario nuovo"
+descrizione "Mostra di quanto cambia il totale e ti dà un file PriMus nuovo con i prezzi aggiornati: l'originale non si tocca."
+pagine "contabilita.prezzari#Verifica XPWE"
+permesso usa
+durata 3
+
+esegui contabilita_prezzari.elenco come el
+se vuoto(el.prezzari)
+  termina "Non ci sono prezzari: usa «Importa un prezzario da un file»."
+fine
+imposta base = se_vuoto(primo(filtra(el.prezzari, "tipo", "regionale")), el.prezzari[0])
+scegli prezzario "Con quale prezzario?" da el.prezzari etichetta "{{voce.nome}} {{voce.anno}}" obbligatorio predefinito base aiuto "L'edizione in vigore alla data del progetto"
+se prezzario.validita.stato = "scaduto"
+  avviso "{{prezzario.validita.messaggio}}"
+fine
+carica documento "Il computo da aggiornare" tipi "xpwe, zip" obbligatorio
+esegui contabilita_prezzari.esame modulo {prezzario_id: prezzario.id, opzioni: {prezzario_id: prezzario.id, solo_usate: vero}} file {file: documento} come e1
+mostra "Totale di oggi {{euro(e1.riepilogo.totale)}}, con i prezzi nuovi {{euro(e1.riepilogo.totale_aggiornato)}}: differenza {{euro(e1.riepilogo.differenza)}}."
+imposta cambiano = filtra(e1.righe, "stato", "prezzo_diverso")
+se vuoto(cambiano)
+  termina "Nessun prezzo da aggiornare: {{e1.riepilogo.conteggi.assente}} voci non sono nel prezzario."
+fine
+tabella cambiano titolo "Prezzi che cambiano" colonne {"Codice": "codice", "Descrizione": "descrizione", "Oggi €": "{{euro(voce.prezzo)}}", "Nuovo €": "{{euro(voce.prezzario.prezzo)}}", "Unità diversa": "um_diversa", "Descrizione diversa": "descrizione_diversa"}
+scegli lasciare "Quali lascio con il prezzo di oggi?" da cambiano etichetta "{{voce.codice}} – {{euro(voce.prezzo)}} → {{euro(voce.prezzario.prezzo)}}" multiplo predefinito filtra(cambiano, "um_diversa", vero) aiuto "Già scelte quelle con un'unità di misura diversa. Vuoto: le aggiorno tutte"
+imposta scelte = {}
+per ogni r in cambiano
+  imposta scelte = con(scelte, {"{{r.id}}": non contiene(estrai(lasciare, "id"), r.id)})
+fine
+chiedi testi si_no "Aggiorno anche le descrizioni?" predefinito falso
+prova
+  esegui contabilita_prezzari.aggiorna_xpwe modulo {prezzario_id: prezzario.id, opzioni: {prezzario_id: prezzario.id, solo_usate: vero, scelte: scelte, prezzi: vero, descrizioni: testi}} file {file: documento} come f
+se errore
+  termina "{{errore.messaggio}}"
+fine
+scarica f
+mostra "Apri il file nuovo in PriMus e controlla il totale. {{e1.riepilogo.conteggi.assente}} voci non sono nel prezzario e sono rimaste com'erano."
+
+
+procedura contabilita.prezzari.nuovi_da_computo
+titolo "Raccogli i nuovi prezzi di un computo"
+descrizione "Trova le voci di un file PriMus che non sono nel prezzario e le mette nell'elenco dei nuovi prezzi del contratto."
+pagine "contabilita.prezzari#Nuovi prezzi", "contabilita.prezzari#Verifica XPWE"
+permesso usa
+durata 3
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui contabilita_prezzari.elenco come el
+se vuoto(el.prezzari)
+  termina "Non ci sono prezzari: usa «Importa un prezzario da un file»."
+fine
+imposta base = se_vuoto(primo(filtra(el.prezzari, "tipo", "regionale")), el.prezzari[0])
+scegli prezzario "Con quale prezzario?" da el.prezzari etichetta "{{voce.nome}} {{voce.anno}}" obbligatorio predefinito base aiuto "L'edizione in vigore alla data del progetto"
+se prezzario.validita.stato = "scaduto"
+  avviso "{{prezzario.validita.messaggio}}"
+fine
+carica documento "Il computo o la variante" tipi "xpwe, zip" obbligatorio
+esegui contabilita_prezzari.esame modulo {prezzario_id: prezzario.id, opzioni: {prezzario_id: prezzario.id, solo_usate: vero}} file {file: documento} come e1
+imposta nuove = filtra(e1.righe, "stato", "assente")
+se vuoto(nuove)
+  termina "Tutte le voci sono nel prezzario: nessun nuovo prezzo."
+fine
+scegli scelte "Quali sono nuovi prezzi?" da nuove etichetta "{{voce.codice}} – {{euro(voce.prezzo)}}/{{voce.um}} – {{voce.descrizione}}" multiplo obbligatorio predefinito nuove
+esegui contabilita_prezzari.elenco parametri {contratto_id: contratto.id} come ec
+imposta miei = []
+per ogni p in ec.prezzari
+  se p.tipo = "nuovi_prezzi" e p.contratto_id = contratto.id
+    imposta miei = miei + [p]
+  fine
+fine
+scegli dest "In quale elenco dei nuovi prezzi?" da miei valore "id" etichetta "{{voce.nome}} ({{voce.numero_voci}} voci)" predefinito primo(miei).id aiuto "Vuoto: ne creo uno per il contratto"
+se vuoto(dest)
+  esegui contabilita_prezzari.crea corpo {nome: "Nuovi prezzi {{contratto.codice}}", tipo: "nuovi_prezzi", contratto_id: contratto.id, anno: anno(oggi())} come creato
+  imposta dest = creato.id
+fine
+esegui contabilita_prezzari.salva_nuovi modulo {prezzario_id: prezzario.id, destinazione_id: dest, opzioni: {prezzario_id: prezzario.id, solo_usate: vero, destinazione_id: dest, ids: estrai(scelte, "id")}} file {file: documento} come fatto
+apri "contabilita.prezzari#Nuovi prezzi"
+mostra "{{fatto.aggiunte}} nuovi prezzi aggiunti, {{fatto.gia_presenti}} c'erano già. Per ognuno serve l'analisi: «Calcola un nuovo prezzo con l'analisi»."
+
+
+procedura contabilita.prezzari.analisi
+titolo "Calcola un nuovo prezzo con l'analisi"
+descrizione "Chiede manodopera, materiali, noli e trasporti, aggiunge spese generali e utile e salva il prezzo con la scheda di analisi."
+pagine "contabilita.prezzari#Nuovi prezzi", contabilita.prezzari
+permesso usa
+durata 6
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui contabilita_prezzari.elenco parametri {contratto_id: contratto.id} come ec
+imposta miei = []
+per ogni p in ec.prezzari
+  se p.tipo = "nuovi_prezzi" e p.contratto_id = contratto.id
+    imposta miei = miei + [p]
+  fine
+fine
+scegli dest "In quale elenco dei nuovi prezzi?" da miei valore "id" etichetta "{{voce.nome}} ({{voce.numero_voci}} voci)" predefinito primo(miei).id aiuto "Vuoto: ne creo uno per il contratto"
+se vuoto(dest)
+  esegui contabilita_prezzari.crea corpo {nome: "Nuovi prezzi {{contratto.codice}}", tipo: "nuovi_prezzi", contratto_id: contratto.id, anno: anno(oggi())} come creato
+  imposta dest = creato.id
+fine
+chiedi codice testo "Codice del nuovo prezzo" obbligatorio massimo 80 aiuto "Per esempio NP.01"
+chiedi descrizione testo_lungo "Descrizione completa della lavorazione" obbligatorio
+chiedi um testo "Unità di misura" obbligatorio massimo 30 aiuto "m, m2, m3, kg, cad…"
+esegui contabilita_prezzari.parametri_analisi parametri {contratto_id: contratto.id} come par
+imposta tipi = []
+per ogni k in chiavi(par.tipi)
+  imposta tipi = tipi + [{codice: k, nome: par.tipi[k]}]
+fine
+imposta righe = []
+imposta altra = vero
+mentre altra
+  scegli tipo "Riga {{lunghezza(righe) + 1}}: che cos'è?" da tipi valore "codice" etichetta "{{voce.nome}}" obbligatorio
+  chiedi cerca testo "La cerco in un prezzario?" aiuto "Parole o codice, per esempio operaio specializzato. Vuoto: la scrivo io"
+  imposta v = nullo
+  se non vuoto(cerca)
+    esegui contabilita_prezzari.cerca parametri {q: cerca, n: 50} come r
+    scegli v "Quale voce?" da r.voci etichetta "{{voce.codice}} – {{euro(voce.prezzo)}}/{{voce.um}} – {{voce.descrizione}} ({{voce.prezzario}})" aiuto "Vuoto: la scrivo io"
+  fine
+  chiedi nome testo "Descrizione della riga" obbligatorio predefinito v.descrizione massimo 2000
+  chiedi unita testo "Unità di misura della riga" predefinito v.um massimo 30
+  chiedi quantita numero "Quantità per una unità di lavorazione" obbligatorio minimo 0.0001
+  chiedi prezzo numero "Prezzo unitario" obbligatorio predefinito numero(v.prezzo) minimo 0
+  chiedi fonte testo "Da dove viene il prezzo" predefinito v.prezzario massimo 300 aiuto "Prezzario, listino, preventivo"
+  imposta righe = righe + [{tipo: tipo, codice: v.codice, descrizione: nome, um: unita, quantita: testo(quantita), prezzo: testo(prezzo), fonte: fonte}]
+  conferma "Aggiungi un'altra riga?" come altra
+fine
+chiedi spese numero "Spese generali %" obbligatorio predefinito numero(par.spese_percento) minimo 0 massimo 100 aiuto "Fra {{par.spese_minime}} e {{par.spese_massime}}%"
+chiedi utile numero "Utile dell'impresa %" obbligatorio predefinito numero(par.utile_percento) minimo 0 massimo 100
+chiedi motivazione testo_lungo "Perché serve un nuovo prezzo" aiuto "Compare nella scheda di analisi"
+esegui contabilita_prezzari.calcola_analisi corpo {righe: righe, spese_percento: testo(spese), utile_percento: testo(utile), motivazione: motivazione} come c
+tabella righe titolo "Analisi" colonne {"Tipo": "tipo", "Descrizione": "descrizione", "U.M.": "um", "Quantità": "quantita", "Prezzo €": "{{euro(voce.prezzo)}}"}
+mostra "Prezzo: {{euro(c.prezzo)}} per {{um}}, manodopera {{c.manodopera}}%."
+conferma "Salvo il nuovo prezzo {{codice}}?"
+esegui contabilita_prezzari.salva_analisi corpo {prezzario_id: dest, codice: codice, descrizione: descrizione, um: um, righe: righe, spese_percento: testo(spese), utile_percento: testo(utile), motivazione: motivazione, fonte_percentuali: par.fonte} come fatto
+esegui contabilita_prezzari.documento_analisi percorso {voce_id: fatto.id} parametri {formato: "pdf"} come f
+scarica f
+apri "contabilita.prezzari#Nuovi prezzi"
+mostra "Nuovo prezzo {{fatto.codice}} salvato. Va concordato con l'impresa in un verbale e approvato dal RUP."

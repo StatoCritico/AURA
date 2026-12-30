@@ -89,6 +89,21 @@ void main() {
   bool acceso(WidgetTester tester, String id) =>
       tester.widget<CheckboxListTile>(find.byKey(ValueKey('livello-$id'))).value == true;
 
+  testWidgets('sedi in costruzione: livello acceso, conteggio e spegnimento', (tester) async {
+    final vista = await apri(tester, elencoSedi: [
+      ...sedi.take(2),
+      {...sedi.first, 'id': 7, 'codice': '4CAN', 'in_costruzione': true},
+    ]);
+    expect(acceso(tester, 'costruzione'), isTrue);
+    expect(find.text('Sedi in costruzione (1)'), findsOneWidget);
+    expect(find.text('3 sedi sulla mappa'), findsOneWidget);
+    expect((vista.ultimo('sedi')!['sedi'] as List).cast<Map>().last['in_costruzione'], isTrue);
+    await tester.tap(find.byKey(const ValueKey('livello-costruzione')));
+    await tester.pumpAndSettle();
+    expect((vista.ultimo('livelli')!['livelli'] as Map)['costruzione'], isFalse);
+    expect(find.text('2 sedi sulla mappa'), findsOneWidget);
+  });
+
   testWidgets('livelli predefiniti, configurazione e sedi mandate alla mappa', (tester) async {
     final vista = await apri(tester);
     expect(find.byKey(const ValueKey('vista-mappa')), findsOneWidget);

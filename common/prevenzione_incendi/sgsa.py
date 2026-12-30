@@ -50,9 +50,10 @@ def riepilogo_squadre(righe: Sequence) -> dict[str, Any]:
     }  # fmt: skip
 
 
-def controllo_piani(squadre: Sequence, piani: Sequence, nomi: dict[int, str], oggi: date) -> dict[str, Any]:
-    """Sedi soggette a SGSA (quelle di pi_sgsa) senza piano di emergenza e piani con la revisione passata; di ogni
-    sede conta solo il piano più recente."""
+def controllo_piani(squadre: Sequence, piani: Sequence, nomi: dict[int, str]) -> dict[str, Any]:
+    """Sedi soggette a SGSA (quelle di pi_sgsa) senza piano di emergenza e il piano più recente delle altre. Niente revisioni
+    a tempo (decisione dell'utente, 30/12/2026): i piani li gestisce un altro servizio, e se valgono ancora si controlla quando
+    si rivede il documento di strategia; l'esito sta nella nota del piano."""
     ultimi: dict[int, Any] = {}
     for p in sorted(piani, key=lambda p: (p.data or date.min, p.id)):
         ultimi[p.sede_id] = p
@@ -60,11 +61,10 @@ def controllo_piani(squadre: Sequence, piani: Sequence, nomi: dict[int, str], og
     return {
         "sedi": len(sedi),
         "senza_piano": [{"sede_id": i, "sede": nomi.get(i, str(i))} for i in sedi if i not in ultimi],
-        "da_rivedere": [
+        "piani": [
             {"id": p.id, "sede_id": p.sede_id, "sede": nomi.get(p.sede_id, str(p.sede_id)), "revisione": p.revisione,
-             "prossima_revisione": p.prossima_revisione.isoformat(), "giorni": (p.prossima_revisione - oggi).days}
-            for p in sorted(ultimi.values(), key=lambda p: p.prossima_revisione or date.max)
-            if p.prossima_revisione and p.prossima_revisione < oggi
+             "data": p.data.isoformat() if p.data else None, "atto": p.atto, "note": p.note}
+            for p in sorted(ultimi.values(), key=lambda p: nomi.get(p.sede_id, ""))
         ],
     }  # fmt: skip
 

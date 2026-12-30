@@ -30,6 +30,7 @@ from common.energia.edifici import (
 from common.energia.importa import Importatore, RigaImportata, codice_testo
 from common.energia.registro import Sezione, Tabella
 from common.dati_ente.modelli import IMPORTO, BaseDati, Sede, _fk, _i, _id, _Sistema
+from common.patrimonio.in_costruzione import esclusioni
 
 TEP_TERMICO, TEP_ELETTRICO = 0.086, 0.187  # tep per MWh, fattori usati dall'ufficio (elettrico: energia primaria)
 ENERGIA = Numeric(14, 2)
@@ -102,8 +103,10 @@ def somma(righe: list[Intervento]) -> dict[str, Any]:
 
 
 async def riepilogo(sessione, dal: int | None = None, al: int | None = None) -> dict[str, Any]:
-    """Interventi realizzati per anno e per sede; quelli in corso o programmati si contano a parte."""
-    tutti = list((await sessione.scalars(select(Intervento).where(Intervento.valido_al.is_(None)))).all())
+    """Interventi realizzati per anno e per sede; quelli in corso o programmati si contano a parte. Senza le sedi in
+    costruzione (`in_costruzione`)."""
+    es = await esclusioni(sessione)
+    tutti = es.filtra((await sessione.scalars(select(Intervento).where(Intervento.valido_al.is_(None)))).all())
     righe = [r for r in tutti if r.stato == "Realizzato" and (dal is None or (r.anno or 0) >= dal) and (al is None or (r.anno or 9999) <= al)]
     per_anno, per_sede = defaultdict(list), defaultdict(list)
     for r in righe:
@@ -116,6 +119,7 @@ async def riepilogo(sessione, dal: int | None = None, al: int | None = None) -> 
         "anni": [{"anno": a, **somma(rr)} for a, rr in sorted(per_anno.items(), key=lambda x: x[0] or 9999)],
         "sedi": sorted(({"sede_id": i, "sede": sedi.get(i, "Più sedi o sede non indicata"), **somma(rr)}
                         for i, rr in per_sede.items()), key=lambda x: -x["tep"]),
+        "in_costruzione": es.come_dict(),
         "fattori": {"termico": TEP_TERMICO, "elettrico": TEP_ELETTRICO},
     }  # fmt: skip
 

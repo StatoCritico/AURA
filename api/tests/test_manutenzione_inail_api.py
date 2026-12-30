@@ -37,6 +37,17 @@ class Pratiche(Base):
 
 
 class Impianti(Base):
+    def test_pratica_del_singolo_impianto(self):
+        """La pratica INAIL sta sull'impianto, più impianti possono avere la stessa; di un'altra sede no (30/12/2026)."""
+        c = self.entra()
+        p = self.crea(c, PRAT, sede_id=9, riguarda="attrezzatura a pressione", tipo="immatricolazione", data="2026-01-31")["id"]
+        for tabella, tipo in (("mt_ped", "tubazione"), ("mt_ped", "autoclave o sterilizzatrice"), ("mt_sollevamento", "paranco o argano")):
+            self.assertEqual(self.crea(c, tabella, sede_id=9, tipo=tipo, pratica_inail_id=p)["pratica_inail_id"], p)
+        self.crea(c, "mt_terra", 409, sede_id=50, pratica_inail_id=p)
+        t = self.crea(c, "mt_terra", sede_id=9, pratica_inail_id=p)["id"]
+        self.ok(c.patch(f"{P}/mt_terra/{t}", base_url=ENTE, json={"sede_id": 50}), 409)
+        self.ok(c.patch(f"{P}/mt_terra/{t}", base_url=ENTE, json={"sede_id": 50, "pratica_inail_id": None}))
+
     def test_documenti_attesi_e_mancanti(self):
         c = self.entra()
         self.ambito("MANUTENZIONE/Nord")

@@ -295,6 +295,7 @@ async def curve_importa_archivio():
 
 def _esito_punto(p: C.Punto, sede: str | None, mesi: list[dict[str, Any]], avvisi: list[str], noto: bool) -> dict[str, Any]:
     conta = {k: sum(m["esito"] == k for m in mesi) for k in ("nuovo", "aggiornato", "invariato")}
+    conta["registro"] = sum(m["esito"] in (C.DA_REGISTRARE, C.REGISTRATO) for m in mesi)
     testi = list(avvisi)
     if not noto:
         testi.insert(0, "POD senza contatore in AURA: le misure si salvano, ma senza la sede")
@@ -302,7 +303,7 @@ def _esito_punto(p: C.Punto, sede: str | None, mesi: list[dict[str, Any]], avvis
         testi.append(f"valori di una fonte che prevale non sostituiti in {len(tenuti)} mesi")
     return {"codice": p.codice, "sede": sede, "tensione": p.tensione, "dal": min((m["mese"] for m in mesi), default=None),
             "al": max((m["mese"] for m in mesi), default=None), "nuovi": conta["nuovo"], "aggiornati": conta["aggiornato"],
-            "invariati": conta["invariato"], "incompleti": sum(m["presenti"] < m["attesi"] for m in mesi),
+            "invariati": conta["invariato"], "da_registrare": conta["registro"], "incompleti": sum(m["presenti"] < m["attesi"] for m in mesi),
             "orari": sum(m["passo"] == CD.ORARIO for m in mesi), "totale": round(sum(m["totale"] for m in mesi), 3),
             "avvisi": testi}  # fmt: skip
 

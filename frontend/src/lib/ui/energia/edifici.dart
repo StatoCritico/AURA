@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
+import '../comune/avviso_costruzione.dart';
 import '../comuni.dart';
 import '../patrimonio/navigazione.dart';
 import '../scarica_tabella.dart';
@@ -141,6 +142,7 @@ class _CoperturaSediState extends State<CoperturaSedi> {
           ];
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Padding(padding: const EdgeInsets.all(12), child: _filtri(d, stati, conteggi, sedi)),
+            AvvisoCostruzione(d['in_costruzione'], margine: const EdgeInsets.fromLTRB(16, 0, 16, 8)),
             const Divider(height: 1),
             Expanded(
               child: sedi.isEmpty
