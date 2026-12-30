@@ -15,6 +15,8 @@ import re
 import uuid
 from typing import Any
 
+from common.bim import esplora
+
 SOGLIA_COMPRESSIONE = 64 * 1024
 MAX_ESITI = 100_000
 TIPI_CLASH = ("rigido", "distanza", "duplicati")
@@ -96,10 +98,27 @@ def parametri_clash(p: dict[str, Any] | None, versioni: list[str]) -> dict[str, 
         classi = filtro.get("classi") or []
         if not isinstance(classi, list) or not all(isinstance(c, str) for c in classi):
             raise VerificaNonValida(f"gruppi.{nome}: classi non valide")
-        gruppi[nome] = {"modelli": sorted(set(indici)), "filtro": {**filtro, "classi": classi} if classi else {}}
-    return {"gruppi": gruppi, "tipo": tipo, "tolleranza_mm": _numero(p, "tolleranza_mm", 1, 10_000),
+        gruppi[nome] = {"modelli": sorted(set(indici)), "filtro": {**filtro, "classi": classi} if classi else {}, **_filtri(nome, g)}
+    altri = {}
+    if da := p.get("cambiate_da"):  # {versione della verifica: versione precedente dello stesso modello}
+        if not isinstance(da, dict) or not all(n in versioni and isinstance(v, str) and v != n for n, v in da.items()):
+            raise VerificaNonValida("cambiate_da: per ogni versione della verifica, una versione precedente diversa")
+        altri["cambiate_da"] = da
+    return {**altri, "gruppi": gruppi, "tipo": tipo, "tolleranza_mm": _numero(p, "tolleranza_mm", 1, 10_000),
             "distanza_mm": _numero(p, "distanza_mm", 0, 100_000), "massimo": int(_numero(p, "massimo", 5000, 50_000)) or 5000,
             "escludi_stesso_elemento": bool(p.get("escludi_stesso_elemento", True))}  # fmt: skip
+
+
+def _filtri(nome: str, g: dict[str, Any]) -> dict[str, Any]:
+    """I filtri di Esplora di un gruppo (li risolve il worker, common/bim/coordinamento.py) e da quale gruppo salvato vengono."""
+    fuori: dict[str, Any] = {k: str(g[k])[:255] for k in ("gruppo_id", "titolo") if g.get(k)}
+    if filtri := g.get("filtri"):
+        if not isinstance(filtri, list) or len(filtri) > 30 or not all(isinstance(f, dict) for f in filtri):
+            raise VerificaNonValida(f"gruppi.{nome}: filtri non validi")
+        filtri = [{k: f.get(k) for k in ("campo", "op", "valore")} for f in filtri]
+        esplora.filtro(filtri)  # rifiuta subito campi e operatori sconosciuti
+        fuori |= {"filtri": filtri, "modo": "uno" if g.get("modo") == "uno" else "tutti"}
+    return fuori
 
 
 def riprendi_stati(precedenti: dict[str, Any], chiavi: set[str]) -> tuple[dict[str, Any], dict[str, int]]:

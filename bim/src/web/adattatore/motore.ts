@@ -31,6 +31,7 @@ export type IdPerModello = Map<string, number[]>;
 const SFONDO = { chiaro: 0xf3f4f9, scuro: 0x14171b } as const;
 
 /** three ha Y in alto, l'IFC Z in alto. */
+export const urlFrammenti = (): string => new URL(urlWorker, location.href).href;
 export const versoIfc = (v: THREE.Vector3): [number, number, number] => [v.x + 0, -v.z + 0, v.y + 0];
 export const daIfc = (v: readonly number[]): THREE.Vector3 => new THREE.Vector3(v[0], v[2], -v[1]);
 
@@ -42,6 +43,8 @@ export class Motore implements Disegno {
   /** avvisa chi disegna altro sul modello (riempimento delle sezioni) */
   suVisibilita: (() => void) | null = null;
   suCamera: (() => void) | null = null;
+  /** ingombro da inquadrare quando non c'è nessun modello (nuvole di punti) */
+  riquadroAltro: (() => THREE.Box3) | null = null;
 
   #sveglioFino = 0;
   #tasti = new Set<string>();
@@ -71,7 +74,7 @@ export class Motore implements Disegno {
     this.mondo.renderer.onBeforeUpdate.add(() => undefined);
 
     this.frammenti = this.componenti.get(OBC.FragmentsManager);
-    this.frammenti.init(new URL(urlWorker, location.href).href);
+    this.frammenti.init(urlFrammenti());
     // le sezioni tagliano materiale per materiale: il riempimento del taglio può così stare
     // esattamente sul piano (va deciso prima di caricare modelli)
     this.componenti.get(OBC.Clipper).localClippingPlanes = true;
@@ -250,6 +253,7 @@ export class Motore implements Disegno {
         if (m && ids.length) b.union(await m.getMergedBox(ids));
       }
     } else for (const m of this.frammenti.list.values()) b.union(m.box);
+    if (!elementi && b.isEmpty() && this.riquadroAltro) b.copy(this.riquadroAltro());
     return b;
   }
   /** Coordinate dell'IFC del primo modello (metri, Z in alto) di un punto della scena. */
@@ -342,6 +346,7 @@ export class Motore implements Disegno {
     if (!b.isEmpty()) await this.#guarda([b], verso, 1.1, animata);
   }
   async inquadraRiquadro(b: THREE.Box3): Promise<void> {
+    if (b.isEmpty()) return;
     if (this.navigazione !== "orbita") await this.naviga("orbita");
     await this.#guarda([b], this.mondo.camera.three.getWorldDirection(new THREE.Vector3()), 1.05, true);
   }
@@ -454,7 +459,7 @@ export class Motore implements Disegno {
 }
 
 /** La libreria alterna nodi di categoria e nodi di elemento: qui restano i soli elementi. */
-function ripulisci(radice: FRAGS.SpatialTreeItem): NodoAlbero | null {
+export function ripulisci(radice: FRAGS.SpatialTreeItem): NodoAlbero | null {
   const figliDi = (n: FRAGS.SpatialTreeItem, classe: string, dove: NodoAlbero[]): void => {
     const pila: [FRAGS.SpatialTreeItem, string, NodoAlbero[]][] = [[n, classe, dove]];
     while (pila.length) {

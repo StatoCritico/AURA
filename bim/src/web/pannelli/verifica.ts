@@ -5,11 +5,11 @@ import { aggiungi, type Insieme, quanti } from "../dati/modello";
 import { nomeCampo } from "../dati/valori";
 import { COPPIA, type VoceLegenda } from "../dati/scena";
 import { invia } from "../messaggi";
-import type { EsitoClash, EsitoIds, RiepilogoIds, RiepilogoSpecifica, Verifica } from "../tipi";
+import type { EsitoClash, EsitoIds, GruppoEsiti, IdsArchiviato, RiepilogoIds, RiepilogoSpecifica, Verifica } from "../tipi";
 import { h, messaggioErrore, numero, plurale, sostituisci } from "../ui/dom";
 import { icona } from "../ui/icone";
 import { ListaVirtuale } from "../ui/lista";
-import { avviso, campo, pulsante, scelta } from "../ui/comuni";
+import { avviso, campo, finestra, pulsante, scelta } from "../ui/comuni";
 import { legenda } from "./colora";
 import type { Contesto, Pannello } from "./contesto";
 
@@ -24,7 +24,7 @@ const ESITI: Record<RiepilogoSpecifica["esito"], string> = {
 };
 type Scheda = "ids" | "clash" | "confronto";
 
-/** «Verifica»: IDS eseguiti qui, interferenze e confronti fra versioni eseguiti dal server. */
+/** «Verifica»: IDS eseguiti qui (o sul server, se vengono dall'archivio), interferenze e confronti fra versioni eseguiti dal server. */
 export class PannelloVerifica implements Pannello {
   readonly id = "verifica";
   readonly titolo = "Verifica";
@@ -40,6 +40,8 @@ export class PannelloVerifica implements Pannello {
 
   // IDS
   #file = "";
+  /** l'IDS aperto, se viene dall'archivio: solo così si può eseguire sul server */
+  #archiviato: IdsArchiviato | null = null;
   #specifiche: SpecificaIds[] = [];
   #riepilogo: RiepilogoIds | null = null;
   #esiti: EsitoIds[] = [];
@@ -54,7 +56,7 @@ export class PannelloVerifica implements Pannello {
     this.elemento = h("div", { class: "pannello-corpo colonna" },
       h("div", { class: "schede", role: "tablist", "aria-label": "Tipo di verifica" },
         (Object.keys(nomi) as Scheda[]).map((s) => {
-          const b = h("button", { type: "button", role: "tab", "aria-selected": s === this.#scheda, onclick: () => this.apriScheda(s) }, nomi[s]);
+          const b = h("button", { type: "button", role: "tab", "aria-selected": s === this.#scheda, "data-guida": s === "ids" ? "verifica-ids" : s === "clash" ? "verifica-interferenze" : undefined, onclick: () => this.apriScheda(s) }, nomi[s]);
           this.#bottoni.set(s, b);
           return b;
         })),
@@ -96,15 +98,19 @@ export class PannelloVerifica implements Pannello {
     const falliti = this.#aperta >= 0 ? this.#esiti.filter((x) => x.chiave.startsWith(`s${this.#aperta}.`)) : [];
     sostituisci(e, scegli,
       h("div", { class: "azioni" },
-        pulsante({ testo: this.#file ? "Altro file IDS" : "Carica un file IDS", icona: "carica", tipo: this.#file ? "contorno" : "pieno", su: () => scegli.click() }),
+        pulsante({ testo: "Dall'archivio", icona: "esplora", guida: "verifica-carica", tipo: this.#file ? "contorno" : "pieno", su: () => void this.#dallArchivio() }),
+        pulsante({ testo: "Da un file", icona: "carica", tipo: "contorno", su: () => scegli.click() }),
         this.#specifiche.length > 0 && !this.#inCorso && pulsante({ testo: r ? "Ripeti" : "Esegui", tipo: r ? "contorno" : "pieno", su: () => void this.#esegui() }),
+        this.#archiviato && !this.#inCorso && this.c.puoScrivere() && pulsante({ testo: "Esegui sul server", tipo: "tonale", su: () => void this.#sulServer() }),
         this.#inCorso && pulsante({ testo: "Ferma", tipo: "contorno", su: () => (this.#fermato = true) }),
         r && pulsante({ testo: "Colora", icona: "colora", tipo: "tonale", su: () => this.#coloraIds() }),
-        r && this.c.puoScrivere() && pulsante({ testo: "Salva gli esiti", icona: "salva", tipo: "tonale", su: () => void this.#salvaIds() })),
-      !this.#file && h("p", { class: "vuoto" }, "Un file .ids elenca i requisiti informativi: si controllano sui modelli aperti e gli esiti restano nel browser finché non li salvi."),
-      this.#file && h("p", { class: "nota" }, this.c.ids.titolo ? `${this.c.ids.titolo} · ${this.#file}` : this.#file),
+        r && this.c.puoScrivere() && pulsante({ testo: "Salva gli esiti", icona: "salva", tipo: "tonale", guida: "verifica-salva", su: () => void this.#salvaIds() })),
+      !this.#file && h("p", { class: "vuoto" }, "Un IDS elenca le informazioni che un modello deve contenere. Il controllo si fa sui modelli aperti e gli esiti restano solo qui finché non li salvi. I pochi requisiti che qui restano «non eseguiti» li controlla il server, con «Esegui sul server»."),
+      this.#file && h("p", { class: "nota" }, this.c.ids.titolo && this.c.ids.titolo !== this.#file ? `${this.c.ids.titolo} · ${this.#file}` : this.#file),
       this.#inCorso && h("p", { class: "nota", role: "status" }, this.#inCorso),
-      this.#specifiche.length > 0 && h("ul", { class: "specifiche" }, this.#specifiche.map((s, i) => {
+      !this.#archiviato && this.#specifiche.some((x) => x.limiti.length) && h("p", { class: "nota" },
+        "Alcune specifiche le controlla solo il server: carica il file in «Verifica progetto» → «IDS» e scegli «Esegui»."),
+      this.#specifiche.length > 0 && h("ul", { class: "specifiche", "data-guida": "verifica-specifiche" }, this.#specifiche.map((s, i) => {
         const x = r?.specifiche[i];
         const stato = x?.esito ?? "non_eseguita";
         return h("li", { class: `specifica ${stato}` },
@@ -143,11 +149,46 @@ export class PannelloVerifica implements Pannello {
           void this.c.inquadra(s);
         } })), l.elemento);
   }
-  async #leggi(f: File): Promise<void> {
+  async #dallArchivio(): Promise<void> {
+    let voci: IdsArchiviato[];
     try {
+      voci = await api.idsArchivio();
+    } catch (e) {
+      return avviso(`Archivio degli IDS non letto: ${messaggioErrore(e)}`, "errore");
+    }
+    const chiudi = finestra("IDS dell'archivio", [voci.length
+      ? h("ul", { class: "elenco" }, voci.map((v) => h("li", null,
+          h("button", { type: "button", class: "voce", "data-ids": v.id, onclick: () => {
+            chiudi();
+            void this.#apri(async () => ({ xml: await api.idsXml(v.id), nome: v.titolo, archiviato: v }));
+          } }, v.titolo, h("span", { class: "nota" }, [v.numero ? `versione ${v.numero}` : "", v.specifiche ? plurale(v.specifiche, "specifica", "specifiche") : "", v.nota ?? ""].filter(Boolean).join(" · "))))))
+      : h("p", { class: "vuoto" }, "L'archivio è vuoto. Gli IDS si caricano in «Verifica progetto» → «IDS».")],
+      (c) => [pulsante({ testo: "Annulla", tipo: "testo", su: c })]);
+  }
+  async #sulServer(): Promise<void> {
+    const versioni = [...this.c.scena.modelli.keys()];
+    if (!this.#archiviato) return;
+    if (!versioni.length) return avviso("Apri prima un modello.", "errore");
+    try {
+      const r = await api.idsSulServer(this.#archiviato.id, versioni, this.c.sede);
+      avviso("Verifica in coda sul server: gli esiti arrivano fra le verifiche della sede.");
+      invia({ tipo: "verifica_avviata", verifiche: r.verifiche });
+    } catch (e) {
+      avviso(`Verifica non avviata: ${messaggioErrore(e)}`, "errore");
+    }
+  }
+  #leggi(f: File): Promise<void> {
+    return this.#apri(async () => {
       if (f.size > 20_000_000) throw new Error("il file supera 20 MB.");
-      this.#specifiche = this.c.ids.carica(await f.text());
-      this.#file = f.name;
+      return { xml: await f.text(), nome: f.name, archiviato: null };
+    });
+  }
+  async #apri(prendi: () => Promise<{ xml: string; nome: string; archiviato: IdsArchiviato | null }>): Promise<void> {
+    try {
+      const x = await prendi();
+      this.#specifiche = this.c.ids.carica(x.xml);
+      this.#file = x.nome;
+      this.#archiviato = x.archiviato;
       this.#riepilogo = null;
       this.#esiti = [];
       this.#aperta = -1;
@@ -155,7 +196,10 @@ export class PannelloVerifica implements Pannello {
       if (this.c.scena.modelli.size) await this.#esegui();
     } catch (e) {
       this.#file = "";
+      this.#archiviato = null;
       this.#specifiche = [];
+      this.#riepilogo = null;
+      this.#esiti = [];
       this.#disegnaIds();
       avviso(`IDS non letto: ${messaggioErrore(e)}`, "errore");
     }
@@ -173,6 +217,10 @@ export class PannelloVerifica implements Pannello {
       const base = { nome: s.nome, descrizione: s.descrizione, requisiti: s.requisiti, applicabili: 0, superati: 0, falliti: 0 };
       if (this.#fermato) {
         specifiche.push({ ...base, esito: "non_eseguita", nota: "Verifica fermata prima di questa specifica." });
+        continue;
+      }
+      if (s.limiti.length) {
+        specifiche.push({ ...base, esito: "non_eseguita", nota: `Nel browser non si controllano ${s.limiti.join(", ")}: eseguila sul server.` });
         continue;
       }
       this.#inCorso = `Controllo ${s.indice + 1} di ${this.#specifiche.length}: ${s.nome}`;
@@ -195,19 +243,26 @@ export class PannelloVerifica implements Pannello {
           const m = scena.modelli.get(e.versione)!;
           const i = m.posizione(e.id);
           if (i !== undefined) aggiungi(controllati, e.versione, i);
-          if (e.superato) continue;
-          falliti++;
           const el = i === undefined ? null : m.elementi[i];
+          const motivi = [...e.motivi, ...vuote(el?.pset, s.presenza)];
+          if (e.superato && !motivi.length) continue;
+          falliti++;
+          const guid = el?.guid || e.guid;
           esiti.push({
-            chiave: `s${s.indice}.${el?.guid || e.id}`, specifica: s.nome, versione: e.versione, id: e.id, guid: el?.guid ?? "",
-            classe: el?.classe ?? "", nome: i === undefined ? `#${e.id}` : m.nome(i), superato: false, motivi: e.motivi,
-            motivo: e.motivi.join("; ") || "Requisito non rispettato",
+            chiave: `s${s.indice}.${guid || e.id}`, specifica: s.nome, versione: e.versione, id: e.id, guid,
+            classe: el?.classe ?? "", nome: i === undefined ? `#${e.id}` : m.nome(i), superato: false, motivi,
+            motivo: motivi.join("; ") || "Requisito non rispettato",
           });
         }
         specifiche.push({
-          ...base, applicabili: x.applicabili, falliti, superati: x.elementi.length - falliti,
-          esito: x.superata ? (x.applicabili ? "superata" : "non_applicabile") : "non_superata",
-          nota: !x.superata && !falliti ? (x.applicabili ? "Sono presenti elementi che la specifica vieta." : "La specifica richiede almeno un elemento, ma nel modello non ce n'è.") : undefined,
+          ...base, applicabili: x.applicabili, falliti, superati: s.vietata ? 0 : x.applicabili - falliti,
+          esito: !x.superata || falliti ? "non_superata" : x.applicabili || s.vietata ? "superata" : "non_applicabile",
+          nota: [
+            adatte.length < versioni.length && (versioni.length - adatte.length === 1
+              ? "Un modello ha uno schema diverso e non è stato controllato."
+              : `${versioni.length - adatte.length} modelli hanno uno schema diverso e non sono stati controllati.`),
+            !x.superata && !falliti && (x.applicabili ? "Sono presenti elementi che la specifica vieta." : "La specifica richiede almeno un elemento, ma nel modello non ce n'è."),
+          ].filter(Boolean).join(" ") || undefined,
         });
       } catch (e) {
         specifiche.push({ ...base, esito: "non_eseguita", nota: `Controllo non riuscito: ${messaggioErrore(e)}` });
@@ -221,6 +276,7 @@ export class PannelloVerifica implements Pannello {
       file: this.#file, titolo: ids.titolo || this.#file, versioni, specifiche,
       superate: specifiche.filter((s) => s.esito === "superata").length,
       non_superate: specifiche.filter((s) => s.esito === "non_superata").length,
+      non_eseguite: specifiche.filter((s) => s.esito === "non_eseguita").length,
       elementi_falliti: new Set(esiti.map((e) => `${e.versione}/${e.id}`)).size,
     };
     this.#aperta = specifiche.findIndex((s) => s.falliti > 0);
@@ -264,7 +320,7 @@ export class PannelloVerifica implements Pannello {
     const aperte = this.#verifiche.filter((v) => v.tipo === tipo);
     if (e.dataset.aperta || (tipo === "clash" && this.#attesa)) return; // intanto si è aperto altro
     sostituisci(e, tipo === "clash" && this.#nuovaClash(), aperte.length
-      ? h("ul", { class: "elenco" }, aperte.map((v) => h("li", null,
+      ? h("ul", { class: "elenco", "data-guida": "verifica-elenco" }, aperte.map((v) => h("li", null,
           h("button", { type: "button", class: "voce", onclick: () => void this.apriVerifica(v.id) }, v.titolo,
             h("span", { class: "nota" }, [v.creato_il ? new Date(v.creato_il).toLocaleDateString("it-IT") : "", descriviStato(v)].filter(Boolean).join(" · "))))))
       : h("p", { class: "vuoto" }, tipo === "clash"
@@ -328,7 +384,7 @@ export class PannelloVerifica implements Pannello {
       if (this.#attesa?.id !== id) return;
       this.#attesa = null;
       if (v?.stato === "pronto") {
-        if (this.c.aperto(this.id) && this.#scheda === "clash") return this.apriVerifica(id);
+        if (this.c.aperto() === this.id && this.#scheda === "clash") return this.apriVerifica(id);
         avviso("La ricerca delle interferenze è finita: gli esiti sono in Verifica → Interferenze.");
       } else avviso(`Ricerca non riuscita${v?.errore ? `: ${v.errore}` : "."}`, "errore");
       if (this.#scheda === "clash") void this.#elenco("clash");
@@ -362,7 +418,7 @@ export class PannelloVerifica implements Pannello {
       } })),
       h("h3", null, v.titolo),
       ...(mancano ? [h("p", { class: "errore-riga", role: "alert" },
-        `${plurale(mancano, "modello di questa verifica non è aperto", "modelli di questa verifica non sono aperti")}: alcuni elementi non si possono mostrare.`)] : []),
+        `${plurale(mancano, "modello di questa verifica non è aperto", "modelli di questa verifica non sono aperti")} nella versione controllata: alcuni elementi non si possono mostrare. La versione si sceglie in AURA, da «Modelli» sopra il visualizzatore.`)] : []),
     ];
   }
   #versione(v: Verifica, x: { modello?: string | number; versione?: string }): string {
@@ -377,19 +433,83 @@ export class PannelloVerifica implements Pannello {
       riga: (x, i, attiva) => h("div", { class: "riga-esito", role: "option", "aria-selected": attiva, onclick: () => l.attivaRiga(i, false) },
         h("span", null, h("i", { class: "tinta", style: `background:${COPPIA[0]}` }), etichetta(x.a)),
         h("span", null, h("i", { class: "tinta", style: `background:${COPPIA[1]}` }), etichetta(x.b)),
-        h("span", { class: "nota" }, descriviClash(x),
+        h("span", { class: "nota" }, descriviClash(x), x.riportata ? " · non riprovata" : "",
           x.stato && x.stato !== "nuovo" ? h("span", { class: "etichetta" }, STATI[x.stato] ?? x.stato) : null)),
       suAttiva: (x) => x && this.#vaiCoppia(v, x),
     });
     l.imposta(esiti);
+    const conta = h("strong", null, plurale(esiti.length, "interferenza", "interferenze"));
+    const scegliGruppo = (g: GruppoEsiti | null) => {
+      const chiavi = g && new Set(g.chiavi);
+      l.imposta(chiavi ? esiti.filter((x) => chiavi.has(x.chiave)) : esiti);
+      sostituisci(conta, chiavi ? `${numero(l.righe.length)} di ${plurale(esiti.length, "interferenza", "interferenze")}` : plurale(esiti.length, "interferenza", "interferenze"));
+      if (g) this.#vaiGruppo(v, g, l.righe);
+      else this.c.scena.vistaNormale();
+    };
     sostituisci(this.#schede.clash, this.#testa(v, "clash"),
-      h("div", { class: "azioni" }, h("strong", null, plurale(esiti.length, "interferenza", "interferenze")),
+      esiti.length > 1 && this.#gruppi(v, scegliGruppo),
+      h("div", { class: "azioni" }, conta,
         pulsante({ testo: "Precedente", tipo: "contorno", su: () => l.attivaRiga(Math.max(0, l.attiva - 1)) }),
-        pulsante({ testo: "Successiva", tipo: "contorno", su: () => l.attivaRiga(Math.min(esiti.length - 1, l.attiva + 1)) }),
+        pulsante({ testo: "Successiva", tipo: "contorno", guida: "verifica-successiva", su: () => l.attivaRiga(Math.min(l.righe.length - 1, l.attiva + 1)) }),
         pulsante({ testo: "Vista normale", tipo: "testo", su: () => this.c.scena.vistaNormale() })),
       incerte > 0 && h("p", { class: "errore-riga", role: "note" }, icona("attenzione", 18),
         h("span", null, incerte === 1 ? "1 contatto complesso esaminato a campione: controllalo a mano" : `${numero(incerte)} contatti complessi esaminati a campione: controllali a mano`)),
       l.elemento);
+  }
+  /** «Raggruppa per»: i gruppi li fa il server; scelto un gruppo, l'elenco sotto mostra solo le sue interferenze. */
+  #gruppi(v: Verifica, scegli: (g: GruppoEsiti | null) => void): HTMLElement {
+    type Criterio = "" | "elemento" | "vicinanza" | "piano";
+    let criterio: Criterio = "";
+    let richiesta = 0;
+    const distanza = h("input", { type: "number", min: "0.1", max: "100", step: "0.1", value: "1", "aria-label": "Distanza in metri", onchange: () => void leggi() });
+    const metri = h("label", { class: "campo", hidden: true }, h("span", { class: "campo-nome" }, "Distanza (m)"), distanza);
+    const righe: ListaVirtuale<GruppoEsiti> = new ListaVirtuale<GruppoEsiti>({
+      altezza: 48, ruolo: "listbox", etichetta: "Gruppi di interferenze", vuoto: "Nessun gruppo.",
+      riga: (g, i, attiva) => h("div", { class: "riga-esito", role: "option", "aria-selected": attiva, onclick: () => righe.attivaRiga(i, false) },
+        h("span", { title: g.titolo }, g.titolo),
+        h("span", { class: "nota" }, plurale(g.conteggio, "interferenza", "interferenze"),
+          g.peggiore_mm != null && g.peggiore_mm < 0 ? `, fino a ${numero(-g.peggiore_mm, 1)} mm` : "")),
+      suAttiva: (g) => g && scegli(g),
+    });
+    const nota = h("p", { class: "nota", role: "status", hidden: true });
+    righe.elemento.hidden = true;
+    const leggi = async (): Promise<void> => {
+      const n = ++richiesta;
+      metri.hidden = criterio !== "vicinanza";
+      righe.elemento.hidden = nota.hidden = !criterio;
+      righe.imposta([]);
+      scegli(null);
+      if (!criterio) return;
+      nota.textContent = "Raggruppo…";
+      try {
+        const g = await api.gruppiEsiti(v.id, criterio, distanza.value || "1");
+        if (n !== richiesta) return;
+        nota.textContent = `${plurale(g.length, "gruppo", "gruppi")}: sceglierne uno mostra le sue interferenze`;
+        righe.imposta(g);
+      } catch (e) {
+        if (n === richiesta) nota.textContent = `Gruppi non letti: ${messaggioErrore(e)}`;
+      }
+    };
+    righe.elemento.classList.add("lista-gruppi");
+    return h("div", { class: "colonna gruppi-esiti" },
+      h("label", { class: "campo" }, h("span", { class: "campo-nome" }, "Raggruppa per"),
+        scelta<Criterio>([{ valore: "", testo: "Nessun gruppo" }, { valore: "elemento", testo: "Elemento in comune" },
+          { valore: "vicinanza", testo: "Vicinanza" }, { valore: "piano", testo: "Piano" }], "", (x) => { criterio = x; void leggi(); }, "Raggruppa per")),
+      metri, nota, righe.elemento);
+  }
+  #vaiGruppo(v: Verifica, g: GruppoEsiti, esiti: readonly EsitoClash[]): void {
+    const comune = g.elemento?.guid;
+    const uno: { versione: string; guid: string }[] = [];
+    const altri: typeof uno = [];
+    // l'elemento in comune di un colore e gli altri dell'altro; senza, i due lati delle interferenze
+    for (const x of esiti) {
+      for (const [lato, primo] of [[x.a, comune ? x.a.guid === comune : true], [x.b, x.b.guid === comune]] as const) {
+        (primo ? uno : altri).push({ versione: this.#versione(v, lato), guid: lato.guid });
+      }
+    }
+    const insiemi = [uno, altri].map((r) => this.c.scena.daRiferimenti(r)).filter((s) => quanti(s) > 0);
+    if (!insiemi.length) return avviso("Gli elementi di questo gruppo non sono nei modelli aperti.");
+    void this.c.primoPiano(insiemi);
   }
   #vaiCoppia(v: Verifica, x: EsitoClash): void {
     const { scena } = this.c;
@@ -440,6 +560,15 @@ export class PannelloVerifica implements Pannello {
   }
 }
 
+/** Proprietà richieste e scritte nel modello ma senza valore: la libreria le accetta. */
+function vuote(pset: Record<string, Record<string, unknown>> | undefined, presenza: SpecificaIds["presenza"]): string[] {
+  const fuori: string[] = [];
+  for (const { gruppi, nomi } of presenza) {
+    const sue = gruppi.flatMap((g) => nomi.filter((n) => pset?.[g] && n in pset[g]).map((n) => pset![g][n]));
+    if (sue.length && sue.every((v) => v === null)) fuori.push(`Proprietà «${nomi.length > 1 ? `uno fra ${nomi.join(", ")}` : nomi[0]}», valore: non presente`);
+  }
+  return fuori;
+}
 function descriviClash(x: EsitoClash): string {
   if (x.tipo === "duplicati") return "stesso posto e stessa forma: probabile doppione";
   if (x.distanza_mm == null) return "";

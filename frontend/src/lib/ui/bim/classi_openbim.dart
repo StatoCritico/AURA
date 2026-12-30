@@ -228,11 +228,11 @@ class _ClassiOpenBimState extends State<ClassiOpenBim> {
                 'file' => _importaFile(),
                 _ => _importaIfc(v),
               },
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'IFC4', child: Text('IFC4 nel database')),
-                PopupMenuItem(value: 'IFC4X3', child: Text('IFC4X3 nel database')),
-                PopupMenuItem(value: 'bsdd', child: Text('Da bSDD…')),
-                PopupMenuItem(value: 'file', child: Text('Da un file JSON o CSV…')),
+              itemBuilder: (_) => [
+                voceMenu('IFC4', 'IFC4 nel database'),
+                voceMenu('IFC4X3', 'IFC4X3 nel database'),
+                voceMenu('bsdd', 'Da bSDD…'),
+                voceMenu('file', 'Da un file JSON o CSV…'),
               ],
               child: IgnorePointer(
                 child: OutlinedButton.icon(onPressed: () {}, icon: const Icon(Icons.upload_file), label: const Text('Importa')),

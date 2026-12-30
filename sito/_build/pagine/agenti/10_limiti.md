@@ -10,7 +10,11 @@
 
 - **Manutenzione** oggi mostra l'elenco degli edifici con la mappa 2D/3D; le funzioni specifiche sono in arrivo.
 - **BIM**: si aprono solo file IFC (non i formati proprietari); misure, tavole e verifiche valgono quanto il modello; i modelli molto
-  grandi dipendono dalla memoria data al servizio; il server MCP non applica i permessi del singolo utente.
+  grandi dipendono dalla memoria data al servizio; il server MCP non applica i permessi del singolo utente
+  (la Chat AI sì).
+- **BIM, Tavole**: niente retini; i segni di sezione e i riquadri dei dettagli non seguono la pianta spostata; il foglio esce in PDF, non in DXF; PDF non
+  firmati e non PDF/A; la stampa vuole la scheda del browser aperta; cambiare un cartiglio o l'ordine delle tavole non toglie l'approvazione alla serie.
+- **BIM, Rilievi**: nessun colore per distanza dal modello; provati solo con nuvole generate al computer, fino a 25 milioni di punti.
 - **ACDat**: in uscita solo gli IFC delle versioni BIM; segnalazioni BCF verso un ACDat provate solo con un servizio simulato; i documenti
   si scelgono nelle pagine dell'ACDat, perché lo standard non ha elenco né ricerca.
 - **Energia**: Elyx ed Ento non si leggono ancora (mancano le API); la produzione degli impianti si importa da CSV; AURA non compila i moduli delle agevolazioni di IVA e accise; la comunicazione annuale alla

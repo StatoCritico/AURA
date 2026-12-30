@@ -21,7 +21,6 @@ export interface Contesto {
   permesso: Permesso;
   sede: string | number | null;
   /** false se intanto l'app ha chiuso il pannello o cambiato modelli */
-  aperto(id: string): boolean;
   puoScrivere(): boolean;
   /** ridisegna i segni sopra il modello (pianta, elementi isolati…) */
   aggiornaStato(): void;
@@ -30,6 +29,11 @@ export interface Contesto {
   primoPiano(gruppi: Insieme[]): Promise<void>;
   statoVista(): DatiVista;
   ripristinaVista(d: DatiVista): Promise<void>;
+  /** apre un pannello; `aperto` dice quale lo è (null = nessuno) */
+  apri(id: string): void;
+  aperto(): string | null;
+  /** una lente al volo con una regola per ogni valore della proprietà */
+  nuovaLente(campo: string): void;
   riprova(versione: string): void;
   statoCaricamento(versione: string): StatoCaricamento | undefined;
 }

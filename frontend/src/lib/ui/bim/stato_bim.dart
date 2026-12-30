@@ -31,12 +31,49 @@ class StatoBim extends ChangeNotifier {
   /// Ultimo stato del visualizzatore (messaggio «stato»): vale finché i modelli aperti restano gli stessi.
   Object? vista;
 
+  /// Rilievi (nuvole di punti) da accendere nel visualizzatore: id e titolo. Si possono aprire anche senza modelli.
+  Map<String, String> _nuvole = const {};
+  Map<String, String> get nuvole => _nuvole;
+
+  /// Che cosa c'è da aprire nel visualizzatore: niente, finché non si sceglie un modello o un rilievo.
+  bool get nienteDaAprire => _aperti.isEmpty && _nuvole.isEmpty;
+
+  void mostraNuvola(String id, String titolo) {
+    _nuvole = {..._nuvole, id: titolo};
+    vista = null;
+    notifyListeners();
+    vaiA?.call('Visualizzatore');
+  }
+
+  void togliNuvola(String id) {
+    if (!_nuvole.containsKey(id)) return;
+    _nuvole = {..._nuvole}..remove(id);
+    vista = null;
+    notifyListeners();
+  }
+
   /// Il contratto del giornale dei lavori: resta cambiando scheda (può coprire più sedi).
   Riga? contratto;
 
   void scegliContratto(Riga c) {
     contratto = c;
     notifyListeners();
+  }
+
+  /// Che cosa aprire arrivando da un'e-mail: `segnalazione` o `approvazione` con il suo id (collegamento.dart).
+  Map<String, String> _daAprire = const {};
+
+  String? daAprire(String cosa) => _daAprire[cosa];
+
+  void chiediApertura(String cosa, String id) {
+    _daAprire = {cosa: id};
+    notifyListeners();
+  }
+
+  String? prendiDaAprire(String cosa) {
+    final id = _daAprire[cosa];
+    if (id != null) _daAprire = const {};
+    return id;
   }
 
   Riga? get sede => _sede;
@@ -50,6 +87,7 @@ class StatoBim extends ChangeNotifier {
     if (sede != null && '${sede['id']}' == sedeId) return;
     _sede = sede;
     _aperti = const [];
+    _nuvole = const {};
     _daMostrare = const [];
     vista = null;
     notifyListeners();

@@ -1020,7 +1020,7 @@
    "chiave": "bim",
    "etichetta": "BIM",
    "icona": "view_in_ar",
-   "descrizione": "Modelli IFC delle sedi nel browser: visualizzatore 3D con le classi da accendere e spegnere, ricerche e quantità, interferenze, IDS, confronto fra versioni, segnalazioni BCF, giornale dei lavori, scambio con ACDat esterni, ontologia dell'ente.",
+   "descrizione": "Modelli IFC delle sedi nel browser: visualizzatore 3D con le classi da accendere e spegnere, ricerche e quantità, spazio carta, tavole e stampa massiva in PDF, interferenze con le matrici, IDS, codici di locali e asset, rilievi con nuvole di punti, approvazioni, segnalazioni BCF, giornale dei lavori, scambio con ACDat esterni, ontologia dell'ente.",
    "fonte": "frontend/src/lib/ui/bim/bim_page.dart",
    "schede": [
     {
@@ -1045,7 +1045,7 @@
      "etichetta": "Modelli",
      "permesso": "bim.modelli",
      "icona_material": "view_in_ar_outlined",
-     "descrizione": "I modelli IFC della sede: caricamento, disciplina, fase, versioni e conversione.",
+     "descrizione": "I modelli IFC della sede con le versioni, la cronologia, le approvazioni e i rilievi con nuvole di punti.",
      "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
      "comandi": [
       "Nuovo modello",
@@ -1055,20 +1055,52 @@
       "IFC",
       "FRAG",
       "Riconverti",
-      "Nuova versione"
+      "Nuova versione",
+      "Confronta con la…",
+      "Che cosa è cambiato",
+      "Storia di un elemento",
+      "Manda in verifica / Approva / Respingi",
+      "Toccano a me",
+      "Nuovo rilievo",
+      "Apri nel visualizzatore",
+      "Limiti"
      ],
      "stato": "attiva",
      "in_arrivo": false,
      "sottoschede": [
       {
-       "chiave": "carica",
-       "etichetta": "Caricare un modello",
-       "descrizione": "File .ifc o .ifczip dal computer o dall'archivio; la conversione parte da sola."
+       "chiave": "elenco",
+       "etichetta": "Modelli",
+       "descrizione": "Caricamento degli IFC, disciplina, fase, versioni e conversione.",
+       "sottoschede": [
+        {
+         "chiave": "carica",
+         "etichetta": "Caricare un modello",
+         "descrizione": "File .ifc o .ifczip dal computer o dall'archivio; la conversione parte da sola.",
+         "ancora": "modelli-carica"
+        },
+        {
+         "chiave": "versioni",
+         "etichetta": "Versioni",
+         "descrizione": "Ogni versione resta: si riapre, si scarica e si confronta.",
+         "ancora": "modelli-versioni"
+        }
+       ]
       },
       {
-       "chiave": "versioni",
-       "etichetta": "Versioni",
-       "descrizione": "Ogni versione resta: si riapre, si scarica e si confronta."
+       "chiave": "cronologia",
+       "etichetta": "Cronologia",
+       "descrizione": "Tutte le versioni con note, elementi aggiunti, modificati e tolti; storia di un elemento."
+      },
+      {
+       "chiave": "approvazioni",
+       "etichetta": "Approvazioni",
+       "descrizione": "Verifica e approvazione delle versioni, con il registro dei passaggi. Non è una firma digitale."
+      },
+      {
+       "chiave": "rilievi",
+       "etichetta": "Rilievi",
+       "descrizione": "Nuvole di punti LAS, LAZ, PLY ed E57 da vedere sopra il modello."
       }
      ]
     },
@@ -1077,7 +1109,7 @@
      "etichetta": "Visualizzatore",
      "permesso": "bim.visualizzatore",
      "icona_material": "threed_rotation",
-     "descrizione": "Più modelli insieme nel browser: classi, piani, proprietà, sezioni, misure, viste, colori, piante e tavole.",
+     "descrizione": "Più modelli insieme nel browser: classi, piani, proprietà, sezioni, misure, viste, lenti, rilievi, piante, spazio carta e guide passo per passo.",
      "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
      "comandi": [
       "Modelli",
@@ -1088,7 +1120,12 @@
       "Misure",
       "Viste",
       "Colora",
-      "Tavole"
+      "Tavole",
+      "Lenti",
+      "Spazio carta",
+      "Rilievi",
+      "Guide",
+      "Codice e documenti"
      ],
      "stato": "attiva",
      "in_arrivo": false,
@@ -1112,6 +1149,21 @@
        "chiave": "viste",
        "etichetta": "Viste e colori",
        "descrizione": "Viste salvate e colori per valore di una proprietà."
+      },
+      {
+       "chiave": "lenti",
+       "etichetta": "Lenti",
+       "descrizione": "Regole di colore salvate e condivise, con sei lenti già pronte."
+      },
+      {
+       "chiave": "rilievi",
+       "etichetta": "Rilievi",
+       "descrizione": "Nuvole di punti sopra il modello: colori, misure, allineamento."
+      },
+      {
+       "chiave": "guide",
+       "etichetta": "Guide",
+       "descrizione": "Dieci percorsi che indicano i comandi veri, uno alla volta."
       },
       {
        "chiave": "tavole",
@@ -1141,11 +1193,70 @@
      "sottoschede": []
     },
     {
+     "chiave": "tavole",
+     "etichetta": "Tavole",
+     "permesso": "bim.tavole",
+     "icona_material": "architecture",
+     "descrizione": "Spazio carta con finestre in scala, serie di tavole con cartiglio e revisioni, stampa di molte tavole insieme in PDF.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Nuova serie",
+      "Genera dai modelli",
+      "Nuova tavola",
+      "Stampa tutte",
+      "Emetti revisione",
+      "Aggiorna ai modelli più recenti",
+      "Revisioni e confronto",
+      "Stampa in PDF",
+      "Riprendi dalle mancanti",
+      "Rendi predefinito"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "serie",
+       "etichetta": "Serie",
+       "descrizione": "Le tavole di un progetto, con lo stesso cartiglio e la stessa numerazione.",
+       "sottoschede": [
+        {
+         "chiave": "genera",
+         "etichetta": "Generare le tavole dai modelli",
+         "descrizione": "Piante, prospetti e sezioni di un edificio in un colpo.",
+         "ancora": "tavole-genera"
+        },
+        {
+         "chiave": "carta",
+         "etichetta": "Lo spazio carta",
+         "descrizione": "L'editor del foglio: finestre in scala, quote, annotazioni, penne e cartiglio.",
+         "ancora": "tavole-carta"
+        },
+        {
+         "chiave": "revisioni",
+         "etichetta": "Emettere una revisione",
+         "descrizione": "Il PDF di allora resta in archivio; confronto fra due revisioni.",
+         "ancora": "tavole-revisioni"
+        }
+       ]
+      },
+      {
+       "chiave": "stampe",
+       "etichetta": "Stampe",
+       "descrizione": "Stampa massiva in PDF di tavole di serie e sedi diverse, con il registro."
+      },
+      {
+       "chiave": "cartigli",
+       "etichetta": "Cartigli",
+       "descrizione": "Cartiglio di AURA e cartigli dell'ente, con logo e campi."
+      }
+     ]
+    },
+    {
      "chiave": "verifica",
      "etichetta": "Verifica progetto",
      "permesso": "bim.verifica",
      "icona_material": "rule_outlined",
-     "descrizione": "Interferenze, IDS, confronto fra versioni e controllo dell'ontologia; gli esiti diventano segnalazioni.",
+     "descrizione": "Interferenze singole e in matrice, IDS, confronto fra versioni, ontologia, codici di locali e asset, controlli automatici; gli esiti diventano segnalazioni.",
      "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
      "comandi": [
       "Nuova verifica",
@@ -1153,30 +1264,67 @@
       "Accetta / Ignora / Riporta a nuovo",
       "Ripeti sulle ultime versioni",
       "Crea segnalazione BCF",
-      "Torna alla vista normale"
+      "Torna alla vista normale",
+      "Per elemento in comune / Per vicinanza / Per piano",
+      "Ricontrolla",
+      "Solo ciò che è cambiato",
+      "Nuova matrice",
+      "Controlla tutto",
+      "Storico",
+      "Carica un IDS",
+      "Esegui",
+      "Controlla i codici",
+      "Carica elenco",
+      "Nuova automazione",
+      "Segui"
      ],
      "stato": "attiva",
      "in_arrivo": false,
      "sottoschede": [
       {
-       "chiave": "interferenze",
-       "etichetta": "Interferenze (clash detection)",
-       "descrizione": "Elementi che si compenetrano, troppo vicini o doppi, fra due gruppi scelti per modello e classe."
+       "chiave": "verifiche",
+       "etichetta": "Verifiche",
+       "descrizione": "Le verifiche della sede con i loro esiti, da raggruppare, segnare e segnalare.",
+       "sottoschede": [
+        {
+         "chiave": "interferenze",
+         "etichetta": "Interferenze (clash detection)",
+         "descrizione": "Elementi che si compenetrano, troppo vicini o doppi, fra due gruppi scelti per modello e classe.",
+         "ancora": "verifica-interferenze"
+        },
+        {
+         "chiave": "confronto",
+         "etichetta": "Confronto fra versioni",
+         "descrizione": "Elementi aggiunti, tolti e modificati fra due versioni.",
+         "ancora": "verifica-confronto"
+        },
+        {
+         "chiave": "ontologia",
+         "etichetta": "Controllo dell'ontologia",
+         "descrizione": "Elementi non descritti e proprietà mancanti rispetto alle classi dell'ente.",
+         "ancora": "verifica-ontologia"
+        }
+       ]
+      },
+      {
+       "chiave": "gruppi",
+       "etichetta": "Gruppi e matrici",
+       "descrizione": "Gruppi di elementi incrociati fra loro e controllati tutti insieme, con lo storico."
       },
       {
        "chiave": "ids",
        "etichetta": "IDS",
-       "descrizione": "Controllo delle informazioni richieste da un file IDS, specifica per specifica."
+       "descrizione": "Archivio degli IDS dell'ente, eseguiti dal server; una specifica non valutabile risulta «non eseguita»."
       },
       {
-       "chiave": "confronto",
-       "etichetta": "Confronto fra versioni",
-       "descrizione": "Elementi aggiunti, tolti e modificati fra due versioni."
+       "chiave": "codici",
+       "etichetta": "Codici",
+       "descrizione": "Codici di locali e asset nei modelli: formati, controllo, confronto con il gestionale, ricerca."
       },
       {
-       "chiave": "ontologia",
-       "etichetta": "Controllo dell'ontologia",
-       "descrizione": "Elementi non descritti e proprietà mancanti rispetto alle classi dell'ente."
+       "chiave": "automazioni",
+       "etichetta": "Automazioni",
+       "descrizione": "Controlli che partono da soli a ogni versione nuova, con registro e avvisi."
       }
      ]
     },
@@ -1189,6 +1337,9 @@
      "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
      "comandi": [
       "Nuova",
+      "Elenco / Bacheca per stato",
+      "Sposta in",
+      "I miei avvisi per e-mail",
       "Importa BCF",
       "Esporta BCF",
       "Apri nel modello",
@@ -1196,7 +1347,8 @@
       "Copia dal giorno prima",
       "Chiudi",
       "Rettifica",
-      "PDF o DOCX"
+      "PDF o DOCX",
+      "Ricontrolla sulle ultime versioni"
      ],
      "stato": "attiva",
      "in_arrivo": false,
@@ -1204,7 +1356,7 @@
       {
        "chiave": "segnalazioni",
        "etichetta": "Segnalazioni",
-       "descrizione": "Titolo, tipo, priorità, stato, scadenza, commenti e viste del modello; BCF 2.1 e 3.0."
+       "descrizione": "Elenco o bacheca per stato, assegnazione con avviso per e-mail, documenti, storico, commenti e viste del modello; BCF 2.1 e 3.0."
       },
       {
        "chiave": "giornale",

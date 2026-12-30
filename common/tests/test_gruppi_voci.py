@@ -102,7 +102,7 @@ class VociMenu(unittest.TestCase):
     def test_bim(self):
         """24/12/2026: le schede nascono con il permesso di Patrimonio → Sedi; ACDat e Configurazione solo per Admin."""
         self.assertEqual([G.VOCI[k] for k in G.SECONDARIE["bim"]],
-                         ["Sedi", "Modelli", "Visualizzatore", "Esplora", "Verifica progetto", "Cantiere e BCF", "ACDat", "Configurazione"])
+                         ["Sedi", "Modelli", "Visualizzatore", "Esplora", "Tavole", "Verifica progetto", "Cantiere e BCF", "ACDat", "Configurazione"])
         for k in G.SECONDARIE["bim"]:
             with self.subTest(k):
                 if k in ("bim.acdat", "bim.configurazione"):

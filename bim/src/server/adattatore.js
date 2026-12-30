@@ -79,6 +79,15 @@ function nomeClasse(maiuscolo) {
   return nome;
 }
 
+/** Classi (maiuscole) che la conversione conserva e classi e tipi che esistono nell'IFC: servono a dire quando un IDS non si può controllare. */
+export function classiConvertite() {
+  const { elements, abstract } = new FRAG.IfcImporter().classes;
+  return {
+    conservate: new Set([...[...elements, ...abstract].map((c) => FRAG.ifcCategoryMap[c]), ...CLASSI_IN_PIU]),
+    esistenti: new Set(Object.keys(WEBIFC).filter((k) => /^IFC[A-Z0-9]+$/.test(k) && typeof WEBIFC[k] === 'number')),
+  };
+}
+
 /** Un modello Fragments aperto in sola lettura. */
 export class ModelloFrammenti {
   static async apri(dati) {
@@ -111,6 +120,9 @@ export class ModelloFrammenti {
   }
 
   get schema() { return this._m.getMetadata()?.schema ?? null; }
+
+  /** Map id → categoria (maiuscola) di tutto ciò che il modello contiene, anche proprietà e materiali. */
+  get categorie() { return this._categorie; }
 
   get metadati() { return this._m.getMetadata() ?? {}; }
 

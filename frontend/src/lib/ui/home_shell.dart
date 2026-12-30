@@ -101,6 +101,10 @@ class _HomeShellState extends State<HomeShell> {
   void initState() {
     super.initState();
     NavigazioneAura.istanza.addListener(_suNavigazione);
+    // il collegamento di un'e-mail (#voce/Scheda): si segue dopo l'accesso
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) NavigazioneAura.istanza.seguiIndirizzo();
+    });
     // AURA: colori dei pulsanti dei menu secondo la configurazione delle funzioni (colori_voci.dart)
     ConfigurazioneVoci.istanza.addListener(_suConfigurazione);
     if (_api case final api?) {
@@ -148,8 +152,9 @@ class _HomeShellState extends State<HomeShell> {
   void _suNavigazione() {
     final r = NavigazioneAura.istanza.richiesta;
     if (r == null) return;
+    // il contratto è di «Atti»; i parametri delle altre voci li prende la loro pagina quando si costruisce
     _apri(r.voce, r.scheda,
-        contratto: NavigazioneAura.istanza.prendiParametri(r.voce)?['contratto_id'] as String?);
+        contratto: r.voce == 'atti' ? (NavigazioneAura.istanza.prendiParametri(r.voce)?['contratto_id'] as String?) : null);
   }
 
   /// Apre la voce [voce] (chiave canonica o etichetta, anche di una voce diventata scheda: vedi

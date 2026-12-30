@@ -78,8 +78,13 @@ async function converti() {
 
 async function clash() {
   const { ModelloFrammenti } = await import('./adattatore.js');
-  const { eseguiClash, leggiParametri } = await import('./clash.js');
+  const { eseguiClash, leggiParametri, leggiSelezione } = await import('./clash.js');
   leggiParametri(lavoro.parametri, lavoro.modelli.length); // prima di aprire i modelli
+  let selezione = null;
+  if (lavoro.elementi) {
+    try { selezione = JSON.parse(fs.readFileSync(file('elementi'), 'utf8')); } catch (e) { throw new ErroreServizio(400, 'Il file «elementi» non è JSON', e.message.slice(0, 200)); }
+    leggiSelezione(selezione, lavoro.modelli.length);
+  }
   const modelli = [];
   for (const [i, n] of lavoro.modelli.entries()) {
     try {
@@ -89,8 +94,28 @@ async function clash() {
     }
   }
   console.warn = () => {}; // three-mesh-bvh avvisa a ogni coppia di triangoli complanari
-  const esito = eseguiClash(modelli, lavoro.parametri);
+  const esito = eseguiClash(modelli, lavoro.parametri, selezione);
   esito.riepilogo.memoria_picco_mb = piccoMb();
+  fs.writeFileSync(file('risultato.json'), JSON.stringify(esito));
+  return { risultato: 'risultato.json', tipo: 'application/json; charset=utf-8' };
+}
+
+async function ids() {
+  const { ModelloFrammenti, classiConvertite } = await import('./adattatore.js');
+  const { eseguiIds } = await import('./ids.js');
+  let specifiche;
+  try { specifiche = JSON.parse(fs.readFileSync(file('ids'), 'utf8')); } catch (e) {
+    throw new ErroreServizio(422, 'L’IDS non è leggibile', e.message.slice(0, 200));
+  }
+  const modelli = [];
+  for (const [i, n] of lavoro.modelli.entries()) {
+    try {
+      modelli.push(await ModelloFrammenti.apri(new Uint8Array(fs.readFileSync(file(n)))));
+    } catch (e) {
+      throw new ErroreServizio(422, `Il modello m${i} non è un file Fragments valido`, String(e?.message ?? e).slice(0, 300));
+    }
+  }
+  const esito = eseguiIds(modelli, specifiche, lavoro.parametri, classiConvertite());
   fs.writeFileSync(file('risultato.json'), JSON.stringify(esito));
   return { risultato: 'risultato.json', tipo: 'application/json; charset=utf-8' };
 }
@@ -112,7 +137,7 @@ async function confronto() {
 
 let fine;
 try {
-  fine = await { converti, clash, confronta: confronto }[lavoro.tipo]();
+  fine = await { converti, clash, ids, confronta: confronto }[lavoro.tipo]();
 } catch (e) {
   const atteso = e instanceof ErroreServizio;
   if (!atteso) process.stderr.write(`${e?.stack ?? e}\n`);

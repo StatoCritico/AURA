@@ -3,6 +3,29 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 30/12/2026 – BIM, seconda parte: tavole in PDF, matrici, approvazioni, rilievi
+
+- **Tavole** (scheda nuova `bim.tavole`, dopo Esplora, con il permesso di Patrimonio → Sedi): serie per sede con lo stesso cartiglio; «Genera dai modelli» crea piante,
+  prospetti e sezioni; revisioni con il PDF in archivio (SHA-256), immutabili, e confronto a colori; cartigli dell'ente.
+- **Spazio carta** nel visualizzatore: foglio da A4 ad A0 in millimetri, finestre in scala (pianta, prospetto, sezione tracciata sulla pianta, assonometria, dettaglio), quote
+  agganciate, annotazioni, penne, lenti; salvataggio da solo e conflitto di modifica dichiarato (409). Niente retini, niente DXF del foglio.
+- **Stampa massiva in PDF**: fino a 1000 tavole di serie e sedi diverse; PDF unico, uno per serie o ZIP; tutto in un formato con la scala vera; filigrana ed elenco elaborati; ripresa
+  delle sole mancanti. I disegni li calcola il browser, che resta aperto; l'API unisce con pypdf. I file stampati restano 7 giorni.
+- **Interferenze**: esiti raggruppati per elemento, vicinanza o piano; gruppi di elementi e **matrici**; «Solo ciò che è cambiato»; «Ricontrolla» anche dalla segnalazione.
+- **IDS**: archivio dell'ente ed esecuzione sul server (`POST /api/ids`). Alcune specifiche che la libreria nel browser dava per superate ora sono «non eseguite».
+- **Automazioni**: a ogni versione nuova pronta confronto, matrici, IDS, ontologia e codici, con registro e avvisi.
+- **Codici di locali e asset**: formati dell'ente come configurazione, controllo, confronto con l'elenco del gestionale, passaggio da e verso Manutenzione.
+- **Versioni**: note, cronologia, storia di un elemento, **approvazioni** con registro immutabile. È un registro interno, non una firma digitale.
+- **Segnalazioni**: assegnate agli utenti con avvisi per e-mail, stato «Da verificare», bacheca, documenti (dall'archivio solo quelli della sede o del contratto), storico. I collegamenti delle e-mail aprono la voce giusta.
+- **Lenti** (regole di colore salvate e condivise, sei già pronte) e **guide** passo per passo nel visualizzatore.
+- **Rilievi**: nuvole di punti LAS, LAZ, PLY ed E57 sopra il modello, con misure e allineamento; le prepara il worker. Provate solo nuvole generate, fino a 25 milioni di punti.
+- **Chat AI** sui modelli BIM: strumenti `bim_` in sola lettura, con i permessi delle schede; modello, versione e data sotto la risposta.
+- Migrazioni **0214-0219** e **0222**, da eseguire prima delle versioni nuove (la 0216 e la 0218 creano due trigger ciascuna). API, worker, frontend e servizio `bim` si aggiornano insieme. Il worker va
+  ricostruito: `numpy`, `lazrs`, `pye57` (circa 120 MB). Nessuna variabile nuova.
+- Le approvazioni valgono anche per le serie di tavole: cambiare un disegno riporta la serie in lavorazione. Cartiglio dell'ente e ordine delle tavole non la toccano.
+- Barra del **Visualizzatore** in otto gruppi con linguette; «Tavole» lì si chiama «Piante e DXF». Carattere `SimboliAura.ttf` per i simboli che prima si vedevano come rettangoli.
+- Progetto: `progettazione/aura_bim_2.md`.
+
 ## 26/12/2026 – Contabilità: computo dal prezzario e dalla pianta DXF
 
 - **Computi e SAL → Computi in preparazione**: un computo nuovo prende le voci da **un solo prezzario**, con righe di misura (anche formule e detrazioni), categorie,

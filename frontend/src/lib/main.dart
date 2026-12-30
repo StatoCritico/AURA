@@ -9,6 +9,7 @@ import 'ui/cambio_password_page.dart';
 import 'ui/home_shell.dart';
 import 'ui/login_page.dart';
 import 'ui/logo_ente.dart';
+import 'ui/navigazione.dart';
 import 'ui/pubblico/accessibile.dart';
 import 'ui/pubblico/mappatura_pubblica.dart';
 import 'ui/pubblico/procedimenti_pubblici.dart';
@@ -18,6 +19,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Config.carica();
   final api = ApiClient(Config.apiUrl);
+  NavigazioneAura.istanza.daIndirizzo(Uri.base.fragment); // i collegamenti delle e-mail
   // pagine pubbliche (link dal sito dell'ente): si aprono senza accesso
   final percorso = Uri.base.path.replaceFirst(RegExp(r'/+$'), '');
   final Widget? pubblica = switch (percorso) {
@@ -46,6 +48,8 @@ ThemeData temaApp() {
   return ThemeData(
     colorScheme: tema,
     fontFamily: 'Roboto',
+    // frecce, spunte e altri simboli che Roboto non ha: senza riserva Flutter li chiede a un sito esterno, vietato dalla CSP
+    fontFamilyFallback: const ['SimboliAura'],
     useMaterial3: true,
     // righe degli elenchi e altre voci cliccabili: al passaggio del mouse si evidenziano
     // con un colore pieno, che copre il logo di sfondo (il testo resta sopra)

@@ -1,4 +1,4 @@
-"""Client del servizio `bim` (cartella bim/, progettazione/aura_bim.md): conversione IFC → Fragments, clash, confronto.
+"""Client del servizio `bim` (cartella bim/, progettazione/aura_bim.md): conversione IFC → Fragments, clash, IDS, confronto.
 
 I file si mandano e si ricevono a blocchi. Gli errori dicono che cosa fare del lavoro in coda:
 - ServizioSpento    non configurato o non raggiungibile: il lavoro resta in coda e non conta come tentativo;
@@ -11,6 +11,8 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
+import tempfile
 import zipfile
 from collections.abc import AsyncIterator
 from pathlib import Path
@@ -160,11 +162,29 @@ class ClienteBim:
             raise self._rete(e) from e
         return await asyncio.to_thread(_estrai, provvisorio, uscita)
 
-    async def clash(self, modelli: list[Path], parametri: dict[str, Any]) -> dict[str, Any]:
-        """Più .frag (m0, m1...) e i parametri del contratto."""
+    async def clash(self, modelli: list[Path], parametri: dict[str, Any], elementi: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Più .frag (m0, m1...) e i parametri del contratto. [elementi]: gli id già scelti (common/bim/coordinamento.py); vanno
+        in un file, perché i campi di una richiesta multipart hanno un limite di 1 MB."""
         await self.libero()
-        return await self._con_file("/api/clash", {f"m{i}": p for i, p in enumerate(modelli)}, {"parametri": json.dumps(parametri)},
-                                    "application/octet-stream")  # fmt: skip
+        file = {f"m{i}": p for i, p in enumerate(modelli)}
+        dati = {"parametri": json.dumps(parametri)}
+        if elementi is None:
+            return await self._con_file("/api/clash", file, dati, "application/octet-stream")
+        with tempfile.TemporaryDirectory(prefix="bim-", dir=os.environ.get("ARCHIVI_TMP") or None) as t:
+            scelti = Path(t) / "elementi.json"
+            await asyncio.to_thread(lambda: scelti.write_text(json.dumps(elementi, separators=(",", ":"))))
+            return await self._con_file("/api/clash", {**file, "elementi": scelti}, dati, "application/octet-stream")
+
+    async def ids(self, modelli: list[Path], ids: Path, parametri: dict[str, Any]) -> dict[str, Any]:
+        """Più .frag e l'IDS già letto (common/bim/ids.py: leggi, in JSON): riepilogo ed esiti come quelli del visualizzatore."""
+        await self.libero()
+        try:
+            return await self._con_file("/api/ids", {"ids": ids, **{f"m{i}": p for i, p in enumerate(modelli)}}, {"parametri": json.dumps(parametri)},
+                                        "application/octet-stream")  # fmt: skip
+        except LavoroRifiutato as e:
+            if "Indirizzo sconosciuto" in str(e):
+                raise LavoroRifiutato("Il servizio BIM installato non sa eseguire gli IDS: aggiornarlo alla stessa versione di AURA") from e
+            raise
 
     async def confronta(self, prima: Path, dopo: Path) -> dict[str, Any]:
         """Due indici (indice.json non compresso): riepilogo e gli elenchi aggiunti, tolti, modificati."""

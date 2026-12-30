@@ -28,6 +28,8 @@ from zoneinfo import ZoneInfo
 
 from lxml import etree
 
+from common.bim.lenti import nel_viewpoint
+
 VERSIONI = ("2.1", "3.0")
 MAX_VOCI = 10_000
 MAX_TOTALE = 200 * 1024 * 1024  # decompresso
@@ -374,6 +376,8 @@ def normalizza_vista(v: Any) -> dict[str, Any]:
             n["lines"] = [{k: punto(x[k]) for k in ("start_point", "end_point")} for x in v["lines"]]
         if v.get("clipping_planes"):
             n["clipping_planes"] = [{k: punto(x[k]) for k in ("location", "direction")} for x in v["clipping_planes"]]
+        if (lente := nel_viewpoint(v.get("lente"))) is not None:  # nomi della legenda: solo in AURA, il file BCF porta i colori
+            n["lente"] = lente
         s = v.get("snapshot")
         if s or v.get("immagine"):  # «immagine»: l'indirizzo data: che manda il visualizzatore
             testo = str((s or {}).get("snapshot_data") or v.get("immagine"))

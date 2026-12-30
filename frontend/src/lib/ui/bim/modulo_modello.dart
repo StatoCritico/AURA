@@ -7,10 +7,11 @@ import 'archivio.dart';
 import 'caricamento.dart';
 import 'comuni_bim.dart';
 import 'file_grande.dart';
+import 'nota_versione.dart';
 import 'sedi.dart';
 
 /// Il modello creato e da dove arriva la sua prima versione: un file del computer o un percorso dell'archivio.
-typedef ModelloNuovo = ({String modelloId, FileGrande? file, String? percorso});
+typedef ModelloNuovo = ({String modelloId, FileGrande? file, String? percorso, String nota});
 
 /// I dati di un modello nel modulo.
 class _Dati {
@@ -188,6 +189,8 @@ Future<ModelloNuovo?> apriNuovoModello(BuildContext context, {required Riga sede
   if (!context.mounted) return null;
   FileGrande? file;
   String? percorso;
+  final nota = TextEditingController();
+  var testoNota = '';
   String? creato;
   void titoloDa(String nome) {
     if (d.titolo.text.trim().isEmpty) {
@@ -199,7 +202,7 @@ Future<ModelloNuovo?> apriNuovoModello(BuildContext context, {required Riga sede
     context,
     titolo: 'Nuovo modello',
     etichettaSalva: 'Crea e carica',
-    contenuto: (context, aggiorna) => LiberaAllaFine([d.titolo, d.note],
+    contenuto: (context, aggiorna) => LiberaAllaFine([d.titolo, d.note, nota],
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('File IFC (.ifc o .ifczip)', style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
@@ -240,15 +243,18 @@ Future<ModelloNuovo?> apriNuovoModello(BuildContext context, {required Riga sede
                 : (percorso ?? 'Nessun file scelto')),
           ),
           _campi(context, aggiorna, d),
+          const SizedBox(height: 12),
+          campoNotaVersione(nota),
         ])),
     salva: () async {
       if (file == null && percorso == null) throw 'Scegli il file IFC.';
       d.controlla();
+      testoNota = nota.text.trim();
       // se il primo tentativo ha creato il modello ma poi si riprova, non se ne crea un altro
       creato ??= '${oggettoDi(await api.post('$percorsoBim/modelli', d.json))['id']}';
     },
   );
-  return ok && creato != null ? (modelloId: creato!, file: file, percorso: percorso) : null;
+  return ok && creato != null ? (modelloId: creato!, file: file, percorso: percorso, nota: testoNota) : null;
 }
 
 /// «Modifica i dati»: anche la sede, se il modello è finito in quella sbagliata.

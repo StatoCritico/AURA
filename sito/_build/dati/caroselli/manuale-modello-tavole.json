@@ -1,0 +1,64 @@
+{
+ "titolo": "Dal modello alle tavole in PDF: i passi",
+ "icona": "view_in_ar",
+ "intro": "Un edificio in piante, prospetti e sezioni, impaginato e stampato in un file solo.",
+ "tipo": "passi",
+ "diapositive": [
+  {
+   "img": "guida-a/bim-tavole-serie.webp",
+   "alt": "Serie di tavole con le miniature e il pulsante Genera dai modelli",
+   "titolo": "Crea la serie",
+   "testo": "In <span class=\"percorso\">BIM → Tavole → Serie</span> premi <span class=\"tasto\">Nuova serie</span>: codice, titolo, contratto e cartiglio. Poi <span class=\"tasto\">Genera dai modelli</span>.",
+   "link": "@/guida/bim.html#tavole-serie",
+   "etichetta_link": "Serie nella Guida"
+  },
+  {
+   "img": "guida-a/bim-tavole-genera.webp",
+   "alt": "Dialogo con modelli, piani, prospetti, sezione, formato e scala",
+   "titolo": "Genera piante, prospetti e sezioni",
+   "testo": "Scegli modelli, piani, prospetti e sezioni, il formato e la scala. <span class=\"tasto\">Genera</span> crea le tavole, già numerate.",
+   "link": "@/guida/bim.html#tavole-genera",
+   "etichetta_link": "Generare nella Guida"
+  },
+  {
+   "img": "guida-a/bim-carta.webp",
+   "alt": "Foglio A3 con pianta quotata, prospetto, sezione e assonometria in scale diverse",
+   "titolo": "Rifinisci nello spazio carta",
+   "testo": "Tocca una tavola: aggiungi finestre, ognuna con la sua scala, quote e testi. Il foglio si salva da solo.",
+   "link": "@/guida/bim.html#tavole-carta",
+   "etichetta_link": "Spazio carta nella Guida"
+  },
+  {
+   "img": "guida-a/bim-stampe.webp",
+   "alt": "Dodici tavole di due sedi scelte con i filtri",
+   "titolo": "Scegli le tavole da stampare",
+   "testo": "In <span class=\"percorso\">Tavole → Stampe</span> raccogli le tavole, anche di sedi e serie diverse, e premi <span class=\"tasto\">Stampa</span>.",
+   "link": "@/guida/bim.html#tavole-stampe",
+   "etichetta_link": "Stampe nella Guida"
+  },
+  {
+   "img": "guida-a/bim-stampa-opzioni.webp",
+   "alt": "Opzioni di stampa con PDF unico, tutto in A3 ed elenco degli elaborati",
+   "titolo": "Scegli come stamparle",
+   "testo": "Un PDF unico, uno per serie o uno ZIP; formati originali o tutto in A3; colori, scritte ed elenco degli elaborati.",
+   "link": "@/guida/bim.html#tavole-stampe",
+   "etichetta_link": "Le opzioni nella Guida"
+  },
+  {
+   "img": "guida-a/bim-stampa-avanzamento.webp",
+   "alt": "Avanzamento: 7 tavole su 12 e l'avviso di lasciare aperta la scheda del browser",
+   "titolo": "Aspetta con la pagina aperta",
+   "testo": "I disegni li calcola il tuo computer: lascia aperta questa scheda del browser. Se si ferma, si riprende dalle mancanti.",
+   "link": "@/guida/bim.html#tavole-stampe",
+   "etichetta_link": "Se si interrompe"
+  },
+  {
+   "img": "guida-a/bim-stampa-pronta.webp",
+   "alt": "File pronti: il PDF unico di 13 pagine",
+   "titolo": "Scarica il PDF",
+   "testo": "Il file resta nel Registro per 7 giorni. Per conservarlo per sempre emetti una revisione.",
+   "link": "@/guida/bim.html#tavole-revisioni",
+   "etichetta_link": "Emettere una revisione"
+  }
+ ]
+}

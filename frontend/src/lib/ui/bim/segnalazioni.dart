@@ -7,20 +7,17 @@ import '../comuni.dart';
 import '../permessi.dart';
 import '../scarica_tabella.dart';
 import 'api_bim.dart';
+import 'avvisi_preferenze.dart';
+import 'bacheca.dart';
 import 'comuni_bim.dart';
 import 'immagine_dati.dart';
 import 'sedi.dart';
+import 'ricontrolla.dart';
+import 'segnalazione_corredo.dart';
 import 'segnalazione_nuova.dart';
 import 'stato_bim.dart';
 
 const _origini = {'clash': 'da interferenza', 'ids': 'da IDS', 'bcf': 'importata'};
-
-Color _coloreStato(BuildContext context, Object? stato) => switch (stato) {
-      'Aperta' => Theme.of(context).colorScheme.error,
-      'In corso' => Colors.orange.shade900,
-      'Risolta' || 'Chiusa' => Colors.green.shade800,
-      _ => Theme.of(context).colorScheme.onSurfaceVariant,
-    };
 
 /// Le segnalazioni BCF della sede: elenco con filtri e, a destra o al suo posto sul telefono, il dettaglio.
 class SegnalazioniBim extends StatefulWidget {
@@ -36,6 +33,7 @@ class _SegnalazioniBimState extends State<SegnalazioniBim> {
   final _q = TextEditingController();
   String? _stato, _tipo, _priorita;
   bool _soloScadute = false;
+  bool _bacheca = false; // per stato, al posto dell'elenco
   bool _filtri = false; // sul telefono i filtri si aprono a richiesta
   String? _aperta;
   int _giro = 0; // ricrea il dettaglio dopo una modifica
@@ -43,12 +41,13 @@ class _SegnalazioniBimState extends State<SegnalazioniBim> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final sede = context.watch<StatoBim>().sedeId;
-    if (sede != _sede) {
-      _sede = sede;
+    final stato = context.watch<StatoBim>();
+    if (stato.sedeId != _sede) {
+      _sede = stato.sedeId;
       _aperta = null;
       _carica();
     }
+    if (stato.prendiDaAprire('segnalazione') case final id?) _aperta = id; // da un'e-mail
   }
 
   @override
@@ -68,11 +67,6 @@ class _SegnalazioniBimState extends State<SegnalazioniBim> {
     });
   }
 
-  static bool _scaduta(Riga s) {
-    final d = daIso(s['scadenza'] as String?);
-    return d != null && isoData(d).compareTo(isoData(DateTime.now())) < 0 && !const {'Risolta', 'Chiusa'}.contains(s['stato']);
-  }
-
   List<Riga> _filtrate(List<Riga> tutte) {
     final parole = _q.text.toLowerCase().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
     return [
@@ -80,13 +74,23 @@ class _SegnalazioniBimState extends State<SegnalazioniBim> {
         if ((_stato == null || s['stato'] == _stato) &&
             (_tipo == null || s['tipo'] == _tipo) &&
             (_priorita == null || s['priorita'] == _priorita) &&
-            (!_soloScadute || _scaduta(s)) &&
+            (!_soloScadute || segnalazioneScaduta(s)) &&
             parole.every('${s['numero']} ${s['titolo']} ${s['descrizione'] ?? ''} ${s['assegnato_a'] ?? ''} '
                     '${vociDi(s['etichette']).join(' ')}'
                 .toLowerCase()
                 .contains))
           s,
     ];
+  }
+
+  /// Dalla bacheca: si trascina o si sceglie «Sposta in».
+  Future<void> _sposta(Riga s, String stato) async {
+    try {
+      await apiDi(context).patch('$percorsoBim/segnalazioni/${s['id']}', {'stato': stato});
+    } catch (e) {
+      if (mounted) mostraErrore(context, e);
+    }
+    if (mounted) _carica();
   }
 
   Future<void> _nuova() async {
@@ -128,12 +132,17 @@ class _SegnalazioniBimState extends State<SegnalazioniBim> {
             : DettaglioSegnalazione(
                 key: ValueKey('$_aperta-$_giro'),
                 id: _aperta!,
-                indietro: affiancati ? null : () => setState(() => _aperta = null),
+                indietro: affiancati && !_bacheca ? null : () => setState(() => _aperta = null),
                 cambiata: ({bool eliminata = false}) {
                   if (eliminata) _aperta = null;
                   _carica();
                 },
               );
+        if (_bacheca) {
+          return dettaglio ??
+              _lista(tutte, stretto: !affiancati, contenuto: (visibili) => BachecaSegnalazioni(
+                  segnalazioni: visibili, apri: (id) => setState(() => _aperta = id), sposta: _sposta));
+        }
         if (!affiancati) return dettaglio ?? _lista(tutte, stretto: true);
         return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SizedBox(width: 440, child: _lista(tutte, stretto: false)),
@@ -144,7 +153,19 @@ class _SegnalazioniBimState extends State<SegnalazioniBim> {
     );
   }
 
-  Widget _lista(List<Riga> tutte, {required bool stretto}) {
+  /// Quante aperte, da verificare e scadute, su tutte quelle della sede. Un tocco su «Scadute» le filtra.
+  Widget _conteggi(List<Riga> tutte) {
+    final aperte = tutte.where((s) => !segnalazioneChiusa(s)).length;
+    final verificare = tutte.where((s) => s['stato'] == 'Da verificare').length;
+    final scadute = tutte.where(segnalazioneScaduta).length;
+    return Wrap(spacing: 6, runSpacing: 4, children: [
+      EtichettaStato(aperte == 1 ? '1 aperta' : '$aperte aperte'),
+      EtichettaStato('$verificare da verificare', colore: verificare == 0 ? null : coloreStatoSegnalazione(context, 'Da verificare')),
+      EtichettaStato(scadute == 1 ? '1 scaduta' : '$scadute scadute', colore: scadute == 0 ? null : Theme.of(context).colorScheme.error),
+    ]);
+  }
+
+  Widget _lista(List<Riga> tutte, {required bool stretto, Widget Function(List<Riga> visibili)? contenuto}) {
     final tema = Theme.of(context);
     final visibili = _filtrate(tutte);
     final attivi = [_stato, _tipo, _priorita].nonNulls.length + (_soloScadute ? 1 : 0);
@@ -179,8 +200,23 @@ class _SegnalazioniBimState extends State<SegnalazioniBim> {
             'Numero': 'numero', 'Titolo': 'titolo', 'Stato': 'stato', 'Tipo': 'tipo', 'Priorità': 'priorita', //
             'Assegnata a': 'assegnato_a', 'Scadenza': 'scadenza', 'Commenti': 'commenti',
           }),
+          SegmentedButton<bool>(
+            key: const ValueKey('segnalazioni-vista'),
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(value: false, icon: Icon(Icons.view_list_outlined, semanticLabel: 'Elenco'), tooltip: 'Elenco'),
+              ButtonSegment(value: true, icon: Icon(Icons.view_kanban_outlined, semanticLabel: 'Bacheca per stato'), tooltip: 'Bacheca per stato'),
+            ],
+            selected: {_bacheca},
+            onSelectionChanged: (v) => setState(() {
+              _bacheca = v.first;
+              _aperta = null;
+            }),
+          ),
+          const PulsanteAvvisi(),
         ]),
       ),
+      Padding(padding: const EdgeInsets.fromLTRB(12, 4, 12, 4), child: _conteggi(tutte)),
       Padding(
         padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
         child: Row(children: [
@@ -230,6 +266,8 @@ class _SegnalazioniBimState extends State<SegnalazioniBim> {
                 child: Text(tutte.isEmpty ? 'Nessuna segnalazione per questa sede.' : 'Nessuna segnalazione con questi filtri.',
                     textAlign: TextAlign.center),
               )
+            : contenuto != null
+            ? contenuto(visibili)
             : ListView.builder(
                 itemCount: visibili.length,
                 itemBuilder: (context, i) {
@@ -243,14 +281,14 @@ class _SegnalazioniBimState extends State<SegnalazioniBim> {
                     subtitle: Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                        EtichettaStato(testoDi(s['stato']), colore: _coloreStato(context, s['stato'])),
+                        EtichettaStato(testoDi(s['stato']), colore: coloreStatoSegnalazione(context, s['stato'])),
                         if (testoDi(s['priorita']).isNotEmpty) EtichettaStato('Priorità ${testoDi(s['priorita']).toLowerCase()}'),
                         if (testoDi(s['assegnato_a']).isNotEmpty) Text(testoDi(s['assegnato_a'])),
                         if (s['commenti'] is num && s['commenti'] != 0)
                           Text(s['commenti'] == 1 ? '1 commento' : '${s['commenti']} commenti'),
                         if (s['scadenza'] != null)
                           Text('scade il ${formatData(s['scadenza'])}',
-                              style: _scaduta(s) ? TextStyle(color: tema.colorScheme.error, fontWeight: FontWeight.w600) : null),
+                              style: segnalazioneScaduta(s) ? TextStyle(color: tema.colorScheme.error, fontWeight: FontWeight.w600) : null),
                       ]),
                     ),
                     onTap: () => setState(() => _aperta = id),
@@ -261,6 +299,10 @@ class _SegnalazioniBimState extends State<SegnalazioniBim> {
     ]);
   }
 }
+
+/// Le azioni che dipendono da dove è nata la segnalazione, accanto a «Modifica». **Qui il lavoro sul coordinamento monta
+/// «Ricontrolla»** per quelle nate da un'interferenza (`s['origine'] == 'clash'`); [cambiata] rilegge il dettaglio.
+List<Widget> azioniOrigine(BuildContext context, Riga s, VoidCallback cambiata) => const [];
 
 /// Il dettaglio di una segnalazione: viste, dati, commenti, «Apri nel modello».
 class DettaglioSegnalazione extends StatefulWidget {
@@ -397,18 +439,20 @@ class _DettaglioSegnalazioneState extends State<DettaglioSegnalazione> {
                   onSelected: _cambiaStato,
                   itemBuilder: (_) => [
                     for (final v in statiSegnalazione.values)
-                      if (v != s['stato']) PopupMenuItem(value: v, child: Text(v)),
+                      if (v != s['stato']) voceMenu(v, v),
                   ],
-                  child: EtichettaStato('${testoDi(s['stato'])} ▾', colore: _coloreStato(context, s['stato'])),
+                  child: EtichettaStato('${testoDi(s['stato'])} ▾', colore: coloreStatoSegnalazione(context, s['stato'])),
                 ),
               ),
               if (testoDi(s['tipo']).isNotEmpty) EtichettaStato(testoDi(s['tipo'])),
               if (testoDi(s['priorita']).isNotEmpty) EtichettaStato('Priorità ${testoDi(s['priorita']).toLowerCase()}'),
               for (final e in vociDi(s['etichette'])) EtichettaStato('$e', icona: Icons.label_outline),
               if (_origini[s['origine']] case final o?) EtichettaStato(o),
+              if (s['tavola'] is Map) const EtichettaStato('su una tavola', icona: Icons.architecture),
             ]),
             if (testoDi(s['descrizione']).isNotEmpty)
               Padding(padding: const EdgeInsets.only(top: 12), child: SelectableText(testoDi(s['descrizione']))),
+            if (s['origine'] == 'clash') RicontrollaSegnalazione(id: widget.id, stato: s['stato'], cambiata: widget.cambiata),
             const SizedBox(height: 12),
             for (final v in viste) ...[
               if (_immagine(v) case final i?) ImmagineDati(i, altezza: 260),
@@ -445,7 +489,10 @@ class _DettaglioSegnalazioneState extends State<DettaglioSegnalazione> {
                   ])),
                 ),
             const SizedBox(height: 8),
+            DocumentiSegnalazione(key: ValueKey('documenti-${widget.id}'), segnalazione: widget.id, documenti: elencoDi(s['documenti']), cambiati: _carica),
+            const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 8, children: [
+              ...azioniOrigine(context, s, _carica),
               AzioneModifica(
                 child: OutlinedButton.icon(
                   onPressed: () async {
@@ -488,6 +535,7 @@ class _DettaglioSegnalazioneState extends State<DettaglioSegnalazione> {
                 ),
               ]),
             ),
+            StoricoSegnalazione(elencoDi(s['storico'])),
           ]);
         },
       );

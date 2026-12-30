@@ -66,6 +66,13 @@ presenti nell'immagine Docker del servizio facoltativo `bim`):
 AURA e' un progetto indipendente: non e' un prodotto di That Open Company, non ne e' approvata ne' sostenuta, e non usa la
 sua piattaforma commerciale. La ricerca delle interferenze e il server MCP dei modelli sono scritti per AURA.
 
+Rilievi della voce BIM (nuvole di punti): pacchetti Python installati nell'immagine del worker, senza modifiche:
+- «NumPy», Copyright (c) NumPy Developers, licenza BSD a 3 clausole, https://numpy.org;
+- «lazrs» (laz-rs), Copyright (c) Thomas Montaigu, licenza MIT, https://github.com/laz-rs/laz-rs-python, per i file LAZ;
+- «pye57», Copyright 2018 David Caron, licenza MIT, https://github.com/davidcaron/pye57, per i file E57, con «pyquaternion» (licenza MIT); contiene
+  «libE57Format» (Boost Software License 1.0) e «Xerces-C++» (Apache License 2.0).
+La lettura di LAS e PLY, gli ottanti e il disegno dei punti sono scritti per AURA. Potree e potree-core non si usano.
+
 IFC, BCF, IDS e bSDD sono standard e servizi di buildingSMART International (documentazione CC BY-ND 4.0,
 https://technical.buildingsmart.org): AURA ne usa solo gli identificatori (nomi di classi e proprieta') e i formati.
 Le classi importate da bSDD restano nel database dell'installazione con la licenza del loro dizionario.

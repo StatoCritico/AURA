@@ -30,12 +30,24 @@ function modifiche(p, d, pianiP, pianiD) {
   const q = new Set([...Object.keys(p.quantita ?? {}), ...Object.keys(d.quantita ?? {})]);
   for (const k of [...q].sort()) nota(`quantita.${k}`, p.quantita?.[k], d.quantita?.[k]);
   if (Boolean(p.box) !== Boolean(d.box) || p.box?.some((v, i) => Math.abs(v - d.box[i]) > SPOSTAMENTO)) fuori.push({ campo: 'box', prima: p.box ?? null, dopo: d.box ?? null });
+  const giaVista = () => fuori.some((x) => x.campo === 'box' || x.campo.startsWith('geometria.'));
   for (const k of ['volume', 'area']) {
     // stessa scatola ma forma diversa (un foro in più): si vede da volume e area della geometria
     const a = p.geometria?.[k]; const b = d.geometria?.[k];
     if (a !== undefined && b !== undefined && Math.abs(a - b) > 1e-3 * Math.max(a, b, 1e-3)) fuori.push({ campo: `geometria.${k}`, prima: a, dopo: b });
   }
+  if (!giaVista() && giratoDentro(p, d)) fuori.push({ campo: 'geometria.disposizione', prima: p.geometria.centro, dopo: d.geometria.centro });
   return fuori;
+}
+
+/** Stesso box, stessa area e stesso volume, ma girato o specchiato (un controvento inclinata dall'altra parte). */
+function giratoDentro(p, d) {
+  const [a, b] = [p.geometria, d.geometria];
+  if (!a?.momenti || !b?.momenti || !p.box || !d.box) return false;
+  if (a.centro.some((v, i) => Math.abs(v - b.centro[i]) > SPOSTAMENTO)) return true;
+  // spostare la superficie di un millimetro cambia i momenti di circa un millimetro per la grandezza dell'elemento
+  const grande = Math.hypot(p.box[3] - p.box[0], p.box[4] - p.box[1], p.box[5] - p.box[2]);
+  return a.momenti.some((v, i) => Math.abs(v - b.momenti[i]) > 2 * SPOSTAMENTO * Math.max(grande, 0.01));
 }
 
 const scheda = (e, piani) => ({ id: e.id, guid: e.guid, classe: e.classe, nome: e.nome ?? null, piano: piani.get(e.piano)?.nome ?? null });
@@ -56,6 +68,11 @@ export function confronta(prima, dopo) {
   };
   const [mp, md] = [mappa(prima, 'prima'), mappa(dopo, 'dopo')];
   const [pp, pd] = [prima, dopo].map((x) => new Map((x.piani ?? []).map((p) => [p.id, p])));
+  const vecchi = [[mp, 'prima'], [md, 'dopo']].filter(([m]) => [...m.values()].some((e) => e.geometria && !e.geometria.momenti)).map(([, n]) => n);
+  if (vecchi.length) {
+    avvisi.push(`${vecchi.join(' e ')}: indice di una conversione precedente, senza la disposizione delle forme. Gli elementi girati o specchiati `
+      + 'dentro lo stesso ingombro non si riconoscono: premere «Riconverti» sulla versione');
+  }
   const ordine = (a, b) => (a.guid < b.guid ? -1 : a.guid > b.guid ? 1 : 0);
   const aggiunti = [...md.values()].filter((e) => !mp.has(e.guid)).map((e) => scheda(e, pd)).sort(ordine);
   const tolti = [...mp.values()].filter((e) => !md.has(e.guid)).map((e) => scheda(e, pp)).sort(ordine);

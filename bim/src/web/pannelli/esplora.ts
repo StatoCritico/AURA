@@ -28,7 +28,7 @@ export class PannelloEsplora implements Pannello {
   #raggruppa = "";
   #campi: CampoRicerca[] = [];
   #modelli = "";
-  #righeFiltro = h("div", { class: "filtri" });
+  #righeFiltro = h("div", { class: "filtri", "data-guida": "esplora-filtri" });
   #opzioni = h("div", { class: "azioni" });
   #salvate = h("div");
   #esito = h("div", { class: "esito", "aria-live": "polite" });
@@ -93,7 +93,7 @@ export class PannelloEsplora implements Pannello {
       scelta([{ valore: "", testo: "Senza raggruppare" },
         ...["classe", "tipo", "piano", "materiale"].map((v) => ({ valore: v, testo: `Raggruppa per ${nomeCampo(v).toLowerCase()}` }))],
       this.#raggruppa, (v) => (this.#raggruppa = v), "Raggruppa"),
-      h("button", { type: "submit", class: "pulsante pieno" }, "Cerca"));
+      h("button", { type: "submit", class: "pulsante pieno", "data-guida": "esplora-cerca" }, "Cerca"));
   }
   #prepara(): RichiestaEsplora | null {
     const filtri = this.#filtri
@@ -150,10 +150,10 @@ export class PannelloEsplora implements Pannello {
     const pagine = Math.max(1, Math.ceil(x.totale / PER_PAGINA));
     const cella = (chiave: string, v: unknown) => (chiave === "classe" && v ? nomeClasse(String(v)) : valoreLeggibile(v));
     sostituisci(this.#esito,
-      h("div", { class: "azioni" }, h("strong", null, plurale(x.totale, "elemento trovato", "elementi trovati")),
+      h("div", { class: "azioni", "data-guida": "esplora-risultati" }, h("strong", null, plurale(x.totale, "elemento trovato", "elementi trovati")),
         x.totale > 0 && [
           pulsante({ testo: "Evidenzia", tipo: "tonale", su: () => void this.#suTutti((s) => this.c.scena.seleziona(s)) }),
-          pulsante({ testo: "Isola", tipo: "tonale", su: () => void this.#suTutti((s) => this.c.scena.isola(s)) }),
+          pulsante({ testo: "Isola", tipo: "tonale", guida: "esplora-isola", su: () => void this.#suTutti((s) => this.c.scena.isola(s)) }),
           pulsante({ testo: "Mostra tutto", tipo: "testo", su: () => { this.c.scena.seleziona(new Map()); this.c.scena.mostraTutto(); } }),
           // per il server esportare richiede il permesso «usa»
           this.c.puoScrivere() && h("span", { class: "gruppo-esporta" }, h("span", { class: "nota" }, "Esporta"),

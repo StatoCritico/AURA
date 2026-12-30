@@ -126,10 +126,16 @@ function leggiInsiemi(m, unita) {
   return { pset, qto };
 }
 
-/** Area, volume, triangoli e box di un elemento. Il volume somma i solidi come sono (niente unioni). */
-export function misuraGeometria(parti) {
+/**
+ * Area, volume, triangoli e box di un elemento. Il volume somma i solidi come sono (niente unioni). Con `forma` anche il
+ * baricentro della superficie e i suoi momenti [xx, yy, zz, xy, xz, yz] (m²): non dipendono da come è divisa in triangoli e
+ * cambiano se l'elemento si gira o si specchia dentro lo stesso box.
+ */
+export function misuraGeometria(parti, { forma = false } = {}) {
   const box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
   let area = 0; let volume = 0; let triangoli = 0;
+  const [rx, ry, rz] = parti[0]?.posizioni ?? [0, 0, 0];
+  const primi = [0, 0, 0]; const secondi = [0, 0, 0, 0, 0, 0];
   for (const { posizioni: p, indici } of parti) {
     const [ox, oy, oz] = p; // vicino al solido: niente cancellazioni con coordinate grandi
     let v6 = 0;
@@ -147,13 +153,47 @@ export function misuraGeometria(parti) {
       const cx = p[c] - ox; const cy = p[c + 1] - oy; const cz = p[c + 2] - oz;
       const ux = bx - ax; const uy = by - ay; const uz = bz - az;
       const wx = cx - ax; const wy = cy - ay; const wz = cz - az;
-      area += Math.hypot(uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx) / 2;
+      const lato = Math.hypot(uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx) / 2;
+      area += lato;
+      if (forma) {
+        const [dx, dy, dz] = [ox - rx, oy - ry, oz - rz];
+        const x = [ax + dx, bx + dx, cx + dx]; const y = [ay + dy, by + dy, cy + dy]; const z = [az + dz, bz + dz, cz + dz];
+        const somme = [x, y, z].map((v) => v[0] + v[1] + v[2]);
+        for (let k = 0; k < 3; k++) primi[k] += lato * somme[k] / 3;
+        [[x, x, 0, 0], [y, y, 1, 1], [z, z, 2, 2], [x, y, 0, 1], [x, z, 0, 2], [y, z, 1, 2]].forEach(([p1, p2, k1, k2], k) => {
+          secondi[k] += lato / 12 * (p1[0] * p2[0] + p1[1] * p2[1] + p1[2] * p2[2] + somme[k1] * somme[k2]);
+        });
+      }
       v6 += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx);
       triangoli++;
     }
     volume += Math.abs(v6) / 6;
   }
-  return triangoli ? { box, area, volume, triangoli } : null;
+  if (!triangoli) return null;
+  if (!forma || !area) return { box, area, volume, triangoli };
+  const c = primi.map((v) => v / area);
+  const momenti = [[0, 0], [1, 1], [2, 2], [0, 1], [0, 2], [1, 2]].map(([i, j], k) => secondi[k] / area - c[i] * c[j]);
+  return { box, area, volume, triangoli, centro: [c[0] + rx, c[1] + ry, c[2] + rz], momenti };
+}
+
+/** Funzione id elemento → id del piano che lo contiene, risalendo assiemi, aperture e strutture spaziali (null se non c'è). */
+export function cercaPiano(m) {
+  const idPiani = new Set(m.idDiCategoria('IFCBUILDINGSTOREY'));
+  return (id) => {
+    let livello = [id];
+    const visti = new Set(livello);
+    for (let giro = 0; giro < 20 && livello.length; giro++) {
+      const sopra = [];
+      for (const x of livello) {
+        if (idPiani.has(x)) return x;
+        for (const r of ['ContainedInStructure', 'Decomposes', 'Nests', 'FillsVoids', 'VoidsElements', 'ReferencedInStructures']) {
+          for (const y of m.collegati(x, r)) if (!visti.has(y)) { visti.add(y); sopra.push(y); }
+        }
+      }
+      livello = sopra;
+    }
+    return null;
+  };
 }
 
 /** Scrive indice.json un elemento alla volta (i modelli grandi non stanno in una sola stringa). Restituisce le statistiche. */
@@ -182,21 +222,7 @@ export function scriviIndice(m, percorso) {
   }
   const datiTipi = m.attributi([...tipi]);
 
-  const pianoDi = (id) => {
-    let livello = [id];
-    const visti = new Set(livello);
-    for (let giro = 0; giro < 20 && livello.length; giro++) {
-      const sopra = [];
-      for (const x of livello) {
-        if (idPiani.has(x)) return x;
-        for (const r of ['ContainedInStructure', 'Decomposes', 'Nests', 'FillsVoids', 'VoidsElements', 'ReferencedInStructures']) {
-          for (const y of m.collegati(x, r)) if (!visti.has(y)) { visti.add(y); sopra.push(y); }
-        }
-      }
-      livello = sopra;
-    }
-    return null;
-  };
+  const pianoDi = cercaPiano(m);
   const nomiMateriali = (ids, fuori = new Set(), giri = 0) => {
     for (const id of ids) {
       if (!materiali.has(id) || giri > 6) continue;
@@ -272,7 +298,7 @@ export function scriviIndice(m, percorso) {
         if (!mat.size && tipoId !== undefined) mat = nomiMateriali(m.collegati(tipoId, 'HasAssociations'));
         let cls = classificazioniDi(id);
         if (!cls.length && tipoId !== undefined) cls = classificazioniDi(tipoId);
-        const g = geometrie.has(id) ? misuraGeometria(geometrie.get(id)) : null;
+        const g = geometrie.has(id) ? misuraGeometria(geometrie.get(id), { forma: true }) : null;
         const predefinito = [d.PredefinedType, dt?.PredefinedType].find((x) => x && x !== 'NOTDEFINED');
         const classe = m.classe(id);
         const riga = {
@@ -280,7 +306,10 @@ export function scriviIndice(m, percorso) {
           tipo_predefinito: predefinito === 'USERDEFINED' ? testo(d.ObjectType ?? dt?.ElementType) ?? predefinito : predefinito ?? null,
           nome: testo(d.Name) ?? testo(d.LongName), codice: testo(d.Tag), piano: pianoDi(id), materiali: [...mat],
           classificazioni: cls, pset: perSet, quantita, box: g ? g.box.map(metri) : null,
-          geometria: g ? { area: pulito(Number(g.area.toPrecision(7))), volume: pulito(Number(g.volume.toPrecision(7))), triangoli: g.triangoli } : null,
+          geometria: g ? {
+            area: pulito(Number(g.area.toPrecision(7))), volume: pulito(Number(g.volume.toPrecision(7))), triangoli: g.triangoli,
+            ...(g.centro ? { centro: g.centro.map(metri), momenti: g.momenti.map((x) => Number(x.toPrecision(6)) || 0) } : {}),
+          } : null,
         };
         if (d.LongName && d.Name) riga.nome_lungo = testo(d.LongName);
         if (d.Description) riga.descrizione = testo(d.Description);

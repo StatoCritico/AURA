@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { apriBrowser, apriPagina, pausa } from './browser.mjs';
+import { apriBrowser, apriPagina, apriVoce, pausa } from './browser.mjs';
 import { avvia } from './server_finto.mjs';
 
 const qui = path.dirname(fileURLToPath(import.meta.url));
@@ -212,7 +212,7 @@ await prova('selezione, proprietà, isola, nascondi, fantasma', async (p) => {
 
 await prova('coordinate del viewpoint uguali a quelle dell\'IFC', async (p) => {
   await p.apri([V1, IMP]);
-  await p.premi('Viste');
+  await apriVoce(p.cornice, 'Viste');
   await p.premi('Dall\'alto');
   await pausa(900);
   const { bcf } = await p.immagine();
@@ -237,7 +237,7 @@ await prova('punti fra scena e IFC, anche con modelli spostati e coordinate geog
   await guarda(IMP, 'Pompa P1');
   await p.apri([LON]);
   await guarda(LON, 'Pilastro lontano');
-  await p.premi('Sezioni');
+  await apriVoce(p.cornice, 'Sezioni');
   await p.premi('Orizzontale');
   await pausa(1200);
   const [s] = (await p.stato()).sezioni;
@@ -248,7 +248,7 @@ await prova('punti fra scena e IFC, anche con modelli spostati e coordinate geog
 await prova('sezioni con riempimento, camera ortografica, vista salvata e ripristinata', async (p) => {
   await p.apri([V1, IMP]);
   const prima = (await p.immagine()).immagine;
-  await p.premi('Sezioni');
+  await apriVoce(p.cornice, 'Sezioni');
   await p.premi('Orizzontale');
   await pausa(1500);
   await p.scatta('06_sezione');
@@ -259,11 +259,11 @@ await prova('sezioni con riempimento, camera ortografica, vista salvata e ripris
   assert.ok(sezioni[0].normale[2] < -0.99, 'resta la parte sotto');
   assert.ok(sezioni[0].punto[2] > 2 && sezioni[0].punto[2] < 4);
   // il riempimento sparisce con la classe spenta: la sezione segue la visibilità
-  await p.premi('Classi');
+  await apriVoce(p.cornice, 'Classi');
   await p.casella('Muro');
   await pausa(1200);
   await p.scatta('07_sezione_senza_muri');
-  await p.premi('Viste');
+  await apriVoce(p.cornice, 'Viste');
   await p.premi('Salva la vista di adesso');
   await p.cornice.type('dialog input[type=text]', 'Piano terra senza muri');
   await p.premi('Salva', 'dialog');
@@ -271,7 +271,7 @@ await prova('sezioni con riempimento, camera ortografica, vista salvata e ripris
   const salvata = S.stato.viste.at(-1);
   assert.equal(salvata.dati.classi_spente[V1.id].length, 3); // due tipi di muro e i locali
   const com = (await p.immagine()).immagine;
-  await p.premi('Sezioni');
+  await apriVoce(p.cornice, 'Sezioni');
   await p.premi('Togli tutte');
   await p.premi('Passa alla vista ortografica');
   await pausa(900);
@@ -284,9 +284,9 @@ await prova('sezioni con riempimento, camera ortografica, vista salvata e ripris
 
 await prova('viewpoint BCF: crea, cambia tutto, ripristina', async (p) => {
   await p.apri([V1, IMP]);
-  await p.premi('Sezioni');
+  await apriVoce(p.cornice, 'Sezioni');
   await p.premi('Verticale X');
-  await p.premi('Classi');
+  await apriVoce(p.cornice, 'Classi');
   await p.casella('Copertura');
   await p.manda({ tipo: 'evidenzia', elementi: [{ versione: V1.id, guid: S.indice(V1.id).elementi.find((e) => e.nome === 'Porta d\'ingresso').guid }], zoom: false });
   await pausa(1500);
@@ -297,7 +297,7 @@ await prova('viewpoint BCF: crea, cambia tutto, ripristina', async (p) => {
   assert.equal(a.bcf.clipping_planes.length, 1);
   assert.match(a.immagine, /^data:image\/png;base64,/);
   await p.premi('Tutte');
-  await p.premi('Viste');
+  await apriVoce(p.cornice, 'Viste');
   await p.premi('Retro');
   await pausa(1500);
   await p.manda({ tipo: 'vista', dati: a.bcf });
@@ -309,7 +309,7 @@ await prova('viewpoint BCF: crea, cambia tutto, ripristina', async (p) => {
 
 await prova('misura una lunghezza e un volume', async (p) => {
   await p.apri([V1]);
-  await p.premi('Misure');
+  await apriVoce(p.cornice, 'Misure');
   await p.premi('Volume');
   const c = await p.centro();
   await p.pagina.mouse.click(c.x, c.y - 150);
@@ -345,7 +345,7 @@ await prova('misura una lunghezza e un volume', async (p) => {
 
 await prova('colora per proprietà con legenda', async (p) => {
   await p.apri([V1, IMP]);
-  await p.premi('Colora');
+  await apriVoce(p.cornice, 'Colora');
   await p.cornice.select('.pannello select', 'classe');
   await pausa(900);
   assert.match(await p.testo('.legenda'), /Muro[\s\S]*12/);
@@ -382,7 +382,7 @@ await prova('esplora: filtri, tabella, isola, ricerca salvata, esporta', async (
 await prova('verifica IDS: esiti per specifica ed elemento, colori, salvataggio', async (p) => {
   await p.apri([V1], { modo: 'verifica' });
   assert.equal(await p.cornice.$eval('.sinistra', (e) => e.hidden), true, 'in verifica si parte senza pannelli');
-  await p.premi('Verifica');
+  await apriVoce(p.cornice, 'Verifica');
   await (await p.cornice.$('input[type=file]')).uploadFile(path.join(qui, 'requisiti.ids'));
   const r = await p.attendi('ids', 60_000);
   assert.deepEqual(r.riepilogo.specifiche.map((s) => s.esito), ['non_superata', 'superata', 'non_superata', 'non_eseguita']);
@@ -396,9 +396,32 @@ await prova('verifica IDS: esiti per specifica ed elemento, colori, salvataggio'
   assert.match(S.stato.verifiche.at(-1).esiti[0].chiave, /^[A-Za-z0-9_$:.-]{1,191}$/);
 });
 
+await prova('IDS dall\'archivio: esecuzione qui, ciò che il browser non sa controllare, esecuzione sul server', async (p) => {
+  await p.apri([V1], { modo: 'verifica' });
+  await apriVoce(p.cornice, 'Verifica');
+  for (const [id, esiti] of [['ids-1', ['non_superata', 'superata', 'non_superata', 'non_eseguita']], ['ids-2', null]]) {
+    await p.premi('Dall\'archivio');
+    await (await p.cornice.waitForSelector(`[data-ids="${id}"]`)).click();
+    const r = await p.attendi('ids', 60_000);
+    if (esiti) assert.deepEqual(r.riepilogo.specifiche.map((s) => s.esito), esiti);
+    else {
+      const ferme = r.riepilogo.specifiche.filter((s) => s.esito === 'non_eseguita');
+      assert.equal(ferme.length, r.riepilogo.non_eseguite);
+      for (const n of ['Classificazione assente', 'Facoltativa ma sbagliata', 'Riempie un muro', 'Condizione su un attributo']) {
+        assert.match(ferme.find((s) => s.nome === n)?.nota ?? '', /eseguila sul server/, n);
+      }
+    }
+  }
+  await pausa(500);
+  await p.scatta('11_ids_archivio');
+  await p.premi('Esegui sul server');
+  assert.deepEqual((await p.attendi('verifica_avviata')).verifiche, ['v-ids']);
+  assert.deepEqual([S.stato.idsSulServer.ids, S.stato.idsSulServer.versioni], [['ids-2'], [V1.id]]);
+});
+
 await prova('interferenze: zoom sulla coppia con due colori', async (p) => {
   await p.apri([V1, IMP], { modo: 'verifica' });
-  await p.premi('Verifica');
+  await apriVoce(p.cornice, 'Verifica');
   await p.premi('Interferenze');
   await p.premi('Impianti contro edificio', '.elenco').catch(async () => (await p.cornice.waitForSelector('.voce')).click());
   await p.cornice.waitForSelector('.riga-esito');
@@ -412,6 +435,36 @@ await prova('interferenze: zoom sulla coppia con due colori', async (p) => {
   const { immagine, bcf } = await p.immagine();
   assert.deepEqual(bcf.components.coloring.map((c) => c.color), ['E5484D', '257DE0']);
   assert.ok(immagine.length > 10_000);
+});
+
+await prova('interferenze raggruppate: il gruppo filtra l’elenco e si evidenzia con due colori', async (p) => {
+  await p.apri([V1, IMP], { modo: 'verifica' });
+  await apriVoce(p.cornice, 'Verifica');
+  await p.premi('Interferenze');
+  await (await p.cornice.waitForSelector('.voce')).click();
+  await p.cornice.waitForSelector('.gruppi-esiti select');
+  const tutti = S.stato.verifiche[0].esiti.length;
+  await p.cornice.select('.gruppi-esiti select', 'elemento');
+  await p.cornice.waitForSelector('.lista-gruppi .riga-esito');
+  assert.ok(S.stato.richieste.includes('GET /api/v1/bim/verifiche/clash-1/gruppi'));
+  await (await p.cornice.$('.lista-gruppi .riga-esito')).click();
+  await pausa(1600);
+  await p.scatta('12b_gruppo');
+  const [, n] = /(\d+) di (\d+) interferenz/.exec(await p.testo('.sinistra')) ?? [];
+  assert.ok(Number(n) > 1 && Number(n) < tutti, `${n} di ${tutti}`);
+  assert.match(await p.testo('.primo-piano'), /Torna alla vista normale/);
+  const { bcf } = await p.immagine();
+  assert.equal(bcf.components.coloring.length, 2);
+  assert.equal(Math.min(...bcf.components.coloring.map((c) => c.components.length)), 1, 'l’elemento in comune ha il suo colore');
+  await p.cornice.select('.gruppi-esiti select', '');
+  await pausa(300);
+  assert.match(await p.testo('.sinistra'), new RegExp(`${tutti} interferenze`));
+  // dall'app: un gruppo con i due colori
+  const g = S.stato.verifiche[0].esiti;
+  const v = (x) => ({ versione: [V1.id, IMP.id][x.modello], guid: x.guid });
+  await p.manda({ tipo: 'evidenzia', elementi: g.flatMap((e) => [v(e.a), v(e.b)]), gruppi: [g.map((e) => v(e.a)), g.map((e) => v(e.b))], zoom: true });
+  await pausa(1200);
+  assert.equal((await p.immagine()).bcf.components.coloring.length, 2);
 });
 
 /** Quanto occupano i box IFC nell'inquadratura: 1 = toccano il bordo. */
@@ -433,9 +486,9 @@ function occupano(camera, box) {
 
 await prova('evidenzia una coppia dall\'app: solo loro, due colori, anche con la classe spenta (940 px)', async (p) => {
   await p.apri([V1, IMP], { modo: 'verifica' });
-  await p.premi('Accendi e spegni le classi IFC').catch(() => p.premi('Classi'));
+  await apriVoce(p.cornice, 'Classi');
   await p.casella('Muro');
-  await p.premi('Chiudi Classi');
+  await p.premi('Chiudi Elementi');
   await pausa(600);
   const el = (v, nome) => S.indice(v.id).elementi.find((x) => x.nome === nome);
   const [muro, tubo] = [el(V1, 'Tramezzo B P1'), el(IMP, 'Tubo P1-1')];
@@ -492,13 +545,13 @@ await prova('spazio al modello: un pannello per volta sotto 1100 px, mai meno di
   await p.premi('Proprietà', '.selezione');
   assert.equal(await misura(), '.destra');
   await p.scatta('25_proprieta_940');
-  await p.cornice.evaluate(() => document.querySelector('[data-voce=esplora]').click());
+  await apriVoce(p.cornice, 'esplora');
   assert.equal(await misura(), '.sinistra');
   await p.pagina.setViewport({ width: 1200, height: 800 });
   await pausa(400);
   await misura();
   await p.pagina.setViewport({ width: 1500, height: 800 });
-  await p.cornice.evaluate(() => document.querySelector('[data-voce=classi]').click());
+  await apriVoce(p.cornice, 'classi');
   await p.premi('Proprietà', '.selezione');
   assert.equal(await misura(), '.sinistra,.destra');
   await p.pagina.setViewport({ width: 1000, height: 800 });
@@ -554,7 +607,7 @@ await prova('pianta, quota, DXF, PDF e PNG', async (p) => {
 
 await prova('struttura spaziale e piani', async (p) => {
   await p.apri([V1]);
-  await p.premi('Struttura');
+  await apriVoce(p.cornice, 'Struttura');
   const t = await p.testo('[role=tree]');
   assert.match(t, /Edificio di prova[\s\S]*Piano primo[\s\S]*Piano terra/);
   await (await p.cornice.waitForFunction(() => [...document.querySelectorAll('[role=treeitem]')].find((r) => r.innerText.includes('Piano terra')))).click();
@@ -580,14 +633,14 @@ await prova('prima persona', async (p) => {
 
 await prova('permesso «mostra»: nessuna scrittura', async (p) => {
   await p.apri([V1], { permesso: 'mostra', tema: 'scuro' });
-  await p.premi('Viste');
+  await apriVoce(p.cornice, 'Viste');
   await pausa(600);
   assert.ok(!(await p.testo('.sinistra')).includes('Salva la vista'));
   assert.equal(await p.cornice.$('.sinistra button[aria-label^="Elimina"]'), null);
-  await p.premi('Esplora');
+  await apriVoce(p.cornice, 'Esplora');
   await pausa(600);
   assert.ok(!(await p.testo('.sinistra')).includes('Salva la ricerca'));
-  await p.premi('Verifica');
+  await apriVoce(p.cornice, 'Verifica');
   await (await p.cornice.$('input[type=file]')).uploadFile(path.join(qui, 'requisiti.ids'));
   await p.attendi('ids', 60_000);
   assert.ok(!(await p.testo('.sinistra')).includes('Salva gli esiti'));
@@ -685,7 +738,7 @@ const contesto = {
 };
 await prova('contesto: edifici e terreno attorno alla sede, posizione corretta a mano e salvata, vista', async (p) => {
   await p.apri([V1]);
-  await p.premi('Contesto');
+  await apriVoce(p.cornice, 'Contesto');
   await contesto.interruttore(p, 'Mostra i dintorni');
   await contesto.conta(p, 3, 1);
   await p.cornice.waitForFunction(() => document.querySelector('.fonti-contesto').innerText.includes('RGB 2023') && document.querySelector('.fonti-contesto').innerText.includes('Edifici di prova'));
@@ -731,7 +784,7 @@ await prova('contesto: sede senza coordinate, e solo «Mostra» senza caselle', 
   const { sede } = S.stato;
   S.stato.sede = null;
   await p.apri([V1], { permesso: 'mostra' });
-  await p.premi('Contesto');
+  await apriVoce(p.cornice, 'Contesto');
   await contesto.interruttore(p, 'Mostra i dintorni');
   await p.cornice.waitForFunction(() => document.querySelector('.errore-riga')?.innerText.includes('non ha le coordinate'));
   S.stato.sede = sede;
@@ -743,14 +796,14 @@ await prova('contesto: sede senza coordinate, e solo «Mostra» senza caselle', 
 await prova('telefono, 400 px', async (p) => {
   await p.apri([V1, IMP]);
   await p.scatta('18_400px_modello');
-  await p.premi('Classi');
+  await apriVoce(p.cornice, 'Classi');
   await pausa(900);
   await p.scatta('19_400px_classi');
   const [tela, palco] = await p.cornice.evaluate(() => ['.tela canvas', '.palco'].map((s) => document.querySelector(s).clientHeight));
   assert.ok(Math.abs(tela - palco) <= 1 && palco < 400, `il disegno segue lo spazio che resta: ${tela} e ${palco}`);
   const fuori = await p.cornice.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   assert.equal(fuori, 0);
-  await p.premi('Esplora');
+  await apriVoce(p.cornice, 'Esplora');
   await p.cornice.type('.filtro input', 'IfcWall');
   await p.premi('Cerca', 'form');
   await p.cornice.waitForFunction(() => document.querySelector('.esito')?.innerText.includes('trovati'));
@@ -766,11 +819,11 @@ if (GRANDE) {
     await p.casella('Solaio');
     await pausa(1500);
     await p.scatta('21_modello_vero_senza_solai');
-    await p.premi('Sezioni');
+    await apriVoce(p.cornice, 'Sezioni');
     await p.premi('Verticale X');
     await pausa(2500);
     await p.scatta('22_modello_vero_sezione');
-    await p.premi('Tavole');
+    await apriVoce(p.cornice, 'Piante e DXF');
     const g = Date.now();
     await p.premi('Genera la tavola');
     await p.cornice.waitForFunction(() => /linee\.|non generata/.test(document.body.innerText), { timeout: 240_000 });

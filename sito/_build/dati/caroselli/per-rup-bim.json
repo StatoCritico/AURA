@@ -13,6 +13,22 @@
       "etichetta_link": "Nella Guida"
     },
     {
+      "img": "guida-a/bim-matrice.webp",
+      "alt": "Matrice delle interferenze con quelle nuove in ogni casella",
+      "titolo": "Controlla tutto insieme",
+      "testo": "Una matrice incrocia impianti, strutture e pareti REI e dice che cosa c'è di nuovo a ogni versione del progetto.",
+      "link": "@/guida/bim.html#verifica-gruppi",
+      "etichetta_link": "Nella Guida"
+    },
+    {
+      "img": "guida-a/bim-stampe.webp",
+      "alt": "Dodici tavole di due sedi scelte per la stampa",
+      "titolo": "Stampa le tavole",
+      "testo": "Tavole di progetto ricavate dal modello, tutte in un PDF con l'elenco degli elaborati.",
+      "link": "@/manuale/modello-tavole.html",
+      "etichetta_link": "Nel Manuale"
+    },
+    {
       "img": "home/bim-segnalazioni.webp",
       "alt": "Segnalazione BCF con la vista del modello e i commenti",
       "titolo": "Segnala e segui",

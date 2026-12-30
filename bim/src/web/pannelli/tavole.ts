@@ -5,6 +5,7 @@ import {
 import type { Modello } from "../dati/modello";
 import { h, messaggioErrore, nomeFile, numero, scaricaFile, sostituisci } from "../ui/dom";
 import { avviso, campo, interruttore, pulsante, scelta } from "../ui/comuni";
+import type { Soggetto, Vec2 } from "../dati/foglio";
 import type { Contesto, Pannello } from "./contesto";
 
 const PROSPETTI: { valore: Prospetto; testo: string }[] = [
@@ -15,7 +16,7 @@ const PROSPETTI: { valore: Prospetto; testo: string }[] = [
 /** Piante e prospetti: nel 3D (taglio e vista dall'alto) e come tavola in scala con quote, DXF, PDF e PNG. */
 export class PannelloTavole implements Pannello {
   readonly id = "tavole";
-  readonly titolo = "Piante e tavole";
+  readonly titolo = "Piante e DXF";
   readonly elemento: HTMLElement;
   /** il foglio, sopra il 3D mentre la tavola è aperta */
   readonly foglio: HTMLElement;
@@ -36,7 +37,11 @@ export class PannelloTavole implements Pannello {
   #punti: Float32Array = new Float32Array();
   #dita = new Map<number, { x: number; y: number }>();
 
-  constructor(private readonly c: Contesto) {
+  constructor(
+    private readonly c: Contesto,
+    private readonly inCarta: (s: Soggetto, o: { formato: string; scala: number; titolo: string; nascoste: boolean; spente: string[];
+      quote: { a: Vec2; b: Vec2; distanza: number }[] }) => void,
+  ) {
     this.elemento = h("div", { class: "pannello-corpo" }, this.#controlli, this.#stato);
     this.foglio = h("div", { class: "foglio", hidden: true }, this.#tela);
     this.#eventi();
@@ -122,6 +127,8 @@ export class PannelloTavole implements Pannello {
           pulsante({ testo: "DXF", icona: "scarica", tipo: "tonale", titolo: "Disegno in metri per il CAD", su: () => this.#dxf() }),
           pulsante({ testo: "PDF", icona: "scarica", tipo: "tonale", titolo: "Tavola in scala", su: () => void this.#pdf() }),
           pulsante({ testo: "PNG", icona: "scarica", tipo: "tonale", titolo: "Immagine della tavola", su: () => this.#png() })),
+        this.c.puoScrivere() && pulsante({ testo: "Porta nello spazio carta", icona: "tavole", tipo: "contorno",
+          titolo: "Questo disegno diventa una finestra di un foglio: con altre finestre, il cartiglio e le revisioni", su: () => this.#portaInCarta() }),
         pulsante({ testo: "Torna al modello", tipo: "testo", su: () => { this.#chiudiFoglio(); this.#disegnaControlli(); } }),
       ]);
   }
@@ -204,6 +211,25 @@ export class PannelloTavole implements Pannello {
       this.#disegnaControlli();
       this.#ridisegna();
     }
+  }
+
+  /** Le classi spente nel 3D restano spente; elementi nascosti o isolati a mano no: la finestra si rifà dal modello. */
+  #portaInCarta(): void {
+    const piano = this.#piani().find((p) => p.chiave === this.#soggetto);
+    const s: Soggetto = piano
+      ? { tipo: "pianta", piano: piano.nome, quota: piano.quota, taglio: this.#altezza, profondita: this.#altezza + 0.05 }
+      : { tipo: "prospetto", lato: (PROSPETTI.find((p) => p.valore === this.#soggetto) ?? PROSPETTI[0]).valore };
+    const accese = new Set<string>(), tutte = new Set<string>();
+    for (const [id, m] of this.c.scena.modelli) {
+      m.voci.forEach((v, i) => {
+        tutte.add(v.classe);
+        if (!this.c.scena.vociSpente.get(id)?.has(i)) accese.add(v.classe);
+      });
+    }
+    // le quote della pianta sono già nelle coordinate del disegno; quelle dei prospetti si misurano da un altro punto
+    if (!piano && this.#quote.length) avviso("Le quote del prospetto non si portano nel foglio: vanno rimesse lì.");
+    this.inCarta(s, { formato: this.#formato.nome, scala: this.#scala, titolo: this.#titoli.titolo, nascoste: this.#nascoste,
+      spente: [...tutte].filter((c) => !accese.has(c)), quote: piano ? this.#quote : [] });
   }
 
   // ---- foglio -----------------------------------------------------------------------------------

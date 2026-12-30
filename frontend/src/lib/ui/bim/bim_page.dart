@@ -8,11 +8,14 @@ import '../permessi.dart';
 import 'acdat.dart';
 import 'api_bim.dart';
 import 'cantiere.dart';
+import 'collegamento.dart';
+import 'comuni_bim.dart';
 import 'configurazione.dart';
-import 'modelli.dart';
+import 'modelli_schede.dart';
 import 'sedi.dart';
 import 'stato_bim.dart';
-import 'verifica.dart';
+import 'tavole.dart';
+import 'verifica_schede.dart';
 import 'visualizzatore.dart';
 
 /// Voce «BIM» (24/12/2026, progettazione/aura_bim.md): modelli IFC delle sedi, visualizzatore, ricerche, verifiche del
@@ -29,6 +32,7 @@ class BimPage extends StatefulWidget {
     (Icons.view_in_ar_outlined, 'Modelli'),
     (Icons.threed_rotation, 'Visualizzatore'),
     (Icons.manage_search, 'Esplora'),
+    (Icons.architecture, 'Tavole'),
     (Icons.rule_outlined, 'Verifica progetto'),
     (Icons.construction_outlined, 'Cantiere e BCF'),
     (Icons.hub_outlined, 'ACDat'),
@@ -55,10 +59,26 @@ class _BimPageState extends State<BimPage> with SingleTickerProviderStateMixin {
     // senza animazione: il visualizzatore è un iframe, che non scorre con la pagina
     _schede = TabController(
         length: _visibili.length, vsync: this, initialIndex: iniziale < 0 ? 0 : iniziale, animationDuration: Duration.zero);
-    _stato.vaiA = _vai;
     // la sede lasciata da un'altra voce: {'sede': {id, codice, nome}}
-    final sede = NavigazioneAura.istanza.prendiParametri('bim')?['sede'];
-    if (sede is Map) _stato.scegliSede(Map<String, dynamic>.from(sede));
+    // con modelli ed elementi si arriva dalla Chat AI o da un impianto censito (apriNelBim): si aprono evidenziati
+    final parametri = NavigazioneAura.istanza.prendiParametri('bim');
+    final sede = parametri?['sede'];
+    if (sede is Map) {
+      _stato.scegliSede(Map<String, dynamic>.from(sede));
+      final modelli = elencoDi(parametri?['modelli']), elementi = elencoDi(parametri?['elementi']);
+      if (modelli.isNotEmpty) {
+        _stato.mostraNelModello([
+          if (elementi.isNotEmpty) {'tipo': 'evidenzia', 'elementi': elementi, 'zoom': true},
+        ], modelli: [for (final m in modelli) aperto({...m, 'id': m['modello']}, {'id': m['versione'], 'numero': m['numero']})]);
+      }
+    }
+    _stato.vaiA = _vai; // dopo: la scheda iniziale è già quella chiesta
+    // il collegamento di un avviso per e-mail
+    if (parametri?['oggetto'] case final String oggetto when oggetto.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) apriCollegamento(context, _stato, widget.scheda, oggetto);
+      });
+    }
   }
 
   void _vai(String scheda) {
@@ -72,10 +92,11 @@ class _BimPageState extends State<BimPage> with SingleTickerProviderStateMixin {
 
   Widget _pagina(int i) => switch (BimPage.voci[i].$2) {
         'Sedi' => const SediBim(),
-        'Modelli' => const ModelliBim(),
+        'Modelli' => const ModelliSchede(),
         'Visualizzatore' => const VisualizzatoreBim(),
         'Esplora' => const VisualizzatoreBim(modo: 'esplora'),
-        'Verifica progetto' => const VerificaBim(),
+        'Tavole' => const TavoleBim(),
+        'Verifica progetto' => const VerificaSchede(),
         'Cantiere e BCF' => const CantiereBim(),
         'ACDat' => const AcdatScheda(),
         _ => const ConfigurazioneBim(),
@@ -99,6 +120,7 @@ class _BimPageState extends State<BimPage> with SingleTickerProviderStateMixin {
             Scheda(Icon(BimPage.voci[i].$1), BimPage.voci[i].$2, suggerimento: switch (BimPage.voci[i].$2) {
               // «Sedi» e «Configurazione» hanno il testo di altre voci del menu
               'Sedi' => 'Sedi con i loro modelli: quella scelta vale per tutta la voce',
+              'Tavole' => 'Serie di tavole, cartigli, revisioni e stampa in PDF',
               'ACDat' => 'Collegamenti con gli ambienti di condivisione dei dati di altri enti: documenti e segnalazioni',
               'Configurazione' => 'Servizio, aggiornamenti della libreria, cartelle, classi e ontologia',
               _ => null,

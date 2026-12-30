@@ -8,11 +8,83 @@ export interface SpecificaIds {
   requisiti: string;
   versioniIfc: string[];
   obbligatoria: boolean;
+  /** nel modello non ce ne deve essere nessuno */
+  vietata: boolean;
+  /** ciò che la libreria non controlla o controlla male: la specifica si esegue solo sul server */
+  limiti: string[];
+  /** proprietà richieste senza un valore: la libreria accetta anche quelle scritte ma vuote */
+  presenza: { gruppi: string[]; nomi: string[] }[];
 }
 export interface EsitoSpecifica {
   superata: boolean;
   applicabili: number;
-  elementi: { versione: string; id: number; superato: boolean; motivi: string[] }[];
+  elementi: { versione: string; id: number; guid: string; superato: boolean; motivi: string[] }[];
+}
+
+type Grezzo = Record<string, unknown>;
+const elenco = (v: unknown): Grezzo[] => (v == null ? [] : (Array.isArray(v) ? v : [v]) as Grezzo[]);
+/** Misure senza unità: per queste non serve nessuna conversione. */
+const SENZA_UNITA = /^IFC(RATIO|NORMALISEDRATIO|POSITIVERATIO|COUNT|NUMERIC|DESCRIPTIVE|MONETARY|PARAMETERVALUE|CONTEXTDEPENDENT|PH)/;
+
+/** Attributi che la conversione toglie o riscrive, o che la libreria tiene altrove. */
+const NON_LETTI = /^(GlobalId|Representation|ObjectPlacement|CompositionType|OwnerHistory|Elevation|RefElevation|RefLatitude|RefLongitude)$/;
+
+/** I nomi scritti uno per uno; null se è un modello o altro. */
+function nominati(v: unknown): string[] | null {
+  const x = (v ?? {}) as Grezzo;
+  if ("simpleValue" in x) return [String(x.simpleValue)];
+  const r = x.restriction as Grezzo | undefined;
+  return r?.enumeration ? elenco(r.enumeration).map((e) => String(e.value)) : null;
+}
+function limitiValore(v: unknown, testo: boolean): string[] {
+  const x = (v ?? {}) as Grezzo;
+  if (testo && typeof x.simpleValue === "number") return ["codici fatti di sole cifre"];
+  const r = x.restriction as Grezzo | undefined;
+  if (!r) return [];
+  const fuori: string[] = [];
+  const generi = [["enumeration"], ["pattern"], ["minInclusive", "minExclusive", "maxInclusive", "maxExclusive"], ["length", "minLength", "maxLength"]]
+    .filter((g) => g.some((k) => k in r)).length;
+  if (generi > 1 || (Array.isArray(r.pattern) && r.pattern.length > 1)) fuori.push("vincoli combinati");
+  if (!generi || "totalDigits" in r || "fractionDigits" in r) fuori.push("un vincolo non previsto");
+  // \i, \c, \p, le sottrazioni di caratteri, ^ e $: nelle espressioni di XSD valgono altro che in quelle del browser
+  if (elenco(r.pattern).some((p) => /\\[icpICP]|-\[|[$]|(^|[^[\\])\^/.test(String(p.value)))) fuori.push("un'espressione regolare di XSD");
+  if (elenco(r.pattern).length && !String(r.base ?? "").includes("string")) fuori.push("un'espressione regolare su un numero");
+  if (String(r.base ?? "").includes("string") && elenco(r.enumeration).some((e) => typeof e.value === "number")) fuori.push("codici fatti di sole cifre");
+  return fuori;
+}
+/** La libreria (3.6.1) dà per superati, o non trova, requisiti che non controlla: qui si riconoscono dal file. */
+function limiti(spec: Grezzo): { limiti: string[]; presenza: SpecificaIds["presenza"] } {
+  // un elemento senza figli né attributi arriva come testo vuoto
+  const oggetto = (v: unknown) => (v && typeof v === "object" ? v : {}) as Grezzo;
+  const app = oggetto(spec.applicability);
+  const req = oggetto(spec.requirements);
+  const fuori = new Set<string>();
+  const presenza: SpecificaIds["presenza"] = [];
+  const NOMI: Record<string, string> = { attribute: "gli attributi", classification: "le classificazioni", partOf: "l'appartenenza a un insieme", material: "i materiali" };
+  for (const k of ["attribute", "classification", "partOf", "material"]) if (k in app) fuori.add(`${NOMI[k]} come condizione`);
+  for (const k of ["classification", "partOf", "material"]) if (k in req) fuori.add(NOMI[k]);
+  for (const [dove, x] of [["app", app], ["req", req]] as const) {
+    for (const k of ["entity", "attribute", "property"]) {
+      for (const f of elenco(x[k])) {
+        if (dove === "req" && f.cardinality === "optional") fuori.add("i requisiti facoltativi");
+        if (k === "attribute" && nominati(f.name)?.some((n) => NON_LETTI.test(n))) fuori.add("un attributo che la libreria non legge");
+        const tipo = String(f.dataType ?? "").toUpperCase();
+        const comeTesto = k !== "property" || !tipo || /LABEL|TEXT|IDENTIFIER/.test(tipo);
+        for (const v of [f.name, f.predefinedType, f.propertySet, f.baseName]) for (const l of limitiValore(v, false)) fuori.add(l);
+        for (const l of limitiValore(f.value, comeTesto)) fuori.add(l);
+        if (k !== "property") continue;
+        if (f.value !== undefined && /MEASURE$/.test(tipo) && !SENZA_UNITA.test(tipo)) fuori.add("i valori delle misure (unità del modello)");
+        if (dove === "app" && f.dataType) fuori.add("il tipo di dato come condizione");
+        if (dove === "req" && f.value === undefined && !tipo && (f.cardinality ?? "required") === "required") {
+          const gruppi = nominati(f.propertySet);
+          const nomi = nominati(f.baseName);
+          if (gruppi && nomi) presenza.push({ gruppi, nomi });
+          else fuori.add("la presenza di proprietà indicate con un modello");
+        }
+      }
+    }
+  }
+  return { limiti: [...fuori], presenza };
 }
 
 const FACCETTE: Record<string, string> = {
@@ -53,21 +125,24 @@ function richiesto(r: unknown): string {
   }
 }
 
-/** Il primo controllo non superato di ogni requisito, in parole. */
+/** Il primo controllo non superato di ogni requisito, in parole (le stesse di bim/src/server/ids.js). */
 function motivo(f: OBC.IDSItemFacetCheck): string {
   const c = f.checks.find((x) => !x.pass) ?? f.checks[0];
   const chi = FACCETTE[f.facetType] ?? f.facetType;
-  if (!c) return f.cardinality === "prohibited" ? `${chi}: presente ma vietata` : `${chi}: assente`;
+  if (f.cardinality === "prohibited") {
+    const quale = f.checks.find((x) => x.parameter === "BaseName" || x.parameter === "Name");
+    return `${chi}${quale ? ` «${richiesto(quale.requiredValue)}»` : ""}: non deve esserci`;
+  }
+  if (!c) return `${chi}: assente`;
   const nome = c.parameter ? PARAMETRI[c.parameter] ?? c.parameter : "";
   const vuole = richiesto(c.requiredValue);
   const ha = testo(c.currentValue);
   const primo = f.checks.find((x) => x.parameter === "BaseName" || x.parameter === "Name");
   const di = primo && primo !== c ? richiesto(primo.requiredValue) : "";
-  if (f.facetType === "Property" && f.cardinality !== "prohibited" && !ha && (c.parameter === "BaseName" || c.parameter === "PropertySet")) {
+  if (f.facetType === "Property" && !ha && (c.parameter === "BaseName" || c.parameter === "PropertySet")) {
     return c.parameter === "BaseName" ? `Manca la proprietà ${vuole}` : `Manca il gruppo di proprietà ${vuole}`;
   }
   const testa = `${chi}${di ? ` «${di}»` : ""}${nome ? `, ${nome}` : ""}`;
-  if (f.cardinality === "prohibited") return `${testa}: presente ma vietata`;
   return `${testa}: ${vuole ? `richiesto ${vuole}, ` : ""}${ha ? `trovato ${ha}` : "non presente"}`;
 }
 
@@ -91,7 +166,11 @@ export class Ids {
     }
     this.#specifiche = this.#c.load(xml);
     this.titolo = testo(this.#c.IDSInfo?.title);
-    if (!this.#specifiche.length) throw new Error("Nel file IDS non c'è nessuna specifica leggibile.");
+    const grezzo = OBC.IDSSpecifications.xmlParser.parse(xml).ids as Grezzo;
+    const grezze = elenco((grezzo.specifications as Grezzo | undefined)?.specification);
+    if (!grezze.length) throw new Error("Nel file IDS non c'è nessuna specifica leggibile.");
+    // la libreria salta le specifiche incomplete: con numeri diversi da quelli del server gli esiti non corrisponderebbero
+    if (grezze.length !== this.#specifiche.length) throw new Error("Una specifica del file non ha il nome o la versione IFC.");
     return this.#specifiche.map((s, indice) => ({
       indice,
       nome: testo(s.name) || `Specifica ${indice + 1}`,
@@ -99,6 +178,8 @@ export class Ids {
       requisiti: testo(s.requirementsDescription),
       versioniIfc: [...s.ifcVersion],
       obbligatoria: s.applicabilityMinOccurs > 0,
+      vietata: s.applicabilityMaxOccurs === 0,
+      ...limiti(grezze[indice]),
     }));
   }
 
@@ -109,7 +190,7 @@ export class Ids {
     const elementi: EsitoSpecifica["elementi"] = [];
     for (const [versione, mappa] of result) {
       for (const [id, r] of mappa) {
-        elementi.push({ versione, id, superato: r.pass, motivi: r.pass ? [] : r.checks.filter((c) => !c.pass).map(motivo) });
+        elementi.push({ versione, id, guid: r.guid ?? "", superato: r.pass, motivi: r.pass ? [] : r.checks.filter((c) => !c.pass).map(motivo) });
       }
     }
     return { superata: pass, applicabili: applicable, elementi };

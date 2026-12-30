@@ -1,7 +1,7 @@
 # AURA per gli assistenti e gli agenti AI
 
 > **File generato il 30/12/2026** dal sito di documentazione https://aura.statocritico.it/ · Versione di AURA documentata:
-> ramo `v1`, novità fino al 26/12/2026 (https://aura.statocritico.it/novita.html) · Indirizzo stabile di questo file: https://aura.statocritico.it/AURA_PER_AGENTI.md · Indice breve:
+> ramo `v1`, novità fino al 30/12/2026 (https://aura.statocritico.it/novita.html) · Indirizzo stabile di questo file: https://aura.statocritico.it/AURA_PER_AGENTI.md · Indice breve:
 > https://aura.statocritico.it/llms.txt
 >
 > Il file si rigenera a ogni aggiornamento del sito, dalle stesse fonti delle pagine (elenco del menu, pagine
@@ -37,7 +37,8 @@ AURA riunisce in un solo posto:
 - **Patrimonio**: sedi dell'ente su mappa e in tabella, ambiti, comuni, padiglioni, catasto, visure
   catastali (accesso con SPID o CIE dell'utente), correzione delle particelle sulla mappa catastale.
 - **BIM**: modelli IFC delle sedi nel browser: visualizzatore con le classi da accendere e spegnere, ricerche e quantità,
-  interferenze, IDS, confronto fra versioni, segnalazioni BCF, giornale dei lavori, scambio con ACDat (CDE) esterni via OpenCDE, ontologia dell'ente.
+  spazio carta, tavole con revisioni e stampa massiva in PDF, interferenze e matrici, IDS, codici di locali e asset, rilievi (nuvole di punti),
+  confronto fra versioni, approvazioni, segnalazioni BCF, giornale dei lavori, scambio con ACDat (CDE) esterni via OpenCDE, ontologia dell'ente.
 - **Contratti**: contratti pubblici con codice, RUP e assistente al RUP, ordini di lavoro (OdL) con
   ordinato e residuo, ruoli (DL, CSE…), cronologia ricostruita dai documenti, ricerca nel testo dei file.
 - **Atti**: redazione degli atti da modelli (con controlli e versioni), fasi 00-99 delle cartelle dei
@@ -632,10 +633,10 @@ Riepilogo economico dei contratti, documenti dai file XPWE di PriMus, certificat
 
 ### BIM
 
-Modelli IFC delle sedi nel browser: visualizzatore 3D con le classi da accendere e spegnere, ricerche e quantità, interferenze, IDS, confronto fra versioni, segnalazioni BCF, giornale dei lavori, scambio con ACDat esterni, ontologia dell'ente.
+Modelli IFC delle sedi nel browser: visualizzatore 3D con le classi da accendere e spegnere, ricerche e quantità, spazio carta, tavole e stampa massiva in PDF, interferenze con le matrici, IDS, codici di locali e asset, rilievi con nuvole di punti, approvazioni, segnalazioni BCF, giornale dei lavori, scambio con ACDat esterni, ontologia dell'ente.
 
 - Guida: https://aura.statocritico.it/guida/bim.html
-- Schede (8): Sedi, Modelli, Visualizzatore, Esplora, Verifica progetto, Cantiere e BCF, ACDat, Configurazione
+- Schede (9): Sedi, Modelli, Visualizzatore, Esplora, Tavole, Verifica progetto, Cantiere e BCF, ACDat, Configurazione
 
 #### BIM → Sedi
 
@@ -646,25 +647,32 @@ Modelli IFC delle sedi nel browser: visualizzatore 3D con le classi da accendere
 
 #### BIM → Modelli
 
-- A cosa serve: I modelli IFC della sede: caricamento, disciplina, fase, versioni e conversione.
+- A cosa serve: I modelli IFC della sede con le versioni, la cronologia, le approvazioni e i rilievi con nuvole di punti.
 - Permesso: `bim.modelli`
-- Comandi: Nuovo modello · Dal computer / Prendi dall'archivio · Apri insieme · Apri · IFC · FRAG · Riconverti · Nuova versione
+- Comandi: Nuovo modello · Dal computer / Prendi dall'archivio · Apri insieme · Apri · IFC · FRAG · Riconverti · Nuova versione · Confronta con la… · Che cosa è cambiato · Storia di un elemento · Manda in verifica / Approva / Respingi · Toccano a me · Nuovo rilievo · Apri nel visualizzatore · Limiti
 - Guida: https://aura.statocritico.it/guida/bim.html#modelli
 - Sotto-schede:
-  - **Caricare un modello**: File .ifc o .ifczip dal computer o dall'archivio; la conversione parte da sola. → https://aura.statocritico.it/guida/bim.html#modelli-carica
-  - **Versioni**: Ogni versione resta: si riapre, si scarica e si confronta. → https://aura.statocritico.it/guida/bim.html#modelli-versioni
+  - **Modelli**: Caricamento degli IFC, disciplina, fase, versioni e conversione. → https://aura.statocritico.it/guida/bim.html#modelli-elenco
+    - **Caricare un modello**: File .ifc o .ifczip dal computer o dall'archivio; la conversione parte da sola. → https://aura.statocritico.it/guida/bim.html#modelli-carica
+    - **Versioni**: Ogni versione resta: si riapre, si scarica e si confronta. → https://aura.statocritico.it/guida/bim.html#modelli-versioni
+  - **Cronologia**: Tutte le versioni con note, elementi aggiunti, modificati e tolti; storia di un elemento. → https://aura.statocritico.it/guida/bim.html#modelli-cronologia
+  - **Approvazioni**: Verifica e approvazione delle versioni, con il registro dei passaggi. Non è una firma digitale. → https://aura.statocritico.it/guida/bim.html#modelli-approvazioni
+  - **Rilievi**: Nuvole di punti LAS, LAZ, PLY ed E57 da vedere sopra il modello. → https://aura.statocritico.it/guida/bim.html#modelli-rilievi
 
 #### BIM → Visualizzatore
 
-- A cosa serve: Più modelli insieme nel browser: classi, piani, proprietà, sezioni, misure, viste, colori, piante e tavole.
+- A cosa serve: Più modelli insieme nel browser: classi, piani, proprietà, sezioni, misure, viste, lenti, rilievi, piante, spazio carta e guide passo per passo.
 - Permesso: `bim.visualizzatore`
-- Comandi: Modelli · Segnala · Classi · Struttura · Sezioni · Misure · Viste · Colora · Tavole
+- Comandi: Modelli · Segnala · Classi · Struttura · Sezioni · Misure · Viste · Colora · Tavole · Lenti · Spazio carta · Rilievi · Guide · Codice e documenti
 - Guida: https://aura.statocritico.it/guida/bim.html#visualizzatore
 - Sotto-schede:
   - **Classi**: Albero delle classi IFC con i nomi in italiano: si accendono e si spengono modelli, classi e tipi. → https://aura.statocritico.it/guida/bim.html#visualizzatore-classi
   - **Elementi e proprietà**: Proprietà, quantità e materiali dell'elemento scelto; isola, nascondi, trasparenza, struttura per piani. → https://aura.statocritico.it/guida/bim.html#visualizzatore-elementi
   - **Sezioni e misure**: Tagli orizzontali, verticali, su una faccia o a scatola; lunghezze, aree, angoli e volumi. → https://aura.statocritico.it/guida/bim.html#visualizzatore-sezioni
   - **Viste e colori**: Viste salvate e colori per valore di una proprietà. → https://aura.statocritico.it/guida/bim.html#visualizzatore-viste
+  - **Lenti**: Regole di colore salvate e condivise, con sei lenti già pronte. → https://aura.statocritico.it/guida/bim.html#visualizzatore-lenti
+  - **Rilievi**: Nuvole di punti sopra il modello: colori, misure, allineamento. → https://aura.statocritico.it/guida/bim.html#visualizzatore-rilievi
+  - **Guide**: Dieci percorsi che indicano i comandi veri, uno alla volta. → https://aura.statocritico.it/guida/bim.html#visualizzatore-guide
   - **Piante e tavole**: Piante e prospetti in scala con quote, in DXF, PDF e immagine. → https://aura.statocritico.it/guida/bim.html#visualizzatore-tavole
 
 #### BIM → Esplora
@@ -674,26 +682,44 @@ Modelli IFC delle sedi nel browser: visualizzatore 3D con le classi da accendere
 - Comandi: Aggiungi filtro · Cerca · Evidenzia · Isola · Raggruppa · Salva la ricerca · Esporta (CSV, Excel, JSON)
 - Guida: https://aura.statocritico.it/guida/bim.html#esplora
 
+#### BIM → Tavole
+
+- A cosa serve: Spazio carta con finestre in scala, serie di tavole con cartiglio e revisioni, stampa di molte tavole insieme in PDF.
+- Permesso: `bim.tavole`
+- Comandi: Nuova serie · Genera dai modelli · Nuova tavola · Stampa tutte · Emetti revisione · Aggiorna ai modelli più recenti · Revisioni e confronto · Stampa in PDF · Riprendi dalle mancanti · Rendi predefinito
+- Guida: https://aura.statocritico.it/guida/bim.html#tavole
+- Sotto-schede:
+  - **Serie**: Le tavole di un progetto, con lo stesso cartiglio e la stessa numerazione. → https://aura.statocritico.it/guida/bim.html#tavole-serie
+    - **Generare le tavole dai modelli**: Piante, prospetti e sezioni di un edificio in un colpo. → https://aura.statocritico.it/guida/bim.html#tavole-genera
+    - **Lo spazio carta**: L'editor del foglio: finestre in scala, quote, annotazioni, penne e cartiglio. → https://aura.statocritico.it/guida/bim.html#tavole-carta
+    - **Emettere una revisione**: Il PDF di allora resta in archivio; confronto fra due revisioni. → https://aura.statocritico.it/guida/bim.html#tavole-revisioni
+  - **Stampe**: Stampa massiva in PDF di tavole di serie e sedi diverse, con il registro. → https://aura.statocritico.it/guida/bim.html#tavole-stampe
+  - **Cartigli**: Cartiglio di AURA e cartigli dell'ente, con logo e campi. → https://aura.statocritico.it/guida/bim.html#tavole-cartigli
+
 #### BIM → Verifica progetto
 
-- A cosa serve: Interferenze, IDS, confronto fra versioni e controllo dell'ontologia; gli esiti diventano segnalazioni.
+- A cosa serve: Interferenze singole e in matrice, IDS, confronto fra versioni, ontologia, codici di locali e asset, controlli automatici; gli esiti diventano segnalazioni.
 - Permesso: `bim.verifica`
-- Comandi: Nuova verifica · Tutti i tipi / Tutti gli stati · Accetta / Ignora / Riporta a nuovo · Ripeti sulle ultime versioni · Crea segnalazione BCF · Torna alla vista normale
+- Comandi: Nuova verifica · Tutti i tipi / Tutti gli stati · Accetta / Ignora / Riporta a nuovo · Ripeti sulle ultime versioni · Crea segnalazione BCF · Torna alla vista normale · Per elemento in comune / Per vicinanza / Per piano · Ricontrolla · Solo ciò che è cambiato · Nuova matrice · Controlla tutto · Storico · Carica un IDS · Esegui · Controlla i codici · Carica elenco · Nuova automazione · Segui
 - Guida: https://aura.statocritico.it/guida/bim.html#verifica
 - Sotto-schede:
-  - **Interferenze (clash detection)**: Elementi che si compenetrano, troppo vicini o doppi, fra due gruppi scelti per modello e classe. → https://aura.statocritico.it/guida/bim.html#verifica-interferenze
-  - **IDS**: Controllo delle informazioni richieste da un file IDS, specifica per specifica. → https://aura.statocritico.it/guida/bim.html#verifica-ids
-  - **Confronto fra versioni**: Elementi aggiunti, tolti e modificati fra due versioni. → https://aura.statocritico.it/guida/bim.html#verifica-confronto
-  - **Controllo dell'ontologia**: Elementi non descritti e proprietà mancanti rispetto alle classi dell'ente. → https://aura.statocritico.it/guida/bim.html#verifica-ontologia
+  - **Verifiche**: Le verifiche della sede con i loro esiti, da raggruppare, segnare e segnalare. → https://aura.statocritico.it/guida/bim.html#verifica-verifiche
+    - **Interferenze (clash detection)**: Elementi che si compenetrano, troppo vicini o doppi, fra due gruppi scelti per modello e classe. → https://aura.statocritico.it/guida/bim.html#verifica-interferenze
+    - **Confronto fra versioni**: Elementi aggiunti, tolti e modificati fra due versioni. → https://aura.statocritico.it/guida/bim.html#verifica-confronto
+    - **Controllo dell'ontologia**: Elementi non descritti e proprietà mancanti rispetto alle classi dell'ente. → https://aura.statocritico.it/guida/bim.html#verifica-ontologia
+  - **Gruppi e matrici**: Gruppi di elementi incrociati fra loro e controllati tutti insieme, con lo storico. → https://aura.statocritico.it/guida/bim.html#verifica-gruppi
+  - **IDS**: Archivio degli IDS dell'ente, eseguiti dal server; una specifica non valutabile risulta «non eseguita». → https://aura.statocritico.it/guida/bim.html#verifica-ids
+  - **Codici**: Codici di locali e asset nei modelli: formati, controllo, confronto con il gestionale, ricerca. → https://aura.statocritico.it/guida/bim.html#verifica-codici
+  - **Automazioni**: Controlli che partono da soli a ogni versione nuova, con registro e avvisi. → https://aura.statocritico.it/guida/bim.html#verifica-automazioni
 
 #### BIM → Cantiere e BCF
 
 - A cosa serve: Segnalazioni da scambiare in BCF e giornale dei lavori di ogni contratto.
 - Permesso: `bim.cantiere`
-- Comandi: Nuova · Importa BCF · Esporta BCF · Apri nel modello · Pagina di oggi · Copia dal giorno prima · Chiudi · Rettifica · PDF o DOCX
+- Comandi: Nuova · Elenco / Bacheca per stato · Sposta in · I miei avvisi per e-mail · Importa BCF · Esporta BCF · Apri nel modello · Pagina di oggi · Copia dal giorno prima · Chiudi · Rettifica · PDF o DOCX · Ricontrolla sulle ultime versioni
 - Guida: https://aura.statocritico.it/guida/bim.html#cantiere
 - Sotto-schede:
-  - **Segnalazioni**: Titolo, tipo, priorità, stato, scadenza, commenti e viste del modello; BCF 2.1 e 3.0. → https://aura.statocritico.it/guida/bim.html#cantiere-segnalazioni
+  - **Segnalazioni**: Elenco o bacheca per stato, assegnazione con avviso per e-mail, documenti, storico, commenti e viste del modello; BCF 2.1 e 3.0. → https://aura.statocritico.it/guida/bim.html#cantiere-segnalazioni
   - **Giornale dei lavori**: Una pagina al giorno per contratto; chiusa non si cambia, si aggiunge una rettifica. → https://aura.statocritico.it/guida/bim.html#cantiere-giornale
 
 #### BIM → ACDat
@@ -1808,6 +1834,14 @@ Gruppi senza fasi predefinite: Altre fasi 61-90 (codici liberi per fasi aggiunte
 - **Interferenze**: compenetrazione oltre una tolleranza, distanza minima, doppioni, fra due gruppi scelti per modello e classe; stati
   degli esiti: nuovo, accettato, risolto, ignorato. **IDS**: superata, non superata, **non eseguita** (mai data per superata).
   **Confronto** per GUID IFC. https://aura.statocritico.it/guida/bim.html#verifica
+- **Gruppi e matrici**: coppie di gruppi di elementi controllate insieme; «Solo ciò che è cambiato». **Automazioni**: controlli a ogni versione
+  nuova. **Codici** di locali e asset: formati dell'ente, controllo, confronto con l'elenco del gestionale. https://aura.statocritico.it/guida/bim.html#verifica-gruppi
+- **Tavole**: una **serie** raccoglie i fogli; lo **spazio carta** compone un foglio con finestre sul modello, ognuna nella sua scala; una
+  **revisione** emessa conserva il PDF e non si modifica; **Stampe** unisce fino a 1000 tavole, anche di sedi diverse, in un PDF, uno per serie o
+  uno ZIP. La scheda del browser deve restare aperta mentre disegna; se si interrompe si riprende dal Registro. I file restano 7 giorni. https://aura.statocritico.it/guida/bim.html#tavole
+- **Approvazioni** delle versioni: in lavorazione, condivisa, in verifica, approvata, respinta, superata. Registro interno, **non** una firma
+  digitale. https://aura.statocritico.it/guida/bim.html#modelli-approvazioni
+- **Rilievi**: nuvole di punti LAS, LAZ, PLY, E57 sopra il modello, con misure e allineamento; altri formati si convertono prima. https://aura.statocritico.it/guida/bim.html#modelli-rilievi
 - **Segnalazioni** in BCF 2.1 e 3.0. **Giornale dei lavori**: uno per contratto; una pagina chiusa non si cambia, si aggiunge una
   rettifica; la chiusura non è una firma digitale. https://aura.statocritico.it/guida/bim.html#cantiere
 - **ACDat** (ambiente di condivisione dei dati; CDE in inglese, è la stessa cosa): l'archivio dove enti, progettisti e imprese si
@@ -1880,7 +1914,8 @@ Pulsante **Chat AI** (walkie-talkie) all'estrema destra di ogni barra delle sche
 pagina. La vede chi ha `atti.assistente` e, nelle singole voci, chi ha «Usa» su almeno una scheda della voce aperta. Risponde sui **dati presenti in AURA**: sedi, contratti, ordini di lavoro, fatture, impianti,
 scadenze, energia, affitti, prevenzione incendi. Solo lettura, solo le tabelle delle schede che il gruppo dell'utente vede; conteggi e
 somme li calcola AURA, non il modello. Sotto la risposta «Dati letti»: tabelle, righe trovate, filtri, collegamento alla pagina.
-Funziona **solo con un modello interno** che sappia chiamare le funzioni. Per testi, documenti e norme si usa Atti → Assistente.
+Legge anche i **modelli BIM** (elementi, quantità, scheda di un elemento, segnalazioni, verifiche), con i permessi delle schede di BIM e senza il server MCP:
+sotto la risposta ci sono modello, versione e data. Funziona **solo con un modello interno** che sappia chiamare le funzioni. Per testi, documenti e norme si usa Atti → Assistente.
 https://aura.statocritico.it/guida/index.html#chat-ai · https://aura.statocritico.it/assistente-ai.html#chat-ai
 
 ### Citazioni verificate
@@ -2045,6 +2080,9 @@ raw.githubusercontent.com), `CCNL_AGGIORNA_GIORNI` (7; 0 = mai);
 uscita** (la protezione contro gli indirizzi interni rifiuterebbe le richieste): le uscite si consentono dal
 firewall. https://aura.statocritico.it/installazione.html#rete-uscita
 
+**BIM, tavole, controlli automatici e rilievi**: migrazioni 0214-0219 e 0222 prima delle versioni nuove; `api`, `worker`, `frontend` e `bim` si aggiornano insieme;
+il worker va ricostruito (`numpy`, `lazrs`, `pye57`); nessuna variabile nuova. https://aura.statocritico.it/installazione.html#bim-aggiornamento
+
 **ACDat esterni** (facoltativi): nessun servizio in più, migrazione `0213`, serve `CHIAVE_CIFRATURA`; `ACDAT_CA_FILE` per una CA interna,
 `mcp-acdat` nel profilo `mcp`. https://aura.statocritico.it/installazione.html#acdat
 
@@ -2063,7 +2101,11 @@ firewall. https://aura.statocritico.it/installazione.html#rete-uscita
 
 - **Manutenzione** oggi mostra l'elenco degli edifici con la mappa 2D/3D; le funzioni specifiche sono in arrivo.
 - **BIM**: si aprono solo file IFC (non i formati proprietari); misure, tavole e verifiche valgono quanto il modello; i modelli molto
-  grandi dipendono dalla memoria data al servizio; il server MCP non applica i permessi del singolo utente.
+  grandi dipendono dalla memoria data al servizio; il server MCP non applica i permessi del singolo utente
+  (la Chat AI sì).
+- **BIM, Tavole**: niente retini; i segni di sezione e i riquadri dei dettagli non seguono la pianta spostata; il foglio esce in PDF, non in DXF; PDF non
+  firmati e non PDF/A; la stampa vuole la scheda del browser aperta; cambiare un cartiglio o l'ordine delle tavole non toglie l'approvazione alla serie.
+- **BIM, Rilievi**: nessun colore per distanza dal modello; provati solo con nuvole generate al computer, fino a 25 milioni di punti.
 - **ACDat**: in uscita solo gli IFC delle versioni BIM; segnalazioni BCF verso un ACDat provate solo con un servizio simulato; i documenti
   si scelgono nelle pagine dell'ACDat, perché lo standard non ha elenco né ricerca.
 - **Energia**: Elyx ed Ento non si leggono ancora (mancano le API); la produzione degli impianti si importa da CSV; AURA non compila i moduli delle agevolazioni di IVA e accise; la comunicazione annuale alla
@@ -2104,6 +2146,9 @@ firewall. https://aura.statocritico.it/installazione.html#rete-uscita
 | Sede | immobile o terreno dell'ente; può essere divisa in padiglioni |
 | Padiglione | parte di una sede (edificio o corpo) |
 | IFC | formato aperto dei modelli BIM (buildingSMART), letto da AURA |
+| Spazio carta | editor del foglio di una tavola: finestre sul modello, ognuna nella sua scala, con cartiglio |
+| IDS | elenco delle informazioni che un modello deve contenere, verificabile da AURA |
+| Nuvola di punti | i punti misurati da un laser scanner o da un drone (Rilievi) |
 | BCF | formato di scambio delle segnalazioni sui modelli |
 | ACDat, CDE | ambiente di condivisione dei dati di un'opera fra ente, progettisti e imprese; AURA ci si collega, non lo è |
 | OpenCDE | standard aperto di buildingSMART con cui AURA scambia dati con gli ACDat |
@@ -2187,7 +2232,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 ### Manuale
 
 - **Manuale** — https://aura.statocritico.it/manuale/index.html  
-  Il manuale utente di AURA per flussi di lavoro: contratti, assistente, patrimonio di sedi, atti da modello, visure e catasto.
+  Il manuale utente di AURA per flussi di lavoro: contratti, assistente, patrimonio di sedi, atti da modello, visure e catasto, tavole dal modello BIM.
   Sezioni: Come leggere il manuale `#come-leggere` · Cerchi il percorso del tuo ruolo? `#per-ruolo` · Le pagine `#pagine`
 - **Creare e gestire un contratto** — https://aura.statocritico.it/manuale/contratto.html  
   Dal modulo del RUP al contratto: codice, dati, RUP e assistente al RUP, ruoli, ordini di lavoro, fasi e cartelle, atti dal contratto e storico.
@@ -2204,6 +2249,9 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 - **Visure e catasto** — https://aura.statocritico.it/manuale/visure-catasto.html  
   Accesso a SISTER con SPID o CIE, visure aggiornate e storiche, archivio dei file e allineamento dei dati catastali.
   Sezioni: Visure e catasto: i passi `#manuale-visure-catasto` · Prima di iniziare `#prima-di-iniziare` · I passi `#passi` · Consigli `#consigli` · Credenziali e registro `#riservatezza` · Errori frequenti `#errori-frequenti` · Vedi anche nella Guida `#vedi-anche`
+- **Dal modello alle tavole in PDF** — https://aura.statocritico.it/manuale/modello-tavole.html  
+  Dal modello IFC alle tavole di progetto: serie, piante, prospetti e sezioni in scala, spazio carta, revisioni e stampa di molte tavole insieme in PDF.
+  Sezioni: Dal modello alle tavole in PDF: i passi `#manuale-modello-tavole` · Prima di iniziare `#prima-di-iniziare` · I passi `#passi` · Consigli `#consigli` · Errori frequenti `#errori-frequenti` · Vedi anche nella Guida `#vedi-anche`
 
 ### AURA per…
 
@@ -2256,7 +2304,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
   Guida di Contabilità: file XPWE di PriMus, SAL, certificati di pagamento, revisione prezzi, prezzari, fatture elettroniche, liquidazione, riepilogo con i limiti di spesa e collegamento al gestionale contabile.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
 - **BIM** — https://aura.statocritico.it/guida/bim.html  
-  Guida di BIM: modelli IFC delle sedi, visualizzatore 3D con classi e sezioni, ricerche e quantità, interferenze, IDS, confronto fra versioni, segnalazioni BCF, giornale dei lavori, scambio con ACDat esterni, ontologia.
+  Guida di BIM: modelli IFC delle sedi, visualizzatore 3D con classi e sezioni, spazio carta, tavole e stampa massiva in PDF, interferenze, IDS, rilievi, segnalazioni BCF, giornale dei lavori, ACDat.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Vedi anche `#vedi-anche`
 - **Affitti** — https://aura.statocritico.it/guida/affitti.html  
   Guida di Affitti: locazioni attive e passive, rate, arretrati, aggiornamento ISTAT, spese condominiali, resa degli immobili da reddito, aste, scadenze, indagini e documenti già compilati.
@@ -2286,7 +2334,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 ### Altre pagine (piè di pagina)
 
 - **Novità** — https://aura.statocritico.it/novita.html  
-  Le novità di AURA mese per mese: Chat AI sui dati, modelli BIM, obblighi di trasparenza e contratti pubblicati, catasto dell'ente e Identifica, prevenzione incendi, permessi per singolo utente, dichiarazioni di conflitto di interessi, Aggiungi contratto, Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
+  Le novità di AURA mese per mese: tavole in PDF dai modelli BIM, Chat AI sui dati, obblighi di trasparenza e contratti pubblicati, catasto dell'ente e Identifica, prevenzione incendi, permessi per singolo utente, dichiarazioni di conflitto di interessi, Aggiungi contratto, Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
   Sezioni: Dicembre 2026 `#2026-12` · Novembre 2026 `#2026-11`
 - **Licenza** — https://aura.statocritico.it/licenza.html  
   AURA è software libero con licenza GNU AGPL v3 o successiva, con i termini aggiuntivi di attribuzione di atti-pa.
@@ -2302,8 +2350,8 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 Questo file è **generato** dal generatore del sito (`sito/_build/genera.py` con `sito/_build/genera_agenti.py`,
 nel repository https://github.com/StatoCritico/AURA) a ogni rigenerazione del sito, dalle stesse fonti delle pagine:
 
-- `sito/_build/dati/menu.json`: 15 voci, 132 schede, 195 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
-- le 41 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
+- `sito/_build/dati/menu.json`: 15 voci, 133 schede, 212 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
+- le 42 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
 - i testi fissi in `sito/_build/pagine/agenti/*.md` (identità, regole di dominio, assistente, installazione, limiti, glossario, regole per rispondere), scritti dalle schede tecniche delle funzioni (`sito/_build/dati/funzioni.md`) e dalle pagine del sito;
 - `CHANGELOG.md` (codice di AURA): data delle ultime novità;
 - `api/src/strumenti_mcp.py` (codice di AURA): strumenti del server MCP (14);

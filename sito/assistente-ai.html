@@ -11,9 +11,9 @@
 <link rel="canonical" href="https://aura.statocritico.it/assistente-ai.html">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Roboto-Regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=20261230">
-<script src="assets/avvio.js?v=20261230"></script>
-<script src="assets/main.js?v=20261230" defer></script>
+<link rel="stylesheet" href="assets/style.css?v=20261225">
+<script src="assets/avvio.js?v=20261225"></script>
+<script src="assets/main.js?v=20261225" defer></script>
 </head>
 <body class="interna">
 <a class="salta" href="#contenuto">Vai al contenuto principale</a>
@@ -88,6 +88,7 @@
 <li><strong>Dati esclusi</strong>: credenziali, codici fiscali, contatti dei conduttori, elenchi di referenti. I moduli dei RUP non ancora attivati non si interrogano.</li>
 <li><strong>Solo con il modello interno</strong>: se l'ente ha soltanto un modello esterno, la Chat AI resta spenta e lo dice. Con tutti e due usa sempre quello interno, qualunque sia la modalità di riservatezza.</li>
 <li><strong>Il modello deve saper chiamare le funzioni</strong> (tool calling). Con vLLM: <code>--enable-auto-tool-choice</code> e il <code>--tool-call-parser</code> del modello.</li>
+<li id="chat-ai-bim"><strong>Legge anche i <a href="guida/bim.html">modelli BIM</a></strong>, in sola lettura: quanti elementi ci sono e quanto misurano, la scheda di un elemento, segnalazioni e verifiche, serie di tavole. Per esempio «Quante porte ci sono per piano nella sede…?». Valgono i permessi delle schede di BIM. Sotto la risposta AURA scrive da sé modello, versione e data letti; un clic apre il visualizzatore con gli elementi evidenziati. Legge al massimo 10 modelli per volta e, se la sede non è chiara, la chiede.</li>
 <li>Nel Registro IA: «Chat AI (dati di AURA)», senza domande né risposte.</li>
 </ul>
 <div class="attenzione"><p><strong>Controlla i dati letti.</strong> Il modello può scegliere un filtro diverso da quello che intendevi: i filtri usati sono sotto la risposta.</p></div>
@@ -183,7 +184,7 @@
 <p>L'assistente specialistico stesso è un server MCP, nel suo contenitore (profilo <code>mcp</code>). Se è spento o non risponde, l'assistente usa il recupero interno e lo dice nella risposta.</p>
 <h3 id="mcp-bim">I modelli BIM</h3>
 <p>Il server <strong>BIM</strong> (contenitore <code>mcp-bim</code>, profilo <code>mcp</code>) fa leggere i modelli IFC: elenco dei modelli, ricerca degli elementi, scheda di un elemento, quantità, segnalazioni, esiti delle verifiche, giornale dei lavori e ontologia dell'ente. Con un modello interno si può chiedere, per esempio, quante porte REI ha un padiglione. Non modifica niente, non riporta nomi di persone e dà solo i valori scritti nei modelli. Nasce spento: si attiva in <a href="guida/archivi.html#server-mcp">Archivi → Server MCP</a>.</p>
-<div class="attenzione"><p><strong>Attenzione.</strong> Il server non sa chi sta chiedendo: vede <strong>tutti</strong> i modelli dell'ente, anche per chi non ha il permesso sulla voce BIM. Attivalo solo se va bene così.</p></div>
+<div class="attenzione"><p><strong>Attenzione.</strong> Il server non sa chi sta chiedendo: vede <strong>tutti</strong> i modelli dell'ente, anche per chi non ha il permesso sulla voce BIM. Attivalo solo se va bene così. La <a href="#chat-ai-bim">Chat AI</a> invece legge i modelli senza questo server e con i permessi del gruppo.</p></div>
 <h3 id="mcp-acdat">Gli ACDat collegati</h3>
 <p>Il server <strong>ACDat</strong> (contenitore <code>mcp-acdat</code>, profilo <code>mcp</code>) risponde sugli <a href="guida/bim.html#acdat">ambienti di condivisione dei dati</a> collegati: che cosa offrono, progetti associati, documenti presi o inviati, segnalazioni e conflitti. È in <strong>sola lettura</strong>: non prende, non invia e non cambia niente. Legge la copia in AURA dell'ultimo aggiornamento, non l'ACDat, e lo dice nella risposta. Per i documenti che AURA non ha ancora visto si usa <span class="tasto">Scegli nell'ACDat</span>.</p>
 <p>Nasce spento e, come quello dei modelli, vede tutti i collegamenti dell'ente senza i permessi del singolo utente.</p>

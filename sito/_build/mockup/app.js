@@ -25,7 +25,7 @@ const SCHEDE = {
     ['catasto', 'grid_on_outlined', 'Catasto'], ['visure', 'description_outlined', 'Visure'], ['rendicontazioni', 'request_quote_outlined', 'Rendicontazioni', 'nc']],
   affitti: [['quadro', 'dashboard_outlined', 'Quadro'], ['attive', 'key_outlined', 'Locazioni attive'], ['passive', 'meeting_room_outlined', 'Locazioni passive'], ['condomini', 'apartment_outlined', 'Spese condominiali'], ['reddito', 'real_estate_agent_outlined', 'Immobili da reddito'],
     ['aste', 'gavel_outlined', 'Aste'], ['scadenze', 'event_outlined', 'Scadenze'], ['indagini', 'manage_search_outlined', 'Indagini'], ['documenti', 'description_outlined', 'Documenti'], ['indici', 'percent_outlined', 'Indici']],
-  bim: [['sedi', 'apartment_outlined', 'Sedi'], ['modelli', 'view_in_ar_outlined', 'Modelli'], ['visualizzatore', '3d_rotation', 'Visualizzatore'], ['esplora', 'manage_search', 'Esplora'],
+  bim: [['sedi', 'apartment_outlined', 'Sedi'], ['modelli', 'view_in_ar_outlined', 'Modelli'], ['visualizzatore', '3d_rotation', 'Visualizzatore'], ['esplora', 'manage_search', 'Esplora'], ['tavole', 'architecture', 'Tavole'],
     ['verifica', 'rule_outlined', 'Verifica progetto'], ['cantiere', 'construction_outlined', 'Cantiere e BCF'], ['acdat', 'hub_outlined', 'ACDat'], ['configurazione', 'settings_outlined', 'Configurazione']],
   contratti: [['contratti', 'handshake_outlined', 'Contratti'], ['proposte', 'edit_note_outlined', 'Nuovi affidamenti'], ['tipi', 'category_outlined', 'Tipi di contratto'], ['codici', 'gavel_outlined', 'Codici'],
     ['tipi_ruolo', 'badge_outlined', 'Tipi di ruolo'], ['classificazioni', 'label_outline', 'Classificazioni'], ['categorie', 'view_list_outlined', 'Categorie'],

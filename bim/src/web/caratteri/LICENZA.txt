@@ -1,0 +1,5 @@
+Roboto, Copyright 2011 Google Inc., Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+Qui c'è un ESTRATTO dei caratteri di frontend/src/assets/fonts (lettere latine, punteggiatura e simboli del disegno), incorporato nei PDF
+delle tavole. Come si rifà (pyftsubset è di fonttools, serve solo per rifarli):
+  pyftsubset Roboto-Regular.ttf --unicodes=<elenco> --layout-features= --no-hinting --drop-tables+=GPOS,GSUB,GDEF --notdef-outline
+Gli stessi due file stanno in common/bim/dati/, per l'elenco degli elaborati preparato dal server.

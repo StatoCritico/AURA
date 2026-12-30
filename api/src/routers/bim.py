@@ -50,41 +50,23 @@ from web import ErroreApi, allegato, corpo, file_caricato, nessun_contenuto, par
 
 from common import percorsi
 from common.bim import archivio as A
+from common.bim import avvisi as AV
 from common.bim import bcf as BCF
+from common.bim import coordinamento as C
 from common.bim import esplora as E
+from common.bim import flussi as F
 from common.bim import georef as GEO
 from common.bim import giornale as G
+from common.bim import nuvole as N
+from common.bim import segnalazioni as SE
 from common.bim import verifiche as V
 from common.bim.cliente import ErroreBim, crea_cliente
-from common.bim.modelli import (
-    BOZZA,
-    CHIUSO,
-    DISCIPLINE,
-    ERRORE,
-    FASI,
-    IMPOSTAZIONI,
-    IN_CODA,
-    IN_CORSO,
-    PRONTO,
-    STATI_ESITO,
-    TIPI_VERIFICA,
-    BimCaricamento,
-    BimCommento,
-    BimEsitoStato,
-    BimGiornale,
-    BimGiornaleAllegato,
-    BimImpostazioni,
-    BimModello,
-    BimPosizione,
-    BimRicerca,
-    BimSegnalazione,
-    BimVerifica,
-    BimVersione,
-    BimVista,
-    adesso,  # fmt: skip
-    copia_stati,
-    impostazioni_ente,
-)
+from common.bim.modelli import (BOZZA, CHIUSO, DISCIPLINE, ERRORE, FASI, IMPOSTAZIONI, IN_CODA, IN_CORSO, PRONTO, STATI_ESITO,
+                                TIPI_VERIFICA, BimCaricamento, BimCommento, BimEsitoStato, BimGiornale, BimGiornaleAllegato,
+                                BimImpostazioni, BimModello, BimPosizione, BimRicerca, BimSegnalazione, BimVerifica, BimVersione, BimVista,
+                                adesso, copia_stati, impostazioni_ente)  # fmt: skip
+from common.bim.modelli_coordinamento import RICONTROLLO, BimMatrice, BimMatriceProva
+from common.bim.modelli_tavole import BimSerie, BimTavola
 from common.dati_ente import scrittura
 from common.dati_ente.modelli import Ambito, Comune, Contratto, Padiglione, Sede
 from common.documenti import DocumentiError
@@ -143,6 +125,14 @@ async def _base(scrittura_: bool = False) -> Path:
     base = await percorsi.percorso_ente(db(), ente_id(), "bim")
     await asyncio.to_thread(A.pronta, percorsi.radice(), base, scrittura_)
     return base
+
+
+async def _libera() -> None:
+    """Nessuna transazione aperta prima di un lavoro lungo sui file: anche una che ha solo letto tiene occupate le tabelle e ferma una
+    migrazione (e, dietro di lei, tutte le altre richieste). Gli oggetti già letti restano usabili."""
+    await db().commit()
+    if (dbn := db_dati_ente()) is not None:
+        await dbn.commit()
 
 
 async def _aggiungi_numerata(o, campo: str, *del_gruppo) -> None:
@@ -239,7 +229,8 @@ async def sedi():
 
 def _versione_out(v: BimVersione) -> dict[str, Any]:
     return {c: _iso(getattr(v, c)) for c in ("id", "modello_id", "numero", "nome_file", "sha256", "dimensione", "stato", "errore",
-                                             "schema_ifc", "statistiche", "componenti", "creato_da", "creato_il", "convertito_il")}  # fmt: skip
+                                             "schema_ifc", "statistiche", "componenti", "nota", "nota_da", "nota_il", "creato_da", "creato_il",
+                                             "convertito_il")}  # fmt: skip
 
 
 async def _modelli_out(modelli: list[BimModello]) -> list[dict[str, Any]]:
@@ -248,6 +239,10 @@ async def _modelli_out(modelli: list[BimModello]) -> list[dict[str, Any]]:
         for v in (await db().scalars(select(BimVersione).where(BimVersione.modello_id.in_([m.id for m in modelli]))
                                      .order_by(BimVersione.numero.desc()))).all():  # fmt: skip
             versioni.setdefault(v.modello_id, []).append(_versione_out(v))
+    approvazioni = await F.stati(db(), ente_id(), "versione", [v["id"] for x in versioni.values() for v in x])
+    for x in versioni.values():
+        for v in x:
+            v["approvazione"] = approvazioni[v["id"]]
     sedi_ = await _righe(Sede, {m.sede_id for m in modelli if m.sede_id})
     padiglioni = await _righe(Padiglione, {m.padiglione_id for m in modelli if m.padiglione_id})
     contratti = await _righe(Contratto, {m.contratto_id for m in modelli if m.contratto_id})
@@ -365,14 +360,17 @@ async def elimina_modello(id_: str):
 
 
 class CaricamentoIn(BaseModel):
+    tipo: Literal["ifc", "nuvola"] = "ifc"  # nuvola: rilievi (bim_nuvole.py), con altri formati e altri limiti
     nome: Titolo
     dimensione: int = Field(gt=0)
     sha256: str | None = Field(default=None, pattern=r"^[0-9a-fA-F]{64}$")
 
     @field_validator("nome")
     @classmethod
-    def _estensione(cls, v: str) -> str:
+    def _estensione(cls, v: str, info) -> str:
         v = PurePosixPath(v.replace("\\", "/")).name
+        if info.data.get("tipo") == "nuvola":
+            return v  # lo controlla N.controlla_arrivo, che dice anche la conversione da fare
         if not v.lower().endswith(A.ESTENSIONI):
             raise ValueError("servono file .ifc o .ifczip")
         return v
@@ -393,7 +391,7 @@ async def nuovo_caricamento():
     dati = corpo(CaricamentoIn)
     imp = await impostazioni_ente(db(), ente_id())
     massimo = imp["dimensione_massima_mb"] * 1024 * 1024
-    if dati.dimensione > massimo:
+    if dati.tipo == "ifc" and dati.dimensione > massimo:
         raise ErroreApi(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, f"File troppo grande: massimo {imp['dimensione_massima_mb']} MB "
                                                                 "(si cambia in BIM → Configurazione → Cartelle)")
     base = await _base(True)
@@ -407,7 +405,10 @@ async def nuovo_caricamento():
         raise ErroreApi(HTTPStatus.CONFLICT, f"Ci sono già {MAX_CARICAMENTI} caricamenti aperti: finirli o annullarli")
     # il file si copia una volta nell'archivio: serve il doppio dello spazio, contando quelli già promessi agli altri
     promessi = sum(c.dimensione for c in miei)
-    await asyncio.to_thread(A.controlla_spazio, base, dati.dimensione * 2 + promessi)
+    if dati.tipo == "nuvola":  # non si copia: si sposta
+        await N.controlla_arrivo(db(), ente_id(), base, dati.nome, dati.dimensione, promessi)
+    else:
+        await asyncio.to_thread(A.controlla_spazio, base, dati.dimensione * 2 + promessi)
     pezzo = min(A.PEZZO, impostazioni().upload_max_mb * 1024 * 1024)
     c = BimCaricamento(id=str(uuid.uuid4()), ente_id=ente_id(), nome=dati.nome, dimensione=dati.dimensione, pezzo=pezzo,
                        sha256=dati.sha256.lower() if dati.sha256 else None, creato_da=utente().username, attivita_il=adesso())  # fmt: skip
@@ -434,7 +435,9 @@ async def carica_pezzo(id_: str, n: int):
     c = await _caricamento(id_)
     if c.stato != "aperto":
         raise ErroreApi(HTTPStatus.CONFLICT, "Il caricamento è già in uso")
-    byte = await asyncio.to_thread(A.scrivi_pezzo, await _base(True), c.id, n, c.dimensione, c.pezzo, request.stream)
+    base = await _base(True)
+    await _libera()
+    byte = await asyncio.to_thread(A.scrivi_pezzo, base, c.id, n, c.dimensione, c.pezzo, request.stream)
     c.attivita_il = adesso()
     await db().commit()
     return {"n": n, "byte": byte}
@@ -463,6 +466,7 @@ async def sfoglia_archivio():
 class VersioneIn(BaseModel):
     caricamento_id: str | None = None
     percorso: str | None = Field(default=None, max_length=1000)
+    nota: Annotated[Testo, Field(max_length=5000)] | None = None  # che cosa cambia rispetto alla versione precedente
 
 
 @bp.post("/modelli/<id_>/versioni")
@@ -491,7 +495,7 @@ async def nuova_versione(id_: str):
         if not nome.lower().endswith(A.ESTENSIONI) or not await asyncio.to_thread(sorgente.is_file):
             raise ErroreApi(HTTPStatus.NOT_FOUND, "File IFC non trovato nell'archivio")
     try:
-        v = await _registra_versione(m, base, sorgente, nome, atteso, massimo)
+        v = await _registra_versione(m, base, sorgente, nome, atteso, massimo, dati.nota or None)
     except BaseException:
         if c is not None:  # si può riprovare o annullare
             await db().rollback()
@@ -505,11 +509,12 @@ async def nuova_versione(id_: str):
     return _versione_out(v), HTTPStatus.CREATED
 
 
-async def _registra_versione(m: BimModello, base: Path, sorgente: Path, nome: str, atteso: str | None, massimo: int) -> BimVersione:
+async def _registra_versione(m: BimModello, base: Path, sorgente: Path, nome: str, atteso: str | None, massimo: int, nota: str | None = None) -> BimVersione:
     """Prima la copia del file (può durare, senza tenere bloccato il database), poi numero, cartella definitiva e riga."""
     sede = (await _righe(Sede, {m.sede_id} if m.sede_id else set())).get(m.sede_id)
     codice = sede.codice if sede else None
     dove = A.cartella_arrivo(codice, m.id)
+    await _libera()
     try:
         sha, dimensione = await asyncio.to_thread(A.deposita, base, sorgente, dove, massimo, atteso)
         uguale = await db().scalar(select(BimVersione.numero).where(
@@ -517,7 +522,8 @@ async def _registra_versione(m: BimModello, base: Path, sorgente: Path, nome: st
         if uguale is not None:
             raise ErroreApi(HTTPStatus.CONFLICT, f"Questo file è già la versione {uguale} del modello")
         v = BimVersione(id=str(uuid.uuid4()), ente_id=ente_id(), modello_id=m.id, nome_file=str(Path(nome).with_suffix(".ifc"))[-255:],
-                        sha256=sha, dimensione=dimensione, stato=IN_CODA, cartella=dove, creato_da=utente().username, creato_il=adesso())  # fmt: skip
+                        sha256=sha, dimensione=dimensione, stato=IN_CODA, cartella=dove, creato_da=utente().username, creato_il=adesso(),
+                        **({"nota": nota, "nota_da": utente().username, "nota_il": adesso()} if nota else {}))  # fmt: skip
         await _aggiungi_numerata(v, "numero", BimVersione.modello_id == m.id)
         v.cartella = A.cartella_versione(codice, m.id, v.numero)
         await asyncio.to_thread(A.sposta, base, dove, v.cartella)
@@ -604,6 +610,7 @@ async def campi_versione(id_: str):
     """Classi, piani, materiali, proprietà e quantità presenti: per comporre i filtri di Esplora."""
     v = await _versione(id_, pronta=True)
     percorso = await _file_versione(v, A.INDICE)
+    await _libera()
     return await asyncio.to_thread(lambda: E.campi(_indici().elementi(percorso)))
 
 
@@ -865,6 +872,7 @@ async def _sorgenti(ids: list[str]) -> tuple[list[tuple[str, Path]], dict[str, s
         v = await _versione(id_, pronta=True)
         titoli[v.id] = f"{(await _modello(v.modello_id)).titolo} (v{v.numero})"
         sorgenti.append((v.id, await _file_versione(v, A.INDICE)))
+    await _libera()
     return sorgenti, titoli
 
 
@@ -896,13 +904,23 @@ async def esporta_ricerca():
 # --- segnalazioni BCF ---------------------------------------------------------------------------------------
 
 
+class SegnoTavola(BaseModel):
+    """Il punto di una tavola (progettazione/aura_bim_2.md): x e y in millimetri di carta."""
+
+    tavola_id: Annotated[str, Field(min_length=1, max_length=36)]
+    x: float = Field(allow_inf_nan=False)
+    y: float = Field(allow_inf_nan=False)
+
+
 class SegnalazioneIn(BaseModel):
     titolo: Annotated[Testo, Field(min_length=1, max_length=500)]
     descrizione: Annotated[Testo, Field(max_length=20_000)] | None = None
     tipo: Annotated[Testo, Field(min_length=1, max_length=100)] = BCF.TIPO
     stato: Annotated[Testo, Field(min_length=1, max_length=100)] = BCF.STATO
     priorita: Annotated[Testo, Field(max_length=100)] | None = None
-    assegnato_a: Annotated[Testo, Field(max_length=255)] | None = None
+    assegnato_a: Annotated[Testo, Field(max_length=255)] | None = None  # un nome qualunque, se non è un utente di AURA
+    assegnato_id: Annotated[str, Field(max_length=36)] | None = None  # utente di AURA: assegnato_a diventa il suo nome
+    tavola: SegnoTavola | None = None
     scadenza: date | None = None
     etichette: list[Annotated[Testo, Field(min_length=1, max_length=100)]] = Field(default_factory=list, max_length=50)
     sede_id: Id | None = None
@@ -934,7 +952,7 @@ def _viste_testo(viste: list[dict[str, Any]]) -> str | None:
 
 
 _CAMPI_SEGNALAZIONE = ("id", "guid", "numero", "sede_id", "contratto_id", "titolo", "descrizione", "tipo", "stato", "priorita", "assegnato_a",
-                       "scadenza", "etichette", "versioni", "origine", "creato_da", "creato_il", "modificato_da", "aggiornato_il")  # fmt: skip
+                       "assegnato_id", "tavola", "scadenza", "etichette", "versioni", "origine", "creato_da", "creato_il", "modificato_da", "aggiornato_il")  # fmt: skip
 
 
 def _segnalazione_out(s: BimSegnalazione, commenti: int = 0) -> dict[str, Any]:
@@ -965,22 +983,30 @@ async def _commenti(ids: list[str]) -> dict[str, list[BimCommento]]:
 async def _segnalazione_intera(s: BimSegnalazione) -> dict[str, Any]:
     commenti = (await _commenti([s.id])).get(s.id, [])
     c = (await _righe(Contratto, {s.contratto_id} if s.contratto_id else set())).get(s.contratto_id)
-    return {**_segnalazione_out(s), "contratto": (c.codice or c.titolo) if c else None, "commenti": [_commento_out(c) for c in commenti], "viste": _viste(s.viste), "extra": s.extra or {}}
+    sede = (await _righe(Sede, {s.sede_id} if s.sede_id else set())).get(s.sede_id)
+    return {**_segnalazione_out(s), **await F.corredo(db(), s.id), "sede": {"id": sede.id, "codice": sede.codice, "nome": sede.denominazione} if sede else None,
+            "contratto": (c.codice or c.titolo) if c else None, "commenti": [_commento_out(c) for c in commenti], "viste": _viste(s.viste), "extra": s.extra or {}}
 
 
-async def _controlla_segnalazione(dati: dict[str, Any]) -> None:
+async def _controlla_segnalazione(dati: dict[str, Any], prima: BimSegnalazione | None = None) -> None:
     await _leggi_dati(Sede, dati.get("sede_id"), "Sede")
     await _leggi_dati(Contratto, dati.get("contratto_id"), "Contratto")
     ids = set(dati.get("versioni") or [])
     if ids and await db().scalar(select(func.count()).select_from(BimVersione).where(BimVersione.id.in_(ids), BimVersione.ente_id == ente_id())) != len(ids):
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Versione di un modello inesistente")
+    if (segno := dati.get("tavola")) and (prima is None or segno["tavola_id"] != (prima.tavola or {}).get("tavola_id")):
+        if await db().scalar(select(BimTavola.id).join(BimSerie, BimSerie.id == BimTavola.serie_id).where(
+                BimTavola.id == segno["tavola_id"], BimTavola.ente_id == ente_id(), BimTavola.eliminato_il.is_(None), BimSerie.eliminato_il.is_(None))) is None:  # fmt: skip
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "La tavola della segnalazione non c'è più")
+    if (scelto := dati.get("assegnato_id")) and (prima is None or scelto != prima.assegnato_id):
+        if (u := await F.utente_attivo(db(), ente_id(), scelto)) is None:
+            raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "La persona scelta non è un utente attivo di AURA")
+        dati["assegnato_a"] = F.nome(u)[:255]
 
 
 async def _nuova_segnalazione(origine: str, **campi) -> BimSegnalazione:
-    s = BimSegnalazione(id=str(uuid.uuid4()), ente_id=ente_id(), origine=origine, **{
-        "guid": str(uuid.uuid4()), "creato_da": utente().username, "creato_il": adesso(), "tipo": BCF.TIPO, "stato": BCF.STATO, **campi})  # fmt: skip
-    await _aggiungi_numerata(s, "numero", BimSegnalazione.ente_id == ente_id())
-    return s
+    """Numero, avvisi e storico come quelle create dal worker (common/bim/segnalazioni.py)."""
+    return await SE.crea(db(), ente_id=ente_id(), origine=origine, autore=utente(), **campi)
 
 
 def _filtra_segnalazioni():
@@ -988,9 +1014,11 @@ def _filtra_segnalazioni():
     for campo in ("sede_id", "contratto_id"):
         if (n := request.args.get(campo, type=int)) is not None:
             q = q.where(getattr(BimSegnalazione, campo) == n)
-    for campo in ("stato", "tipo", "priorita", "assegnato_a", "origine"):
+    for campo in ("stato", "tipo", "priorita", "assegnato_a", "assegnato_id", "origine"):
         if testo := (request.args.get(campo) or "").strip():
             q = q.where(getattr(BimSegnalazione, campo) == testo)
+    if tavola := (request.args.get("tavola_id") or "").strip():
+        q = q.where(BimSegnalazione.tavola["tavola_id"].as_string() == tavola)
     if testo := (request.args.get("q") or "").strip():
         p = "%" + re.sub(r"([%_\\])", r"\\\1", testo) + "%"
         q = q.where(or_(BimSegnalazione.titolo.ilike(p, escape="\\"), BimSegnalazione.descrizione.ilike(p, escape="\\")))
@@ -1031,12 +1059,15 @@ async def leggi_segnalazione(id_: str):
 async def modifica_segnalazione(id_: str):
     s = await _segnalazione(id_)
     dati = corpo(SegnalazioneModifica).model_dump(exclude_unset=True)
-    await _controlla_segnalazione(dati)
+    await _controlla_segnalazione(dati, s)
+    assegnato_prima, stato_prima = s.assegnato_id, s.stato
     if "viste" in dati:
         dati["viste"] = _viste_testo([BCF.normalizza_vista(v) for v in dati["viste"]])
     _cambi(s, dati)
     s.modificato_da, s.aggiornato_il = utente().username, adesso()
     audit(db(), utente(), "bim_segnalazione", s.id, "MODIFICA", {k: _iso(v) for k, v in dati.items() if k != "viste"})
+    await db().flush()  # qui si scrive lo storico (common/bim/modelli_flussi.py)
+    await AV.segnalazione_cambiata(db(), s, utente(), assegnato_prima=assegnato_prima, stato_prima=stato_prima)
     await db().commit()
     return await _segnalazione_intera(s)
 
@@ -1062,6 +1093,7 @@ async def commenta(id_: str):
     c = BimCommento(segnalazione_id=s.id, guid=str(uuid.uuid4()), testo=dati.testo, vista_guid=vista, autore=utente().username, data=adesso())
     db().add(c)
     s.modificato_da, s.aggiornato_il = utente().username, adesso()
+    await AV.commentata(db(), s, c, utente())
     await db().commit()
     return _commento_out(c), HTTPStatus.CREATED
 
@@ -1097,6 +1129,8 @@ async def importa_bcf():
             nuovi, esito = t["commenti"], "create"
         else:
             esito = "invariate"
+            if automazione := (s.extra or {}).get(SE.AUTOMAZIONE):  # nel file non c'è: chi segue l'automazione resta avvisato
+                campi["extra"] = {**(campi["extra"] or {}), SE.AUTOMAZIONE: automazione}
             ultima = t["modificato_il"] or t["creato_il"]
             if s.eliminato_il is not None:  # torna con il file
                 s.eliminato_il, esito = None, "aggiornate"
@@ -1180,7 +1214,13 @@ async def _verifica(id_: str, esiti: bool = False) -> BimVerifica:
 @bp.get("/verifiche")
 @_voce("mostra", "verifica")
 async def elenco_verifiche():
-    q = select(BimVerifica).where(BimVerifica.ente_id == ente_id(), BimVerifica.eliminato_il.is_(None))
+    """Senza i ricontrolli, e senza quelle delle matrici (hanno la loro pagina) salvo ?matrici=1."""
+    q = select(BimVerifica).where(BimVerifica.ente_id == ente_id(), BimVerifica.eliminato_il.is_(None), BimVerifica.tipo != RICONTROLLO)
+    if request.args.get("matrici") not in ("1", "true"):
+        q = q.where(BimVerifica.id.not_in(select(BimMatriceProva.verifica_id)))
+    else:  # titolo e filtri di una matrice personale li vede solo chi l'ha fatta
+        q = q.where(BimVerifica.id.not_in(select(BimMatriceProva.verifica_id).join(BimMatrice, BimMatrice.id == BimMatriceProva.matrice_id).where(
+            BimMatrice.condivisa.is_(False), BimMatrice.creato_da != utente().username)))  # fmt: skip
     if (sede := request.args.get("sede_id", type=int)) is not None:
         q = q.where(BimVerifica.sede_id == sede)
     if tipo := request.args.get("tipo"):
@@ -1202,6 +1242,10 @@ async def nuova_verifica():
                     parametri=dati.parametri, creato_da=utente().username, creato_il=adesso())  # fmt: skip
     if dati.tipo == "clash":
         v.parametri = V.parametri_clash(dati.parametri, versioni)
+        for nuova, vecchia in (v.parametri.get("cambiate_da") or {}).items():
+            prima, dopo = await _versione(vecchia, pronta=True), await _versione(nuova)
+            if prima.modello_id != dopo.modello_id:
+                raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "La versione precedente deve essere dello stesso modello")
     elif dati.tipo == "confronto" and len(versioni) != 2:
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Il confronto è fra due versioni diverse: prima quella vecchia, poi la nuova")
     precedente = await _verifica(dati.riprende, esiti=True) if dati.riprende else None
@@ -1225,8 +1269,14 @@ async def nuova_verifica():
     return _verifica_out(v), HTTPStatus.CREATED
 
 
-async def _stati(id_: str) -> dict[str, BimEsitoStato]:
-    return {s.chiave: s for s in (await db().scalars(select(BimEsitoStato).where(BimEsitoStato.verifica_id == id_))).all()}
+async def _stati(id_: str, blocca: bool = False) -> dict[str, BimEsitoStato]:
+    """[blocca]: per scriverli. Chi cambia gli esiti di una verifica lo fa uno alla volta: due richieste insieme non creano due
+    segnalazioni per lo stesso esito."""
+    q = select(BimEsitoStato).where(BimEsitoStato.verifica_id == id_)
+    if blocca:
+        await db().execute(select(BimVerifica.id).where(BimVerifica.id == id_).with_for_update())
+        q = q.with_for_update().execution_options(populate_existing=True)
+    return {s.chiave: s for s in (await db().scalars(q)).all()}
 
 
 def _esito_out(e: dict[str, Any], s: BimEsitoStato | None, versioni: list[str]) -> dict[str, Any]:
@@ -1285,7 +1335,7 @@ async def stato_esito(id_: str, chiave: str):
     v = await _verifica(id_, esiti=True)
     esito = (await _esiti_scelti(v, [chiave]))[chiave]
     dati = corpo(EsitoIn)
-    s = await db().get(BimEsitoStato, (v.id, chiave))
+    s = (await _stati(v.id, blocca=True)).get(chiave)
     if s is None:
         s = BimEsitoStato(verifica_id=v.id, chiave=chiave)
         db().add(s)
@@ -1296,8 +1346,16 @@ async def stato_esito(id_: str, chiave: str):
     return _esito_out(esito, s, v.versioni)
 
 
+class GruppoEsitiIn(BaseModel):
+    titolo: Titolo
+    chiavi: list[str] = Field(min_length=1, max_length=5000)
+
+
 class ChiaviIn(BaseModel):
-    chiavi: list[str] = Field(min_length=1, max_length=200)
+    """Una segnalazione per ognuna delle [chiavi] oppure una per ognuno dei [gruppi]."""
+
+    chiavi: list[str] = Field(default_factory=list, max_length=200)
+    gruppi: list[GruppoEsitiIn] = Field(default_factory=list, max_length=200)
     contratto_id: Id | None = None
     assegnato_a: Annotated[Testo, Field(max_length=255)] | None = None
     priorita: Annotated[Testo, Field(max_length=100)] | None = None
@@ -1306,27 +1364,40 @@ class ChiaviIn(BaseModel):
 @bp.post("/verifiche/<id_>/segnalazioni")
 @_voce("usa", "verifica")
 async def segnala_esiti(id_: str):
-    """Una segnalazione per esito, con la vista BCF sugli elementi. Un esito già segnalato non si ripete."""
+    """Una segnalazione per esito (o per gruppo di interferenze), con la vista BCF sugli elementi. Un esito già segnalato non si
+    ripete; tutti gli esiti di un gruppo restano legati alla sua segnalazione."""
     dati = corpo(ChiaviIn)
+    if bool(dati.chiavi) == bool(dati.gruppi):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Indicare chiavi oppure gruppi")
     v = await _verifica(id_, esiti=True)
     await _leggi_dati(Contratto, dati.contratto_id, "Contratto")
-    scelti = await _esiti_scelti(v, list(dict.fromkeys(dati.chiavi)))
-    stati = await _stati(v.id)
+    if dati.gruppi and v.tipo != "clash":
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Si raggruppano solo le interferenze")
+    gruppi = [(g.titolo, list(dict.fromkeys(g.chiavi))) for g in dati.gruppi] or [(None, [c]) for c in dict.fromkeys(dati.chiavi)]
+    scelti = await _esiti_scelti(v, list(dict.fromkeys(c for _, chiavi in gruppi for c in chiavi)))
+    stati = await _stati(v.id, blocca=True)
     create, presenti = [], []
-    for chiave, e in scelti.items():
-        s = stati.get(chiave)
-        if s is not None and s.segnalazione_id:
-            presenti.append({"chiave": chiave, "id": s.segnalazione_id})
+    for titolo, chiavi in gruppi:
+        libere = []
+        for chiave in chiavi:
+            s = stati.get(chiave)
+            if s is not None and s.segnalazione_id:
+                presenti.append({"chiave": chiave, "id": s.segnalazione_id})
+            else:
+                libere.append(chiave)
+        if not libere:
             continue
-        campi = V.segnalazione(e, v.tipo, v.titolo)
+        esiti = [scelti[c] for c in libere]
+        campi = V.segnalazione(esiti[0], v.tipo, v.titolo) if titolo is None else C.segnalazione_gruppo(titolo, esiti, v.titolo)
         nuova = await _nuova_segnalazione(
             v.tipo if v.tipo in ("clash", "ids") else "utente", **{**campi, "viste": _viste_testo(campi["viste"])}, sede_id=v.sede_id,
             contratto_id=dati.contratto_id, assegnato_a=dati.assegnato_a, priorita=dati.priorita, versioni=v.versioni, etichette=[v.titolo[:100]])  # fmt: skip
-        if s is None:
-            s = BimEsitoStato(verifica_id=v.id, chiave=chiave, stato="nuovo")
-            db().add(s)
-        s.segnalazione_id, s.modificato_da = nuova.id, utente().username
-        create.append({"chiave": chiave, "id": nuova.id, "numero": nuova.numero})
+        for chiave in libere:
+            if (s := stati.get(chiave)) is None:
+                s = stati[chiave] = BimEsitoStato(verifica_id=v.id, chiave=chiave, stato="nuovo")
+                db().add(s)
+            s.segnalazione_id, s.modificato_da = nuova.id, utente().username
+        create.append({"chiave": libere[0], "id": nuova.id, "numero": nuova.numero, **({} if titolo is None else {"titolo": titolo, "chiavi": libere})})
     audit(db(), utente(), "bim_verifica", v.id, "SEGNALAZIONI", {"create": len(create)})
     await db().commit()
     return {"create": create, "gia_presenti": presenti}, HTTPStatus.CREATED
@@ -1746,7 +1817,7 @@ async def configurazione():
 @_voce("usa", "configurazione")
 async def salva_configurazione():
     dati = corpo(ImpostazioniIn).model_dump(exclude_none=True)
-    riga = await db().get(BimImpostazioni, ente_id())
+    riga = await db().get(BimImpostazioni, ente_id(), with_for_update=True)
     if riga is None:
         riga = BimImpostazioni(ente_id=ente_id(), dati={})
         db().add(riga)

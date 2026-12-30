@@ -81,6 +81,7 @@ const vociMenu = <VocePermessi>[
   VocePermessi('bim.modelli', 'Modelli', 'bim'),
   VocePermessi('bim.visualizzatore', 'Visualizzatore', 'bim'),
   VocePermessi('bim.esplora', 'Esplora', 'bim'),
+  VocePermessi('bim.tavole', 'Tavole', 'bim'),
   VocePermessi('bim.verifica', 'Verifica progetto', 'bim'),
   VocePermessi('bim.cantiere', 'Cantiere e BCF', 'bim'),
   VocePermessi('bim.acdat', 'ACDat', 'bim'),

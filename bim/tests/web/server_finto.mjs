@@ -92,7 +92,8 @@ function prova(e, f, piani) {
   }
 }
 
-export async function avvia(porta = 8790, altri = []) {
+/** [gestore](req, res, pezzi): risposte in più per le prove di una parte sola; true se ha risposto. */
+export async function avvia(porta = 8790, altri = [], gestore = null) {
   const versioni = new Map();
   const aggiungi = (id, titolo, disciplina, ifc) => versioni.set(id, { id, titolo, disciplina, cartella: converti(ifc) });
   const m = (n) => path.join(qui, 'modelli', `${n}.ifc`);
@@ -118,12 +119,15 @@ export async function avvia(porta = 8790, altri = []) {
   });
   const { riepilogo, ...cambi } = confronta(indice(V1), indice(V2));
   const stato = {
-    viste: [], ricerche: [],
+    viste: [], ricerche: [], lenti: [],
     verifiche: [
       { id: 'clash-1', tipo: 'clash', titolo: 'Impianti contro edificio', stato: 'pronto', versioni: [V1, IMP], riepilogo: { ...clash.riepilogo, incerte: 2 }, esiti: clash.esiti, creato_il: '2026-12-24T08:00:00Z' },
       { id: 'confronto-1', tipo: 'confronto', titolo: 'Edificio: v1 e v2', stato: 'pronto', versioni: [V1, V2], riepilogo,
         esiti: Object.entries({ aggiunti: 'aggiunto', tolti: 'tolto', modificati: 'modificato' }).flatMap(([k, tipo]) => cambi[k].map(({ modifiche, ...x }) => ({ chiave: `${tipo}.${x.guid}`, tipo, versione: tipo === 'tolto' ? V1 : V2, stato: 'nuovo', ...x, campi: modifiche }))), creato_il: '2026-12-24T08:10:00Z' },
     ],
+    serie: [{ id: 'serie-1', codice: 'PE', titolo: 'Architettonico', sede_id: 1 }], tavole: [], segnalazioni: [], orologio: 1, guasto: false,
+    cartigli: [{ id: 'aura', nome: 'Cartiglio di AURA', dati: { id: 'aura', nome: 'Cartiglio di AURA', larga: 120, alta: 30, linee: [], testi: [], logo: null, revisioni: null,
+      campi: [{ chiave: 'titolo', etichetta: 'Titolo', x: 118, y: 20, larga: 110, alto: 3 }, { chiave: 'progettista', etichetta: 'Progettista', x: 118, y: 5, larga: 50, alto: 2.2 }] } }],
     richieste: [], violazioni: [],
     // GET /bim/contesto: sede senza coordinate con `sede: null`
     sede: { id: 1, nome: 'Sede di prova', lat: LAT, lon: LON }, posizione: null,
@@ -165,6 +169,7 @@ export async function avvia(porta = 8790, altri = []) {
       const pezzi = p.slice(12).split('/').filter(Boolean);
       stato.richieste.push(`${req.method} ${p}`);
       if (!/(^|; )sessione=prova/.test(req.headers.cookie ?? '')) return json(res, { detail: 'Non autenticato' }, 401);
+      if (gestore && await gestore(req, res, pezzi)) return;
       const [voce, id, cosa] = pezzi;
       if (voce === 'versioni') {
         const v = versioni.get(id);
@@ -172,7 +177,62 @@ export async function avvia(porta = 8790, altri = []) {
         const f = path.join(v.cartella, cosa === 'frag' ? 'modello.frag' : 'indice.json');
         return res.writeHead(200, { 'Content-Type': cosa === 'frag' ? 'application/octet-stream' : 'application/json', 'Content-Length': fs.statSync(f).size }).end(fs.readFileSync(f));
       }
-      if (voce === 'viste' || voce === 'ricerche' || voce === 'verifiche') {
+      // archivio degli IDS: l'XML, come lo serve AURA, e la messa in coda sul server
+      if (voce === 'ids' && !id) return json(res, [{ id: 'ids-1', titolo: 'Requisiti di prova', numero: 3, specifiche: 4 }, { id: 'ids-2', titolo: 'Tutte le condizioni', numero: 1, specifiche: 33 }]);
+      if (voce === 'ids' && cosa === 'xml') return res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }).end(fs.readFileSync(path.join(qui, id === 'ids-1' ? 'requisiti.ids' : '../ids/condizioni.ids')));
+      if (voce === 'ids' && id === 'esegui') { stato.idsSulServer = await corpo(req); return json(res, { verifiche: ['v-ids'] }, 202); }
+      // spazio carta: tavole, cartigli, lenti e segnalazioni come nel contratto
+      if (voce === 'tavole') {
+        const [, a, b, c] = pezzi;
+        const breve = ({ foglio, ...t }) => t;
+        const intera = (t) => ({ ...t, contorno: { cartiglio: stato.cartigli[0].dati, valori: { titolo: t.titolo, numero: t.numero }, revisioni: [] } });
+        if (a === 'cartigli') return json(res, stato.cartigli);
+        if (a === 'serie') {
+          if (!b && req.method === 'GET') return json(res, stato.serie);
+          if (!b) { const s = { id: randomUUID(), codice: null, ...(await corpo(req)) }; stato.serie.push(s); return json(res, s, 201); }
+          if (c === 'tavole' && req.method === 'GET') return json(res, stato.tavole.filter((t) => t.serie_id === b).map(breve));
+          const d = await corpo(req);
+          const t = { id: randomUUID(), serie_id: b, numero: `A-${101 + stato.tavole.length}`, aggiornato_il: String(++stato.orologio),
+            foglio: { formato: 1, carta: { nome: 'A3', larga: 420, alta: 297, margini: { sinistra: 20, destra: 10, alto: 10, basso: 10 } }, cartiglio: null, campi: {}, finestre: [], annotazioni: [] }, ...d };
+          stato.tavole.push(t);
+          return json(res, intera(t), 201);
+        }
+        const t = stato.tavole.find((x) => x.id === a);
+        if (!t) return json(res, { detail: 'Tavola non trovata' }, 404);
+        if (req.method === 'PATCH') {
+          const { aggiornato_il, ...d } = await corpo(req);
+          if (stato.guasto) return json(res, { detail: 'Archivio non raggiungibile' }, 503);
+          if (aggiornato_il !== t.aggiornato_il) return json(res, { detail: 'La tavola è stata modificata da un altro' }, 409);
+          Object.assign(t, d, { aggiornato_il: String(++stato.orologio) });
+        }
+        return json(res, intera(t));
+      }
+      if (voce === 'segnalazioni') {
+        if (req.method === 'GET') return json(res, stato.segnalazioni.filter((s) => s.tavola?.tavola_id === u.searchParams.get('tavola_id')));
+        const s = { id: randomUUID(), numero: stato.segnalazioni.length + 1, stato: 'Aperta', ...(await corpo(req)) };
+        stato.segnalazioni.push(s);
+        return json(res, s, 201);
+      }
+      if (voce === 'verifiche' && cosa === 'gruppi') { // il raggruppamento vero è common/bim/raggruppa.py
+        const per = new Map();
+        for (const e of stato.verifiche.find((x) => x.id === id).esiti) per.set(e.a.guid, [...(per.get(e.a.guid) ?? []), e]);
+        return json(res, { criterio: u.searchParams.get('criterio'), gruppi: [...per.values()].sort((a, b) => b.length - a.length).map((x) => ({
+          id: x[0].a.guid, titolo: `${x[0].a.classe} ${x[0].a.nome}`, elemento: x[0].a, conteggio: x.length, chiavi: x.map((e) => e.chiave), peggiore_mm: Math.min(...x.map((e) => e.distanza_mm)) })) });
+      }
+      if (voce === 'elementi' && cosa === 'storia') {
+        // le forme di api/src/routers/bim_flussi.py; il contenuto è inventato (lo provano i test dell'API)
+        const v = (numero, nota) => ({ id: `v${numero}`, numero, creato_il: `2026-12-0${numero}T09:00:00`, creato_da: 'tecnico', nota });
+        const vecchie = u.searchParams.has('prima_di');
+        const r = (versione, esito, da_versione, campi = [], altro = {}) => ({ versione, esito, da_versione, campi, elemento: null, ...altro });
+        return json(res, { guid: decodeURIComponent(id), modello: { id: 'm', titolo: 'Edificio di prova' }, trovato: true, altre_prima_di: vecchie ? null : 3,
+          righe: vecchie ? [r(v(2), 'aggiunto', 1), r(v(1), 'assente', null)] : [
+            r(v(5, 'Spostati i tramezzi'), 'modificato', 3, [{ campo: 'nome', prima: 'Muro', dopo: 'Muro nuovo' }, { campo: 'box', prima: [0], dopo: [1] },
+              { campo: 'pset.Pset_WallCommon.IsExternal', prima: true, dopo: false }]),
+            r(v(4), 'non_letta', 3, [], { motivo: 'La versione non è stata convertita' }), r(v(3), 'invariato', 2)] });
+      }
+      if (voce === 'viste' || voce === 'ricerche' || voce === 'verifiche' || voce === 'lenti') {
+        if (id && !stato[voce].some((x) => x.id === id)) return json(res, { detail: 'Non trovato' }, 404);
+        if (req.method === 'PATCH') return json(res, Object.assign(stato[voce].find((x) => x.id === id), await corpo(req)));
         // il worker finto: una ricerca di interferenze finisce al terzo sguardo, con gli esiti veri di V1 e IMP
         if (req.method === 'GET' && voce === 'verifiche' && !id) {
           for (const x of stato.verifiche) {
@@ -182,7 +242,7 @@ export async function avvia(porta = 8790, altri = []) {
         }
         if (req.method === 'GET') return json(res, id ? stato[voce].find((x) => x.id === id) ?? { detail: 'Non trovato' } : stato[voce].map(({ esiti, ...x }) => x));
         if (req.method === 'DELETE') { stato[voce] = stato[voce].filter((x) => x.id !== id); return res.writeHead(204).end(); }
-        const nuovo = { id: randomUUID(), creato_il: new Date().toISOString(), ...(await corpo(req)) };
+        const nuovo = { id: randomUUID(), creato_il: new Date().toISOString(), mia: true, ...(await corpo(req)) };
         if (nuovo.tipo === 'clash') nuovo.stato = 'in_coda';
         stato[voce].push(nuovo);
         return json(res, nuovo, 201);
@@ -225,6 +285,7 @@ export async function avvia(porta = 8790, altri = []) {
         return json(res, { totale: trovati.length, righe: trovati.slice(da, da + (r.per_pagina ?? 100)).map(riga), gruppi: [...gruppi.values()], colonne,
           ...(r.con_guid ? { elementi: trovati.map(([v, e]) => ({ versione: v, guid: e.guid })) } : {}) });
       }
+      if (voce === 'lenti' || voce === 'nuvole') return json(res, []);
       return json(res, { detail: 'Non trovato' }, 404);
     } catch (e) {
       console.error(e);

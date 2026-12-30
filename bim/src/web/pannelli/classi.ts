@@ -35,7 +35,7 @@ export class PannelloClassi implements Pannello {
 
   constructor(private readonly c: Contesto) {
     this.#cerca = h("input", {
-      type: "search", placeholder: "Cerca una classe o un tipo", "aria-label": "Cerca una classe o un tipo",
+      type: "search", placeholder: "Cerca una classe o un tipo", "aria-label": "Cerca una classe o un tipo", "data-guida": "classi-cerca",
       oninput: () => this.#righe(),
     });
     this.#solo = pulsante({ testo: "Solo questa", tipo: "tonale", disabilitato: true,
@@ -52,9 +52,10 @@ export class PannelloClassi implements Pannello {
       this.#cerca,
       h("div", { class: "azioni", role: "group", "aria-label": "Accendi e spegni" },
         this.#solo,
-        pulsante({ testo: "Tutte", tipo: "contorno", titolo: "Accendi tutte le classi", su: () => c.scena.tutteLeVoci(true) }),
+        pulsante({ testo: "Tutte", tipo: "contorno", titolo: "Accendi tutte le classi", guida: "classi-tutte", su: () => c.scena.tutteLeVoci(true) }),
         pulsante({ testo: "Nessuna", tipo: "contorno", titolo: "Spegni tutte le classi", su: () => c.scena.tutteLeVoci(false) })),
       this.#lista.elemento, this.#conto);
+    this.#lista.elemento.dataset.guida = "classi-lista";
     c.scena.su("modelli", () => this.#costruisci());
     c.scena.su("visibilita", () => this.#aggiorna());
     this.#costruisci();

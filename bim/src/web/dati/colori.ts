@@ -6,9 +6,9 @@ import type { Colorazione, VoceLegenda } from "./scena";
 import { nomeCampo, valoriCampo } from "./valori";
 
 /** Otto tinte in ordine fisso, scelte per restare distinguibili anche con un difetto della vista dei colori. */
-const TINTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
+export const TINTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
 /** Grandezze: una sola tinta dal chiaro allo scuro. */
-const SCALA = ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"];
+export const SCALA = ["#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"];
 const ALTRI = "#8a8f98";
 const NIENTE = "#d3d6db";
 

@@ -16,13 +16,13 @@ export class PannelloSezioni implements Pannello {
   #faccia: HTMLButtonElement;
 
   constructor(private readonly c: Contesto) {
-    const nuovo = (asse: Asse, testo: string, titolo: string) =>
-      pulsante({ testo, titolo, tipo: "contorno", su: () => void c.sezioni.suAsse(asse) });
+    const nuovo = (asse: Asse, testo: string, titolo: string, guida?: string) =>
+      pulsante({ testo, titolo, tipo: "contorno", guida, su: () => void c.sezioni.suAsse(asse) });
     this.#faccia = pulsante({ testo: "Su una faccia", tipo: "contorno", premuto: false,
       titolo: "Tocca una faccia del modello: il taglio sarà parallelo a quella faccia", su: () => this.prendiFaccia(!this.aspettaFaccia) });
     this.elemento = h("div", { class: "pannello-corpo" },
       h("div", { class: "azioni", role: "group", "aria-label": "Nuova sezione" },
-        nuovo("z", "Orizzontale", "Taglio orizzontale"), nuovo("x", "Verticale X", "Taglio perpendicolare all'asse X"),
+        nuovo("z", "Orizzontale", "Taglio orizzontale", "sezioni-orizzontale"), nuovo("x", "Verticale X", "Taglio perpendicolare all'asse X"),
         nuovo("y", "Verticale Y", "Taglio perpendicolare all'asse Y"), this.#faccia,
         pulsante({ testo: "Scatola", icona: "scatola", tipo: "contorno", titolo: "Sei piani intorno agli elementi scelti (o a tutto)",
           su: () => void this.#scatola() })),
@@ -63,7 +63,7 @@ export class PannelloSezioni implements Pannello {
           h("div", { class: "scheda-testa" }, interruttore(s.nome, sezioni.attiva(s.id), (v) => sezioni.accendi(s.id, v)),
             pulsante({ icona: "inverti", titolo: "Inverti il lato tolto", su: () => sezioni.inverti(s.id) }),
             pulsante({ icona: "cestino", titolo: "Togli la sezione", su: () => sezioni.togli(s.id) })),
-          corsa && h("div", { class: "cursore" }, h("input", {
+          corsa && h("div", { class: "cursore", "data-guida": "sezioni-cursore" }, h("input", {
             type: "range", min: corsa.min, max: corsa.max, step: "0.01", value: corsa.valore, "aria-label": `Posizione di ${s.nome}`,
             oninput: (e: Event) => {
               const v = Number((e.target as HTMLInputElement).value);
@@ -73,7 +73,7 @@ export class PannelloSezioni implements Pannello {
             onchange: (e: Event) => sezioni.sposta(s.id, Number((e.target as HTMLInputElement).value)),
           }), quota));
       }),
-      h("div", { class: "azioni" }, pulsante({ testo: "Togli tutte", tipo: "testo", su: () => sezioni.togliTutte() })));
+      h("div", { class: "azioni" }, pulsante({ testo: "Togli tutte", tipo: "testo", guida: "sezioni-togli", su: () => sezioni.togliTutte() })));
   }
   nascondi(): void {
     if (this.aspettaFaccia) this.prendiFaccia(false);

@@ -196,6 +196,24 @@ test('clash via HTTP', async () => {
   assert.equal((await s.posta('/api/clash', 'x')).status, 400);
 });
 
+test('IDS via HTTP', async () => {
+  const ids = fs.readFileSync(new URL('./ids/condizioni.json', import.meta.url));
+  const f = new FormData();
+  f.set('m0', new Blob([(await apri('dati')).frag]), 'a.frag');
+  f.set('ids', new Blob([ids]));
+  f.set('parametri', JSON.stringify({ versioni: ['v'], file: 'a.ids' }));
+  const r = await s.posta('/api/ids', f);
+  const j = await r.json();
+  assert.equal(r.status, 200, JSON.stringify(j));
+  assert.deepEqual([j.riepilogo.specifiche.length, j.riepilogo.superate, j.esiti[0].versione], [33, 10, 'v']);
+  const errori = [[{ m0: 'x', ids: '{}' }, 422], [{ m0: 'x' }, 400], [{ ids: '{}' }, 400], [{ m1: 'x', ids: '{}' }, 400], [{ m0: 'x', ids: 'no' }, 422], [{ m0: 'x', ids: '{}', parametri: 'no' }, 400]];
+  for (const [campi, codice] of errori) {
+    const g = new FormData();
+    for (const [k, v] of Object.entries(campi)) g.set(k, k === 'parametri' ? v : new Blob([v]));
+    assert.equal((await s.posta('/api/ids', g)).status, codice, JSON.stringify(campi));
+  }
+});
+
 test('confronto via HTTP, anche con indici compressi', async () => {
   const f = new FormData();
   f.set('prima', new Blob([gzipSync(JSON.stringify((await apri('dati')).indice))]));

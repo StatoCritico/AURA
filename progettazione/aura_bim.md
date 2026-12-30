@@ -1,5 +1,7 @@
 # AURA – voce BIM (24/12/2026): piano di lavoro e contratto fra i componenti
 
+Seconda parte (25/12/2026: tavole e spazio carta, matrici, automazioni, approvazioni, lenti, codici, rilievi): [`aura_bim_2.md`](aura_bim_2.md).
+
 Base: v1 7a15c07, ramo `aura/bim`. Migrazioni riservate **0210-0219**. Niente push: consegna in patch.
 
 ## Principi
@@ -32,10 +34,11 @@ Base: v1 7a15c07, ramo `aura/bim`. Migrazioni riservate **0210-0219**. Niente pu
 | Scheda (chiave) | Contenuto |
 |---|---|
 | `bim.sedi` Sedi | ricerca per ambito/comune/nome/codice, solo con modelli, numero di modelli; la sede scelta vale per tutta la voce |
-| `bim.modelli` Modelli | carica IFC (anche .ifczip) o prende un IFC già in archivio, conversione con stato, associa a sede/padiglione/contratto, disciplina, stato (di fatto, progetto, as built), versioni, scarica IFC e FRAG |
-| `bim.visualizzatore` Visualizzatore | più modelli insieme; pulsante **Classi** con l'albero delle classi da accendere e spegnere; albero spaziale, piani, proprietà, sezioni, misure, viste salvate, fantasma, colora per proprietà, piante e tavole DXF |
+| `bim.modelli` Modelli | sottoschede Modelli, Cronologia, Approvazioni, Rilievi (dal 25/12/2026). Carica IFC (anche .ifczip) o prende un IFC già in archivio, conversione con stato, associa a sede/padiglione/contratto, disciplina, stato (di fatto, progetto, as built), versioni, scarica IFC e FRAG |
+| `bim.visualizzatore` Visualizzatore | più modelli insieme; pulsante **Classi** con l'albero delle classi da accendere e spegnere; albero spaziale, piani, proprietà, sezioni, misure, viste salvate, fantasma, colora per proprietà, piante e tavole DXF; dal 25/12/2026 lenti, spazio carta, rilievi, guide |
 | `bim.esplora` Esplora | ricerche per classe, proprietà, piano, materiale; ricerche salvate; quantità; export CSV, XLSX, JSON; evidenzia nel modello |
-| `bim.verifica` Verifica progetto | IDS, clash detection (rigido, con distanza, duplicati), confronto fra versioni, qualità dei dati e ontologia; gli esiti diventano segnalazioni BCF |
+| `bim.tavole` Tavole (25/12/2026) | sottoschede Serie, Stampe, Cartigli: tavole generate dai modelli, spazio carta, revisioni, stampa massiva in PDF |
+| `bim.verifica` Verifica progetto | sottoschede Verifiche, Gruppi e matrici, IDS, Codici, Automazioni (dal 25/12/2026). IDS, clash detection (rigido, con distanza, duplicati), confronto fra versioni, qualità dei dati e ontologia; gli esiti diventano segnalazioni BCF |
 | `bim.cantiere` Cantiere e BCF | segnalazioni BCF 2.1/3.0 con viste, commenti, import/export .bcfzip; giornale dei lavori con allegati e PDF/DOCX |
 | `bim.configurazione` Configurazione | sottoschede Installazione, Aggiornamenti, Server MCP, Cartelle, Classi openBIM, Ontologia |
 

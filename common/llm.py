@@ -131,7 +131,7 @@ SEGNAPOSTO = {
     "assistente_sistema": set(),
     "assistente_documenti": {"passaggi", "domanda"},
     # AURA: Chat AI sui dati (common/chat_dati.py, api/src/routers/chat_ai.py)
-    "chat_dati_sistema": {"tabelle", "oggi", "pagina"},
+    "chat_dati_sistema": {"tabelle", "oggi", "pagina", "bim"},
     "azioni_sistema": set(),
     "azione_riassunto_parte": {"documento", "parti", "testo", "istruzioni"},
     "azione_riassunto": {"documento", "contenuto", "istruzioni"},

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Icone disegnate per AURA dove il carattere Material non ne ha una adatta (25/12/2026).
+"""Icone disegnate per AURA dove il carattere Material non ne ha una adatta (25/12/2026), e simboli che mancano a Roboto (26/12/2026).
 
-Scrive il carattere `src/assets/fonts/IconeAura.ttf` (usato da `lib/ui/icone_aura.dart`). Griglia 24 x 24 come le icone Material, y verso il basso. Serve fonttools:
+Scrive i caratteri `src/assets/fonts/IconeAura.ttf` (usato da `lib/ui/icone_aura.dart`) e `SimboliAura.ttf` (riserva di Roboto in
+`temaApp`: frecce, spunte... Senza, Flutter li cerca su un sito di Google, che la CSP non lascia raggiungere: al loro posto un
+rettangolo). Griglia 24 x 24 come le icone Material, y verso il basso. Serve fonttools:
 
     pip install fonttools && python frontend/icone/genera.py
 """
@@ -76,31 +78,67 @@ ICONE = {
 }  # fmt: skip
 
 
-def carattere() -> None:
-    nomi = [".notdef", *ICONE]
+def tratto(a: Punto, b: Punto, spessore: float = 2.0) -> list[list[Punto]]:
+    """Segmento con le estremità squadrate."""
+    lunga = math.dist(a, b)
+    n = (-(b[1] - a[1]) / lunga * spessore / 2, (b[0] - a[0]) / lunga * spessore / 2)
+    return [orario([(a[0] - n[0], a[1] - n[1]), (b[0] - n[0], b[1] - n[1]), (b[0] + n[0], b[1] + n[1]), (a[0] + n[0], a[1] + n[1])])]
+
+
+def giro(c: Punto, raggi: tuple[float, ...], n: int, da: float = -math.pi / 2) -> list[Punto]:
+    """[n] punti intorno a [c], con i raggi a turno."""
+    return [(c[0] + raggi[i % len(raggi)] * math.cos(da + i * math.tau / n), c[1] + raggi[i % len(raggi)] * math.sin(da + i * math.tau / n)) for i in range(n)]
+
+
+def contorno(p: list[Punto], spessore: float) -> list[list[Punto]]:
+    return [x for a, b in zip(p, [*p[1:], p[0]], strict=True) for x in tratto(a, b, spessore)]
+
+
+# la riga di base del testo è a y = 18, le maiuscole arrivano a y = 1: i simboli stanno nel mezzo delle minuscole
+BASE = 18
+M = 11.2
+CENTRO = (11.0, 10.4)
+SIMBOLI = {
+    "→": freccia((1.5, M), (20.5, M), punta=5.2), "←": freccia((20.5, M), (1.5, M), punta=5.2), "↔": freccia((0.8, M), (21.2, M), doppia=True, punta=4.8),
+    "↑": freccia((11, 18.5), (11, 2), punta=5.2), "↓": freccia((11, 2), (11, 18.5), punta=5.2),
+    "↳": [rettangolo(3.2, 2.5, 4.9, 13), *freccia((3.2, 12.2), (20, 12.2), punta=5.2)],
+    "✓": [*tratto((3, 10.6), (8.2, 16.2), 2.3), *tratto((7.4, 16.2), (18.6, 4), 2.3)], "✗": [*tratto((4, 4), (18, 17), 2.3), *tratto((18, 4), (4, 17), 2.3)],
+    "★": [orario(giro(CENTRO, (9.8, 3.9), 10))], "●": punto(CENTRO, 5.6), "○": contorno(giro(CENTRO, (5.2,), 24), 1.4),
+    "■": [rettangolo(4, 3.6, 18, 17.6)], "▾": [orario([(5.5, 8), (16.5, 8), (11, 14.4)])], "▸": [orario([(8, 5.5), (8, 16.5), (14.4, 11)])],
+    "⚠": [*contorno([(11, 2.6), (20, 17.2), (2, 17.2)], 1.7), rettangolo(10.1, 7.4, 11.9, 12.6), *punto((11, 14.7), 1.1)],
+    "⚙": [*contorno(giro(CENTRO, (5.2,), 24), 2.6), *(x for a, b in zip(giro(CENTRO, (5.6,), 8), giro(CENTRO, (8.9,), 8), strict=True) for x in tratto(a, b, 2.9))],
+}  # fmt: skip
+
+
+def carattere(famiglia: str, disegni: dict[str, list[list[Punto]]], codici: dict[int, str], *, base: float, larga: float, ascesa: float, discesa: float) -> None:
+    nomi = [".notdef", *disegni]
     glifi = {".notdef": TTGlyphPen(None).glyph()}
-    for nome, pezzi in ICONE.items():
+    for nome, pezzi in disegni.items():
         pen = TTGlyphPen(None)
         for pezzo in pezzi:
-            punti = [(round(x * UNITA), round((24 - y) * UNITA)) for x, y in pezzo]
+            punti = [(round(x * UNITA), round((base - y) * UNITA)) for x, y in pezzo]
             pen.moveTo(punti[0])
             for q in punti[1:]:
                 pen.lineTo(q)
             pen.closePath()
         glifi[nome] = pen.glyph()
+    alto, basso = round(ascesa * UNITA), round(discesa * UNITA)
     f = FontBuilder(24 * UNITA, isTTF=True)
     f.setupGlyphOrder(nomi)
-    f.setupCharacterMap({0xE000 + i: nome for i, nome in enumerate(ICONE)})
+    f.setupCharacterMap(codici)
     f.setupGlyf(glifi)
-    f.setupHorizontalMetrics({n: (24 * UNITA, getattr(glifi[n], "xMin", 0) or 0) for n in nomi})
-    f.setupHorizontalHeader(ascent=24 * UNITA, descent=0)
-    f.setupNameTable({"familyName": "IconeAura", "styleName": "Regular"})
-    f.setupOS2(sTypoAscender=24 * UNITA, sTypoDescender=0, usWinAscent=24 * UNITA, usWinDescent=0)
+    f.setupHorizontalMetrics({n: (round(larga * UNITA), getattr(glifi[n], "xMin", 0) or 0) for n in nomi})
+    f.setupHorizontalHeader(ascent=alto, descent=-basso)
+    f.setupNameTable({"familyName": famiglia, "styleName": "Regular"})
+    f.setupOS2(sTypoAscender=alto, sTypoDescender=-basso, usWinAscent=alto, usWinDescent=basso)
     f.setupPost()
     f.font["head"].created = f.font["head"].modified = 3849465600  # data fissa: stesso file a ogni giro
     f.font.recalcTimestamp = False
-    f.save(RADICE / "frontend/src/assets/fonts/IconeAura.ttf")
+    f.save(RADICE / f"frontend/src/assets/fonts/{famiglia}.ttf")
 
 
 if __name__ == "__main__":
-    carattere()
+    carattere("IconeAura", ICONE, {0xE000 + i: nome for i, nome in enumerate(ICONE)}, base=24, larga=24, ascesa=24, discesa=0)
+    # stesse proporzioni di Roboto (ascesa e discesa), così la riga non cambia altezza
+    simboli = {f"uni{ord(c):04X}": d for c, d in SIMBOLI.items()}
+    carattere("SimboliAura", simboli, {ord(c): f"uni{ord(c):04X}" for c in SIMBOLI}, base=BASE, larga=22, ascesa=22.27, discesa=5.86)

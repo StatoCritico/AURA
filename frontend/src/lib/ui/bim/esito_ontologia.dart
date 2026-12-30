@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../scarica_tabella.dart';
+import 'classi_it.dart';
 import 'comuni_bim.dart';
 
 String _percento(Object? v) => v is num ? '${'$v'.replaceAll('.', ',')}%' : 'non calcolabile';
@@ -79,7 +80,7 @@ class EsitoOntologia extends StatelessWidget {
           ListTile(
             dense: true,
             contentPadding: EdgeInsets.zero,
-            title: Text('${testoDi(m['classe'])} ${testoDi(m['nome'])}'),
+            title: Text('${nomeClasse(m['classe'])} ${testoDi(m['nome'])}'),
             subtitle: Text([
               [testoDi(m['pset']), testoDi(m['proprieta'])].where((x) => x.isNotEmpty).join('.'),
               testoDi(m['motivo']),

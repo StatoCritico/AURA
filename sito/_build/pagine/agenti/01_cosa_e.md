@@ -11,7 +11,8 @@ AURA riunisce in un solo posto:
 - **Patrimonio**: sedi dell'ente su mappa e in tabella, ambiti, comuni, padiglioni, catasto, visure
   catastali (accesso con SPID o CIE dell'utente), correzione delle particelle sulla mappa catastale.
 - **BIM**: modelli IFC delle sedi nel browser: visualizzatore con le classi da accendere e spegnere, ricerche e quantità,
-  interferenze, IDS, confronto fra versioni, segnalazioni BCF, giornale dei lavori, scambio con ACDat (CDE) esterni via OpenCDE, ontologia dell'ente.
+  spazio carta, tavole con revisioni e stampa massiva in PDF, interferenze e matrici, IDS, codici di locali e asset, rilievi (nuvole di punti),
+  confronto fra versioni, approvazioni, segnalazioni BCF, giornale dei lavori, scambio con ACDat (CDE) esterni via OpenCDE, ontologia dell'ente.
 - **Contratti**: contratti pubblici con codice, RUP e assistente al RUP, ordini di lavoro (OdL) con
   ordinato e residuo, ruoli (DL, CSE…), cronologia ricostruita dai documenti, ricerca nel testo dei file.
 - **Atti**: redazione degli atti da modelli (con controlli e versioni), fasi 00-99 delle cartelle dei

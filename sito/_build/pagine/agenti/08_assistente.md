@@ -42,7 +42,8 @@ Pulsante **Chat AI** (walkie-talkie) all'estrema destra di ogni barra delle sche
 pagina. La vede chi ha `atti.assistente` e, nelle singole voci, chi ha «Usa» su almeno una scheda della voce aperta. Risponde sui **dati presenti in AURA**: sedi, contratti, ordini di lavoro, fatture, impianti,
 scadenze, energia, affitti, prevenzione incendi. Solo lettura, solo le tabelle delle schede che il gruppo dell'utente vede; conteggi e
 somme li calcola AURA, non il modello. Sotto la risposta «Dati letti»: tabelle, righe trovate, filtri, collegamento alla pagina.
-Funziona **solo con un modello interno** che sappia chiamare le funzioni. Per testi, documenti e norme si usa Atti → Assistente.
+Legge anche i **modelli BIM** (elementi, quantità, scheda di un elemento, segnalazioni, verifiche), con i permessi delle schede di BIM e senza il server MCP:
+sotto la risposta ci sono modello, versione e data. Funziona **solo con un modello interno** che sappia chiamare le funzioni. Per testi, documenti e norme si usa Atti → Assistente.
 @/guida/index.html#chat-ai · @/assistente-ai.html#chat-ai
 
 ### Citazioni verificate

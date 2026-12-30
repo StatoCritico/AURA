@@ -1,0 +1,137 @@
+{
+ "titolo": "Requisiti di prova",
+ "descrizione": "",
+ "autore": "",
+ "data": "",
+ "versione": "",
+ "scopo": "",
+ "specifiche": [
+  {
+   "nome": "I muri hanno la resistenza al fuoco",
+   "descrizione": "Pset_WallCommon.FireRating compilato",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "property",
+     "propertySet": {
+      "valore": "Pset_WallCommon"
+     },
+     "baseName": {
+      "valore": "FireRating"
+     },
+     "dataType": "IFCLABEL",
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "I pilastri sono portanti",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCCOLUMN"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "property",
+     "propertySet": {
+      "valore": "Pset_ColumnCommon"
+     },
+     "baseName": {
+      "valore": "LoadBearing"
+     },
+     "value": {
+      "valore": "true"
+     },
+     "dataType": "IFCBOOLEAN",
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "C'è almeno un ascensore",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCTRANSPORTELEMENT"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "attribute",
+     "name": {
+      "valore": "Name"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Solo per modelli IFC2X3",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC2X3"
+   ],
+   "requisiti": "",
+   "obbligo": "optional",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "attribute",
+     "name": {
+      "valore": "Tag"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "aura",
+  "nome": "Cartiglio di AURA",
+  "larga": 180,
+  "alta": 58,
+  "linee": [
+    {"da": [180, 0], "a": [180, 58], "spessore": 0.5}, {"da": [180, 58], "a": [0, 58], "spessore": 0.5},
+    {"da": [180, 48], "a": [0, 48], "spessore": 0.25}, {"da": [180, 28], "a": [0, 28], "spessore": 0.25},
+    {"da": [180, 18], "a": [90, 18], "spessore": 0.18}, {"da": [180, 9], "a": [90, 9], "spessore": 0.18},
+    {"da": [90, 0], "a": [90, 28], "spessore": 0.25}, {"da": [45, 0], "a": [45, 28], "spessore": 0.25},
+    {"da": [90, 9], "a": [45, 9], "spessore": 0.18}, {"da": [90, 18], "a": [45, 18], "spessore": 0.18},
+    {"da": [135, 0], "a": [135, 18], "spessore": 0.18}
+  ],
+  "testi": [],
+  "campi": [
+    {"chiave": "ente", "etichetta": "", "x": 178, "y": 51, "larga": 176, "alto": 3.5, "grassetto": true},
+    {"chiave": "sede", "etichetta": "Sede", "x": 178, "y": 40.5, "larga": 176, "alto": 2.5},
+    {"chiave": "oggetto", "etichetta": "Oggetto", "x": 178, "y": 33.5, "larga": 176, "alto": 2.2, "righe": 2},
+    {"chiave": "titolo", "etichetta": "Titolo della tavola", "x": 178, "y": 20, "larga": 86, "alto": 3, "grassetto": true},
+    {"chiave": "contratto", "etichetta": "Contratto", "x": 178, "y": 11, "larga": 41, "alto": 2.2},
+    {"chiave": "cig", "etichetta": "CIG", "x": 133, "y": 11, "larga": 41, "alto": 2.2},
+    {"chiave": "cup", "etichetta": "CUP", "x": 178, "y": 2, "larga": 41, "alto": 2.2},
+    {"chiave": "progettista", "etichetta": "Progettista", "x": 133, "y": 2, "larga": 41, "alto": 2.2},
+    {"chiave": "scala", "etichetta": "Scala", "x": 88, "y": 20, "larga": 41, "alto": 2.8},
+    {"chiave": "formato", "etichetta": "Formato", "x": 88, "y": 11, "larga": 41, "alto": 2.2},
+    {"chiave": "data", "etichetta": "Data", "x": 88, "y": 2, "larga": 41, "alto": 2.2},
+    {"chiave": "numero", "etichetta": "Tavola", "x": 43, "y": 13, "larga": 41, "alto": 6, "grassetto": true},
+    {"chiave": "revisione", "etichetta": "Rev.", "x": 43, "y": 2, "larga": 12, "alto": 3, "grassetto": true},
+    {"chiave": "stato", "etichetta": "Stato", "x": 30, "y": 2, "larga": 28, "alto": 2.2}
+  ],
+  "logo": null,
+  "revisioni": {"x": 180, "y": 58, "larga": 180, "riga": 5, "righe": 3}
+}

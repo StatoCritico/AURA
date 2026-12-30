@@ -53,6 +53,9 @@ export class PannelloColora implements Pannello {
     sostituisci(this.#legenda,
       k && !k.origine.startsWith("campo:") && h("p", { class: "nota" }, `Ora i colori vengono da: ${k.titolo}.`),
       k ? legenda(this.c, k.voci) : h("p", { class: "vuoto" }, "Scegli una proprietà: ogni valore avrà il suo colore."),
-      k && h("div", { class: "azioni" }, pulsante({ testo: "Togli i colori", tipo: "contorno", su: () => this.c.scena.colora(null) })));
+      k && h("div", { class: "azioni" },
+        k.origine.startsWith("campo:") && pulsante({ testo: "Trasforma in lente", icona: "lente", tipo: "tonale",
+          titolo: "Una regola per ogni valore, da cambiare, salvare e condividere", su: () => this.c.nuovaLente(k.origine.slice(6)) }),
+        pulsante({ testo: "Togli i colori", tipo: "contorno", su: () => this.c.scena.colora(null) })));
   }
 }

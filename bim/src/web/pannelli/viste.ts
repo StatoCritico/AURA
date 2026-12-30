@@ -21,7 +21,7 @@ export class PannelloViste implements Pannello {
 
   constructor(private readonly c: Contesto) {
     this.elemento = h("div", { class: "pannello-corpo" },
-      h("div", { class: "azioni", role: "group", "aria-label": "Viste standard" }, NOTE.map((n) =>
+      h("div", { class: "azioni", role: "group", "aria-label": "Viste standard", "data-guida": "viste-standard" }, NOTE.map((n) =>
         pulsante({ testo: n.testo, tipo: "contorno", su: () => void c.motore.vista(n.v) }))),
       h("h3", null, "Viste salvate"), this.#azioni, this.#elenco);
   }

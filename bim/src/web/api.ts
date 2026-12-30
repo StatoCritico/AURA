@@ -1,9 +1,44 @@
+import type { IndiceNuvola } from "./adattatore/nuvole";
+import type { Allineamento, Coppia, Terna } from "./dati/allinea";
 import type {
-  ConfigMappa, ContestoSede, Indice, RicercaSalvata, RichiestaEsplora, RispostaEsplora, Verifica, VistaSalvata,
+  ConfigMappa, ContestoSede, GruppoEsiti, IdsArchiviato, Indice, LenteSalvata, RicercaSalvata, RichiestaEsplora, RispostaEsplora, Verifica, VistaSalvata,
 } from "./tipi";
+import type { LenteBreve, SegnalazioneCarta, SerieTavole, Tavola, TavolaBreve } from "./dati/tavole_tipi";
+
+/** Riga di `GET /nuvole` (api/src/routers/bim_nuvole.py). */
+export interface Rilievo {
+  id: string;
+  titolo: string;
+  data_rilievo: string | null;
+  eseguito_da: string | null;
+  punti: number | null;
+  stato: string;
+  errore: string | null;
+  avanzamento: number;
+  /** null: mai preparato, non si può accendere */
+  impronta: string | null;
+  allineamento: Allineamento | null;
+  statistiche: { passo_mm?: number } | null;
+}
 
 const BASE = "/api/v1/bim";
 const MAPPA = "/api/v1/patrimonio/mappa";
+
+/** Storia di un elemento fra le versioni del suo modello (api/src/routers/bim_flussi.py). */
+export interface RigaStoria {
+  versione: { id: string; numero: number; creato_il: string; creato_da: string | null; nota: string | null };
+  esito: "presente" | "aggiunto" | "modificato" | "invariato" | "tolto" | "assente" | "non_letta";
+  da_versione: number | null;
+  campi: { campo: string; prima: unknown; dopo: unknown }[];
+  motivo?: string;
+}
+export interface StoriaElemento {
+  guid: string;
+  modello: { id: string; titolo: string };
+  righe: RigaStoria[];
+  /** ci sono versioni più vecchie di questa, da chiedere */
+  altre_prima_di: number | null;
+}
 
 export class ErroreApi extends Error {
   constructor(messaggio: string, readonly stato: number) {
@@ -21,7 +56,7 @@ const MESSAGGI: Record<number, string> = {
   503: "Il servizio BIM non è disponibile.",
 };
 
-async function chiama(percorso: string, o: RequestInit = {}, base = BASE): Promise<Response> {
+export async function chiama(percorso: string, o: RequestInit = {}, base = BASE): Promise<Response> {
   let r: Response;
   try {
     r = await fetch(base + percorso, { credentials: "same-origin", ...o });
@@ -79,6 +114,8 @@ export const api = {
   },
   indice: (versione: string, stop: AbortSignal) =>
     json<Indice>(`/versioni/${id(versione)}/indice`, { signal: stop }),
+  storia: (guid: string, versione: string, primaDi?: number) =>
+    json<StoriaElemento>(`/elementi/${id(guid)}/storia?versione=${id(versione)}${primaDi == null ? "" : `&prima_di=${primaDi}`}`),
 
   viste: async (sede?: string | number | null) =>
     elenco<VistaSalvata>(await json(`/viste${sede == null ? "" : `?sede_id=${id(String(sede))}`}`)),
@@ -107,8 +144,53 @@ export const api = {
   configMappa: () => json<ConfigMappa>("/config", undefined, MAPPA),
   tetti: async () => (await json<{ tetti?: Record<string, unknown> }>("/tetti", undefined, MAPPA)).tetti ?? {},
 
-  verifiche: async (sede?: string | number | null) =>
-    elenco<Verifica>(await json(`/verifiche${sede == null ? "" : `?sede_id=${id(String(sede))}`}`)),
+  /** le lenti proprie e condivise: dell'ente e, se indicata, della sede */
+  lenti: async (sede?: string | number | null) =>
+    elenco<LenteSalvata>(await json(`/lenti${sede == null ? "" : `?sede_id=${id(String(sede))}`}`)),
+  lente: (v: string) => json<LenteSalvata>(`/lenti/${id(v)}`),
+  salvaLente: (v: Record<string, unknown>) => json<LenteSalvata>("/lenti", invia("POST", v)),
+  cambiaLente: (v: string, dati: Record<string, unknown>) => json<LenteSalvata>(`/lenti/${id(v)}`, invia("PATCH", dati)),
+  togliLente: (v: string) => chiama(`/lenti/${id(v)}`, { method: "DELETE" }),
+
+  verifiche: async (sede?: string | number | null, tipo?: Verifica["tipo"]) => {
+    const q = [sede == null ? "" : `sede_id=${id(String(sede))}`, tipo ? `tipo=${tipo}` : ""].filter(Boolean).join("&");
+    return elenco<Verifica>(await json(`/verifiche${q ? `?${q}` : ""}`));
+  },
   verifica: (v: string) => json<Verifica>(`/verifiche/${id(v)}`),
+  gruppiEsiti: async (v: string, criterio: string, distanza: string) =>
+    (await json<{ gruppi: GruppoEsiti[] }>(`/verifiche/${id(v)}/gruppi?criterio=${id(criterio)}&distanza_m=${id(distanza)}`)).gruppi,
+  /** Archivio degli IDS dell'ente; il primo può essere quello ricavato dall'ontologia. */
+  idsArchivio: async () => elenco<IdsArchiviato>(await json("/ids")),
+  idsXml: async (v: string) => (await chiama(`/ids/${id(v)}/xml`)).text(),
+  idsSulServer: (v: string, versioni: string[], sede?: string | number | null) =>
+    json<{ verifiche: string[] }>("/ids/esegui", invia("POST", { ids: [v], versioni, sede_id: sede ?? null })),
   salvaVerifica: (v: Record<string, unknown>) => json<Verifica>("/verifiche", invia("POST", v)),
+
+  nuvole: async (sede?: string | number | null) =>
+    elenco<Rilievo>(await json(`/nuvole${sede == null ? "" : `?sede_id=${id(String(sede))}`}`)),
+  indiceNuvola: (n: string, impronta: string) => json<IndiceNuvola>(`/nuvole/${id(n)}/indice/${id(impronta)}`),
+  bloccoNuvola: async (n: string, impronta: string, da: number, a: number, stop: AbortSignal) =>
+    (await chiama(`/nuvole/${id(n)}/blocchi/${id(impronta)}/${da}-${a}`, { signal: stop })).arrayBuffer(),
+  allineaNuvola: (n: string, v: { modo: string; coppie?: Coppia[]; rotazione?: number; perno?: Terna; traslazione?: Terna }) =>
+    json<Rilievo>(`/nuvole/${id(n)}/allineamento`, invia("PUT", v)),
+};
+
+/** Spazio carta: tavole e serie (progettazione/aura_bim_2.md), lenti e segnalazioni che gli servono. */
+export const apiCarta = {
+  serie: async (sede?: string | number | null) =>
+    elenco<SerieTavole>(await json(`/tavole/serie${sede == null ? "" : `?sede_id=${id(String(sede))}`}`)),
+  creaSerie: (v: { titolo: string; sede_id: string | number | null }) => json<SerieTavole>("/tavole/serie", invia("POST", v)),
+  tavole: async (serie: string) => elenco<TavolaBreve>(await json(`/tavole/serie/${id(serie)}/tavole`)),
+  tavola: (v: string) => json<Tavola>(`/tavole/${id(v)}`),
+  creaTavola: (serie: string, v: { titolo: string; numero?: string; foglio?: unknown }) =>
+    json<Tavola>(`/tavole/serie/${id(serie)}/tavole`, invia("POST", v)),
+  /** `aggiornato_il` è quello letto: se nel frattempo un altro ha salvato risponde 409 */
+  salvaTavola: (v: string, dati: Record<string, unknown>) => json<Tavola>(`/tavole/${id(v)}`, invia("PATCH", dati)),
+  duplicaTavola: (v: string) => json<Tavola>(`/tavole/${id(v)}/duplica`, invia("POST", {})),
+  cartigli: async () => elenco<{ id: string; nome: string; dati?: unknown }>(await json("/tavole/cartigli")),
+  lenti: async (sede?: string | number | null) =>
+    elenco<LenteBreve>(await json(`/lenti${sede == null ? "" : `?sede_id=${id(String(sede))}`}`)),
+  lente: (v: string) => json<unknown>(`/lenti/${id(v)}`),
+  segnalazioni: async (tavola: string) => elenco<SegnalazioneCarta>(await json(`/segnalazioni?tavola_id=${id(tavola)}`)),
+  creaSegnalazione: (v: Record<string, unknown>) => json<SegnalazioneCarta>("/segnalazioni", invia("POST", v)),
 };

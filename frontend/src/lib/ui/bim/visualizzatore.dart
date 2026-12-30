@@ -9,6 +9,7 @@ import '../../api/api_client.dart';
 import '../comuni.dart';
 import '../permessi.dart';
 import 'api_bim.dart';
+import 'codici_cerca.dart';
 import 'comuni_bim.dart';
 import 'sedi.dart';
 import 'segnalazione_nuova.dart';
@@ -32,13 +33,33 @@ class VisualizzatoreBim extends StatefulWidget {
 class _VisualizzatoreBimState extends State<VisualizzatoreBim> {
   late final ControlloVistaBim _controllo = widget.controllo ?? ControlloVistaBim();
 
+  /// GUID dell'elemento scelto nel modello, se è uno solo: se ne aprono codice, impianto censito e documenti.
+  String? _scelto;
+
+  void _messaggio(Map<String, Object?> m) {
+    if (m['tipo'] != 'selezione') return;
+    final elementi = elencoDi(m['elementi']);
+    final guid = elementi.length == 1 ? testoDi(elementi.first['guid']) : '';
+    if (guid != (_scelto ?? '')) setState(() => _scelto = guid.isEmpty ? null : guid);
+  }
+
   @override
   Widget build(BuildContext context) {
     final stato = context.watch<StatoBim>();
     if (stato.sede == null) return const ServeLaSede(perche: 'Il visualizzatore apre i modelli di una sede.');
     return Column(children: [
-      BarraModelli(controllo: _controllo),
-      Expanded(child: QuadroBim(modo: widget.modo, controllo: _controllo)),
+      BarraModelli(
+        controllo: _controllo,
+        altro: _scelto == null || stato.aperti.isEmpty
+            ? null
+            : IconButton(
+                key: const ValueKey('bim-codice-elemento'),
+                tooltip: 'Codice, impianto censito e documenti dell\'elemento scelto',
+                icon: const Icon(Icons.pin_outlined),
+                onPressed: () => apriCodiceElemento(context, _scelto!),
+              ),
+      ),
+      Expanded(child: QuadroBim(modo: widget.modo, controllo: _controllo, suMessaggio: _messaggio)),
     ]);
   }
 }
@@ -46,9 +67,12 @@ class _VisualizzatoreBimState extends State<VisualizzatoreBim> {
 /// I modelli aperti insieme (si tolgono con la X), «Modelli» per sceglierli e «Segnala» per una segnalazione BCF con la
 /// vista di adesso. Una riga sola, che scorre: lo spazio è del modello.
 class BarraModelli extends StatelessWidget {
-  const BarraModelli({super.key, required this.controllo});
+  const BarraModelli({super.key, required this.controllo, this.altro});
 
   final ControlloVistaBim controllo;
+
+  /// Un pulsante in più, prima di «Segnala».
+  final Widget? altro;
 
   @override
   Widget build(BuildContext context) {
@@ -78,8 +102,22 @@ class BarraModelli extends StatelessWidget {
                   ),
                 ),
               ),
+            for (final n in stato.nuvole.entries)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: Center(
+                  child: InputChip(
+                    avatar: const Icon(Icons.blur_on, size: 16),
+                    label: Text(n.value),
+                    visualDensity: VisualDensity.compact,
+                    deleteButtonTooltipMessage: 'Togli ${n.value}',
+                    onDeleted: () => stato.togliNuvola(n.key),
+                  ),
+                ),
+              ),
           ]),
         ),
+        ?altro,
         if (stato.aperti.isNotEmpty)
           // le segnalazioni sono di «Cantiere e BCF»: conta il permesso di quella scheda
           AzioneModifica(
@@ -182,10 +220,13 @@ class _ScegliModelliState extends State<_ScegliModelli> {
 /// Il visualizzatore nell'iframe, con quello che serve intorno: prima si controlla che il servizio `bim` risponda; se
 /// non risponde c'è scritto che cosa fare, mai un riquadro vuoto. Il protocollo è in progettazione/aura_bim.md.
 class QuadroBim extends StatefulWidget {
-  const QuadroBim({super.key, required this.modo, required this.controllo, this.suMessaggio});
+  const QuadroBim({super.key, required this.modo, required this.controllo, this.suMessaggio, this.tavola});
 
   final String modo;
   final ControlloVistaBim controllo;
+
+  /// Con il modo «carta»: la tavola da aprire. Le sue finestre aprono da sé i modelli che servono.
+  final String? tavola;
 
   /// I messaggi che interessano a chi ospita il quadro (ids, selezione).
   final void Function(Map<String, Object?> messaggio)? suMessaggio;
@@ -210,7 +251,7 @@ class _QuadroBimState extends State<QuadroBim> {
   bool _lento = false;
   bool _caricati = false;
   String? _errore;
-  List<ModelloAperto> _inviati = const [];
+  String _inviati = '';
   Timer? _attesa;
   Timer? _memoria;
 
@@ -257,7 +298,7 @@ class _QuadroBimState extends State<QuadroBim> {
       _servizio = motivo == null ? _Servizio.attivo : _Servizio.spento;
       _motivo = motivo ?? '';
       _pronto = _lento = _caricati = false;
-      _inviati = const [];
+      _inviati = '';
     });
     _aspetta();
   }
@@ -265,44 +306,48 @@ class _QuadroBimState extends State<QuadroBim> {
   /// Da quando l'iframe è in pagina (con almeno un modello scelto) si aspetta il suo «pronto».
   void _aspetta() {
     _attesa?.cancel();
-    if (_servizio != _Servizio.attivo || _stato.aperti.isEmpty) return;
+    if (_servizio != _Servizio.attivo || (_stato.nienteDaAprire && widget.tavola == null)) return;
     _attesa = Timer(QuadroBim.attesaPronto, () {
       if (mounted && !_pronto) setState(() => _lento = true);
     });
   }
 
   void _suStato() {
-    if (!mounted) return;
-    if (_stato.aperti.isEmpty) {
+    if (!mounted || widget.tavola != null) return;
+    if (_stato.nienteDaAprire) {
       // l'iframe esce dalla pagina: al prossimo modello riparte da capo
       _attesa?.cancel();
       _memoria?.cancel();
       _pronto = _lento = _caricati = false;
-      _inviati = const [];
+      _inviati = '';
       return;
     }
     if (!_pronto) {
       if (!(_attesa?.isActive ?? false) && !_lento) _aspetta();
       return;
     }
-    final ora = [for (final m in _stato.aperti) m.versione].join('|');
-    if (ora != [for (final m in _inviati) m.versione].join('|')) {
+    if (_daAprire != _inviati) {
       _apri();
     } else if (_caricati && _stato.daMostrare) {
       _stato.prendiDaMostrare().forEach(widget.controllo.invia);
     }
   }
 
+  /// Modelli e rilievi aperti, in una riga da confrontare.
+  String get _daAprire => [for (final m in _stato.aperti) m.versione, ..._stato.nuvole.keys].join('|');
+
   void _apri() {
-    _inviati = _stato.aperti;
+    _inviati = _daAprire;
     _caricati = false;
     widget.controllo.invia({
       'tipo': 'apri',
-      'versioni': [for (final m in _inviati) m.messaggio],
+      'versioni': [for (final m in _stato.aperti) m.messaggio],
+      if (_stato.nuvole.isNotEmpty) 'nuvole': [..._stato.nuvole.keys],
       'modo': widget.modo,
       'permesso': soloConsultazione(context) ? 'mostra' : 'usa',
       'tema': Theme.of(context).brightness == Brightness.dark ? 'scuro' : 'chiaro',
       'sede_id': _stato.sede?['id'],
+      if (widget.tavola != null) 'tavola': widget.tavola,
       // il nome della finestra a pieno schermo
       'sede_nome': _stato.sede == null ? '' : nomeSede(_stato.sede!),
     });
@@ -320,6 +365,7 @@ class _QuadroBimState extends State<QuadroBim> {
         _apri();
       case 'caricato':
         _caricati = true;
+        if (widget.tavola != null) break; // la vista del 3D non c'entra con il foglio
         // lo stato si chiede ogni tanto: cambiando scheda l'iframe sparisce e non farebbe in tempo a darlo
         _memoria?.cancel();
         _memoria = Timer.periodic(QuadroBim.ogniStato, (_) => widget.controllo.invia(const {'tipo': 'stato?'}));
@@ -350,7 +396,7 @@ class _QuadroBimState extends State<QuadroBim> {
       case _Servizio.attivo:
         break;
     }
-    if (stato.aperti.isEmpty) {
+    if (stato.nienteDaAprire && widget.tavola == null) {
       return RiquadroAvviso(
         icona: Icons.layers_outlined,
         titolo: 'Scegli i modelli da aprire',

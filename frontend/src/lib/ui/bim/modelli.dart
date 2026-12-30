@@ -8,11 +8,13 @@ import '../comuni.dart';
 import '../permessi.dart';
 import '../scarica_tabella.dart';
 import 'api_bim.dart';
+import 'approvazioni.dart';
 import 'archivio.dart';
 import 'caricamento.dart';
 import 'comuni_bim.dart';
 import 'file_grande.dart';
 import 'modulo_modello.dart';
+import 'nota_versione.dart';
 import 'sedi.dart';
 import 'stato_bim.dart';
 
@@ -31,6 +33,7 @@ class _ModelliBimState extends State<ModelliBim> {
   bool _carico = false;
   Object? _errore;
   Timer? _timer;
+  bool _attesa = false; // qualcosa era in lavorazione al giro prima
   String? _disciplina;
   String? _fase;
 
@@ -71,7 +74,13 @@ class _ModelliBimState extends State<ModelliBim> {
         _carico = false;
         _errore = null;
       });
-      if (modelli.any((m) => versioniDi(m).any(inLavorazione))) _timer = Timer(_ogni, _carica);
+      if (modelli.any((m) => versioniDi(m).any(inLavorazione))) {
+        _timer = Timer(_ogni, _carica);
+        _attesa = true;
+      } else if (_attesa) {
+        _attesa = false;
+        CaricamentoBim.tuttoPronto();
+      }
     } catch (e) {
       if (!mounted || sede != _sede) return;
       setState(() {
@@ -94,10 +103,10 @@ class _ModelliBimState extends State<ModelliBim> {
   }
 
   /// Carica una versione dal computer nel modello [id]; il caricamento continua cambiando scheda.
-  void _caricaFile(String id, FileGrande file) {
+  void _caricaFile(String id, FileGrande file, String nota) {
     final api = apiDi(context);
     CaricamentoBim.avvia(api, file, (caricamento) async {
-      await api.post('$percorsoBim/modelli/$id/versioni', {'caricamento_id': caricamento});
+      await api.post('$percorsoBim/modelli/$id/versioni', {'caricamento_id': caricamento, if (nota.isNotEmpty) 'nota': nota});
       if (mounted) _carica();
     });
   }
@@ -109,10 +118,10 @@ class _ModelliBimState extends State<ModelliBim> {
     final r = await apriNuovoModello(context, sede: stato.sede!);
     if (r == null || !mounted) return;
     if (r.file != null) {
-      _caricaFile(r.modelloId, r.file!);
+      _caricaFile(r.modelloId, r.file!, r.nota);
       _carica();
     } else {
-      await _esegui(() => api.post('$percorsoBim/modelli/${r.modelloId}/versioni', {'percorso': r.percorso}),
+      await _esegui(() => api.post('$percorsoBim/modelli/${r.modelloId}/versioni', {'percorso': r.percorso, if (r.nota.isNotEmpty) 'nota': r.nota}),
           'Modello preso dall\'archivio: la conversione parte da sola');
     }
   }
@@ -121,13 +130,17 @@ class _ModelliBimState extends State<ModelliBim> {
     if (dallArchivio) {
       final percorso = await scegliDallArchivio(context);
       if (percorso == null || !mounted) return;
+      final nota = await chiediNotaVersione(context, file: percorso);
+      if (nota == null || !mounted) return;
       final api = apiDi(context);
-      await _esegui(() => api.post('$percorsoBim/modelli/${m['id']}/versioni', {'percorso': percorso}), 'Versione aggiunta');
+      await _esegui(() => api.post('$percorsoBim/modelli/${m['id']}/versioni', {'percorso': percorso, if (nota.isNotEmpty) 'nota': nota}), 'Versione aggiunta');
       return;
     }
     if (!caricamentoLibero(context)) return;
     final file = await scegliFileGrande(estensioniIfc);
-    if (file != null && mounted) _caricaFile('${m['id']}', file);
+    if (file == null || !mounted) return;
+    final nota = await chiediNotaVersione(context, file: '${file.nome} (${dimensioneFile(file.dimensione)})');
+    if (nota != null && mounted) _caricaFile('${m['id']}', file, nota);
   }
 
   Future<void> _elimina(Riga m) async {
@@ -198,6 +211,8 @@ class _ModelliBimState extends State<ModelliBim> {
             'Schema IFC': (r) => r['v']['schema_ifc'],
             'Elementi': (r) => oggettoDi(r['v']['statistiche'])['elementi'],
             'Caricata il': (r) => dataOra(r['v']['creato_il']),
+            'Nota della versione': (r) => r['v']['nota'],
+            'Approvazione': (r) => r['v'].isEmpty ? null : statiApprovazione[r['v']['approvazione']],
             'Note': (r) => r['m']['note'],
           }),
         ]),
@@ -318,11 +333,11 @@ class _ModelliBimState extends State<ModelliBim> {
                       _elimina(m);
                   }
                 },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'file', child: Text('Nuova versione dal computer')),
-                  PopupMenuItem(value: 'archivio', child: Text('Nuova versione dall\'archivio')),
-                  PopupMenuItem(value: 'modifica', child: Text('Modifica i dati')),
-                  PopupMenuItem(value: 'elimina', child: Text('Elimina')),
+                itemBuilder: (_) => [
+                  voceMenu('file', 'Nuova versione dal computer'),
+                  voceMenu('archivio', 'Nuova versione dall\'archivio'),
+                  voceMenu('modifica', 'Modifica i dati'),
+                  voceMenu('elimina', 'Elimina'),
                 ],
               ),
             ),
@@ -366,6 +381,7 @@ class _ModelliBimState extends State<ModelliBim> {
         Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
           Text('Versione ${v['numero'] ?? ''}', style: tema.textTheme.titleSmall),
           EtichettaStato(testo, colore: colore, icona: icona),
+          if (v['stato'] == 'pronto') EtichettaApprovazione(v['approvazione']),
           Text([
             testoDi(v['nome_file']),
             dimensioneFile(v['dimensione']),
@@ -374,6 +390,8 @@ class _ModelliBimState extends State<ModelliBim> {
             dataOra(v['creato_il']),
           ].where((x) => x.isNotEmpty).join(' · '), style: tema.textTheme.bodySmall),
         ]),
+        if (testoDi(v['nota']).isNotEmpty)
+          Padding(padding: const EdgeInsets.only(top: 4), child: Text(testoDi(v['nota']), key: ValueKey('bim-nota-$id'))),
         // in coda con un motivo: il servizio è spento o occupato e il worker riprova da solo
         if (v['stato'] != 'pronto' && testoDi(v['errore']).isNotEmpty)
           Padding(
@@ -402,10 +420,13 @@ class _ModelliBimState extends State<ModelliBim> {
           ),
           if (v['stato'] == 'pronto')
             AzioneModifica(
-              child: TextButton.icon(
-                onPressed: () => salvaFile(api, '$percorsoBim/versioni/$id/frag', 'modello.frag'),
-                icon: const Icon(Icons.download_outlined, size: 18),
-                label: const Text('FRAG'),
+              child: Tooltip(
+                message: 'Il modello già convertito per il visualizzatore (formato Fragments)',
+                child: TextButton.icon(
+                  onPressed: () => salvaFile(api, '$percorsoBim/versioni/$id/frag', 'modello.frag'),
+                  icon: const Icon(Icons.download_outlined, size: 18),
+                  label: const Text('FRAG'),
+                ),
               ),
             ),
           if (v['stato'] == 'errore' || v['stato'] == 'pronto')

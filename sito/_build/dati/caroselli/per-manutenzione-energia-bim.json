@@ -21,6 +21,14 @@
       "etichetta_link": "Nella Guida"
     },
     {
+      "img": "guida-a/bim-rilievo-modello.webp",
+      "alt": "Nuvola di punti colorata per quota sopra il modello",
+      "titolo": "Confronta con il rilievo",
+      "testo": "La nuvola di punti di un laser scanner sopra il modello: si vede dove l'edificio è diverso dal disegno.",
+      "link": "@/guida/bim.html#visualizzatore-rilievi",
+      "etichetta_link": "Nella Guida"
+    },
+    {
       "img": "home/bim-segnalazioni.webp",
       "alt": "Segnalazione con la vista del modello",
       "titolo": "Lascia una segnalazione",

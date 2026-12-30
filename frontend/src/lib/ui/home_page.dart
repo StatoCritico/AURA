@@ -8,7 +8,7 @@ import 'scarica_tabella.dart';
 const _descrizioni = {
   'Patrimonio': 'Immobili dell\'azienda: edifici, dati catastali e documenti.',
   'Affitti': 'Locazioni attive e passive, spese condominiali, immobili da reddito e aste, con scadenze e controlli.',
-  'BIM': 'Modelli IFC delle sedi: visualizzatore, ricerche, verifiche del progetto, segnalazioni BCF e giornale dei lavori.',
+  'BIM': 'Modelli IFC delle sedi: visualizzatore, ricerche, verifiche del progetto, tavole in PDF, rilievi con nuvole di punti, segnalazioni BCF e giornale dei lavori.',
   'Contratti': 'Affidamenti diretti, accordi quadro e gare.',
   'Manutenzione': 'Scadenze, autorizzazioni, impianti e documenti di ogni sede.',
   'Prev. incendi': 'Attività soggette, pratiche e scadenze dei Vigili del fuoco, squadra antincendio.',

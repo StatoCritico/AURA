@@ -13,6 +13,9 @@
 | Sede | immobile o terreno dell'ente; può essere divisa in padiglioni |
 | Padiglione | parte di una sede (edificio o corpo) |
 | IFC | formato aperto dei modelli BIM (buildingSMART), letto da AURA |
+| Spazio carta | editor del foglio di una tavola: finestre sul modello, ognuna nella sua scala, con cartiglio |
+| IDS | elenco delle informazioni che un modello deve contenere, verificabile da AURA |
+| Nuvola di punti | i punti misurati da un laser scanner o da un drone (Rilievi) |
 | BCF | formato di scambio delle segnalazioni sui modelli |
 | ACDat, CDE | ambiente di condivisione dei dati di un'opera fra ente, progettisti e imprese; AURA ci si collega, non lo è |
 | OpenCDE | standard aperto di buildingSMART con cui AURA scambia dati con gli ACDat |

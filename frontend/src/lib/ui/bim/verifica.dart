@@ -10,7 +10,11 @@ import 'vista_bim.dart';
 /// BIM → Verifica progetto: il modello con il riquadro delle verifiche accanto (sotto, sugli schermi stretti). Gli IDS
 /// li esegue e li salva il visualizzatore: qui compaiono nell'elenco come le altre verifiche.
 class VerificaBim extends StatefulWidget {
-  const VerificaBim({super.key, this.controllo});
+  const VerificaBim({super.key, this.controllo, this.verifica, this.indietro});
+
+  /// Aperta da una matrice: solo gli esiti di questa verifica, e [indietro] torna alla matrice.
+  final String? verifica;
+  final VoidCallback? indietro;
 
   final ControlloVistaBim? controllo;
 
@@ -30,7 +34,7 @@ class _VerificaBimState extends State<VerificaBim> {
 
   void _messaggio(Map<String, Object?> m) {
     // gli esiti li salva il visualizzatore («Salva gli esiti»): l'elenco si rilegge finché non compaiono
-    if (m['tipo'] == 'ids') _riquadro.currentState?.aspettaNuova();
+    if (m['tipo'] == 'ids' || m['tipo'] == 'verifica_avviata') _riquadro.currentState?.aspettaNuova();
     // interferenze avviate dal pannello «Verifica» del modello: gli esiti si aprono anche qui
     if (m['tipo'] == 'verifica') _riquadro.currentState?.segui('${m['id']}');
   }
@@ -42,6 +46,8 @@ class _VerificaBimState extends State<VerificaBim> {
     final riquadro = RiquadroVerifiche(
       key: _riquadro,
       controllo: _controllo,
+      verifica: widget.verifica,
+      indietro: widget.indietro,
       suMostra: () {
         if (_quota == 2) setState(() => _quota = 1); // l'elemento evidenziato si deve vedere
       },

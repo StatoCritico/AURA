@@ -23,6 +23,16 @@ class ApiBim {
   Future<List<Riga>> modelli(String sedeId) async =>
       elencoDi(await api.get('$percorsoBim/modelli', query: {'sede_id': sedeId}), 'modelli');
 
+  /// I modelli della sede da aprire con queste versioni, se sono pronte.
+  Future<List<ModelloAperto>> conVersioni(String sedeId, Iterable<Object?> versioni) async {
+    final volute = {for (final v in versioni) '$v'};
+    return [
+      for (final m in await modelli(sedeId))
+        for (final v in versioniDi(m))
+          if (volute.contains('${v['id']}') && v['stato'] == 'pronto') aperto(m, v),
+    ];
+  }
+
   /// Contratti per codice, oggetto o CIG (Contratti → Contratti): vuoto se il gruppo non li vede.
   Future<List<Riga>> contratti(String q) async => elencoDi(
       await api.get('/api/v1/contratti/contratti', query: {'q': q, 'limit': '50'}), 'contratti');

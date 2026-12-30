@@ -97,6 +97,13 @@ const componentiEsterni = <String, ComponenteEsterno>{
       uso: 'grafica 3D del visualizzatore BIM'),
   'three-mesh-bvh': ComponenteEsterno('three-mesh-bvh', 'Garrett Johnson', 'MIT', 'https://github.com/gkjohnson/three-mesh-bvh',
       uso: 'ricerca delle interferenze fra i modelli BIM'),
+  // BIM, rilievi (25/12/2026): pacchetti Python del worker
+  'numpy': ComponenteEsterno('NumPy', 'NumPy Developers', 'BSD-3-Clause', 'https://numpy.org',
+      uso: 'preparazione delle nuvole di punti dei rilievi'),
+  'lazrs': ComponenteEsterno('laz-rs', 'Thomas Montaigu', 'MIT', 'https://github.com/laz-rs/laz-rs-python',
+      uso: 'lettura delle nuvole di punti LAZ'),
+  'pye57': ComponenteEsterno('pye57', 'David Caron', 'MIT', 'https://github.com/davidcaron/pye57',
+      uso: 'lettura delle nuvole di punti E57; contiene libE57Format (Boost Software License 1.0) e Xerces-C++ (Apache-2.0)'),
   'ifc': ComponenteEsterno('IFC, BCF e IDS', 'buildingSMART International', 'CC BY-ND 4.0 (documentazione degli standard)',
       'https://technical.buildingsmart.org/standards/', uso: 'nomi delle classi e delle proprietà openBIM e formati di scambio della voce BIM'),
   'bsdd': ComponenteEsterno('bSDD – buildingSMART Data Dictionary', 'buildingSMART International ed editori dei dizionari',

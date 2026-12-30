@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+import time
 from collections import Counter
 from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass, field
@@ -57,12 +58,27 @@ _INVISIBILI = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u00ad\u200b-\u200f\u20
 
 
 @dataclass
+class Lettura:
+    """Che cosa ha letto uno strumento e con quali limiti: la usa la Chat AI (api/src/strumenti_chat_bim.py), il server MCP no.
+    [prima]: prima degli indici, che possono essere lenti (chiude le transazioni). [secondi]: oltre, la ricerca si ferma."""
+
+    prima: Callable[[], Awaitable[None]] | None = None
+    secondi: float | None = None
+    massimo_modelli: int = 40
+    massimo_guid: int = 0
+    classi: set[str] | None = None  # solo queste classi (maiuscole)
+    modelli: list[_Modello] = field(default_factory=list)
+    elementi: list[dict[str, Any]] = field(default_factory=list)  # {versione, guid} trovati, al più massimo_guid
+
+
+@dataclass
 class Ambito:
     ente_id: str
     ente_codice: str
     base: Path  # cartella «bim» dell'archivio
     dbn: AsyncSession | None = None  # sedi e contratti; None se non sono di questo ente
     indici: A.CacheIndici = field(default_factory=lambda: A.CacheIndici(0))
+    lettura: Lettura | None = None
 
 
 @dataclass
@@ -194,17 +210,34 @@ async def _pronti(db: AsyncSession, amb: Ambito, a: dict[str, Any], avvisi: list
                               f"{len(tutti)} modelli trovati, ma nessuno ha una versione già convertita: vedere stato")  # fmt: skip
     if len(pronti) < len(tutti):
         avvisi.append(f"{len(tutti) - len(pronti)} modelli senza una versione pronta non sono compresi.")
-    if len(pronti) > MAX_VERSIONI:
-        avvisi.append(f"Letti solo i primi {MAX_VERSIONI} modelli su {len(pronti)}: il totale è parziale, indicare la sede o il modello.")
-    return pronti[:MAX_VERSIONI]
+    massimo = min(MAX_VERSIONI, amb.lettura.massimo_modelli) if amb.lettura else MAX_VERSIONI
+    if len(pronti) > massimo:
+        avvisi.append(f"Letti solo i primi {massimo} modelli su {len(pronti)}: il totale è parziale, indicare la sede o il modello.")
+    if amb.lettura:
+        amb.lettura.modelli = pronti[:massimo]
+    return pronti[:massimo]
 
 
 def _sorgenti(amb: Ambito, scelti: list[_Modello]):
-    return [(m.versione.id, amb.indici.elementi(A.dentro(amb.base, f"{m.versione.cartella}/{A.INDICE}"))) for m in scelti]
+    sorgenti = [(m.versione.id, amb.indici.elementi(A.dentro(amb.base, f"{m.versione.cartella}/{A.INDICE}"))) for m in scelti]
+    if amb.lettura is None:
+        return sorgenti
+    classi, fine = amb.lettura.classi, time.monotonic() + (amb.lettura.secondi or 1e9)
+
+    def entro(elementi):
+        for n, x in enumerate(elementi):
+            if n % 500 == 0 and time.monotonic() > fine:
+                raise ErroreStrumento("La ricerca dura troppo: indicare un solo modello o una classe più precisa")
+            if classi is None or str(x[1].get("classe")).upper() in classi:
+                yield x
+
+    return [(v, entro(e)) for v, e in sorgenti]
 
 
-async def _leggi(funzione: Callable[[], Any]) -> Any:
+async def _leggi(amb: Ambito, funzione: Callable[[], Any]) -> Any:
     """Lettura degli indici fuori dal ciclo asincrono, con gli errori in parole."""
+    if amb.lettura and amb.lettura.prima:
+        await amb.lettura.prima()
     try:
         return await asyncio.to_thread(funzione)
     except A.ErroreArchivio as e:
@@ -228,6 +261,15 @@ async def elenca_modelli(db: AsyncSession, amb: Ambito, a: dict[str, Any]) -> di
     return risposta(amb, {"trovati": len(trovati), "modelli": righe}, avvisi)
 
 
+def _guid(amb: Ambito) -> tuple[bool, int]:
+    return (True, amb.lettura.massimo_guid) if amb.lettura else (False, 0)
+
+
+def _trovati(amb: Ambito, r: dict[str, Any]) -> None:
+    if amb.lettura:
+        amb.lettura.elementi = [e for e in r.pop("elementi", []) if e["guid"]]
+
+
 def _filtri(a: dict[str, Any]) -> list[dict[str, Any]]:
     filtri = [dict(f) for f in a.get("filtri") or []]
     if a.get("classe"):
@@ -244,8 +286,10 @@ async def cerca_elementi(db: AsyncSession, amb: Ambito, a: dict[str, Any]) -> di
     scelti, filtri = await _pronti(db, amb, a, avvisi), _filtri(a)
     if a.get("testo"):
         filtri.append({"campo": "nome", "op": "contiene", "valore": a["testo"]})
-    r = await _leggi(lambda: X.cerca(_sorgenti(amb, scelti), filtri, "uno" if a.get("modo") == "uno" else "tutti", None,
-                                     max(1, int(a.get("pagina") or 1)), _limite(a), a.get("colonne") or None))  # fmt: skip
+    r = await _leggi(amb, lambda: X.cerca(_sorgenti(amb, scelti), filtri, "uno" if a.get("modo") == "uno" else "tutti", None,
+                                     max(1, int(a.get("pagina") or 1)), _limite(a), a.get("colonne") or None,
+                                          *_guid(amb)))  # fmt: skip
+    _trovati(amb, r)
     titoli = {m.versione.id: m.modello.titolo for m in scelti}
     return risposta(amb, {"trovati": r["totale"], "pagina": r["pagina"], "mostrati": len(r["righe"]),
                           "elementi": [{"modello": titoli.get(e.pop("versione")), **{k: v for k, v in e.items() if k != "id"}} for e in r["righe"]]}, avvisi)  # fmt: skip
@@ -256,7 +300,8 @@ async def quantita(db: AsyncSession, amb: Ambito, a: dict[str, Any]) -> dict[str
                          "conta nel conteggio ma non nelle somme."]  # fmt: skip
     scelti = await _pronti(db, amb, a, avvisi)
     campo = a.get("raggruppa") or "classe"
-    r = await _leggi(lambda: X.cerca(_sorgenti(amb, scelti), _filtri(a), "tutti", campo, 1, 1))
+    r = await _leggi(amb, lambda: X.cerca(_sorgenti(amb, scelti), _filtri(a), "tutti", campo, 1, 1, None, *_guid(amb)))
+    _trovati(amb, r)
     gruppi = r["gruppi"]
     if len(gruppi) > MASSIMO:
         avvisi.append(f"Mostrati {MASSIMO} gruppi su {len(gruppi)}, i più numerosi.")
@@ -277,11 +322,13 @@ async def scheda_elemento(db: AsyncSession, amb: Ambito, a: dict[str, Any]) -> d
         # la ricerca non distingue le maiuscole, i GUID di IFC sì
         return [(per_versione[v], e, piani) for v, e, piani in X.trova(_sorgenti(amb, scelti), uno, "tutti") if e.get("guid") == guid]
 
-    trovati = await _leggi(cerca)
+    trovati = await _leggi(amb, cerca)
     if not trovati:
         raise ErroreStrumento(f"Nessun elemento con GUID {guid[:60]} nei {len(scelti)} modelli letti")
     if len(trovati) > 1:
         avvisi.append(f"Il GUID è in {len(trovati)} modelli: ecco le schede di tutti.")
+    if amb.lettura:
+        amb.lettura.elementi = [{"versione": m.versione.id, "guid": guid} for m, _, _ in trovati]
     onto = await O.carica(db, amb.ente_id)
     schede = []
     for m, e, piani in trovati:
@@ -324,7 +371,7 @@ async def segnalazioni(db: AsyncSession, amb: Ambito, a: dict[str, Any]) -> dict
 
 async def esiti_verifica(db: AsyncSession, amb: Ambito, a: dict[str, Any]) -> dict[str, Any]:
     W, sedi = M.BimVerifica, await _sedi(amb)
-    q = select(W).where(W.ente_id == amb.ente_id, W.eliminato_il.is_(None))
+    q = select(W).where(W.ente_id == amb.ente_id, W.eliminato_il.is_(None), W.tipo != "ricontrollo")
     if a.get("sede"):
         q = q.where(W.sede_id.in_(_id_sedi(sedi, a["sede"])))
     if a.get("tipo"):

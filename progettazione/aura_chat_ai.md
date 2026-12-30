@@ -26,9 +26,23 @@ trova nulla gli si danno i valori presenti nella colonna.
 | `sede`, `contratto`, `atti_del_contratto`, `articolo_vigente`, `calcola_termine` | gli stessi del server MCP |
 | `corrispondenza_del_contratto` | lettere e PEC, con la visibilità della scheda Corrispondenza; mai le registrazioni riservate |
 | `cerca_nei_documenti` | estratti dal testo dei documenti visibili all'utente |
+| `bim_elementi`, `bim_quantita`, `bim_elemento` | elementi, conteggi e somme, scheda di un elemento dei modelli BIM (schede Esplora o Visualizzatore) |
+| `bim_segnalazioni`, `bim_verifiche` | segnalazioni BCF (Cantiere e BCF) e verifiche con gli esiti (Verifica progetto) |
 
 Un filtro segue i riferimenti con il punto (`sede.comune`, `contratto.operatore`): AURA legge prima gli id della tabella collegata, così funziona anche
 con due database separati.
+
+## Modelli BIM (`api/src/strumenti_chat_bim.py`)
+
+Gli elementi non sono righe del database: li leggono gli strumenti `bim_`, con le funzioni di `common/bim/strumenti.py`.
+- **Sede e versione.** Se le sedi possibili sono più d'una lo strumento risponde quali sono e l'assistente chiede; di ogni modello si legge l'ultima
+  versione pronta. Modello, versione e data stanno in `modelli_letti` per il modello di IA e in `dati[].fonte` per l'app, che li scrive sempre sotto la
+  risposta. Se c'è una versione più nuova non ancora pronta, lo dice.
+- **Elementi nel visualizzatore.** `dati[].bim` (sede, modelli, al più 500 GUID) apre BIM → Visualizzatore con gli elementi evidenziati; non va al modello di IA.
+- **Limiti.** Al più 10 modelli, 30 righe, 40 secondi per lettura; gli indici sono nella stessa memoria di Esplora (`BIM_CACHE_MB`), letti in un thread a
+  transazioni chiuse. La prima lettura di un indice già cominciata non si interrompe a metà.
+- **Peso.** Descrizioni e istruzioni BIM (meno di 4.500 caratteri) si mandano solo a chi vede quelle schede. Il segnaposto `${bim}` è in `chat_dati_sistema.md`.
+- `_BIM_ALTRE` in `common/chat_dati.py`: tabelle dei moduli BIM che possono non esserci; si mostrano solo le colonne elencate.
 
 ## Decisioni
 

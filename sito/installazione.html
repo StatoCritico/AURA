@@ -11,9 +11,9 @@
 <link rel="canonical" href="https://aura.statocritico.it/installazione.html">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Roboto-Regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=20261230">
-<script src="assets/avvio.js?v=20261230"></script>
-<script src="assets/main.js?v=20261230" defer></script>
+<link rel="stylesheet" href="assets/style.css?v=20261225">
+<script src="assets/avvio.js?v=20261225"></script>
+<script src="assets/main.js?v=20261225" defer></script>
 </head>
 <body class="interna">
 <a class="salta" href="#contenuto">Vai al contenuto principale</a>
@@ -380,6 +380,17 @@ docker compose -f compose.bim.yml up -d</code></pre>
 bim/aggiorna.sh --tutto    # prova le versioni nuove e costruisce l'immagine
 bim/aggiorna.sh --ripristina   # torna alla versione di prima</code></pre>
 <p>Se una prova non riesce restano la libreria e l'immagine di prima.</p>
+<h4 id="bim-aggiornamento">Tavole, controlli automatici e rilievi</h4>
+<p>Servono gli aggiornamenti del database da <code>0214</code> a <code>0219</code> e <code>0221</code>, da eseguire <strong>prima</strong> di avviare le versioni nuove. Il <code>0216</code> crea due trigger: l'utente del database che lo esegue deve poterlo fare.</p>
+<ul>
+<li><strong>Aggiorna insieme</strong> <code>api</code>, <code>worker</code>, <code>frontend</code> e <code>bim</code>, anche se il servizio BIM è su un altro server: con quello vecchio le verifiche nuove danno errore e lo dicono.</li>
+<li><strong>Il worker va ricostruito</strong>: per i <a href="guida/bim.html#modelli-rilievi">rilievi</a> ha tre librerie Python nuove, <code>numpy</code>, <code>lazrs</code> (file LAZ) e <code>pye57</code> (file E57), circa 120 MB in più nell'immagine. Nessuna variabile nuova nel <code>.env</code>.</li>
+<li><strong>Memoria</strong>: la preparazione di una nuvola usa al massimo 1000 MB, una alla volta. Se alzi «Memoria» in <span class="percorso">BIM → Modelli → Rilievi → Limiti</span>, alza anche il limite del worker.</li>
+<li><strong>Disco</strong>: i rilievi pesano. Il limite per tutto l'ente è 10 GB, modificabile. Durante la preparazione servono fino a 18 byte per punto di spazio provvisorio, nella cartella <code>ARCHIVI_TMP</code> se la imposti: per un LAZ da 1 GB anche 3-4 GB.</li>
+<li><strong>PDF delle tavole</strong>: i disegni li calcola il computer di chi stampa, l'API unisce i file. Le revisioni emesse restano nell'archivio dei modelli; le stampe si cancellano dopo 7 giorni.</li>
+<li><strong>Avvisi</strong> di segnalazioni, approvazioni e automazioni: serve la <a href="guida/amministrazione.html#posta">posta in uscita</a>.</li>
+<li>Ai modelli convertiti prima manca un dato per riconoscere le rotazioni nel confronto: se serve, <span class="tasto">Riconverti</span>.</li>
+</ul>
 <h3 id="acdat">ACDat esterni</h3>
 <p>Serve solo per scambiare documenti e segnalazioni con l'<a href="guida/bim.html#acdat">ACDat</a> di un altro ente o di un progettista. Non c'è un servizio in più da avviare: lo fanno <code>api</code> e <code>worker</code>, con le tabelle dell'aggiornamento del database <code>0213</code>.</p>
 <ol class="passi">

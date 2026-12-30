@@ -1,4 +1,6 @@
 /** Tipi del contratto (progettazione/aura_bim.md) usati dal visualizzatore. */
+import type { MessaggioGenera, RichiestaGenera } from "./dati/genera";
+import type { MessaggioStampa, OpzioniStampa } from "./dati/stampa";
 
 export type Disciplina =
   | "architettonico" | "strutturale" | "impianti" | "meccanico" | "elettrico"
@@ -10,7 +12,7 @@ export interface VersioneAperta {
   disciplina?: Disciplina | string | null;
 }
 
-export type Modo = "visualizzatore" | "esplora" | "verifica" | "tavole";
+export type Modo = "visualizzatore" | "esplora" | "verifica" | "tavole" | "carta";
 export type Permesso = "usa" | "mostra";
 export type Tema = "chiaro" | "scuro";
 
@@ -67,7 +69,38 @@ export type Operatore = "=" | "!=" | "contiene" | ">" | ">=" | "<" | "<=" | "esi
 export interface Filtro {
   campo: string;
   op: Operatore;
-  valore?: string | number;
+  valore?: string | number | boolean;
+}
+
+/** Una regola di una lente: gli elementi che rispondono ai filtri prendono il colore. */
+export interface RegolaLente {
+  nome: string;
+  filtri: Filtro[];
+  modo: "tutti" | "uno";
+  colore: string;
+  /** 0 = non si vedono, 1 = pieni */
+  opacita: number;
+  /** regola spenta: è come se non ci fosse */
+  spenta?: boolean;
+}
+/** Contenuto di `bim_lenti.dati`: vince la prima regola che vale. */
+export interface DatiLente {
+  formato: 1;
+  regole: RegolaLente[];
+  /** chi non risponde a nessuna regola: colore null = il suo */
+  altri: { colore: string | null; opacita: number };
+}
+export interface LenteSalvata {
+  id: string;
+  titolo: string;
+  descrizione?: string | null;
+  dati: DatiLente;
+  condivisa: boolean;
+  /** null = vale per tutto l'ente */
+  sede_id: number | null;
+  mia: boolean;
+  creato_da?: string | null;
+  aggiornato_il?: string | null;
 }
 
 export interface RichiestaEsplora {
@@ -127,6 +160,12 @@ export interface DatiVista {
   selezione: RiferimentoElemento[];
   sezioni: DatiSezione[];
   colora: string | null;
+  /** id della lente accesa: di bim_lenti, oppure «pronta:…»; manca nelle viste salvate prima delle lenti */
+  lente?: string | null;
+  /** copia della lente: serve se non è salvata, o se poi viene tolta o non è condivisa con chi apre la vista */
+  lente_dati?: { titolo: string; dati: DatiLente } | null;
+  /** rilievi accesi (nuvole di punti) */
+  nuvole?: string[];
   /** dintorni della sede; manca nelle viste salvate prima del 26/12/2026 */
   contesto?: DatiContesto;
 }
@@ -209,7 +248,17 @@ export interface RiepilogoIds {
   specifiche: RiepilogoSpecifica[];
   superate: number;
   non_superate: number;
+  non_eseguite?: number;
   elementi_falliti: number;
+}
+
+/** Una voce dell'archivio degli IDS (`GET /ids`); id «ontologia»: ricavato dall'ontologia dell'ente. */
+export interface IdsArchiviato {
+  id: string;
+  titolo: string;
+  numero?: number | null;
+  specifiche?: number;
+  nota?: string | null;
 }
 
 export interface EsitoClash {
@@ -220,6 +269,17 @@ export interface EsitoClash {
   distanza_mm?: number | null;
   punto?: [number, number, number];
   stato?: string;
+  /** Dal controllo precedente: fra elementi rimasti uguali, non riprovata. */
+  riportata?: boolean;
+}
+/** Interferenze da guardare insieme (GET /verifiche/<id>/gruppi). */
+export interface GruppoEsiti {
+  id: string;
+  titolo: string;
+  conteggio: number;
+  chiavi: string[];
+  peggiore_mm: number | null;
+  elemento?: { guid?: string; versione?: string };
 }
 
 export interface Verifica {
@@ -251,6 +311,8 @@ export interface ViewpointBcf {
     coloring?: { color: string; components: { ifc_guid: string | null }[] }[];
   };
   clipping_planes?: { location: Xyz; direction: Xyz }[];
+  /** solo in AURA (il BCF porta i colori, non i nomi): la lente con cui è stata fatta la vista; le voci sono nell'ordine di `coloring` */
+  lente?: { id: string | null; titolo: string; voci: { nome: string; colore: string }[]; altri: { colore: string | null; opacita: number } | null };
 }
 export interface Xyz { x: number; y: number; z: number }
 export interface CameraBcf {
@@ -271,18 +333,31 @@ export type MessaggioIn =
       sede_id?: number | string | null;
       sede_nome?: string;
       verifica?: string;
+      /** con modo «carta»: la tavola da aprire; senza `versioni` restano i modelli già aperti */
+      tavola?: string;
+      /** rilievi da accendere; con questi si può aprire anche senza modelli */
+      nuvole?: string[];
     }
-  | { tipo: "evidenzia"; elementi: RiferimentoElemento[]; zoom?: boolean }
+  | { tipo: "evidenzia"; elementi: RiferimentoElemento[]; gruppi?: RiferimentoElemento[][]; zoom?: boolean }
   | { tipo: "vista"; dati: DatiVista | ViewpointBcf; fuoco?: boolean }
+  /** tavole da stampare in PDF, generazione di una serie; «annulla» ferma quella in corso */
+  | { tipo: "stampa"; tavole: string[]; opzioni?: OpzioniStampa }
+  | { tipo: "genera"; richiesta: RichiestaGenera }
+  | { tipo: "annulla" }
   | { tipo: "stato?" }
   | { tipo: "viewpoint?" };
 
 export type MessaggioOut =
   | { tipo: "pronto" }
+  | MessaggioStampa
+  | MessaggioGenera
   | { tipo: "caricato"; versioni: string[] }
   | { tipo: "selezione"; elementi: ElementoScelto[] }
   | { tipo: "stato"; dati: DatiVista }
   | { tipo: "viewpoint"; bcf: ViewpointBcf; immagine: string }
+  | { tipo: "verifica_avviata"; verifiche: string[] }
+  /** una tavola dello spazio carta è stata cambiata (salvata: false) o salvata */
+  | { tipo: "tavola"; id: string; salvata: boolean }
   | { tipo: "ids"; riepilogo: RiepilogoIds; esiti: EsitoIds[] }
   /** interferenze avviate dal pannello «Verifica» */
   | { tipo: "verifica"; id: string }

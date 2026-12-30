@@ -56,5 +56,8 @@ raw.githubusercontent.com), `CCNL_AGGIORNA_GIORNI` (7; 0 = mai);
 uscita** (la protezione contro gli indirizzi interni rifiuterebbe le richieste): le uscite si consentono dal
 firewall. @/installazione.html#rete-uscita
 
+**BIM, tavole, controlli automatici e rilievi**: migrazioni 0214-0219 e 0222 prima delle versioni nuove; `api`, `worker`, `frontend` e `bim` si aggiornano insieme;
+il worker va ricostruito (`numpy`, `lazrs`, `pye57`); nessuna variabile nuova. @/installazione.html#bim-aggiornamento
+
 **ACDat esterni** (facoltativi): nessun servizio in più, migrazione `0213`, serve `CHIAVE_CIFRATURA`; `ACDAT_CA_FILE` per una CA interna,
 `mcp-acdat` nel profilo `mcp`. @/installazione.html#acdat

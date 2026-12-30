@@ -1,0 +1,49 @@
+<!--meta
+titolo: Dal modello alle tavole in PDF
+descrizione: Dal modello IFC alle tavole di progetto: serie, piante, prospetti e sezioni in scala, spazio carta, revisioni e stampa di molte tavole insieme in PDF.
+breve: Serie di tavole, spazio carta, revisioni e stampa di molte tavole insieme in un PDF.
+lead: Come si ricavano le tavole di un edificio dal suo modello BIM e si stampano tutte insieme, senza usare un programma di disegno.
+-->
+<!-- carosello: manuale-modello-tavole -->
+<h2 id="prima-di-iniziare">Prima di iniziare</h2>
+<ul>
+<li>Ti serve <span class="perm usa">Usa</span> su <span class="percorso">BIM → Tavole</span>. Con <span class="perm mostra">Mostra</span> guardi le tavole senza cambiarle né stamparle.</li>
+<li>Il modello IFC della sede deve essere caricato e <strong>Pronto</strong>: vedi <a href="@/guida/bim.html#modelli-carica">Caricare un modello</a>.</li>
+<li>Nel modello i piani devono avere un nome e una quota. Se mancano, le piante non si possono generare.</li>
+<li>Lavora al computer: sul telefono si guarda e si ritocca, ma comporre un foglio è scomodo.</li>
+</ul>
+<h2 id="passi">I passi</h2>
+<ol class="passi">
+<li><strong>Scegli la sede</strong> in <span class="percorso">BIM → Sedi</span>, poi apri <span class="percorso">Tavole → Serie</span>.</li>
+<li><strong>Crea la serie.</strong> <span class="tasto">Nuova serie</span>: codice (per esempio PE-ARCH), titolo, disciplina, cartiglio. Collega il contratto: oggetto, CIG e CUP finiscono da soli nel cartiglio.</li>
+<li><strong>Genera le tavole.</strong> <span class="tasto">Genera dai modelli</span>: spunta i modelli da disegnare insieme, i piani, i prospetti e le sezioni. Per la maggior parte degli edifici va bene A3 con la scala libera, oppure 1:100 con il formato libero: quello che lasci libero lo adatta AURA.</li>
+<li><strong>Guarda che cosa non è riuscito.</strong> Se un disegno non ci sta nel foglio, AURA dice quanto è grande e che cosa puoi cambiare: formato, scala, o dividerlo in più fogli.</li>
+<li><strong>Rifinisci nello spazio carta.</strong> Tocca una tavola. A sinistra <span class="tasto">Nuova finestra</span> aggiunge un disegno; ogni finestra ha la sua <strong>scala</strong>. In alto ci sono quote, testi, frecce e nuvole di revisione.</li>
+<li><strong>Aggiungi una sezione.</strong> Premi <span class="tasto">Sezione</span> e tocca due punti sulla pianta: nasce la finestra e sulla pianta compaiono i segni A-A.</li>
+<li><strong>Emetti la revisione</strong> quando le tavole sono da consegnare. <span class="tasto">Emetti revisione</span>, con la descrizione che va nel cartiglio: il PDF di quel giorno resta in archivio e non si modifica più.</li>
+<li><strong>Stampa tutto insieme.</strong> Dalla serie con <span class="tasto">Stampa tutte</span>, oppure da <span class="percorso">Tavole → Stampe</span> per unire tavole di serie e sedi diverse. Scegli PDF unico, un PDF per serie o ZIP.</li>
+<li><strong>Lascia aperta la pagina</strong> finché non compare «File pronti», poi scarica il PDF.</li>
+<li><strong>Arriva una versione nuova del modello?</strong> Nel menu della serie, <span class="tasto">Aggiorna ai modelli più recenti</span>. Poi emetti la revisione successiva: <span class="tasto">Revisioni e confronto</span> mostra in rosso e in blu che cosa è cambiato.</li>
+</ol>
+<h2 id="consigli">Consigli</h2>
+<ul>
+<li><strong>Controlla la scala.</strong> Stampa una tavola al 100%, senza «adatta alla pagina», e misura una quota con il righello: a 1:100, dieci metri sono 100 mm.</li>
+<li><strong>Tante tavole?</strong> Se sono già state emesse scegli «L'ultima revisione emessa»: si prende dall'archivio, senza ridisegnare.</li>
+<li><strong>Plotter o stampante A3?</strong> Con <span class="tasto">Ridimensiona</span> porti tutto in un formato solo. Sulle tavole ridotte c'è la scala vera, non quella di partenza.</li>
+<li><strong>Un cartiglio dell'ente</strong> si fa una volta sola, in <a href="@/guida/bim.html#tavole-cartigli">Cartigli</a>.</li>
+<li>Una <a href="@/guida/bim.html#visualizzatore-lenti">lente</a> colora una finestra, per esempio le pareti per resistenza al fuoco: aggiungi anche la sua legenda.</li>
+</ul>
+<h2 id="errori-frequenti">Errori frequenti</h2>
+<ul>
+<li><strong>La stampa si è fermata.</strong> La scheda del browser è stata chiusa. In <span class="percorso">Stampe → Registro</span> premi <span class="tasto">Riprendi</span>: ripartono solo le mancanti.</li>
+<li><strong>Il file si chiama «INCOMPLETO».</strong> Qualche tavola non è riuscita e hai chiesto il file lo stesso: l'elenco degli elaborati dice quali.</li>
+<li><strong>Il segno A-A è nel posto sbagliato.</strong> Hai spostato la pianta dopo aver tracciato la sezione: il segno non la segue, spostalo a mano.</li>
+<li><strong>I muri tagliati non sono riempiti.</strong> È così: AURA non disegna retini, usa una linea più spessa.</li>
+<li><strong>«Qualcun altro ha modificato la tavola».</strong> Scegli <span class="tasto">Ricarica</span> per tenere la sua, o <span class="tasto">Salva come copia</span> per tenere la tua a parte.</li>
+</ul>
+<div class="attenzione"><p><strong>Attenzione.</strong> Le tavole sono precise quanto il modello, e i PDF non sono firmati. Per un edificio esistente controlla sul posto prima di usarle.</p></div>
+<h2 id="vedi-anche">Vedi anche nella Guida</h2>
+<ul>
+<li><a href="@/guida/bim.html#tavole">Tavole</a>: <a href="@/guida/bim.html#tavole-carta">spazio carta</a>, <a href="@/guida/bim.html#tavole-revisioni">revisioni</a>, <a href="@/guida/bim.html#tavole-stampe">stampe</a>, <a href="@/guida/bim.html#tavole-cartigli">cartigli</a></li>
+<li><a href="@/guida/bim.html#modelli-cronologia">Cronologia</a> e <a href="@/guida/bim.html#modelli-approvazioni">approvazioni</a> dei modelli</li>
+</ul>

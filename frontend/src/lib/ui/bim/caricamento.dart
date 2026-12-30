@@ -12,7 +12,7 @@ import 'file_grande.dart';
 /// poi [alTermine] crea la versione. Continua cambiando scheda; uno per volta ([corrente]). Un pezzo che non passa si
 /// riprova tre volte (rete dell'ufficio o del cantiere che cade per un momento).
 class CaricamentoBim extends ChangeNotifier {
-  CaricamentoBim._(this.api, this.file, this.alTermine);
+  CaricamentoBim._(this.api, this.file, this.alTermine, this.tipo);
 
   static const pezzoPredefinito = 8 * 1024 * 1024;
   static const tentativi = 3;
@@ -26,6 +26,9 @@ class CaricamentoBim extends ChangeNotifier {
   final FileGrande file;
   final Future<void> Function(String caricamentoId) alTermine;
 
+  /// `ifc` o `nuvola` (rilievi): il server ammette formati e dimensioni diversi.
+  final String tipo;
+
   int inviati = 0;
   bool inCorso = true;
   bool annullato = false;
@@ -36,8 +39,9 @@ class CaricamentoBim extends ChangeNotifier {
 
   double get avanzamento => file.dimensione == 0 ? 1 : inviati / file.dimensione;
 
-  static CaricamentoBim avvia(ApiClient api, FileGrande file, Future<void> Function(String caricamentoId) alTermine) {
-    final c = CaricamentoBim._(api, file, alTermine);
+  static CaricamentoBim avvia(ApiClient api, FileGrande file, Future<void> Function(String caricamentoId) alTermine,
+      {String tipo = 'ifc'}) {
+    final c = CaricamentoBim._(api, file, alTermine, tipo);
     corrente.value = c;
     c._esegui();
     return c;
@@ -52,11 +56,17 @@ class CaricamentoBim extends ChangeNotifier {
     if (identical(corrente.value, this) && !inCorso) corrente.value = null;
   }
 
+  /// L'elenco non ha più niente in lavorazione: «la conversione parte da sola» non serve più. Un errore resta finché non si chiude.
+  static void tuttoPronto() {
+    final c = corrente.value;
+    if (c != null && c.errore == null) c.chiudi();
+  }
+
   Future<void> _esegui() async {
     String? id;
     try {
       if (file.dimensione == 0) throw ApiException(422, 'Il file «${file.nome}» è vuoto.');
-      final r = oggettoDi(await api.post('$percorsoBim/caricamenti', {'nome': file.nome, 'dimensione': file.dimensione}));
+      final r = oggettoDi(await api.post('$percorsoBim/caricamenti', {if (tipo != 'ifc') 'tipo': tipo, 'nome': file.nome, 'dimensione': file.dimensione}));
       id = '${r['id']}';
       final pezzo = max(1, (r['pezzo'] as num?)?.toInt() ?? pezzoPredefinito);
       for (var n = 0, da = 0; da < file.dimensione && !annullato; n++, da += pezzo) {
@@ -112,7 +122,7 @@ class BarraCaricamento extends StatelessWidget {
         : c.annullato
             ? 'Annullamento di ${c.file.nome}…'
             : completo
-                ? '${c.file.nome} caricato: la conversione parte da sola.'
+                ? '${c.file.nome} caricato: la ${c.tipo == 'nuvola' ? 'preparazione' : 'conversione'} parte da sola.'
                 : '${c.file.nome}: ${dimensioneFile(c.inviati)} di ${dimensioneFile(c.file.dimensione)} '
                     '(${(c.avanzamento * 100).floor()}%)';
     return Material(

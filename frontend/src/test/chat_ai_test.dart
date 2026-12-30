@@ -6,6 +6,7 @@ import 'package:atti_pa/stato/auth_state.dart';
 import 'package:atti_pa/ui/chat_ai.dart';
 import 'package:atti_pa/ui/comuni.dart';
 import 'package:atti_pa/ui/home_shell.dart';
+import 'package:atti_pa/ui/navigazione.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -176,6 +177,35 @@ void main() {
     lenta.complete(_json({'testo': 'In ritardo', 'dati': const [], 'avvisi': const []}));
     await _attendi(tester);
     expect(find.textContaining('In ritardo', findRichText: true), findsNothing);
+  });
+
+  testWidgets('dati dei modelli BIM: modello, versione e data sempre scritti, e gli elementi si aprono nel visualizzatore', (tester) async {
+    await _apri(tester, _utente(), messaggi: (r) => _json({
+      'testo': 'Ci sono 40 porte.',
+      'dati': [
+        {'titolo': 'Elementi dei modelli BIM', 'voci': ['bim.esplora'], 'righe': 40, 'filtri': ['classe IfcDoor'],
+          'fonte': ['Architettonico, versione 2 del 03/12/2026 (stato di fatto)'],
+          'bim': {'sede': {'id': 7, 'codice': '1ABC', 'nome': 'Prova'}, 'elementi': [{'versione': 'v1', 'guid': 'A'}],
+            'modelli': [{'versione': 'v1', 'modello': 'm1', 'titolo': 'Architettonico', 'numero': 2}]}},
+      ],
+      'avvisi': const [],
+    })); // fmt: skip
+    await tester.tap(_pulsante);
+    await _attendi(tester);
+    await tester.enterText(find.descendant(of: _pannello, matching: find.byType(TextField)), 'Quante porte?');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await _attendi(tester);
+    expect(find.text('Modello BIM: Architettonico, versione 2 del 03/12/2026 (stato di fatto)'), findsOneWidget);
+    final chip = find.text('Elementi dei modelli BIM · 40');
+    await tester.ensureVisible(chip);
+    await tester.tap(chip);
+    await _attendi(tester);
+    final r = NavigazioneAura.istanza.richiesta!;
+    expect((r.voce, r.scheda), ('bim', 'Visualizzatore'));
+    expect(r.parametri['elementi'], [{'versione': 'v1', 'guid': 'A'}]);
+    // la voce BIM ha preso i parametri: la sede si vede in alto
+    expect(tester.widget<Text>(find.byKey(const ValueKey('bim-sede'))).data, '1ABC – Prova');
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('senza modulo o permesso il pulsante non c\'è; con Mostra o senza modello non si scrive', (tester) async {

@@ -2,6 +2,7 @@
 
     <bim>/<sede o _senza_sede>/<modello_id>/v<NN>/{originale.ifc, modello.frag, indice.json.gz}
     <bim>/_giornale/<contratto_id>/<pagina>/<uuid>.<ext>      allegati del giornale dei lavori
+    <bim>/_segnalazioni/<segnalazione>/<uuid>.<ext>           allegati delle segnalazioni
     <bim>/.caricamenti/<id>/{parziale, <n>.ok}                caricamenti a pezzi in corso
 
 Regole: nel database solo percorsi relativi; ogni percorso si risolve (link simbolici compresi) e deve restare sotto
@@ -35,7 +36,7 @@ PEZZO = 8 * 1024 * 1024
 MARGINE_DISCO = 256 * 1024 * 1024  # spazio che resta sempre libero
 MAX_INDICE = 1024 * 1024 * 1024  # JSON decompresso
 ORIGINALE, FRAG, INDICE = "originale.ifc", "modello.frag", "indice.json.gz"
-CARICAMENTI, GIORNALE, SENZA_SEDE = ".caricamenti", "_giornale", "_senza_sede"
+CARICAMENTI, GIORNALE, SEGNALAZIONI, SENZA_SEDE = ".caricamenti", "_giornale", "_segnalazioni", "_senza_sede"
 ESTENSIONI = (".ifc", ".ifczip")
 _ID = re.compile(r"^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$")
 
@@ -134,8 +135,8 @@ def cartella_versione(sede: str | None, modello_id: str, numero: int) -> str:
     return f"{_segmento(sede)}/{modello_id}/v{numero:02d}"
 
 
-def naviga(radice: Path, relativo: str) -> dict[str, Any]:
-    """Sottocartelle e IFC di una cartella dell'archivio (per scegliere un file già presente)."""
+def naviga(radice: Path, relativo: str, estensioni: tuple[str, ...] = ESTENSIONI) -> dict[str, Any]:
+    """Sottocartelle e file (IFC, o con le [estensioni] chieste) di una cartella dell'archivio, per scegliere un file già presente."""
     cartella = dentro(radice, relativo)
     if not radice.is_dir():
         pronta(radice, radice)
@@ -152,7 +153,7 @@ def naviga(radice: Path, relativo: str) -> dict[str, Any]:
                         dentro(radice, "/".join(x for x in (relativo.strip("/"), v.name) if x))  # un link verso fuori non si mostra
                     if v.is_dir():
                         cartelle.append(v.name)
-                    elif v.is_file() and v.name.lower().endswith(ESTENSIONI):
+                    elif v.is_file() and v.name.lower().endswith(estensioni):
                         s = v.stat()
                         file.append({"nome": v.name, "dimensione": s.st_size, "modificato_il": int(s.st_mtime)})
                 except (OSError, ErroreArchivio):
@@ -380,12 +381,16 @@ def salva_risultato(base: Path, cartella: str, estratti: Path) -> None:
         raise spiega(e, base) from e
 
 
-# --- allegati del giornale ---------------------------------------------------------------------------
+# --- allegati del giornale e delle segnalazioni ------------------------------------------------------
 
 
 def salva_allegato(base: Path, contratto_id: int, pagina_id: str, estensione: str, flusso: BinaryIO, massimo: int) -> tuple[str, int, str]:
     """(percorso relativo, dimensione, sha256)."""
-    relativo = f"{GIORNALE}/{int(contratto_id)}/{pagina_id}/{uuid.uuid4()}{estensione}"
+    return salva_file(base, f"{GIORNALE}/{int(contratto_id)}/{pagina_id}/{uuid.uuid4()}{estensione}", flusso, massimo)
+
+
+def salva_file(base: Path, relativo: str, flusso: BinaryIO, massimo: int) -> tuple[str, int, str]:
+    """Scrive [flusso] in [relativo]: (percorso relativo, dimensione, sha256)."""
     destinazione = dentro(base, relativo)
     prov = destinazione.with_suffix(".tmp")
     h, n = hashlib.sha256(), 0
@@ -473,6 +478,20 @@ class CacheIndici:
                 self._dati.move_to_end(chiave)
             return v
 
+    def trova(self, percorso: Path, guid: str) -> tuple[dict, dict] | None:
+        """(testata, elemento) di un GUID, senza mettere l'indice in memoria se non c'è già."""
+        try:
+            s = percorso.stat()
+        except OSError:
+            s = None  # il motivo lo dice elementi()
+        if s is None or self._presente((str(percorso), s.st_mtime_ns, s.st_size)) is not None:
+            return next(((t, e) for t, e in self.elementi(percorso) if e.get("guid") == guid), None)
+        with self._lettura:
+            try:
+                return trova_elemento(_leggi_testo(percorso), guid)
+            except (ValueError, RecursionError) as e:
+                raise ErroreArchivio("L'indice degli elementi è danneggiato: riconvertire la versione", 409) from e
+
     def elementi(self, percorso: Path) -> Iterator[tuple[dict, dict]]:
         """(testata, elemento) per ogni elemento. La testata si completa durante lo scorrimento."""
         try:
@@ -504,6 +523,30 @@ class CacheIndici:
                             self._dati.popitem(last=False)
         for x in v[2]:
             yield v[1], x
+
+
+def trova_elemento(testo: str, guid: str) -> tuple[dict, dict] | None:
+    """(testata con i soli piani, elemento) dal testo di un indice, leggendo solo l'oggetto che contiene il GUID: per la storia di un
+    elemento gli indici sono anche venti, e leggerli per intero dura secondi l'uno. None se il GUID non c'è."""
+    leggi, scritto, da = json.JSONDecoder().raw_decode, json.dumps(guid), 0
+    while (dove := testo.find(scritto, da)) >= 0:
+        da, i = dove + 1, dove
+        for _ in range(500):  # la graffa dell'elemento è poco prima; oltre, il GUID sta dentro un altro dato
+            if (i := testo.rfind("{", 0, i)) < 0:
+                break
+            try:
+                x, fine = leggi(testo, i)
+            except ValueError:
+                continue
+            if fine > dove:
+                if x.get("guid") == guid and "classe" in x:
+                    for m in re.finditer(r'"piani"\s*:\s*(?=\[)', testo):
+                        piani, _ = leggi(testo, m.end())
+                        if all(isinstance(p, dict) and "quota" in p for p in piani):
+                            return {"piani": piani}, x
+                    return {"piani": []}, x
+                break
+    return None
 
 
 def _controllato(testo: str) -> Iterator[tuple[str, Any]]:

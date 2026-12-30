@@ -177,6 +177,189 @@
   "alt": "Albero delle classi dell'ente e proprietà attese per le unità di trattamento aria"
  },
  {
+  "id": "bim-tavole-serie",
+  "pagina": "guida-a",
+  "url": "bim/tavole/serie",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Serie di tavole con le miniature di piante, prospetti, sezione e tavola d'insieme e i pulsanti per generare, stampare ed emettere",
+  "evidenzia": [
+   "ui:genera-modelli",
+   "ui:stampa-tutte"
+  ]
+ },
+ {
+  "id": "bim-tavole-genera",
+  "pagina": "guida-a",
+  "url": "bim/tavole/serie?stato=genera",
+  "viewport": {
+   "w": 1440,
+   "h": 960
+  },
+  "alt": "Dialogo Genera le tavole dai modelli con modelli, piani, prospetti, sezione, formato e scala",
+  "evidenzia": [
+   "ui:genera-avvia"
+  ]
+ },
+ {
+  "id": "bim-carta",
+  "pagina": "guida-a",
+  "url": "bim/tavole/serie?stato=editor",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Spazio carta: foglio A3 con pianta quotata, prospetto, sezione, assonometria e cartiglio; a sinistra le proprietà della finestra scelta",
+  "evidenzia": [
+   "ui:carta-scala",
+   "ui:carta-stampa"
+  ]
+ },
+ {
+  "id": "bim-stampe",
+  "pagina": "guida-a",
+  "url": "bim/tavole/stampe",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Stampe: dodici tavole di due sedi scelte con i filtri e il pulsante Stampa",
+  "evidenzia": [
+   "ui:stampa-massiva"
+  ]
+ },
+ {
+  "id": "bim-stampa-opzioni",
+  "pagina": "guida-a",
+  "url": "bim/tavole/stampe?stato=stampa",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Opzioni di stampa: PDF unico, tutto in A3, bianco e nero, scritta NON APPROVATA ed elenco degli elaborati",
+  "evidenzia": [
+   "ui:stampa-avvia"
+  ]
+ },
+ {
+  "id": "bim-stampa-avanzamento",
+  "pagina": "guida-a",
+  "url": "bim/tavole/stampe?stato=avanzamento",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Stampa in corso: 7 tavole su 12 e l'avviso di lasciare aperta la scheda del browser"
+ },
+ {
+  "id": "bim-stampa-pronta",
+  "pagina": "guida-a",
+  "url": "bim/tavole/stampe?stato=pronti",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "File pronti: il PDF unico di 13 pagine da scaricare e l'elenco degli elaborati",
+  "evidenzia": [
+   "ui:file-pronto"
+  ]
+ },
+ {
+  "id": "bim-matrice",
+  "pagina": "guida-a",
+  "url": "bim/verifica/gruppi",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Matrice delle interferenze: gruppi di elementi in righe e colonne, con interferenze nuove, in tutto e da guardare in ogni casella",
+  "evidenzia": [
+   "ui:controlla-tutto",
+   "ui:casella-matrice"
+  ]
+ },
+ {
+  "id": "bim-approvazioni",
+  "pagina": "guida-a",
+  "url": "bim/modelli/approvazioni?stato=dettaglio",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Revisione e approvazione di una versione, con chi l'ha verificata, i pulsanti Approva e Respingi e il registro dei passaggi",
+  "evidenzia": [
+   "ui:approva"
+  ]
+ },
+ {
+  "id": "bim-cronologia",
+  "pagina": "guida-a",
+  "url": "bim/modelli/cronologia",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Cronologia delle versioni con note, elementi aggiunti, modificati e tolti e stato di approvazione",
+  "evidenzia": [
+   "ui:cambiato-3"
+  ]
+ },
+ {
+  "id": "bim-bacheca",
+  "pagina": "guida-a",
+  "url": "bim/cantiere/segnalazioni?vista=bacheca",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Bacheca delle segnalazioni con una colonna per stato: aperta, in corso, da verificare, risolta, chiusa",
+  "evidenzia": [
+   "ui:scelta-bacheca"
+  ]
+ },
+ {
+  "id": "bim-rilievi",
+  "pagina": "guida-a",
+  "url": "bim/modelli/rilievi",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Rilievi della sede: una nuvola di punti pronta e una in preparazione",
+  "evidenzia": [
+   "ui:nuovo-rilievo",
+   "ui:apri-rilievo"
+  ]
+ },
+ {
+  "id": "bim-rilievo-modello",
+  "pagina": "guida-a",
+  "url": "bim/visualizzatore?stato=rilievo",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Nuvola di punti colorata per quota sopra il modello dell'edificio, con i comandi dei rilievi a sinistra",
+  "evidenzia": [
+   "ui:vista-nuvole"
+  ]
+ },
+ {
+  "id": "bim-lenti",
+  "pagina": "guida-a",
+  "url": "bim/visualizzatore?stato=lente",
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "alt": "Lente con quattro regole di colore: mandata, ripresa, tubazioni sopra DN 50 e condotti senza classe di isolamento",
+  "evidenzia": [
+   "ui:vista-lenti"
+  ]
+ },
+ {
   "id": "bim-modelli",
   "pagina": "home",
   "url": "bim/modelli",

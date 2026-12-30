@@ -204,7 +204,8 @@ def _numeriche(e: dict) -> Iterator[tuple[str, float]]:
 
 
 def cerca(sorgenti, filtri: list[dict], modo: str = "tutti", raggruppa: str | None = None, pagina: int = 1,
-          per_pagina: int = 100, colonne: list[str] | None = None, con_guid: bool = False) -> dict[str, Any]:  # fmt: skip
+          per_pagina: int = 100, colonne: list[str] | None = None, con_guid: bool = False,
+          massimo_guid: int = MAX_RIGHE) -> dict[str, Any]:  # fmt: skip
     """La pagina chiesta, il totale, i gruppi con conteggi e somme delle quantità. Un gruppo vuoto (null) raccoglie
     chi non ha il campo; un elemento con più materiali conta in ciascuno."""
     scelte = _colonne(filtri, colonne)
@@ -218,7 +219,7 @@ def cerca(sorgenti, filtri: list[dict], modo: str = "tutti", raggruppa: str | No
         if inizio <= totale < fine:
             righe.append(_riga(versione, e, piani, scelte))
         totale += 1
-        if con_guid and len(guid) < MAX_RIGHE:
+        if con_guid and len(guid) < massimo_guid:
             guid.append({"versione": versione, "guid": e.get("guid")})
         if raggruppa:
             for v in dict.fromkeys(map(_testo, valori(e, raggruppa, piani))) or [None]:

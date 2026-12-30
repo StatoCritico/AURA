@@ -1,7 +1,7 @@
 <!--meta
 titolo: BIM
-descrizione: Guida di BIM: modelli IFC delle sedi, visualizzatore 3D con classi e sezioni, ricerche e quantità, interferenze, IDS, confronto fra versioni, segnalazioni BCF, giornale dei lavori, scambio con ACDat esterni, ontologia.
-lead: I modelli IFC delle sedi si aprono nel browser, si interrogano, si verificano e si usano in cantiere, senza altri programmi.
+descrizione: Guida di BIM: modelli IFC delle sedi, visualizzatore 3D con classi e sezioni, spazio carta, tavole e stampa massiva in PDF, interferenze, IDS, rilievi, segnalazioni BCF, giornale dei lavori, ACDat.
+lead: I modelli IFC delle sedi si aprono nel browser, si interrogano, si verificano, diventano tavole in PDF e si usano in cantiere, senza altri programmi.
 -->
 <h2 id="panoramica">A cosa serve</h2>
 <p class="chi">Chi la vede: il permesso è scheda per scheda. All'arrivo della voce ogni gruppo ha su BIM il permesso che ha su <span class="percorso">Patrimonio → Sedi</span>; ACDat e Configurazione le vede solo Admin finché non le concede. Si cambia in <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Organizzazione → Gruppi</a>. Con <span class="perm mostra">Mostra</span> si guarda e si scarica; per caricare, verificare e scrivere serve <span class="perm usa">Usa</span>.</p>
@@ -10,9 +10,11 @@ lead: I modelli IFC delle sedi si aprono nel browser, si interrogano, si verific
 <li><strong>Scegli la sede</strong> in <a href="#sedi">Sedi</a>: resta scritta in alto e vale per tutta la voce. Si cambia da ogni scheda con <span class="tasto">Cambia</span>.</li>
 <li><strong>Carica i modelli</strong> in <a href="#modelli">Modelli</a>, uno per disciplina.</li>
 <li><strong>Aprili insieme</strong> nel <a href="#visualizzatore">Visualizzatore</a>, cercali in <a href="#esplora">Esplora</a>, controllali in <a href="#verifica">Verifica progetto</a>.</li>
+<li><strong>Ricavane le tavole</strong> in <a href="#tavole">Tavole</a>: piante, prospetti e sezioni in scala, con il cartiglio, stampate anche tutte insieme in PDF.</li>
 <li><strong>Segui il cantiere</strong> con le segnalazioni e il giornale dei lavori in <a href="#cantiere">Cantiere e BCF</a>.</li>
 <li><strong>Scambia con altri enti e progettisti</strong>, se serve, con un <a href="#acdat">ACDat</a> esterno.</li>
 </ol>
+<div class="consiglio"><p><strong>Mai usato un modello?</strong> Un modello è l'edificio fatto di oggetti: ogni muro, porta o canale sa che cos'è, a che piano sta e quanto misura. Per cominciare apri un modello e premi <span class="tasto">Guide</span> nel visualizzatore: <a href="#visualizzatore-guide">percorsi brevi</a> che indicano i comandi veri, uno alla volta.</p></div>
 <div class="nota"><p><strong>Nota.</strong> Il visualizzatore e la conversione usano le librerie aperte <a href="https://github.com/ThatOpen">That Open Engine e Fragments</a> e <a href="https://github.com/ThatOpen/engine_web-ifc">web-ifc</a>, installate sui server dell'ente: per aprire e convertire un modello non esce niente. Esce solo ciò che una persona sceglie di <a href="#acdat-documenti">inviare a un ACDat</a>. AURA è un progetto indipendente, non un prodotto di That Open Company né approvato da loro. La loro piattaforma a pagamento non serve.</p></div>
 
 <h2 id="sedi">Sedi</h2>
@@ -21,21 +23,61 @@ lead: I modelli IFC delle sedi si aprono nel browser, si interrogano, si verific
 
 <h2 id="modelli">Modelli</h2>
 <p>Un modello è un file IFC con un titolo, una <strong>disciplina</strong> (architettonico, strutturale, impianti, meccanico, elettrico, antincendio, idrico, coordinato, altro) e una <strong>fase</strong> (stato di fatto, progetto, as built). Può riferirsi a un padiglione e a un contratto.</p>
+<h3 id="modelli-elenco">Modelli</h3>
+<p>L'elenco dei modelli della sede. Le caselle scelgono quelli da aprire insieme; <span class="tasto">Apri insieme</span> li porta nel visualizzatore.</p>
 <!-- figura: guida-a/bim-modelli.webp | Modelli di una sede con disciplina, fase, versione e stato della conversione | I modelli della sede: le caselle scelgono quelli da aprire insieme -->
 <h3 id="modelli-carica">Caricare un modello</h3>
 <p><span class="tasto">Nuovo modello</span>: scrivi i dati e scegli il file (<code>.ifc</code> o <code>.ifczip</code>) <span class="tasto">Dal computer</span> o <span class="tasto">Prendi dall'archivio</span>, se è già nella cartella dei contratti. I file grandi si caricano a pezzi. Poi lo stato passa da «In coda» a «Conversione in corso» a <strong>Pronto</strong>, senza dover restare sulla pagina.</p>
 <!-- figura: guida-a/bim-nuovo-modello.webp | Dialogo Nuovo modello con titolo, disciplina, fase, padiglione, contratto e file IFC | Nuovo modello -->
 <p>Se la conversione non riesce il motivo è scritto sotto la versione: per esempio un file danneggiato, o troppo grande per la memoria data al servizio. Risolto il problema si riprova con <span class="tasto">Riconverti</span>.</p>
 <h3 id="modelli-versioni">Versioni</h3>
-<p>Dal menu del modello si aggiunge una <strong>nuova versione</strong>: le precedenti restano, si riaprono e si possono confrontare. L'originale IFC non si modifica mai e si scarica con <span class="tasto">IFC</span>; <span class="tasto">FRAG</span> scarica il formato leggero. Eliminando un modello i file restano nell'archivio.</p>
+<p>Dal menu del modello si aggiunge una <strong>nuova versione</strong>: le precedenti restano, si riaprono e si possono confrontare. Quando la carichi puoi scrivere una nota: che cosa cambia. L'originale IFC non si modifica mai e si scarica con <span class="tasto">IFC</span>; <span class="tasto">FRAG</span> scarica il formato leggero. Eliminando un modello i file restano nell'archivio.</p>
+
+<h3 id="modelli-cronologia">Cronologia</h3>
+<p>Tutte le versioni della sede in ordine di data: chi l'ha caricata, quando, con quale nota e quanti elementi sono <strong>aggiunti, modificati e tolti</strong> rispetto alla versione precedente. Si filtra per modello, persona e periodo.</p>
+<!-- figura: guida-a/bim-cronologia.webp | Cronologia delle versioni con note, elementi aggiunti, modificati e tolti e stato di approvazione | Che cosa è cambiato, versione per versione -->
+<ul>
+<li>I numeri ci sono solo se il confronto è stato eseguito. Altrimenti premi <span class="tasto">Confronta con la…</span>: lo fa il server.</li>
+<li><span class="tasto">Che cosa è cambiato</span> elenca gli elementi; da lì si aprono nel modello.</li>
+<li><span class="tasto">Storia di un elemento</span> dice in quali versioni c'è un elemento e che cosa gli è successo. Si apre anche con <span class="tasto">Storia</span> nelle proprietà del visualizzatore.</li>
+</ul>
+<h3 id="modelli-approvazioni">Approvazioni</h3>
+<p>Dice a che punto è ogni versione: <strong>in lavorazione</strong>, <strong>condivisa</strong>, <strong>in verifica</strong>, poi <strong>approvata</strong> o <strong>respinta</strong>. Approvandone una, quella approvata prima diventa <strong>superata</strong>.</p>
+<ol class="passi">
+<li>Apri la versione e premi <span class="tasto">Condividi</span>, poi <span class="tasto">Manda in verifica</span>: scegli chi approva e, se serve, chi verifica prima.</li>
+<li>La persona scelta riceve un'e-mail e trova la versione con <span class="tasto">Toccano a me</span>.</li>
+<li>Chi verifica dà la <span class="tasto">Verifica positiva</span>; chi approva preme <span class="tasto">Approva</span> o <span class="tasto">Respingi</span>, con il motivo.</li>
+</ol>
+<!-- figura: guida-a/bim-approvazioni.webp | Revisione e approvazione di una versione, con chi l'ha verificata, i pulsanti Approva e Respingi e il registro dei passaggi | Chi ha fatto che cosa resta nel registro -->
+<p>Il registro dei passaggi non si modifica. Approva solo la persona scelta: neanche un amministratore può farlo al suo posto. Di norma chi ha caricato una versione non può verificarla né approvarla: la regola <span class="tasto">Chi carica non può approvare</span> vale per tutto l'ente.</p>
+<div class="attenzione"><p><strong>Non è una firma digitale</strong> e non la sostituisce: è un registro interno di chi ha verificato e approvato. AURA non blocca il lavoro su una versione non approvata.</p></div>
+<h3 id="modelli-rilievi">Rilievi</h3>
+<p>Un rilievo è una <strong>nuvola di punti</strong>: i milioni di punti misurati da un laser scanner o da un drone. Messa sopra il modello fa vedere se l'edificio è davvero come è disegnato.</p>
+<ol class="passi">
+<li><span class="tasto">Nuovo rilievo</span>: titolo, data, chi l'ha eseguito e il file, <span class="tasto">Dal computer</span> o <span class="tasto">Prendi dall'archivio</span>.</li>
+<li>Scegli ogni quanti millimetri tenere un punto (predefinito 5): i punti più fitti si tolgono, così occupa meno e si disegna più in fretta. I punti che restano sono quelli misurati, mai una media.</li>
+<li>La preparazione la fa il server, uno alla volta: per 25 milioni di punti sono pochi minuti. La percentuale si vede nell'elenco.</li>
+<li>A <strong>Pronto</strong> premi <span class="tasto">Apri nel visualizzatore</span>: sopra i modelli della sede, o da solo se i modelli non ci sono. Vedi <a href="#visualizzatore-rilievi">Rilievi nel visualizzatore</a>.</li>
+</ol>
+<!-- figura: guida-a/bim-rilievi.webp | Rilievi della sede: una nuvola di punti pronta e una in preparazione | Ogni rilievo dice quanti punti ha, quanto occupa e se è allineato -->
+<table class="tabella">
+<thead><tr><th>Formato</th><th>Si carica?</th></tr></thead>
+<tbody>
+<tr><td><code>.las</code>, <code>.laz</code>, <code>.ply</code>, <code>.e57</code></td><td>Sì. Gli E57 anche con più scansioni</td></tr>
+<tr><td><code>.rcp</code>, <code>.rcs</code>, <code>.xyz</code>, <code>.pts</code> e altri</td><td>No: AURA dice con quale programma convertirli e in che formato</td></tr>
+</tbody>
+</table>
+<p>Eliminando un rilievo i file restano e si può ripristinare; lo spazio si recupera con <span class="tasto">Libera lo spazio</span>, e allora non si torna indietro. <span class="tasto">Limiti</span> (serve «Usa» su Configurazione) fissa la grandezza dei file, lo spazio in tutto e la memoria della preparazione.</p>
+<div class="attenzione"><p><strong>Limiti di oggi.</strong> Le prove sono state fatte con nuvole generate al computer, fino a 25 milioni di punti: prova prima con un tuo file. AURA <strong>non calcola la distanza</strong> fra i punti e il modello: gli scostamenti si guardano e si misurano a mano.</p></div>
 
 <h2 id="visualizzatore">Visualizzatore</h2>
 <p>Apre insieme i modelli scelti, per esempio architettonico, strutture e impianti. <span class="tasto">Modelli</span> aggiunge o toglie un modello; <span class="tasto">Segnala</span> crea una segnalazione con la vista di quel momento. Il primo pulsante a destra, <span class="tasto">Apri a pieno schermo in una finestra a parte</span>, apre il modello in una finestra con il nome della sede, da spostare anche su un altro schermo: resta aperta cambiando pagina in AURA.</p>
+<p>I comandi sono in otto gruppi: <strong>Elementi</strong> (classi, struttura, Esplora, modelli aperti), <strong>Viste e sezioni</strong> (viste, sezioni, Contesto), <strong>Colori</strong> (lenti e Colora), <strong>Misure</strong>, <strong>Disegni</strong> (piante e DXF, spazio carta), <strong>Rilievi</strong>, <strong>Verifica</strong> e <strong>Guide</strong>. Dentro un gruppo si passa da una voce all'altra con le linguette.</p>
 <!-- figura: guida-a/bim-visualizzatore.webp | Visualizzatore con l'albero delle classi a sinistra, l'edificio con gli impianti al centro e le proprietà dell'elemento scelto a destra | Classi, modello e proprietà -->
 <h3 id="visualizzatore-classi">Classi</h3>
 <p>L'albero delle classi, raggruppate per modello, con il nome in italiano, quello IFC e il numero di elementi. Una casella accende o spegne un intero modello, una classe (muri, porte, canali d'aria…) o un tipo; <span class="tasto">Solo questa</span> lascia visibile soltanto la riga scelta.</p>
 <h3 id="visualizzatore-elementi">Elementi e proprietà</h3>
-<p>Un clic su un elemento ne mostra classe, nome, codice, piano, materiali, gruppi di proprietà e quantità. L'elemento scelto si può isolare, nascondere, inquadrare, o si può rendere trasparente tutto il resto. <strong>Struttura</strong> mostra l'edificio per piani.</p>
+<p>Un clic su un elemento ne mostra classe, nome, codice, piano, materiali, gruppi di proprietà e quantità. L'elemento scelto si può isolare, nascondere, inquadrare, o si può rendere trasparente tutto il resto. <strong>Struttura</strong> mostra l'edificio per piani. <span class="tasto">Codice e documenti</span> porta dal pezzo scelto all'impianto censito in Manutenzione e ai suoi documenti (vedi <a href="#verifica-codici">Codici</a>).</p>
 <h3 id="visualizzatore-sezioni">Sezioni e misure</h3>
 <p>I tagli sono orizzontali, verticali, paralleli a una faccia o a scatola, e si spostano con il cursore. Le <strong>misure</strong> sono lunghezza, spigolo, area, faccia, angolo e volume; il segno si aggancia a spigoli e vertici.</p>
 <!-- figura: guida-a/bim-sezione.webp | Taglio orizzontale del secondo piano con una misura di 24 metri | Un taglio orizzontale e una misura -->
@@ -44,8 +86,23 @@ lead: I modelli IFC delle sedi si aprono nel browser, si interrogano, si verific
 <p>Se il modello è georeferenziato va al suo posto da solo; altrimenti il suo centro sta sul punto della sede. Rotazione, spostamento e quota del terreno si correggono nel pannello: <span class="tasto">Salva per tutti</span> li conserva. Il terreno è piatto e le finestre degli edifici vicini sono ipotetiche.</p>
 <h3 id="visualizzatore-viste">Viste e colori</h3>
 <p>Una vista salvata ricorda inquadratura, classi accese e sezioni. <strong>Colora</strong> dà un colore a ogni valore di una proprietà, con la legenda: per esempio la classe di resistenza al fuoco o lo stato.</p>
-<h3 id="visualizzatore-tavole">Piante e tavole</h3>
-<p>Da ogni piano si ricava la pianta all'altezza di taglio che vuoi, dai quattro lati i prospetti. La tavola ha titolo, scala, formato e quote e si scarica in <strong>DXF</strong>, <strong>PDF</strong> o immagine. Si disegnano solo gli elementi visibili.</p>
+<h3 id="visualizzatore-lenti">Lenti</h3>
+<p>Una <strong>lente</strong> colora gli elementi secondo regole tue, si salva e si condivide. Ogni regola ha dei filtri, gli stessi di <a href="#esplora">Esplora</a>, un colore e un'opacità; se un elemento risponde a più regole <strong>vince la prima</strong>. Gli altri elementi restano com'erano, diventano grigi, trasparenti o spariscono.</p>
+<!-- figura: guida-a/bim-lenti.webp | Lente con quattro regole di colore: mandata, ripresa, tubazioni sopra DN 50 e condotti senza classe di isolamento | La legenda conta gli elementi di ogni regola -->
+<ul>
+<li>Ci sono già sei lenti pronte: <strong>Dati mancanti</strong>, <strong>Per disciplina</strong>, <strong>Per piano</strong>, <strong>Esito dell'ultima verifica IDS</strong>, <strong>Interferenze</strong>, <strong>Per fase di intervento</strong>. Per cambiarle: <span class="tasto">Duplica e modifica</span>.</li>
+<li>Con <span class="tasto">Una regola per ogni valore di</span> AURA propone le regole da una proprietà, fino a 24.</li>
+<li>La lente accesa entra nelle viste salvate, nelle segnalazioni e nelle finestre dello <a href="#tavole-carta">spazio carta</a>. In un file BCF passano i colori, non i nomi delle regole.</li>
+</ul>
+<h3 id="visualizzatore-rilievi">Rilievi</h3>
+<p>Accende e spegne le <a href="#modelli-rilievi">nuvole di punti</a> della sede sopra il modello. I punti si colorano con i loro colori veri, per intensità, per quota o con una tinta sola; se ne regolano grandezza, trasparenza e numero a video. <span class="tasto">Misura fra due punti</span> dà distanza, distanza in pianta e dislivello; le <strong>sezioni</strong> tagliano anche la nuvola.</p>
+<!-- figura: guida-a/bim-rilievo-modello.webp | Nuvola di punti colorata per quota sopra il modello dell'edificio, con i comandi dei rilievi a sinistra | Il rilievo sopra il modello -->
+<p>Se il rilievo non è nelle coordinate del modello usa <span class="tasto">Allinea al modello</span>: tocchi lo stesso spigolo sulla nuvola e sul modello, per almeno due punti lontani fra loro. Con tre o più punti AURA dice l'<strong>errore in millimetri</strong>. La precisione dipende da quanto ti avvicini prima di toccare.</p>
+<p>Su un computer senza scheda grafica le nuvole vanno a scatti: scegli un numero più basso in <strong>Punti a video</strong>.</p>
+<h3 id="visualizzatore-guide">Guide</h3>
+<p>Dieci percorsi dentro il visualizzatore: aprire e girare il modello, sezioni, misure, classi e piani, lenti, Esplora, IDS, interferenze, spazio carta, rilievi. Un riquadro indica il comando vero e va avanti quando lo usi. Si lasciano e si riprendono. Se un comando in quel momento non c'è, il passo si salta e alla fine la guida lo dice.</p>
+<h3 id="visualizzatore-tavole">Piante e DXF</h3>
+<p>Nel gruppo <strong>Disegni</strong>. Da ogni piano si ricava la pianta all'altezza di taglio che vuoi, dai quattro lati i prospetti. La tavola ha titolo, scala, formato e quote e si scarica in <strong>DXF</strong>, <strong>PDF</strong> o immagine. Si disegnano solo gli elementi visibili. Serve per un disegno veloce: per un foglio con più disegni, da tenere e ristampare, premi <span class="tasto">Porta nello spazio carta</span> (vedi <a href="#tavole">Tavole</a>).</p>
 <div class="attenzione"><p><strong>Attenzione.</strong> Misure e tavole sono precise quanto il modello. Per un'opera esistente controlla sul posto prima di usarle.</p></div>
 
 <h2 id="esplora">Esplora</h2>
@@ -53,24 +110,127 @@ lead: I modelli IFC delle sedi si aprono nel browser, si interrogano, si verific
 <!-- figura: guida-a/bim-esplora.webp | Ricerca dei canali d'aria del secondo piano con quantità ed elementi evidenziati nel modello | I canali d'aria del secondo piano, con lunghezze e superfici -->
 <p>Un valore vuoto vuol dire che il modello non lo contiene: AURA non lo stima.</p>
 
+<h2 id="tavole">Tavole</h2>
+<p class="chi">Con <span class="perm mostra">Mostra</span> si guardano tavole e revisioni; per comporre, stampare ed emettere serve <span class="perm usa">Usa</span>. All'arrivo della scheda ogni gruppo ha il permesso che ha su <span class="percorso">Patrimonio → Sedi</span>.</p>
+<p>Dal modello alle tavole di progetto, come nel CAD: si compongono i fogli nello <strong>spazio carta</strong>, si raccolgono in serie, si emettono le revisioni e si <strong>stampano tutte insieme in PDF</strong>. Le tavole restano legate al modello: quando arriva una versione nuova si aggiornano, non si ridisegnano. Il percorso intero, passo per passo, è nel Manuale: <a href="@/manuale/modello-tavole.html">Dal modello alle tavole in PDF</a>.</p>
+<h3 id="tavole-serie">Serie</h3>
+<p>Una <strong>serie</strong> raccoglie le tavole di un progetto, con lo stesso cartiglio e la stessa numerazione. <span class="tasto">Nuova serie</span> chiede codice, titolo, disciplina, tipo di indice delle revisioni (00, 01… oppure A, B…), cartiglio e nomi di progettista, disegnatore e verificatore. Se la colleghi a un contratto, il cartiglio prende da lì oggetto, CIG e CUP.</p>
+<!-- figura: guida-a/bim-tavole-serie.webp | Serie di tavole con le miniature di piante, prospetti, sezione e tavola d'insieme e i pulsanti per generare, stampare ed emettere | Una serie: un tocco apre la tavola nello spazio carta -->
+<p>Dal menu di una tavola si cambiano numero, titolo e ordine, si duplica e si stampa; da quello della serie si duplica tutto, oppure con <span class="tasto">Aggiorna ai modelli più recenti</span> tutte le finestre passano all'ultima versione dei loro modelli. Le tavole mai stampate mostrano il foglio bianco: la miniatura nasce con la prima stampa.</p>
+<h3 id="tavole-genera">Generare le tavole dai modelli</h3>
+<p><span class="tasto">Genera dai modelli</span> riempie la serie in un colpo: scegli i modelli, i <strong>piani</strong>, i <strong>prospetti</strong> e le <strong>sezioni</strong>, poi formato, scala e primo numero (per esempio A-101).</p>
+<!-- figura: guida-a/bim-tavole-genera.webp | Dialogo Genera le tavole dai modelli con modelli, piani, prospetti, sezione, formato e scala | Piante, prospetti e una sezione, in A3 e in scala 1:100 -->
+<ul>
+<li>Puoi fissare il formato, la scala o tutti e due; quello che lasci libero lo adatta AURA.</li>
+<li>Se un disegno non ci sta nel foglio AURA dice le misure e che cosa si può cambiare. Oppure, se lo chiedi, lo divide in più fogli con una striscia in comune e un quadro d'unione.</li>
+<li>Ci sono due sezioni già pronte a metà edificio. Le altre qui si danno con le coordinate; per tracciarle con il dito usa lo spazio carta.</li>
+</ul>
+<h3 id="tavole-carta">Lo spazio carta</h3>
+<p>È l'editor del foglio. Si apre toccando una tavola, oppure dal <a href="#visualizzatore">Visualizzatore</a> con <span class="tasto">Spazio carta</span>. Sul foglio si mettono delle <strong>finestre</strong>: ognuna inquadra il modello a modo suo e nella <strong>sua scala</strong>.</p>
+<!-- figura: guida-a/bim-carta.webp | Spazio carta: foglio A3 con pianta quotata, prospetto, sezione, assonometria e cartiglio; a sinistra le proprietà della finestra scelta | Quattro finestre in scale diverse sullo stesso foglio -->
+<ol class="passi">
+<li><strong>Foglio</strong>: formato da A4 ad A0, «lungo» o «libero», orizzontale o verticale, con i margini. I righelli sono in millimetri.</li>
+<li><strong>Nuova finestra</strong>: una pianta, un prospetto, un'assonometria o la vista 3D di quel momento. <span class="tasto">Sezione</span> si traccia con due tocchi su una pianta già disegnata; <span class="tasto">Dettaglio</span> ingrandisce un rettangolo di un'altra finestra.</li>
+<li><strong>Scala</strong>: dall'elenco (1:50, 1:100…) o libera. La finestra si sposta, si allarga, si gira; <span class="tasto">Blocca scala e disegno</span> la protegge.</li>
+<li><strong>Entra</strong>, o doppio clic: sposti il disegno dentro la finestra. <strong>Esc</strong> per uscire.</li>
+<li><strong>Quote e segni</strong>: la quota si aggancia agli estremi delle linee. Poi testi, frecce, nuvole di revisione, nord, scala grafica, legenda di una lente, immagini e segnalazioni appuntate in un punto del foglio.</li>
+<li><strong>Penne e colori</strong>: spessori e colori delle linee, con le scelte pronte «Bianco e nero», «Grigi» e «Colori».</li>
+<li><strong>Cartiglio</strong>: ente, sede, oggetto, scala e revisione si compilano da soli; gli altri campi si scrivono a mano.</li>
+<li><span class="tasto">Anteprima di stampa</span>, poi <span class="tasto">Stampa in PDF</span> per questo foglio solo.</li>
+</ol>
+<p>Il foglio si salva da solo dopo un paio di secondi: in alto c'è scritto «Salvata». Se intanto l'ha cambiato un'altra persona AURA lo dice e ti fa scegliere fra <span class="tasto">Ricarica</span> e <span class="tasto">Salva come copia</span>: non sovrascrive niente. Annulla e ripeti funzionano finché la tavola resta aperta; gli oggetti si copiano da una tavola all'altra.</p>
+<div class="attenzione"><p><strong>Limiti di oggi.</strong></p>
+<ul>
+<li>Il segno della sezione sulla pianta (A-A) e il rettangolo del dettaglio <strong>non seguono la pianta</strong>: se la sposti o inverti il verso della sezione, vanno sistemati a mano. Lo stesso vale per le segnalazioni appuntate.</li>
+<li><strong>Niente retini</strong>: le parti tagliate si riconoscono dalla linea più spessa, non da un riempimento.</li>
+<li>Il foglio esce solo in PDF. In DXF si scaricano i singoli disegni, dal pannello <a href="#visualizzatore-tavole">Piante e DXF</a> del visualizzatore.</li>
+<li>Una lente personale su una tavola condivisa non la vedono gli altri: condividila prima.</li>
+<li>Un'immagine pesa al massimo 2 MB e resta a colori anche nelle stampe in grigio o in nero.</li>
+</ul></div>
+<h3 id="tavole-revisioni">Emettere una revisione</h3>
+<p><span class="tasto">Emetti revisione</span> fissa le tavole com'erano quel giorno: indice, descrizione, data, autore, e il <strong>PDF di allora</strong> conservato in archivio con la sua impronta (SHA-256). Una revisione emessa non si modifica e non si elimina. Se anche una sola tavola non riesce, non si emette niente: tutte o nessuna.</p>
+<p>In <span class="tasto">Revisioni e confronto</span> si riaprono i PDF e se ne confrontano due: <strong>rosso</strong> quello che è stato tolto, <strong>blu</strong> quello che è stato aggiunto, nero quello che è uguale. Il confronto è fra immagini: un segno sottilissimo può sfuggire. Una tavola modificata dopo l'emissione porta scritto «cambiata dopo l'emissione».</p>
+<h3 id="tavole-stampe">Stampe: tante tavole in un colpo</h3>
+<p>La <strong>stampa massiva</strong>. In <span class="tasto">Scegli e stampa</span> si raccolgono tavole di serie e <strong>sedi diverse</strong>, con i filtri per disciplina, formato, revisione e stato, fino a 1000 per volta.</p>
+<!-- figura: guida-a/bim-stampe.webp | Stampe: dodici tavole di due sedi scelte con i filtri e il pulsante Stampa | Dodici tavole di due sedi, pronte da stampare insieme -->
+<table class="tabella">
+<thead><tr><th>Scelta</th><th>Che cosa fa</th></tr></thead>
+<tbody>
+<tr><td>Che cosa si stampa</td><td>Lo stato attuale, ridisegnato dal modello, oppure l'ultima revisione emessa, presa dall'archivio: molto più veloce</td></tr>
+<tr><td>File</td><td>Un PDF unico, un PDF per ogni serie, oppure un PDF per tavola in uno ZIP. Il nome di ogni file si compone con numero, titolo, revisione, sede…</td></tr>
+<tr><td>Ridimensiona</td><td>Formati originali oppure tutto in un formato, per esempio A3 per l'ufficio. Su ogni tavola ridotta c'è scritto «ridotta» con la <strong>scala vera</strong></td></tr>
+<tr><td>Colori e spessori</td><td>Colori, grigi o bianco e nero; linee più sottili o più spesse</td></tr>
+<tr><td>Scritte</td><td>«NON APPROVATA» sulle serie non ancora approvate, o una filigrana tua, per esempio BOZZA</td></tr>
+<tr><td>Elenco degli elaborati</td><td>In prima pagina con i segnalibri, o come foglio Excel nello ZIP</td></tr>
+</tbody>
+</table>
+<!-- figura: guida-a/bim-stampa-opzioni.webp | Opzioni di stampa: PDF unico, tutto in A3, bianco e nero, scritta NON APPROVATA ed elenco degli elaborati | Le opzioni di stampa -->
+<div class="attenzione"><p><strong>Lascia aperta la scheda del browser.</strong> I disegni li calcola il tuo computer: se chiudi la pagina la stampa si ferma. Puoi lavorare in un'altra scheda. Se si interrompe, da <span class="tasto">Registro</span> si <strong>riprende</strong> dalle sole tavole mancanti. Se qualcuna non riesce AURA lo dice; un file senza quelle tavole si fa solo se lo chiedi e porta «INCOMPLETO» nel nome.</p></div>
+<p>I file pronti si riscaricano dal Registro per <strong>7 giorni</strong>; i PDF delle revisioni emesse invece restano per sempre. Nelle prove 200 tavole A3 di un modello piccolo hanno richiesto circa un minuto: con modelli grandi ci vuole di più. I PDF non sono firmati e non sono PDF/A. Per controllare la scala stampa al 100%, senza «adatta alla pagina», e misura una quota con il righello.</p>
+<h3 id="tavole-approvazione">Approvare una serie</h3>
+<p>Con <span class="tasto">Approvazione</span> una serie segue gli stessi passi di una versione di modello: condividi, manda in verifica, verifica positiva, approva o respingi (vedi <a href="#modelli-approvazioni">Approvazioni</a>). L'approvazione vale per <strong>quei disegni</strong>: se poi cambi una tavola, la serie torna in lavorazione. AURA lo dice prima, lo scrive nel registro e avvisa chi verifica e approva.</p>
+<p>Cambiare un cartiglio dell'ente o l'ordine delle tavole invece non toglie l'approvazione: ricontrolla prima di stampare.</p>
+<h3 id="tavole-cartigli">Cartigli</h3>
+<p>Il cartiglio di AURA va bene per cominciare. Per farne uno dell'ente si duplica e si modifica: si tocca un campo, si trascina o si scrivono i millimetri, si aggiungono testi, linee, logo e tabella delle revisioni. <span class="tasto">Rendi predefinito</span> lo propone alle serie nuove.</p>
+
 <h2 id="verifica">Verifica progetto</h2>
-<p>A sinistra il modello, a destra le verifiche della sede. <span class="tasto">Nuova verifica</span> propone le interferenze, il confronto fra due versioni e il controllo dell'ontologia; gli IDS si caricano dal riquadro del modello. Per la ricerca più comune basta <span class="tasto">Cerca le interferenze</span>, qui o nel pannello Verifica del modello: quando finisce gli esiti si aprono da soli. Il lavoro lo fa il server: puoi chiudere la pagina e tornare dopo.</p>
+<p>Cinque parti: le verifiche con i loro esiti, i gruppi e le matrici per controllare tutto insieme, l'archivio degli IDS, i codici di locali e asset, le automazioni che ripetono i controlli a ogni versione nuova.</p>
+<h3 id="verifica-verifiche">Verifiche</h3>
+<p>A sinistra il modello, a destra le verifiche della sede. <span class="tasto">Nuova verifica</span> propone le interferenze, il confronto fra due versioni e il controllo dell'ontologia; gli IDS partono dalla <a href="#verifica-ids">loro scheda</a>. Per la ricerca più comune basta <span class="tasto">Cerca le interferenze</span>, qui o nel pannello Verifica del modello: quando finisce gli esiti si aprono da soli. Il lavoro lo fa il server: puoi chiudere la pagina e tornare dopo.</p>
 <h3 id="verifica-interferenze">Interferenze (clash detection)</h3>
 <p>Si scelgono due gruppi di elementi, per modello e per classe, e che cosa cercare: elementi che <strong>si compenetrano</strong> (oltre una tolleranza in millimetri), elementi <strong>troppo vicini</strong> (sotto una distanza minima) oppure elementi <strong>doppi</strong>. Ogni esito dice la misura in parole, per esempio «si compenetrano di 100 mm». Un clic porta in <strong>primo piano la coppia</strong>: un elemento in rosso, l'altro in blu, il resto in trasparenza, così si vede anche dietro i muri. <span class="tasto">Torna alla vista normale</span> riporta il modello com'era.</p>
 <!-- figura: guida-a/bim-verifica.webp | Trave in rosso e diramazione d'aria in blu in primo piano, il resto in trasparenza, con l'elenco degli esiti e i loro stati | Una coppia in primo piano: trave e canale si compenetrano di 120 mm -->
 <p>Ogni esito ha uno stato: nuovo, accettato, risolto, ignorato, con una nota. Ripetendo la verifica sulle versioni nuove gli stati già dati restano. Gli esiti scelti diventano segnalazioni con <span class="tasto">Crea segnalazione BCF</span>.</p>
-<h3 id="verifica-ids">IDS</h3>
-<p>Un file <strong>IDS</strong> (Information Delivery Specification) dice quali informazioni il modello deve contenere, per esempio «ogni porta ha la classe REI». AURA lo esegue sul modello e per ogni specifica dice se è superata, non superata o non eseguita, con gli elementi da correggere. Un controllo non eseguito non è mai dato per superato.</p>
+<p>Quando gli esiti sono tanti:</p>
+<ul>
+<li><strong>Raggruppali</strong> dal menu <span class="tasto">Senza gruppi</span>: per elemento in comune (il tubo che attraversa dodici pareti è un gruppo solo), per vicinanza o per piano. Un gruppo si accetta, si ignora o si segnala tutto insieme.</li>
+<li><strong>Ricontrolla</strong> prova di nuovo solo gli esiti scelti sulle ultime versioni e dice se il problema non c'è più, c'è ancora e di quanto, o non si può verificare.</li>
+<li><strong>Solo ciò che è cambiato</strong> prova gli elementi aggiunti o modificati rispetto a una versione di prima: più veloce. Se quello che riporta non copre tutto, il risultato dice che è parziale.</li>
+</ul>
 <h3 id="verifica-confronto">Confronto fra versioni</h3>
 <p>Elementi aggiunti, tolti e modificati fra due versioni dello stesso modello, con le proprietà cambiate. Gli elementi si riconoscono dal codice univoco IFC (GUID): se il programma di origine lo rigenera a ogni esportazione, tutto risulta tolto e aggiunto.</p>
 <h3 id="verifica-ontologia">Controllo dell'ontologia</h3>
 <p>Confronta il modello con le <a href="#configurazione-ontologia">classi dell'ente</a>: elementi che nessuna classe descrive e proprietà obbligatorie mancanti.</p>
+<h3 id="verifica-gruppi">Gruppi e matrici</h3>
+<p>Un <strong>gruppo</strong> dice quali elementi di quali modelli si controllano, per esempio «Pareti REI 120» o «Tubazioni». Una <strong>matrice</strong> incrocia i gruppi e li controlla tutti con <span class="tasto">Controlla tutto</span>.</p>
+<!-- figura: guida-a/bim-matrice.webp | Matrice delle interferenze: gruppi di elementi in righe e colonne, con interferenze nuove, in tutto e da guardare in ogni casella | In ogni casella le interferenze nuove e quelle in tutto: un tocco apre gli esiti -->
+<ol class="passi">
+<li>In <span class="tasto">Gruppi</span> crea i gruppi: modelli e condizioni, come in Esplora. AURA dice subito quanti elementi prende.</li>
+<li><span class="tasto">Nuova matrice</span>: scegli le coppie e che cosa cercare. Una coppia può avere più controlli, per esempio compenetrazioni e distanza minima.</li>
+<li>Dopo una versione nuova premi <span class="tasto">Solo ciò che è cambiato</span>. Lo <span class="tasto">Storico</span> di ogni casella dice come vanno i numeri nel tempo.</li>
+</ol>
+<p>Le coppie che non si possono controllare sono elencate con il motivo.</p>
+<h3 id="verifica-ids">IDS</h3>
+<p>Un file <strong>IDS</strong> (Information Delivery Specification) dice quali informazioni il modello deve contenere, per esempio «ogni porta ha la classe REI». Qui c'è l'archivio dell'ente, con le versioni e le specifiche scritte in italiano. Il primo della lista è ricavato dall'<a href="#configurazione-ontologia">ontologia</a> e si aggiorna da solo.</p>
+<p><span class="tasto">Esegui</span> controlla uno o più IDS sui modelli scelti: lavora il server e gli esiti arrivano in <a href="#verifica-verifiche">Verifiche</a>. Si può anche provare un file nel visualizzatore, da <span class="tasto">Verifica</span>.</p>
+<p>Ogni specifica è superata, non superata o <strong>non eseguita</strong>. «Non eseguita» vuol dire che AURA non sa valutare quella richiesta e lo dice, con il motivo: <strong>non è mai data per superata</strong>. Se nel browser una specifica non è eseguita, prova <span class="tasto">Esegui sul server</span>: ne valuta di più. L'IDS dell'ontologia ha ogni specifica due volte, per IFC4 e IFC4X3: quelle dell'altro schema risultano non eseguite.</p>
+<h3 id="verifica-codici">Codici</h3>
+<p>Controlla i codici di <strong>locali e asset</strong> scritti nei modelli.</p>
+<ul>
+<li><strong>Formati</strong>: come sono fatti i codici dell'ente, pezzo per pezzo, e in quale proprietà del modello stanno. Li imposta chi ha «Usa» su Configurazione. <span class="tasto">Parti dall'esempio</span> mostra come si scrivono; <span class="tasto">Prova un codice</span> dice subito che cosa non va.</li>
+<li><strong>Controllo</strong>: codici mancanti, scritti male, doppi, o che non corrispondono a sede, piano e tipo dell'elemento.</li>
+<li><strong>Confronto con il gestionale</strong>: carichi l'elenco esportato dal gestionale tecnico (Excel, LibreOffice o CSV) e vedi che cosa c'è solo nel modello, solo nel gestionale o è diverso. AURA tiene solo l'ultimo elenco e non cambia il gestionale.</li>
+<li><strong>Cerca un codice</strong>: elementi del modello, impianti censiti in Manutenzione e documenti, nelle schede che puoi vedere. In Manutenzione, dalla scheda di un impianto con il codice, <span class="tasto">Vedi nel modello BIM</span> fa il percorso inverso.</li>
+</ul>
+<p>Ciò che non si può confrontare, per esempio un piano chiamato «Livello 1», non è un errore: si conta e si dice.</p>
+<h3 id="verifica-automazioni">Automazioni</h3>
+<p>A ogni <strong>versione nuova</strong> pronta AURA esegue da sola i controlli scelti: confronto con la precedente, matrici, IDS, ontologia, codici. Vale per un modello, per una sede o per tutto l'ente. Ogni esecuzione è nel registro, con l'esito di ogni passo.</p>
+<ul>
+<li><span class="tasto">Segui</span> manda un'e-mail a ogni esecuzione oppure solo con problemi nuovi o controlli non riusciti.</li>
+<li>Può creare da sola una segnalazione per ogni gruppo di interferenze nuove, al massimo 50 per volta. All'inizio è spento.</li>
+<li>Riconvertire una versione vecchia non fa partire niente. <span class="tasto">Esegui adesso</span> la lancia a mano.</li>
+</ul>
 <div class="attenzione"><p><strong>Attenzione.</strong> Le verifiche aiutano a trovare i problemi, non sostituiscono la verifica del progetto né la responsabilità di chi la firma.</p></div>
 
 <h2 id="cantiere">Cantiere e BCF</h2>
 <h3 id="cantiere-segnalazioni">Segnalazioni</h3>
 <p>Una segnalazione ha titolo, descrizione, tipo, priorità, stato, persona assegnata, scadenza, commenti e una o più viste del modello. <span class="tasto">Apri nel modello</span> riporta all'inquadratura salvata. Con <span class="tasto">Importa BCF</span> e <span class="tasto">Esporta BCF</span> (versioni 2.1 e 3.0) si scambiano con i programmi dei progettisti e delle imprese.</p>
+<p>Si assegna a un collega, che riceve un'e-mail, o a un nome esterno, che non la riceve. Gli stati sono aperta, in corso, <strong>da verificare</strong>, risolta e chiusa. Si possono aggiungere documenti: un file del computer, oppure uno dell'archivio, scelto fra quelli del contratto della segnalazione, dei contratti legati ai modelli della sede e delle visure della sede. In fondo c'è lo storico: chi ha cambiato che cosa e quando.</p>
 <!-- figura: guida-a/bim-segnalazioni.webp | Elenco delle segnalazioni e dettaglio con la vista del modello e i commenti | Una segnalazione con la sua vista -->
+<p>La <strong>bacheca</strong> mostra una colonna per stato: sul computer le schede si trascinano, sul telefono c'è <span class="tasto">Sposta in</span>. Sopra ci sono i conteggi di aperte, da verificare e scadute.</p>
+<!-- figura: guida-a/bim-bacheca.webp | Bacheca delle segnalazioni con una colonna per stato: aperta, in corso, da verificare, risolta, chiusa | La bacheca: a colpo d'occhio che cosa è fermo -->
+<p>Se la segnalazione nasce da un'interferenza, <span class="tasto">Ricontrolla sulle ultime versioni</span> dice se il problema c'è ancora e propone di chiuderla: non la chiude da solo. Un elemento sparito può essere stato ridisegnato con un altro codice, quindi guarda prima nel modello.</p>
+<p>Gli avvisi per e-mail (assegnazione, cambio di stato, commenti, scadenza entro tre giorni, approvazioni) si spengono dalla campana <span class="tasto">I miei avvisi per e-mail</span>. Non partono per ciò che arriva da un file BCF importato o da un ACDat; i documenti collegati non entrano nel file BCF.</p>
 <h3 id="cantiere-giornale">Giornale dei lavori</h3>
 <p>Uno per contratto, una pagina per giorno: tempo e temperature, imprese e operai, mezzi, lavorazioni (anche collegate agli elementi del modello), forniture, disposizioni, osservazioni, foto e allegati. <span class="tasto">Pagina di oggi</span> apre il giorno, <span class="tasto">Copia dal giorno prima</span> riprende operai e mezzi, <span class="tasto">PDF o DOCX</span> scarica il periodo che scegli.</p>
 <!-- figura: guida-a/bim-giornale.webp | Calendario del giornale dei lavori con le pagine chiuse e la pagina del giorno in bozza | Il giornale di un contratto -->
@@ -123,7 +283,7 @@ lead: I modelli IFC delle sedi si aprono nel browser, si interrogano, si verific
 <p>Le versioni installate della libreria e quelle nuove, con le note di rilascio e gli avvisi di incompatibilità. AURA controlla ogni notte; il <strong>lunedì mattina</strong> manda un'e-mail ai destinatari «Aggiornamenti della libreria BIM» <strong>solo se è uscita una versione nuova</strong> (<a href="@/guida/amministrazione.html#gruppi-destinatari-email">Destinatari delle e-mail</a>; senza scelte, al gruppo Admin). L'aggiornamento non è automatico: lo fa chi gestisce il server.</p>
 <!-- figura: guida-a/bim-aggiornamenti.webp | Versioni installate dei componenti con una versione nuova disponibile e l'avviso del lunedì attivo | Aggiornamenti della libreria -->
 <h3 id="configurazione-server-mcp">Server MCP</h3>
-<p>Lo stato del server che fa leggere i modelli all'assistente. Si attiva in <a href="@/guida/archivi.html#server-mcp">Archivi → Server MCP</a>. <strong>Vede tutti i modelli dell'ente</strong>, senza i permessi del singolo utente. Vedi <a href="@/assistente-ai.html#mcp-bim">Assistente AI</a>.</p>
+<p>Lo stato del server che fa leggere i modelli all'assistente. La <a href="@/assistente-ai.html#chat-ai-bim">Chat AI</a> non ne ha bisogno e rispetta i permessi del gruppo. Si attiva in <a href="@/guida/archivi.html#server-mcp">Archivi → Server MCP</a>. <strong>Vede tutti i modelli dell'ente</strong>, senza i permessi del singolo utente. Vedi <a href="@/assistente-ai.html#mcp-bim">Assistente AI</a>.</p>
 <h3 id="configurazione-cartelle">Cartelle</h3>
 <p>Dove stanno i modelli, quanto spazio resta, la grandezza massima di un file e quante conversioni fare insieme.</p>
 <h3 id="configurazione-classi">Classi openBIM</h3>
@@ -134,6 +294,7 @@ lead: I modelli IFC delle sedi si aprono nel browser, si interrogano, si verific
 
 <h2 id="vedi-anche">Vedi anche</h2>
 <ul>
+<li><a href="@/manuale/modello-tavole.html">Manuale: dal modello alle tavole in PDF</a>.</li>
 <li><a href="@/guida/patrimonio.html#sedi">Patrimonio → Sedi</a> e <a href="@/guida/contratti.html">Contratti</a>: a cui si collegano i modelli.</li>
 <li><a href="@/installazione.html#bim">Installazione del servizio BIM</a>, sullo stesso server di AURA o su un altro.</li>
 <li><a href="@/installazione.html#acdat">Collegare un ACDat</a>: che cosa serve sul server e in rete.</li>

@@ -11,6 +11,14 @@
       "testo": "Architettonico, strutture e impianti insieme: ogni classe si accende e si spegne con una casella."
     },
     {
+      "img": "guida-a/bim-carta.webp",
+      "alt": "Foglio A3 con pianta quotata, prospetto, sezione e assonometria in scale diverse",
+      "titolo": "Dal modello alle tavole",
+      "testo": "Piante, prospetti e sezioni in scala su un foglio con il cartiglio, poi tutte le tavole in un PDF solo.",
+      "link": "@/guida/bim.html#tavole",
+      "etichetta_link": "Tavole nella Guida"
+    },
+    {
       "img": "home/bim-verifica.webp",
       "alt": "Interferenza fra una trave e una diramazione d'aria evidenziata nel modello, con l'elenco degli esiti",
       "titolo": "Trova le interferenze prima del cantiere",

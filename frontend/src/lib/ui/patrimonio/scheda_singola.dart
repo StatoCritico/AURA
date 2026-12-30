@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../bim/codici_cerca.dart';
 import '../comune/campi_scheda.dart';
 import '../comune/suggerimenti.dart';
 import '../comuni.dart';
@@ -281,6 +282,11 @@ class _SchedaSingolaState extends State<SchedaSingola> {
         if (widget.tabella.startsWith('mt_') && widget.id != null) ...[
           const SizedBox(height: 20),
           DocumentiRiga(tabella: widget.tabella, rigaId: widget.id!),
+          // impianto con il codice del gestionale: gli elementi dei modelli BIM con lo stesso codice
+          if ('${riga['codice_impianto'] ?? ''}'.trim().isNotEmpty) ...[
+            const SizedBox(height: 8),
+            VediNelModello(tabella: widget.tabella, rigaId: widget.id!),
+          ],
         ],
       ])));
     }

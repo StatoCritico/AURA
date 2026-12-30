@@ -45,6 +45,9 @@ flutter:
     - family: IconeAura
       fonts:
         - asset: assets/fonts/IconeAura.ttf
+    - family: SimboliAura
+      fonts:
+        - asset: assets/fonts/SimboliAura.ttf
     - family: Roboto
       fonts:
         - asset: assets/fonts/Roboto-Regular.ttf

@@ -28,6 +28,7 @@ IMPOSTAZIONI: dict[str, Any] = {
     "dimensione_massima_mb": 2048,  # IFC, anche dopo l'estrazione da un .ifczip
     "ore_caricamenti": 24,  # un caricamento fermo da più ore si cancella
     "avviso_aggiornamenti": True,  # e-mail del lunedì sulle versioni nuove della libreria
+    "chi_carica_approva": False,  # chi ha caricato una versione la può anche verificare e approvare (common/bim/flussi.py)
 }
 
 
@@ -108,6 +109,9 @@ class BimVersione(_Coda, Base):
     statistiche: Mapped[dict[str, Any] | None] = mapped_column(JSON)
     componenti: Mapped[dict[str, Any] | None] = mapped_column(JSON)
     cartella: Mapped[str] = mapped_column(String(400))
+    nota: Mapped[str | None] = mapped_column(Text)  # che cosa cambia, scritta da chi carica (0216)
+    nota_da: Mapped[str | None] = mapped_column(String(255))
+    nota_il: Mapped[datetime | None] = mapped_column(DateTime)
     creato_da: Mapped[str | None] = mapped_column(String(255))
     creato_il: Mapped[datetime] = _creato()
     convertito_il: Mapped[datetime | None] = mapped_column(DateTime)
@@ -171,7 +175,9 @@ class BimSegnalazione(Base):
     tipo: Mapped[str] = mapped_column(String(100))
     stato: Mapped[str] = mapped_column(String(100))
     priorita: Mapped[str | None] = mapped_column(String(100))
-    assegnato_a: Mapped[str | None] = mapped_column(String(255))
+    assegnato_a: Mapped[str | None] = mapped_column(String(255))  # il nome, anche di chi non è in AURA: quello che va nel BCF
+    assegnato_id: Mapped[str | None] = mapped_column(String(36))  # l'utente di AURA, se è uno di loro (0216)
+    tavola: Mapped[dict[str, Any] | None] = mapped_column(JSON(none_as_null=True))  # {tavola_id, x, y}: segno su una tavola
     scadenza: Mapped[date | None] = mapped_column(Date)
     etichette: Mapped[list[Any] | None] = mapped_column(JSON)
     versioni: Mapped[list[Any] | None] = mapped_column(JSON)

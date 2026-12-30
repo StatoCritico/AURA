@@ -40,7 +40,7 @@ export class PannelloMisure implements Pannello {
     document.body.classList.toggle("mira", !!misure.attiva);
     sostituisci(this.elemento,
       h("div", { class: "azioni", role: "group", "aria-label": "Strumento di misura" }, STRUMENTI.map((x) =>
-        pulsante({ testo: x.testo, tipo: "contorno", premuto: x.tipo === misure.attiva,
+        pulsante({ testo: x.testo, tipo: "contorno", premuto: x.tipo === misure.attiva, guida: `misure-${x.tipo}`,
           su: () => misure.usa(misure.attiva === x.tipo ? null : x.tipo) }))),
       s ? h("p", { class: "nota" }, s.aiuto) : h("p", { class: "vuoto" }, "Scegli uno strumento."),
       misure.attiva === "area" && h("div", { class: "azioni" },
@@ -52,7 +52,7 @@ export class PannelloMisure implements Pannello {
       voci.length > 0 && h("ul", { class: "elenco" }, voci.map((v) => h("li", null,
         h("span", null, NOMI[v.tipo]), h("strong", null, v.valore),
         pulsante({ icona: "cestino", titolo: `Togli ${NOMI[v.tipo].toLowerCase()} ${v.valore}`, su: () => v.togli() })))),
-      voci.length > 0 && pulsante({ testo: "Togli tutte le misure", tipo: "testo", su: () => misure.togliTutte() }));
+      voci.length > 0 && pulsante({ testo: "Togli tutte le misure", tipo: "testo", guida: "misure-togli", su: () => misure.togliTutte() }));
   }
   nascondi(): void {
     this.c.misure.usa(null);

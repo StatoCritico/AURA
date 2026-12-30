@@ -10,6 +10,8 @@ try {
     arrivato = true;
     app.ricevi(m);
   });
+  // solo nelle prove (VITE_PROVA=1): il calcolo delle finestre senza passare dall'interfaccia
+  if (import.meta.env.VITE_PROVA) void import("./adattatore/finestre").then((f) => Object.assign(window, { provaFinestre: f, provaApp: app }));
   invia({ tipo: "pronto" });
   if (inFinestra) {
     // la pagina di partenza risponde subito; se non c'è più si riparte da ciò che questa finestra aveva aperto

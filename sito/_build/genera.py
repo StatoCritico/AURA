@@ -75,6 +75,7 @@ SEZIONI = {
             ("patrimonio-sedi", "Patrimonio", "location_city"),
             ("atto-da-modello", "Atto da modello", "description"),
             ("visure-catasto", "Visure e catasto", "map"),
+            ("modello-tavole", "Tavole dal modello BIM", "view_in_ar"),
         ],
     },
     "per": {

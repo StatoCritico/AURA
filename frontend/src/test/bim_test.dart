@@ -299,7 +299,7 @@ void main() {
         expect(tester.takeException(), isNull, reason: v.$2);
         await scaricabili(tester, titoli);
         if (misura == _telefono) _leggibile(tester);
-        final sotto = switch (v.$2) { 'Cantiere e BCF' => 2, 'ACDat' => 5, 'Configurazione' => 6, _ => 0 };
+        final sotto = switch (v.$2) { 'Modelli' => 3, 'Cantiere e BCF' => 2, 'ACDat' => 5, 'Configurazione' => 6, _ => 0 };
         for (var i = 1; i < sotto; i++) {
           tester.widget<BarraSchede>(find.byType(BarraSchede).last).controller!.animateTo(i);
           await tester.pumpAndSettle();
@@ -409,6 +409,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Nuova versione dal computer'));
       await tester.pumpAndSettle();
+      await tester.tap(_k('modulo-salva')); // la nota è facoltativa
+      await tester.pumpAndSettle();
       expect(find.textContaining('(33%)'), findsOneWidget);
       await tester.tap(find.widgetWithText(TextButton, 'Annulla'));
       attesa.complete();
@@ -429,7 +431,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('sede.ifc'));
       await tester.pumpAndSettle();
-      expect(server.corpi['POST /modelli/m1/versioni'], {'percorso': 'Progetti/sede.ifc'});
+      await tester.enterText(_k('versione-nota'), ' Spostati i tramezzi ');
+      await tester.tap(_k('modulo-salva'));
+      await tester.pumpAndSettle();
+      expect(server.corpi['POST /modelli/m1/versioni'], {'percorso': 'Progetti/sede.ifc', 'nota': 'Spostati i tramezzi'});
     });
 
     testWidgets('più modelli insieme nel visualizzatore', (tester) async {
@@ -518,7 +523,7 @@ void main() {
       await tester.tap(find.text('Interferenze fra elementi'));
       await tester.pumpAndSettle();
       await _tocca(tester, find.text('Scegli le classi').last);
-      await _tocca(tester, find.text('IfcPipeSegment'));
+      await _tocca(tester, find.text('Tratto di tubazione (IfcPipeSegment)'));
       await tester.tap(find.text('Fatto'));
       await tester.pumpAndSettle();
       await tester.enterText(_k('clash-tolleranza'), '5,5');
@@ -558,7 +563,7 @@ void main() {
       expect(titoli, {'Esiti Pareti e tubi'});
       expect(find.text('3 contatti complessi esaminati a campione: controllali a mano'), findsOneWidget);
       expect(_k('esito-k2'), findsNothing); // già ignorato: si vedono i nuovi
-      await tester.tap(find.text('IfcWall Parete 1 – IfcPipeSegment Tubo 9'));
+      await tester.tap(find.text('Muro Parete 1 – Tratto di tubazione Tubo 9'));
       await tester.pumpAndSettle();
       expect(c.ultimo('evidenzia')!['elementi'], [
         {'versione': 'v1', 'guid': 'AAAAAAAAAAAAAAAAAAAAAA'},

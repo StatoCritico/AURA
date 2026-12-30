@@ -27,6 +27,7 @@ from pydantic import BaseModel, Field
 
 import istruzioni_ostili
 import strumenti_chat as SC
+import strumenti_chat_bim as SB
 from auth.gruppi import verifica_voce
 from common import gruppi as G
 from common import registro_ia
@@ -51,6 +52,10 @@ MAX_RISULTATO = 16_000  # caratteri di un risultato dato al modello
 GIORNI = ("lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica")
 SENZA_MODELLO = "Il modello linguistico non è configurato"
 SOLO_INTERNO = "La Chat AI legge i dati di AURA e funziona solo con un modello linguistico interno all'ente"
+# solo a chi vede i modelli: le istruzioni lunghe pesano su un modello interno piccolo
+ISTRUZIONI_BIM = """
+- Per i modelli BIM (elementi, locali, porte, impianti di un edificio 3D) usa gli strumenti bim_ e non interroga_dati. Scrivi sempre modello, versione e \
+data di modelli_letti, e la sede. Se lo strumento chiede la sede e l'utente non l'ha detta, chiedila."""
 
 
 class Messaggio(BaseModel):
@@ -154,8 +159,10 @@ async def _ripristina() -> None:
         await db().refresh(oggetto)
 
 
-def _usato(s: P.Strumento, argomenti: dict[str, Any], r: dict[str, Any]) -> dict[str, Any] | None:
-    """Che cosa si è letto, per l'utente. La struttura di una tabella non è un dato."""
+def _usato(s: P.Strumento, argomenti: dict[str, Any], r: dict[str, Any], app: dict[str, Any] | None = None) -> dict[str, Any] | None:
+    """Che cosa si è letto, per l'utente. La struttura di una tabella non è un dato. [app]: modelli BIM letti ed elementi da aprire."""
+    if app is not None:
+        return {"titolo": s.titolo, "voci": list(s.voci), **app}
     if s.nome == "struttura_dati":
         return None
     if s.nome == "interroga_dati":
@@ -184,7 +191,8 @@ async def messaggio():
     oggi = datetime.now(impostazioni().tz)
     sistema = testo_prompt(
         "chat_dati_sistema", tabelle=descrivi_catalogo(c) or "(nessuna: il gruppo dell'utente non vede dati)",
-        oggi=f"{GIORNI[oggi.weekday()]} {oggi:%d/%m/%Y}", pagina=G.VOCI.get(dati.pagina or "", "non indicata"))  # fmt: skip
+        oggi=f"{GIORNI[oggi.weekday()]} {oggi:%d/%m/%Y}", pagina=G.VOCI.get(dati.pagina or "", "non indicata"),
+        bim=ISTRUZIONI_BIM if any(n in permessi for n in ("bim_elementi", "bim_verifiche", "bim_segnalazioni")) else "")  # fmt: skip
     descrittori = [_descrittore(s) for s in permessi.values()]
     conversazione = _storia(dati.messaggi)
     usati: list[dict[str, Any]] = []
@@ -207,10 +215,11 @@ async def messaggio():
         for chiamata in chiamate:
             s = permessi.get((chiamata.get("function") or {}).get("name"))
             argomenti, risultato, riuscito = await _esegui(s, chiamata)
+            app = risultato.pop(SB.PER_APP, None)  # per l'interfaccia, non per il modello
             contenuto = json.dumps(risultato, ensure_ascii=False, default=str)
             if len(contenuto) > MAX_RISULTATO:
                 contenuto = contenuto[:MAX_RISULTATO] + " […] (risultato troncato: restringi la richiesta)"
-            if riuscito and (u := _usato(s, argomenti, risultato)) is not None:
+            if riuscito and (u := _usato(s, argomenti, risultato, app)) is not None:
                 letti.append({"file_name": u["titolo"], "content": contenuto})
                 if u not in usati:
                     usati.append(u)

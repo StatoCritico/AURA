@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ids xmlns="http://standards.buildingsmart.org/IDS" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <info><title>Prove di ogni condizione</title><author>prove@example.org</author></info>
+  <specifications>
+    <specification name="Resistenza al fuoco" ifcVersion="IFC4" description="Uno dei valori ammessi">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></applicability>
+      <requirements><property cardinality="required" dataType="IFCLABEL"><propertySet><simpleValue>Pset_WallCommon</simpleValue></propertySet><baseName><simpleValue>FireRating</simpleValue></baseName><value><xs:restriction base="xs:string"><xs:enumeration value="REI 60"/><xs:enumeration value="REI 120"/></xs:restriction></value></property></requirements>
+    </specification>
+    <specification name="Resistenza al fuoco sbagliata" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></applicability>
+      <requirements><property cardinality="required"><propertySet><simpleValue>Pset_WallCommon</simpleValue></propertySet><baseName><simpleValue>FireRating</simpleValue></baseName><value><simpleValue>REI 60</simpleValue></value></property></requirements>
+    </specification>
+    <specification name="Tipo di dato sbagliato" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></applicability>
+      <requirements><property cardinality="required" dataType="IFCTEXT"><propertySet><simpleValue>Pset_WallCommon</simpleValue></propertySet><baseName><simpleValue>FireRating</simpleValue></baseName></property></requirements>
+    </specification>
+    <specification name="Esterno, ereditato dal tipo e ridefinito" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></applicability>
+      <requirements><property cardinality="required" dataType="IFCBOOLEAN"><propertySet><simpleValue>Pset_WallCommon</simpleValue></propertySet><baseName><simpleValue>IsExternal</simpleValue></baseName><value><simpleValue>true</simpleValue></value></property><property cardinality="required"><propertySet><simpleValue>Pset_WallCommon</simpleValue></propertySet><baseName><simpleValue>Reference</simpleValue></baseName><value><simpleValue>TIPO</simpleValue></value></property></requirements>
+    </specification>
+    <specification name="Un valore dell'elenco" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></applicability>
+      <requirements><property cardinality="required"><propertySet><simpleValue>Pset_WallCommon</simpleValue></propertySet><baseName><simpleValue>Colori</simpleValue></baseName><value><simpleValue>grigio</simpleValue></value></property></requirements>
+    </specification>
+    <specification name="Limiti" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></applicability>
+      <requirements><property cardinality="required" dataType="IFCTHERMALTRANSMITTANCEMEASURE"><propertySet><simpleValue>Pset_WallCommon</simpleValue></propertySet><baseName><simpleValue>ThermalTransmittance</simpleValue></baseName><value><xs:restriction base="xs:double"><xs:minInclusive value="0.1"/><xs:maxExclusive value="0.28"/></xs:restriction></value></property></requirements>
+    </specification>
+    <specification name="Manca la proprietà" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></applicability>
+      <requirements><property cardinality="required"><propertySet><simpleValue>Pset_WallCommon</simpleValue></propertySet><baseName><simpleValue>Combustible</simpleValue></baseName></property></requirements>
+    </specification>
+    <specification name="Manca il gruppo" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCDOOR</simpleValue></name></entity></applicability>
+      <requirements><property cardinality="required"><propertySet><simpleValue>Pset_DoorCommon</simpleValue></propertySet><baseName><simpleValue>FireRating</simpleValue></baseName></property></requirements>
+    </specification>
+    <specification name="Proprietà vietata" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></applicability>
+      <requirements><property cardinality="prohibited"><propertySet><simpleValue>Pset_WallCommon</simpleValue></propertySet><baseName><simpleValue>FireRating</simpleValue></baseName></property></requirements>
+    </specification>
+    <specification name="Facoltativa ma sbagliata" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></applicability>
+      <requirements><property cardinality="optional"><propertySet><simpleValue>Pset_WallCommon</simpleValue></propertySet><baseName><simpleValue>FireRating</simpleValue></baseName><value><xs:restriction base="xs:string"><xs:pattern value="EI [0-9]+"/></xs:restriction></value></property><property cardinality="optional"><propertySet><simpleValue>Pset_WallCommon</simpleValue></propertySet><baseName><simpleValue>Assente</simpleValue></baseName><value><simpleValue>x</simpleValue></value></property></requirements>
+    </specification>
+    <specification name="Proprietà complessa" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></applicability>
+      <requirements><property cardinality="required"><propertySet><simpleValue>Pset_WallCommon</simpleValue></propertySet><baseName><simpleValue>Finitura</simpleValue></baseName></property></requirements>
+    </specification>
+    <specification name="Quantità in metri, modello in millimetri" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></applicability>
+      <requirements><property cardinality="required" dataType="IFCLENGTHMEASURE"><propertySet><xs:restriction base="xs:string"><xs:pattern value="[A-Z][A-Za-z_]*Quant.*"/></xs:restriction></propertySet><baseName><simpleValue>Length</simpleValue></baseName><value><simpleValue>5</simpleValue></value></property></requirements>
+    </specification>
+    <specification name="Codice secondo il modello" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></applicability>
+      <requirements><attribute cardinality="required"><name><simpleValue>Tag</simpleValue></name><value><xs:restriction base="xs:string"><xs:pattern value="M-\d{3}"/></xs:restriction></value></attribute></requirements>
+    </specification>
+    <specification name="Codice assente" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCDOOR</simpleValue></name></entity></applicability>
+      <requirements><attribute cardinality="required"><name><simpleValue>Tag</simpleValue></name></attribute></requirements>
+    </specification>
+    <specification name="Lunghezza del nome" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><xs:restriction base="xs:string"><xs:enumeration value="IFCWALL"/><xs:enumeration value="IFCDOOR"/></xs:restriction></name></entity></applicability>
+      <requirements><attribute cardinality="required"><name><simpleValue>Name</simpleValue></name><value><xs:restriction base="xs:string"><xs:minLength value="3"/><xs:maxLength value="6"/></xs:restriction></value></attribute></requirements>
+    </specification>
+    <specification name="Classificazione giusta" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></applicability>
+      <requirements><classification cardinality="required"><system><simpleValue>Uniclass 2015</simpleValue></system><value><simpleValue>EF_25_10</simpleValue></value></classification></requirements>
+    </specification>
+    <specification name="Classificazione assente" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCDOOR</simpleValue></name></entity></applicability>
+      <requirements><classification cardinality="required"><system><simpleValue>Uniclass 2015</simpleValue></system></classification></requirements>
+    </specification>
+    <specification name="Materiale di uno strato" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></applicability>
+      <requirements><material cardinality="required"><value><simpleValue>Lana di roccia</simpleValue></value></material></requirements>
+    </specification>
+    <specification name="Materiale sbagliato" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><xs:restriction base="xs:string"><xs:enumeration value="IFCDOOR"/><xs:enumeration value="IFCFURNITURE"/></xs:restriction></name></entity></applicability>
+      <requirements><material cardinality="required"><value><simpleValue>Acciaio</simpleValue></value></material></requirements>
+    </specification>
+    <specification name="Al piano" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></applicability>
+      <requirements><partOf relation="IFCRELCONTAINEDINSPATIALSTRUCTURE" cardinality="required"><entity><name><simpleValue>IFCBUILDINGSTOREY</simpleValue></name></entity></partOf></requirements>
+    </specification>
+    <specification name="Riempie un muro" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><xs:restriction base="xs:string"><xs:enumeration value="IFCDOOR"/><xs:enumeration value="IFCFURNITURE"/></xs:restriction></name></entity></applicability>
+      <requirements><partOf relation="IFCRELVOIDSELEMENT IFCRELFILLSELEMENT" cardinality="required"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></partOf></requirements>
+    </specification>
+    <specification name="Condizione su un attributo" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity><attribute><name><simpleValue>Tag</simpleValue></name><value><xs:restriction base="xs:string"><xs:pattern value="M-.*"/></xs:restriction></value></attribute></applicability>
+      <requirements><property cardinality="required"><propertySet><simpleValue>Pset_WallCommon</simpleValue></propertySet><baseName><simpleValue>FireRating</simpleValue></baseName><value><simpleValue>REI 90</simpleValue></value></property></requirements>
+    </specification>
+    <specification name="Tipo predefinito" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></applicability>
+      <requirements><entity><name><simpleValue>IFCWALL</simpleValue></name><predefinedType><simpleValue>SOLIDWALL</simpleValue></predefinedType></entity></requirements>
+    </specification>
+    <specification name="Tipo predefinito sbagliato" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></applicability>
+      <requirements><entity><name><simpleValue>IFCWALL</simpleValue></name><predefinedType><simpleValue>PARTITIONING</simpleValue></predefinedType></entity></requirements>
+    </specification>
+    <specification name="Niente arredi" ifcVersion="IFC4">
+      <applicability minOccurs="0" maxOccurs="0"><entity><name><simpleValue>IFCFURNITURE</simpleValue></name></entity></applicability>
+      <requirements></requirements>
+    </specification>
+    <specification name="Niente ascensori" ifcVersion="IFC4">
+      <applicability minOccurs="0" maxOccurs="0"><entity><name><simpleValue>IFCTRANSPORTELEMENT</simpleValue></name></entity></applicability>
+      <requirements></requirements>
+    </specification>
+    <specification name="Se ci sono scale" ifcVersion="IFC4">
+      <applicability minOccurs="0" maxOccurs="unbounded"><entity><name><simpleValue>IFCSTAIR</simpleValue></name></entity></applicability>
+      <requirements><attribute cardinality="required"><name><simpleValue>Name</simpleValue></name></attribute></requirements>
+    </specification>
+    <specification name="Almeno una scala" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCSTAIR</simpleValue></name></entity></applicability>
+      <requirements><attribute cardinality="required"><name><simpleValue>Name</simpleValue></name></attribute></requirements>
+    </specification>
+    <specification name="Attributo che la conversione toglie" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></applicability>
+      <requirements><attribute cardinality="required"><name><simpleValue>Representation</simpleValue></name></attribute></requirements>
+    </specification>
+    <specification name="Classe che la conversione toglie" ifcVersion="IFC4">
+      <applicability minOccurs="0" maxOccurs="unbounded"><entity><name><simpleValue>IFCTASK</simpleValue></name></entity></applicability>
+      <requirements><attribute cardinality="required"><name><simpleValue>Name</simpleValue></name></attribute></requirements>
+    </specification>
+    <specification name="Classe che non esiste" ifcVersion="IFC4">
+      <applicability minOccurs="0" maxOccurs="unbounded"><entity><name><simpleValue>IFCMURO</simpleValue></name></entity></applicability>
+      <requirements><attribute cardinality="required"><name><simpleValue>Name</simpleValue></name></attribute></requirements>
+    </specification>
+    <specification name="Solo IFC2X3" ifcVersion="IFC2X3">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></applicability>
+      <requirements><attribute cardinality="required"><name><simpleValue>Name</simpleValue></name></attribute></requirements>
+    </specification>
+    <specification name="Vincolo che non esiste" ifcVersion="IFC4">
+      <applicability minOccurs="1" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity></applicability>
+      <requirements><attribute cardinality="required"><name><simpleValue>Name</simpleValue></name><value><xs:restriction base="xs:decimal"><xs:fractionDigits value="2"/></xs:restriction></value></attribute></requirements>
+    </specification>
+  </specifications>
+</ids>

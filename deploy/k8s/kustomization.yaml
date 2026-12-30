@@ -140,8 +140,15 @@ configMapGenerator:
       - sql/0211_bim_ontologia.sql
       - sql/0212_bim_versioni_libreria.sql
       - sql/0213_acdat.sql
+      - sql/0214_bim_coordinamento.sql
+      - sql/0215_bim_automazioni.sql
+      - sql/0216_bim_flussi.sql
+      - sql/0217_bim_lenti.sql
+      - sql/0218_bim_tavole.sql
+      - sql/0219_bim_codici.sql
       - sql/0220_accordi_quadro_servizi.sql
       - sql/0221_computi_bozze.sql
+      - sql/0222_bim_nuvole.sql
       - sql/0223_bim_posizioni.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL

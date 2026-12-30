@@ -1,4 +1,4 @@
-import type { ElementoScelto, RiferimentoElemento } from "../tipi";
+import type { DatiLente, ElementoScelto, RiferimentoElemento } from "../tipi";
 import { SPENTE_ALL_APERTURA } from "./classi_it";
 import { aggiungi, type Insieme, type Modello, vuoto } from "./modello";
 
@@ -34,12 +34,25 @@ export interface Colorazione {
   origine: string;
   titolo: string;
   voci: VoceLegenda[];
+  /** aspetto di chi non è in nessuna voce (lenti); opacità 0 = non si vede */
+  altri?: Stile | null;
+  /** la lente da cui vengono i colori (dati/lenti.ts) */
+  lente?: LenteAttiva | null;
+}
+/** Ciò che la scena ricorda della lente: basta a ritrovarla e a rifarla uguale. */
+export interface LenteAttiva {
+  /** id di bim_lenti o di una lente pronta; null = non salvata */
+  id: string | null;
+  titolo: string;
+  dati: DatiLente;
 }
 
 /** I due elementi di un'interferenza. */
 export const COPPIA = ["#e5484d", "#257de0"] as const;
 export const COLORE_SELEZIONE = "#ff8f00";
 const OPACITA_FANTASMA = 0.1;
+
+const sparisce = (c: Colorazione | null): boolean => !!c && (c.altri?.opacita === 0 || c.voci.some((v) => v.opacita === 0));
 
 type Evento = "modelli" | "visibilita" | "selezione" | "colori";
 
@@ -68,6 +81,8 @@ export class Scena {
   readonly #ascolto = new Map<Evento, Set<() => void>>();
   #coda: Promise<void> = Promise.resolve();
   #richiesto = false;
+  /** elementi che la colorazione fa sparire: si calcolano una volta per colorazione */
+  #spariti: { di: Colorazione; per: Map<string, Uint8Array> } | null = null;
 
   constructor(private readonly disegno: Disegno) {}
 
@@ -97,6 +112,7 @@ export class Scena {
     this.vociSpente.delete(id);
     this.#visti.delete(id);
     this.#stili.delete(id);
+    this.#spariti?.per.delete(id);
     for (const s of [this.nascosti, this.isolati, this.selezione, this.fuoco, this.forzati]) s?.delete(id);
     if (this.isolati && vuoto(this.isolati)) this.isolati = null;
     if (this.fuoco && vuoto(this.fuoco)) this.fuoco = null;
@@ -219,9 +235,27 @@ export class Scena {
       this.#togliPrimoPiano();
       this.#avvisa("visibilita");
     }
+    const spariva = sparisce(this.colorazione);
     this.colorazione = c;
+    if (spariva || sparisce(c)) this.#avvisa("visibilita");
     this.#avvisa("colori");
     void this.applica();
+  }
+  /** I colori scelti, anche mentre un primo piano li copre. */
+  get colorazioneScelta(): Colorazione | null {
+    return this.primoPiano ? this.primoPiano.prima.colorazione : this.colorazione;
+  }
+  #sparito(m: Modello, i: number): boolean {
+    const c = this.colorazione;
+    if (!sparisce(c)) return false;
+    if (this.#spariti?.di !== c) this.#spariti = { di: c!, per: new Map() };
+    let x = this.#spariti!.per.get(m.id);
+    if (!x) {
+      x = new Uint8Array(m.elementi.length).fill(c!.altri?.opacita === 0 ? 1 : 0);
+      for (const v of c!.voci) for (const k of v.elementi.get(m.id) ?? []) x[k] = v.opacita === 0 ? 1 : 0;
+      this.#spariti!.per.set(m.id, x);
+    }
+    return x[i] === 1;
   }
   /**
    * Primo piano di alcuni elementi. L'aspetto di prima (colori, trasparenze) torna con `vistaNormale`;
@@ -282,7 +316,7 @@ export class Scena {
     }
     if (this.nascosti.get(m.id)?.has(i)) return false;
     if (this.isolati && !this.isolati.get(m.id)?.has(i)) return false;
-    return true;
+    return !this.#sparito(m, i);
   }
   /** id dei Fragments visibili adesso (per sezioni e piante). */
   idVisibili(modello: string): number[] {
@@ -350,6 +384,11 @@ export class Scena {
       if (fuoco) {
         const trasparente = codice({ colore: null, opacita: OPACITA_FANTASMA });
         for (let i = 0; i < visti.length; i++) if (m.geometria[i] && !fuoco.has(i)) nuovi.set(i, trasparente);
+      }
+      const altri = this.colorazione?.altri;
+      if (altri && altri.opacita > 0 && (altri.colore || altri.opacita < 1)) {
+        const c = codice(altri);
+        for (let i = 0; i < visti.length; i++) if (m.geometria[i] && (!fuoco || fuoco.has(i))) nuovi.set(i, c);
       }
       if (colore) {
         for (const [i, c] of colore) if (!fuoco || fuoco.has(i)) nuovi.set(i, c);

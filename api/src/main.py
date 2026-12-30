@@ -75,6 +75,13 @@ from routers import cpv  # AURA: vocabolario CPV e assistenza nella scelta del c
 from routers import bim  # AURA: BIM (modelli IFC, segnalazioni BCF, verifiche, giornale dei lavori)
 from routers import acdat  # AURA: BIM, collegamenti con ACDat esterni (OpenCDE)
 from routers import bim_ontologia  # AURA: BIM, classi openBIM e ontologia dell\'ente
+from routers import bim_coordinamento  # AURA: BIM, gruppi di elementi, matrici, raggruppamento e ricontrollo delle interferenze
+from routers import bim_automazioni  # AURA: BIM, controlli automatici a ogni nuova versione, archivio degli IDS
+from routers import bim_flussi  # AURA: BIM, cronologia delle versioni, avvisi delle segnalazioni, revisione e approvazione
+from routers import bim_lenti  # AURA: BIM, lenti: regole di colore salvate e condivise
+from routers import bim_tavole  # AURA: BIM, tavole: spazio carta, serie, cartigli, revisioni, stampe in PDF
+from routers import bim_codici  # AURA: BIM, codici di locali e asset, confronto con il gestionale tecnico
+from routers import bim_nuvole  # AURA: BIM, rilievi: nuvole di punti
 from web import AttiFlask, ErroreApi
 from common.config import Settings, get_settings
 from common.db import crea_engine, crea_sessionmaker
@@ -304,6 +311,13 @@ def create_app(
     app.register_blueprint(manutenzione.bp)  # AURA: Manutenzione (common/manutenzione)
     app.register_blueprint(bim.bp)  # AURA: BIM (common/bim)
     app.register_blueprint(bim_ontologia.bp)  # AURA: BIM (common/bim/ontologia.py)
+    app.register_blueprint(bim_coordinamento.bp)  # AURA: BIM (gruppi di elementi)
+    app.register_blueprint(bim_automazioni.bp)  # AURA: BIM (controlli automatici a ogni nuova versione)
+    app.register_blueprint(bim_flussi.bp)  # AURA: BIM (cronologia delle versioni)
+    app.register_blueprint(bim_lenti.bp)  # AURA: BIM (lenti)
+    app.register_blueprint(bim_tavole.bp)  # AURA: BIM (tavole)
+    app.register_blueprint(bim_codici.bp)  # AURA: BIM (codici di locali e asset)
+    app.register_blueprint(bim_nuvole.bp)  # AURA: BIM (rilievi)
     app.register_blueprint(acdat.bp)  # AURA: BIM → ACDat (common/acdat)
 
     log.info(

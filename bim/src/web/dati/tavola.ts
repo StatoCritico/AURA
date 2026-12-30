@@ -32,6 +32,12 @@ export interface Pittore {
   testo(t: string, x: number, y: number, alto: number, o?: { grassetto?: boolean; centro?: boolean; ruota?: number }): void;
   ritaglia(x: number, y: number, l: number, a: number): void;
   finito(): void;
+  /** poligono pieno del colore corrente (frecce, scala grafica, legenda) */
+  riempi?(punti: number[]): void;
+  /** immagine «data:» PNG o JPEG; false se non è ancora pronta */
+  immagine?(dati: string, x: number, y: number, l: number, a: number, grigi?: boolean): boolean;
+  /** da qui in poi i testi sono in questo carattere, con le maiuscole alte quanto chiesto */
+  carattere?(famiglia: string, corpo: number): void;
 }
 
 /** La scala più grande che fa stare il disegno nel foglio. */
@@ -143,6 +149,11 @@ const rettangolo = (x: number, y: number, l: number, a: number) =>
   [x, y, x + l, y, x + l, y, x + l, y + a, x + l, y + a, x, y + a, x, y + a, x, y];
 
 export class PittoreCanvas implements Pittore {
+  /** immagini già lette, per tutte le tele; [suImmagine] avvisa quando ne arriva una: chi disegna ridisegna */
+  static readonly immagini = new Map<string, HTMLImageElement | null>();
+  static suImmagine: (() => void) | null = null;
+  #famiglia = "Helvetica, Arial, sans-serif";
+  #corpo = 1.38;
   constructor(private readonly g: CanvasRenderingContext2D, private readonly k: number) {}
   linea(spessore: number, colore: string, tratteggio: number[] = []): void {
     // sullo schermo una linea sottile resta visibile anche da lontano
@@ -165,7 +176,7 @@ export class PittoreCanvas implements Pittore {
     if (o.ruota) g.rotate(o.ruota);
     // i caratteri sotto il pixel si arrotondano male: si disegna in grande e si rimpicciolisce
     g.scale(alto / 100, alto / 100);
-    g.font = `${o.grassetto ? "bold " : ""}138px Helvetica, Arial, sans-serif`;
+    g.font = `${o.grassetto ? "bold " : ""}${100 * this.#corpo}px ${this.#famiglia}`;
     g.textAlign = o.centro ? "center" : "left";
     g.fillText(t, 0, 0);
     g.restore();
@@ -178,6 +189,32 @@ export class PittoreCanvas implements Pittore {
   }
   finito(): void {
     this.g.restore();
+  }
+  carattere(famiglia: string, corpo: number): void {
+    this.#famiglia = famiglia;
+    this.#corpo = corpo;
+  }
+  riempi(p: number[]): void {
+    this.g.beginPath();
+    for (let i = 0; i + 1 < p.length; i += 2) this.g.lineTo(p[i], p[i + 1]);
+    this.g.closePath();
+    this.g.fill();
+  }
+  immagine(dati: string, x: number, y: number, l: number, a: number, grigi = false): boolean {
+    const m = PittoreCanvas.immagini;
+    const i = m.get(dati);
+    if (i === undefined) {
+      m.set(dati, null);
+      const nuova = new Image();
+      nuova.onload = () => { m.set(dati, nuova); PittoreCanvas.suImmagine?.(); };
+      nuova.src = dati;
+    }
+    if (!i) return false;
+    this.g.save();
+    if (grigi) this.g.filter = "grayscale(1)";
+    this.g.drawImage(i, x, y, l, a);
+    this.g.restore();
+    return true;
   }
 }
 

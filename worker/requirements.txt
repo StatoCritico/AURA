@@ -6,3 +6,7 @@ playwright==1.64.1
 pypdf==6.17.0  # AURA, assistente specialistico: testo dei documenti PDF delle fonti (common/specialistica/testo.py)
 pypdfium2==5.16.0  # AURA, Contabilità: fatture scansionate (common/contabilita/ocr.py)
 openpyxl==3.1.5  # AURA, CCNL: file Excel dell'Archivio del CNEL scaricati dal worker (common/ccnl/aggiornamento.py)
+# AURA, BIM → Rilievi: preparazione delle nuvole di punti (common/bim/nuvole_prepara.py)
+numpy==2.5.5  # BSD-3-Clause
+lazrs==0.9.0  # file LAZ (MIT)
+pye57==0.5.0  # file E57 (MIT; contiene libE57Format, BSL-1.0, e Xerces-C, Apache-2.0)

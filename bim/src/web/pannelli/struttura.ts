@@ -36,7 +36,7 @@ export class PannelloStruttura implements Pannello {
       if (v) f(this.#insieme(v));
     };
     this.#azioni = [
-      pulsante({ testo: "Isola", tipo: "tonale", su: su((s) => { c.scena.isola(s); void c.inquadra(s); }) }),
+      pulsante({ testo: "Isola", tipo: "tonale", guida: "struttura-isola", su: su((s) => { c.scena.isola(s); void c.inquadra(s); }) }),
       pulsante({ testo: "Nascondi", tipo: "contorno", su: su((s) => c.scena.nascondi(s)) }),
       pulsante({ testo: "Pianta", tipo: "contorno", titolo: "Apri la pianta di questo piano", su: () => {
         const v = this.#lista.righe[this.#lista.attiva];
@@ -47,6 +47,7 @@ export class PannelloStruttura implements Pannello {
     this.elemento = h("div", { class: "pannello-corpo colonna" },
       h("div", { class: "azioni", role: "group", "aria-label": "Azioni sulla riga scelta" }, this.#azioni),
       this.#lista.elemento);
+    this.#lista.elemento.dataset.guida = "struttura-lista";
     c.scena.su("modelli", () => void this.#prepara());
     c.scena.su("visibilita", () => this.#lista.ridisegna());
     this.#abilita();

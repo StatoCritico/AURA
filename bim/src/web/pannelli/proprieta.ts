@@ -2,6 +2,7 @@ import { nomeClasse, nomeIfc } from "../dati/classi_it";
 import { quanti, vuoto } from "../dati/modello";
 import { h, numero, plurale, sostituisci } from "../ui/dom";
 import { pulsante } from "../ui/comuni";
+import { apriStoria } from "./storia";
 import type { Contesto, Pannello } from "./contesto";
 
 export function valoreLeggibile(v: unknown): string {
@@ -72,7 +73,9 @@ export class PannelloProprieta implements Pannello {
       sostituisci(this.elemento,
         h("h3", null, m.nome(i)), h("p", { class: "nota" }, nomeClasse(e.classe)),
         h("div", { class: "azioni" },
-          pulsante({ testo: "Nella lista delle classi", tipo: "testo", icona: "classi", su: () => this.vaiAllaClasse(id, i) })),
+          pulsante({ testo: "Nella lista delle classi", tipo: "testo", icona: "classi", su: () => this.vaiAllaClasse(id, i) }),
+          e.guid && pulsante({ testo: "Storia", titolo: "In quali versioni c'è e che cosa è cambiato", tipo: "testo", icona: "storia",
+            su: () => apriStoria(id, e.guid, m.nome(i)) })),
         this.#gruppo("Identità", base.filter(([, v]) => v != null && v !== "")),
         this.#gruppo("Classificazioni", (e.classificazioni ?? []).map((c) =>
           [c.sistema || "Classificazione", [c.codice, c.nome].filter(Boolean).join(" – ")])),

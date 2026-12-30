@@ -9,6 +9,8 @@ import '../api/api_client.dart';
 import '../stato/auth_state.dart';
 import '../util/appunti.dart';
 import '../util/markdown_testo.dart';
+import 'bim/codici_cerca.dart';
+import 'bim/comuni_bim.dart' show elencoDi, oggettoDi;
 import 'colori_voci.dart';
 import 'comuni.dart';
 import 'icone_aura.dart';
@@ -40,12 +42,20 @@ class DatoUsato {
       : titolo = j['titolo'] as String? ?? '',
         voci = List<String>.from(j['voci'] as List? ?? const []),
         righe = (j['righe'] as num?)?.toInt(),
-        filtri = List<String>.from(j['filtri'] as List? ?? const []);
+        filtri = List<String>.from(j['filtri'] as List? ?? const []),
+        fonte = List<String>.from(j['fonte'] as List? ?? const []),
+        bim = j['bim'] as Map<String, dynamic>?;
 
   final String titolo;
   final List<String> voci;
   final int? righe;
   final List<String> filtri;
+
+  /// Modelli BIM letti, con versione e data: si vedono sempre sotto la risposta, anche se il modello di IA non li scrive.
+  final List<String> fonte;
+
+  /// Elementi da aprire nel visualizzatore: {sede, modelli, elementi}.
+  final Map<String, dynamic>? bim;
 
   String get etichetta => righe == null ? titolo : '$titolo · $righe';
 }
@@ -348,18 +358,23 @@ class PannelloChatAi extends StatefulWidget {
   /// Un quarto dello schermo, abbastanza largo da leggere e mai più dell'area della pagina.
   static double larghezza(double schermo, double area) => math.min((schermo * _quota).clamp(_minima, _massima), area);
 
-  /// Domande d'esempio, solo sulle voci che l'utente vede.
-  static List<String> esempi(Utente u) => [
+  /// Domande d'esempio, solo sulle voci che l'utente vede; prima quelle della voce del menu aperta ([pagina]).
+  static List<String> esempi(Utente u, [String pagina = '']) {
+    final tutte = [
         for (final (voce, domanda) in const [
           ('patrimonio.sedi', 'Quante sedi ci sono in ogni ambito, senza quelle dismesse?'),
           ('contratti.contratti', 'Quali contratti finiscono nei prossimi 90 giorni?'),
           ('contratti.contratti', 'Importo totale dei contratti per anno'),
           ('prevenzione_incendi.attivita', 'Quali rinnovi antincendio scadono entro sei mesi?'),
           ('energia.ape', 'Quali APE sono scaduti?'),
+          ('bim.esplora', 'Quante porte ci sono in ogni piano, nei modelli BIM di una sede?'),
           ('affitti.passive', 'Quanto paghiamo in un anno di locazioni passive?'),
         ])
-          if (u.vedeVoce(voce)) domanda,
-      ].take(4).toList();
+          if (u.vedeVoce(voce)) (voce, domanda),
+    ];
+    bool qui((String, String) x) => x.$1.split('.').first == pagina.split('.').first;
+    return [...tutte.where(qui), ...tutte.where((x) => !qui(x))].take(4).map((x) => x.$2).toList();
+  }
 
   @override
   State<PannelloChatAi> createState() => _PannelloChatAiState();
@@ -425,6 +440,12 @@ class _PannelloChatAiState extends State<PannelloChatAi> {
 
   /// Apre la pagina che mostra il dato: la prima delle sue voci che l'utente vede.
   VoidCallback? _apri(DatoUsato d) {
+    if (d.bim case final b? when widget.utente.vedeVoce('bim.visualizzatore')) {
+      return () {
+        if (widget.chiudiAprendo) _s.chiudi();
+        apriNelBim(oggettoDi(b['sede']), elencoDi(b['modelli']), elencoDi(b['elementi']));
+      };
+    }
     final chiave = d.voci.where(widget.utente.vedeVoce).firstOrNull;
     if (chiave == null) return null;
     final voce = vociMenu.where((v) => v.chiave == chiave).firstOrNull;
@@ -477,8 +498,12 @@ class _PannelloChatAiState extends State<PannelloChatAi> {
                     Wrap(spacing: 6, runSpacing: 6, children: [
                       for (final d in m.dati)
                         Tooltip(
-                          message: d.filtri.isEmpty ? 'Senza filtri' : d.filtri.join('\n'),
+                          message: [
+                            if (d.filtri.isEmpty) 'Senza filtri' else ...d.filtri,
+                            if (d.bim != null) 'Apre gli elementi nel visualizzatore BIM',
+                          ].join('\n'),
                           child: ActionChip(
+                            avatar: d.bim == null ? null : const Icon(Icons.threed_rotation, size: 16),
                             label: Text(d.etichetta, style: tema.textTheme.labelSmall),
                             visualDensity: VisualDensity.compact,
                             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -486,6 +511,7 @@ class _PannelloChatAiState extends State<PannelloChatAi> {
                           ),
                         ),
                     ]),
+                    for (final f in {for (final d in m.dati) ...d.fonte}) Text('Modello BIM: $f', style: piccolo),
                   ]),
           ),
           for (final (i, t) in tabelle.indexed)
@@ -516,7 +542,7 @@ class _PannelloChatAiState extends State<PannelloChatAi> {
         Text('Leggo solo ciò che il tuo gruppo può vedere e non modifico nulla.', style: tema.textTheme.bodySmall),
         const SizedBox(height: 12),
         if (!_soloLettura && _s.motivo == null)
-          for (final e in PannelloChatAi.esempi(widget.utente))
+          for (final e in PannelloChatAi.esempi(widget.utente, _s.pagina))
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: OutlinedButton(

@@ -29,3 +29,7 @@ AURA e il suo codice non è nel repository.
   installato.
 - Le classi scaricate da bSDD (https://www.buildingsmart.org/users/services/buildingsmart-data-dictionary/) restano nel
   database dell'installazione, con la licenza dichiarata dal loro dizionario (campo `licenza`): non sono nel repository.
+
+`cartiglio_aura.json` è il cartiglio predefinito delle tavole (copia identica in `bim/src/web/dati/`: lo controlla `bim/tests/foglio.test.js`).
+`roboto-*.ttf` e `roboto_larghezze.json` sono un estratto di Roboto (Apache 2.0, vedi `bim/src/web/caratteri/LICENZA.txt`) per l'elenco degli
+elaborati in PDF.

@@ -401,11 +401,7 @@ class PulsanteScarica extends StatelessWidget {
           onSelected: onScelta,
           itemBuilder: (_) => [
             for (final v in voci.entries)
-              PopupMenuItem(
-                value: v.key,
-                padding: EdgeInsets.zero,
-                child: VoceSopraIframe(child: ListTile(dense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 16), title: Text(v.value))),
-              ),
+              voceMenu(v.key, v.value),
           ],
           child: IgnorePointer(
             child: OutlinedButton.icon(onPressed: () {}, icon: const Icon(Icons.download_outlined), label: Text(testo)),
@@ -413,3 +409,15 @@ class PulsanteScarica extends StatelessWidget {
         ),
       );
 }
+
+/// Voce di un menu che si apre sopra il modello: tutta l'area riceve il tocco (non l'iframe) e il testo ha il margine degli altri menu.
+PopupMenuItem<T> voceMenu<T>(T valore, String testo) => PopupMenuItem(
+      value: valore,
+      padding: EdgeInsets.zero,
+      child: VoceSopraIframe(
+        child: ListTile(dense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 16), title: Text(testo)),
+      ),
+    );
+
+/// «1 tavola», «3 tavole».
+String conta(Object? n, String uno, String molti) => '${n ?? 0} ${n == 1 ? uno : molti}';

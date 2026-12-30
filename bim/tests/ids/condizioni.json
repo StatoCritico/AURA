@@ -1,0 +1,1109 @@
+{
+ "titolo": "Prove di ogni condizione",
+ "descrizione": "",
+ "autore": "prove@example.org",
+ "data": "",
+ "versione": "",
+ "scopo": "",
+ "specifiche": [
+  {
+   "nome": "Resistenza al fuoco",
+   "descrizione": "Uno dei valori ammessi",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "property",
+     "propertySet": {
+      "valore": "Pset_WallCommon"
+     },
+     "baseName": {
+      "valore": "FireRating"
+     },
+     "value": {
+      "base": "string",
+      "enumeration": [
+       "REI 60",
+       "REI 120"
+      ]
+     },
+     "dataType": "IFCLABEL",
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Resistenza al fuoco sbagliata",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "property",
+     "propertySet": {
+      "valore": "Pset_WallCommon"
+     },
+     "baseName": {
+      "valore": "FireRating"
+     },
+     "value": {
+      "valore": "REI 60"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Tipo di dato sbagliato",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "property",
+     "propertySet": {
+      "valore": "Pset_WallCommon"
+     },
+     "baseName": {
+      "valore": "FireRating"
+     },
+     "dataType": "IFCTEXT",
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Esterno, ereditato dal tipo e ridefinito",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "property",
+     "propertySet": {
+      "valore": "Pset_WallCommon"
+     },
+     "baseName": {
+      "valore": "IsExternal"
+     },
+     "value": {
+      "valore": "true"
+     },
+     "dataType": "IFCBOOLEAN",
+     "cardinalita": "required"
+    },
+    {
+     "tipo": "property",
+     "propertySet": {
+      "valore": "Pset_WallCommon"
+     },
+     "baseName": {
+      "valore": "Reference"
+     },
+     "value": {
+      "valore": "TIPO"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Un valore dell'elenco",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "property",
+     "propertySet": {
+      "valore": "Pset_WallCommon"
+     },
+     "baseName": {
+      "valore": "Colori"
+     },
+     "value": {
+      "valore": "grigio"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Limiti",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "property",
+     "propertySet": {
+      "valore": "Pset_WallCommon"
+     },
+     "baseName": {
+      "valore": "ThermalTransmittance"
+     },
+     "value": {
+      "base": "double",
+      "minInclusive": "0.1",
+      "maxExclusive": "0.28"
+     },
+     "dataType": "IFCTHERMALTRANSMITTANCEMEASURE",
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Manca la proprietà",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "property",
+     "propertySet": {
+      "valore": "Pset_WallCommon"
+     },
+     "baseName": {
+      "valore": "Combustible"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Manca il gruppo",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCDOOR"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "property",
+     "propertySet": {
+      "valore": "Pset_DoorCommon"
+     },
+     "baseName": {
+      "valore": "FireRating"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Proprietà vietata",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "property",
+     "propertySet": {
+      "valore": "Pset_WallCommon"
+     },
+     "baseName": {
+      "valore": "FireRating"
+     },
+     "cardinalita": "prohibited"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Facoltativa ma sbagliata",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "property",
+     "propertySet": {
+      "valore": "Pset_WallCommon"
+     },
+     "baseName": {
+      "valore": "FireRating"
+     },
+     "value": {
+      "base": "string",
+      "pattern": [
+       "EI [0-9]+"
+      ]
+     },
+     "cardinalita": "optional"
+    },
+    {
+     "tipo": "property",
+     "propertySet": {
+      "valore": "Pset_WallCommon"
+     },
+     "baseName": {
+      "valore": "Assente"
+     },
+     "value": {
+      "valore": "x"
+     },
+     "cardinalita": "optional"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Proprietà complessa",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "property",
+     "propertySet": {
+      "valore": "Pset_WallCommon"
+     },
+     "baseName": {
+      "valore": "Finitura"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Quantità in metri, modello in millimetri",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "property",
+     "propertySet": {
+      "base": "string",
+      "pattern": [
+       "[A-Z][A-Za-z_]*Quant.*"
+      ]
+     },
+     "baseName": {
+      "valore": "Length"
+     },
+     "value": {
+      "valore": "5"
+     },
+     "dataType": "IFCLENGTHMEASURE",
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Codice secondo il modello",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "attribute",
+     "name": {
+      "valore": "Tag"
+     },
+     "value": {
+      "base": "string",
+      "pattern": [
+       "M-\\d{3}"
+      ]
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Codice assente",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCDOOR"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "attribute",
+     "name": {
+      "valore": "Tag"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Lunghezza del nome",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "base": "string",
+      "enumeration": [
+       "IFCWALL",
+       "IFCDOOR"
+      ]
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "attribute",
+     "name": {
+      "valore": "Name"
+     },
+     "value": {
+      "base": "string",
+      "minLength": 3,
+      "maxLength": 6
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Classificazione giusta",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "classification",
+     "system": {
+      "valore": "Uniclass 2015"
+     },
+     "value": {
+      "valore": "EF_25_10"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Classificazione assente",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCDOOR"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "classification",
+     "system": {
+      "valore": "Uniclass 2015"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Materiale di uno strato",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "material",
+     "value": {
+      "valore": "Lana di roccia"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Materiale sbagliato",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "base": "string",
+      "enumeration": [
+       "IFCDOOR",
+       "IFCFURNITURE"
+      ]
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "material",
+     "value": {
+      "valore": "Acciaio"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Al piano",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "partOf",
+     "name": {
+      "valore": "IFCBUILDINGSTOREY"
+     },
+     "relazione": "IFCRELCONTAINEDINSPATIALSTRUCTURE",
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Riempie un muro",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "base": "string",
+      "enumeration": [
+       "IFCDOOR",
+       "IFCFURNITURE"
+      ]
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "partOf",
+     "name": {
+      "valore": "IFCWALL"
+     },
+     "relazione": "IFCRELVOIDSELEMENT IFCRELFILLSELEMENT",
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Condizione su un attributo",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    },
+    {
+     "tipo": "attribute",
+     "name": {
+      "valore": "Tag"
+     },
+     "value": {
+      "base": "string",
+      "pattern": [
+       "M-.*"
+      ]
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "property",
+     "propertySet": {
+      "valore": "Pset_WallCommon"
+     },
+     "baseName": {
+      "valore": "FireRating"
+     },
+     "value": {
+      "valore": "REI 90"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Tipo predefinito",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     },
+     "predefinedType": {
+      "valore": "SOLIDWALL"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Tipo predefinito sbagliato",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     },
+     "predefinedType": {
+      "valore": "PARTITIONING"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Niente arredi",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "prohibited",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCFURNITURE"
+     }
+    }
+   ],
+   "condizioni": [],
+   "problemi": []
+  },
+  {
+   "nome": "Niente ascensori",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "prohibited",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCTRANSPORTELEMENT"
+     }
+    }
+   ],
+   "condizioni": [],
+   "problemi": []
+  },
+  {
+   "nome": "Se ci sono scale",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "optional",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCSTAIR"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "attribute",
+     "name": {
+      "valore": "Name"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Almeno una scala",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCSTAIR"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "attribute",
+     "name": {
+      "valore": "Name"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Attributo che la conversione toglie",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "attribute",
+     "name": {
+      "valore": "Representation"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Classe che la conversione toglie",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "optional",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCTASK"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "attribute",
+     "name": {
+      "valore": "Name"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Classe che non esiste",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "optional",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCMURO"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "attribute",
+     "name": {
+      "valore": "Name"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Solo IFC2X3",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC2X3"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "attribute",
+     "name": {
+      "valore": "Name"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": []
+  },
+  {
+   "nome": "Vincolo che non esiste",
+   "descrizione": "",
+   "istruzioni": "",
+   "identificativo": "",
+   "versioni_ifc": [
+    "IFC4"
+   ],
+   "requisiti": "",
+   "obbligo": "required",
+   "applicabilita": [
+    {
+     "tipo": "entity",
+     "name": {
+      "valore": "IFCWALL"
+     }
+    }
+   ],
+   "condizioni": [
+    {
+     "tipo": "attribute",
+     "name": {
+      "valore": "Name"
+     },
+     "value": {
+      "base": "decimal"
+     },
+     "cardinalita": "required"
+    }
+   ],
+   "problemi": [
+    "attribute.value: vincolo «fractionDigits» non previsto",
+    "attribute.value: restrizione senza nessun vincolo"
+   ]
+  }
+ ]
+}

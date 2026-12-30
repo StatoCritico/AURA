@@ -10,6 +10,8 @@ export interface OpzioniPulsante {
   premuto?: boolean;
   disabilitato?: boolean;
   classe?: string;
+  /** aggancio per le guide (dati/guide.ts, AGGANCI) */
+  guida?: string;
 }
 export function pulsante(o: OpzioniPulsante): HTMLButtonElement {
   return h("button", {
@@ -19,6 +21,7 @@ export function pulsante(o: OpzioniPulsante): HTMLButtonElement {
     "aria-label": o.titolo && !o.testo ? o.titolo : undefined,
     "aria-pressed": o.premuto === undefined ? undefined : o.premuto ? "true" : "false",
     disabled: o.disabilitato ?? false,
+    "data-guida": o.guida,
     onclick: o.su,
   }, o.icona && icona(o.icona), o.testo && h("span", null, o.testo));
 }

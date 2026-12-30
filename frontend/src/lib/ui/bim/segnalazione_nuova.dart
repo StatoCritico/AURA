@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../comuni.dart';
 import 'comuni_bim.dart';
 import 'immagine_dati.dart';
+import 'persona.dart';
 import 'stato_bim.dart';
 
 /// Vocabolari delle segnalazioni: quelli dell'app; un file .bcfzip può portarne altri, che si mostrano come sono.
@@ -17,6 +18,7 @@ const tipiSegnalazione = <String, String>{
 const statiSegnalazione = <String, String>{
   'Aperta': 'Aperta',
   'In corso': 'In corso',
+  'Da verificare': 'Da verificare',
   'Risolta': 'Risolta',
   'Chiusa': 'Chiusa',
 };
@@ -28,7 +30,7 @@ Future<bool> apriModuloSegnalazione(BuildContext context, {Riga dati = const {},
   final stato = context.read<StatoBim>();
   final titolo = TextEditingController(text: testoDi(dati['titolo']));
   final descrizione = TextEditingController(text: testoDi(dati['descrizione']));
-  final assegnato = TextEditingController(text: testoDi(dati['assegnato_a']));
+  var assegnato = PersonaScelta(id: dati['assegnato_id'] as String?, nome: testoDi(dati['assegnato_a']));
   final etichette = TextEditingController(text: vociDi(dati['etichette']).join(', '));
   var tipo = dati['tipo'] as String? ?? 'Osservazione';
   var st = dati['stato'] as String? ?? 'Aperta';
@@ -39,7 +41,7 @@ Future<bool> apriModuloSegnalazione(BuildContext context, {Riga dati = const {},
   return apriModulo(
     context,
     titolo: id == null ? 'Nuova segnalazione' : 'Modifica la segnalazione',
-    contenuto: (context, aggiorna) => LiberaAllaFine([titolo, descrizione, assegnato, etichette],
+    contenuto: (context, aggiorna) => LiberaAllaFine([titolo, descrizione, etichette],
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (immagine != null) ...[
             ImmagineDati(immagine, altezza: 180),
@@ -70,9 +72,12 @@ Future<bool> apriModuloSegnalazione(BuildContext context, {Riga dati = const {},
             onCambia: (v) => aggiorna(() => priorita = v),
           ),
           spazio,
-          TextField(
-            controller: assegnato,
-            decoration: const InputDecoration(labelText: 'Assegnata a', isDense: true),
+          CampoPersona(
+            key: const ValueKey('segnalazione-assegnata'),
+            etichetta: 'Assegnata a',
+            libero: true,
+            valore: assegnato,
+            onCambia: (p) => assegnato = p,
           ),
           spazio,
           CampoData(etichetta: 'Scadenza', valore: scadenza, onCambia: (d) => aggiorna(() => scadenza = d)),
@@ -91,7 +96,8 @@ Future<bool> apriModuloSegnalazione(BuildContext context, {Riga dati = const {},
         'tipo': tipo,
         'stato': st,
         'priorita': priorita,
-        'assegnato_a': oNulla(assegnato),
+        'assegnato_a': assegnato.nome.isEmpty ? null : assegnato.nome,
+        'assegnato_id': assegnato.id,
         'scadenza': scadenza == null ? null : isoData(scadenza!),
         'etichette': [for (final e in etichette.text.split(',')) if (e.trim().isNotEmpty) e.trim()],
       };

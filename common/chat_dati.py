@@ -15,6 +15,7 @@ Ogni risposta porta il totale vero delle righe trovate, anche quando ne mostra s
 
 from __future__ import annotations
 
+import importlib
 import json
 import re
 from collections.abc import Callable
@@ -26,6 +27,8 @@ from typing import Any
 from sqlalchemy import JSON, Boolean, Date, DateTime, Integer, Numeric, String, and_, cast, extract, false, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from common.bim import modelli as bm
+from common.bim import modelli_codici as bc
 from common.contabilita import modelli as cm
 from common.contratti.modelli import OrdineLavoro
 from common.dati_ente import modelli as nb
@@ -58,6 +61,7 @@ class Voce:
     nota: str = ""
     nascoste: tuple[str, ...] = ()
     padre: tuple[str, str] | None = None  # (colonna, tabella): ente ed eliminazione si leggono dalla tabella padre
+    solo: tuple[str, ...] = ()  # se c'è, si espongono solo queste colonne
 
 
 _BASE = ("prevenzione_incendi", "manutenzione", "energia", "affitti")
@@ -88,6 +92,17 @@ CATALOGO: dict[str, Voce] = {
                         padre=("quadro_id", "quadri_economici")),
     "procedimento_voci": Voce(prm.ProcedimentoVoce, "Varianti, opzioni, SAL e pagamenti del procedimento", _RIEPILOGO),
     "tr_obblighi": Voce(tm.Obbligo, "Obblighi di trasparenza", ("trasparenza.obblighi",)),
+    # BIM: gli elementi non sono righe del database, li leggono gli strumenti bim_ (api/src/strumenti_chat_bim.py)
+    "bim_modelli": Voce(bm.BimModello, "Modelli BIM", ("bim.modelli",), "titolo, sede, disciplina, fase"),
+    "bim_versioni": Voce(bm.BimVersione, "Versioni dei modelli BIM", ("bim.modelli",), padre=("modello_id", "bim_modelli"),
+                         solo=("modello_id", "numero", "nome_file", "stato", "errore", "schema_ifc", "dimensione", "convertito_il")),
+    "bim_segnalazioni": Voce(bm.BimSegnalazione, "Segnalazioni sui modelli BIM", ("bim.cantiere",), nascoste=("viste", "assegnato_a", "guid")),
+    "bim_verifiche": Voce(bm.BimVerifica, "Verifiche dei modelli BIM", ("bim.verifica",),
+                          solo=("tipo", "titolo", "sede_id", "stato", "errore", "finita_il")),
+    "bim_giornale": Voce(bm.BimGiornale, "Giornale dei lavori", ("bim.cantiere",), "una riga per pagina",
+                         solo=("contratto_id", "sede_id", "data", "progressivo", "stato", "meteo", "chiuso_il", "dl_verificato_il")),
+    "bim_codici_elenchi": Voce(bc.BimCodiciElenco, "Elenchi di locali e asset importati dal gestionale", ("bim.verifica",), "solo quando e quante righe",
+                               solo=("tipo", "nome_file", "estratto_il", "numero_righe")),
 }  # fmt: skip
 
 # Titoli delle tabelle di Prev. incendi, Energia e Affitti (quelli di Manutenzione stanno nel suo registro)
@@ -150,6 +165,38 @@ _FUORI = {"mt_referenti", "mt_sottoscrizioni", "pi_gruppo", "pi_testi", "pi_rife
           "energia_portali_lavori"}  # fmt: skip
 
 
+# Tabelle BIM degli altri lavori del 25/12/2026 (progettazione/aura_bim_2.md): modulo, titolo, schede, colonne da mostrare. Si leggono
+# per nome della tabella e solo le colonne indicate che esistono; un modulo o una tabella che non ci sono si saltano. Fuori lenti, gruppi e
+# matrici: possono essere personali (`condivisa`), e il catalogo non conosce chi li ha fatti.
+_BIM_ALTRE: dict[str, tuple[str, str, tuple[str, ...], tuple[str, ...]]] = {
+    "bim_automazioni": ("common.bim.modelli_automazioni", "Controlli automatici dei modelli BIM", ("bim.verifica",),
+                        ("titolo", "sede_id", "modello_id", "attiva", "attiva_dal")),
+    "bim_automazioni_esecuzioni": ("common.bim.modelli_automazioni", "Esecuzioni dei controlli automatici BIM", ("bim.verifica",),
+                                   ("automazione_id", "stato", "problemi", "nuovi", "errore", "finita_il")),
+    "bim_ids": ("common.bim.modelli_automazioni", "Archivio degli IDS", ("bim.verifica",), ("titolo", "note")),
+    "bim_tavole_serie": ("common.bim.modelli_tavole", "Serie di tavole BIM", ("bim.tavole",),
+                         ("sede_id", "contratto_id", "codice", "titolo", "disciplina", "note")),
+    "bim_tavole": ("common.bim.modelli_tavole", "Tavole BIM", ("bim.tavole",), ("serie_id", "numero", "titolo", "formato")),
+    "bim_tavole_revisioni": ("common.bim.modelli_tavole", "Revisioni emesse delle tavole BIM", ("bim.tavole",),
+                             ("tavola_id", "indice", "descrizione", "data", "emessa_il")),
+    "bim_nuvole": ("common.bim.modelli_nuvole", "Rilievi: nuvole di punti", ("bim.modelli",),
+                   ("sede_id", "padiglione_id", "titolo", "data_rilievo", "formato", "punti", "stato", "note")),
+}  # fmt: skip
+
+
+def _aggiungi_bim(altre: dict[str, tuple[str, str, tuple[str, ...], tuple[str, ...]]]) -> None:
+    for tabella, (modulo, titolo, voci, solo) in altre.items():
+        try:
+            m = importlib.import_module(modulo)
+        except ModuleNotFoundError as e:
+            if e.name != modulo:
+                raise
+            continue
+        classe = next((c for c in vars(m).values() if isinstance(c, type) and getattr(c, "__tablename__", None) == tabella), None)
+        if classe is not None:
+            CATALOGO[tabella] = Voce(classe, titolo, voci, solo=solo)
+
+
 def _aggiungi_registri() -> None:
     for nome, t in tabelle.REGISTRI_MT.items():
         if nome not in _FUORI:
@@ -163,6 +210,7 @@ def _aggiungi_registri() -> None:
 
 
 _aggiungi_registri()
+_aggiungi_bim(_BIM_ALTRE)
 
 # --- colonne -----------------------------------------------------------------------------------------------
 
@@ -250,7 +298,7 @@ async def colonne(c: Contesto, nome: str) -> dict[str, Colonna]:
     for col in voce.modello.__table__.columns:
         info = _info(col)
         if (col.name not in reali or _NASCOSTE.search(col.name) or info.get("sistema") or info.get("nascosta") or info.get("elenco")
-                or col.name in voce.nascoste or isinstance(col.type, JSON)):  # fmt: skip
+                or col.name in voce.nascoste or (voce.solo and col.name not in voce.solo) or isinstance(col.type, JSON)):  # fmt: skip
             continue
         rif = _rif(col)
         if rif is not None and rif not in CATALOGO and rif not in _SOLO_NOME:

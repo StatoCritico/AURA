@@ -76,10 +76,10 @@ async function corpoSuFile(req, percorso, config) {
 }
 
 /** Multipart: i file ammessi vanno su disco, i campi (piccoli) in memoria. Il limite vale per la somma dei file. */
-async function multiparteSuFile(req, cartella, config, fileAmmesso) {
+async function multiparteSuFile(req, cartella, config, fileAmmesso, massimi = MODELLI_MASSIMI) {
   let bb;
   try {
-    bb = busboy({ headers: req.headers, limits: { files: MODELLI_MASSIMI, fields: 10, fieldSize: 1024 * 1024, parts: MODELLI_MASSIMI + 10 } });
+    bb = busboy({ headers: req.headers, limits: { files: massimi, fields: 10, fieldSize: 1024 * 1024, parts: massimi + 10 } });
   } catch (e) {
     throw new ErroreServizio(400, 'Serve una richiesta multipart/form-data', e.message);
   }
@@ -97,7 +97,7 @@ async function multiparteSuFile(req, cartella, config, fileAmmesso) {
     if (info.valueTruncated) ferma(new ErroreServizio(413, `Campo «${nome}» troppo lungo`));
     else campi[nome] = v;
   });
-  bb.on('filesLimit', () => ferma(new ErroreServizio(400, `Troppi file: al massimo ${MODELLI_MASSIMI}`)));
+  bb.on('filesLimit', () => ferma(new ErroreServizio(400, `Troppi file: al massimo ${MODELLI_MASSIMI} modelli`)));
   await new Promise((risolvi) => {
     bb.on('close', risolvi);
     bb.on('error', (e) => { errore ??= new ErroreServizio(400, 'Richiesta multipart non valida', e.message); risolvi(); });
@@ -168,12 +168,22 @@ export function creaServizio(config = leggiConfigurazione()) {
       return { tipo: 'converti' };
     }),
     '/api/clash': (req, res) => lavora(req, res, async (cartella) => {
-      const { campi, file } = await multiparteSuFile(req, cartella, config, (n) => /^m\d{1,2}$/.test(n));
-      const modelli = Array.from({ length: file.size }, (_, i) => `m${i}`);
+      const { campi, file } = await multiparteSuFile(req, cartella, config, (n) => /^m\d{1,2}$/.test(n) || n === 'elementi', MODELLI_MASSIMI + 1);
+      const quanti = file.size - Number(file.has('elementi')); // «elementi»: ids già scelti, un file perché possono essere tanti
+      if (quanti > MODELLI_MASSIMI) throw new ErroreServizio(400, `Troppi file: al massimo ${MODELLI_MASSIMI} modelli`);
+      const modelli = Array.from({ length: quanti }, (_, i) => `m${i}`);
       if (!modelli.length || modelli.some((n) => !file.has(n))) throw new ErroreServizio(400, 'Servono i modelli come file m0, m1, … senza salti');
       let parametri;
       try { parametri = JSON.parse(campi.parametri); } catch { throw new ErroreServizio(400, 'Il campo «parametri» manca o non è JSON'); }
-      return { tipo: 'clash', modelli, parametri };
+      return { tipo: 'clash', modelli, parametri, elementi: file.has('elementi') };
+    }),
+    '/api/ids': (req, res) => lavora(req, res, async (cartella) => {
+      const { campi, file } = await multiparteSuFile(req, cartella, config, (n) => n === 'ids' || /^m\d{1,2}$/.test(n), MODELLI_MASSIMI + 1);
+      const modelli = Array.from({ length: file.size - (file.has('ids') ? 1 : 0) }, (_, i) => `m${i}`);
+      if (!file.has('ids') || !modelli.length || modelli.some((n) => !file.has(n))) throw new ErroreServizio(400, 'Servono il file «ids» e i modelli m0, m1, … senza salti');
+      let parametri;
+      try { parametri = JSON.parse(campi.parametri ?? '{}'); } catch { throw new ErroreServizio(400, 'Il campo «parametri» non è JSON'); }
+      return { tipo: 'ids', modelli, parametri };
     }),
     '/api/confronta': (req, res) => lavora(req, res, async (cartella) => {
       const { file } = await multiparteSuFile(req, cartella, config, (n) => n === 'prima' || n === 'dopo');

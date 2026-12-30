@@ -25,8 +25,10 @@ verifica. Ogni minuto il worker:
 - esegue i giri dei webhook rimasti in coda (Archivi → Webhook, webhook.py);
 - di notte prepara i contorni catastali delle sedi per la mappa del Patrimonio (contorni.py);
 - ogni 7 giorni aggiorna i codici Belfiore dei comuni dall'elenco dell'ISTAT (belfiore.py);
-- tiene accesa la coda del BIM: conversioni degli IFC, clash e confronti (bim.py) e ogni notte confronta le versioni
+- tiene accesa la coda del BIM: conversioni degli IFC, clash, confronti, IDS (bim.py), controlli automatici a ogni versione nuova
+  (bim_automazioni.py), e ogni notte confronta le versioni
   della libreria con il registro npm (bim_aggiornamenti.py, e-mail il lunedì solo se ce n'è una nuova);
+- raggruppa per persona gli avvisi del BIM (segnalazioni, approvazioni, scadenze) in una sola e-mail (bim_avvisi.py);
 - verifica i collegamenti con gli ACDat esterni all'avvio e ogni giorno, prende segnalazioni e documenti (acdat.py);
 - copia i contratti dell'ente dagli open data di ANAC (anac.py, server MCP mcp-anac);
 - ricostruisce la corrispondenza dei contratti e la incrocia con il protocollo (corrispondenza.py, server MCP mcp-protocollo);
@@ -101,7 +103,9 @@ from sottoscrizioni import LavoriSottoscrizioni  # Manutenzione, Referenti (25/1
 from bim_aggiornamenti import LavoriAggiornamentiBim  # versioni della libreria BIM (24/12/2026)
 from cpv import LavoriCpv
 from contorni import LavoriContorni
+from bim_avvisi import LavoriAvvisiBim  # avvisi per e-mail del BIM (25/12/2026)
 from bim import LavoriBim  # conversioni IFC, clash e confronti (24/12/2026)
+from bim_nuvole import LavoriNuvole  # BIM, rilievi: preparazione delle nuvole di punti (25/12/2026)
 from acdat import LavoriAcdat  # collegamenti con ACDat esterni (24/12/2026)
 from specialistica import LavoriSpecialistica
 from common.embedding import crea_embedding
@@ -204,7 +208,10 @@ class Worker:
         # vocabolario CPV (20/12/2026): seme, «Aggiorna ora», controllo mensile dall'Ufficio delle pubblicazioni UE
         self.cpv = LavoriCpv(sessionmaker)
         # BIM (24/12/2026): conversioni degli IFC, clash e confronti con il servizio `bim`
-        self.bim = LavoriBim(sessionmaker, settings)
+        self.bim = LavoriBim(sessionmaker, settings, sessionmaker_dati=getattr(self.contorni, "sessionmaker_dati", None))
+        # BIM (25/12/2026): avvisi di segnalazioni e approvazioni, raggruppati per persona
+        self.bim_avvisi = LavoriAvvisiBim(sessionmaker)
+        self.bim_nuvole = LavoriNuvole(sessionmaker, settings)  # rilievi, uno per volta (25/12/2026)
         # ACDat esterni (24/12/2026): verifica delle capacità all'avvio e ogni giorno, allineamento, documenti
         self.acdat = LavoriAcdat(sessionmaker, settings, getattr(self.contorni, "sessionmaker_dati", None))
         # Assistente specialistico (AURA): giro notturno e «Aggiorna ora»
@@ -684,6 +691,11 @@ class Worker:
         except Exception:
             log.exception("Errore nell'avvio del giro dei dati SISEPS")
         self.bim.controlla()
+        try:
+            await self.bim_avvisi.controlla()
+        except Exception:
+            log.exception("Errore negli avvisi del BIM")
+        self.bim_nuvole.controlla()
         self.acdat.controlla()
         try:
             self.anac.controlla()
@@ -849,6 +861,7 @@ class Worker:
         await self.modello_ia.ferma()
         await self.bim_aggiornamenti.ferma()
         await self.bim.ferma()
+        await self.bim_nuvole.ferma()
         await self.acdat.ferma()
         await self.siseps.ferma()
         await self.anac.ferma()

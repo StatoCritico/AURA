@@ -200,6 +200,14 @@ gestisce, e quindi può eliminare, gli atti della fase: **Amministrativi** (di q
 - **Interferenze**: compenetrazione oltre una tolleranza, distanza minima, doppioni, fra due gruppi scelti per modello e classe; stati
   degli esiti: nuovo, accettato, risolto, ignorato. **IDS**: superata, non superata, **non eseguita** (mai data per superata).
   **Confronto** per GUID IFC. @/guida/bim.html#verifica
+- **Gruppi e matrici**: coppie di gruppi di elementi controllate insieme; «Solo ciò che è cambiato». **Automazioni**: controlli a ogni versione
+  nuova. **Codici** di locali e asset: formati dell'ente, controllo, confronto con l'elenco del gestionale. @/guida/bim.html#verifica-gruppi
+- **Tavole**: una **serie** raccoglie i fogli; lo **spazio carta** compone un foglio con finestre sul modello, ognuna nella sua scala; una
+  **revisione** emessa conserva il PDF e non si modifica; **Stampe** unisce fino a 1000 tavole, anche di sedi diverse, in un PDF, uno per serie o
+  uno ZIP. La scheda del browser deve restare aperta mentre disegna; se si interrompe si riprende dal Registro. I file restano 7 giorni. @/guida/bim.html#tavole
+- **Approvazioni** delle versioni: in lavorazione, condivisa, in verifica, approvata, respinta, superata. Registro interno, **non** una firma
+  digitale. @/guida/bim.html#modelli-approvazioni
+- **Rilievi**: nuvole di punti LAS, LAZ, PLY, E57 sopra il modello, con misure e allineamento; altri formati si convertono prima. @/guida/bim.html#modelli-rilievi
 - **Segnalazioni** in BCF 2.1 e 3.0. **Giornale dei lavori**: uno per contratto; una pagina chiusa non si cambia, si aggiunge una
   rettifica; la chiusura non è una firma digitale. @/guida/bim.html#cantiere
 - **ACDat** (ambiente di condivisione dei dati; CDE in inglese, è la stessa cosa): l'archivio dove enti, progettisti e imprese si

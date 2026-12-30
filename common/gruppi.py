@@ -89,6 +89,7 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("bim.modelli", "Modelli", "bim"),
     ("bim.visualizzatore", "Visualizzatore", "bim"),
     ("bim.esplora", "Esplora", "bim"),
+    ("bim.tavole", "Tavole", "bim"),  # spazio carta, serie di tavole e stampa in PDF (25/12/2026)
     ("bim.verifica", "Verifica progetto", "bim"),
     ("bim.cantiere", "Cantiere e BCF", "bim"),
     ("bim.acdat", "ACDat", "bim"),  # collegamenti con ACDat esterni (common/acdat)
@@ -252,7 +253,7 @@ _PRECEDENTI = {
     # RUP (23/12/2026) è passata da Contratti ad Amministrazione → Organizzazione: vedi [_ereditato]
     "amministrazione.rup": "contratti.rup",
     # BIM (24/12/2026) nasce con il permesso di Patrimonio → Sedi del gruppo; Configurazione no (PREDEFINITI_SCHEDE)
-    **{k: "patrimonio.sedi" for k in ("bim.sedi", "bim.modelli", "bim.visualizzatore", "bim.esplora", "bim.verifica",
+    **{k: "patrimonio.sedi" for k in ("bim.sedi", "bim.modelli", "bim.visualizzatore", "bim.esplora", "bim.tavole", "bim.verifica",
                                       "bim.cantiere")},
 }
 # voci che hanno cambiato chiave: i permessi personali passano alla nuova (quelli dei gruppi: _PRECEDENTI)
