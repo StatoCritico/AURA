@@ -3,6 +3,14 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 31/12/2026 – Impianti delle pratiche INAIL e avviso della fine lavori
+
+- **Pratiche INAIL**: una pratica ha uno o più impianti della stessa tipologia, un impianto può stare in più pratiche (la vecchia scaduta e quella rinnovata). Si scelgono nella
+  scheda della pratica o in quella dell'impianto (PED, sollevamento, terra, fulmini, ATEX, impianti termici di CRITER). Tabella `mt_inail_impianti`, migrazione 0235, che
+  sostituisce la colonna «Pratica INAIL» del 30/12 e ne sposta i dati (`common/manutenzione/inail_impianti.py`). Stato nuovo «scaduta»; procedura «Rinnova una pratica INAIL».
+- **Fine lavori passata**: i 30 giorni si contano dalla data, non dal terzo avviso; dopo un'assenza un avviso solo con tutti i cantieri scaduti e i giorni saltati; si avvisa
+  sempre il RUP dei lavori, gli altri contratti non contano più.
+
 ## 30/12/2026 – Procedure guidate, linguaggio macro e sedi in costruzione
 
 - **Pulsante «Procedure»** in tutte le voci, fra «Guida» e «Chat AI»: le procedure della scheda aperta, la ricerca fra tutte, l'esecuzione passo per passo
@@ -33,7 +41,7 @@ tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principal
 - Pacchetti: tipo di ente «Azienda sanitaria». Carattere **Roboto Mono** (Apache 2.0) per l'editor. Documenti: `progettazione/aura_macro.md`, `aura_sedi_costruzione.md`,
   `aura_chat_ai.md`.
 - Migrazioni **0230-0234**, da eseguire prima delle versioni nuove; nessuna variabile nuova; rebuild api, worker e frontend. Istruzioni:
-  `deploy/datitec/aggiornamenti/2026-12-30_macro_e_sedi_in_costruzione.md`.
+  `deploy/datitec/aggiornamenti/2026-12-31_macro_sedi_in_costruzione_inail.md`.
 
 ## 30/12/2026 – Tabelle con i comandi di Excel, un collegamento per ogni pagina, superfici delle sedi
 

@@ -20,11 +20,12 @@ from sqlalchemy import Date, and_, case, func, literal, or_, select
 from common.manutenzione.base import MATERIE, PREAVVISO_GIORNI, STATI_CHIUSI, Tabella, esito_scadenza
 from common.manutenzione.documenti import materia as materia_riga
 from common.manutenzione.documenti import valido
+from common.manutenzione.inail import CHIUSE as CHIUSE_INAIL
 
 ROSSO, GIALLO, VERDE, GRIGIO = "rosso", "giallo", "verde", "grigio"
 # stati che chiudono le righe di una tabella, oltre a STATI_CHIUSI
 CHIUSI_PROPRI: dict[str, frozenset[str]] = {
-    "mt_adempimenti": frozenset({"fatto", "non dovuto"}), "mt_inail_pratiche": frozenset({"accolta", "respinta", "annullata"})}
+    "mt_adempimenti": frozenset({"fatto", "non dovuto"}), "mt_inail_pratiche": CHIUSE_INAIL}
 
 
 # colonne calcolate dai registri con ciò che manca o va sistemato nella riga

@@ -332,6 +332,7 @@ energia_portali.curve_importa Legge il file delle curve, senza salvare
 energia_portali.curve_importa_archivio Legge l'archivio delle curve, senza salvare
 energia_portali.raccolti_archivia Archivia un file scaricato dal portale
 manutenzione.adempimento_crea_riga Crea la riga nel registro degli impianti
+manutenzione.cambia_legami_inail Collega gli impianti alla pratica INAIL
 manutenzione.carica Carica i documenti sulla riga
 manutenzione.nuovi_contratto Indica il contratto dell'intervento
 manutenzione_legionella.importa Salva i campioni di legionella

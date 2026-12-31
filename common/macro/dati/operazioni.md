@@ -1,7 +1,7 @@
 # Operazioni per le macro
 
 Scritto da `python3 api/src/macro_catalogo.py --scrivi`: non modificarlo a mano.
-1136 operazioni. `*` = campo obbligatorio; «altri» = la rotta accetta campi che l'analisi non conosce.
+1139 operazioni. `*` = campo obbligatorio; «altri» = la rotta accetta campi che l'analisi non conosce.
 
 Classi: **libera**; **conferma** (il motore chiede sempre); **a_mano** (la macro non la esegue: `apri` e `istruzione`). Un'operazione libera con
 `conferma`, `forza`, `sostituisci`, `elimina` o `modalita: "applica"` chiede conferma.
@@ -2164,11 +2164,15 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
   - parametri: ambito_id, percorso, in_linea
 - **manutenzione.archivio_sfoglia** `GET /api/v1/manutenzione/archivio/<materia>/sfoglia` [libera] Cartelle e file (tutti i formati) di ?ambito_id=&cartella= (relativa alla cartella della materia).
   - parametri: ambito_id, cartella
+- **manutenzione.cambia_legami_inail** `PUT /api/v1/manutenzione/inail/legami` [libera] {tabella, riga_id, collega: [id], scollega: [id]}: collega o scollega gli impianti di una pratica, o le pratiche di un impianto.
+  - corpo: tabella, riga_id, collega, scollega
 - **manutenzione.carica** `POST /api/v1/manutenzione/documenti` [libera] Carica uno o più file (campo `file`) su una riga: `tabella`, `riga_id`, `tipo`, `data`, `scadenza`, `sottocartella` (facoltativa: una di `sottocartelle`, relativa alla cartella della materia).
   - modulo: tabella, riga_id, data, scadenza, tipo, sottocartella
   - file: file*
 - **manutenzione.collega** `POST /api/v1/manutenzione/documenti/collega` [libera] Collega alla riga un file che c'è già nella cartella dell'ambito, senza copiarlo: `percorso` relativo.
   - corpo: tabella, riga_id, data, scadenza, tipo, percorso
+- **manutenzione.collegamenti_inail** `GET /api/v1/manutenzione/inail/collegamenti` [libera] Tutti i collegamenti fra pratiche INAIL e impianti.
+  - permesso: manutenzione.inail:mostra
 - **manutenzione.documenti** `GET /api/v1/manutenzione/documenti` [libera] Documenti di una riga (?tabella=mt_...&riga_id=), la cartella della sede in cui finiscono (relativa a quella dell'ambito) e che cosa impedisce di caricarne, se manca la cartella.
   - parametri: tabella, riga_id
 - **manutenzione.fascicolo** `GET /api/v1/manutenzione/fascicolo` [libera] Riepilogo della sede (?sede_id=&materie=a,b): voci, scadenze, documenti presenti, righe senza documento.
@@ -2179,6 +2183,8 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
 - **manutenzione.fascicolo_zip** `GET /api/v1/manutenzione/fascicolo/zip` [libera] ZIP con Indice.xlsx, Riepilogo.html (e Riepilogo.pdf se il convertitore risponde) e i file per materia.
   - parametri: sede_id, padiglione_id, materie
   - permesso: secondo i dati:usa, manutenzione:usa
+- **manutenzione.legami_inail** `GET /api/v1/manutenzione/inail/legami` [libera] ?tabella=&riga_id=: di una pratica INAIL gli impianti della sua sede e tipologia, di un impianto le pratiche; `collegata` dice quali lo sono già.
+  - parametri: tabella, riga_id
 - **manutenzione.modifica** `PUT /api/v1/manutenzione/documenti/<int:documento_id>` [libera] Tipo, data e scadenza del documento (il file non si sposta).
   - corpo: data, scadenza, tipo
 - **manutenzione.nuovi_contratti** `GET /api/v1/manutenzione/nuovi-impianti/contratti` [libera] Contratti da indicare come esecutori dell'intervento (?q= codice, titolo): codice e titolo, al più 30.
@@ -2458,7 +2464,7 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
   - permesso: prevenzione_incendi:mostra, contratti:mostra
 ## patrimonio_cantieri
 
-- **patrimonio_cantieri.scadenze** `GET /api/v1/patrimonio/cantieri/scadenze` [libera] Cantieri dell'utente con la fine lavori prevista passata, da mostrare oggi (vuoto negli altri giorni).
+- **patrimonio_cantieri.scadenze** `GET /api/v1/patrimonio/cantieri/scadenze` [libera] Cantieri dell'utente con la fine lavori prevista passata. Vuoto se oggi nessuno chiede l'avviso; altrimenti tutti, ciascuno con i giorni in cui l'avviso è stato saltato (`arretrati`).
 - **patrimonio_cantieri.visti** `POST /api/v1/patrimonio/cantieri/visti` [conferma] L'avviso è comparso: per questi cantieri non torna oggi, ma alla prossima data dovuta.
   - corpo: cantieri* (elenco di oggetto {oggetto*, id*})
 ## patrimonio_catasto

@@ -15,9 +15,9 @@ void main() {
   const percorso = '/api/v1/patrimonio/cantieri';
   const cantieri = [
     {'oggetto': 'sede', 'tabella': 'sedi', 'id': 7, 'sede_id': 7, 'etichetta': '1ABC – Nuovo ospedale', 'fine_lavori_prevista': '2026-03-01', 'giorni': 1,
-      'modifica': true, 'motivo': 'Sei il RUP: 26L01'},
+      'modifica': true, 'motivo': 'Sei il RUP: 26L01', 'arretrati': <String>[]},
     {'oggetto': 'padiglione', 'tabella': 'padiglioni', 'id': 9, 'sede_id': 8, 'etichetta': '12ABC001 – Corpo B', 'fine_lavori_prevista': '2026-01-27',
-      'giorni': 33, 'modifica': false, 'motivo': 'Nessun contratto collegato dice chi è il RUP'},
+      'giorni': 33, 'modifica': false, 'motivo': 'Nessun contratto di lavori collegato dice chi è il RUP', 'arretrati': ['2026-01-30', '2026-02-26']},
   ]; // fmt: skip
 
   Future<List<String>> monta(WidgetTester tester, Object elenco) async {
@@ -50,7 +50,8 @@ void main() {
     expect(find.text('Fine lavori passata'), findsOneWidget);
     expect(find.text('Fine lavori prevista il 01/03/2026, passata da 1 giorno'), findsOneWidget);
     expect(find.text('Padiglione 12ABC001 – Corpo B'), findsOneWidget);
-    expect(find.text('Nessun contratto collegato dice chi è il RUP'), findsOneWidget);
+    expect(find.text('Nessun contratto di lavori collegato dice chi è il RUP'), findsOneWidget);
+    expect(find.text('Avvisi non visti: 30/01/2026, 26/02/2026'), findsOneWidget);
     expect(richieste, contains('POST $percorso/visti {"cantieri":[{"oggetto":"sede","id":7},{"oggetto":"padiglione","id":9}]}'));
     expect(find.byKey(const Key('data-padiglione-9')), findsNothing); // senza il permesso di modifica
     await tester.tap(find.byKey(const Key('data-sede-7')));

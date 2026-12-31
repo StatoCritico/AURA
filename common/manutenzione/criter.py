@@ -17,6 +17,7 @@ from sqlalchemy import Boolean, Date, Numeric, SmallInteger, String, Text, selec
 from sqlalchemy.orm import Mapped, mapped_column
 
 from common.manutenzione import figlie as F
+from common.manutenzione import inail_impianti as INAIL
 from common.manutenzione.base import STATI_IMPIANTO, Impianto, RegolaViolata, Tabella, data, unito
 from common.dati_ente.modelli import BaseDati, _fk, _i, _id, _Sistema
 
@@ -291,6 +292,7 @@ async def ricalcola(sessione, impianto_id: int) -> None:
 
 
 async def prepara_impianto(sessione, valori: dict[str, Any], attuale=None) -> dict[str, Any]:
+    await INAIL.controlla_sede(sessione, valori, attuale)
     u = unito(valori, attuale, "incarico_dal", "incarico_al", "targa")
     if u["incarico_dal"] and u["incarico_al"] and data(u["incarico_al"]) < data(u["incarico_dal"]):
         raise RegolaViolata("L'incarico del terzo responsabile finisce prima di cominciare")
@@ -336,6 +338,7 @@ async def collega_pressione(sessione, impianto_id: int) -> None:
     """Caldaie a vapore → attrezzature a pressione (PED); ad acqua calda oltre 35 kW complessivi → denuncia INAIL dell'impianto
     (indicazione dell'utente, 25/12/2026). Una riga sola per generatore o impianto: se c'è già, o è stata tolta a mano, non si rifà."""
     from common.manutenzione.inail import DA_PRESENTARE, RISCALDAMENTO, PraticaInail
+    from common.manutenzione.inail_impianti import aggiungi, conta
     from common.manutenzione.tecnici import DICO, LIBRETTO, Pressione
     from common.dati_ente import scrittura
 
@@ -358,11 +361,15 @@ async def collega_pressione(sessione, impianto_id: int) -> None:
             & PraticaInail.impianto_termico_id.is_(None)
             & ((PraticaInail.padiglione_id == imp.padiglione_id) if imp.padiglione_id else PraticaInail.padiglione_id.is_(None))))
         if await sessione.scalar(stessa.limit(1)) is None:
-            sessione.add(PraticaInail(
+            pratica = PraticaInail(
                 sede_id=imp.sede_id, padiglione_id=imp.padiglione_id, riguarda=RISCALDAMENTO, tipo="denuncia dell'impianto", stato=DA_PRESENTARE,
                 oggetto=(imp.descrizione or imp.ubicazione or imp.targa or "centrale termica")[:255], codice_impianto=imp.codice_impianto, impianto_termico_id=imp.id,
                 origine="aura", creato_da=acqua[0].modificato_da or acqua[0].creato_da,
-                note=nota + ": se la denuncia c'è già, scrivi data, matricola e stato «accolta»"))
+                note=nota + ": se la denuncia c'è già, scrivi data, matricola e stato «accolta»")
+            sessione.add(pratica)
+            await sessione.flush()
+            await aggiungi(sessione, pratica, "mt_criter_impianti", imp, pratica.creato_da, "aura")
+            await conta(sessione, [pratica.id])
     await sessione.flush()
 
 
@@ -379,6 +386,7 @@ async def dopo_controllo(sessione, o) -> None:
 
 
 async def eliminato_impianto(sessione, o) -> None:
+    await INAIL.eliminato_impianto("mt_criter_impianti")(sessione, o)
     for g in await F.chiudi_figlie(sessione, Generatore, "impianto_id", o):
         await F.chiudi_figlie(sessione, ControlloTermico, "generatore_id", g)
 

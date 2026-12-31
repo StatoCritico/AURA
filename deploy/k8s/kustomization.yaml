@@ -155,6 +155,7 @@ configMapGenerator:
       - sql/0232_padiglioni_costruzione.sql
       - sql/0233_ambiti_fino_a_99.sql
       - sql/0234_impianti_pratica_inail.sql
+      - sql/0235_inail_pratiche_impianti.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL
 

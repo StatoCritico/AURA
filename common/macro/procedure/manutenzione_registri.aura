@@ -32,7 +32,8 @@ fine
 tabella scoperti titolo "Impianti di terra senza pratica nella sede" colonne {"Sede": "sede", "Riga": "id", "Descrizione": "descrizione", "Messa in servizio": "{{data_it(voce.messa_in_servizio)}}"}
 scegli scelti "Per quali apro una pratica da presentare?" da scoperti etichetta "{{voce.sede}} – {{voce.descrizione}} (n. {{voce.id}})" multiplo aiuto "Nessuna scelta: solo l'elenco. Prima cerca la denuncia fra i documenti: gli impianti vecchi possono averla su carta"
 per ogni r in scelti
-  esegui patrimonio.crea percorso {tabella: "mt_inail_pratiche"} corpo {sede_id: r.sede_id, padiglione_id: r.padiglione_id, riguarda: "impianto di messa a terra", tipo: "invio della dichiarazione di conformità", oggetto: r.descrizione, codice_impianto: r.codice_impianto, stato: "da presentare"}
+  esegui patrimonio.crea percorso {tabella: "mt_inail_pratiche"} corpo {sede_id: r.sede_id, padiglione_id: r.padiglione_id, riguarda: "impianto di messa a terra", tipo: "invio della dichiarazione di conformità", oggetto: r.descrizione, codice_impianto: r.codice_impianto, stato: "da presentare"} come pratica
+  esegui manutenzione.cambia_legami_inail corpo {tabella: "mt_inail_pratiche", riga_id: pratica.id, collega: [r.id]}
 fine
 mostra "Pratiche aperte: {{lunghezza(scelti)}}. Si presentano da Manutenzione → INAIL."
 

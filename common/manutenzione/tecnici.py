@@ -4,7 +4,8 @@ valutazioni del rischio da scariche atmosferiche.
 
 Decisione dell'utente (24/12/2026): per ogni impianto AURA tiene la mappatura (sede, padiglione, ubicazione, targa) e la
 documentazione (dichiarazione di conformità, libretto...), con ciò che manca. Verifiche periodiche, controlli e manutenzioni
-stanno nel gestionale tecnico dell'ente: qui niente scadenze. Le pratiche di un edificio sono in inail.py."""
+stanno nel gestionale tecnico dell'ente: qui niente scadenze. Le pratiche INAIL sono in inail.py, gli impianti
+di ogni pratica in inail_impianti.py."""
 
 from __future__ import annotations
 
@@ -12,12 +13,13 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import Boolean, Date, Integer, Numeric, String, Text, select
-from sqlalchemy.orm import Mapped, declared_attr, mapped_column
+from sqlalchemy import Boolean, Date, Integer, Numeric, String, Text
+from sqlalchemy.orm import Mapped, mapped_column
 
 from common.manutenzione.base import ConDocumenti, Impianto, InSede, RegolaViolata, Tabella, unito
 from common.manutenzione.eventi import non_futura
 from common.manutenzione.figlie import gma, non_negativi
+from common.manutenzione.inail_impianti import RIGUARDA_DI, controlla_sede, eliminato_impianto
 from common.dati_ente.modelli import ID, BaseDati, _fk, _i, _id, _Sistema
 
 UPS_TIPI = ["UPS", "gruppo elettrogeno", "soccorritore (CPSS)", "commutatore (CROSS)", "raddrizzatore", "altro"]
@@ -30,15 +32,6 @@ class _Tecnico(ConDocumenti, Impianto):
     modello: Mapped[str | None] = mapped_column(String(100), sort_order=21, info=_i("Modello"))
     matricola: Mapped[str | None] = mapped_column(String(60), sort_order=22, info=_i("Matricola"))
     messa_in_servizio: Mapped[date | None] = mapped_column(Date, sort_order=23, info=_i("Messa in servizio"))
-
-
-class _ConPratica:
-    """Impianti soggetti a denuncia INAIL (30/12/2026, migrazione 0234): la pratica che li riguarda. Sta sull'impianto e non
-    sulla pratica perché una pratica può coprirne più d'uno (due caldaie, un gruppo di recipienti)."""
-
-    @declared_attr
-    def pratica_inail_id(cls) -> Mapped[int | None]:
-        return _fk("mt_inail_pratiche", "Pratica INAIL", aiuto="Facoltativa: la denuncia o la messa in servizio di questo impianto")
 
 
 # --------------------------------------------------------------------------------------- ascensori, terra, ATEX
@@ -57,7 +50,7 @@ class Ascensore(_Sistema, _Tecnico, BaseDati):
     antincendio: Mapped[bool | None] = mapped_column(Boolean, info=_i("Antincendio o di soccorso", aiuto="Vuoto se non si sa"))
 
 
-class ImpiantoTerra(_ConPratica, _Sistema, _Tecnico, BaseDati):
+class ImpiantoTerra(_Sistema, _Tecnico, BaseDati):
     __tablename__ = "mt_terra"
 
     id: Mapped[int] = _id()
@@ -147,7 +140,7 @@ class ProtezioneFulmini(_Sistema, _Tecnico, BaseDati):
     edificio: Mapped[str | None] = mapped_column(String(150), info=_i("Edificio o parte", aiuto="Se non copre tutta la sede"))
 
 
-class Pressione(_ConPratica, _Sistema, _Tecnico, BaseDati):
+class Pressione(_Sistema, _Tecnico, BaseDati):
     __tablename__ = "mt_ped"
 
     id: Mapped[int] = _id()
@@ -183,7 +176,7 @@ class Uta(_Sistema, _Tecnico, BaseDati):
     umidificazione: Mapped[str | None] = mapped_column(String(30), info=_i("Umidificazione", tipo="scelta", opzioni=["assente", "a vapore", "ad acqua"]))
 
 
-class Sollevamento(_ConPratica, _Sistema, _Tecnico, BaseDati):
+class Sollevamento(_Sistema, _Tecnico, BaseDati):
     """Gru, paranchi e piattaforme aeree (indicazione dell'utente, 25/12/2026): non gli ascensori né i sollevapazienti."""
 
     __tablename__ = "mt_sollevamento"
@@ -208,12 +201,7 @@ async def prepara(sessione, valori: dict[str, Any], attuale=None) -> dict[str, A
     non_futura(valori, "classificazione_del", "Classificazione del")
     non_futura(valori, "documento_del", "Documento sulla protezione del")
     non_negativi(valori, portata_kg="Portata", corsa_m="Corsa", ps_bar="PS", volume_l="Volume", potenza_kva="Potenza")
-    if valori.get("pratica_inail_id") or ("sede_id" in valori and getattr(attuale, "pratica_inail_id", None) and "pratica_inail_id" not in valori):
-        from common.manutenzione.inail import PraticaInail
-
-        u = unito(valori, attuale, "pratica_inail_id", "sede_id")
-        if await sessione.scalar(select(PraticaInail.sede_id).where(PraticaInail.id == u["pratica_inail_id"])) != u["sede_id"]:
-            raise RegolaViolata("La pratica INAIL è di un'altra sede")
+    await controlla_sede(sessione, valori, attuale)
     return valori
 
 
@@ -247,7 +235,8 @@ async def prepara_fulmini(sessione, valori: dict[str, Any], attuale=None) -> dic
 
 DICO, LIBRETTO, DISEGNO = "dichiarazione di conformità", "libretto", "progetto o disegno"
 TABELLE = [
-    *(Tabella(nome, m, f"manutenzione.{scheda}", materia, titolo, _etichetta, prepara=prepara, attesi=attesi) for nome, m, scheda, materia, titolo, attesi in (
+    *(Tabella(nome, m, f"manutenzione.{scheda}", materia, titolo, _etichetta, prepara=prepara, attesi=attesi,
+              dopo_elimina=eliminato_impianto(nome) if nome in RIGUARDA_DI else None) for nome, m, scheda, materia, titolo, attesi in (
         ("mt_ascensori", Ascensore, "ascensori", "ascensori", "Ascensori", (DICO, LIBRETTO)),
         ("mt_terra", ImpiantoTerra, "terra", "impianti_terra", "Impianti di terra", (DICO, DISEGNO)),
         ("mt_atex", Atex, "atex", "atex", "Luoghi con pericolo di esplosione", (DICO, DISEGNO)),

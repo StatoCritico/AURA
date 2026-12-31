@@ -27,6 +27,7 @@ from common.documenti import DocumentiError
 from common.manutenzione import archivio as A
 from common.manutenzione import documenti as D
 from common.manutenzione import fascicolo as F
+from common.manutenzione import inail_impianti as I
 from common.manutenzione import nuovi_impianti as N
 from common.manutenzione import stato as S
 from common.manutenzione.base import MATERIE, RegolaViolata, Tabella
@@ -89,6 +90,66 @@ async def _sede(sede_id: int) -> Sede:
     if s is None or s.valido_al is not None and s.valido_al <= date.today():
         raise _no("Sede non trovata", HTTPStatus.NOT_FOUND)
     return s
+
+
+# ------------------------------------------------------------------------------------------------- pratiche INAIL e impianti
+
+def _ids(v: Any, nome: str) -> list[int]:
+    if v is None:
+        return []
+    if not isinstance(v, list) or len(v) > 500:
+        raise _no(f"{nome}: serve un elenco di righe (al più 500)")
+    return [_intero(x, nome) for x in v]
+
+
+async def _riga_inail(tabella: Any, riga_id: Any, livello: str) -> tuple[Tabella, Any]:
+    """Una pratica INAIL o un impianto che può averne. Dall'impianto serve anche il permesso su INAIL."""
+    if tabella != I.PRATICHE and tabella not in I.RIGUARDA_DI:
+        raise _no("Questo registro non ha pratiche INAIL")
+    t, r = await _riga(tabella, riga_id, livello, aperta=livello == G.USA)
+    await verifica_voce(REGISTRI[I.PRATICHE].scheda, livello)
+    return t, r
+
+
+async def _vista_inail(t: Tabella, r: Any) -> dict[str, Any]:
+    pratica = t.nome == I.PRATICHE
+    altra = I.TIPOLOGIE.get(r.riguarda) if pratica else I.PRATICHE
+    return {"lato": "impianti" if pratica else "pratiche", "registro": REGISTRI[altra].titolo if altra else None,
+            "voci": await I.voci(db_dati(), t.nome, r)}  # fmt: skip
+
+
+@bp.get("/inail/legami")
+@autenticato(modulo=None)
+async def legami_inail():
+    """?tabella=&riga_id=: di una pratica INAIL gli impianti della sua sede e tipologia, di un impianto le pratiche; `collegata` dice quali
+    lo sono già."""
+    return await _vista_inail(*await _riga_inail(request.args.get("tabella"), request.args.get("riga_id"), G.MOSTRA))
+
+
+@bp.put("/inail/legami")
+@autenticato(modulo=None)
+async def cambia_legami_inail():
+    """{tabella, riga_id, collega: [id], scollega: [id]}: collega o scollega gli impianti di una pratica, o le pratiche di un impianto."""
+    dati = request.get_json(silent=True)
+    dati = dati if isinstance(dati, dict) else {}
+    t, r = await _riga_inail(dati.get("tabella"), dati.get("riga_id"), G.USA)
+    collega_, scollega = _ids(dati.get("collega"), "Da collegare"), _ids(dati.get("scollega"), "Da scollegare")
+    try:
+        aggiunti, tolti = await I.cambia(db_dati(), t.nome, r, collega_, scollega, utente().username)
+    except RegolaViolata as e:
+        raise _no(str(e), HTTPStatus.CONFLICT) from e
+    if aggiunti or tolti:
+        audit(db(), utente(), I.PraticaImpianto.__tablename__, str(r.id), "COLLEGAMENTI", {"tabella": t.nome, "collega": collega_, "scollega": scollega})
+    await P._commit(db_dati(), db())
+    return {**await _vista_inail(t, r), "aggiunti": aggiunti, "tolti": tolti}
+
+
+@bp.get("/inail/collegamenti")
+@richiede_voce(REGISTRI[I.PRATICHE].scheda, "mostra")
+async def collegamenti_inail():
+    """Tutti i collegamenti fra pratiche INAIL e impianti."""
+    richiede_ente_dati()
+    return {"collegamenti": await I.tutti(db_dati())}
 
 
 # ------------------------------------------------------------------------------------------------- stato per sede

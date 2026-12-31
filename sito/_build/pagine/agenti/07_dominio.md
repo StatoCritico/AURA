@@ -180,7 +180,7 @@ gestisce, e quindi può eliminare, gli atti della fase: **Amministrativi** (di q
   impianti e contatori resta fuori dalle rendicontazioni (canoni per la trasparenza, ARERA, CER, copertura APE e diagnosi, accise e IVA,
   documento di strategia antincendio, emissioni, censimento MEF). Il segno si toglie a mano; da allora la sede entra. Non può essere
   insieme «Dismessa». I contratti si pubblicano comunque. Anche un solo **padiglione** può esserlo: esce lui, la sede no. Passata la fine lavori,
-  AURA avvisa il RUP all'apertura (1, 2, 3 giorni dopo, poi ogni 30). @/guida/patrimonio.html#sedi-in-costruzione
+  AURA avvisa il RUP dei lavori all'apertura (1, 2, 3 giorni dopo, poi ogni 30 dalla data). @/guida/patrimonio.html#sedi-in-costruzione
 - **Codice della sede** = numero dell'ambito (1-99) + 3 caratteri: `1ABC`, `12ABC`. L'ambito è ciò che resta tolti gli ultimi 3.
 - Nelle tabelle **nessuna riga si cancella: si chiude** (validità). Comandi comuni: Elenco/Scheda singola,
   filtri per colonna, esportazione `.ods`, `.xlsx`, CSV e reimportazione del foglio modificato con anteprima.

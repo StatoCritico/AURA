@@ -112,7 +112,7 @@ LIBERE_PER_AREA: dict[str, str] = {
     "energia_impianti": "disegna_nuovo salva_geometria",
     "energia_portali": "curve_importa curve_importa_archivio raccolti_archivia",
     "ente": "aggiorna_struttura crea_struttura importa_strutture prova_rag",
-    "manutenzione": "adempimento_crea_riga carica collega modifica nuovi_contratto nuovi_crea nuovi_proposta",
+    "manutenzione": "adempimento_crea_riga cambia_legami_inail carica collega modifica nuovi_contratto nuovi_crea nuovi_proposta",
     "manutenzione_legionella": "importa leggi registro_importa",
     "monitoraggio": "avvisi_letti avviso_letto novita_correggi preferenze_salva tema_controlla tema_crea tema_iscriviti "
                     "tema_modifica",

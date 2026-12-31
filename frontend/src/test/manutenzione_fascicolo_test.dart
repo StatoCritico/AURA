@@ -6,6 +6,7 @@ import 'package:atti_pa/ui/manutenzione/documenti_cartella.dart';
 import 'package:atti_pa/ui/manutenzione/documenti_riga.dart';
 import 'package:atti_pa/ui/manutenzione/fascicolo_page.dart';
 import 'package:atti_pa/ui/manutenzione/nuovi_impianti_page.dart';
+import 'package:atti_pa/ui/manutenzione/pratiche_inail.dart';
 import 'package:atti_pa/ui/patrimonio/edifici_mappa_page.dart';
 import 'package:atti_pa/ui/patrimonio/navigazione.dart';
 import 'package:atti_pa/ui/patrimonio/scheda_singola.dart';
@@ -87,6 +88,36 @@ void main() {
     await tester.tap(find.text('Togli e cancella il file'));
     await tester.pumpAndSettle();
     expect(chiamate.map((c) => c.$1), contains('DELETE /manutenzione/documenti/7?file=1'));
+  });
+
+  testWidgets('pratica INAIL: più impianti, si collegano e si scollegano', (tester) async {
+    Map<String, Object?> voce(int id, String nome, bool collegata) => {
+          'tabella': 'mt_criter_impianti', 'id': id, 'etichetta': nome, 'stato': 'in esercizio', 'dettaglio': '2 generatori: A, B',
+          'collegata': collegata, 'chiusa': false,
+        };
+    Map<String, Object?> legami(bool nuova) => {
+          'lato': 'impianti', 'registro': 'Impianti termici', 'voci': [voce(4, 'Centrale nord', !nuova), voce(5, 'Centrale sud', nuova)],
+        };
+    await apri(tester, const PraticheInail(tabella: 'mt_inail_pratiche', rigaId: 3), {
+      'GET /manutenzione/inail/legami': legami(false), 'PUT /manutenzione/inail/legami': legami(true),
+    });
+    expect(find.text('Impianti della pratica (1)'), findsOneWidget);
+    expect(find.text('Centrale sud'), findsNothing); // non collegata: solo nella finestra
+    await tester.tap(find.byKey(const ValueKey('inail-scegli')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('scelta-4')));
+    await tester.tap(find.byKey(const ValueKey('scelta-5')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Salva'));
+    await tester.pumpAndSettle();
+    expect(chiamate.last.$1, 'PUT /manutenzione/inail/legami');
+    expect(chiamate.last.$2, {'tabella': 'mt_inail_pratiche', 'riga_id': 3, 'collega': [5], 'scollega': [4]});
+    expect(find.text('Centrale sud'), findsOneWidget);
+    // chi consulta vede ma non sceglie
+    await apri(tester, const PraticheInail(tabella: 'mt_ped', rigaId: 8), {'/manutenzione/inail/legami': {'lato': 'pratiche', 'registro': 'x', 'voci': <Object>[]}},
+        consultazione: true);
+    expect(find.text('Nessuna pratica collegata.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('inail-scegli')).hitTestable(), findsNothing);
   });
 
   testWidgets('documenti: avviso senza la cartella, file mancante, sola consultazione, collegamento', (tester) async {

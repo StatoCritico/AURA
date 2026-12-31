@@ -74,12 +74,12 @@ Un testo del documento di strategia che nomina una sede in costruzione dà un av
 ## Fine lavori passata: avviso al RUP (30/12/2026)
 `common/patrimonio/cantieri.py`, `GET /api/v1/patrimonio/cantieri/scadenze` e `POST …/visti`, finestra `ui/patrimonio/cantieri_scaduti.dart` all'apertura di AURA
 (dopo quella delle sigle, se c'è).
-- **Quando**: 1, 2 e 3 giorni dopo la data, poi ogni 30 (33, 63, …). Se quel giorno il RUP non apre AURA l'avviso compare alla prima apertura successiva;
-  più giorni persi danno un avviso solo; mai due volte nello stesso giorno. Con una data nuova si ricomincia. `cantieri_avvisi` (0232) ricorda, per utente e
+- **Quando** (decisioni del 31/12/2026): 1, 2 e 3 giorni dopo la data, poi ogni 30 contati dalla data (30, 60, 90…). Se quel giorno il RUP non apre AURA, alla prima
+  apertura successiva compare **un avviso solo con l'elenco cumulato**: tutti i suoi cantieri scaduti e, per ognuno, i giorni saltati (`arretrati`); mai due volte nello stesso giorno. Con una data nuova si ricomincia. `cantieri_avvisi` (0232) ricorda, per utente e
   cantiere, l'ultimo giorno in cui è comparso; senza la tabella l'avviso non compare.
-- **A chi**: al RUP (`contratti.rup_email`) dei contratti collegati. Sede: ordini di lavoro, modelli BIM, interventi e incarichi antincendio, nuovi impianti; se
-  fra questi ci sono contratti di lavori, solo quelli. Padiglione: prima i contratti collegati a lui, altrimenti i soli lavori della sua sede. Se non se ne
-  ricava uno, o il RUP non è attivo o non ha un utente di AURA, ad Amministrativi e Admin, con «Nessun contratto collegato dice chi è il RUP».
+- **A chi**: sempre al **RUP dei lavori** (`contratti.rup_email` dei contratti di categoria L collegati). Sede: ordini di lavoro, modelli BIM, interventi e incarichi
+  antincendio, nuovi impianti. Padiglione: prima i lavori collegati a lui, altrimenti quelli della sua sede. Se non se ne
+  ricava uno, o il RUP non è attivo o non ha un utente di AURA, ad Amministrativi e Admin, con «Nessun contratto di lavori collegato dice chi è il RUP».
 - **Che cosa si può fare**: «Vai a scheda», «Aggiorna la data», «Chiudi il cantiere» (procedura guidata con il cantiere già scelto). Gli ultimi due solo con il
   permesso di modifica su Sedi o Padiglioni.
 - **Chiusura con dati mancanti**: la procedura li elenca e avvisa, decide l'utente. Vale per sedi e padiglioni.

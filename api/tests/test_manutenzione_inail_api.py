@@ -37,16 +37,57 @@ class Pratiche(Base):
 
 
 class Impianti(Base):
-    def test_pratica_del_singolo_impianto(self):
-        """La pratica INAIL sta sull'impianto, più impianti possono avere la stessa; di un'altra sede no (30/12/2026)."""
+    def legami(self, c, tabella, riga, atteso=200, **corpo):
+        if corpo:
+            return self.ok(c.put(f"{M}/inail/legami", base_url=ENTE, json={"tabella": tabella, "riga_id": riga, **corpo}), atteso)
+        return self.get(c, "/inail/legami", atteso, tabella=tabella, riga_id=riga)
+
+    def test_piu_impianti_e_piu_pratiche(self):
+        """Una pratica ha più impianti della stessa tipologia e sede; un impianto sta nella pratica vecchia e in quella nuova (31/12/2026)."""
         c = self.entra()
-        p = self.crea(c, PRAT, sede_id=9, riguarda="attrezzatura a pressione", tipo="immatricolazione", data="2026-01-31")["id"]
-        for tabella, tipo in (("mt_ped", "tubazione"), ("mt_ped", "autoclave o sterilizzatrice"), ("mt_sollevamento", "paranco o argano")):
-            self.assertEqual(self.crea(c, tabella, sede_id=9, tipo=tipo, pratica_inail_id=p)["pratica_inail_id"], p)
-        self.crea(c, "mt_terra", 409, sede_id=50, pratica_inail_id=p)
-        t = self.crea(c, "mt_terra", sede_id=9, pratica_inail_id=p)["id"]
-        self.ok(c.patch(f"{P}/mt_terra/{t}", base_url=ENTE, json={"sede_id": 50}), 409)
-        self.ok(c.patch(f"{P}/mt_terra/{t}", base_url=ENTE, json={"sede_id": 50, "pratica_inail_id": None}))
+        pratica = lambda **v: self.crea(c, PRAT, **{"sede_id": 9, "riguarda": "attrezzatura a pressione", "tipo": "immatricolazione", "data": "2020-01-31", **v})["id"]  # noqa: E731
+        vecchia, nuova = pratica(stato="accolta"), pratica(data="2026-01-31")
+        a, b = (self.crea(c, "mt_ped", sede_id=9, tipo="tubazione", descrizione=d)["id"] for d in ("Vecchia", "Nuova"))
+        altrove = self.crea(c, "mt_ped", sede_id=50, tipo="tubazione")["id"]
+        paranco = self.crea(c, "mt_sollevamento", sede_id=9, tipo="paranco o argano")["id"]
+        r = self.legami(c, PRAT, vecchia, collega=[a])
+        self.assertEqual((r["aggiunti"], r["lato"], [(v["id"], v["collegata"]) for v in r["voci"] if v["id"] in (a, b)]), (1, "impianti", [(a, True), (b, False)]))
+        self.assertEqual(self.legami(c, PRAT, nuova, collega=[a, b])["aggiunti"], 2)
+        self.assertEqual(self.legami(c, PRAT, nuova, collega=[a])["aggiunti"], 0)  # c'era già
+        self.legami(c, PRAT, nuova, 409, collega=[altrove])
+        self.legami(c, "mt_sollevamento", paranco, 409, collega=[nuova])  # un'altra tipologia
+        self.legami(c, "mt_uta", 1, 422)
+        n = lambda i: self.ok(c.get(f"{P}/{PRAT}/{i}", base_url=ENTE))["riga"]["n_impianti"]  # noqa: E731
+        self.assertEqual((n(vecchia), n(nuova)), (1, 2))
+        self.ok(c.patch(f"{P}/{PRAT}/{vecchia}", base_url=ENTE, json={"stato": "scaduta"}))
+        v = self.legami(c, "mt_ped", a)
+        self.assertEqual((v["lato"], [(x["id"], x["collegata"], x["stato"]) for x in v["voci"] if x["id"] in (vecchia, nuova)]), ("pratiche", [(vecchia, True, "scaduta"), (nuova, True, "in corso")]))
+        self.assertEqual([x["id"] for x in self.legami(c, "mt_ped", b)["voci"] if x["id"] in (vecchia, nuova)], [nuova])  # la scaduta non si propone più
+        mie = lambda: [x for x in self.get(c, "/inail/collegamenti")["collegamenti"] if x["pratica_id"] in (vecchia, nuova)]  # noqa: E731
+        self.assertEqual(len(mie()), 3)
+        # con i collegamenti non cambiano sede e tipologia
+        self.ok(c.patch(f"{P}/mt_ped/{a}", base_url=ENTE, json={"sede_id": 50}), 409)
+        self.ok(c.patch(f"{P}/{PRAT}/{nuova}", base_url=ENTE, json={"riguarda": "impianto di messa a terra"}), 409)
+        self.ok(c.patch(f"{P}/{PRAT}/{nuova}", base_url=ENTE, json={"n_impianti": 7}), 422)  # lo scrive AURA
+        # scollegare, eliminare l'impianto, eliminare la pratica
+        self.assertEqual((self.legami(c, "mt_ped", a, scollega=[nuova])["tolti"], n(nuova)), (1, 1))
+        self.ok(c.delete(f"{P}/mt_ped/{b}", base_url=ENTE), 204)
+        self.assertEqual(n(nuova), 0)
+        self.ok(c.delete(f"{P}/{PRAT}/{vecchia}", base_url=ENTE), 204)
+        self.assertEqual(mie(), [])
+        self.ok(c.patch(f"{P}/mt_ped/{a}", base_url=ENTE, json={"sede_id": 50}))
+
+    def test_impianto_termico_di_criter(self):
+        """La denuncia che AURA prepara da CRITER ha già il suo impianto; con «altro» non ci sono impianti da scegliere."""
+        c = self.entra()
+        i = self.crea(c, "mt_criter_impianti", sede_id=9, descrizione="Centrale")["id"]
+        self.crea(c, "mt_criter_generatori", impianto_id=i, tipo="generatore a gas (metano o GPL)", descrizione="Caldaia 1", fluido="acqua calda", potenza_kw=100)
+        v = next(x for x in self.legami(c, "mt_criter_impianti", i)["voci"] if x["collegata"])
+        r = self.legami(c, PRAT, v["id"])
+        self.assertEqual([(x["tabella"], x["id"], x["dettaglio"]) for x in r["voci"] if x["collegata"]], [("mt_criter_impianti", i, "1 generatore: Caldaia 1")])
+        altro = self.crea(c, PRAT, sede_id=9, riguarda="altro", tipo="altro", data="2026-01-31")["id"]
+        self.assertEqual((self.legami(c, PRAT, altro)["registro"], self.legami(c, PRAT, altro)["voci"]), (None, []))
+        self.legami(c, PRAT, altro, 409, collega=[i])
 
     def test_documenti_attesi_e_mancanti(self):
         c = self.entra()

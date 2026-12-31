@@ -30,11 +30,17 @@ def comparse(aperture: list[int]) -> list[int]:
 
 class Giorni(unittest.TestCase):
     def test_ogni_giorno(self):
-        self.assertEqual(comparse(list(range(-5, 100))), [1, 2, 3, 33, 63, 93])
+        self.assertEqual(comparse(list(range(-5, 100))), [1, 2, 3, 30, 60, 90])
 
     def test_giorni_senza_aprire_aura(self):
-        self.assertEqual(comparse([1, 5, 6, 40, 41, 62, 63]), [1, 5, 40, 63])  # quello del giorno 2-3 al 5, quello del 33 al 40
-        self.assertEqual(comparse([200, 201, 213]), [200, 213])  # più avvisi persi: uno solo, poi il 213
+        self.assertEqual(comparse([1, 5, 6, 40, 41, 59, 60]), [1, 5, 40, 60])  # quello del giorno 2-3 al 5, quello del 30 al 40
+        self.assertEqual(comparse([200, 201, 210]), [200, 210])  # più avvisi persi: uno solo, poi il 210
+
+    def test_arretrati(self):
+        g = lambda n: FINE + timedelta(days=n)  # noqa: E731
+        di = lambda n, visto=None: [(d - FINE).days for d in C.arretrati(FINE, g(n), None if visto is None else g(visto))]  # noqa: E731
+        self.assertEqual([di(1), di(2), di(30), di(95)], [[], [1], [1, 2, 3], [1, 2, 3, 30, 60, 90]])
+        self.assertEqual([di(65, 2), di(60, 30), di(61, 60)], [[3, 30, 60], [], []])
 
     def test_una_volta_al_giorno(self):
         self.assertEqual(comparse([0, 1, 1, 1, 2, 2]), [1, 2])
@@ -48,11 +54,12 @@ class Rup(unittest.TestCase):
 
     def test_sede(self):
         self.assertEqual(self.di("sede", 10, 10, [2]), {2})  # i lavori vincono sugli altri contratti
-        self.assertEqual(self.di("sede", 10, 10, []), {1, 2, 3})
+        self.assertEqual(self.di("sede", 10, 10, []), set())  # gli altri contratti non dicono chi è il RUP dei lavori
         self.assertEqual(self.di("sede", 99, 99, [1]), set())
 
     def test_padiglione(self):
-        self.assertEqual(self.di("padiglione", 7, 10, [1]), {3})  # il suo, anche se non è di lavori
+        self.assertEqual(self.di("padiglione", 7, 10, [1, 3]), {3})  # i lavori suoi
+        self.assertEqual(self.di("padiglione", 7, 10, [1]), {1})  # il suo contratto non è di lavori: i lavori della sede
         self.assertEqual(self.di("padiglione", 8, 10, [1]), {1})  # senza un contratto suo: i lavori della sede
         self.assertEqual(self.di("padiglione", 8, 10, []), set())  # la manutenzione della sede non dice chi segue il cantiere
 

@@ -55,7 +55,8 @@ async def _mostrati() -> dict[tuple[str, int], C.CantiereAvviso]:
 @bp.get("/scadenze")
 @autenticato(modulo=None)
 async def scadenze():
-    """Cantieri dell'utente con la fine lavori prevista passata, da mostrare oggi (vuoto negli altri giorni)."""
+    """Cantieri dell'utente con la fine lavori prevista passata. Vuoto se oggi nessuno chiede l'avviso; altrimenti tutti, ciascuno con i
+    giorni in cui l'avviso è stato saltato (`arretrati`)."""
     oggi = date.today()
     miei = await _miei(oggi)
     try:
@@ -64,14 +65,15 @@ async def scadenze():
         return {"cantieri": []}
     uscita: list[dict[str, Any]] = []
     puo: dict[str, bool] = {}
+    visto = {k: m.mostrato_il for c in miei if (m := mostrati.get(k := c.chiave)) is not None and m.scadenza == c.scadenza}
+    if not any(C.da_mostrare(c.scadenza, oggi, visto.get(c.chiave)) for c in miei):
+        return {"cantieri": []}
     for c in miei:
-        m = mostrati.get(c.chiave)
-        if not C.da_mostrare(c.scadenza, oggi, m.mostrato_il if m is not None and m.scadenza == c.scadenza else None):
-            continue
         if c.oggetto not in puo:
             puo[c.oggetto] = await G.permesso_utente(db(), utente(), VOCE[c.oggetto]) == G.USA
         uscita.append({"oggetto": c.oggetto, "tabella": TABELLA[c.oggetto], "id": c.id, "sede_id": c.sede_id, "etichetta": c.etichetta,
                        "fine_lavori_prevista": c.scadenza.isoformat(), "giorni": (oggi - c.scadenza).days, "modifica": puo[c.oggetto],
+                       "arretrati": [d.isoformat() for d in C.arretrati(c.scadenza, oggi, visto.get(c.chiave))],
                        "motivo": f"Sei il RUP: {', '.join(c.contratti)}" if c.rup else C.SENZA_RUP})  # fmt: skip
     return {"cantieri": uscita}
 

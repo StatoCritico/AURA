@@ -8,7 +8,7 @@ import '../scarica_tabella.dart';
 const _percorso = '/api/v1/patrimonio/cantieri';
 
 /// All'apertura di AURA (30/12/2026): i cantieri di cui l'utente è RUP con la fine lavori prevista passata. Il server decide i giorni
-/// (1, 2, 3 dopo la data, poi ogni 30; una volta al giorno). [suChiudi] avvia la procedura «Chiudi il cantiere» sulla voce scelta;
+/// (1, 2, 3 dopo la data, poi ogni 30 dalla data; una volta al giorno) e manda l'elenco intero, con gli avvisi saltati. [suChiudi] avvia la procedura «Chiudi il cantiere» sulla voce scelta;
 /// null: l'utente non ha le procedure guidate. Un errore non disturba: l'avviso torna alla prossima apertura.
 Future<void> avvisaCantieriScaduti(BuildContext context, ApiClient api, {void Function(String cantiere)? suChiudi}) async {
   final List<Map<String, dynamic>> cantieri;
@@ -54,6 +54,12 @@ class _CantieriScadutiDialogState extends State<CantieriScadutiDialog> {
     }
   }
 
+  /// «Avvisi non visti: 02/03/2026, 03/03/2026»: i giorni in cui l'avviso doveva comparire e AURA non è stata aperta.
+  static String _arretrati(List<Object?> giorni) {
+    final ultimi = [for (final g in giorni.skip(giorni.length > 6 ? giorni.length - 6 : 0)) formatData(g)].join(', ');
+    return giorni.length > 6 ? 'Avvisi non visti: ${giorni.length}, gli ultimi il $ultimi' : 'Avvisi non visti: $ultimi';
+  }
+
   void _scheda(Map<String, dynamic> c) {
     Navigator.pop(context);
     PercorsoAura.istanza.vai(Arrivo('patrimonio', ['${c['tabella']}'], c['id'] as int));
@@ -74,6 +80,7 @@ class _CantieriScadutiDialogState extends State<CantieriScadutiDialog> {
             ? 'Fine lavori spostata al ${formatData(nuova)}'
             : 'Fine lavori prevista il ${formatData(c['fine_lavori_prevista'])}, passata da $giorni ${giorni == 1 ? 'giorno' : 'giorni'}'),
         Text('${c['motivo']}', style: tema.textTheme.bodySmall),
+        if (c['arretrati'] case final List<Object?> a when a.isNotEmpty) Text(_arretrati(a), style: tema.textTheme.bodySmall),
         Wrap(spacing: 8, children: [
           TextButton(key: Key('scheda-$k'), onPressed: () => _scheda(c), child: const Text('Vai a scheda')),
           if (c['modifica'] == true) ...[

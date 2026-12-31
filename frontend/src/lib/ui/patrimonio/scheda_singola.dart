@@ -5,6 +5,7 @@ import '../comune/campi_scheda.dart';
 import '../comune/suggerimenti.dart';
 import '../comuni.dart';
 import '../manutenzione/documenti_riga.dart';
+import '../manutenzione/pratiche_inail.dart';
 import '../permessi.dart';
 import 'api_patrimonio.dart';
 import 'navigazione.dart';
@@ -311,6 +312,8 @@ class _SchedaSingolaState extends State<SchedaSingola> with SingleTickerProvider
         // registri della manutenzione (23/12/2026): i documenti della riga, per tutte le tabelle mt_
         if (widget.tabella.startsWith('mt_') && widget.id != null) ...[
           const SizedBox(height: 20),
+          if (registriInail.containsKey(widget.tabella))
+            PraticheInail(tabella: widget.tabella, rigaId: widget.id!, onModificata: _rileggi),
           DocumentiRiga(tabella: widget.tabella, rigaId: widget.id!),
           // impianto con il codice del gestionale: gli elementi dei modelli BIM con lo stesso codice
           if ('${riga['codice_impianto'] ?? ''}'.trim().isNotEmpty) ...[

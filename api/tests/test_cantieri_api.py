@@ -143,7 +143,7 @@ class CantieriApi(unittest.TestCase):
         voci = self.apri(giorno(1))
         self.assertEqual([(v["oggetto"], v["id"], v["sede_id"], v["giorni"], v["modifica"]) for v in voci], [("padiglione", p, self.sede, 1, True)])
         self.assertIn("RUP", voci[0]["motivo"])
-        self.assertEqual([n for n in range(2, 70) if self.apri(giorno(n))], [2, 3, 33, 63])
+        self.assertEqual([n for n in range(2, 70) if self.apri(giorno(n))], [2, 3, 30, 60])
         # la data nuova fa ricominciare
         self.modifica("padiglioni", p, fine_lavori_prevista=giorno(100).isoformat())
         self.assertEqual([n for n in range(90, 106) if self.apri(giorno(n))], [101, 102, 103])
@@ -151,9 +151,16 @@ class CantieriApi(unittest.TestCase):
         self.sql("INSERT INTO rup (nome, email, attivo) VALUES ('Rup di prova', 'rup@prova.test', 1)",
                  "UPDATE users SET email = 'altro@prova.test'")  # fmt: skip
         contratto = self._contratto(p)
-        self.assertEqual([v["motivo"] for v in self.apri(giorno(133))], ["Nessun contratto collegato dice chi è il RUP"])  # il RUP non entra in AURA
+        self.assertEqual([v["motivo"] for v in self.apri(giorno(133))], ["Nessun contratto di lavori collegato dice chi è il RUP"])  # il RUP non entra in AURA
         self.sql("UPDATE users SET email = 'rup@prova.test'")
         self.assertEqual([v["motivo"] for v in self.apri(giorno(163))], [f"Sei il RUP: {contratto}"])
+        # dopo un'assenza un avviso solo, con i giorni saltati e tutti i cantieri scaduti, anche quello che oggi non chiederebbe l'avviso
+        self.modifica("sedi", self.sede, in_costruzione=True, fine_lavori_prevista=giorno(300).isoformat())
+        self.assertEqual([v["oggetto"] for v in self.apri(giorno(301))], ["sede", "padiglione"])
+        self.assertEqual([v["oggetto"] for v in self.apri(giorno(302))], ["sede", "padiglione"])
+        voci = {v["oggetto"]: v["arretrati"] for v in self.apri(giorno(365))}
+        self.assertEqual(voci, {"sede": [giorno(n).isoformat() for n in (303, 330, 360)], "padiglione": [giorno(n).isoformat() for n in (310, 340)]})
+        self.modifica("sedi", self.sede, in_costruzione=False)
         self.modifica("padiglioni", p, in_costruzione=False)
         self.assertEqual(self.apri(giorno(500)), [])
 

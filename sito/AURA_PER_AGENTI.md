@@ -1,7 +1,7 @@
 # AURA per gli assistenti e gli agenti AI
 
-> **File generato il 30/12/2026** dal sito di documentazione https://aura.statocritico.it/ · Versione di AURA documentata:
-> ramo `v1`, novità fino al 30/12/2026 (https://aura.statocritico.it/novita.html) · Indirizzo stabile di questo file: https://aura.statocritico.it/AURA_PER_AGENTI.md · Indice breve:
+> **File generato il 31/12/2026** dal sito di documentazione https://aura.statocritico.it/ · Versione di AURA documentata:
+> ramo `v1`, novità fino al 31/12/2026 (https://aura.statocritico.it/novita.html) · Indirizzo stabile di questo file: https://aura.statocritico.it/AURA_PER_AGENTI.md · Indice breve:
 > https://aura.statocritico.it/llms.txt
 >
 > Il file si rigenera a ogni aggiornamento del sito, dalle stesse fonti delle pagine (elenco del menu, pagine
@@ -1827,7 +1827,7 @@ Gruppi senza fasi predefinite: Altre fasi 61-90 (codici liberi per fasi aggiunte
   impianti e contatori resta fuori dalle rendicontazioni (canoni per la trasparenza, ARERA, CER, copertura APE e diagnosi, accise e IVA,
   documento di strategia antincendio, emissioni, censimento MEF). Il segno si toglie a mano; da allora la sede entra. Non può essere
   insieme «Dismessa». I contratti si pubblicano comunque. Anche un solo **padiglione** può esserlo: esce lui, la sede no. Passata la fine lavori,
-  AURA avvisa il RUP all'apertura (1, 2, 3 giorni dopo, poi ogni 30). https://aura.statocritico.it/guida/patrimonio.html#sedi-in-costruzione
+  AURA avvisa il RUP dei lavori all'apertura (1, 2, 3 giorni dopo, poi ogni 30 dalla data). https://aura.statocritico.it/guida/patrimonio.html#sedi-in-costruzione
 - **Codice della sede** = numero dell'ambito (1-99) + 3 caratteri: `1ABC`, `12ABC`. L'ambito è ciò che resta tolti gli ultimi 3.
 - Nelle tabelle **nessuna riga si cancella: si chiude** (validità). Comandi comuni: Elenco/Scheda singola,
   filtri per colonna, esportazione `.ods`, `.xlsx`, CSV e reimportazione del foglio modificato con anteprima.
@@ -1942,7 +1942,7 @@ non le avvia mai da sola. https://aura.statocritico.it/assistente-ai.html#chat-a
 
 ### Procedure guidate e macro
 
-Pulsante **Procedure**, fra «Guida» e «Chat AI», in ogni voce: 1024 lavori già pronti. AURA esegue i passi con i permessi dell'utente, apre le
+Pulsante **Procedure**, fra «Guida» e «Chat AI», in ogni voce: 1025 lavori già pronti. AURA esegue i passi con i permessi dell'utente, apre le
 pagine e si ferma per chiedere un dato, una scelta o un file. Prima di eliminare, inviare, pubblicare o sostituire in blocco c'è sempre una
 conferma; firme, approvazioni, password e permessi si fanno a mano («Tocca a te», poi «Fatto»). Chiuso il browser si riprende da «In sospeso».
 In **Strumenti → Macro** (permesso `strumenti.macro`) si leggono, si
@@ -1960,7 +1960,7 @@ Quante per voce, con qualche titolo:
 - **Contabilità** (70): Che cosa c'è da fare in Contabilità; Carica le fatture e sistema quelle dubbie; Abbina le fatture senza contratto; Quali fatture sono da pagare e quando; Carica un computo o una contabilità di PriMus; Registra un SAL dal file di contabilità → https://aura.statocritico.it/procedure.html#voce-contabilita
 - **BIM** (94): Prendi le novità dagli ACDat; Apri una segnalazione e assegnala; Importa le segnalazioni da un file BCF; Sollecita le segnalazioni scadute; Compila la pagina di oggi del giornale dei lavori; Prepara il BIM per il primo uso → https://aura.statocritico.it/procedure.html#voce-bim
 - **Affitti** (68): Che cosa fare questa settimana negli affitti; Prepara gli affitti la prima volta; Crea documenti già compilati per più contratti o aste; Registra un contratto di locazione; Crea le rate dell'anno; Registra incassi e pagamenti delle rate → https://aura.statocritico.it/procedure.html#voce-affitti
-- **Manutenzione** (228): Che cosa scade in tutta la Manutenzione; Trova un impianto per matricola, codice o descrizione; Prepara le cartelle dei documenti; Registra lo stesso impianto in più padiglioni o sedi; Segna impianti fermi, dismessi o di nuovo in esercizio; Sedi con scadenze passate o dati mancanti → https://aura.statocritico.it/procedure.html#voce-manutenzione
+- **Manutenzione** (229): Che cosa scade in tutta la Manutenzione; Trova un impianto per matricola, codice o descrizione; Prepara le cartelle dei documenti; Registra lo stesso impianto in più padiglioni o sedi; Segna impianti fermi, dismessi o di nuovo in esercizio; Sedi con scadenze passate o dati mancanti → https://aura.statocritico.it/procedure.html#voce-manutenzione
 - **Prev. incendi** (79): Che cosa è urgente nella prevenzione incendi; Prepara Prev. incendi la prima volta; Importa la strategia da Excel; Aggiorna una tabella della prevenzione incendi da un foglio; Riepilogo antincendio di una sede; Completa i dati antincendio di una sede → https://aura.statocritico.it/procedure.html#voce-prevenzione_incendi
 - **Energia** (102): Tutte le scadenze dell'energia in un elenco; Prima configurazione di Energia; Importa un foglio di Energia da Excel o CSV; Modifica molte righe insieme con Excel; Riepilogo energetico di una sede; Sedi di un ambito con dati dell'energia da sistemare → https://aura.statocritico.it/procedure.html#voce-energia
 - **Archivi** (63): Scarica il censimento MEF e confrontalo con le sedi; Che cosa è stato preso dalle banche dati e quando; Completa i contratti con i dati di ANAC; Controlla che tutti gli archivi siano aggiornati; Che cosa ha fatto il server negli ultimi giorni; Importa un pacchetto di modelli e checklist → https://aura.statocritico.it/procedure.html#voce-archivi

@@ -1,14 +1,15 @@
 """Promemoria della fine dei lavori (30/12/2026; progettazione/aura_sedi_costruzione.md).
 
 Quando un RUP apre AURA e un suo cantiere (sede o padiglione segnato «in costruzione») ha la fine lavori prevista passata, compare un
-avviso. Giorni: 1, 2 e 3 dopo la data, poi ogni 30 (33, 63...). Se in uno di quei giorni il RUP non apre AURA, l'avviso compare alla
-prima apertura successiva; mai più di una volta al giorno, e più giorni persi danno un avviso solo. Con una data nuova si ricomincia.
+avviso. Giorni: 1, 2 e 3 dopo la data, poi ogni 30 contati dalla data stessa (30, 60, 90...). Se in uno di quei giorni il RUP non apre
+AURA, alla prima apertura successiva compare un avviso solo, con l'elenco di tutti i suoi cantieri scaduti e dei giorni saltati
+([arretrati]); mai più di una volta al giorno. Con una data nuova si ricomincia (decisioni dell'utente, 31/12/2026).
 Quando è comparso resta in `cantieri_avvisi` (migrazione 0232), utente per utente.
 
-Chi è il RUP ([rup_dei_cantieri]): quello dei contratti collegati al cantiere.
+Chi è il RUP ([rup_dei_cantieri]): sempre quello dei lavori, cioè dei contratti di lavori collegati al cantiere.
 - sede: contratti degli ordini di lavoro, dei modelli BIM, degli interventi e incarichi di prevenzione incendi, dei nuovi impianti di
-  quella sede; se fra loro ci sono contratti di lavori, solo quelli;
-- padiglione: prima i contratti collegati proprio a lui; altrimenti i soli lavori della sua sede.
+  quella sede;
+- padiglione: prima i lavori collegati proprio a lui, altrimenti quelli della sua sede.
 Se non se ne ricava nessuno (o il RUP non è attivo o non entra in AURA), l'avviso va ad Amministrativi e Admin, dicendolo.
 """
 
@@ -30,7 +31,7 @@ from common.patrimonio import in_costruzione as IC
 log = logging.getLogger("aura.cantieri")
 SEDE, PADIGLIONE = "sede", "padiglione"
 GIORNI, OGNI = 3, 30
-SENZA_RUP = "Nessun contratto collegato dice chi è il RUP"
+SENZA_RUP = "Nessun contratto di lavori collegato dice chi è il RUP"
 
 
 class CantiereAvviso(Base):
@@ -53,7 +54,13 @@ def ultimo_dovuto(scadenza: date, oggi: date) -> date | None:
     ritardo = (oggi - scadenza).days
     if ritardo < 1:
         return None
-    return scadenza + timedelta(days=ritardo if ritardo <= GIORNI else GIORNI + (ritardo - GIORNI) // OGNI * OGNI)
+    return scadenza + timedelta(days=ritardo if ritardo <= GIORNI else max(GIORNI, ritardo // OGNI * OGNI))
+
+
+def arretrati(scadenza: date, oggi: date, mostrato_il: date | None = None) -> list[date]:
+    """I giorni passati in cui l'avviso doveva comparire e non è comparso, dopo l'ultima volta ([mostrato_il])."""
+    giorni = [*range(1, GIORNI + 1), *range(OGNI, (oggi - scadenza).days + 1, OGNI)]
+    return [d for n in giorni if (d := scadenza + timedelta(days=n)) < oggi and (mostrato_il is None or d > mostrato_il)]
 
 
 def da_mostrare(scadenza: date, oggi: date, mostrato_il: date | None = None) -> bool:
@@ -89,13 +96,12 @@ class Cantiere:
 
 
 def contratti_di(oggetto: str, id_: int, sede_id: int, legami: Iterable[Legame], lavori: set[int]) -> set[int]:
-    """I contratti che dicono chi segue il cantiere (vedi l'inizio del file). [lavori]: i contratti di lavori."""
-    legami = list(legami)
+    """I contratti di lavori del cantiere (vedi l'inizio del file). [lavori]: tutti i contratti di lavori."""
+    legami = [x for x in legami if x.contratto_id in lavori]
     if oggetto == PADIGLIONE:
         propri = {x.contratto_id for x in legami if x.padiglione_id == id_}
-        return (propri & lavori) or propri or {x.contratto_id for x in legami if x.sede_id == sede_id and x.padiglione_id is None} & lavori
-    della_sede = {x.contratto_id for x in legami if x.sede_id == sede_id}
-    return (della_sede & lavori) or della_sede
+        return propri or {x.contratto_id for x in legami if x.sede_id == sede_id and x.padiglione_id is None}
+    return {x.contratto_id for x in legami if x.sede_id == sede_id}
 
 
 async def cantieri_scaduti(dbn, oggi: date) -> list[Cantiere]:

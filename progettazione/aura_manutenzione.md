@@ -67,8 +67,15 @@ protocollo, risultano sottoscritte solo le planimetrie non cambiate dopo l'invio
 ## Generatori e registri collegati
 `criter.collega_pressione`: vapore → riga in PED; acqua calda, oltre 35 kW complessivi → denuncia INAIL «da presentare», senza termine e una volta sola.
 
-Dal 30/12/2026 (migrazione 0234) ogni riga di PED, sollevamento e impianti di terra può indicare la sua **pratica INAIL** (`pratica_inail_id`), della stessa sede. La colonna
-sta sull'impianto perché una pratica può riguardarne più d'uno. Il controllo «Impianti senza una pratica INAIL» guarda gli impianti uno per uno e raggruppa per sede.
+## Pratiche INAIL e impianti (0235, 31/12/2026)
+Decisione dell'utente: una sede ha n pratiche; una pratica ha n impianti **della stessa tipologia**; un impianto può stare in più pratiche (la vecchia scaduta e la nuova,
+rinnovata con un generatore di calore in più). Il legame è `mt_inail_impianti` (`common/manutenzione/inail_impianti.py`): pratica, registro, riga; togliere chiude la riga.
+- «Riguarda» decide il registro: riscaldamento → impianti termici di CRITER (con i loro generatori), pressione → PED, sollevamento, terra, fulmini, ATEX; «altro» nessuno.
+- Stessa sede e stessa tipologia; con collegamenti non si cambiano la sede (né della pratica né dell'impianto) e «Riguarda». Stato «scaduta»: chiusa, non conta come valida.
+- `GET` e `PUT /manutenzione/inail/legami` dai due lati, sezione nella scheda singola (`pratiche_inail.dart`); serve anche il permesso su INAIL.
+- La denuncia che AURA prepara da CRITER è già collegata al suo impianto. `n_impianti` lo scrive AURA. La 0235 sposta `pratica_inail_id` (0234) nella tabella e lo toglie.
+
+Il controllo «Impianti senza una pratica INAIL» guarda gli impianti uno per uno e raggruppa per sede.
 
 ## Da non fare
 Nessuna password dei portali (INAIL, catasto termico, F-gas, dogane), nessun accesso automatico: l'invio lo fa la persona.

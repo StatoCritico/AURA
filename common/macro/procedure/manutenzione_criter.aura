@@ -286,14 +286,14 @@ fine
 chiama manutenzione.comune.inail_impianti come d
 imposta candidati = []
 per ogni i in filtra(d.impianti, "sede_id", pratica.sede_id)
-  se i.riguarda = pratica.riguarda e vuoto(i.pratica_id)
+  se i.riguarda = pratica.riguarda
     imposta candidati = candidati + [i]
   fine
 fine
 se non vuoto(candidati)
   scegli impianti "Quali impianti riguarda?" da candidati etichetta "{{voce.nome}}" multiplo aiuto "Anche più d'uno. Si può fare dopo con «Collega le pratiche INAIL ai loro impianti»"
-  per ogni i in se_vuoto(impianti, [])
-    esegui patrimonio.modifica percorso {tabella: i.tabella, id_: i.id} corpo {pratica_inail_id: pratica.id}
+  se non vuoto(impianti)
+    esegui manutenzione.cambia_legami_inail corpo {tabella: "mt_inail_pratiche", riga_id: pratica.id, collega: estrai(impianti, "id")}
   fine
 fine
 
@@ -337,19 +337,20 @@ mostra "Pratiche presentate: {{fatte}} su {{lunghezza(scelte)}}."
 
 procedura manutenzione.inail.esito
 titolo "Registra l'esito o un'integrazione richiesta"
-descrizione "Scegli la pratica in corso e scrivi che cosa ha risposto l'INAIL: accolta con la matricola, da integrare con il termine, respinta."
+descrizione "Scegli la pratica e scrivi che cosa è successo: accolta con la matricola, da integrare con il termine, respinta, scaduta."
 pagine "manutenzione.inail#Pratiche CIVA", manutenzione.inail
 permesso usa
 durata 2
 
-chiama manutenzione.comune.riga con {tabella: "mt_inail_pratiche", domanda: "Pratica", filtri: {stato: "in corso|integrazione richiesta"}, senza_righe: "Nessuna pratica in corso."} come pratica
+chiama manutenzione.comune.riga con {tabella: "mt_inail_pratiche", domanda: "Pratica", filtri: {stato: "in corso|integrazione richiesta|accolta"}, senza_righe: "Nessuna pratica in corso o accolta."} come pratica
 esegui patrimonio.scheda percorso {tabella: "mt_inail_pratiche", id_: pratica.id} come attuale
 scegli esito "Che cosa è successo?" da [
   {stato: "accolta", campi: ["data_esito", "matricola"], etichetta: "Accolta"},
   {stato: "integrazione richiesta", campi: ["termine", "note"], etichetta: "Chiedono integrazioni"},
   {stato: "in corso", campi: ["protocollo", "termine"], etichetta: "Ho mandato le integrazioni"},
   {stato: "respinta", campi: ["data_esito", "note"], etichetta: "Respinta"},
-  {stato: "annullata", campi: ["data_esito", "note"], etichetta: "Annullata"}] obbligatorio
+  {stato: "annullata", campi: ["data_esito", "note"], etichetta: "Annullata"},
+  {stato: "scaduta", campi: ["note"], etichetta: "Scaduta o superata"}] obbligatorio
 imposta proposta = attuale.riga
 se "data_esito" in esito.campi
   imposta proposta = con(proposta, {data_esito: oggi()})
@@ -358,9 +359,38 @@ chiama manutenzione.comune.salva con {tabella: "mt_inail_pratiche", riga_id: pra
 chiama manutenzione.comune.documento con {tabella: "mt_inail_pratiche", riga_id: pratica.id, tipo: "denuncia o comunicazione", prima: vero}
 
 
+procedura manutenzione.inail.rinnova
+titolo "Rinnova una pratica INAIL"
+descrizione "Prepara la pratica nuova con gli stessi impianti di quella vecchia, più quelli aggiunti (per esempio un generatore di calore), e segna la vecchia come scaduta."
+pagine "manutenzione.inail#Pratiche CIVA", manutenzione.inail
+permesso usa
+durata 3
+
+chiama manutenzione.comune.riga con {tabella: "mt_inail_pratiche", domanda: "Pratica da rinnovare", filtri: {stato: "accolta|scaduta|in corso|integrazione richiesta"}, senza_righe: "Nessuna pratica da rinnovare."} come scelta
+esegui patrimonio.scheda percorso {tabella: "mt_inail_pratiche", id_: scelta.id} come vecchia
+esegui manutenzione.legami_inail parametri {tabella: "mt_inail_pratiche", riga_id: scelta.id} come d
+imposta impianti = []
+se non vuoto(d.voci)
+  scegli impianti "Impianti della pratica nuova" da d.voci etichetta "{{voce.etichetta}} ({{voce.stato}})" multiplo predefinito filtra(d.voci, "collegata", vero) aiuto "Quelli della pratica vecchia sono già scelti: aggiungi i nuovi, togli i dismessi"
+altrimenti
+  avviso "Nella sede non ci sono impianti di questa tipologia: la pratica nuova resta senza impianti, si scelgono dopo nella sua scheda."
+fine
+chiama manutenzione.comune.salva con {tabella: "mt_inail_pratiche", campi: ["tipo", "oggetto", "matricola", "termine"], domanda: "Registro la pratica nuova, da presentare?", fissi: {stato: "da presentare", sede_id: vecchia.riga.sede_id, padiglione_id: vecchia.riga.padiglione_id, riguarda: vecchia.riga.riguarda, codice_impianto: vecchia.riga.codice_impianto}, valori: {tipo: vecchia.riga.tipo, oggetto: vecchia.riga.oggetto, matricola: vecchia.riga.matricola}} come nuova
+se non vuoto(impianti)
+  esegui manutenzione.cambia_legami_inail corpo {tabella: "mt_inail_pratiche", riga_id: nuova.id, collega: estrai(impianti, "id")}
+fine
+se vecchia.riga.stato != "scaduta"
+  chiedi chiudi si_no "Segno già come scaduta la pratica vecchia?" predefinito falso aiuto "Rispondi no se vale finché la nuova non è accolta: si segna dopo nella sua scheda"
+  se chiudi
+    esegui patrimonio.modifica percorso {tabella: "mt_inail_pratiche", id_: scelta.id} corpo {stato: "scaduta"}
+  fine
+fine
+mostra "Pratica nuova registrata, da presentare. Impianti collegati: {{lunghezza(se_vuoto(impianti, []))}}. Si presenta con «Presenta le pratiche in attesa, una per una»."
+
+
 procedura manutenzione.inail.senza_pratica
 titolo "Impianti senza una pratica INAIL"
-descrizione "Controlla uno per uno attrezzature a pressione, apparecchi di sollevamento e impianti di terra: a posto è chi ha la matricola INAIL o una pratica collegata. Il risultato è diviso per sede."
+descrizione "Controlla uno per uno attrezzature a pressione, sollevamento, impianti di terra, fulmini e ATEX, impianti termici oltre 35 kW: a posto è chi ha la matricola INAIL o una pratica collegata. Il risultato è diviso per sede."
 pagine manutenzione.inail, "manutenzione.inail#Pratiche CIVA", manutenzione.ped, manutenzione.sollevamento, manutenzione.terra
 permesso mostra
 durata 2
@@ -398,7 +428,7 @@ durata 5
 
 chiama manutenzione.comune.inail_impianti come d
 se vuoto(d.pratiche)
-  termina "Nessuna pratica da collegare: quelle di attrezzature a pressione, sollevamento e impianti di terra hanno già il loro impianto."
+  termina "Nessuna pratica da collegare: ognuna ha già i suoi impianti."
 fine
 scegli scelte "Pratiche da abbinare adesso" da ordina(d.pratiche, "sede") etichetta "{{voce.sede}} – {{voce.nome}}" multiplo obbligatorio predefinito ordina(d.pratiche, "sede")
 imposta fatti = 0
@@ -407,7 +437,7 @@ per ogni p in scelte
   imposta candidati = []
   imposta proposti = []
   per ogni i in filtra(d.impianti, "sede_id", p.sede_id)
-    se i.riguarda = p.riguarda e vuoto(i.pratica_id)
+    se i.riguarda = p.riguarda
       imposta candidati = candidati + [i]
       se non vuoto(p.codice_impianto) e i.codice_impianto = p.codice_impianto
         imposta proposti = proposti + [i]
@@ -421,24 +451,15 @@ per ogni p in scelte
       imposta proposti = candidati
     fine
     scegli impianti "{{p.sede}}: quali impianti riguarda «{{p.nome}}»?" da candidati etichetta "{{voce.nome}}" multiplo predefinito proposti aiuto "Anche più d'uno. Nessuna scelta: la pratica resta da collegare"
-    per ogni i in se_vuoto(impianti, [])
-      esegui patrimonio.modifica percorso {tabella: i.tabella, id_: i.id} corpo {pratica_inail_id: p.id}
-      imposta fatti = fatti + 1
-      # non si ripropone per la pratica dopo
-      imposta resto = []
-      per ogni x in d.impianti
-        se x.tabella = i.tabella e x.id = i.id
-          imposta x = con(x, {pratica_id: p.id})
-        fine
-        imposta resto = resto + [x]
-      fine
-      imposta d = con(d, {impianti: resto})
+    se non vuoto(impianti)
+      esegui manutenzione.cambia_legami_inail corpo {tabella: "mt_inail_pratiche", riga_id: p.id, collega: estrai(impianti, "id")}
+      imposta fatti = fatti + lunghezza(impianti)
     fine
   fine
 fine
 se non vuoto(senza)
-  tabella senza titolo "Pratiche senza un impianto libero nella loro sede" colonne {"Sede": "sede", "Pratica": "nome"}
-  avviso "Per queste manca l'impianto nel registro: aggiungilo in PED, Sollevamento o Impianti di terra, poi ripeti."
+  tabella senza titolo "Pratiche senza un impianto della loro tipologia nella sede" colonne {"Sede": "sede", "Pratica": "nome"}
+  avviso "Per queste manca l'impianto nel registro: aggiungilo in PED, Sollevamento, Impianti di terra, Scariche atmosferiche, ATEX o CRITER, poi ripeti."
 fine
 mostra "Impianti collegati alla loro pratica: {{fatti}}."
 
@@ -449,24 +470,32 @@ titolo "Impianti e pratiche INAIL"
 
 esegui patrimonio.elenco percorso {tabella: "mt_inail_pratiche"} parametri {"f.stato": "da presentare|in corso|integrazione richiesta|accolta", per_pagina: 1000} come pratiche
 imposta valide = estrai(pratiche.righe, "id")
+esegui manutenzione.collegamenti_inail come legami
+# impianti con almeno una pratica valida: quelle scadute, respinte e annullate non bastano
+imposta coperti = []
+per ogni l in legami.collegamenti
+  se l.pratica_id in valide
+    imposta coperti = coperti + ["{{l.tabella}} {{l.impianto_id}}"]
+  fine
+fine
+imposta usate = estrai(legami.collegamenti, "pratica_id")
 imposta impianti = []
-imposta usate = []
 imposta letti = []
 per ogni registro in [
   {tabella: "mt_ped", nome: "Attrezzatura a pressione", riguarda: "attrezzatura a pressione"},
   {tabella: "mt_sollevamento", nome: "Apparecchio di sollevamento", riguarda: "apparecchio di sollevamento"},
-  {tabella: "mt_terra", nome: "Impianto di terra", riguarda: "impianto di messa a terra"}]
+  {tabella: "mt_terra", nome: "Impianto di terra", riguarda: "impianto di messa a terra"},
+  {tabella: "mt_fulmini_impianti", nome: "Impianto contro i fulmini", riguarda: "protezione dalle scariche atmosferiche"},
+  {tabella: "mt_atex", nome: "Luogo con pericolo di esplosione", riguarda: "impianto elettrico in luogo con pericolo di esplosione"},
+  {tabella: "mt_criter_impianti", nome: "Impianto termico", riguarda: "riscaldamento ad acqua calda"}]
   prova
     esegui patrimonio.elenco percorso {tabella: registro.tabella} parametri {per_pagina: 1000} come righe
     imposta letti = letti + [registro.riguarda]
     per ogni r in righe.righe
-      se non vuoto(r.pratica_inail_id)
-        imposta usate = usate + [r.pratica_inail_id]
-      fine
-      # niente per dismessi, esclusi, azionati a mano e portate fino a 200 kg
-      imposta esente = r.esclusa = vero o r.manuale = vero o (registro.tabella = "mt_sollevamento" e r.portata_kg <= 200)
+      # niente per dismessi, esclusi, azionati a mano, portate fino a 200 kg e impianti termici fino a 35 kW o senza potenza
+      imposta esente = r.esclusa = vero o r.manuale = vero o (registro.tabella = "mt_sollevamento" e r.portata_kg <= 200) o (registro.tabella = "mt_criter_impianti" e (vuoto(r.potenza_totale_kw) o r.potenza_totale_kw <= 35))
       se r.stato in ["in esercizio", "in allestimento", "fermo"] e non esente
-        imposta impianti = impianti + [{tabella: registro.tabella, id: r.id, riguarda: registro.riguarda, sede_id: r.sede_id, sede: righe.etichette.sede_id[testo(r.sede_id)], codice_impianto: r.codice_impianto, pratica_id: se_vuoto(trova(pratiche.righe, "id", r.pratica_inail_id).id, nullo), a_posto: non vuoto(r.matricola_inail) o r.pratica_inail_id in valide, nome: spazi("{{registro.nome}} n. {{r.id}} {{r.tipo}} {{r.codice_impianto}} {{r.descrizione}} {{r.ubicazione}}")}]
+        imposta impianti = impianti + [{tabella: registro.tabella, id: r.id, riguarda: registro.riguarda, sede_id: r.sede_id, sede: righe.etichette.sede_id[testo(r.sede_id)], codice_impianto: r.codice_impianto, a_posto: non vuoto(r.matricola_inail) o "{{registro.tabella}} {{r.id}}" in coperti, nome: spazi("{{registro.nome}} n. {{r.id}} {{r.tipo}} {{r.targa}} {{r.codice_impianto}} {{r.descrizione}} {{r.ubicazione}}")}]
       fine
     fine
   se errore

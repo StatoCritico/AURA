@@ -1,4 +1,5 @@
-"""INAIL (rifatto il 24/12/2026): registro delle pratiche presentate con il portale CIVA, per sede o padiglione.
+"""INAIL (rifatto il 24/12/2026): registro delle pratiche presentate con il portale CIVA, per sede o padiglione. Gli impianti di ogni
+pratica stanno in inail_impianti.py (31/12/2026).
 
 Decisione dell'utente (24/12/2026): le pratiche riguardano un edificio e stanno in AURA; gli impianti censiti hanno qui solo
 mappatura e documenti (tecnici.py) e le loro verifiche periodiche stanno nel gestionale tecnico dell'ente.
@@ -11,11 +12,12 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Any
 
-from sqlalchemy import Date, String
+from sqlalchemy import Date, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from common.manutenzione.base import InSede, RegolaViolata, Tabella, data, unito
 from common.manutenzione.figlie import gma, non_futura
+from common.manutenzione.inail_impianti import controlla_pratica, eliminata_pratica
 from common.dati_ente.modelli import ID, BaseDati, _i, _id, _Sistema
 
 RISCALDAMENTO, PRESSIONE, SOLLEVAMENTO = "riscaldamento ad acqua calda", "attrezzatura a pressione", "apparecchio di sollevamento"
@@ -27,7 +29,8 @@ TIPI_PRATICA = ("denuncia dell'impianto", "immatricolazione", "dichiarazione di 
                 "invio della dichiarazione di conformità", PRIMA_VERIFICA, "comunicazione dell'organismo incaricato",
                 "variazione o trasferimento", "cessazione o demolizione", "altro")  # fmt: skip
 DA_PRESENTARE = "da presentare"
-CHIUSE = frozenset({"accolta", "respinta", "annullata"})
+ACCOLTA, SCADUTA = "accolta", "scaduta"  # scaduta: superata, di solito da una pratica nuova sugli stessi impianti
+CHIUSE = frozenset({ACCOLTA, "respinta", "annullata", SCADUTA})
 STATI = (DA_PRESENTARE, "in corso", "integrazione richiesta", *sorted(CHIUSE))
 GIORNI_INAIL = 45
 
@@ -44,6 +47,8 @@ class PraticaInail(_Sistema, InSede, BaseDati):
     stato: Mapped[str] = mapped_column(String(30), default="in corso", info=_i("Stato", tipo="scelta", opzioni=list(STATI)))
     data: Mapped[date | None] = mapped_column(Date, info=_i("Presentata il"))
     protocollo: Mapped[str | None] = mapped_column(String(100), info=_i("Protocollo", aiuto="Numero della pratica o ricevuta CIVA"))
+    n_impianti: Mapped[int] = mapped_column(Integer, default=0, info=_i(
+        "Impianti collegati", sola_lettura=True, aiuto="Si scelgono nella scheda della pratica: uno o più, della stessa tipologia"))
     impianto_termico_id: Mapped[int | None] = mapped_column(ID, info=_i("Impianto CRITER", sola_lettura=True, aiuto="L'impianto termico di CRITER da cui è nata la riga"))
     data_esito: Mapped[date | None] = mapped_column(Date, info=_i("Data dell'esito"))
     termine: Mapped[date | None] = mapped_column(Date, info=_i(
@@ -52,6 +57,7 @@ class PraticaInail(_Sistema, InSede, BaseDati):
 
 async def prepara(sessione, valori: dict[str, Any], attuale=None) -> dict[str, Any]:
     non_futura(valori, data="Pratica")
+    await controlla_pratica(sessione, valori, attuale)
     u = unito(valori, attuale, "tipo", "stato", "data", "data_esito", "termine")
     quando, esito = data(u["data"]), data(u["data_esito"])
     if quando is None and (u["stato"] or "in corso") != DA_PRESENTARE:
@@ -68,4 +74,4 @@ def etichetta(o: PraticaInail) -> str:
 
 
 TABELLE = [Tabella("mt_inail_pratiche", PraticaInail, "manutenzione.inail", "inail", "Pratiche INAIL (CIVA)", etichetta,
-                   ordine="termine", scadenza="termine", prepara=prepara)]  # fmt: skip
+                   ordine="termine", scadenza="termine", prepara=prepara, dopo_elimina=eliminata_pratica)]  # fmt: skip
