@@ -240,16 +240,11 @@ def _fascia(f: Fattura, oggi: date) -> str:
 
 async def _aperte() -> list[dict[str, Any]]:
     """Fatture da pagare: per ognuna quanto resta (netto meno pagamenti)."""
-    q = select(Fattura).where(Fattura.ente_id == ente_id(), Fattura.eliminato_il.is_(None), Fattura.stato.not_in(("pagata", "rifiutata")), Fattura.segno > 0,
-                              Fattura.da_confermare.is_(False))  # fmt: skip
+    filtro = []
     if contratto := request.args.get("contratto_id"):
-        q = q.where(Fattura.id.in_(select(QuotaFattura.fattura_id).where(QuotaFattura.contratto_id == int(contratto) if contratto.isdigit() else False)))
-    fatture = list((await db().scalars(q.order_by(Fattura.data_scadenza.is_(None), Fattura.data_scadenza, Fattura.numero).limit(MASSIMO_ESPORTAZIONE))).all())
+        filtro.append(Fattura.id.in_(select(QuotaFattura.fattura_id).where(QuotaFattura.contratto_id == int(contratto) if contratto.isdigit() else False)))
+    fatture, pagati = await F.da_pagare(db(), ente_id(), *filtro, limite=MASSIMO_ESPORTAZIONE)
     contratti = await _contratti_di(fatture)
-    pagati: dict[str, Decimal] = {}
-    for b in blocchi(f.id for f in fatture):
-        for i, x in (await db().execute(select(PagamentoFattura.fattura_id, PagamentoFattura.importo).where(PagamentoFattura.fattura_id.in_(b)))).all():
-            pagati[i] = pagati.get(i, Decimal(0)) + x
     oggi = date.today()
     return [{"f": f, "contratti": contratti.get(f.id, []), "fascia": _fascia(f, oggi), "giorni": (f.data_scadenza - oggi).days if f.data_scadenza else None,
              "resta": None if f.netto_a_pagare is None else f.netto_a_pagare - pagati.get(f.id, Decimal(0))} for f in fatture]  # fmt: skip

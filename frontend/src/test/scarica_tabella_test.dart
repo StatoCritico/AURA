@@ -17,6 +17,7 @@ import 'package:provider/provider.dart';
 /// Tabelle ed elenchi senza «Scarica», con il motivo. Si aggiunge una riga solo se non è una tabella di dati (modulo da
 /// compilare, scelta di una voce, anteprima di un file importato, navigazione) o se è una pagina pubblica senza accesso.
 const eccezioni = {
+  'ui/atti/relazione_domande.dart': 'scelta di un contratto o di una sede e modulo delle domande',
   'ui/anteprima_importazione.dart': 'anteprima di un foglio da importare: le differenze da confermare',
   'ui/comune/filtro_excel.dart': 'l\'elenco dei valori di una colonna da spuntare, nel filtro automatico',
   'ui/comune/tabella_lettura.dart': 'il contenitore delle tabelle di lettura: ScaricaTabella sta nella pagina che lo usa',
@@ -35,6 +36,10 @@ const eccezioni = {
   'ui/bozze/scelta_riferimenti.dart': 'scelta dei riferimenti (l\'elenco si scarica in Libreria normativa)',
   'ui/comuni.dart': 'componenti comuni (schede e controlli di un modulo)',
   'ui/affitti/documenti.dart': 'scelta del modello del documento da creare (l\'elenco si scarica in Modelli e checklist)',
+  // 31/12/2026: accesso agli atti e subappalti
+  'ui/atti/accesso_oscuramento.dart': 'scelta dei file del fascicolo e conferma dei dati da oscurare, uno per uno',
+  'ui/contratti/subappalti_documenti.dart': 'documenti da spuntare di un subappalto (l\'elenco si scarica in Subappalti → Documenti)',
+  'ui/atti/tabelle_estrazione_finestre.dart': 'moduli: scelta dei documenti e domande (la tabella si scarica nella sua pagina)',
   'ui/procedure/richiesta_macro.dart': 'modulo: la scelta chiesta da una procedura guidata e i file da caricare',
   'ui/procedimento/certificato.dart': 'modulo: i dati del certificato',
   'ui/procedimento/procedimento_api.dart': 'il testo di un messaggio',

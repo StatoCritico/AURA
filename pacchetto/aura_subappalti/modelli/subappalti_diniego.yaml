@@ -1,0 +1,131 @@
+# AURA – Subappalti: diniego dell'autorizzazione al subappalto (31/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: SUBAPPALTI_DINIEGO
+versione: 1
+titolo: "Diniego dell'autorizzazione al subappalto"
+descrizione: "Diniego motivato all'appaltatore."
+tipologia_atto: COMUNICAZIONE
+provvedimento: "Diniego dell'autorizzazione al subappalto"
+organo: Responsabile unico del progetto
+formula_dispositivo: NON AUTORIZZA
+classificazione:
+  fasi: []
+  tipi_contratto: []
+  codici: []
+campi:
+  luogo:
+    etichetta: Luogo
+    tipo: testo
+    obbligatorio: false
+  data_documento:
+    etichetta: Data del documento
+    tipo: data
+  operatore_denominazione:
+    etichetta: Appaltatore
+    tipo: testo
+  operatore_pec:
+    etichetta: PEC dell'appaltatore
+    tipo: testo
+    obbligatorio: false
+  oggetto_contratto:
+    etichetta: Oggetto del contratto
+    tipo: testo_lungo
+  codice_contratto:
+    etichetta: Codice del contratto
+    tipo: testo
+    obbligatorio: false
+  cig:
+    etichetta: CIG
+    tipo: testo
+    obbligatorio: false
+  subappaltatore:
+    etichetta: Subappaltatore
+    tipo: testo
+  subappaltatore_cf:
+    etichetta: Codice fiscale o partita IVA del subappaltatore
+    tipo: testo
+    obbligatorio: false
+  lavorazioni:
+    etichetta: Lavorazioni e categoria
+    tipo: testo
+  importo_subappalto:
+    etichetta: Importo del subappalto, IVA esclusa (euro)
+    tipo: importo
+  data_istanza:
+    etichetta: Data dell'istanza
+    tipo: data
+  protocollo_istanza:
+    etichetta: Protocollo dell'istanza
+    tipo: testo
+    obbligatorio: false
+  motivi:
+    etichetta: Motivi del diniego
+    tipo: testo_lungo
+  autorita_ricorso:
+    etichetta: A chi si può ricorrere e in quanti giorni
+    tipo: testo
+  rup_nome_completo:
+    etichetta: Chi firma (titolo, nome e cognome)
+    tipo: testo
+  rup_qualifica:
+    etichetta: Qualifica di chi firma
+    tipo: testo
+    predefinito: Responsabile unico del progetto
+fasi:
+- numero: 1
+  titolo: Destinatario e oggetto
+  sezioni:
+  - titolo: Data e destinatario
+    capoversi:
+    - id: data
+      testo: '{{luogo}}, {{data_documento}}'
+    - id: destinatario
+      testo: |-
+        Spett.le {{operatore_denominazione}}
+        {{operatore_pec}}
+  - titolo: Oggetto
+    oggetto: true
+    capoversi:
+    - id: oggetto
+      testo: 'diniego dell''autorizzazione al subappalto – {{oggetto_contratto}} – contratto {{codice_contratto}}, CIG {{cig}} – subappaltatore {{subappaltatore}}'
+- numero: 2
+  titolo: Istanza
+  sezioni:
+  - titolo: Istanza ricevuta
+    capoversi:
+    - id: istanza
+      testo: 'Con istanza del {{data_istanza}} (prot. {{protocollo_istanza}}) avete chiesto di affidare in subappalto a {{subappaltatore}}
+        (C.F./P.IVA {{subappaltatore_cf}}) le prestazioni seguenti: {{lavorazioni}}, per euro {{importo_subappalto}}, IVA esclusa.'
+- numero: 3
+  titolo: Diniego
+  sezioni:
+  - titolo: Motivi
+    capoversi:
+    - id: motivi
+      testo: 'L''autorizzazione non può essere rilasciata per i motivi seguenti: {{motivi}}'
+  - titolo: Decisione
+    capoversi:
+    - id: decisione
+      verifica: Norma da confermare con l'ufficio. Valuta prima il preavviso di rigetto (L. 241/1990, art. 10-bis).
+      testo: Il subappalto a {{subappaltatore}} non è autorizzato, ai sensi dell'art. 119 del D.Lgs. 36/2023. Il subappaltatore non può eseguire le prestazioni.
+    - id: nuova
+      testo: Potete presentare una nuova istanza quando i motivi del diniego sono superati.
+    - id: ricorso
+      verifica: Autorità e termine da confermare con l'ufficio.
+      testo: 'Contro questo provvedimento: {{autorita_ricorso}}.'
+- numero: 4
+  titolo: Chiusura e firma
+  sezioni:
+  - titolo: Chiusura
+    capoversi:
+    - id: saluti
+      testo: Distinti saluti.
+  - titolo: Firma
+    capoversi:
+    - id: firma
+      modificabile: false
+      testo: Firmato digitalmente da {{rup_nome_completo}}, {{rup_qualifica}}
+scenari:
+- nome: Prova
+  risposte: {}

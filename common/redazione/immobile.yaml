@@ -1,0 +1,63 @@
+# Dossier dell'immobile (31/12/2026): che cosa conta per ogni scopo. Si modifica qui.
+# capitoli: nell'ordine del documento, con il peso (3 = in evidenza, 1 = informazione di contorno): moltiplica la gravità dei punti critici.
+# documenti: `dato` = fonte di AURA che li dimostra presenti (progetto.PRESENZE); senza dato vanno cercati dall'ufficio.
+
+limiti_eta:            # giorni oltre i quali un dato si segnala come vecchio: IPOTESI dell'ufficio, non termini di legge
+  visura: 180
+  titolo_antincendio: 1825
+  diagnosi: 1460       # 4 anni, come la periodicità delle diagnosi obbligatorie (art. 8 del D.Lgs. 102/2014)
+  altro: 730
+scarti:                # % oltre cui due superfici si segnalano come diverse
+  catastale: 20        # la superficie catastale è convenzionale: uno scarto è normale
+  misurate: 5
+
+scopi:
+  vendita:
+    nome: "Vendita"
+    capitoli: [[titolo, 3], [catasto, 3], [locazioni, 3], [superfici, 2], [energia, 2], [antincendio, 2], [impianti, 1], [contratti, 2], [posizione, 1]]
+    documenti:
+      - {nome: "Atto di provenienza e trascrizione", necessario: true}
+      - {nome: "Visure catastali e planimetrie conformi allo stato di fatto (art. 29 della legge 52/1985)", dato: catasto, necessario: true}
+      - {nome: "Titoli edilizi e agibilità", necessario: true}
+      - {nome: "Certificato di destinazione urbanistica, per i terreni (art. 30 del D.P.R. 380/2001)"}
+      - {nome: "Attestato di prestazione energetica (art. 6 del D.Lgs. 192/2005)", dato: ape, necessario: true}
+      - {nome: "Verifica dell'interesse culturale, per gli immobili con oltre 70 anni (art. 12 del D.Lgs. 42/2004)"}
+      - {nome: "Autorizzazione della Regione alla vendita (art. 5 del D.Lgs. 502/1992)", necessario: true}
+      - {nome: "Ispezione ipotecaria (vincoli, servitù, pesi)", necessario: true}
+    controlli: ["Se il bene è nel patrimonio indisponibile, prima della vendita serve il passaggio a quello disponibile.",
+                "Per i conduttori di locali a uso diverso dall'abitazione si verifica il diritto di prelazione (art. 38 della legge 392/1978)."]
+  locazione:
+    nome: "Locazione"
+    capitoli: [[locazioni, 3], [titolo, 2], [superfici, 3], [energia, 3], [impianti, 3], [antincendio, 2], [catasto, 2], [contratti, 1], [posizione, 1]]
+    documenti:
+      - {nome: "Planimetria della parte da locare", necessario: true}
+      - {nome: "Visure catastali", dato: catasto, necessario: true}
+      - {nome: "Attestato di prestazione energetica (art. 6 del D.Lgs. 192/2005)", dato: ape, necessario: true}
+      - {nome: "Agibilità e destinazione d'uso compatibile", necessario: true}
+      - {nome: "Dichiarazioni di conformità degli impianti"}
+      - {nome: "Perizia o parere di congruità del canone", necessario: true}
+    controlli: ["Il canone non è valutato in questo documento."]
+  lavori:
+    nome: "Lavori"
+    capitoli: [[superfici, 3], [antincendio, 3], [impianti, 3], [contratti, 3], [energia, 2], [bim, 2], [catasto, 2], [locazioni, 2], [titolo, 2], [posizione, 1]]
+    documenti:
+      - {nome: "Planimetrie aggiornate", dato: planimetrie, necessario: true}
+      - {nome: "Modello BIM", dato: bim}
+      - {nome: "Pratiche antincendio", dato: antincendio, necessario: true}
+      - {nome: "Diagnosi energetica", dato: diagnosi}
+      - {nome: "Verifica di vulnerabilità sismica", necessario: true}
+      - {nome: "Censimento dei materiali contenenti amianto"}
+      - {nome: "Dichiarazioni di conformità degli impianti"}
+      - {nome: "Titoli edilizi", necessario: true}
+    controlli: ["Se la sede è in locazione o comodato, i lavori possono richiedere il consenso del proprietario."]
+  ispezione:
+    nome: "Ispezione"
+    capitoli: [[antincendio, 3], [impianti, 3], [energia, 2], [contratti, 2], [superfici, 1], [titolo, 1], [catasto, 1], [locazioni, 1], [posizione, 1]]
+    documenti:
+      - {nome: "SCIA o rinnovi antincendio", dato: antincendio, necessario: true}
+      - {nome: "Registro dei controlli antincendio", necessario: true}
+      - {nome: "Verbali delle verifiche periodiche degli impianti", necessario: true}
+      - {nome: "Autorizzazioni ambientali", dato: manutenzione}
+      - {nome: "Piano di emergenza e prove di evacuazione", necessario: true}
+      - {nome: "Dichiarazioni di conformità degli impianti", necessario: true}
+    controlli: ["L'elenco va adattato all'autorità che fa l'ispezione."]

@@ -24,6 +24,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from common.manutenzione.registri import REGISTRI
 from common.models import Base
 from common.dati_ente import modelli as nb
+from common import gestione as _gestione
 from common.affitti import registro as _affitti
 from common.energia import registro as _energia
 from common.prevenzione_incendi import strategia as _strategia
@@ -319,7 +320,8 @@ MODELLI: dict[str, type] = {
 # Energia (23/12/2026): le tabelle di ogni area (common/energia/registro.py)
 ENERGIA = _energia.tabelle()
 AFFITTI = _affitti.tabelle()  # Affitti (23/12/2026, migrazione 0200)
-REGISTRI = {**ENERGIA, **AFFITTI}  # tabelle con le regole nel registro della loro voce
+GESTIONE = _gestione.tabelle()  # Finanziamenti, Garanzie, Subappalti, Incentivi (31/12/2026)
+REGISTRI = {**ENERGIA, **AFFITTI, **GESTIONE}  # tabelle con le regole nel registro della loro voce
 MODELLI.update({nome: t.modello for nome, t in REGISTRI.items()})
 # Strategia antincendio, adeguamento e SGSA (23/12/2026, migrazione 0190)
 STRATEGIA = _strategia.TABELLE

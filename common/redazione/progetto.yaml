@@ -1,0 +1,220 @@
+# DOCFAP e DIP: tutto ciò che cambia da un tipo d'intervento all'altro (31/12/2026). Si modifica qui, senza toccare il codice.
+# Valori generici, non di un ente: ogni parametro è un'IPOTESI finché chi compila non lo conferma, e nel documento resta «Da verificare».
+# Le soglie di legge sono in progetto.py (NORME) e in common/procedimento/regole.py (SOGLIE).
+
+parametri:            # ipotesi usate se non si risponde (percentuali in numeri: 4 = 4%)
+  tasso: 4            # attualizzazione, reale
+  anni: 20            # durata dell'analisi
+  iva_lavori: 10
+  iva_servizi: 22
+  tecniche: 12        # spese tecniche, % dei lavori
+  imprevisti: 5       # % dei lavori: fra 5 e 10 (allegato I.7, art. 5, comma 2)
+  sicurezza: 3        # costi della sicurezza, % dei lavori: solo nel quadro economico del DIP
+  rischi: 10          # extracosti che con l'appalto restano all'ente, % dei lavori: solo nel confronto con il PPP
+  canone_indicizzato: 0
+  inflazione: 2       # rivaluta solo la quota indicizzata del canone
+variazioni:           # analisi di sensitività
+  tassi: [2, 3, 4, 5, 7]
+  scarto: 20          # ± % su investimento, costi annui e ricavi
+
+tempi:                # mesi delle fasi del DIP, ipotesi da correggere
+  affidamento: 3      # affidamento della progettazione
+  pfte: 4
+  verifica_pfte: 1
+  esecutivo: 4
+  verifica_esecutivo: 1
+  gara: 5
+  collaudo: 6
+
+norme_comuni:
+  - "D.Lgs. 36/2023 (Codice dei contratti pubblici) e allegato I.7"
+  - "D.P.R. 380/2001 (testo unico dell'edilizia)"
+  - "D.Lgs. 81/2008 (salute e sicurezza sul lavoro)"
+  - "D.M. 17/01/2018 (norme tecniche per le costruzioni), per le opere strutturali"
+  - "D.P.R. 503/1996 (barriere architettoniche negli edifici pubblici)"
+
+documenti_comuni:     # dato: la fonte di AURA che li dimostra presenti (vedi progetto.PRESENZE); senza dato si chiede a chi compila
+  - {nome: "Foglio e particelle catastali", dato: catasto, necessario: true}
+  - {nome: "Superfici della sede", dato: superfici, necessario: true}
+  - {nome: "Stralcio dello strumento urbanistico comunale", necessario: true}
+  - {nome: "Carta del potenziale e del rischio archeologico, dove esiste"}
+  - {nome: "Planimetrie dello stato di fatto", dato: planimetrie}
+  - {nome: "Modello BIM dello stato di fatto", dato: bim}
+
+criteri:              # righe della matrice di confronto valutate dal RUP; quelle economiche e i tempi le compila AURA
+  - "Rispondenza alle esigenze e agli obblighi"
+  - "Continuità delle attività durante i lavori"
+  - "Manutenibilità e durata"
+  - "Effetti su ambiente, paesaggio e contesto"
+
+tipi:
+  antincendio:
+    nome: "Adeguamento antincendio"
+    regola: costo      # intervento dovuto: si confronta il costo del ciclo di vita
+    opzione_zero: "Non elimina le difformità rispetto alla regola tecnica e lascia le scadenze di adeguamento da rispettare."
+    obiettivi:
+      - ["Rendere la struttura conforme alla regola tecnica di prevenzione incendi", "Superficie adeguata, % sul totale"]
+      - ["Rispettare le scadenze di adeguamento", "Data della SCIA di ogni fase"]
+      - ["Mantenere le attività in esercizio durante i lavori", "Giorni di chiusura per reparto"]
+    alternative: ["Adeguamento per lotti con le attività in esercizio", "Adeguamento unico con trasferimento temporaneo", "Trasferimento delle attività in un altro edificio"]
+    norme:
+      - "D.P.R. 151/2011 (attività soggette e procedimenti di prevenzione incendi)"
+      - "D.M. 03/08/2015 (Codice di prevenzione incendi)"
+      - "D.M. 18/09/2002 e D.M. 19/03/2015 (strutture sanitarie), in alternativa D.M. 29/03/2021 (regola tecnica verticale V.11)"
+      - "D.M. 01/09/2021 e D.M. 02/09/2021 (controlli e gestione della sicurezza antincendio)"
+      - "D.M. 37/2008 (impianti negli edifici)"
+    requisiti: ["Resistenza al fuoco e compartimentazione", "Vie d'esodo e scale protette", "Rivelazione, allarme ed evacuazione sonora", "Impianti idrici di spegnimento", "Gestione della sicurezza durante i lavori"]
+    documenti:
+      - {nome: "Attività soggette e adeguamento antincendio", dato: antincendio, necessario: true}
+      - {nome: "Progetto antincendio approvato o parere di conformità"}
+      - {nome: "Rilievo delle compartimentazioni e degli impianti antincendio"}
+    domande:
+      - {codice: sp_scadenza_ai, testo: "Entro quale data va presentata la SCIA che questo intervento rende possibile?", tipo: data}
+      - {codice: sp_reparti, testo: "Quali reparti restano in funzione durante i lavori, e dove si spostano gli altri?", tipo: testo_lungo}
+    autorizzazioni: ["Valutazione del progetto e SCIA ai Vigili del fuoco (artt. 3 e 4 del D.P.R. 151/2011), secondo la categoria", "Titolo edilizio, se dovuto"]
+    monitoraggio: "Di norma non serve; controllo delle strutture se si interviene su elementi portanti."
+
+  impianti:
+    nome: "Rinnovo o realizzazione di impianti"
+    regola: costo
+    rinnovo: {percento: 10, anno: 12}
+    opzione_zero: "Mantiene gli impianti esistenti, con i loro consumi, guasti e interventi correttivi."
+    obiettivi:
+      - ["Garantire la continuità e la sicurezza del servizio", "Ore di fermo per anno"]
+      - ["Ridurre consumi e costi di gestione", "kWh e € per anno"]
+      - ["Adeguare gli impianti alle norme vigenti", "Impianti con dichiarazione di conformità, %"]
+    alternative: ["Sostituzione completa", "Riqualificazione parziale con recupero dei componenti validi", "Contratto di prestazione energetica (EPC) o servizio"]
+    norme:
+      - "D.M. 37/2008 (impianti negli edifici)"
+      - "Norma CEI 64-8 e, per i locali medici, sezione 710"
+      - "D.M. 28/10/2025 (requisiti minimi di prestazione energetica, in vigore dal 3 giugno 2026)"
+      - "D.Lgs. 192/2005 (prestazione energetica nell'edilizia)"
+      - "D.P.R. 74/2013 (esercizio e controllo degli impianti termici)"
+    requisiti: ["Prestazioni e ridondanza richieste", "Continuità durante la sostituzione", "Supervisione e misura dei consumi", "Accessibilità per la manutenzione"]
+    documenti:
+      - {nome: "Diagnosi energetica", dato: diagnosi}
+      - {nome: "Elenco degli impianti esistenti con potenze ed età", necessario: true}
+      - {nome: "Autorizzazioni e denunce degli impianti", dato: manutenzione}
+    domande:
+      - {codice: sp_impianti, testo: "Impianti interessati: tipo, potenza, anno di installazione?", tipo: testo_lungo}
+      - {codice: sp_guasti, testo: "Guasti o fermi degli ultimi anni e costo degli interventi correttivi?", tipo: testo_lungo}
+    autorizzazioni: ["Denunce e aggiornamenti dei registri degli impianti (INAIL, emissioni, prevenzione incendi), se cambiano"]
+    monitoraggio: "Misura dei consumi prima e dopo l'intervento."
+
+  ristrutturazione:
+    nome: "Ristrutturazione o nuova costruzione"
+    regola: costo
+    opzione_zero: "Mantiene l'edificio com'è, con le limitazioni attuali e i costi di manutenzione."
+    obiettivi:
+      - ["Adeguare spazi e percorsi alle funzioni previste", "m² per funzione"]
+      - ["Rispettare i requisiti di accreditamento", "Requisiti soddisfatti, %"]
+      - ["Ridurre i costi di esercizio", "€ per m² e per anno"]
+    alternative: ["Ristrutturazione dell'edificio esistente", "Demolizione e ricostruzione", "Recupero di un altro edificio o area già urbanizzata", "Nuova costruzione"]
+    norme:
+      - "D.P.R. 14/01/1997 (requisiti minimi delle strutture sanitarie)"
+      - "D.M. 28/10/2025 (requisiti minimi di prestazione energetica, in vigore dal 3 giugno 2026)"
+      - "D.P.R. 151/2011 (prevenzione incendi)"
+      - "D.M. 37/2008 (impianti negli edifici)"
+    requisiti: ["Dimensioni e dotazioni dei locali per funzione", "Prestazioni energetiche e acustiche", "Accessibilità", "Flessibilità d'uso nel tempo"]
+    documenti:
+      - {nome: "Programma funzionale con le superfici richieste", necessario: true}
+      - {nome: "Rilievo architettonico"}
+      - {nome: "Censimento dei materiali contenenti amianto"}
+    domande:
+      - {codice: sp_funzioni, testo: "Funzioni da insediare e superficie o posti previsti per ciascuna?", tipo: testo_lungo}
+      - {codice: sp_trasferimenti, testo: "Servono trasferimenti provvisori? Dove e per quanto tempo?", tipo: testo_lungo}
+    autorizzazioni: ["Titolo edilizio o approvazione del progetto in conferenza di servizi (art. 38 del D.Lgs. 36/2023)", "Autorizzazione alla realizzazione della struttura sanitaria, se dovuta", "Prevenzione incendi, se l'attività è soggetta"]
+    monitoraggio: "Edifici vicini e falda, se si scava; polveri e rumore verso le attività in esercizio."
+
+  sismica:
+    nome: "Miglioramento o adeguamento sismico"
+    regola: costo
+    opzione_zero: "Lascia il livello di sicurezza sismica attuale, con le limitazioni d'uso eventualmente dichiarate."
+    obiettivi:
+      - ["Aumentare la sicurezza sismica", "Indice di sicurezza (zeta E) prima e dopo"]
+      - ["Garantire la funzione dell'edificio dopo il sisma", "Classe d'uso e stato limite di riferimento"]
+      - ["Limitare l'interruzione delle attività", "Giorni di chiusura"]
+    alternative: ["Interventi locali o di riparazione", "Miglioramento sismico", "Adeguamento sismico", "Demolizione e ricostruzione"]
+    norme:
+      - "D.M. 17/01/2018, capitolo 8 (costruzioni esistenti), e circolare 7/2019"
+      - "O.P.C.M. 3274/2003 (verifiche degli edifici strategici e rilevanti)"
+      - "Artt. 93 e 94 del D.P.R. 380/2001 (denuncia e autorizzazione sismica) e legge regionale"
+    requisiti: ["Livello di conoscenza e fattore di confidenza", "Classe d'uso e vita nominale", "Sicurezza degli elementi non strutturali e degli impianti", "Fasi compatibili con l'attività"]
+    documenti:
+      - {nome: "Verifica di vulnerabilità sismica con indice di sicurezza", necessario: true}
+      - {nome: "Progetto strutturale originario e collaudo statico"}
+      - {nome: "Indagini geologiche e prove sui materiali"}
+    domande:
+      - {codice: sp_indice, testo: "Indice di sicurezza sismica attuale (zeta E) e data della verifica?"}
+      - {codice: sp_indice_atteso, testo: "Indice di sicurezza da raggiungere?"}
+    autorizzazioni: ["Autorizzazione o deposito sismico", "Collaudo statico"]
+    monitoraggio: "Controllo strutturale durante i lavori e, se utile, dopo."
+
+  fotovoltaico:
+    nome: "Impianto fotovoltaico"
+    regola: van        # investimento: conviene se il risparmio supera la spesa
+    rinnovo: {percento: 10, anno: 12}
+    opzione_zero: "Tutta l'energia continua a essere acquistata dalla rete."
+    obiettivi:
+      - ["Produrre energia rinnovabile per i consumi della sede", "Energia autoconsumata, MWh/anno e %"]
+      - ["Ridurre la spesa per l'energia", "€/anno"]
+      - ["Ridurre le emissioni", "t di CO2/anno"]
+    alternative: ["Impianto sulle coperture", "Impianto su pensiline dei parcheggi", "Impianto a terra o in comunità energetica"]
+    norme:
+      - "D.Lgs. 190/2024 (regimi amministrativi degli impianti da fonti rinnovabili)"
+      - "D.Lgs. 199/2021 (fonti rinnovabili e comunità energetiche)"
+      - "Norme CEI 0-16 e CEI 0-21 (connessione alla rete)"
+      - "Linee guida dei Vigili del fuoco prot. 14030 del 01/09/2025 (impianti fotovoltaici)"
+    requisiti: ["Portata delle strutture di appoggio", "Distanze e sezionamento per la sicurezza antincendio", "Connessione alla rete interna", "Accesso per la manutenzione"]
+    documenti:
+      - {nome: "Curve di carico dell'energia prelevata", necessario: true}
+      - {nome: "Verifica statica della copertura o relazione geologica"}
+      - {nome: "Preventivo o adeguamento della connessione"}
+    domande:
+      - {codice: sp_potenza, testo: "Potenza prevista e produzione annua stimata (kWp e MWh/anno), con la fonte?"}
+      - {codice: sp_autoconsumo, testo: "Quota di energia autoconsumata e come è stata stimata?"}
+      - {codice: sp_prezzo, testo: "Prezzo dell'energia usato per calcolare i costi annui, con la data?"}
+    autorizzazioni: ["Regime del D.Lgs. 190/2024: attività libera, procedura semplificata o autorizzazione unica", "Pratica di connessione con il distributore", "Dichiarazioni all'Agenzia delle Dogane, se dovute"]
+    monitoraggio: "Misura di produzione, autoconsumo ed energia immessa."
+
+  cogenerazione:
+    nome: "Cogenerazione o trigenerazione"
+    regola: van
+    rinnovo: {percento: 20, anno: 8}
+    opzione_zero: "Elettricità dalla rete e calore dalle caldaie esistenti."
+    obiettivi:
+      - ["Ridurre la spesa per elettricità e calore", "€/anno"]
+      - ["Risparmiare energia primaria", "Indice PES, % e TEP/anno"]
+      - ["Aumentare la continuità della fornitura", "Quota del carico coperta, %"]
+    alternative: ["Motore a combustione interna", "Microturbina", "Celle a combustibile"]
+    norme:
+      - "D.Lgs. 20/2007 e D.M. 04/08/2011 (cogenerazione ad alto rendimento)"
+      - "D.Lgs. 152/2006, parte quinta (emissioni in atmosfera)"
+      - "D.Lgs. 504/1995 (accise)"
+      - "D.P.R. 151/2011 (prevenzione incendi)"
+      - "Norma CEI 0-16 (connessione alla rete)"
+    requisiti: ["Taglia sul calore davvero utilizzabile", "Limiti di emissione e di rumore", "Integrazione con centrale termica e cabina", "Assistenza completa con disponibilità garantita"]
+    documenti:
+      - {nome: "Diagnosi energetica", dato: diagnosi, necessario: true}
+      - {nome: "Consumi di gas ed elettricità di almeno 12 mesi", necessario: true}
+      - {nome: "Autorizzazione alle emissioni vigente"}
+    domande:
+      - {codice: sp_macchina, testo: "Potenza elettrica e termica, ore di funzionamento e rendimenti previsti, con la fonte?", tipo: testo_lungo}
+      - {codice: sp_calore, testo: "Calore utile minimo estivo della centrale (kW)?"}
+      - {codice: sp_prezzo, testo: "Prezzi di elettricità e gas usati per i costi annui, con la data?"}
+    autorizzazioni: ["Modifica dell'autorizzazione alle emissioni", "Prevenzione incendi", "Officina elettrica: Agenzia delle Dogane", "Qualifica di alto rendimento presso il GSE"]
+    monitoraggio: "Misura di energia elettrica, calore utile, gas ed emissioni."
+
+  altro:
+    nome: "Altro intervento"
+    regola: costo
+    opzione_zero: "Mantiene la situazione attuale con i suoi costi e limiti."
+    obiettivi:
+      - ["Soddisfare le esigenze indicate dal committente", "Da definire con il RUP"]
+    alternative: ["Intervento sull'esistente", "Sostituzione o nuova realizzazione", "Soluzione gestionale o servizio"]
+    norme: []
+    requisiti: ["Requisiti prestazionali da definire"]
+    documenti: []
+    domande: []
+    autorizzazioni: ["Da individuare secondo l'intervento"]
+    monitoraggio: "Da valutare."

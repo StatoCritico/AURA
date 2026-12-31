@@ -232,13 +232,13 @@ class AuraAmministrazione(unittest.TestCase):
         self.assertEqual(len(risposta["voci"]), len(G.VOCI_MENU) - len(G.SEMPRE))
         self.assertEqual(risposta["voci"][0]["chiave"], "patrimonio")  # AURA-Home è di tutti: non si regola
         self.assertEqual([k for k, v in voci.items() if v["principale"] is None],
-                         ["patrimonio", "contratti", "atti", "procedimento", "contabilita", "bim", "affitti", "manutenzione", "prevenzione_incendi", "energia", "archivi",
+                         ["patrimonio", "programmazione", "contratti", "atti", "procedimento", "contabilita", "bim", "affitti", "manutenzione", "prevenzione_incendi", "energia", "archivi",
                           "trasparenza", "strumenti", "amministrazione"])  # fmt: skip
         self.assertEqual((voci["patrimonio.sedi"]["principale"], voci["patrimonio.sedi"]["etichetta"]), ("patrimonio", "Sedi"))
         self.assertEqual([v["etichetta"] for v in voci.values() if v["principale"] == "prevenzione_incendi"],
                          ["Sedi", "Adeguamento", "Attività soggette", "Scadenze", "Documenti VVF", "Elenco DPR 151", "SGSA",
                           "Programma e risorse", "Documento di strategia", "Riferimenti", "Macro"])  # fmt: skip
-        self.assertFalse(any("guida" in k or v["etichetta"] == "Guida" for k, v in voci.items()))
+        self.assertFalse(any(k.split(".")[-1] == "guida" or v["etichetta"] == "Guida" for k, v in voci.items()))
         self.assertTrue(voci["patrimonio.sedi"]["memorizzata"] and not voci["patrimonio"]["memorizzata"])
         gruppi = {g["codice"]: g for g in risposta["gruppi"]}
         self.assertEqual(set(gruppi["ADMIN"]["voci"]), set(G.FOGLIE))

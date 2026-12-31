@@ -156,6 +156,16 @@ configMapGenerator:
       - sql/0233_ambiti_fino_a_99.sql
       - sql/0234_impianti_pratica_inail.sql
       - sql/0235_inail_pratiche_impianti.sql
+      - sql/0240_finanziamenti.sql
+      - sql/0241_garanzie.sql
+      - sql/0242_subappalti.sql
+      - sql/0243_incentivi.sql
+      - sql/0244_scadenzario.sql
+      - sql/0245_tabelle_estrazione.sql
+      - sql/0246_linee_guida.sql
+      - sql/0247_accesso_atti.sql
+      - sql/0248_redazione.sql
+      - sql/0249_controllo_firma.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL
 

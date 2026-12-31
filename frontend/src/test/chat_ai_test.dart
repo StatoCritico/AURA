@@ -279,7 +279,7 @@ void main() {
 
   testWidgets('se lo spazio manca, prima si accorcia il pulsante e poi passa nella barra in alto: i nomi delle schede restano', (tester) async {
     final visti = <String>{};
-    for (var w = 1900.0; w >= 1000; w -= 25) {
+    for (var w = 3000.0; w >= 1000; w -= 25) {
       await _apri(tester, _utente(), misura: Size(w, 900));
       await tester.tap(_nelMenu('Atti'));
       await _attendi(tester);

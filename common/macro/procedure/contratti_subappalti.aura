@@ -1,0 +1,107 @@
+# Contratti → Subappalti: istanze, documenti, somme, controlli.
+
+procedura contratti.subappalti.urgenti
+titolo "Istanze di subappalto a cui rispondere"
+descrizione "Le istanze senza risposta con i giorni rimasti e i documenti che mancano, dalla più urgente."
+pagine contratti.subappalti
+permesso mostra
+durata 1
+
+esegui subappalti.istanze come i
+se vuoto(i.righe)
+  termina "Nessuna istanza da istruire."
+fine
+tabella i.righe titolo "Istanze da istruire" colonne {"Entro": "{{data_it(voce.scadenza)}}", "Giorni": "giorni", "Contratto": "contratto", "Impresa": "impresa", "Importo €": "importo", "Mancano": "manca", "Termine": "esito"}
+mostra i.messaggio
+
+
+procedura contratti.subappalti.nuova_istanza
+titolo "Registra un'istanza di subappalto"
+descrizione "Chiede contratto, impresa, importo e data di arrivo e dice subito entro quando rispondere e quali documenti servono."
+pagine contratti.subappalti
+permesso usa
+durata 3
+
+chiedi codice testo "Codice o CIG del contratto" obbligatorio massimo 60
+scegli tipo "Tipo" da ["Subappalto", "Subaffidamento comunicato", "Subappalto a cascata"] obbligatorio predefinito "Subappalto"
+chiedi impresa testo "Impresa" obbligatorio massimo 200
+chiedi lavorazioni testo "Lavorazioni" massimo 500
+chiedi categoria testo "Categoria" massimo 40 aiuto "Es. OG1, OS28"
+chiedi importo numero "Importo, IVA esclusa, con gli oneri della sicurezza (€)" minimo 0
+chiedi arrivo data "Data di arrivo" obbligatorio predefinito oggi() massimo oggi()
+chiedi protocollo testo "Protocollo" massimo 60
+scegli dimensione "Dimensione dell'impresa" da ["Micro o piccola", "Media", "Grande"]
+conferma "Registro l'istanza di {{impresa}} sul contratto {{codice}}?"
+esegui patrimonio.crea percorso {tabella: "subappalti"} corpo {contratto: codice, tipo: tipo, impresa: impresa, lavorazioni: lavorazioni, categoria: categoria, importo: importo, data_istanza: arrivo, protocollo: protocollo, dimensione: dimensione} come nuova
+se vuoto(nuova.contratto_id)
+  avviso "«{{codice}}» non corrisponde a un contratto di AURA: la riga resta da abbinare."
+fine
+esegui subappalti.documenti percorso {id_: nuova.id} come d
+mostra "{{d.contratto}}. {{d.termine.nota}}"
+se d.termine.scadenza
+  mostra "Rispondere entro il {{data_it(d.termine.scadenza)}}: dopo vale il silenzio-assenso."
+fine
+tabella d.documenti titolo "Documenti da ricevere" colonne {"Documento": "nome", "Serve per": "momento", "Norma": "norma"}
+
+
+procedura contratti.subappalti.documenti
+titolo "Segna i documenti ricevuti"
+descrizione "Scegli il subappalto e spunta i documenti arrivati: AURA dice che cosa manca ancora."
+pagine contratti.subappalti
+permesso usa
+durata 2
+
+esegui patrimonio.voci percorso {tabella: "subappalti"} parametri {limite: 5000} come elenco
+se vuoto(elenco.voci)
+  termina "Il registro è vuoto."
+fine
+scegli riga "Subappalto" da elenco.voci etichetta "{{voce.etichetta}}" obbligatorio
+esegui subappalti.documenti percorso {id_: riga.id} come d
+imposta mancano = filtra(d.documenti, "ricevuto_il", nullo)
+se vuoto(mancano)
+  termina "I documenti ci sono tutti."
+fine
+scegli arrivati "Quali sono arrivati?" da mancano etichetta "{{voce.nome}} ({{voce.momento}})" multiplo obbligatorio
+chiedi giorno data "Ricevuti il" obbligatorio predefinito oggi() massimo oggi()
+per ogni x in arrivati
+  imposta fine_validita = nullo
+  se contiene(x.nome, "DURC")
+    chiedi scade data "{{x.nome}}: scadenza" minimo giorno
+    imposta fine_validita = scade
+  fine
+  esegui subappalti.segna_documento percorso {id_: riga.id} corpo {tipo_id: x.tipo_id, ricevuto_il: giorno, scadenza: fine_validita}
+fine
+mostra "Segnati: {{lunghezza(arrivati)}}. Ne mancano ancora {{lunghezza(mancano) - lunghezza(arrivati)}}."
+
+
+procedura contratti.subappalti.prima_del_pagamento
+titolo "Che cosa manca prima di pagare"
+descrizione "I controlli gravi: documenti mancanti o scaduti e termini passati, contratto per contratto."
+pagine contratti.subappalti, contabilita.certificati
+permesso mostra
+durata 1
+
+esegui subappalti.controlli come c
+imposta gravi = filtra(c.righe, "gravita", "alta")
+se vuoto(gravi)
+  termina "Nessun controllo grave. {{c.messaggio}}"
+fine
+tabella gravi titolo "Da sistemare prima del pagamento" colonne {"Contratto": "contratto", "Impresa": "impresa", "Controllo": "controllo", "Che cosa risulta": "dettaglio"}
+mostra c.messaggio
+
+
+procedura contratti.subappalti.somme
+titolo "Quanto è subappaltato, per contratto e categoria"
+descrizione "Importi autorizzati, quota sul contratto e quota alle piccole e medie imprese, con il foglio Excel."
+pagine contratti.subappalti
+permesso usa
+durata 1
+
+esegui subappalti.somme come s
+se vuoto(s.righe)
+  termina "Nessun subappalto autorizzato."
+fine
+tabella s.righe titolo "Somme" colonne {"Contratto": "contratto", "Voce": "voce", "Importo €": "importo", "Quota %": "quota", "Quota PMI %": "pmi_quota", "Note": "nota"}
+esegui subappalti.somme parametri {formato: "xlsx"} come foglio
+scarica foglio "somme dei subappalti"
+mostra s.messaggio

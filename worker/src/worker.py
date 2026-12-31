@@ -102,6 +102,7 @@ from trasparenza_sito import LavoriTrasparenzaSito  # Trasparenza → Obblighi (
 from modello_ia import ControlloModello  # avviso se il modello interno è fermo (22/12/2026)
 from affitti import LavoriAffitti  # Affitti (23/12/2026)
 from prevenzione_incendi import LavoriPrevenzioneIncendi  # Prev. incendi (21/12/2026)
+from scadenzario import LavoriScadenzario  # AURA-Home, scadenzario unico (31/12/2026)
 from sottoscrizioni import LavoriSottoscrizioni  # Manutenzione, Referenti (25/12/2026)
 from energia import LavoriEnergia  # Energia, convenzioni di fornitura finite (30/12/2026)
 from bim_aggiornamenti import LavoriAggiornamentiBim  # versioni della libreria BIM (24/12/2026)
@@ -114,7 +115,9 @@ from acdat import LavoriAcdat  # collegamenti con ACDat esterni (24/12/2026)
 from specialistica import LavoriSpecialistica
 from common.embedding import crea_embedding
 from assistente import LavoriAssistente
+from documentali import LavoriDocumentali  # tabelle di estrazione, linee guida, controllo prima della firma (31/12/2026)
 from strumenti import LavoriStrumenti
+from garanzie import LavoriGaranzie  # Contratti → Garanzie, esame delle polizze (31/12/2026)
 from trasparenza import LavoriTrasparenza
 from ricerca_documenti import LavoriRicercaDocumenti  # A2: testi dei documenti per la ricerca
 
@@ -174,15 +177,19 @@ class Worker:
         self._in_scansione: set[str] = set()
         self.trasparenza = LavoriTrasparenza(sessionmaker, llm, documenti, settings, rag_http)
         self.assistente = LavoriAssistente(sessionmaker, llm, rag_http, settings)
+        self.documentali = LavoriDocumentali(sessionmaker, settings, llm, documenti, rag_http, normattiva)
         # un'azione dell'assistente alla volta, indipendente dalle verifiche
         self._in_lavorazione_assistente = asyncio.Lock()
         self.strumenti = LavoriStrumenti(sessionmaker, documenti, settings, rag_http)
         self._in_lavorazione_strumenti = asyncio.Lock()
+        # Garanzie (31/12/2026): esame di polizze e fideiussioni, sulla stessa coda «strumenti»
+        self.garanzie = LavoriGaranzie(sessionmaker, llm, settings, rag_http)
         # Archivi (AURA): aggiornamento immediato delle fonti, censimento MEF
         self.archivi = LavoriArchivi(sessionmaker)
         # Archivi → Webhook (AURA): RUP dei contratti verso Bitrix24, stessa coda «archivi»
         self.webhook = LavoriWebhook(sessionmaker, settings)
         self.contorni = LavoriContorni(sessionmaker, settings, getattr(self.webhook, "sessionmaker_dati", None))
+        self.garanzie.sessionmaker_dati = getattr(self.contorni, "sessionmaker_dati", None) or sessionmaker
         # Patrimonio → Identifica (18/12/2026): codici Belfiore dei comuni dall'elenco dell'ISTAT, ogni 7 giorni
         self.belfiore = LavoriBelfiore(settings)
         # SISEPS (19/12/2026): controllo notturno e copia di posti letto e degenze per il server MCP mcp-siseps
@@ -205,6 +212,9 @@ class Worker:
         self.affitti = LavoriAffitti(sessionmaker, settings, getattr(self.contorni, "sessionmaker_dati", None))
         # Trasparenza (22/12/2026): controllo delle pagine degli obblighi di pubblicazione ed e-mail del lunedì
         self.trasparenza_sito = LavoriTrasparenzaSito(sessionmaker, settings, getattr(self.contorni, "sessionmaker_dati", None))
+        # Scadenzario unico (31/12/2026): e-mail del lunedì al posto delle tre qui sopra e solleciti, solo se accesi dall'amministratore
+        self.scadenzario = LavoriScadenzario(sessionmaker, settings, getattr(self.contorni, "sessionmaker_dati", None),
+                                             moduli=(self.prevenzione, self.affitti, self.trasparenza_sito))  # fmt: skip
         # Modello di IA interno (22/12/2026): e-mail agli amministratori se non risponde da più di 60 minuti
         self.modello_ia = ControlloModello(sessionmaker, llm, settings)
         # BIM (24/12/2026): ogni notte le versioni della libreria, e-mail il lunedì se ce n'è una nuova
@@ -392,6 +402,8 @@ class Worker:
 
     async def gestisci_assistente(self, dati: dict[str, Any]) -> None:
         """Azione dell'assistente sui documenti (Riassumi, Confronta, Estrai)."""
+        if "documentale" in dati:
+            return await self._gestisci_documentale(dati)
         lavoro_id = dati["lavoro_id"]
         async with self._in_lavorazione_assistente:
             if not await self.assistente.prendi_in_carico(lavoro_id):
@@ -408,8 +420,35 @@ class Worker:
             self._ritardati.add(task)
             task.add_done_callback(self._ritardati.discard)
 
+    async def _gestisci_documentale(self, dati: dict[str, Any]) -> None:
+        """Un passo di una tabella, di una linea guida o di un controllo prima della firma (documentali.py); il resto torna in coda."""
+        async with self._in_lavorazione_assistente:
+            battito = asyncio.create_task(self._battito_continuo())
+            try:
+                attesa = await self.documentali.gestisci(dati)
+            finally:
+                battito.cancel()
+        if attesa == 0:
+            await self.coda.pubblica(coda.ASSISTENTE, dati)
+        elif attesa is not None:
+            task = asyncio.create_task(self._ripubblica_documentale(dati, attesa))
+            self._ritardati.add(task)
+            task.add_done_callback(self._ritardati.discard)
+
+    async def _ripubblica_documentale(self, dati: dict[str, Any], attesa: int) -> None:
+        await asyncio.sleep(attesa)
+        await self.coda.pubblica(coda.ASSISTENTE, dati)
+
     async def gestisci_strumento(self, dati: dict[str, Any]) -> None:
-        """Lavoro degli strumenti (PDF da rendere modificabile), uno alla volta."""
+        """Lavoro degli strumenti (PDF da rendere modificabile), uno alla volta; {"esame_garanzia_id"}: esame di una polizza."""
+        if "esame_garanzia_id" in dati:
+            async with self._in_lavorazione_strumenti:
+                battito = asyncio.create_task(self._battito_continuo())
+                try:
+                    await self.garanzie.elabora(dati["esame_garanzia_id"])
+                finally:
+                    battito.cancel()
+            return
         lavoro_id = dati["lavoro_id"]
         async with self._in_lavorazione_strumenti:
             if not await self.strumenti.prendi_in_carico(lavoro_id):
@@ -635,9 +674,17 @@ class Worker:
             if self._da_reinviare(f"assistente:{lavoro_id}", adesso, attesa):
                 await self.coda.pubblica(coda.ASSISTENTE, {"lavoro_id": lavoro_id})
                 reinviati += 1
+        for dati in await self.documentali.fermi(attesa):
+            if self._da_reinviare(f"{dati['documentale']}:{dati['id']}", adesso, attesa):
+                await self.coda.pubblica(coda.ASSISTENTE, dati)
+                reinviati += 1
         for lavoro_id in await self.strumenti.fermi(attesa):
             if self._da_reinviare(f"strumenti:{lavoro_id}", adesso, attesa):
                 await self.coda.pubblica(coda.STRUMENTI, {"lavoro_id": lavoro_id})
+                reinviati += 1
+        for esame_id in await self.garanzie.fermi(attesa):
+            if self._da_reinviare(f"garanzie:{esame_id}", adesso, attesa):
+                await self.coda.pubblica(coda.STRUMENTI, {"esame_garanzia_id": esame_id})
                 reinviati += 1
         return reinviati
 
@@ -686,6 +733,10 @@ class Worker:
             await self.trasparenza_sito.manutenzione()
         except Exception:
             log.exception("Errore nel controllo degli obblighi di pubblicazione")
+        try:
+            await self.scadenzario.controlla()
+        except Exception:
+            log.exception("Errore nell'e-mail dello scadenzario")
         try:
             if self.contorni.controlla():
                 log.info("Contorni catastali: avviato il giro notturno")

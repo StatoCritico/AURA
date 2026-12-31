@@ -3,6 +3,10 @@ succede) e le altre scritture la cui rotta ha una descrizione da programmatore. 
 campo delicato scrivono davvero e chiedono conferma; senza sono un'anteprima. Un'operazione senza frase usa il nome o la descrizione della rotta."""
 
 NOMI: dict[str, str] = dict(riga.split(" ", 1) for riga in """
+accesso_atti.elimina Elimina la richiesta di accesso con le sue bozze e copie oscurate
+accesso_atti.elimina_lettera Elimina la bozza di una lettera di accesso agli atti
+accesso_atti.togli_controinteressato Toglie un controinteressato dalla richiesta di accesso
+accesso_atti.togli_documento Toglie un documento dalla richiesta di accesso (l'originale resta)
 acdat.annulla_operazione Annulla un'operazione con l'ACDat
 acdat.azione_documento Cambia che cosa fare di un documento dell'ACDat
 acdat.conferma_invio Invia all'ACDat esterno ciò che era nell'anteprima
@@ -138,6 +142,7 @@ editor.pubblica Pubblica la bozza: diventa la versione in uso
 editor.riattiva Rimette in uso l'ultima versione
 editor.sblocca Prende in carico la bozza di un altro utente
 editor.scarta_bozza Scarta la bozza del modello
+cruscotto.salva_soglie Cambia le soglie dei semafori del cruscotto, per tutti
 energia_collegamenti.impostazioni_scrivi Cambia le fonti che prevalgono per i dati di energia
 energia_impianti.cancella_geometria Toglie il disegno dell'impianto dalla mappa
 energia_portali.lavori_crea Avvia lo scarico delle curve dal portale del distributore
@@ -151,6 +156,12 @@ ente.elimina_rag Elimina il collegamento al RAG
 ente.elimina_struttura Elimina la struttura organizzativa
 ente.importa_strutture Confronta il foglio con le strutture di AURA
 ente.prova_posta Invia un'e-mail di prova
+finanziamenti.assegna_fonte Sceglie il finanziamento delle fatture indicate
+finanziamenti.importa_antincendio Crea i finanziamenti scelti da Prev. incendi, con le quote dei contratti
+incentivi.aggiungi_proposte Aggiunge al gruppo di lavoro le persone proposte
+incentivi.crea_fondi Crea il fondo incentivi dei contratti scelti
+incentivi.crea_prospetto Prepara il prospetto di liquidazione degli incentivi scelti
+incentivi.valori_di_prova Scrive le regole di prova degli incentivi, da sostituire con il regolamento
 gruppi.aggiorna_percorsi Cambia le cartelle dell'archivio
 gruppi.crea_cartelle Crea nell'archivio le cartelle che mancano
 gruppi.imposta_email_destinatari Cambia chi riceve questo tipo di e-mail
@@ -189,7 +200,13 @@ performance.scarta_proposta Scarta la proposta
 procedimento.scollega Toglie un collegamento dal procedimento
 procedimento.togli_voce Toglie una voce economica dal procedimento
 procedimento_prezzi.elimina Elimina l'adeguamento dei prezzi
+redazione.archivia Salva la relazione nella cartella della fase del contratto
+redazione.crea_atto Crea la bozza di un atto dalla relazione
+redazione.elimina Toglie la relazione dall'elenco (i file archiviati restano)
+redazione.ripristina Torna a una versione precedente della relazione
 ricerche.gestisci_gruppo Segna gestite tutte le ricerche del gruppo
+scadenzario.chiudi Chiude la scadenza scritta a mano
+scadenzario.salva_impostazioni Accende o spegne l'e-mail unica del lunedì e i solleciti, per tutti
 siseps.conferma Conferma o cambia l'abbinamento della struttura SISEPS
 siseps.salva_impostazioni Salva le impostazioni SISEPS
 siseps.togli Toglie l'abbinamento della struttura SISEPS
@@ -214,7 +231,15 @@ acdat.allinea Aggiorna segnalazioni e documenti dall'ACDat (solo in entrata)
 acdat.anteprima_documenti Prepara l'anteprima dei documenti da mandare all'ACDat
 acdat.anteprima_segnalazioni Prepara l'anteprima delle segnalazioni da mandare all'ACDat
 acdat.verifica_collegamento Prova il collegamento con l'ACDat
+accesso_atti.cerca_dati Propone i dati personali da coprire in una pagina
+accesso_atti.crea Registra una richiesta di accesso agli atti
+accesso_atti.crea_lettere Prepara la bozza della lettera, senza inviarla
+accesso_atti.inizia_oscuramento Legge le pagine del documento da oscurare
+accesso_atti.modifica Salva i dati della richiesta di accesso
+accesso_atti.modifica_lettera Corregge la bozza della lettera
 affitti.aggiorna_foi Chiede l'aggiornamento dell'indice FOI
+subappalti.crea_lettera Prepara la bozza di integrazione, autorizzazione o diniego del subappalto
+subappalti.segna_documento Segna un documento ricevuto per il subappalto
 affitti.crea_documento Crea il documento dal modello, con i dati già compilati
 affitti.scegli_intestazione Sceglie la struttura che intesta i documenti degli affitti
 anac.aggiorna_ora Aggiorna adesso i dati dell'ANAC
@@ -372,6 +397,11 @@ protocollo.prova Prova il collegamento con il protocollo
 relazioni.esporta Prepara il documento della relazione
 relazioni.testo Prepara il testo di una sezione della relazione
 ricerche.gestisci_feedback Segna gestita la segnalazione
+scadenzario.assegna Scrive responsabile e sostituto della scadenza
+scadenzario.modifica Modifica una scadenza scritta a mano
+scadenzario.nuova Aggiunge una scadenza scritta a mano
+scadenzario.riapri Riapre una scadenza scritta a mano
+scadenzario.rinvia Rinvia il promemoria della scadenza (la data di legge resta)
 siseps.abbina Abbina la struttura SISEPS alla sede
 siseps.aggiorna_ora Aggiorna adesso i dati SISEPS
 siseps.proponi Cerca gli abbinamenti fra strutture SISEPS e sedi
@@ -386,6 +416,33 @@ trasparenza_sito.modifica Modifica un obbligo di pubblicazione
 verifiche.richiedi Avvia il controllo dell'atto
 webhook.avvia_giro Prepara l'anteprima delle modifiche da mandare a Bitrix24
 webhook.prova Prova il collegamento con Bitrix24
+controllo_firma.avvia Avvia il controllo dell'atto prima della firma
+controllo_firma.avvia_file Avvia il controllo del file prima della firma
+controllo_firma.elimina Elimina il controllo e il file caricato
+linee_guida.annulla_revisione Ferma il controllo del documento
+linee_guida.controlla_documento Controlla il documento con la linea guida
+linee_guida.crea Crea una linea guida vuota
+linee_guida.crea_da_documento Propone le regole da un documento dell'ufficio
+linee_guida.elimina Elimina la linea guida con le sue versioni
+linee_guida.elimina_revisione Elimina il controllo e il file caricato
+linee_guida.modifica Cambia le regole: la linea guida torna in bozza
+linee_guida.modifica_esito Cambia il testo proposto o scarta la proposta
+linee_guida.riprendi_revisione Riprende il controllo del documento
+linee_guida.riprendi_versione Riporta le regole a una versione approvata, in bozza
+tabelle_estrazione.aggiungi_documenti Aggiunge documenti alla tabella
+tabelle_estrazione.annulla Ferma il riempimento della tabella
+tabelle_estrazione.avvia Riempie le celle della tabella
+tabelle_estrazione.carica_file Carica i file nella tabella
+tabelle_estrazione.correggi_cella Corregge o conferma il valore di una cella
+tabelle_estrazione.crea Crea la tabella di estrazione
+tabelle_estrazione.elimina Elimina la tabella con le risposte e i file caricati
+tabelle_estrazione.elimina_modello Elimina il modello di colonne
+tabelle_estrazione.modifica Cambia le domande: le colonne cambiate si riempiono di nuovo
+tabelle_estrazione.rifai Riempie di nuovo una cella o una colonna
+tabelle_estrazione.salva_modello Salva le domande come modello
+tabelle_estrazione.togli_documento Toglie il documento dalla tabella, con le sue risposte
+garanzie.elimina_esame Elimina l'esame della polizza, con il file caricato
+garanzie.registra_esame Scrive nel registro delle garanzie i dati della polizza esaminata
 """.strip().splitlines())  # fmt: skip
 
 SE_SCRIVE: dict[str, str] = dict(riga.split(" ", 1) for riga in """

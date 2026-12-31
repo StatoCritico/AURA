@@ -94,6 +94,15 @@ jobs:
           python test_bim_ontologia_api.py
           python test_acdat_api.py
           python test_macro_api.py
+          python test_accesso_atti_api.py
+          python test_controllo_firma_api.py
+          python test_finanziamenti_incentivi_api.py
+          python test_garanzie_api.py
+          python test_linee_guida_api.py
+          python test_redazione_api.py
+          python test_scadenzario_api.py
+          python test_subappalti_api.py
+          python test_tabelle_estrazione_api.py
       - name: Test del worker
         working-directory: worker/tests
         run: |
@@ -111,6 +120,8 @@ jobs:
           python test_prezzari_fonti.py
           python test_corrispondenza_worker.py
           python test_contabilita_worker.py
+          python test_documentali_worker.py
+          python test_scadenzario_worker.py
       - name: Test di normattiva-sync
         working-directory: normattiva-sync/tests
         run: python test_avvisi_sync.py

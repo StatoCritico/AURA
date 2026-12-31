@@ -27,6 +27,8 @@ class PaginaAperta {
   /// (`amministrazione.percorsi`, anche dentro il gruppo Configurazione); un gruppo che non è una voce resta come
   /// sottoscheda (`amministrazione#Organizzazione#Dati strutture`) solo se dentro non c'è una voce.
   factory PaginaAperta.da(String principale, List<PassoPagina> passi) {
+    // la prima scheda di AURA-Home è la voce stessa
+    if (principale == 'home' && passi.length == 1 && passi.first.etichetta == 'Home') return PaginaAperta.da(principale, const []);
     var base = principale;
     final gruppo = <String>[];
     var famiglia = const <String>[]; // il gruppo che contiene la voce trovata (Configurazione di Amministrazione)

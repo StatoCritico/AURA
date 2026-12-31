@@ -10,6 +10,7 @@ import 'collegamento.dart';
 import 'computi.dart';
 import 'comune.dart';
 import 'fatture.dart';
+import 'incentivi.dart';
 import 'liquidazione.dart';
 import 'prezzari.dart';
 import 'riepilogo.dart';
@@ -29,6 +30,7 @@ class ContabilitaPage extends StatefulWidget {
     (Icons.trending_up, 'Revisione prezzi', PrezziPagina()),
     (Icons.menu_book_outlined, 'Prezzari', PrezzariPagina()),
     (Icons.cable_outlined, 'Gestionale contabile', CollegamentoContabilePagina()),
+    (Icons.groups_outlined, 'Incentivi tecnici', IncentiviPagina()),
   ];
 
   @override

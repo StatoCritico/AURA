@@ -191,10 +191,11 @@ class PercorsoAura extends ChangeNotifier {
   /// L'indirizzo della pagina a video, senza il nome del server.
   String get percorso {
     final voce = _voce;
-    if (voce == null || voce == 'home') return '/';
+    if (voce == null) return '/';
     final viste = <TabController>{};
     final barre = [for (final b in [..._barre]..sort((a, b) => a.profondita - b.profondita)) if (viste.add(b.controller)) b];
     final pezzi = [for (final b in barre) if (b.controller.index < b.pezzi.length) b.pezzi[b.controller.index]];
+    if (voce == 'home' && (pezzi.isEmpty || pezzi.first == voce)) return '/'; // la scheda «Home» è la radice
     final aperte = [for (final a in _apritori) if (a.aperta != null) a]..sort((a, b) => a.profondita - b.profondita);
     return '${Arrivo.radice}${[pezzoPercorso(voce), ...pezzi].join('/')}${aperte.isEmpty ? '' : '?id=${aperte.first.aperta}'}';
   }

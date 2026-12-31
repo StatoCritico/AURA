@@ -178,7 +178,7 @@ mostra "CUP {{codice}} collegato a {{fatti}} contratti."
 procedura contratti.cig.controllo
 titolo "Controlla tutti i CIG"
 descrizione "Trova i CIG con il codice di controllo che non torna e i contratti affidati che non ne hanno uno."
-pagine "contratti.contratti#CIG e CUP", contratti.contratti
+pagine "contratti.contratti#CIG e CUP"
 permesso mostra
 durata 1
 

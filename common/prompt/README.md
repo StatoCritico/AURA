@@ -36,6 +36,9 @@ senza toccare il codice: le modifiche valgono al riavvio di API e worker.
 | `azione_estrai.md` | tabella finale degli elementi estratti, senza duplicati | `elementi`, `istruzioni` |
 | `relazione_sistema.md` | prompt di sistema della scrittura di una sezione di relazione (RPCT, PIAO, performance) solo dai dati forniti | — |
 | `relazione_utente.md` | messaggio con l'ente, la relazione, la sezione e i suoi dati (JSON) | `ente`, `relazione`, `sezione`, `dati` |
+| `guidata_sistema.md` | prompt di sistema delle relazioni guidate (AURA, `common/redazione`): una sezione per volta, solo dai dati | — |
+| `guidata_sezione.md` | messaggio con le istruzioni della sezione, i dati, le sezioni precedenti e le indicazioni di chi scrive | `documento`, `sezione`, `istruzioni`, `dati`, `precedenti`, `indicazioni` |
+| `guidata_quesito.md` | quesito di un parere da riscrivere, con le domande sui fatti | `quesito`, `fatti` |
 | `importazione_sistema.md` | prompt di sistema dell'importazione di dati da un documento (PIAO, PTPCT), una parte alla volta | — |
 | `importazione_obiettivi.md` | obiettivi di performance di una parte del PIAO o del Piano della performance | `testo` |
 | `valutazione_sistema.md` | prompt di sistema della valutazione del rischio suggerita (anticorruzione) | — |
@@ -55,8 +58,17 @@ senza toccare il codice: le modifiche valgono al riavvio di API e worker.
 | `motivazione_utente.md` | messaggio con dati del modulo, appunti del RUP e testo dei preventivi, tra `<<<` e `>>>` | `dati`, `appunti`, `preventivo` |
 | `fattura_sistema.md` | AURA: prompt di sistema della lettura di una fattura in PDF (common/contabilita/fattura_pdf.py): solo valori scritti nel testo, che AURA ricontrolla; solo con il modello interno | — |
 | `fattura_utente.md` | messaggio con il testo del PDF, IBAN mascherati, tra `<<<` e `>>>` | `testo` |
+| `garanzia_sistema.md` | AURA: prompt di sistema dell'esame di polizze e fideiussioni: una domanda per volta, con la frase copiata e la pagina; solo con il modello interno | — |
+| `garanzia_utente.md` | messaggio con la domanda e i brani della garanzia | `domanda`, `testo` |
 | `computo_sistema.md` | AURA: prompt di sistema della scomposizione di un intervento nelle lavorazioni da cercare nel prezzario (common/contabilita/computo_bozza.py): mai codici, prezzi o quantità | — |
 | `computo_utente.md` | AURA: messaggio con l'intervento descritto dal tecnico, tra `<<<` e `>>>` | `massimo`, `intervento` |
+| `tabelle_sistema.md` | AURA: prompt di sistema delle tabelle di estrazione (common/tabelle_estrazione): una domanda, la risposta copiata con la sua frase | nessuno |
+| `tabelle_utente.md` | messaggio con la domanda e i brani del documento, tra `<<<` e `>>>` | `domanda`, `istruzione`, `testo` |
+| `linee_sistema.md` | AURA: prompt di sistema delle linee guida di revisione (common/linee_guida) | nessuno |
+| `linee_regole.md` | messaggio con un pezzo del documento da cui ricavare le regole, tra `<<<` e `>>>` | `parte`, `massimo`, `testo` |
+| `linee_controllo.md` | messaggio con una regola e il documento da controllare, tra `<<<` e `>>>` | `tema`, `posizione`, `accettabile`, `inaccettabile`, `testo` |
+| `controllofirma_sistema.md` | AURA: prompt di sistema del confronto fra premesse e dispositivo (common/controllo_firma) | nessuno |
+| `controllofirma_utente.md` | messaggio con le due parti dell'atto, tra `<<<` e `>>>` | `premesse`, `dispositivo` |
 
 ## Testo esterno e istruzioni ostili
 

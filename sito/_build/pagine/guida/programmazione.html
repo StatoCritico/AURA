@@ -1,0 +1,35 @@
+<!--meta
+titolo: Programmazione
+descrizione: Guida di Programmazione: cruscotto della direzione con i semafori dei contratti, registro dei finanziamenti con quote, scadenze e rendicontazione.
+lead: Come vanno i contratti, in una pagina, e da dove vengono i soldi.
+-->
+<h2 id="panoramica">A cosa serve</h2>
+<p class="chi">Chi la vede: il permesso è scheda per scheda, in <a href="@/guida/amministrazione.html#gruppi">Amministrazione → Organizzazione → Gruppi</a>. All'arrivo della voce ogni gruppo ha il permesso che aveva sulla scheda Contratti.</p>
+<p>Le due schede leggono contratti, SAL, certificati e fatture già in AURA: nessuna cifra si riscrive a mano e nessun importo viene da un modello di intelligenza artificiale.</p>
+
+<h2 id="cruscotto">Cruscotto</h2>
+<p>In alto: importo totale, contabilizzato, pagato, contratti in ritardo. Sotto, tutti i contratti con tre semafori, i peggiori per primi, e il motivo scritto in parole.</p>
+<ul>
+<li><strong>Tempi</strong>: rosso se la fine è passata senza ultimazione, giallo se è vicina o il contratto è sospeso.</li>
+<li><strong>Costi</strong>: giallo e rosso quando le modifiche superano le soglie. Il rosso chiede di verificare, non dice che la modifica è irregolare.</li>
+<li><strong>Documenti</strong>: CIG, RUP e determina mancanti, garanzie e subappalti non in ordine.</li>
+<li><strong>Non valutabile</strong>: se mancano i dati AURA lo scrive. Non diventa mai verde.</li>
+</ul>
+<p>Si filtra per ambito, sede, RUP, finanziamento, categoria, fase e colore. Con <span class="perm usa">Usa</span> si scaricano la tabella e una pagina PDF per la riunione. Le soglie le cambia l'amministratore.</p>
+
+<h2 id="finanziamenti">Finanziamenti</h2>
+<p>Un finanziamento può coprire più contratti e un contratto può avere più fonti.</p>
+<ol class="passi">
+<li>In <strong>Fonti</strong> scrivi o importa da Excel i finanziamenti: atto, importo assegnato, CUP, responsabile.</li>
+<li>In <strong>Quote</strong> dividi la fonte fra i contratti. Nel foglio basta il codice del contratto o il CIG.</li>
+<li>In <strong>Scadenze</strong> e <strong>Documenti</strong> aggiungi i termini di impegno, spesa e rendicontazione e ciò che va consegnato.</li>
+<li><strong>Quadro</strong> mostra assegnato, impegnato, liquidato, pagato e residuo; <strong>Avvisi</strong> che cosa non torna.</li>
+<li><strong>Rendicontazione</strong> prepara l'elenco di atti, SAL, fatture e mandati con «c'è» o «manca».</li>
+</ol>
+<p>Se un contratto ha più fonti, la fonte di ogni fattura si sceglie in <strong>Fatture</strong>: per ora una fattura ha una sola fonte. I finanziamenti antincendio si copiano da <a href="@/guida/prevenzione_incendi.html">Prevenzione incendi</a>, che resta com'è.</p>
+
+<h2 id="vedi-anche">Vedi anche</h2>
+<ul>
+<li><a href="@/guida/contabilita.html#riepilogo">Contabilità → Riepilogo</a>, da cui vengono le cifre</li>
+<li><a href="@/guida/home.html#scadenzario">AURA-Home → Scadenzario</a></li>
+</ul>

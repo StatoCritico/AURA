@@ -13,7 +13,26 @@
    ],
    "stato": "attiva",
    "fonte": "frontend/src/lib/ui/home_page.dart, ui/home_shell.dart",
-   "schede": []
+   "schede": [
+    {
+     "chiave": "scadenzario",
+     "etichetta": "Scadenzario",
+     "permesso": "home",
+     "icona_material": "event",
+     "descrizione": "Tutte le scadenze di AURA in un elenco solo o in un calendario: ognuno vede quelle delle sue schede.",
+     "chi": "Tutti; ogni riga chiede il permesso sulla scheda da cui viene.",
+     "comandi": [
+      "Rinvia",
+      "Assegna",
+      "Aggiungi una scadenza",
+      "Scarica"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [],
+     "fonte": "frontend/src/lib/ui/scadenzario.dart"
+    }
+   ]
   },
   {
    "chiave": "patrimonio",
@@ -251,6 +270,51 @@
    ]
   },
   {
+   "chiave": "programmazione",
+   "etichetta": "Programmazione",
+   "icona": "account_balance",
+   "descrizione": "Uno sguardo d'insieme sui contratti per la direzione e il registro dei finanziamenti, con quote, scadenze e rendicontazione.",
+   "fonte": "frontend/src/lib/ui/programmazione_page.dart",
+   "schede": [
+    {
+     "chiave": "cruscotto",
+     "etichetta": "Cruscotto",
+     "permesso": "programmazione.cruscotto",
+     "icona_material": "dashboard",
+     "descrizione": "Come vanno tutti i contratti: importo totale, contabilizzato, pagato, in ritardo e tre semafori (tempi, costi, documenti) con il motivo.",
+     "chi": "Come la scheda Contratti, finché l'amministratore non cambia i Gruppi.",
+     "comandi": [
+      "filtri",
+      "Scarica la tabella",
+      "Pagina per la riunione (PDF)",
+      "Soglie (amministratore)"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [],
+     "fonte": "frontend/src/lib/ui/programmazione/cruscotto.dart"
+    },
+    {
+     "chiave": "finanziamenti",
+     "etichetta": "Finanziamenti",
+     "permesso": "programmazione.finanziamenti",
+     "icona_material": "account_balance",
+     "descrizione": "Fonti, quote sui contratti, scadenze e documenti da rendicontare; impegnato, liquidato e pagato letti da contratti e fatture.",
+     "chi": "Come la scheda Contratti, finché l'amministratore non cambia i Gruppi.",
+     "comandi": [
+      "Importa da Excel",
+      "Scarica",
+      "scelta della fonte di una fattura",
+      "Rendicontazione"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [],
+     "fonte": "frontend/src/lib/ui/programmazione/finanziamenti.dart"
+    }
+   ]
+  },
+  {
    "chiave": "contratti",
    "etichetta": "Contratti",
    "icona": "handshake",
@@ -382,6 +446,92 @@
        "descrizione": "Finestra Proposte di AURA, Cerca e Per settore sull'Archivio dei contratti collettivi del CNEL."
       }
      ]
+    },
+    {
+     "chiave": "garanzie",
+     "etichetta": "Garanzie e polizze",
+     "permesso": "contratti.garanzie",
+     "icona_material": "verified_user",
+     "descrizione": "Registro delle garanzie, importo dovuto e svincolo con formula e norma, controlli ed esame delle polizze.",
+     "chi": "Come la scheda Contratti, finché l'amministratore non cambia i Gruppi.",
+     "comandi": [
+      "Importa da Excel",
+      "Esamina una polizza",
+      "Svincolo",
+      "Integrazione"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "registro",
+       "etichetta": "Registro",
+       "descrizione": "Le garanzie dei contratti, in una griglia."
+      },
+      {
+       "chiave": "calcoli",
+       "etichetta": "Calcoli",
+       "descrizione": "Importo dovuto e svincolo, con formula e norma."
+      },
+      {
+       "chiave": "controlli",
+       "etichetta": "Controlli",
+       "descrizione": "Importi insufficienti, scadenze, garanzie mancanti."
+      },
+      {
+       "chiave": "esame",
+       "etichetta": "Esame delle polizze",
+       "descrizione": "Lettura di una polizza clausola per clausola."
+      }
+     ],
+     "fonte": "frontend/src/lib/ui/contratti/garanzie.dart"
+    },
+    {
+     "chiave": "subappalti",
+     "etichetta": "Subappalti",
+     "permesso": "contratti.subappalti",
+     "icona_material": "groups",
+     "descrizione": "Istanze di subappalto e subaffidamenti: termini, documenti, somme, controlli e lettere.",
+     "chi": "Come la scheda Contratti, finché l'amministratore non cambia i Gruppi.",
+     "comandi": [
+      "Importa da Excel",
+      "Documenti e lettere"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "registro",
+       "etichetta": "Registro",
+       "descrizione": "Subappalti e subaffidamenti."
+      },
+      {
+       "chiave": "istanze",
+       "etichetta": "Istanze",
+       "descrizione": "Termine e giorni rimasti."
+      },
+      {
+       "chiave": "documenti",
+       "etichetta": "Documenti",
+       "descrizione": "Documenti ricevuti per istanza."
+      },
+      {
+       "chiave": "somme",
+       "etichetta": "Somme",
+       "descrizione": "Totali per contratto e categoria."
+      },
+      {
+       "chiave": "controlli",
+       "etichetta": "Controlli",
+       "descrizione": "Che cosa manca o non torna."
+      },
+      {
+       "chiave": "elenco-documenti",
+       "etichetta": "Elenco documenti",
+       "descrizione": "I documenti che l'ufficio chiede."
+      }
+     ],
+     "fonte": "frontend/src/lib/ui/contratti/subappalti.dart"
     },
     {
      "chiave": "tipi",
@@ -664,6 +814,60 @@
      ]
     },
     {
+     "chiave": "tabelle",
+     "etichetta": "Tabelle",
+     "permesso": "atti.tabelle",
+     "icona_material": "table_view",
+     "descrizione": "Le stesse domande a molti documenti: una riga per documento, una colonna per domanda, ogni risposta con frase e pagina.",
+     "chi": "Come la scheda I miei atti, finché l'amministratore non cambia i Gruppi.",
+     "comandi": [
+      "Nuova tabella",
+      "Scarica in Excel",
+      "Per Garanzie",
+      "Per Subappalti"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [],
+     "fonte": "frontend/src/lib/ui/atti/tabelle_estrazione.dart"
+    },
+    {
+     "chiave": "linee-guida",
+     "etichetta": "Linee guida",
+     "permesso": "atti.linee_guida",
+     "icona_material": "rule",
+     "descrizione": "Le regole dell'ufficio con cui controllare un documento ricevuto; proposte come revisioni di Word.",
+     "chi": "Come la scheda I miei atti, finché l'amministratore non cambia i Gruppi.",
+     "comandi": [
+      "Nuova linea guida",
+      "Approva",
+      "Controlla un documento"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [],
+     "fonte": "frontend/src/lib/ui/atti/linee_guida.dart"
+    },
+    {
+     "chiave": "relazioni",
+     "etichetta": "Relazioni",
+     "permesso": "atti.relazioni",
+     "icona_material": "article",
+     "descrizione": "Relazioni guidate: relazione del RUP, istruttoria di variante, parere, DOCFAP, DIP, dossier dell'immobile.",
+     "chi": "Come la scheda I miei atti, finché l'amministratore non cambia i Gruppi.",
+     "comandi": [
+      "Nuova relazione",
+      "Riscrivi una sezione",
+      "Scarica",
+      "Archivia",
+      "Foglio di calcolo"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [],
+     "fonte": "frontend/src/lib/ui/atti/relazioni_guidate.dart"
+    },
+    {
      "chiave": "controllo",
      "etichetta": "Controllo atti",
      "permesso": "atti.controllo",
@@ -681,6 +885,23 @@
      "stato": "attiva",
      "in_arrivo": false,
      "sottoschede": []
+    },
+    {
+     "chiave": "accesso",
+     "etichetta": "Accesso agli atti",
+     "permesso": "atti.accesso",
+     "icona_material": "folder_shared",
+     "descrizione": "Registro delle richieste di accesso, termini, controinteressati, copie oscurate e bozze delle risposte.",
+     "chi": "I gruppi Amministrativi e RUP, finché l'amministratore non cambia i Gruppi: contiene i dati dei richiedenti.",
+     "comandi": [
+      "Nuova richiesta",
+      "Prepara la copia oscurata",
+      "bozze"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [],
+     "fonte": "frontend/src/lib/ui/atti/accesso_atti.dart"
     },
     {
      "chiave": "modelli",
@@ -1002,6 +1223,49 @@
      "stato": "attiva",
      "in_arrivo": false,
      "sottoschede": []
+    },
+    {
+     "chiave": "incentivi",
+     "etichetta": "Incentivi tecnici",
+     "permesso": "contabilita.incentivi",
+     "icona_material": "payments",
+     "descrizione": "Fondi per contratto, gruppo di lavoro, attività attestate, prospetto di liquidazione e limite annuo per persona.",
+     "chi": "Solo il gruppo Amministrativi, finché l'amministratore non cambia i Gruppi: contiene dati di persone.",
+     "comandi": [
+      "Valori di prova",
+      "Attesta",
+      "Prepara il prospetto"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "regole",
+       "etichetta": "Regole",
+       "descrizione": "Regolamento, aliquote, quote per funzione, riduzioni."
+      },
+      {
+       "chiave": "fondi",
+       "etichetta": "Fondi",
+       "descrizione": "Il fondo di ogni contratto."
+      },
+      {
+       "chiave": "gruppo-lavoro",
+       "etichetta": "Gruppo di lavoro",
+       "descrizione": "Funzioni e attività svolte."
+      },
+      {
+       "chiave": "liquidazione-incentivi",
+       "etichetta": "Liquidazione",
+       "descrizione": "Prospetti e quote liquidate."
+      },
+      {
+       "chiave": "persone",
+       "etichetta": "Persone",
+       "descrizione": "Totali dell'anno e limite."
+      }
+     ],
+     "fonte": "frontend/src/lib/ui/contabilita/incentivi.dart"
     },
     {
      "chiave": "collegamento",

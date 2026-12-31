@@ -1,0 +1,82 @@
+# Atti → Linee guida: regole dell'ufficio e documenti controllati. L'approvazione la fa sempre una persona nella pagina.
+
+procedura atti.linee_guida.nuova
+titolo "Ricava una linea guida da un documento dell'ufficio"
+descrizione "Carica una procedura o un documento tipo, aspetta le regole proposte e ti porta a rileggerle e approvarle."
+pagine atti.linee_guida, atti
+permesso usa
+durata 10
+
+carica documento "La procedura o il documento tipo" tipi "pdf, docx, doc, odt, rtf, txt, p7m" obbligatorio
+chiedi titolo testo "Titolo della linea guida" obbligatorio minimo 3 massimo 200 aiuto "Per esempio: Polizze, Capitolati di manutenzione"
+esegui linee_guida.crea_da_documento modulo {titolo: titolo} file {file: documento} come linea
+prova
+  attendi linee_guida.dettaglio percorso {linea_id: linea.id} come linea finche linea.stato != "in_lettura" ogni 10 massimo 1800
+se errore
+  termina "AURA sta ancora leggendo: ritrovi la linea guida nella pagina."
+fine
+se linea.stato = "errore"
+  fallisci "Le regole non sono state proposte: {{linea.errore}}"
+fine
+se vuoto(linea.regole)
+  termina "Nel documento non ho trovato regole: aggiungile a mano nella pagina."
+fine
+tabella linea.regole titolo "Regole proposte" colonne {"Tema": "tema", "Si vuole": "posizione", "Non si accetta": "inaccettabile", "Pagina": "pagina"}
+apri "atti.linee_guida"
+istruzione "Apri «{{linea.titolo}}», correggi le regole e premi «Approva»: solo allora si può usare."
+
+
+procedura atti.linee_guida.controlla
+titolo "Controlla un documento con una linea guida"
+descrizione "Carica il documento, aspetta gli esiti e scarica l'elenco; per un file Word anche la copia con le proposte come revisioni."
+pagine atti.linee_guida
+permesso usa
+durata 10
+
+esegui linee_guida.elenco come tutte
+imposta approvate = filtra(tutte.linee, "stato", "approvata")
+se vuoto(approvate)
+  termina "Non ci sono linee guida approvate: creane una e falla approvare."
+fine
+scegli linea "Con quale linea guida?" da approvate etichetta "{{voce.titolo}} ({{voce.regole}} regole, versione {{voce.versione}})" obbligatorio
+carica documento "Il documento da controllare" tipi "pdf, docx, doc, odt, rtf, txt, p7m" obbligatorio
+esegui linee_guida.controlla_documento percorso {linea_id: linea.id} file {file: documento} come r
+prova
+  attendi linee_guida.dettaglio_revisione percorso {revisione_id: r.id} come r finche r.stato != "in_coda" ogni 10 massimo 3600
+se errore
+  termina "Il controllo è ancora in corso: lo ritrovi nella pagina."
+fine
+se r.stato != "completata"
+  fallisci "Il controllo non è riuscito: {{r.errore}}"
+fine
+mostra "Non conformi: {{r.conteggi.non_conforme}}. Assenti: {{r.conteggi.assente}}. Da controllare: {{r.conteggi.da_controllare}}. Conformi o accettabili: {{r.conteggi.conforme + r.conteggi.accettabile}}."
+esegui linee_guida.esporta_revisione percorso {revisione_id: r.id} parametri {formato: "xlsx"} come elenco
+scarica elenco "Esiti {{r.documento}}"
+se r.word
+  esegui linee_guida.scarica_word percorso {revisione_id: r.id} come copia
+  scarica copia "Proposte {{r.documento}}"
+fine
+avviso "Gli esiti sono proposte del modello: rileggi il punto del documento prima di usarle."
+
+
+procedura atti.linee_guida.da_approvare
+titolo "Quali linee guida aspettano l'approvazione"
+descrizione "Elenca le linee guida in bozza e quelle approvate, con chi le ha approvate e quando."
+pagine atti.linee_guida
+permesso mostra
+durata 1
+
+esegui linee_guida.elenco come tutte
+se vuoto(tutte.linee)
+  termina "Non ci sono ancora linee guida."
+fine
+imposta bozze = filtra(tutte.linee, "stato", "bozza")
+se vuoto(bozze)
+  mostra "Nessuna linea guida in bozza."
+altrimenti
+  tabella bozze titolo "Da rileggere e approvare" colonne {"Titolo": "titolo", "Regole": "regole", "Ultima versione approvata": "versione"}
+fine
+imposta approvate = filtra(tutte.linee, "stato", "approvata")
+se non vuoto(approvate)
+  tabella approvate titolo "Approvate" colonne {"Titolo": "titolo", "Regole": "regole", "Versione": "versione", "Approvata da": "approvata_da", "Il": "approvata_il"}
+fine

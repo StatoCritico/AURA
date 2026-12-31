@@ -20,6 +20,7 @@ from common import collegamenti
 from common import destinatari_email as DE
 from common import posta
 from common.models import Ente, NotificaEmail
+from common.scadenzario.modelli import email_unica
 from common.trasparenza_sito import confronto, giro
 from common.trasparenza_sito import lettura as L
 from common.trasparenza_sito import obblighi as O
@@ -123,12 +124,17 @@ class LavoriTrasparenzaSito:
                 gia = await db.scalar(select(func.count()).select_from(NotificaEmail).where(
                     NotificaEmail.ente_id == ente.id, NotificaEmail.origine == ORIGINE,
                     NotificaEmail.created_at >= datetime.combine(adesso.date(), time.min)))  # fmt: skip
-                if not gia:
+                if not gia and not await email_unica(db, ente.id):  # altrimenti la prepara lo scadenzario (scadenzario.py)
                     inviate += await self._avvisa_ente(db, ente, adesso, contratti=not codice or ente.codice == codice)
             await db.commit()
         return inviate
 
     async def _avvisa_ente(self, db, ente: Ente, adesso: datetime, *, contratti: bool) -> int:
+        return sum(posta.accoda(db, ente, emails, oggetto, testo, origine=ORIGINE)
+                   for emails, oggetto, testo in await self.messaggi(db, ente, adesso, contratti=contratti))
+
+    async def messaggi(self, db, ente: Ente, adesso: datetime, *, contratti: bool) -> list[tuple[list[str], str, str]]:
+        """(destinatari, oggetto, testo) delle e-mail di oggi: una per i destinatari generali, una per ogni responsabile."""
         obblighi = (await db.scalars(select(Obbligo).where(Obbligo.ente_id == ente.id, Obbligo.attivo.is_(True))
                                      .order_by(Obbligo.ordine))).all()  # fmt: skip
         segnalati = [(o, r) for o in obblighi if (r := _segnala(o, O.situazione(o, adesso.date())))]
@@ -138,18 +144,16 @@ class LavoriTrasparenzaSito:
             async with self.sessionmaker_dati() as dbn:
                 da_verificare = (await confronto.leggi(db, dbn, ente.id))["conteggi"]["da_verificare"]
         if not segnalati and not da_verificare:
-            return 0
+            return []
         indirizzo = await posta.indirizzo_app(db, ente)
         generali = {u.email.lower(): u.email for u in await DE.destinatari(db, ente.id, TIPO) if u.email}
-        inviate = 0
+        uscita = []
         if generali:
-            oggetto, testo = testo_email([r for _, r in segnalati], da_verificare, indirizzo)
-            inviate += posta.accoda(db, ente, list(generali.values()), oggetto, testo, origine=ORIGINE)
+            uscita.append((list(generali.values()), *testo_email([r for _, r in segnalati], da_verificare, indirizzo)))
         personali: dict[str, list[str]] = {}
         for o, r in segnalati:
             if o.responsabile_email and o.responsabile_email.lower() not in generali:
                 personali.setdefault(o.responsabile_email.lower(), []).append(r)
         for email, righe in personali.items():
-            oggetto, testo = testo_email(righe, None, indirizzo)
-            inviate += posta.accoda(db, ente, [email], oggetto, testo, origine=ORIGINE)
-        return inviate
+            uscita.append(([email], *testo_email(righe, None, indirizzo)))
+        return uscita

@@ -30,6 +30,7 @@ import re
 import time
 import unicodedata
 import xml.etree.ElementTree as ET
+from collections import Counter
 from datetime import datetime
 from functools import wraps
 from http import HTTPStatus
@@ -40,7 +41,7 @@ import httpx
 from common.models import Ruolo, Struttura, User
 from common.dati_ente import scrittura
 from common.dati_ente.db import colonne_presenti, messaggio_errore
-from common.dati_ente.modelli import Catasto, Comune, Operatore, Padiglione, Rup, Sede
+from common.dati_ente.modelli import Catasto, Cig, Comune, Operatore, Padiglione, Rup, Sede
 from common.patrimonio import allinea, archivio_catasto, belfiore, contorni, fogli, identifica, mappa, tabelle
 from common.patrimonio import in_costruzione as IC
 from common.patrimonio import suggerimenti as SUG
@@ -49,6 +50,7 @@ from common.patrimonio import tetti as falde_tetti
 from common.patrimonio import province as _province
 from common.patrimonio.modelli import (
     AFFITTI,
+    GESTIONE,
     ENERGIA,
     STRATEGIA,
     MODELLI,
@@ -75,6 +77,7 @@ from common.patrimonio.visura_client import (
 from common.manutenzione.base import RegolaViolata as RegolaRegistro
 from common.manutenzione import documenti as documenti_mt
 from common.manutenzione.registri import REGISTRI as REGISTRI_MT
+from common import gestione as GE
 from common.affitti import registro as AF
 from common.energia import registro as EN
 from common.prevenzione_incendi import regole as PIR
@@ -134,12 +137,16 @@ _SCHEDE_MT = {t.nome: t.scheda for t in REGISTRI_MT.values()}
 _SCHEDE_ENERGIA = {nome: f"energia.{t.scheda}" for nome, t in ENERGIA.items()}
 # Affitti (23/12/2026): scheda di Affitti che modifica ogni sua tabella
 _SCHEDE_AFFITTI = {nome: f"affitti.{t.scheda}" for nome, t in AFFITTI.items()}
+# Finanziamenti, Garanzie, Subappalti, Incentivi (31/12/2026): la chiave intera della scheda è nel registro (common/gestione.py)
+_SCHEDE_GESTIONE = {nome: t.scheda for nome, t in GESTIONE.items()}
 # le tabelle di base (sedi, padiglioni, comuni, ambiti) si leggono anche dalle voci che le usano
 _LETTURE_ANCHE = ("prevenzione_incendi", "manutenzione", "energia", "affitti")
 
 
 def _registro(tabella: str):
     """Regole della voce a cui appartiene la tabella (prepara, dopo)."""
+    if tabella in GESTIONE:
+        return GE.registro(tabella)
     return AF if tabella in AFFITTI else EN
 
 
@@ -154,6 +161,8 @@ def _scheda_della_richiesta(kwargs: dict) -> str | None:
             return _SCHEDE_ENERGIA[tabella]
         if tabella in _SCHEDE_AFFITTI:
             return _SCHEDE_AFFITTI[tabella]
+        if tabella in _SCHEDE_GESTIONE:
+            return _SCHEDE_GESTIONE[tabella]
         return {"catasto_visure": "visure"}.get(tabella, tabella)
     return {"visure": "visure", "mappa": "mappa"}.get(request.path.split("/api/v1/patrimonio/", 1)[-1].split("/")[0])
 
@@ -173,6 +182,9 @@ def _voci_lettura(kwargs: dict) -> tuple[str, ...] | None:
     if tabella in _SCHEDE_AFFITTI:  # dati dei conduttori: anche nei selettori solo le schede che servono
         altre = AFFITTI[tabella].voci_da if request.path.rstrip("/").endswith("/voci") else ()
         return (_SCHEDE_AFFITTI[tabella], *(f"affitti.{x}" for x in altre))
+    if tabella in _SCHEDE_GESTIONE:
+        altre = GESTIONE[tabella].voci_da if request.path.rstrip("/").endswith("/voci") else ()
+        return (_SCHEDE_GESTIONE[tabella], *altre)
     if tabella in ("sedi", "padiglioni", "comuni", "ambiti") or request.path.rstrip("/").endswith("/patrimonio/tabelle"):
         return ("patrimonio", *_LETTURE_ANCHE)
     return None
@@ -1668,6 +1680,12 @@ async def _elimina_con_regole(tabella: str, o) -> None:
         except PIA.RegolaViolata as e:
             await db_dati().rollback()
             raise ErroreApi(HTTPStatus.CONFLICT, str(e)) from e
+    if tabella in GESTIONE and (controlla := getattr(_registro(tabella), "prima_di_eliminare", None)) is not None:
+        try:
+            await controlla(db_dati(), tabella, o)
+        except EN.RegolaViolata as e:
+            await db_dati().rollback()
+            raise ErroreApi(HTTPStatus.CONFLICT, str(e)) from e
     prima = PIA.foto_pratica(o) if tabella == "pi_pratiche" else None
     await _elimina(tabella, o)
     if prima is not None:
@@ -2008,6 +2026,14 @@ async def importa(tabella: str):
         if c["tipo"] == "rif":
             per_titolo[_norma_titolo(c["etichetta"] + _SUFFISSO_NOME)] = (c["campo"], True)
             per_titolo[_norma_titolo(c["campo"] + "_nome")] = (c["campo"], True)
+    if tabella in GESTIONE and any(c["campo"] == "contratto_id" for c in colonne):  # i fogli dell'ufficio: il contratto per codice o CIG
+        # dove c'è la colonna di testo (Subappalti) la scrive lì: un codice sconosciuto non blocca il foglio, la riga resta da abbinare
+        dove = ("contratto", False) if any(c["campo"] == "contratto" for c in colonne) else ("contratto_id", True)
+        for t in ("cig", "codicecontratto", "contrattocodice"):
+            per_titolo.setdefault(t, dove)
+    for c in colonne if tabella in GESTIONE else ():  # altri titoli dei fogli dell'ufficio (info `sinonimi` della colonna)
+        for t in (MODELLI[tabella].__table__.columns[c["campo"]].info or {}).get("sinonimi", ()):
+            per_titolo.setdefault(_norma_titolo(t), (c["campo"], c["tipo"] == "rif"))
     modificabili = tabelle.campi_modificabili(tabella, presenti, nuova=True)
     indici: list[tuple[int, str, bool]] = []
     ignorate = []
@@ -2022,7 +2048,7 @@ async def importa(tabella: str):
     # nomi degli oggetti collegati → id (per le colonne "(nome)")
     nomi: dict[str, dict[str, int]] = {}
     for c in colonne:
-        if c["tipo"] == "rif" and any(campo == c["campo"] and nome for _, campo, nome in indici):
+        if c["tipo"] == "rif" and any(campo == c["campo"] and (nome or tabella in GESTIONE) for _, campo, nome in indici):
             rif = c["rif"]
             m = MODELLI.get(rif) or SOLO_RIFERIMENTI[rif]
             q = (await scrittura.seleziona(db_dati(), m)) if tabella_dei_dati(rif) else select(m).where(m.ente_id == ente_id())
@@ -2031,6 +2057,15 @@ async def importa(tabella: str):
             nomi[c["campo"]] = {n.lower().removesuffix(IC.SUFFISSO): x.id for x, n in zip(oggetti, await _nomi(rif, oggetti), strict=True)}
             if rif in ("sedi", "padiglioni"):  # basta anche il solo codice
                 nomi[c["campo"]] |= {x.codice.lower(): x.id for x in oggetti if x.codice}
+            elif rif == "contratti" and tabella in GESTIONE:
+                validi = {x.id for x in oggetti}  # anche i CIG oltre a quello principale
+                nomi[c["campo"]] |= {cig.lower(): i for i, cig in (await db_dati().execute(select(Cig.contratto_id, Cig.cig).where(Cig.valido_al.is_(None)))).all() if i in validi}
+                nomi[c["campo"]] |= {x.cig.lower(): x.id for x in oggetti if x.cig} | {x.codice.lower(): x.id for x in oggetti if x.codice}
+            elif tabella in GESTIONE:  # anche il solo codice o il solo nome (finanziamenti, persone...)
+                for campo_ in ("nome", "codice"):
+                    letti = [(v.lower(), x.id) for x in oggetti if isinstance(v := getattr(x, campo_, None), str) and v]
+                    doppi = Counter(v for v, _ in letti)
+                    nomi[c["campo"]] = {k: i for k, i in {**nomi[c["campo"]], **dict(letti)}.items() if doppi[k] < 2}  # omonimi: si scrive il numero
     errori: list[dict] = []
     nuove, modificate, invariate = [], [], 0
     da_creare: list[dict[str, Any]] = []
@@ -2039,7 +2074,12 @@ async def importa(tabella: str):
         valori: dict[str, Any] = {}
         nomi_rif: dict[str, Any] = {}
         for i, campo, nome in indici:
-            (nomi_rif if nome else valori)[campo] = r[i] if i < len(r) else None
+            cella = r[i] if i < len(r) else None
+            if not nome and campo in nomi and tabella in GESTIONE and isinstance(cella, str) and cella.strip() and not cella.strip().isdigit():
+                nome = True  # «Contratto» con il codice al posto del numero di AURA
+            if nome and nomi_rif.get(campo) not in (None, "") or campo == "contratto" and valori.get(campo) not in (None, ""):
+                continue
+            (nomi_rif if nome else valori)[campo] = cella
         for campo, testo in nomi_rif.items():
             if valori.get(campo) in (None, "") and testo not in (None, ""):
                 trovato = nomi.get(campo, {}).get(str(testo).strip().lower().removesuffix(IC.SUFFISSO))

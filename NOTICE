@@ -46,12 +46,13 @@ visure-sister (visure catastali con accesso assistito SPID/CIE), da cui deriva a
 (portali dell'energia con l'accesso dell'utente).
 
 MikeOSS, idee riprese: «MikeOSS – open-legal-products (https://github.com/open-legal-products/mike)»,
-AGPL-3.0. In AURA: citazioni verificate sul testo (common/citazioni.py), ricerca nei documenti, versioni
+MIT. In AURA: citazioni verificate sul testo (common/citazioni.py), ricerca nei documenti, versioni
 dei documenti, approvazione degli strumenti MCP, Registro IA, secondo fattore e scansione dei segreti,
-scritti per AURA.
+scritti per AURA. Dal 31/12/2026 anche le tabelle di estrazione (common/tabelle_estrazione) e le linee guida di revisione (common/linee_guida),
+nate dalle idee delle «tabular review» e dei «playbook»: codice di AURA.
 
 SearXNG usato come servizio separato, non incluso: «SearXNG (https://github.com/searxng/searxng)»,
-AGPL-3.0. In AURA: l'immagine ufficiale searxng/searxng nel servizio facoltativo `searxng` di
+MIT. In AURA: l'immagine ufficiale searxng/searxng nel servizio facoltativo `searxng` di
 docker compose (profilo «ricerca», configurazione deploy/searxng/settings.yml), motore della
 ricerca web gratuita dell'assistente (Archivi -> Ricerca web).
 

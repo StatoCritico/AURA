@@ -149,6 +149,8 @@ _TITOLI: dict[str, tuple[str, str]] = {
     "energia_arera_adempimenti": ("Adempimenti ARERA", ""),
     "energia_arera_produzioni": ("Produzioni per ARERA", ""),
     "energia_rendicontazioni": ("Rendicontazioni dell'energia", ""),
+    "subappalti": ("Subappalti e subaffidamenti", "impresa, importo, categoria, stato; i giorni rimasti per rispondere si leggono in Contratti → Subappalti"),
+    "subappalti_documenti": ("Documenti ricevuti dei subappalti", ""),
     "affitti_attive": ("Locazioni attive", "immobili dati in locazione: canone, scadenza"),
     "affitti_incassi": ("Incassi delle locazioni attive", "arretrato = importo meno pagato"),
     "affitti_passive": ("Locazioni passive", "immobili presi in locazione: canone, scadenza"),
@@ -161,6 +163,14 @@ _TITOLI: dict[str, tuple[str, str]] = {
     "affitti_offerte": ("Offerte delle aste", ""),
     "affitti_indici": ("Indici FOI", ""),
     "affitti_tassi": ("Tassi legali", ""),
+    # Finanziamenti e Incentivi (31/12/2026). Fuori, e non vanno aggiunte, le tabelle con le persone: common.incentivi.modelli.CON_PERSONE
+    "finanziamenti": ("Finanziamenti", "importo assegnato, atto, stato; impegnato e liquidato sono nella pagina Programmazione → Finanziamenti"),
+    "finanziamenti_riparto": ("Quote dei finanziamenti sui contratti", ""),
+    "finanziamenti_scadenze": ("Scadenze dei finanziamenti", "fatto_il vuoto = ancora aperta"),
+    "finanziamenti_documenti": ("Documenti richiesti per rendicontare i finanziamenti", "disponibile_il vuoto = manca"),
+    "incentivi_fondi": ("Incentivi tecnici: fondi dei contratti", "le quote delle persone non sono disponibili in chat"),
+    # garanzie (31/12/2026)
+    "garanzie": ("Garanzie e polizze dei contratti", "importo dovuto vuoto = lo calcola AURA in Contratti → Garanzie e polizze → Calcoli"),
 }
 # persone fuori dal catalogo: referenti e gruppo di lavoro (nomi, e-mail, telefoni); testi lunghi del documento annuale
 _FUORI = {"mt_referenti", "mt_sottoscrizioni", "pi_gruppo", "pi_testi", "pi_riferimenti", "energia_codici_sede", "energia_codici_impianto",
@@ -206,7 +216,8 @@ def _aggiungi_registri() -> None:
     schede = {"sedi_attivita_pi": "attivita", "pi_pratiche": "attivita", "pi_attivita": "elenco", "pi_fasi_2015": "elenco",
               **{n: t.scheda for n, t in pm.STRATEGIA.items()}}  # fmt: skip
     voci = {**{n: f"prevenzione_incendi.{s}" for n, s in schede.items()}, **{n: f"energia.{t.scheda}" for n, t in pm.ENERGIA.items()},
-            **{n: f"affitti.{t.scheda}" for n, t in pm.AFFITTI.items()}}  # fmt: skip
+            **{n: f"affitti.{t.scheda}" for n, t in pm.AFFITTI.items()},
+            **{n: t.scheda for n, t in pm.GESTIONE.items()}}  # fmt: skip
     for nome, (titolo, nota) in _TITOLI.items():
         CATALOGO[nome] = Voce(pm.MODELLI[nome], titolo, (voci[nome],), nota)
 

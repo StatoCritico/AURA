@@ -17,7 +17,11 @@ di redazione (o dell'assistente) sia attivo per l'ente.</p>
 <tr><td><a href="#assistente">Assistente</a></td><td>chat con l'IA: testi, documenti, norme vigenti con citazioni</td><td>chi ha il permesso sulla scheda</td></tr>
 <tr><td><a href="#fasi">Fasi</a></td><td>le fasi 00-99, cioè le sottocartelle dei contratti</td><td>redattori, controllori, gestori dei modelli</td></tr>
 <tr><td><a href="#libreria">Libreria normativa</a></td><td>norme di Normattiva, regolamenti, riferimenti, articoli</td><td>redattori, controllori, gestori dei modelli</td></tr>
+<tr><td><a href="#tabelle">Tabelle</a></td><td>le stesse domande a molti documenti, con frase e pagina</td><td>chi ha il permesso sulla scheda</td></tr>
+<tr><td><a href="#linee-guida">Linee guida</a></td><td>le regole dell'ufficio per controllare un documento</td><td>chi ha il permesso sulla scheda</td></tr>
+<tr><td><a href="#relazioni">Relazioni</a></td><td>relazione del RUP, variante, parere, DOCFAP, DIP, dossier</td><td>chi ha il permesso sulla scheda</td></tr>
 <tr><td><a href="#controllo">Controllo atti</a></td><td>controllo successivo di regolarità con la checklist</td><td>controllori</td></tr>
+<tr><td><a href="#accesso">Accesso agli atti</a></td><td>richieste, termini, copie oscurate, bozze</td><td>Amministrativi e RUP</td></tr>
 <tr><td><a href="#modelli">Modelli e checklist</a></td><td>modelli, specificità e checklist dell'ente</td><td>gestori dei modelli e amministratori</td></tr>
 </tbody>
 </table>
@@ -251,6 +255,33 @@ legge il testo; prima dell'uso lo confermi con <span class="tasto">Conferma il t
 <!-- figura: guida-a/ga-atti-libreria-consulta.webp | Consulta articolo: testo vigente dell'articolo 50 del D.Lgs. 36/2023 con Salva come riferimento | Consulta articolo -->
 
 <!-- ============================================================== CONTROLLO -->
+<h2 id="tabelle">Tabelle</h2>
+<p class="chi">Permesso <code>atti.tabelle</code>. Una tabella la vede solo chi l'ha creata.</p>
+<p>Le stesse domande a molti documenti: una riga per documento, una colonna per domanda, fino a 100 documenti e 15 domande.</p>
+<ol class="passi">
+<li><span class="tasto">Nuova tabella</span>: carica i file o prendi quelli di un contratto; scegli le domande da un modello pronto (garanzie, contratti, preventivi, APE, subappalti) o scrivi le tue.</li>
+<li>AURA riempie una cella per volta. Puoi chiudere la pagina: il lavoro continua.</li>
+<li>Con un clic sulla cella vedi la frase e la pagina. Le celle senza frase ritrovata restano <strong>da controllare</strong>.</li>
+<li>Scarica in Excel, con il foglio delle fonti, oppure un foglio pronto da importare in <a href="@/guida/contratti.html#garanzie">Garanzie e polizze</a> o <a href="@/guida/contratti.html#subappalti">Subappalti</a>.</li>
+</ol>
+
+<h2 id="linee-guida">Linee guida</h2>
+<p class="chi">Permesso <code>atti.linee_guida</code>.</p>
+<p>Le regole con cui l'ufficio controlla un documento ricevuto. AURA le propone da una procedura o da un documento tipo; <strong>valgono solo dopo l'approvazione di una persona</strong>, e una modifica le riporta in bozza.</p>
+<p>Il controllo dice per ogni regola conforme, accettabile, non conforme, assente o da controllare, con la frase e la pagina. Per i <code>.docx</code> scarichi una copia con le proposte come revisioni di Word, da accettare o rifiutare: l'originale non cambia.</p>
+
+<h2 id="relazioni">Relazioni</h2>
+<p class="chi">Permesso <code>atti.relazioni</code>.</p>
+<p>AURA fa le domande, legge i dati che puoi vedere, fa i conti e prepara la bozza una sezione per volta.</p>
+<ul>
+<li><strong>Relazione del RUP</strong>: stato del contratto, tempi, importi, criticità, prossimi passi.</li>
+<li><strong>Istruttoria per modifica o variante</strong>: ipotesi dell'art. 120, limiti e margine residuo, copertura, adempimenti. Il caso lo sceglie il RUP.</li>
+<li><strong>Parere motivato</strong>: argomenti a favore e contrari, conclusione e punti da approfondire.</li>
+<li><strong>DOCFAP</strong> e <strong>DIP</strong>: capitoli dell'allegato I.7, opzione zero, confronto fra alternative con il foglio di calcolo.</li>
+<li><strong>Dossier dell'immobile</strong>: ciò che AURA sa di una sede, con incongruenze e documenti mancanti.</li>
+</ul>
+<p>In fondo trovi le ipotesi usate e i dati mancanti; numeri e norme che non risultano dai dati sono in giallo. Ogni sezione si corregge o si fa riscrivere. Poi si scarica in Word o ODT o si archivia nella fase del contratto. <strong>Chi firma rilegge</strong>: AURA non firma e non approva.</p>
+
 <h2 id="controllo">Controllo atti</h2>
 <p class="chi">Permesso <code>atti.controllo</code>; ruolo controllore.</p>
 <p>Il controllo successivo di regolarità amministrativa: carichi l'atto, AURA verifica i punti della checklist e
@@ -264,6 +295,19 @@ file dell'atto.</li>
 «Esito del controllore», «Nota», «Motivazione (obbligatoria)». <span class="tasto">Rianalizza</span> ripete l'analisi.</li>
 <li><span class="tasto">Esporta il verbale del controllo</span> in PDF, PDF/A, ODT o DOCX. Ci sono anche «Versioni del
 verbale» e «Scarica il file originale».</li>
+</ol>
+
+<h3 id="prima-della-firma">Controllo prima della firma</h3>
+<p>Nella redazione dell'atto, <span class="tasto">Prima della firma</span> confronta l'atto con il contratto: CIG, CUP, importi, nomi e date, somme e IVA, parti vuote, allegati citati, norme, checklist, premesse e dispositivo. L'esito è «Controlli superati», «Da correggere» o «Non firmare prima di aver risolto». Se un controllo non si è potuto fare l'esito non è mai il migliore. Le correzioni si vedono prima di applicarle e la versione precedente resta. Non è un giudizio di legittimità.</p>
+
+<h2 id="accesso">Accesso agli atti</h2>
+<p class="chi">Permesso <code>atti.accesso</code>: all'inizio i gruppi Amministrativi e RUP. I dati dei richiedenti non arrivano alla Chat AI.</p>
+<ol class="passi">
+<li>Registra la richiesta e scegli il tipo: documentale, civico semplice, civico generalizzato, atti di gara. AURA calcola i termini e spiega come.</li>
+<li>Controlla i controinteressati proposti dalle imprese del contratto. Gli altri concorrenti si scrivono a mano.</li>
+<li>Scegli i documenti dal fascicolo del contratto.</li>
+<li>Per la <strong>copia oscurata</strong> decidi «Copri» o «Lascia» per ogni dato proposto. Il file nuovo contiene solo le immagini delle pagine: il testo coperto non c'è più. Fogli di calcolo, file firmati e PDF protetti non si producono, e AURA lo dice.</li>
+<li>Scarica la bozza: comunicazione ai controinteressati, accoglimento, accoglimento parziale o differimento, diniego. AURA non invia niente.</li>
 </ol>
 
 <!-- ============================================================== MODELLI -->

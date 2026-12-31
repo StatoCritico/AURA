@@ -22,6 +22,7 @@ _VIETATE = re.compile(
 )
 
 A_MANO_PER_AREA: dict[str, str] = {
+    "accesso_atti": "produci_copia scegli",  # i dati da oscurare li conferma una persona, uno per uno
     "acdat": "collega_account modifica_collegamento nuova_selezione nuovo_collegamento scollega_account",
     "anticorruzione": "approva_proposta contesta_dichiarazione dichiara respingi_proposta restituisci_proposta verifica_dichiarazione",
     "archivi": "aggiungi_server_mcp modifica_server_mcp",
@@ -38,6 +39,7 @@ A_MANO_PER_AREA: dict[str, str] = {
     "energia_collegamenti": "configura",
     "energia_portali": "accesso_apri accesso_esci accesso_input accesso_schermo",
     "ente": "aggiorna_accesso aggiorna_posta aggiorna_rag aggiorna_utente crea_utente prova_accesso prova_keycloak reimposta_password",
+    "incentivi": "attesta annulla_attestazione",  # attestazione dell'attività (art. 45, comma 4): la fa una persona
     "gruppi": "aggiorna_gruppo crea_gruppo elimina_gruppo salva_voci_personali sposta_in_gruppo",
     "mcp": "nuova_chiave revoca_chiave",
     "norme_manuali": "conferma_testo",
@@ -51,9 +53,15 @@ A_MANO_PER_AREA: dict[str, str] = {
     "strumenti_mcp": "approva modifica rifiuta",
     "verifiche": "revisione",
     "webhook": "aggiungi modifica",
+    # 31/12/2026: chi approva le regole e chi decide sui rilievi di un atto è una persona
+    "controllo_firma": "applica decidi",
+    "linee_guida": "approva",
 }
 
 LIBERE_PER_AREA: dict[str, str] = {
+    "accesso_atti": "aggiungi_controinteressato aggiungi_documenti cerca_dati crea crea_lettere decidi_documento inizia_oscuramento modifica "
+                    "modifica_controinteressato modifica_lettera",
+    "subappalti": "crea_lettera segna_documento",
     "acdat": "allinea anteprima_documenti anteprima_segnalazioni importa_scelti modifica_progetto nuovo_progetto "
              "verifica_collegamento",
     "affitti": "aggiorna_foi crea_documento scegli_intestazione",
@@ -112,6 +120,9 @@ LIBERE_PER_AREA: dict[str, str] = {
     "energia_impianti": "disegna_nuovo salva_geometria",
     "energia_portali": "curve_importa curve_importa_archivio raccolti_archivia",
     "ente": "aggiorna_struttura crea_struttura importa_strutture prova_rag",
+    "finanziamenti": "assegna_fonte",
+    "incentivi": "crea_fondi",
+    "garanzie": "documento nuovo_esame ripeti_esame",  # l'aggiunta al registro (registra_esame) chiede sempre conferma
     "manutenzione": "adempimento_crea_riga cambia_legami_inail carica collega modifica nuovi_contratto nuovi_crea nuovi_proposta",
     "manutenzione_legionella": "importa leggi registro_importa",
     "monitoraggio": "avvisi_letti avviso_letto novita_correggi preferenze_salva tema_controlla tema_crea tema_iscriviti "
@@ -128,9 +139,12 @@ LIBERE_PER_AREA: dict[str, str] = {
     "procedimento": "collega crea_cartella nuova_voce salva_certificato scegli_fase",
     "procedimento_prezzi": "calcola importa_indici importo leggi_file modifica nuovo scrivi_indice",
     "protocollo": "prova",
+    # le relazioni guidate restano bozze; archiviare, eliminare, creare l'atto e tornare indietro chiedono conferma
+    "redazione": "aggiorna avanti modifica nuova rispondi riscrivi_sezione salva_sezione",
     "relazioni": "esporta testo",
     "ricerche": "feedback gestisci_feedback registro",
     "riservatezza": "prova prova_pseudonimi",
+    "scadenzario": "assegna modifica nuova riapri rinvia",
     "siseps": "abbina aggiorna_ora proponi",
     "specialistica": "aggiorna aggiungi_fonte controlla_server modifica_fonte prova_ricerca_web",
     "strumenti": "nuova_conversione",
@@ -140,6 +154,10 @@ LIBERE_PER_AREA: dict[str, str] = {
     "trasparenza_sito": "aggiungi controlla modifica",
     "verifiche": "richiedi",
     "webhook": "avvia_giro prova",
+    # 31/12/2026
+    "controllo_firma": "avvia avvia_file",
+    "linee_guida": "annulla_revisione controlla_documento crea crea_da_documento riprendi_revisione",
+    "tabelle_estrazione": "aggiungi_documenti annulla avvia carica_file crea rifai salva_modello",
 }
 _A_MANO = frozenset(f"{area}.{n}" for area, nomi in A_MANO_PER_AREA.items() for n in nomi.split())
 _LIBERE = frozenset(f"{area}.{n}" for area, nomi in LIBERE_PER_AREA.items() for n in nomi.split())

@@ -1,0 +1,16 @@
+# Pacchetto AURA: documenti dei subappalti (Contratti → Subappalti).
+#
+# Lo zip si crea con
+#     python deploy/pacchetto.py crea --cartella pacchetto/aura_subappalti
+# e si carica da Amministrazione -> Pacchetti. I codici iniziano con SUBAPPALTI_: AURA li propone nella scheda del subappalto
+# (common/subappalti/documenti.py), con i dati già compilati. Solo segnaposto: nessun nome e nessun dato di un ente.
+
+nome: Documenti dei subappalti AURA
+versione: "2026.12-1"
+descrizione: >-
+  3 modelli per i subappalti: richiesta di integrazione, autorizzazione e diniego motivato (D.Lgs. 36/2023, art. 119). Testi di partenza:
+  i capoversi con norme o termini di legge sono segnati «da verificare» finché l'ufficio non li conferma.
+
+tipologie:
+  - {codice: DETERMINA, descrizione: Determinazione dirigenziale, ordine: 10}
+  - {codice: COMUNICAZIONE, descrizione: Lettera o comunicazione, ordine: 50}

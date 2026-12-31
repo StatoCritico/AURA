@@ -1,0 +1,87 @@
+# Contabilità → Incentivi tecnici (art. 45 D.Lgs. 36/2023). L'attestazione dell'attività e il «sono dipendenti» restano sempre alla persona.
+
+procedura contabilita.incentivi.situazione
+titolo "Situazione degli incentivi dell'anno"
+descrizione "Fondi dei contratti con le cose da sistemare e totale di ogni persona con il controllo del limite annuo."
+pagine contabilita.incentivi
+permesso mostra
+durata 1
+
+chiedi anno_c numero "Anno di competenza" obbligatorio minimo 2016 massimo 2100 predefinito anno(oggi())
+esegui incentivi.fondi come f
+tabella f.righe titolo "Fondi" colonne {"Contratto": "contratto", "Fondo": "fondo", "Assegnato": "assegnato", "Maturato": "maturato", "Liquidato": "liquidato", "Note": "note"}
+esegui incentivi.persone parametri {anno: anno_c} come p
+tabella p.righe titolo "Persone, competenza {{anno_c}}" colonne {"Persona": "persona", "Maturato lordo": "maturato", "Liquidato": "liquidato", "Controllo": "esito"}
+mostra p.messaggio
+
+
+procedura contabilita.incentivi.fondi
+titolo "Crea i fondi incentivi che mancano"
+descrizione "Trova i contratti segnati con incentivi e senza fondo, crea il fondo e mostra come viene calcolato."
+pagine contabilita.incentivi
+permesso usa
+durata 2
+
+esegui incentivi.regole come g
+se g.vuote
+  avviso "Non ci sono ancora le regole dell'ente."
+  conferma "Scrivo i valori di prova, da sostituire con il regolamento?"
+  esegui incentivi.valori_di_prova come prova_r
+fine
+esegui incentivi.contratti come c
+se vuoto(c.righe)
+  termina "Tutti i contratti con incentivi hanno il loro fondo."
+fine
+scegli scelti "Per quali contratti creo il fondo?" da c.righe etichetta "{{voce.contratto}}" valore "id" multiplo obbligatorio
+esegui incentivi.crea_fondi corpo {contratti: scelti} come r
+esegui incentivi.fondi come f
+tabella f.righe titolo "Fondi" colonne {"Contratto": "contratto", "Base di gara": "base", "Fondo": "fondo", "Al personale": "personale", "Innovazione": "innovazione", "Nel quadro economico": "stanziato", "Note": "note"}
+
+
+procedura contabilita.incentivi.gruppo
+titolo "Forma il gruppo di lavoro e attesta l'attività"
+descrizione "Mostra RUP, DL o DEC e CSE proposti dai contratti e ti guida: aggiungere le persone e attestare lo fai tu nella pagina."
+pagine contabilita.incentivi
+permesso usa
+durata 3
+
+esegui incentivi.proposte come p
+apri "contabilita.incentivi"
+se non vuoto(p.righe)
+  tabella p.righe titolo "Persone proposte" colonne {"Contratto": "contratto", "Funzione": "funzione", "Persona": "nome", "Da dove viene": "origine"}
+  istruzione "In «Gruppo di lavoro» → «Proposte» spunta solo i dipendenti dell'ente e premi «Aggiungi al gruppo», poi «Fatto»."
+fine
+esegui incentivi.attivita come a
+imposta aperte = filtra(a.righe, "stato", "da attestare")
+se vuoto(aperte)
+  termina "Nessuna attività da attestare."
+fine
+tabella aperte titolo "Da attestare" colonne {"Persona": "persona", "Contratto": "contratto", "Funzione": "funzione", "Quota": "quota", "Note": "note"}
+istruzione "In «Gruppo di lavoro» → «Attività» scegli le funzioni concluse e premi «Attesta l'attività»: è una dichiarazione del responsabile. Poi «Fatto»."
+mostra "Le quote attestate sono pronte in «Liquidazione»."
+
+
+procedura contabilita.incentivi.prospetto
+titolo "Prepara il prospetto di liquidazione degli incentivi"
+descrizione "Raccoglie le quote attestate entro il limite annuo, prepara il prospetto e lo scarica in Excel e Word."
+pagine contabilita.incentivi
+permesso usa
+durata 2
+
+esegui incentivi.liquidabili come l
+imposta pronte = filtra(l.righe, "pronta", vero)
+imposta ferme = filtra(l.righe, "pronta", falso)
+se ferme
+  tabella ferme titolo "Ferme: oltre il limite annuo" colonne {"Persona": "persona", "Contratto": "contratto", "Lordo": "lordo"}
+fine
+se vuoto(pronte)
+  termina "Nessuna quota attestata da mettere in un prospetto."
+fine
+scegli scelte "Quali quote metto nel prospetto?" da pronte etichetta "{{voce.persona}} – {{voce.funzione}}, {{voce.contratto}}: {{euro(voce.lordo)}} ({{voce.limite}})" valore "id" multiplo obbligatorio
+esegui incentivi.crea_prospetto corpo {incarichi: scelte} come r
+imposta pezzi = dividi(r.prospetto, "/")
+esegui incentivi.scarica_prospetto percorso {anno: intero(pezzi[0]), numero: intero(pezzi[1])} parametri {formato: "xlsx"} come foglio
+scarica foglio "prospetto incentivi {{pezzi[0]}} {{pezzi[1]}}"
+esegui incentivi.scarica_prospetto percorso {anno: intero(pezzi[0]), numero: intero(pezzi[1])} parametri {formato: "docx"} come documento
+scarica documento "prospetto incentivi {{pezzi[0]}} {{pezzi[1]}}"
+mostra "Prospetto {{r.prospetto}} pronto da firmare. Dopo il pagamento scrivi atto e data in «Quote liquidate»."

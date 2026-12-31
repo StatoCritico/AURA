@@ -1,0 +1,141 @@
+# Atti → Accesso agli atti: registro, controinteressati, bozze. I dati da oscurare si confermano a mano nella pagina.
+
+procedura atti.accesso.urgenti
+titolo "Richieste di accesso a cui rispondere"
+descrizione "Le richieste aperte con il termine, i giorni rimasti e le note di legge. Senza il nome di chi chiede."
+pagine atti.accesso
+permesso mostra
+durata 1
+
+esegui accesso_atti.elenco come registro
+imposta aperte = []
+per ogni r in registro.richieste
+  se r.stato != "Conclusa" e r.stato != "Ritirata"
+    imposta aperte = aperte + [con(r, {nota: unisci(r.note_termini, ". ")})]
+  fine
+fine
+se vuoto(aperte)
+  termina "Nessuna richiesta aperta."
+fine
+tabella aperte titolo "Richieste aperte" colonne {"Numero": "{{voce.numero}}/{{voce.anno}}", "Entro": "{{data_it(voce.scadenza)}}", "Giorni": "giorni", "Tipo": "tipo_nome", "Contratto": "contratto", "Stato": "stato", "Note": "nota"}
+
+
+procedura atti.accesso.registra
+titolo "Registra una richiesta di accesso"
+descrizione "Aiuta a scegliere il tipo, registra la richiesta e dice il termine e i controinteressati da valutare."
+pagine atti.accesso
+permesso usa
+durata 3
+
+scegli tipo "Che cosa chiede?" da [{v: "gara", n: "Offerte, verbali o altri atti di una gara"}, {v: "documentale", n: "Documenti, spiegando un interesse proprio"}, {v: "civico_semplice", n: "Dati che dovevano essere pubblicati"}, {v: "civico_generalizzato", n: "Dati o documenti, senza dire perché"}] valore "v" etichetta "{{voce.n}}" obbligatorio
+chiedi richiedente testo "Richiedente" obbligatorio massimo 255
+chiedi contatti testo "PEC, e-mail o indirizzo" massimo 255
+chiedi giorno data "Presentata il" obbligatorio predefinito oggi() massimo oggi()
+chiedi protocollo testo "Protocollo" massimo 60
+chiedi oggetto testo_lungo "Documenti richiesti" obbligatorio
+imposta motivazione = nullo
+se tipo = "documentale" o tipo = "gara"
+  chiedi motivo testo_lungo "Motivazione e interesse"
+  imposta motivazione = motivo
+fine
+chiedi cerca testo "Contratto: codice, CIG o parole dell'oggetto" aiuto "Vuoto se non riguarda un contratto"
+imposta contratto = nullo
+se cerca
+  esegui accesso_atti.contratti parametri {q: cerca} come c
+  se vuoto(c.voci)
+    avviso "Nessun contratto con «{{cerca}}»: lo colleghi dopo dalla scheda."
+  altrimenti
+    scegli scelto "Contratto" da c.voci etichetta "{{voce.etichetta}}"
+    se scelto
+      imposta contratto = scelto.id
+    fine
+  fine
+fine
+conferma "Registro la richiesta?"
+esegui accesso_atti.crea corpo {tipo: tipo, richiedente: richiedente, contatti: contatti, data: giorno, protocollo: protocollo, oggetto: oggetto, motivazione: motivazione, contratto_id: contratto} come s
+mostra "Richiesta {{s.richiesta.numero}}/{{s.richiesta.anno}} registrata. Rispondere entro il {{data_it(s.richiesta.scadenza)}}."
+per ogni n in s.richiesta.note_termini
+  mostra n
+fine
+se s.proposti
+  tabella s.proposti titolo "Possibili controinteressati" colonne {"Impresa": "nome", "Perché": "perche"}
+fine
+
+
+procedura atti.accesso.controinteressati
+titolo "Avvisa i controinteressati"
+descrizione "Conferma le imprese proposte dal contratto e prepara una bozza di comunicazione per ognuna. AURA non invia."
+pagine atti.accesso
+permesso usa
+durata 3
+
+esegui accesso_atti.elenco come registro
+imposta aperte = []
+per ogni r in registro.richieste
+  se r.stato != "Conclusa" e r.stato != "Ritirata"
+    imposta aperte = aperte + [r]
+  fine
+fine
+se vuoto(aperte)
+  termina "Nessuna richiesta aperta."
+fine
+scegli riga "Richiesta" da aperte etichetta "{{voce.numero}}/{{voce.anno}} – {{voce.oggetto}}" obbligatorio
+esegui accesso_atti.scheda percorso {id_: riga.id} come s
+se s.proposti
+  scegli scelti "Chi può avere un danno dall'accesso?" da s.proposti etichetta "{{voce.nome}} ({{voce.perche}})" multiplo
+  per ogni x in scelti
+    esegui accesso_atti.aggiungi_controinteressato percorso {id_: riga.id} corpo {nome: x.nome, contatti: x.contatti} come s
+  fine
+fine
+se vuoto(filtra(s.controinteressati, "comunicazione", nullo))
+  termina "Nessun controinteressato da avvisare."
+fine
+esegui accesso_atti.crea_lettere percorso {id_: riga.id} corpo {tipo: "controinteressati"}
+apri "atti.accesso"
+istruzione "Apri la richiesta {{riga.numero}}/{{riga.anno}}, rileggi le bozze, scaricale e falle partire dal protocollo. Poi scrivi le date di invio e di ricezione accanto a ogni controinteressato."
+mostra "Da quando ricevono la comunicazione hanno dieci giorni per opporsi."
+
+
+procedura atti.accesso.risposta
+titolo "Prepara la risposta a una richiesta"
+descrizione "Scegli l'esito, scrivi il motivo e ottieni la bozza di accoglimento, accoglimento parziale, differimento o diniego."
+pagine atti.accesso
+permesso usa
+durata 4
+
+esegui accesso_atti.elenco come registro
+imposta aperte = []
+per ogni r in registro.richieste
+  se r.stato != "Conclusa" e r.stato != "Ritirata"
+    imposta aperte = aperte + [r]
+  fine
+fine
+se vuoto(aperte)
+  termina "Nessuna richiesta aperta."
+fine
+scegli riga "Richiesta" da aperte etichetta "{{voce.numero}}/{{voce.anno}} – {{voce.oggetto}}" obbligatorio
+se riga.decidere_dal != nullo e riga.decidere_dal > oggi()
+  conferma "I controinteressati possono opporsi: si può decidere dal {{data_it(riga.decidere_dal)}}. Preparo lo stesso la bozza?"
+fine
+scegli esito "Esito" da registro.esiti obbligatorio
+imposta motivo = riga.esito_motivo
+imposta fino = riga.differita_al
+se esito != "Accoglimento"
+  chiedi perche testo_lungo "Motivo, con norme e fatti" obbligatorio predefinito riga.esito_motivo
+  imposta motivo = perche
+fine
+se esito = "Differimento"
+  chiedi al data "Differito fino al" obbligatorio minimo oggi()
+  imposta fino = al
+fine
+esegui accesso_atti.modifica percorso {id_: riga.id} corpo {tipo: riga.tipo, richiedente: riga.richiedente, contatti: riga.contatti, protocollo: riga.protocollo, data: riga.data, contratto_id: riga.contratto_id, oggetto: riga.oggetto, motivazione: riga.motivazione, correzione_chiesta: riga.correzione_chiesta, correzione_ricevuta: riga.correzione_ricevuta, aggiudicazione: riga.aggiudicazione, oscuramento_negato: riga.oscuramento_negato, stato: riga.stato, note: riga.note, esito_data: riga.esito_data, esito: esito, esito_motivo: motivo, differita_al: fino}
+imposta tipo = "parziale"
+se esito = "Accoglimento"
+  imposta tipo = "accoglimento"
+altrimenti se esito = "Diniego"
+  imposta tipo = "diniego"
+fine
+esegui accesso_atti.crea_lettere percorso {id_: riga.id} corpo {tipo: tipo}
+apri "atti.accesso"
+istruzione "Apri la richiesta {{riga.numero}}/{{riga.anno}} e completa la bozza dove c'è scritto «Da verificare». Dopo l'invio segna la data dell'esito e chiudi la richiesta."
+mostra "Bozza pronta. AURA non invia e non firma."

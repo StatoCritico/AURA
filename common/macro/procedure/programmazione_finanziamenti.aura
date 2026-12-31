@@ -1,0 +1,111 @@
+# Programmazione → Finanziamenti: quadro, fonti e quote, fatture senza fonte, rendicontazione, scadenze.
+
+procedura programmazione.finanziamenti.situazione
+titolo "Quanto resta di ogni finanziamento"
+descrizione "Assegnato, impegnato, liquidato e residuo di ogni fonte, con gli avvisi gravi e i termini vicini."
+pagine programmazione.finanziamenti, programmazione
+permesso mostra
+durata 1
+
+esegui finanziamenti.quadro come q
+se vuoto(q.righe)
+  termina "Nessun finanziamento: aggiungilo in «Fonti» o importa il tuo foglio Excel."
+fine
+tabella q.righe titolo "Finanziamenti" colonne {"Finanziamento": "finanziamento", "Assegnato": "assegnato", "Impegnato": "impegnato", "Liquidato": "liquidato", "Residuo": "residuo", "Prossimo termine": "termine", "Entro il": "scadenza"}
+esegui finanziamenti.avvisi come a
+imposta gravi = filtra(a.righe, "gravita", "alta")
+se gravi
+  tabella gravi titolo "Da sistemare subito" colonne {"Avviso": "controllo", "Riguarda": "soggetto", "Che cosa risulta": "dettaglio"}
+altrimenti
+  mostra "Nessun avviso grave."
+fine
+
+
+procedura programmazione.finanziamenti.nuovo
+titolo "Registra un finanziamento con un contratto"
+descrizione "Scrive fonte, atto e importo assegnato, il termine di rendicontazione e la quota su un contratto."
+pagine programmazione.finanziamenti, programmazione
+permesso usa
+durata 3
+
+chiedi nome testo "Nome del finanziamento" obbligatorio massimo 255
+scegli fonte "Da dove vengono i fondi?" da ["Stato", "Regione", "Unione europea", "Azienda", "Altro"] obbligatorio
+chiedi importo numero "Importo assegnato in euro" obbligatorio minimo 0
+chiedi atto testo "Atto di assegnazione" massimo 255
+chiedi termine data "Rendicontare entro il" aiuto "Facoltativo"
+conferma "Registro «{{nome}}» per {{euro(importo)}}?"
+esegui patrimonio.crea percorso {tabella: "finanziamenti"} corpo {nome: nome, fonte: fonte, importo: importo, atto: atto} come f
+imposta id_f = f.id
+se non vuoto(termine)
+  esegui patrimonio.crea percorso {tabella: "finanziamenti_scadenze"} corpo {finanziamento_id: id_f, tipo: "Rendicontazione", data: termine} come s
+fine
+conferma "Aggiungo anche un contratto pagato con questo finanziamento?" come con_contratto
+se con_contratto
+  chiedi parola testo "Codice o oggetto del contratto" obbligatorio
+  esegui patrimonio.voci_contratti parametri {q: parola} come v
+  se vuoto(v.voci)
+    termina "Finanziamento registrato. Nessun contratto trovato con «{{parola}}»: aggiungi la quota in «Quote»."
+  fine
+  scegli contratto "Quale contratto?" da v.voci etichetta "{{voce.etichetta}}" obbligatorio
+  chiedi quota numero "Quota in euro" minimo 0 aiuto "Vuota se paga tutto il contratto"
+  esegui patrimonio.crea percorso {tabella: "finanziamenti_riparto"} corpo {finanziamento_id: id_f, contratto_id: contratto.id, importo: quota} come r
+fine
+mostra "Fatto: il quadro è in Finanziamenti."
+
+
+procedura programmazione.finanziamenti.fatture_senza_fonte
+titolo "Assegna la fonte alle fatture"
+descrizione "Per i contratti pagati con più finanziamenti: sceglie, fattura per fattura, da quale si paga."
+pagine programmazione.finanziamenti
+permesso usa
+durata 3
+
+esegui finanziamenti.fatture parametri {quali: "senza_fonte"} come f
+se vuoto(f.righe)
+  termina "Tutte le fatture dei contratti finanziati hanno la loro fonte."
+fine
+per ogni r in f.righe
+  scegli fonte "Fattura {{r.numero}} di {{se_vuoto(r.fornitore, "fornitore non indicato")}}, {{r.contratto}}" da r.possibili etichetta "{{voce.nome}}" aiuto "Lascia vuoto per saltarla"
+  se non vuoto(fonte)
+    esegui finanziamenti.assegna_fonte corpo {finanziamento_id: fonte.id, fatture: [[r.fattura_id, r.contratto_id]]} come fatto
+  fine
+fine
+mostra "Finito."
+
+
+procedura programmazione.finanziamenti.rendicontazione
+titolo "Prepara la rendicontazione di un finanziamento"
+descrizione "Mostra atti, SAL, fatture e mandati che mancano e scarica l'elenco completo in Excel."
+pagine programmazione.finanziamenti
+permesso usa
+durata 2
+
+esegui finanziamenti.quadro come q
+se vuoto(q.righe)
+  termina "Nessun finanziamento."
+fine
+scegli f "Quale finanziamento?" da q.righe etichetta "{{voce.finanziamento}}" obbligatorio
+esegui finanziamenti.rendicontazione parametri {finanziamento: f.id} come r
+imposta manca = filtra(r.righe, "esito", "manca")
+se manca
+  tabella manca titolo "Che cosa manca" colonne {"Contratto": "contratto", "Documento": "documento", "Estremi": "estremi", "Note": "nota"}
+fine
+esegui finanziamenti.rendicontazione parametri {finanziamento: f.id, formato: "xlsx"} come foglio
+scarica foglio "rendicontazione {{f.finanziamento}}"
+mostra "Voci: {{lunghezza(r.righe)}}, da completare: {{lunghezza(manca)}}. L'invio al finanziatore resta a te."
+
+
+procedura programmazione.finanziamenti.antincendio
+titolo "Porta qui i finanziamenti dell'antincendio"
+descrizione "Copia da Prev. incendi i finanziamenti che mancano, con le quote dei contratti. Là non cambia niente."
+pagine programmazione.finanziamenti
+permesso usa
+durata 2
+
+esegui finanziamenti.antincendio come a
+se vuoto(a.righe)
+  termina "I finanziamenti di Prev. incendi sono già tutti qui."
+fine
+scegli scelti "Quali porto qui?" da a.righe etichetta "{{voce.nome}}" valore "id" multiplo obbligatorio
+esegui finanziamenti.importa_antincendio corpo {ids: scelti} come r
+mostra "Finanziamenti: {{r.finanziamenti}}, contratti: {{r.contratti}}. Controlla le quote: vengono dalle stime degli interventi."

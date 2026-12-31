@@ -3,7 +3,7 @@
 procedura patrimonio.mappa.posiziona
 titolo "Metti sulla mappa le sedi senza posizione"
 descrizione "Elenca le sedi che non compaiono sulla mappa e chiede le coordinate di quelle che scegli."
-pagine patrimonio.mappa, "patrimonio.sedi#Terreni", patrimonio.sedi
+pagine patrimonio.mappa, "patrimonio.sedi#Terreni"
 permesso usa
 durata 5
 

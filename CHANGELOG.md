@@ -3,6 +3,23 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 31/12/2026 – Finanziamenti, garanzie, subappalti, incentivi, scadenzario, accesso agli atti e relazioni guidate
+
+Prime versioni, con le ipotesi numerate nei documenti di `progettazione/`: vanno riviste con chi segue ogni materia.
+
+- **Voce nuova «Programmazione»**: **Cruscotto** (importi e semafori tempi, costi, documenti per ogni contratto, con il motivo) e **Finanziamenti** (fonti, quote sui
+  contratti, scadenze, rendicontazione). `common/cruscotto`, `common/finanziamenti`.
+- **AURA-Home → Scadenzario**: le scadenze di tutti i moduli in un elenco o in un calendario, con responsabile e rinvio motivato; ognuno vede quelle delle sue schede.
+  E-mail unica del lunedì e solleciti: spenti finché l'amministratore non li accende. `common/scadenzario`.
+- **Contratti → Garanzie e polizze**: registro, dovuto e svincolo con formula e norma, controlli, esame delle polizze con il modello interno. `common/garanzie`.
+- **Contratti → Subappalti**: istanze con i termini, documenti, somme, controlli, lettere (pacchetto `aura_subappalti`). `common/subappalti`.
+- **Contabilità → Incentivi tecnici**: regolamento configurabile, fondi, gruppo di lavoro, attestazioni a mano, prospetto. Le persone restano fuori dalla Chat AI. `common/incentivi`.
+- **Atti → Tabelle** (stesse domande a molti documenti), **Linee guida** (regole approvate da una persona, revisioni di Word), **Relazioni** (relazione del RUP, variante,
+  parere, DOCFAP, DIP, dossier dell'immobile) e **Accesso agli atti** (termini, controinteressati, copie oscurate senza testo).
+- **Controllo prima della firma** nella redazione dell'atto. `common/controllo_firma`.
+- Importazione da Excel: nelle tabelle nuove il contratto si riconosce da codice o CIG (`common/gestione.py`).
+- Migrazioni 0240-0249, solo tabelle nuove. MikeOSS è passato alla licenza MIT: corretti README e NOTICE.
+
 ## 31/12/2026 – Impianti delle pratiche INAIL e avviso della fine lavori
 
 - **Pratiche INAIL**: una pratica ha uno o più impianti della stessa tipologia, un impianto può stare in più pratiche (la vecchia scaduta e quella rinnovata). Si scelgono nella

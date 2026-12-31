@@ -30,6 +30,7 @@ import 'manutenzione/manutenzione_page.dart';
 import 'patrimonio/cantieri_scaduti.dart';
 import 'patrimonio/patrimonio_page.dart';
 import 'affitti/affitti_page.dart';
+import 'programmazione/programmazione_page.dart';
 import 'contabilita/contabilita_page.dart';
 import 'energia/energia_page.dart';
 import 'energia/sottoschede.dart' show TabControllerGuardato;
@@ -357,6 +358,9 @@ class _HomeShellState extends State<HomeShell> {
       // AURA: le voci dell'Ufficio tecnico, per tutti gli utenti (secondo i Gruppi)
       if (u.vedeVoce('patrimonio'))
         const _Voce('patrimonio', 'Patrimonio', Icons.location_city_outlined, PatrimonioPage()),
+      // Programmazione (31/12/2026): cruscotto della direzione, finanziamenti
+      if (u.vedeVoce('programmazione'))
+        const _Voce('programmazione', 'Programmazione', Icons.insights_outlined, ProgrammazionePage()),
       if (u.vedeVoce('contratti'))
         _Voce('contratti', 'Contratti', Icons.handshake_outlined, ContrattiPage(scheda: _scheda)),
       // bozze, libreria normativa, controllo e modelli e l'assistente: schede della stessa voce
@@ -690,7 +694,7 @@ class _HomeShellState extends State<HomeShell> {
       // voce; quelle con le schede lo mettono scheda per scheda («Mostra» = sola consultazione)
       onGenerateRoute: (impostazioni) => MaterialPageRoute(
         settings: impostazioni,
-        builder: (context) => schedeDi(voci[indice].chiave).isEmpty
+        builder: (context) => schedeDi(voci[indice].chiave).isEmpty && voci[indice].chiave != 'home' // la Home lo mette da sé, sotto la sua barra
             ? PermessoScheda.voce(context, voci[indice].chiave, child: voci[indice].pagina)
             : voci[indice].pagina,
       ),
@@ -1047,7 +1051,8 @@ class _VoceLaterale extends StatelessWidget {
                 icona,
                 if (conEtichetta) ...[
                   const SizedBox(height: 4),
-                  Text(
+                  // un nome di una parola sola (Programmazione) si stringe, non si spezza
+                  _nomeIntero(voce.etichetta, Text(
                     voce.etichetta,
                     textAlign: TextAlign.center,
                     maxLines: 2,
@@ -1058,7 +1063,7 @@ class _VoceLaterale extends StatelessWidget {
                           : dello ?? (selezionata ? colori.onSurface : colori.onSurfaceVariant),
                       fontWeight: selezionata ? FontWeight.w600 : null,
                     ),
-                  ),
+                  )),
                 ],
               ]),
             ),
@@ -1131,6 +1136,8 @@ class _BarraVoce extends StatelessWidget {
     );
   }
 }
+
+Widget _nomeIntero(String nome, Widget testo) => nome.contains(' ') ? testo : FittedBox(fit: BoxFit.scaleDown, child: testo);
 
 /// Copia l'indirizzo della pagina a video, da incollare in una e-mail.
 class PulsanteCollegamento extends StatelessWidget {

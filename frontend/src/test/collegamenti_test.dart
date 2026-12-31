@@ -130,6 +130,10 @@ void main() {
         if (!percorsi.contains(figlio) && !da.contains(figlio)) da.add(figlio);
       }
     }
+    // AURA-Home: la prima scheda è la radice «/», le altre hanno il loro indirizzo (31/12/2026)
+    await vai(tester, '/vai/home/scadenzario');
+    expect(PercorsoAura.istanza.percorso, '/vai/home/scadenzario');
+    percorsi.add('/vai/home/scadenzario');
     for (final v in vociMenu) {
       // «Presa in carico» è solo un permesso
       if (v.isPrincipale || v.chiave == 'home' || vociSoloPermesso.contains(v.chiave)) continue;

@@ -18,6 +18,7 @@ from common import posta
 from common.affitti import analisi as A
 from common.affitti import foi as FOI
 from common.models import Ente
+from common.scadenzario.modelli import email_unica
 
 log = logging.getLogger("atti_worker.affitti")
 TIPO = "scadenze_affitti"
@@ -85,6 +86,14 @@ class LavoriAffitti:
             except (asyncio.CancelledError, Exception):
                 pass
 
+    async def messaggi(self, db, ente: Ente, adesso: datetime) -> list[tuple[list[str], str, str]]:
+        """(destinatari, oggetto, testo) dell'e-mail di oggi; vuoto se non c'è niente da dire o a chi dirlo."""
+        if not (utenti := await DE.destinatari(db, ente.id, TIPO)):
+            return []
+        async with self.sessionmaker_dati() as dbn:
+            righe = A.scadenze(await A.leggi(dbn, adesso.date()), GIORNI)
+        return [([u.email for u in utenti], *testo_email(righe, await posta.indirizzo_app(db, ente)))] if righe else []
+
     async def controlla(self, adesso: datetime | None = None) -> int:
         """Se è il momento, accoda le e-mail; restituisce quante."""
         adesso = adesso or datetime.now()
@@ -94,13 +103,10 @@ class LavoriAffitti:
         inviate = 0
         async with self.sessionmaker() as db:
             for ente in await self._enti(db):
-                if not (utenti := await DE.destinatari(db, ente.id, TIPO)):
+                if await email_unica(db, ente.id):  # la prepara lo scadenzario, con lo stesso testo (scadenzario.py)
                     continue
-                async with self.sessionmaker_dati() as dbn:
-                    righe = A.scadenze(await A.leggi(dbn, adesso.date()), GIORNI)
-                if righe:
-                    oggetto, testo = testo_email(righe, await posta.indirizzo_app(db, ente))
-                    inviate += posta.accoda(db, ente, [u.email for u in utenti], oggetto, testo, origine="affitti")
+                for emails, oggetto, testo in await self.messaggi(db, ente, adesso):
+                    inviate += posta.accoda(db, ente, emails, oggetto, testo, origine="affitti")
             await db.commit()
         if inviate:
             log.info("Affitti: %d e-mail sulle scadenze", inviate)

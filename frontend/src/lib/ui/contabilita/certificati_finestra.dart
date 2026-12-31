@@ -29,13 +29,16 @@ class _Riga {
 
 /// Certificato di pagamento: scelte, conto e verifiche. Un certificato emesso o annullato si legge soltanto.
 class FinestraCertificato extends StatefulWidget {
-  const FinestraCertificato({super.key, required this.api, required this.elenco, this.certificato});
+  const FinestraCertificato({super.key, required this.api, required this.elenco, this.certificato, this.contratto});
 
   final ApiClient api;
 
   /// Risposta di GET /certificati: SAL, proposta per il prossimo certificato, scelte possibili.
   final Map<String, dynamic> elenco;
   final Map<String, dynamic>? certificato;
+
+  /// Contratto di cui proporre i subappaltatori da pagare direttamente.
+  final int? contratto;
 
   @override
   State<FinestraCertificato> createState() => _FinestraCertificatoState();
@@ -72,6 +75,8 @@ class _FinestraCertificatoState extends State<FinestraCertificato> {
   late final List<_Riga> _detrazioni = [
     for (final x in elencoDi(_s['detrazioni'])) _Riga(testo: '${x['descrizione'] ?? ''}', importo: x['importo'], spunta: x['riduce_imponibile'] == true),
   ];
+  /// Imprese da pagare direttamente secondo Contratti → Subappalti: solo proposte, l'importo si scrive a mano.
+  List<Map<String, dynamic>> _proposte = const [];
   late final List<_Riga> _subappaltatori = [for (final x in elencoDi(_s['subappaltatori'])) _Riga(testo: '${x['nome'] ?? ''}', importo: x['importo'])];
   late final Map<String, Map<String, dynamic>> _spunte = {
     for (final e in ((_s['verifiche'] as Map?) ?? const {}).entries) '${e.key}': (e.value as Map).cast<String, dynamic>(),
@@ -89,6 +94,7 @@ class _FinestraCertificatoState extends State<FinestraCertificato> {
   void initState() {
     super.initState();
     if (widget.certificato == null && _salId != null) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _invia(false) : null);
+    _leggiProposte();
   }
 
   @override
@@ -264,9 +270,39 @@ class _FinestraCertificatoState extends State<FinestraCertificato> {
             ),
           ),
         _elenco('Pagamenti diretti ai subappaltatori, IVA esclusa', _subappaltatori, 'Impresa'),
+        ..._proposteSubappaltatori(),
         _elenco('Penali e altre detrazioni di questo certificato', _detrazioni, 'Descrizione', spunta: 'Riduce l\'imponibile'),
         const SizedBox(height: 16),
       ];
+
+  /// Senza il permesso sui Subappalti, o senza contratto, non si propone niente.
+  Future<void> _leggiProposte() async {
+    final contratto = widget.contratto;
+    if (contratto == null || widget.certificato != null && _prima['stato'] != 'bozza') return;
+    try {
+      final r = await widget.api.get('/api/v1/subappalti/pagamenti/$contratto') as Map<String, dynamic>;
+      if (mounted) setState(() => _proposte = elencoDi(r['imprese']));
+    } catch (_) {
+      // il certificato si compila lo stesso
+    }
+  }
+
+  List<Widget> _proposteSubappaltatori() {
+    final gia = {for (final r in _subappaltatori) r.testo.text.trim().toLowerCase()};
+    final nuove = [for (final p in _proposte) if (!gia.contains('${p['nome']}'.toLowerCase())) p];
+    if (nuove.isEmpty) return const [];
+    return [
+      Wrap(spacing: 8, runSpacing: 4, children: [
+        for (final p in nuove)
+          ActionChip(
+            avatar: Icon((p['manca'] as List).isEmpty ? Icons.add : Icons.warning_amber_outlined, size: 18),
+            label: Text('${p['nome']}'),
+            tooltip: (p['manca'] as List).isEmpty ? 'Aggiungi: l\'importo si scrive a mano' : 'Prima del pagamento: ${(p['manca'] as List).join('; ')}',
+            onPressed: () => _tocca(() => _subappaltatori.add(_Riga(testo: '${p['nome']}'))),
+          ),
+      ]),
+    ];
+  }
 
   Widget _elenco(String titolo, List<_Riga> righe, String nome, {bool data = false, String? spunta}) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(

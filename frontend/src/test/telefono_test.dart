@@ -176,7 +176,7 @@ void main() {
     // AURA-Home, Patrimonio, Contratti, Atti (con l'Assistente), Procedimento, Contabilità, BIM, Affitti, Manutenzione, Prev. incendi, Energia, Archivi,
     // Trasparenza (Verifiche ANAC, Anticorruzione, Performance), Strumenti (con Ricerche e
     // feedback), Amministrazione
-    expect(voci, 15);
+    expect(voci, 16);
     await tester.tap(vociDelPannello().first);
     await tester.pumpAndSettle();
     for (var v = 0; v < voci; v++) {

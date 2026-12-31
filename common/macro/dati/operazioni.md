@@ -1,13 +1,73 @@
 # Operazioni per le macro
 
 Scritto da `python3 api/src/macro_catalogo.py --scrivi`: non modificarlo a mano.
-1139 operazioni. `*` = campo obbligatorio; «altri» = la rotta accetta campi che l'analisi non conosce.
+1288 operazioni. `*` = campo obbligatorio; «altri» = la rotta accetta campi che l'analisi non conosce.
 
 Classi: **libera**; **conferma** (il motore chiede sempre); **a_mano** (la macro non la esegue: `apri` e `istruzione`). Un'operazione libera con
 `conferma`, `forza`, `sostituisci`, `elimina` o `modalita: "applica"` chiede conferma.
 
 Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla --tabella sedi`.
 
+## accesso_atti
+
+- **accesso_atti.aggiungi_controinteressato** `POST /api/v1/accesso-atti/<int:id_>/controinteressati` [libera] Aggiunge un controinteressato, proposto dalle imprese del contratto o scritto a mano.
+  - corpo: nome* (testo), contatti (testo), comunicazione (data), ricevuta (data), opposizione (data), opposizione_testo (testo), avviso_ricevuto (data)
+  - permesso: atti.accesso:usa
+- **accesso_atti.aggiungi_documenti** `POST /api/v1/accesso-atti/<int:id_>/documenti` [libera] Aggiunge alla richiesta i file scelti dal fascicolo.
+  - corpo: documenti* (elenco di testo)
+  - permesso: atti.accesso:usa
+- **accesso_atti.cerca_dati** `POST /api/v1/accesso-atti/documenti/<int:id_>/oscuramento/pagine/<int:numero>` [libera] Propone i dati personali da coprire in una pagina: regole fisse (codici fiscali, IBAN, recapiti) e modello interno. Una pagina per volta.
+  - permesso: atti.accesso:usa
+- **accesso_atti.contratti** `GET /api/v1/accesso-atti/contratti` [libera] Contratti da collegare, cercati per codice, CIG o oggetto.
+  - parametri: q
+  - permesso: atti.accesso:mostra
+- **accesso_atti.crea** `POST /api/v1/accesso-atti` [libera] Registra una richiesta di accesso; il numero è progressivo nell'anno.
+  - corpo: tipo* (documentale|civico_semplice|civico_generalizzato|gara), richiedente* (testo), contatti (testo), protocollo (testo), data* (data), contratto_id (intero), oggetto* (testo), motivazione (testo), correzione_chiesta (data), correzione_ricevuta (data), aggiudicazione (data), oscuramento_negato (si_no), stato (Ricevuta|In istruttoria|Da correggere|Conclusa|Ritirata), esito (Accoglimento|Accoglimento parziale|Differimento|Diniego), esito_motivo (testo), esito_data (data), differita_al (data), note (testo)
+  - permesso: atti.accesso:usa
+- **accesso_atti.crea_lettere** `POST /api/v1/accesso-atti/<int:id_>/lettere` [libera] Prepara la bozza dai dati della richiesta; quella ai controinteressati, una per ognuno non ancora avvisato. Nessun invio.
+  - corpo: tipo* (controinteressati|accoglimento|parziale|diniego)
+  - permesso: atti.accesso:usa
+- **accesso_atti.decidi_documento** `PUT /api/v1/accesso-atti/documenti/<int:id_>` [libera] Integrale, con parti oscurate o escluso, con il motivo.
+  - corpo: decisione* (integrale|oscurato|escluso), motivo (testo)
+  - permesso: atti.accesso:usa
+- **accesso_atti.elenco** `GET /api/v1/accesso-atti` [libera] Registro delle richieste, prima quelle da chiudere, con il termine calcolato.
+  - permesso: atti.accesso:mostra
+- **accesso_atti.elimina** `DELETE /api/v1/accesso-atti/<int:id_>` [conferma] Elimina una richiesta scritta per errore, con controinteressati, documenti scelti e bozze. Quelle concluse restano.
+  - permesso: atti.accesso:usa
+- **accesso_atti.elimina_lettera** `DELETE /api/v1/accesso-atti/lettere/<int:id_>` [conferma]
+  - permesso: atti.accesso:usa
+- **accesso_atti.fascicolo** `GET /api/v1/accesso-atti/<int:id_>/fascicolo` [libera] I file del fascicolo del contratto che l'utente può vedere, da scegliere per la richiesta.
+  - parametri: q
+  - permesso: atti.accesso:mostra
+- **accesso_atti.inizia_oscuramento** `POST /api/v1/accesso-atti/documenti/<int:id_>/oscuramento` [libera] Legge le pagine del documento (un Word prima diventa PDF). Le scelte di prima si azzerano.
+  - permesso: atti.accesso:usa
+- **accesso_atti.modifica** `PUT /api/v1/accesso-atti/<int:id_>` [libera] Salva i dati della richiesta. Anno e numero non cambiano.
+  - corpo: tipo* (documentale|civico_semplice|civico_generalizzato|gara), richiedente* (testo), contatti (testo), protocollo (testo), data* (data), contratto_id (intero), oggetto* (testo), motivazione (testo), correzione_chiesta (data), correzione_ricevuta (data), aggiudicazione (data), oscuramento_negato (si_no), stato (Ricevuta|In istruttoria|Da correggere|Conclusa|Ritirata), esito (Accoglimento|Accoglimento parziale|Differimento|Diniego), esito_motivo (testo), esito_data (data), differita_al (data), note (testo)
+  - permesso: atti.accesso:usa
+- **accesso_atti.modifica_controinteressato** `PUT /api/v1/accesso-atti/controinteressati/<int:id_>` [libera] Date di comunicazione, ricezione e opposizione del controinteressato.
+  - corpo: nome* (testo), contatti (testo), comunicazione (data), ricevuta (data), opposizione (data), opposizione_testo (testo), avviso_ricevuto (data)
+  - permesso: atti.accesso:usa
+- **accesso_atti.modifica_lettera** `PUT /api/v1/accesso-atti/lettere/<int:id_>` [libera]
+  - corpo: titolo* (testo), testo* (testo)
+  - permesso: atti.accesso:usa
+- **accesso_atti.oscuramento** `GET /api/v1/accesso-atti/documenti/<int:id_>/oscuramento` [libera] Pagine del documento, dati proposti e scelte fatte.
+  - permesso: atti.accesso:mostra
+- **accesso_atti.produci_copia** `POST /api/v1/accesso-atti/documenti/<int:id_>/copia` [a_mano] Produce la copia oscurata, dopo che ogni pagina è stata cercata e ogni dato confermato o scartato.
+  - permesso: atti.accesso:usa
+- **accesso_atti.scarica_copia** `GET /api/v1/accesso-atti/documenti/<int:id_>/copia` [libera] La copia oscurata, da ricontrollare prima della consegna. L'originale si apre dal fascicolo del contratto.
+  - permesso: atti.accesso:usa
+- **accesso_atti.scarica_lettera** `GET /api/v1/accesso-atti/lettere/<int:id_>/file` [libera] La bozza in Word o LibreOffice, da completare e protocollare fuori da AURA.
+  - parametri: formato
+  - permesso: atti.accesso:usa
+- **accesso_atti.scegli** `PUT /api/v1/accesso-atti/documenti/<int:id_>/oscuramento` [a_mano] Conferma o scarta i dati uno per uno, sceglie le pagine e aggiunge a mano un testo da coprire.
+  - corpo: dati (oggetto), intere (elenco di intero), escluse (elenco di intero), viste (elenco di intero), aggiungi (testo)
+  - permesso: atti.accesso:usa
+- **accesso_atti.scheda** `GET /api/v1/accesso-atti/<int:id_>` [libera] La richiesta con termini, controinteressati (e imprese proposte), documenti e bozze.
+  - permesso: atti.accesso:mostra
+- **accesso_atti.togli_controinteressato** `DELETE /api/v1/accesso-atti/controinteressati/<int:id_>` [conferma]
+  - permesso: atti.accesso:usa
+- **accesso_atti.togli_documento** `DELETE /api/v1/accesso-atti/documenti/<int:id_>` [conferma] Toglie il documento dalla richiesta con la sua copia oscurata. L'originale non si tocca.
+  - permesso: atti.accesso:usa
 ## acdat
 
 - **acdat.allinea** `POST /api/v1/bim/acdat/progetti/<id_>/allinea` [libera] «Aggiorna dall'ACDat»: solo in entrata.
@@ -1792,6 +1852,35 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
   - permesso: ruolo CONTROLLORE, atti.controllo:usa se scrive, atti.controllo:usa
 - **controllo.testo_atto** `GET /api/v1/controllo/atti/<atto_id>/testo` [libera]
   - permesso: ruolo CONTROLLORE, atti.controllo:usa se scrive
+## controllo_firma
+
+- **controllo_firma.applica** `POST /api/v1/controllo-firma/<controllo_id>/applica` [a_mano] Le correzioni accettate nel testo dell'atto. Senza `conferma` mostra solo che cosa cambierebbe; con la conferma prima conserva la versione com'è adesso, poi cambia l'atto e segna il controllo come da rifare.
+  - corpo: conferma (si_no)
+  - permesso: atti.miei_atti:usa
+- **controllo_firma.avvia** `POST /api/v1/controllo-firma` [libera] Avvia il controllo di un atto di «I miei atti», con il testo com'è adesso.
+  - corpo: bozza_id* (testo), allegati (elenco di testo)
+  - permesso: atti.miei_atti:usa
+- **controllo_firma.avvia_file** `POST /api/v1/controllo-firma/file` [libera] Avvia il controllo di un file caricato (campo `file`), con il contratto e il tipo di atto se si conoscono.
+  - modulo: contratto_id (testo), tipologia_atto (testo), allegati (testo)
+  - file: file*
+  - permesso: atti.miei_atti:usa
+- **controllo_firma.decidi** `PUT /api/v1/controllo-firma/<controllo_id>/rilievi/<rilievo_id>` [a_mano] Accetta o ignora un rilievo. Per ignorarlo serve il motivo.
+  - corpo: decisione* (aperto|accettato|ignorato), motivo (testo), a (testo)
+  - permesso: atti.miei_atti:usa
+- **controllo_firma.dettaglio** `GET /api/v1/controllo-firma/<controllo_id>` [libera]
+  - permesso: atti.miei_atti:mostra
+- **controllo_firma.elenco** `GET /api/v1/controllo-firma` [libera] I controlli di un atto (`bozza_id`), o quelli dei propri file caricati.
+  - parametri: bozza_id
+  - permesso: atti.miei_atti:mostra
+- **controllo_firma.elimina** `DELETE /api/v1/controllo-firma/<controllo_id>` [conferma] Elimina il controllo di un file, con il file caricato. Quelli di un atto restano con l'atto.
+  - permesso: atti.miei_atti:usa
+- **controllo_firma.esporta** `GET /api/v1/controllo-firma/<controllo_id>/esporta` [libera] I rilievi in Excel, LibreOffice o CSV, con i controlli non fatti in fondo.
+  - parametri: formato (xlsx|ods|csv)
+  - permesso: atti.miei_atti:usa
+- **controllo_firma.estratto** `GET /api/v1/controllo-firma/<controllo_id>/rilievi/<rilievo_id>/estratto` [libera] Il punto del testo di un rilievo.
+  - permesso: atti.miei_atti:mostra
+- **controllo_firma.scarica_word** `GET /api/v1/controllo-firma/<controllo_id>/word` [libera] Per un .docx caricato: una copia con le correzioni accettate come revisioni di Word. L'originale non cambia.
+  - permesso: atti.miei_atti:usa
 ## corrispondenza
 
 - **corrispondenza.aggiorna** `POST /api/v1/corrispondenza/aggiorna` [libera]
@@ -1837,6 +1926,22 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
 - **cpv.suggerisci** `POST /api/v1/cpv/suggerisci` [libera]
   - corpo: testo (testo), contesto (testo), natura (lavori|servizi|servizi_intellettuali|fornitura|fornitura_posa), limite (intero), usa_modello (si_no)
   - permesso: contratti:mostra, archivi:mostra
+## cruscotto
+
+- **cruscotto.cruscotto** `GET /api/v1/cruscotto` [libera] Indicatori e contratti con i semafori di tempi, costi e documenti. Filtri: ambito, sede, rup, finanziamento, categoria, stato, semaforo (`rosso` o `tempi:rosso`), q; `chiusi`=1 comprende quelli chiusi; `pagina` (50 contratti); `aggiorna`=1 rilegge subito. I peggiori per primi.
+  - parametri: semaforo, chiusi, aggiorna, ambito, sede, rup, finanziamento, categoria, stato, q, pagina
+  - permesso: programmazione.cruscotto:mostra
+- **cruscotto.esporta** `GET /api/v1/cruscotto/esporta` [libera] La tabella con gli stessi filtri: `formato` xlsx, ods o csv.
+  - parametri: semaforo, chiusi, aggiorna, ambito, sede, rup, finanziamento, categoria, stato, q, formato (xlsx|ods|csv)
+  - permesso: programmazione.cruscotto:usa
+- **cruscotto.leggi_soglie** `GET /api/v1/cruscotto/soglie` [libera] Le soglie dei semafori con il loro perché.
+  - permesso: programmazione.cruscotto:mostra
+- **cruscotto.riunione** `GET /api/v1/cruscotto/riunione` [libera] Una pagina per la riunione (`formato` pdf, predefinito, xlsx o ods): indicatori, semafori e i contratti da guardare per primi.
+  - parametri: semaforo, chiusi, aggiorna, ambito, sede, rup, finanziamento, categoria, stato, q, formato, anteprima
+  - permesso: programmazione.cruscotto:usa
+- **cruscotto.salva_soglie** `PUT /api/v1/cruscotto/soglie` [conferma] Cambia le soglie dei semafori: solo l'amministratore.
+  - corpo: giorni_preavviso* (intero), modifiche_giallo* (intero), modifiche_rosso* (intero)
+  - permesso: ruolo ADMIN
 ## editor
 
 - **editor.a_sorgente** `POST /api/v1/configurazione/<tipo>/sorgente` [libera] Il sorgente YAML/JSON della definizione, anche se non è ancora valida.
@@ -2111,6 +2216,72 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
 - **ente.reimposta_password** `PUT /api/v1/ente/utenti/<utente_id>/password` [a_mano]
   - corpo: password* (testo)
   - permesso: ruolo ADMIN
+## finanziamenti
+
+- **finanziamenti.antincendio** `GET /api/v1/finanziamenti/antincendio` [libera] I finanziamenti di Prev. incendi che si possono portare qui, con i contratti dei loro interventi.
+  - parametri: formato (xlsx|ods|csv)
+  - permesso: programmazione.finanziamenti:mostra, prevenzione_incendi.programma:mostra, programmazione.finanziamenti:usa
+- **finanziamenti.assegna_fonte** `POST /api/v1/finanziamenti/fatture/fonte` [libera] Sceglie il finanziamento delle fatture indicate: deve essere fra quelli ripartiti sul loro contratto.
+  - corpo: finanziamento_id* (intero), fatture* (elenco di elenco)
+  - permesso: programmazione.finanziamenti:usa
+- **finanziamenti.avvisi** `GET /api/v1/finanziamenti/avvisi` [libera] Riparto oltre l'assegnato, termini vicini, fatture senza fonte, CUP diversi, contratti finanziati senza riparto.
+  - parametri: formato (xlsx|ods|csv)
+  - permesso: programmazione.finanziamenti:mostra, programmazione.finanziamenti:usa
+- **finanziamenti.contratti** `GET /api/v1/finanziamenti/contratti` [libera] I contratti di ogni finanziamento con quota, impegnato, liquidato e pagato; con `finanziamento` solo i suoi.
+  - parametri: finanziamento, formato (xlsx|ods|csv)
+  - permesso: programmazione.finanziamenti:mostra, programmazione.finanziamenti:usa
+- **finanziamenti.fatture** `GET /api/v1/finanziamenti/fatture` [libera] Le fatture dei contratti finanziati con la loro fonte; `quali=senza_fonte` solo quelle da sistemare.
+  - parametri: quali, formato (xlsx|ods|csv)
+  - permesso: programmazione.finanziamenti:mostra, programmazione.finanziamenti:usa
+- **finanziamenti.importa_antincendio** `POST /api/v1/finanziamenti/antincendio` [conferma] Crea i finanziamenti scelti da Prev. incendi con le quote dei contratti (somma degli interventi stimati, da controllare).
+  - corpo: ids* (elenco di intero)
+  - permesso: programmazione.finanziamenti:usa, prevenzione_incendi.programma:mostra
+- **finanziamenti.quadro** `GET /api/v1/finanziamenti/quadro` [libera] Una riga per finanziamento: assegnato, ripartito, impegnato, liquidato, pagato, residuo e prossima scadenza.
+  - parametri: formato (xlsx|ods|csv)
+  - permesso: programmazione.finanziamenti:mostra, programmazione.finanziamenti:usa
+- **finanziamenti.rendicontazione** `GET /api/v1/finanziamenti/rendicontazione` [libera] Atti, SAL, certificati, fatture e pagamenti di un `finanziamento`, con ciò che manca.
+  - parametri: finanziamento, formato (xlsx|ods|csv)
+  - permesso: programmazione.finanziamenti:mostra, programmazione.finanziamenti:usa
+## garanzie
+
+- **garanzie.bozza_integrazione** `GET /api/v1/garanzie/integrazione` [libera] Bozza della richiesta all'impresa per il `tipo` di garanzia del `contratto_id`: integrazione se l'importo non basta, garanzia nuova se manca.
+  - parametri: tipo, contratto_id
+  - permesso: contratti.garanzie:mostra
+- **garanzie.bozza_modifiche** `GET /api/v1/garanzie/esami/<esame_id>/richiesta` [libera] Bozza della richiesta di modifiche all'impresa, con i punti rossi e gialli dell'esame.
+  - permesso: contratti.garanzie:mostra
+- **garanzie.bozza_svincolo** `GET /api/v1/garanzie/<int:garanzia_id>/svincolo` [libera] Calcolo dello svincolo dall'ultimo SAL (o dal recupero dell'anticipazione) e bozza della comunicazione al garante.
+  - permesso: contratti.garanzie:mostra
+- **garanzie.calcoli** `GET /api/v1/garanzie/calcoli` [libera] Per ogni garanzia attiva: importo dovuto con formula e norma, differenza, quanto si può svincolare. `contratto_id`: solo quel contratto.
+  - parametri: contratto_id, formato (xlsx|ods|csv)
+  - permesso: contratti.garanzie:mostra, contratti.garanzie:usa
+- **garanzie.controlli** `GET /api/v1/garanzie/controlli` [libera] Avvisi: importi insufficienti, scadenze prima della fine, contratti aumentati senza integrazione, garanzie che mancano o da valutare. `gravita` = alta, media o bassa; `contratto_id`: solo quel contratto.
+  - parametri: contratto_id, gravita, formato (xlsx|ods|csv)
+  - permesso: contratti.garanzie:mostra, contratti.garanzie:usa
+- **garanzie.documento** `POST /api/v1/garanzie/documento` [libera] Il testo della bozza, com'è stato corretto, in un documento modificabile (docx o odt). AURA non lo invia.
+  - corpo: titolo* (testo), testo* (testo), formato (docx|odt)
+  - permesso: contratti.garanzie:usa
+- **garanzie.dovuto** `GET /api/v1/garanzie/dovuto` [libera] Quanto si deve per una garanzia di `tipo` sul `contratto_id`, con formula e norma, anche se non è ancora nel registro.
+  - parametri: tipo, contratto_id
+  - permesso: contratti.garanzie:mostra
+- **garanzie.elenco_esami** `GET /api/v1/garanzie/esami` [libera] Gli esami fatti, dal più recente: al massimo 300. `garanzia_id` o `contratto_id` per vederne solo una parte.
+  - parametri: garanzia_id, contratto_id
+  - permesso: contratti.garanzie:mostra
+- **garanzie.elimina_esame** `DELETE /api/v1/garanzie/esami/<esame_id>` [conferma] Toglie un esame non collegato a una garanzia, con il suo file. Quelli collegati si conservano.
+  - permesso: contratti.garanzie:usa
+- **garanzie.file_esame** `GET /api/v1/garanzie/esami/<esame_id>/file` [libera] La polizza: il PDF nel browser; con `originale=1` il file com'è stato caricato (serve «Usa»).
+  - parametri: originale
+  - permesso: contratti.garanzie:mostra
+- **garanzie.leggi_esame** `GET /api/v1/garanzie/esami/<esame_id>` [libera] L'esito punto per punto, con frasi e pagine, i dati letti e la riga proposta per il registro.
+  - permesso: contratti.garanzie:mostra
+- **garanzie.nuovo_esame** `POST /api/v1/garanzie/esami` [libera] Carica una polizza (PDF, anche firmato .p7m o scansione) e ne chiede l'esame: `contratto_id`; `tipo` facoltativo; `garanzia_id` se è già nel registro.
+  - modulo: contratto_id, garanzia_id, tipo
+  - file: file*
+  - permesso: contratti.garanzie:usa
+- **garanzie.registra_esame** `POST /api/v1/garanzie/esami/<esame_id>/registra` [conferma] Aggiunge la garanzia al registro con i valori confermati, o aggiorna quella da cui è partito l'esame, e vi collega l'esito.
+  - corpo: tipo* (testo), forma (testo), garante (testo), numero (testo), importo_prestato (testo o numero), massimale_rct (testo o numero), decorrenza (testo), scadenza (testo), documento (testo), note (testo)
+  - permesso: contratti.garanzie:usa
+- **garanzie.ripeti_esame** `POST /api/v1/garanzie/esami/<esame_id>/ripeti` [libera] Rifà l'esame dello stesso file, per esempio dopo aver corretto i dati del contratto. L'esito di prima si sostituisce.
+  - permesso: contratti.garanzie:usa
 ## gruppi
 
 - **gruppi.aggiorna_gruppo** `PUT /api/v1/amministrazione/gruppi/<gruppo_id>` [a_mano] Nome, ruoli interni e permessi delle voci. Admin ha tutte le voci a `usa` e tutti i ruoli; Visitatori non ha ruoli. Admin e Visitatori non si rinominano.
@@ -2151,6 +2322,100 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
 ## home
 
 - **home.home** `GET /api/v1/home` [libera] Il messaggio dell'ente e le cose da fare dell'utente.
+## incentivi
+
+- **incentivi.aggiungi_proposte** `POST /api/v1/incentivi/proposte` [conferma] Aggiunge al gruppo di lavoro le persone proposte scelte, che chi conferma dichiara dipendenti dell'ente.
+  - corpo: proposte* (elenco di oggetto {fondo_id*, funzione*}), dichiara_dipendenti* (True)
+  - permesso: contabilita.incentivi:usa
+- **incentivi.annulla_attestazione** `POST /api/v1/incentivi/attivita/annulla` [a_mano] Toglie l'attestazione, se la quota non è già in un prospetto.
+  - corpo: incarichi* (elenco di intero)
+  - permesso: contabilita.incentivi:usa
+- **incentivi.attesta** `POST /api/v1/incentivi/attivita/attesta` [a_mano] Attestazione dell'attività svolta (art. 45, comma 4), fatta da una persona nella pagina: fissa la quota maturata. Nessuno attesta la propria.
+  - corpo: incarichi* (elenco di intero), svolta* (numero o testo), svolta_dal (data), svolta_al* (data), dichiara_svolta* (True)
+  - permesso: contabilita.incentivi:usa
+- **incentivi.attivita** `GET /api/v1/incentivi/attivita` [libera] Le funzioni del gruppo di lavoro con la quota e lo stato (da attestare, attestata, nel prospetto, liquidata).
+  - parametri: anno, formato (xlsx|ods|csv)
+  - permesso: contabilita.incentivi:mostra, contabilita.incentivi:usa
+- **incentivi.contratti** `GET /api/v1/incentivi/contratti` [libera] Contratti senza un fondo: quelli segnati «incentivi» o con un importo; `quali=tutti` anche gli altri non esclusi.
+  - parametri: quali, formato (xlsx|ods|csv)
+  - permesso: contabilita.incentivi:mostra, contabilita.incentivi:usa
+- **incentivi.crea_fondi** `POST /api/v1/incentivi/contratti` [libera] Crea il fondo dei contratti scelti: settore dalla natura del contratto; base e regole si leggono ogni volta dal contratto.
+  - corpo: contratti* (elenco di intero)
+  - permesso: contabilita.incentivi:usa
+- **incentivi.crea_prospetto** `POST /api/v1/incentivi/prospetti` [conferma] Prepara un prospetto di liquidazione con le quote attestate scelte. Non paga e non firma: lo dispone il dirigente, paga l'ufficio stipendi.
+  - corpo: incarichi* (elenco di intero)
+  - permesso: contabilita.incentivi:usa
+- **incentivi.fondi** `GET /api/v1/incentivi/fondi` [libera] Per contratto: base, fondo, parte del personale e dell'innovazione, quote assegnate, maturate e liquidate, confronto con il quadro economico.
+  - parametri: formato (xlsx|ods|csv)
+  - permesso: contabilita.incentivi:mostra, contabilita.incentivi:usa
+- **incentivi.liquidabili** `GET /api/v1/incentivi/liquidabili` [libera] Quote attestate non ancora in un prospetto, con il controllo del limite annuo della persona.
+  - parametri: formato (xlsx|ods|csv)
+  - permesso: contabilita.incentivi:mostra, contabilita.incentivi:usa
+- **incentivi.persone** `GET /api/v1/incentivi/persone` [libera] Per persona, nell'`anno` di competenza: maturato, liquidato, limite. In testa il totale dei dirigenti, da comunicare agli organi di controllo.
+  - parametri: anno, formato (xlsx|ods|csv)
+  - permesso: contabilita.incentivi:mostra, contabilita.incentivi:usa
+- **incentivi.proposte** `GET /api/v1/incentivi/proposte` [libera] RUP, DL o DEC, CSE e ruoli interni dei contratti con un fondo, per le funzioni ancora senza una persona.
+  - parametri: formato (xlsx|ods|csv)
+  - permesso: contabilita.incentivi:mostra, contabilita.incentivi:usa
+- **incentivi.prospetti** `GET /api/v1/incentivi/prospetti` [libera] I prospetti preparati, dal più recente.
+  - parametri: formato (xlsx|ods|csv)
+  - permesso: contabilita.incentivi:mostra, contabilita.incentivi:usa
+- **incentivi.regole** `GET /api/v1/incentivi/regole` [libera] Controllo delle regole: regolamento in vigore, somma delle quote per settore, valori di prova.
+  - parametri: formato (xlsx|ods|csv)
+  - permesso: contabilita.incentivi:mostra, contabilita.incentivi:usa
+- **incentivi.scarica_prospetto** `GET /api/v1/incentivi/prospetti/<int:anno>/<int:numero>` [libera] Il prospetto in Excel (`formato=xlsx`, anche ods e csv), Word (docx) o ODT.
+  - parametri: formato
+  - permesso: contabilita.incentivi:usa
+- **incentivi.valori_di_prova** `POST /api/v1/incentivi/regole/prova` [conferma] Scrive un regolamento di prova, se non ce n'è nessuno: aliquote, quote e riduzioni inventate, da sostituire con il regolamento.
+  - permesso: contabilita.incentivi:usa
+## linee_guida
+
+- **linee_guida.annulla_revisione** `POST /api/v1/linee-guida/revisioni/<revisione_id>/annulla` [libera]
+  - permesso: atti.linee_guida:usa
+- **linee_guida.approva** `POST /api/v1/linee-guida/<linea_id>/approva` [a_mano] Una persona approva le regole com'è scritto adesso: nasce una versione che non cambia più.
+  - permesso: atti.linee_guida:usa
+- **linee_guida.controlla_documento** `POST /api/v1/linee-guida/<linea_id>/revisioni` [libera] Controlla un documento (campo `file`) con la linea guida approvata.
+  - file: file*
+  - permesso: atti.linee_guida:usa
+- **linee_guida.crea** `POST /api/v1/linee-guida` [libera] Una linea guida vuota, da scrivere a mano.
+  - corpo: titolo* (testo), descrizione (testo)
+  - permesso: atti.linee_guida:usa
+- **linee_guida.crea_da_documento** `POST /api/v1/linee-guida/da-documento` [libera] Da una procedura o da un documento tipo (campo `file`): il modello propone le regole, restano in bozza finché una persona le approva.
+  - modulo: titolo* (testo), descrizione (testo)
+  - file: file*
+  - permesso: atti.linee_guida:usa
+- **linee_guida.dettaglio** `GET /api/v1/linee-guida/<linea_id>` [libera]
+  - permesso: atti.linee_guida:mostra
+- **linee_guida.dettaglio_revisione** `GET /api/v1/linee-guida/revisioni/<revisione_id>` [libera]
+  - permesso: atti.linee_guida:mostra
+- **linee_guida.elenco** `GET /api/v1/linee-guida` [libera] Le linee guida dell'ente. Si usano solo quelle con stato `approvata`.
+  - permesso: atti.linee_guida:mostra
+- **linee_guida.elimina** `DELETE /api/v1/linee-guida/<linea_id>` [conferma] Elimina la linea guida con le sue versioni; le revisioni già fatte restano.
+  - permesso: atti.linee_guida:usa
+- **linee_guida.elimina_revisione** `DELETE /api/v1/linee-guida/revisioni/<revisione_id>` [conferma] Elimina il controllo e il file caricato.
+  - permesso: atti.linee_guida:usa
+- **linee_guida.esporta** `GET /api/v1/linee-guida/<linea_id>/esporta` [libera] Le regole in Excel, LibreOffice o CSV.
+  - parametri: formato (xlsx|ods|csv)
+  - permesso: atti.linee_guida:usa
+- **linee_guida.esporta_revisione** `GET /api/v1/linee-guida/revisioni/<revisione_id>/esporta` [libera] L'elenco degli esiti in Excel, LibreOffice o CSV.
+  - parametri: formato (xlsx|ods|csv)
+  - permesso: atti.linee_guida:usa
+- **linee_guida.estratto_esito** `GET /api/v1/linee-guida/revisioni/<revisione_id>/esiti/<regola_id>/estratto` [libera] Il punto del documento da cui viene l'esito.
+  - permesso: atti.linee_guida:mostra
+- **linee_guida.modifica** `PUT /api/v1/linee-guida/<linea_id>` [conferma] Corregge la linea guida. Se cambiano le regole torna in bozza e va approvata di nuovo.
+  - corpo: titolo (testo), descrizione (testo), regole (elenco di oggetto)
+  - permesso: atti.linee_guida:usa
+- **linee_guida.modifica_esito** `PUT /api/v1/linee-guida/revisioni/<revisione_id>/esiti/<regola_id>` [conferma] Corregge il testo proposto o scarta la proposta.
+  - corpo: testo_proposto (testo), scartata (si_no)
+  - permesso: atti.linee_guida:usa
+- **linee_guida.revisioni** `GET /api/v1/linee-guida/revisioni` [libera] I documenti controllati dall'utente, dal più recente.
+  - permesso: atti.linee_guida:mostra
+- **linee_guida.riprendi_revisione** `POST /api/v1/linee-guida/revisioni/<revisione_id>/riprendi` [libera] Riprende un controllo annullato o rifà le regole non riuscite.
+  - permesso: atti.linee_guida:usa
+- **linee_guida.riprendi_versione** `POST /api/v1/linee-guida/<linea_id>/versioni/<int:numero>/riprendi` [conferma] Riporta le regole a quelle di una versione approvata, in bozza.
+  - permesso: atti.linee_guida:usa
+- **linee_guida.scarica_word** `GET /api/v1/linee-guida/revisioni/<revisione_id>/word` [libera] Una copia del .docx con le proposte come revisioni da accettare o rifiutare. L'originale non cambia.
+  - permesso: atti.linee_guida:usa
 ## manutenzione
 
 - **manutenzione.adempimento_crea_riga** `POST /api/v1/manutenzione/nuovi-impianti/adempimenti/<int:adempimento_id>/riga` [libera] Crea la riga nel registro ({"campi": {...}} completano o correggono quelli precompilati) o collega una riga che c'è già ({"riga_id": n}). L'adempimento resta «da fare»: lo chiude l'utente.
@@ -2798,6 +3063,54 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
   - permesso: secondo i dati:usa, archivi:usa
 - **protocollo.stato** `GET /api/v1/protocollo/stato` [libera]
   - permesso: secondo i dati:mostra, procedimento:mostra
+## redazione
+
+- **redazione.aggiorna** `POST /api/v1/redazione/relazioni/<id_>/aggiorna` [libera] Rilegge i dati di AURA. Le sezioni con gli stessi dati tengono il testo; la versione di prima resta.
+  - permesso: atti.relazioni:usa
+- **redazione.archivia** `POST /api/v1/redazione/relazioni/<id_>/archivia` [conferma] Salva il documento nella cartella della fase del contratto, senza sovrascrivere.
+  - corpo: formato (docx|odt), fase (testo)
+  - permesso: atti.relazioni:usa
+- **redazione.avanti** `POST /api/v1/redazione/relazioni/<id_>/avanti` [libera] Un passo: raccoglie i dati o scrive una sezione. Si ripete finché `da_fare` è 0.
+  - corpo: senza_modello (si_no)
+  - permesso: atti.relazioni:usa
+- **redazione.crea_atto** `POST /api/v1/redazione/relazioni/<id_>/atto` [conferma] Crea in «I miei atti» la bozza di un atto per lo stesso contratto e la stessa fase, con l'oggetto già scritto.
+  - corpo: modello_id* (testo)
+  - permesso: atti.relazioni:usa, atti.miei_atti:usa
+- **redazione.documento** `GET /api/v1/redazione/relazioni/<id_>/documento` [libera] Il documento sulla carta intestata, in DOCX o ODT.
+  - parametri: formato
+  - permesso: atti.relazioni:usa
+- **redazione.elenco** `GET /api/v1/redazione/relazioni` [libera] Le relazioni che l'utente vede, dalla più recente. Filtri: contratto_id, sede_id, tipo.
+  - parametri: contratto_id, sede_id, tipo
+  - permesso: atti.relazioni:mostra
+- **redazione.elimina** `DELETE /api/v1/redazione/relazioni/<id_>` [conferma] Toglie la relazione dall'elenco. I file già archiviati restano.
+  - permesso: atti.relazioni:usa
+- **redazione.foglio** `GET /api/v1/redazione/relazioni/<id_>/foglio` [libera] Il foglio di calcolo con le formule, per i tipi che lo hanno (`foglio` vero nella relazione).
+  - permesso: atti.relazioni:usa
+- **redazione.leggi** `GET /api/v1/redazione/relazioni/<id_>` [libera] Una relazione con le domande, le sezioni, le fonti e i punti da verificare.
+  - permesso: atti.relazioni:mostra
+- **redazione.modifica** `PUT /api/v1/redazione/relazioni/<id_>` [libera] Cambia titolo e sottotitolo.
+  - corpo: titolo* (testo), sottotitolo (testo)
+  - permesso: atti.relazioni:usa
+- **redazione.nuova** `POST /api/v1/redazione/relazioni` [libera] Comincia una relazione: restituisce le prime domande.
+  - corpo: tipo* (testo), contratto_id (intero), sede_id (intero)
+  - permesso: atti.relazioni:usa
+- **redazione.ripristina** `POST /api/v1/redazione/relazioni/<id_>/versioni/<int:numero>/ripristina` [conferma] Torna a una versione conservata; quella attuale si conserva.
+  - permesso: atti.relazioni:usa
+- **redazione.riscrivi_sezione** `POST /api/v1/redazione/relazioni/<id_>/sezioni/<sezione>/riscrivi` [libera] Fa riscrivere al modello una sola sezione, con eventuali indicazioni.
+  - corpo: indicazioni (testo)
+  - permesso: atti.relazioni:usa
+- **redazione.rispondi** `POST /api/v1/redazione/relazioni/<id_>/risposte` [libera] Salva le risposte ({codice: valore} o [{codice, valore}]). Se `domande_nuove` non è vuoto, ci sono altre domande.
+  - corpo: risposte* (oggetto o elenco di oggetto {codice*, valore}), numeri_confermati (si_no)
+  - permesso: atti.relazioni:usa
+- **redazione.salva_sezione** `PUT /api/v1/redazione/relazioni/<id_>/sezioni/<sezione>` [libera] Salva il testo corretto di una sezione e gli avvisi già controllati.
+  - corpo: testo (testo), prima (testo), confermati (elenco di testo), da_verificare (elenco di testo)
+  - permesso: atti.relazioni:usa
+- **redazione.tipi** `GET /api/v1/redazione/tipi` [libera] I tipi di documento con quello che serve per avviarli.
+  - permesso: atti.relazioni:mostra
+- **redazione.versione** `GET /api/v1/redazione/relazioni/<id_>/versioni/<int:numero>` [libera] Una versione conservata.
+  - permesso: atti.relazioni:mostra
+- **redazione.versioni** `GET /api/v1/redazione/relazioni/<id_>/versioni` [libera] Le versioni conservate, dalla più recente.
+  - permesso: atti.relazioni:mostra
 ## registro_ia
 
 - **registro_ia.cambia_conservazione** `PUT /api/v1/registro-ia/conservazione` [a_mano]
@@ -2886,6 +3199,34 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
 - **riservatezza.uscite** `GET /api/v1/riservatezza/uscite` [libera]
   - parametri: esito (consenti|chiedi|blocca|confermato), tipo (LLM|MCP|HTTP), giorni (intero), limite (intero)
   - permesso: amministrazione.riservatezza:mostra
+## scadenzario
+
+- **scadenzario.assegna** `PUT /api/v1/scadenzario/persone` [libera] Responsabile e sostituto di una scadenza. Vuoti: torna quello che dice il modulo (es. il RUP).
+  - parametri: aggiorna
+  - corpo: fonte* (testo), chiave* (testo), responsabile_id (testo), sostituto_id (testo)
+- **scadenzario.chiudi** `POST /api/v1/scadenzario/libere/<id_>/chiudi` [conferma] Chiude una scadenza scritta a mano; quelle dei moduli si chiudono da sole quando il dato cambia.
+  - corpo: nota (testo)
+- **scadenzario.esporta** `GET /api/v1/scadenzario/esporta` [libera] Le scadenze con gli stessi filtri (`formato` xlsx, ods, csv): solo quelle delle schede in cui l'utente ha «Usa».
+  - parametri: aggiorna, chiuse, mese, vista, mie, area, q, senza_rinviate, formato (xlsx|ods|csv)
+- **scadenzario.leggi_impostazioni** `GET /api/v1/scadenzario/impostazioni` [libera] E-mail unica del lunedì e solleciti; quali strutture non hanno un responsabile riconosciuto fra gli utenti.
+  - permesso: ruolo ADMIN
+- **scadenzario.modifica** `PUT /api/v1/scadenzario/libere/<id_>` [libera] Corregge una scadenza scritta a mano: si manda per intero.
+  - parametri: aggiorna
+  - corpo: data* (data), titolo* (testo), oggetto (testo), dettaglio (testo), voce (testo), peso (normale|alto), responsabile_id (testo), sostituto_id (testo)
+- **scadenzario.nuova** `POST /api/v1/scadenzario/libere` [libera] Una scadenza scritta a mano. Senza `voce` la vedono solo chi la scrive, il responsabile e il sostituto; con `voce` chi vede quella scheda.
+  - parametri: aggiorna
+  - corpo: data* (data), titolo* (testo), oggetto (testo), dettaglio (testo), voce (testo), peso (normale|alto), responsabile_id (testo), sostituto_id (testo)
+- **scadenzario.persone** `GET /api/v1/scadenzario/persone` [libera] Gli utenti attivi fra cui scegliere; con `voce` solo chi vede quella scheda.
+  - parametri: voce
+- **scadenzario.riapri** `POST /api/v1/scadenzario/libere/<id_>/riapri` [libera] Riapre una scadenza scritta a mano chiusa per sbaglio.
+- **scadenzario.rinvia** `PUT /api/v1/scadenzario/rinvio` [libera] Rinvia il promemoria con un motivo. La data di legge non cambia e resta a video; se nel modulo la data cambia, il rinvio non vale più.
+  - parametri: aggiorna
+  - corpo: fonte* (testo), chiave* (testo), al (data), motivo (testo)
+- **scadenzario.salva_impostazioni** `PUT /api/v1/scadenzario/impostazioni` [conferma] Accende o spegne l'e-mail unica del lunedì (al posto di quelle dei moduli) e i solleciti.
+  - corpo: email_unica* (si_no), solleciti* (si_no)
+  - permesso: ruolo ADMIN
+- **scadenzario.scadenze** `GET /api/v1/scadenzario` [libera] Scadenze di tutti i moduli e scritte a mano che l'utente può vedere. `vista`: scadute, 7, 30, 90, 180 (entro N giorni, le scadute a parte); `mese`: AAAA-MM per il calendario; `mie`=1: di cui è responsabile o sostituto; `area`, `q`: filtri; `senza_rinviate`=1; `chiuse`=1: quelle scritte a mano e chiuse; `aggiorna`=1: rilegge i moduli.
+  - parametri: aggiorna, chiuse, mie, area, q, senza_rinviate, mese, vista
 ## siseps
 
 - **siseps.abbina** `POST /api/v1/siseps/strutture/<struttura_id>/sedi` [libera]
@@ -2987,10 +3328,80 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
 - **strumenti_mcp.rifiuta** `POST /api/v1/strumenti-mcp/richieste/<richiesta_id>/rifiuta` [a_mano]
 - **strumenti_mcp.strumenti** `GET /api/v1/strumenti-mcp/server/<server_id>/strumenti` [libera]
   - permesso: archivi:mostra
+## subappalti
+
+- **subappalti.controlli** `GET /api/v1/subappalti/controlli` [libera] Documenti che mancano prima del pagamento, termini passati, dati che non tornano.
+  - parametri: formato (xlsx|ods|csv)
+  - permesso: contratti.subappalti:mostra, contratti.subappalti:usa
+- **subappalti.crea_lettera** `POST /api/v1/subappalti/<int:id_>/lettera` [libera] Bozza di richiesta di integrazione, autorizzazione o diniego, già compilata, fra gli atti del contratto. Non cambia lo stato e non invia.
+  - corpo: modello* (testo)
+  - permesso: ruolo REDATTORE, atti.miei_atti:usa se scrive, contratti.subappalti:usa
+- **subappalti.documenti** `GET /api/v1/subappalti/<int:id_>/documenti` [libera] Elenco da spuntare: i documenti che servono per questa riga e quelli già ricevuti, più il termine e le lettere che si possono preparare.
+  - permesso: contratti.subappalti:mostra
+- **subappalti.istanze** `GET /api/v1/subappalti/istanze` [libera] Istanze da istruire con il termine di legge e i giorni rimasti.
+  - parametri: formato (xlsx|ods|csv)
+  - permesso: contratti.subappalti:mostra, contratti.subappalti:usa
+- **subappalti.pagamenti** `GET /api/v1/subappalti/pagamenti/<int:contratto_id>` [libera] Imprese da pagare direttamente per il contratto: le propone la finestra del certificato di pagamento.
+  - permesso: contratti.subappalti:mostra
+- **subappalti.segna_documento** `PUT /api/v1/subappalti/<int:id_>/documenti` [libera] Segna un documento ricevuto o, senza data, non ricevuto.
+  - corpo: tipo_id* (intero), ricevuto_il (data), scadenza (data)
+  - permesso: contratti.subappalti:usa
+- **subappalti.somme** `GET /api/v1/subappalti/somme` [libera] Importi autorizzati per contratto e categoria, con la quota sul contratto e quella delle piccole e medie imprese.
+  - parametri: formato (xlsx|ods|csv)
+  - permesso: contratti.subappalti:mostra, contratti.subappalti:usa
 ## tabelle
 
 - **tabelle.scarica** `POST /api/v1/tabelle/scarica` [libera]
   - corpo: voce* (testo), titolo* (testo), formato* (xlsx|ods|csv), intestazioni* (elenco di testo), righe* (elenco di elenco), persone (si_no)
+## tabelle_estrazione
+
+- **tabelle_estrazione.aggiungi_documenti** `POST /api/v1/tabelle-estrazione/<tabella_id>/documenti` [libera] Aggiunge documenti dei contratti e degli atti; quelli già nella tabella si saltano.
+  - corpo: documenti* (elenco di testo)
+  - permesso: atti.tabelle:usa
+- **tabelle_estrazione.annulla** `POST /api/v1/tabelle-estrazione/<tabella_id>/annulla` [libera] Ferma il lavoro: le celle già fatte restano, le altre si riprendono con «Avvia».
+  - permesso: atti.tabelle:usa
+- **tabelle_estrazione.apri_cella** `GET /api/v1/tabelle-estrazione/<tabella_id>/celle/<cella_id>` [libera] La cella con il punto del documento da cui viene.
+  - permesso: atti.tabelle:mostra
+- **tabelle_estrazione.avvia** `POST /api/v1/tabelle-estrazione/<tabella_id>/avvia` [libera] Mette in coda le celle non fatte, annullate o non riuscite.
+  - permesso: atti.tabelle:usa
+- **tabelle_estrazione.carica_file** `POST /api/v1/tabelle-estrazione/<tabella_id>/file` [libera] Carica uno o più file nel campo `file` (PDF, Word, OpenDocument, fogli, immagini, anche firmati).
+  - file: file*
+  - permesso: atti.tabelle:usa
+- **tabelle_estrazione.correggi_cella** `PUT /api/v1/tabelle-estrazione/<tabella_id>/celle/<cella_id>` [conferma]
+  - corpo: valore (testo), ripristina (si_no), controllata (si_no)
+  - permesso: atti.tabelle:usa
+- **tabelle_estrazione.crea** `POST /api/v1/tabelle-estrazione` [libera]
+  - corpo: titolo* (testo), modello (testo), colonne (elenco di oggetto)
+  - permesso: atti.tabelle:usa
+- **tabelle_estrazione.dettaglio** `GET /api/v1/tabelle-estrazione/<tabella_id>` [libera]
+  - permesso: atti.tabelle:mostra
+- **tabelle_estrazione.documenti_disponibili** `GET /api/v1/tabelle-estrazione/documenti` [libera] I documenti di un contratto (con `applicativi=1` anche quelli dei suoi contratti applicativi) già registrati da AURA, visibili all'utente.
+  - parametri: contratto_id, applicativi
+  - permesso: atti.tabelle:mostra
+- **tabelle_estrazione.elenco** `GET /api/v1/tabelle-estrazione` [libera] Le proprie tabelle, dalla più recente.
+  - permesso: atti.tabelle:mostra
+- **tabelle_estrazione.elimina** `DELETE /api/v1/tabelle-estrazione/<tabella_id>` [conferma] Elimina la tabella con le risposte e i file caricati (i documenti dei contratti non si toccano).
+  - permesso: atti.tabelle:usa
+- **tabelle_estrazione.elimina_modello** `DELETE /api/v1/tabelle-estrazione/modelli/<modello_id>` [conferma]
+  - permesso: atti.tabelle:usa
+- **tabelle_estrazione.esporta** `GET /api/v1/tabelle-estrazione/<tabella_id>/esporta` [libera] La tabella in Excel (con il foglio delle fonti), LibreOffice o CSV.
+  - parametri: formato (xlsx|ods|csv)
+  - permesso: atti.tabelle:usa
+- **tabelle_estrazione.manda_al_registro** `GET /api/v1/tabelle-estrazione/<tabella_id>/registro/<registro>` [libera] Il foglio da importare in Contratti → Garanzie o Subappalti. Le celle ancora da controllare restano vuote.
+  - permesso: atti.tabelle:usa
+- **tabelle_estrazione.modelli** `GET /api/v1/tabelle-estrazione/modelli` [libera] I modelli di colonne pronti, i propri e quelli condivisi.
+  - permesso: atti.tabelle:mostra
+- **tabelle_estrazione.modifica** `PUT /api/v1/tabelle-estrazione/<tabella_id>` [conferma] Titolo e colonne. Una colonna con la domanda o il tipo cambiati si rifà; quelle uguali restano.
+  - corpo: titolo (testo), colonne (elenco di oggetto)
+  - permesso: atti.tabelle:usa
+- **tabelle_estrazione.rifai** `POST /api/v1/tabelle-estrazione/<tabella_id>/rifai` [libera] Rifà una cella o una colonna. Le correzioni a mano restano.
+  - corpo: cella_id (testo), colonna_id (testo)
+  - permesso: atti.tabelle:usa
+- **tabelle_estrazione.salva_modello** `POST /api/v1/tabelle-estrazione/modelli` [libera]
+  - corpo: titolo* (testo), colonne* (elenco di oggetto), condiviso (si_no)
+  - permesso: atti.tabelle:usa
+- **tabelle_estrazione.togli_documento** `DELETE /api/v1/tabelle-estrazione/<tabella_id>/righe/<riga_id>` [conferma] Toglie un documento dalla tabella, con le sue risposte.
+  - permesso: atti.tabelle:usa
 ## trasparenza
 
 - **trasparenza.aggiorna_documento** `PUT /api/v1/trasparenza/documenti/<documento_id>` [libera]

@@ -71,7 +71,7 @@ Future<void> _attendi(WidgetTester tester, [int giri = 8]) async {
   }
 }
 
-Future<void> _apri(WidgetTester tester, {bool admin = true, Size misura = const Size(1700, 1000), Map<String, String>? voci}) async {
+Future<void> _apri(WidgetTester tester, {bool admin = true, Size misura = const Size(1700, 1100), Map<String, String>? voci}) async {
   _richieste.clear();
   tester.view.physicalSize = misura;
   tester.view.devicePixelRatio = 1;

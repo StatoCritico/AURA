@@ -6,7 +6,9 @@ import '../permessi.dart';
 import 'assistenti.dart';
 import 'contratti_api.dart';
 import 'contratti_elenco.dart';
+import 'garanzie.dart';
 import 'operatori.dart';
+import 'subappalti.dart';
 import 'nuovi_affidamenti.dart';
 import 'tabelle_riferimento.dart';
 
@@ -38,6 +40,8 @@ class ContrattiPage extends StatefulWidget {
     'Categorie',
     'Operatori',
     'Assistenti',
+    'Garanzie e polizze',
+    'Subappalti',
   ];
 
   @override
@@ -113,6 +117,8 @@ class _ContrattiPageState extends State<ContrattiPage> {
       (Icons.business_outlined, 'Operatori', OperatoriPage(solaLettura: ro('Operatori'), daCensire: _daCensire)),
       // assistenti al RUP dei contratti (19/12/2026, progettazione/aura_rup.md)
       (Icons.supervisor_account_outlined, 'Assistenti', AssistentiPage(solaLettura: ro('Assistenti'))),
+      (Icons.shield_outlined, 'Garanzie e polizze', const GaranziePagina()), // 31/12/2026
+      (Icons.engineering_outlined, 'Subappalti', const SubappaltiPagina()),
     ];
     final contenuti = schedeVisibili(context, 'contratti', tutte, (c) => c.$2);
     if (contenuti.isEmpty) return const Center(child: Text('Nessuna scheda di Contratti per il tuo gruppo.'));

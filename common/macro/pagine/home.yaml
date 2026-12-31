@@ -1,0 +1,3 @@
+# AURA-Home: la scheda «Home» usa le procedure di «home».
+sottopagine:
+  - {pagina: "home#Scadenzario", file: home_page.dart}

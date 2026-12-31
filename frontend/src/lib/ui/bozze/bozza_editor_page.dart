@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import '../../util/download.dart';
 import '../comuni.dart';
 import '../verifica/pannello_verifica.dart';
+import '../atti/controllo_firma.dart'; // controllo prima della firma (31/12/2026)
 import '../atti/versioni_dialog.dart'; // R2: cronologia delle versioni
 import 'scelta_riferimenti.dart';
 import '../permessi.dart';
@@ -762,6 +763,12 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
       _timerControllo?.cancel();
       if (mounted) setState(() => _controlloInCorso = false);
     }
+  }
+
+  /// Dopo una correzione si rilegge l'atto: le caselle avrebbero ancora i valori di prima e li rimetterebbero.
+  Future<void> _controlloFirma() async {
+    if (!_consultazione && !await _salvaOra()) return;
+    if (mounted) await mostraControlloFirma(context, widget.bozzaId, suCambiato: _carica);
   }
 
   bool get _verificaInCorso =>
@@ -1545,6 +1552,12 @@ class _BozzaEditorPageState extends State<BozzaEditorPage> {
         icon: const Icon(Icons.history),
         label: const Text('Versioni'),
       ),
+      if ((_bozza!['modello'] as Map)['foglio'] != true)
+        OutlinedButton.icon(
+          onPressed: _controlloFirma,
+          icon: const Icon(Icons.draw_outlined),
+          label: const Text('Prima della firma'),
+        ),
       ValueListenableBuilder<String>(
         valueListenable: _statoSalvataggio,
         builder: (context, stato, _) => Text(stato, style: tema.textTheme.bodySmall),

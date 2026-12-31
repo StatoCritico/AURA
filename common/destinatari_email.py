@@ -58,6 +58,12 @@ TIPI_EMAIL: dict[str, TipoEmail] = {
         "Ricevono ogni lunedì gli obblighi di pubblicazione scaduti, in scadenza o con la pagina vuota o non "
         "raggiungibile, e il numero dei contratti di AURA che non risultano pubblicati (Trasparenza → Obblighi).",
         ripiego_gruppo="AMMINISTRATIVI"),
+    # 31/12/2026: scadenzario unico (worker/src/scadenzario.py), solo se l'e-mail unica è accesa
+    "scadenze_da_assegnare": TipoEmail(
+        "scadenze_da_assegnare", "Scadenze senza responsabile",
+        "Con l'e-mail unica del lunedì accesa (AURA-Home → Scadenzario → Impostazioni) ricevono anche le scadenze passate o entro 30 giorni che "
+        "non hanno ancora un responsabile, fra quelle che possono vedere.",
+        ripiego_gruppo="ADMIN"),
     # 22/12/2026: controllo periodico del modello di IA interno (worker/src/modello_ia.py)
     "modello_fermo": TipoEmail(
         "modello_fermo", "Modello di IA fermo",

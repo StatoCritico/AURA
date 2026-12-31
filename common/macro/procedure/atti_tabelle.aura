@@ -1,0 +1,111 @@
+# Atti → Tabelle: le stesse domande a molti documenti.
+
+procedura atti.tabelle.da_contratto
+titolo "Fai le stesse domande ai documenti di un contratto"
+descrizione "Sceglie contratto, documenti e domande, riempie la tabella e la scarica in Excel con il foglio delle fonti."
+pagine atti.tabelle, atti
+permesso usa
+durata 15
+
+esegui ricerca_documenti.contratti come contratti
+se vuoto(contratti)
+  termina "Non ci sono documenti già letti da AURA: usa «Fai le stesse domande a file caricati»."
+fine
+scegli contratto_id "Contratto" da contratti valore "id" etichetta "{{voce.etichetta}} ({{voce.documenti}} documenti)" obbligatorio
+chiedi applicativi si_no "Anche i contratti applicativi?" predefinito falso aiuto "Se il contratto è un accordo quadro"
+imposta anche = "0"
+se applicativi
+  imposta anche = "1"
+fine
+esegui tabelle_estrazione.documenti_disponibili parametri {contratto_id: contratto_id, applicativi: anche} come elenco
+imposta leggibili = filtra(elenco.documenti, "leggibile", vero)
+se vuoto(leggibili)
+  termina "Nessun documento leggibile: sono scansioni o AURA non li ha ancora letti."
+fine
+se lunghezza(leggibili) < lunghezza(elenco.documenti)
+  avviso "{{lunghezza(elenco.documenti) - lunghezza(leggibili)}} documenti non sono leggibili e non compaiono fra quelli da scegliere."
+fine
+scegli scelti "Documenti" da leggibili valore "id" etichetta "{{voce.nome}} – {{se_vuoto(voce.fase, "senza fase")}}" multiplo obbligatorio
+esegui tabelle_estrazione.modelli come pronti
+scegli modello "Domande di partenza" da pronti.modelli valore "codice" etichetta "{{voce.titolo}}" obbligatorio aiuto "Nella pagina si possono cambiare"
+chiedi titolo testo "Titolo della tabella" obbligatorio minimo 2 massimo 200
+esegui tabelle_estrazione.crea corpo {titolo: titolo, modello: modello} come tabella
+esegui tabelle_estrazione.aggiungi_documenti percorso {tabella_id: tabella.id} corpo {documenti: scelti} come tabella
+chiama atti.tabelle.riempi con {tabella_id: tabella.id}
+
+
+procedura atti.tabelle.da_file
+titolo "Fai le stesse domande a file caricati"
+descrizione "Crea la tabella con le domande di un modello, carica i file uno alla volta, riempie le celle e scarica l'Excel."
+pagine atti.tabelle
+permesso usa
+durata 15
+
+esegui tabelle_estrazione.modelli come pronti
+scegli modello "Che documenti sono?" da pronti.modelli valore "codice" etichetta "{{voce.titolo}}" obbligatorio aiuto "Decide le domande di partenza"
+chiedi titolo testo "Titolo della tabella" obbligatorio minimo 2 massimo 200
+esegui tabelle_estrazione.crea corpo {titolo: titolo, modello: modello} come tabella
+imposta altri = vero
+mentre altri
+  carica documento "Documento" tipi "pdf, docx, doc, odt, rtf, xlsx, xls, ods, txt, p7m" obbligatorio
+  esegui tabelle_estrazione.carica_file percorso {tabella_id: tabella.id} file {file: documento} come tabella
+  chiedi altri si_no "Ne aggiungi un altro?" predefinito falso aiuto "Nella pagina se ne possono caricare molti insieme"
+fine
+chiama atti.tabelle.riempi con {tabella_id: tabella.id}
+
+
+procedura atti.tabelle.riempi
+titolo "Riempi una tabella e scaricala"
+descrizione "Avvia o riprende il lavoro, aspetta che finisca, dice quante celle vanno controllate e scarica l'Excel con le fonti."
+pagine atti.tabelle
+permesso usa
+durata 10
+parametri tabella_id
+
+se vuoto(tabella_id)
+  esegui tabelle_estrazione.elenco come tutte
+  se vuoto(tutte.tabelle)
+    termina "Non hai ancora tabelle."
+  fine
+  scegli tabella_id "Quale tabella?" da tutte.tabelle valore "id" etichetta "{{voce.titolo}} ({{voce.fatte}} celle su {{voce.celle}})" obbligatorio
+fine
+esegui tabelle_estrazione.dettaglio percorso {tabella_id: tabella_id} come t
+se t.stato != "in_coda" e t.conteggi.da_fare + t.conteggi.errori > 0
+  esegui tabelle_estrazione.avvia percorso {tabella_id: tabella_id} come t
+fine
+prova
+  attendi tabelle_estrazione.dettaglio percorso {tabella_id: tabella_id} come t finche t.stato != "in_coda" ogni 10 massimo 3600
+se errore
+  termina "AURA sta ancora lavorando: torna qui più tardi con questa stessa procedura."
+fine
+mostra "{{t.conteggi.fatte}} celle su {{t.conteggi.totale}}; {{t.conteggi.da_controllare}} da controllare, {{t.conteggi.errori}} non riuscite."
+esegui tabelle_estrazione.esporta percorso {tabella_id: tabella_id} parametri {formato: "xlsx"} come foglio
+scarica foglio "{{t.titolo}}"
+se t.conteggi.da_controllare > 0
+  avviso "Le celle gialle vanno confrontate con il documento: aprile nella pagina con un clic."
+fine
+
+
+procedura atti.tabelle.registro
+titolo "Porta una tabella in Garanzie o Subappalti"
+descrizione "Prepara l'Excel con le intestazioni del registro; le celle ancora da controllare restano vuote."
+pagine atti.tabelle
+permesso usa
+durata 3
+
+esegui tabelle_estrazione.elenco come tutte
+se vuoto(tutte.tabelle)
+  termina "Non hai ancora tabelle."
+fine
+scegli tabella_id "Quale tabella?" da tutte.tabelle valore "id" etichetta "{{voce.titolo}} ({{voce.da_controllare}} da controllare)" obbligatorio
+esegui tabelle_estrazione.dettaglio percorso {tabella_id: tabella_id} come t
+se vuoto(t.registri)
+  termina "La tabella non ha le colonne di un registro: parti dal modello «Garanzie e polizze» o «Subappalti»."
+fine
+scegli registro "Per quale registro?" da t.registri valore "codice" etichetta "{{voce.titolo}}" obbligatorio
+se t.conteggi.da_controllare > 0
+  conferma "{{t.conteggi.da_controllare}} celle sono ancora da controllare e resteranno vuote. Preparo il foglio lo stesso?"
+fine
+esegui tabelle_estrazione.manda_al_registro percorso {tabella_id: tabella_id, registro: registro} come foglio
+scarica foglio "{{registro}} da importare"
+mostra "Ora importa il foglio nella scheda del registro, in Contratti."

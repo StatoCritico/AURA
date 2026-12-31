@@ -1,3 +1,7 @@
+import 'atti/accesso_atti.dart';
+import 'atti/linee_guida.dart';
+import 'atti/relazioni_guidate.dart';
+import 'atti/tabelle_estrazione.dart';
 import 'package:flutter/material.dart';
 
 import '../stato/auth_state.dart';
@@ -45,6 +49,11 @@ class AttiPage extends StatelessWidget {
           ('Libreria normativa', Icons.menu_book, const LibreriaPage()),
         if (u.isControllore) ('Controllo atti', Icons.fact_check, const ControlliPage()),
         if (u.isGestoreModelli) ('Modelli e checklist', Icons.architecture, const ConfigurazionePage()),
+        // 31/12/2026: stesse domande a molti documenti, linee guida, relazioni guidate, richieste di accesso
+        if (u.isRedattore || u.isControllore) ('Tabelle', Icons.table_view_outlined, const TabelleEstrazionePagina()),
+        if (u.isRedattore || u.isControllore) ('Linee guida', Icons.rule_outlined, const LineeGuidaPagina()),
+        if (u.isRedattore || u.isControllore) ('Relazioni', Icons.article_outlined, const RelazioniGuidatePagina()),
+        if (u.isRedattore) ('Accesso agli atti', Icons.folder_shared_outlined, const AccessoAttiPagina()),
       ];
 
   @override

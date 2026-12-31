@@ -50,6 +50,7 @@ class Documento:
     firme: list[str] = field(default_factory=list)
     intestazione: str | None = None  # ente e unità operativa
     orizzontale: bool = False
+    una_pagina: bool = False  # si rimpicciolisce per stare in una pagina sola
     foglio: str = "Documento"
     bozza: bool = False
     testo: list[str] = field(default_factory=list)  # dichiarazioni sotto le tabelle, in evidenza rispetto alle note
@@ -157,7 +158,7 @@ def xlsx(*documenti: Documento) -> bytes:
             ws.row_dimensions[r].height = 60
         ws.page_setup.orientation = "landscape" if doc.orizzontale else "portrait"
         ws.page_setup.paperSize = ws.PAPERSIZE_A4
-        ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = 1, 0
+        ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = 1, int(doc.una_pagina)
         ws.sheet_properties.pageSetUpPr.fitToPage = True
         ws.page_margins.left = ws.page_margins.right = ws.page_margins.top = 0.5
         ws.page_margins.bottom = 0.7

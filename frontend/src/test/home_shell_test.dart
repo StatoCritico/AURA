@@ -191,7 +191,7 @@ void main() {
   });
 
   testWidgets('la Home: saluto, messaggio dell\'ente, cose da fare che portano al modulo', (tester) async {
-    tester.view.physicalSize = const Size(1400, 1000);
+    tester.view.physicalSize = const Size(1400, 1100);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final richieste = <String>[];
@@ -229,7 +229,7 @@ void main() {
   });
 
   testWidgets('la voce Assistenza del menu mostra il testo dell\'ente', (tester) async {
-    tester.view.physicalSize = const Size(1400, 1000);
+    tester.view.physicalSize = const Size(1400, 1100);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final api = ApiClient(
@@ -272,7 +272,7 @@ void main() {
     // amministratore di un ente con tutti i moduli: 10 voci (Assistente in Atti; Verifiche ANAC,
     // Anticorruzione e Performance in Trasparenza; Ricerche e feedback in Strumenti)
     const ordine = [
-      'AURA-Home', 'Patrimonio', 'Contratti', 'Atti', 'Procedimento', 'Contabilità', 'BIM', 'Affitti', 'Manutenzione', 'Prev. incendi', 'Energia', 'Archivi',
+      'AURA-Home', 'Patrimonio', 'Programmazione', 'Contratti', 'Atti', 'Procedimento', 'Contabilità', 'BIM', 'Affitti', 'Manutenzione', 'Prev. incendi', 'Energia', 'Archivi',
       'Trasparenza', 'Strumenti', 'Amministrazione',
     ];
     const tuttiIModuli = ['redazione', 'trasparenza', 'anticorruzione', 'performance', 'assistente'];
@@ -366,7 +366,7 @@ void main() {
     });
 
     testWidgets('Manutenzione, Prev. incendi ed Energia: elenco degli edifici con la mappa; Archivi con gli aggiornamenti Normattiva', (tester) async {
-      await apri(tester, const Size(1400, 1000));
+      await apri(tester, const Size(1400, 1100));
       final elenco = find.descendant(of: find.byType(MenuLaterale), matching: find.byType(Scrollable));
       for (final voce in ['Manutenzione', 'Prev. incendi', 'Energia']) {
         await tester.scrollUntilVisible(_nelMenu(voce), 40, scrollable: elenco);
@@ -388,7 +388,7 @@ void main() {
     });
 
     testWidgets('niente logo in alto: il primo pulsante è AURA-Home, con la casetta', (tester) async {
-      await apri(tester, const Size(1400, 1000));
+      await apri(tester, const Size(1400, 1100));
       final menu = find.byType(MenuLaterale);
       expect(find.descendant(of: menu, matching: find.byType(SimboloAura)), findsNothing);
       expect(find.descendant(of: menu, matching: find.byType(IconaEnte)), findsNothing);
@@ -401,7 +401,7 @@ void main() {
     });
 
     testWidgets('Trasparenza: Obblighi, Contratti pubblicati e le aree di attiPA con le loro schede sotto', (tester) async {
-      await apri(tester, const Size(1400, 1000));
+      await apri(tester, const Size(1400, 1100));
       for (final voce in ['Assistente', 'Anticorruzione', 'Performance', 'Ricerche e feedback', 'Verifiche ANAC']) {
         expect(_nelMenu(voce), findsNothing); // non più voci del menu principale
       }
@@ -441,7 +441,7 @@ void main() {
     });
 
     testWidgets('i collegamenti alle vecchie voci aprono la nuova posizione', (tester) async {
-      await apri(tester, const Size(1400, 1000));
+      await apri(tester, const Size(1400, 1100));
       NavigazioneAura.istanza.vai('assistente');
       await tester.pumpAndSettle();
       expect(find.byType(AssistentePage), findsOneWidget);
@@ -467,7 +467,7 @@ void main() {
     });
 
     testWidgets('Performance e Ricerche e feedback visibili ma disattivate per chi non è amministratore', (tester) async {
-      await apri(tester, const Size(1400, 1000), ruoli: ['PERFORMANCE_AMMINISTRATORE', 'ANALISI_RICERCHE']);
+      await apri(tester, const Size(1400, 1100), ruoli: ['PERFORMANCE_AMMINISTRATORE', 'ANALISI_RICERCHE']);
       // Trasparenza: Obblighi e Contratti pubblicati si aprono, Performance è disattivata
       await tester.tap(_nelMenu('Trasparenza'));
       await tester.pumpAndSettle();
@@ -487,7 +487,7 @@ void main() {
     });
 
     testWidgets('senza i ruoli di attiPA in Trasparenza restano Obblighi e Contratti pubblicati', (tester) async {
-      await apri(tester, const Size(1400, 1000), ruoli: ['CONTROLLORE']);
+      await apri(tester, const Size(1400, 1100), ruoli: ['CONTROLLORE']);
       await tester.tap(_nelMenu('Trasparenza'));
       await tester.pumpAndSettle();
       expect([for (final t in tester.widgetList<Scheda>(find.byType(Scheda))) t.testo], ['Obblighi', 'Contratti pubblicati']);
@@ -498,7 +498,7 @@ void main() {
     });
 
     testWidgets('Trasparenza con la sola Performance attiva per l\'amministratore senza gli altri moduli', (tester) async {
-      await apri(tester, const Size(1400, 1000), moduli: ['performance']);
+      await apri(tester, const Size(1400, 1100), moduli: ['performance']);
       await tester.tap(_nelMenu('Trasparenza'));
       await tester.pumpAndSettle();
       expect(find.byType(PerformancePage), findsOneWidget); // una sola scheda: la pagina direttamente

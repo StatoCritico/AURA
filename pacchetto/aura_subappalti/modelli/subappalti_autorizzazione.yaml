@@ -1,0 +1,148 @@
+# AURA – Subappalti: autorizzazione al subappalto (31/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: SUBAPPALTI_AUTORIZZAZIONE
+versione: 1
+titolo: "Autorizzazione al subappalto"
+descrizione: "Autorizzazione all'appaltatore con le condizioni da rispettare."
+tipologia_atto: COMUNICAZIONE
+provvedimento: "Autorizzazione al subappalto"
+organo: Responsabile unico del progetto
+formula_dispositivo: AUTORIZZA
+classificazione:
+  fasi: []
+  tipi_contratto: []
+  codici: []
+campi:
+  luogo:
+    etichetta: Luogo
+    tipo: testo
+    obbligatorio: false
+  data_documento:
+    etichetta: Data del documento
+    tipo: data
+  operatore_denominazione:
+    etichetta: Appaltatore
+    tipo: testo
+  operatore_pec:
+    etichetta: PEC dell'appaltatore
+    tipo: testo
+    obbligatorio: false
+  oggetto_contratto:
+    etichetta: Oggetto del contratto
+    tipo: testo_lungo
+  codice_contratto:
+    etichetta: Codice del contratto
+    tipo: testo
+    obbligatorio: false
+  cig:
+    etichetta: CIG
+    tipo: testo
+    obbligatorio: false
+  subappaltatore:
+    etichetta: Subappaltatore
+    tipo: testo
+  subappaltatore_cf:
+    etichetta: Codice fiscale o partita IVA del subappaltatore
+    tipo: testo
+    obbligatorio: false
+  lavorazioni:
+    etichetta: Lavorazioni e categoria
+    tipo: testo
+  importo_subappalto:
+    etichetta: Importo del subappalto, IVA esclusa (euro)
+    tipo: importo
+  data_istanza:
+    etichetta: Data dell'istanza
+    tipo: data
+  protocollo_istanza:
+    etichetta: Protocollo dell'istanza
+    tipo: testo
+    obbligatorio: false
+  pagamento:
+    etichetta: Chi paga il subappaltatore
+    tipo: testo
+    aiuto: Es. la stazione appaltante, l'appaltatore.
+  ccnl_subappaltatore:
+    etichetta: CCNL applicato dal subappaltatore
+    tipo: testo
+    obbligatorio: false
+  oneri_sicurezza_subappalto:
+    etichetta: Oneri della sicurezza compresi (euro)
+    tipo: importo
+    obbligatorio: false
+  rup_nome_completo:
+    etichetta: Chi firma (titolo, nome e cognome)
+    tipo: testo
+  rup_qualifica:
+    etichetta: Qualifica di chi firma
+    tipo: testo
+    predefinito: Responsabile unico del progetto
+fasi:
+- numero: 1
+  titolo: Destinatario e oggetto
+  sezioni:
+  - titolo: Data e destinatario
+    capoversi:
+    - id: data
+      testo: '{{luogo}}, {{data_documento}}'
+    - id: destinatario
+      testo: |-
+        Spett.le {{operatore_denominazione}}
+        {{operatore_pec}}
+  - titolo: Oggetto
+    oggetto: true
+    capoversi:
+    - id: oggetto
+      testo: 'autorizzazione al subappalto – {{oggetto_contratto}} – contratto {{codice_contratto}}, CIG {{cig}} – subappaltatore {{subappaltatore}}'
+- numero: 2
+  titolo: Istanza
+  sezioni:
+  - titolo: Istanza ricevuta
+    capoversi:
+    - id: istanza
+      testo: 'Con istanza del {{data_istanza}} (prot. {{protocollo_istanza}}) avete chiesto di affidare in subappalto a {{subappaltatore}}
+        (C.F./P.IVA {{subappaltatore_cf}}) le prestazioni seguenti: {{lavorazioni}}, per euro {{importo_subappalto}}, IVA esclusa.'
+- numero: 3
+  titolo: Autorizzazione
+  sezioni:
+  - titolo: Verifiche
+    capoversi:
+    - id: verifiche
+      verifica: Confermare che le verifiche siano state fatte davvero.
+      testo: 'Sono stati verificati: l''indicazione delle prestazioni da subappaltare nell''offerta, la qualificazione del subappaltatore e
+        l''assenza di cause di esclusione, la dichiarazione su controllo e collegamento e il contratto collettivo applicato ({{ccnl_subappaltatore}}).'
+  - titolo: Decisione
+    capoversi:
+    - id: decisione
+      verifica: Norma da confermare con l'ufficio.
+      testo: Si autorizza il subappalto a {{subappaltatore}} per le prestazioni e l'importo indicati, ai sensi dell'art. 119 del D.Lgs. 36/2023.
+    - id: sicurezza
+      facoltativo: true
+      testo: Gli oneri della sicurezza, compresi nell'importo, sono pari a euro {{oneri_sicurezza_subappalto}} e si pagano senza ribasso.
+  - titolo: Condizioni
+    capoversi:
+    - id: inizio
+      verifica: Norma da confermare con l'ufficio.
+      testo: Prima dell'inizio delle prestazioni vanno trasmessi la denuncia agli enti previdenziali, assicurativi e antinfortunistici e il piano di sicurezza.
+    - id: trattamento
+      verifica: Norma da confermare con l'ufficio.
+      testo: Il subappaltatore garantisce gli stessi standard del contratto e un trattamento economico e normativo non inferiore a quello
+        dell'appaltatore; l'appaltatore resta responsabile in solido verso la stazione appaltante.
+    - id: pagamenti
+      testo: 'Paga il subappaltatore: {{pagamento}}. Prima di ogni pagamento si acquisisce il DURC dell''appaltatore e del subappaltatore.'
+- numero: 4
+  titolo: Chiusura e firma
+  sezioni:
+  - titolo: Chiusura
+    capoversi:
+    - id: saluti
+      testo: Distinti saluti.
+  - titolo: Firma
+    capoversi:
+    - id: firma
+      modificabile: false
+      testo: Firmato digitalmente da {{rup_nome_completo}}, {{rup_qualifica}}
+scenari:
+- nome: Prova
+  risposte: {}

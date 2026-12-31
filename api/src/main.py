@@ -40,6 +40,19 @@ from routers import patrimonio_cantieri  # AURA: promemoria della fine lavori de
 from routers import patrimonio_catasto  # AURA: Identifica in tre schede e catasto dell'ente (22/12/2026)
 from routers import trasparenza_sito  # AURA: Trasparenza → Obblighi e Contratti pubblicati (22/12/2026)
 from routers import affitti  # AURA: Affitti (23/12/2026)
+from routers import (  # AURA: funzioni del 31/12/2026
+    accesso_atti,
+    controllo_firma,
+    finanziamenti,
+    garanzie,
+    incentivi,
+    linee_guida,
+    programmazione_cruscotto,
+    redazione,
+    scadenzario,
+    subappalti,
+    tabelle_estrazione,
+)
 from routers import energia, energia_arera, energia_collegamenti, energia_forniture, energia_gse, energia_portali  # AURA: Energia (23/12/2026)
 from routers import energia_da_associare  # AURA: Energia, impianti senza sede da associare
 from routers import energia_edifici, energia_impianti  # AURA: Energia, copertura di APE e diagnosi, disegno degli impianti
@@ -299,6 +312,20 @@ def create_app(
     app.register_blueprint(siseps.bp)  # AURA: dati ospedalieri SISEPS (server MCP mcp-siseps)
     app.register_blueprint(trasparenza_sito.bp)  # AURA: obblighi di pubblicazione (common/trasparenza_sito)
     app.register_blueprint(affitti.bp)  # AURA: Affitti (common/affitti)
+    for area in (  # AURA: funzioni del 31/12/2026
+        accesso_atti,
+        controllo_firma,
+        finanziamenti,
+        garanzie,
+        incentivi,
+        linee_guida,
+        programmazione_cruscotto,
+        redazione,
+        scadenzario,
+        subappalti,
+        tabelle_estrazione,
+    ):
+        app.register_blueprint(area.bp)
     for area in (energia, energia_forniture, energia_gse, energia_arera, energia_collegamenti, energia_portali):
         app.register_blueprint(area.bp)  # AURA: Energia (common/energia)
     app.register_blueprint(energia_impianti.bp)

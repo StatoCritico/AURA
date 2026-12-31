@@ -237,9 +237,17 @@ vede, i comandi principali e l'URL della sezione della Guida da indicare all'ute
 Pagina iniziale dopo l'accesso: saluto, messaggio dell'amministratore, le cose da fare (atti, proposte, avvisi normativi) con la voce del menu dove si fanno e i moduli a cui hai accesso.
 
 - Guida: https://aura.statocritico.it/guida/home.html
-- Permesso: sulla voce «AURA-Home» (non ha schede).
 - Chi la vede: Tutti i gruppi con permesso sulla voce «AURA-Home» (predefinito «Mostra»); se un utente non ha nessun'altra voce la vede comunque.
 - Comandi: Apri un modulo dalle schede «I tuoi moduli» · Apri una cosa da fare
+- Schede (1): Scadenzario
+
+#### AURA-Home → Scadenzario
+
+- A cosa serve: Tutte le scadenze di AURA in un elenco solo o in un calendario: ognuno vede quelle delle sue schede.
+- Permesso: `home`
+- Chi la vede: Tutti; ogni riga chiede il permesso sulla scheda da cui viene.
+- Comandi: Rinvia · Assegna · Aggiungi una scadenza · Scarica
+- Guida: https://aura.statocritico.it/guida/home.html#scadenzario
 
 ### Patrimonio
 
@@ -327,12 +335,35 @@ Le sedi dell'ente su mappa e in tabella, la correzione delle particelle, ambiti,
 - Permesso: `patrimonio.rendicontazioni`
 - Guida: https://aura.statocritico.it/guida/patrimonio.html#rendicontazioni
 
+### Programmazione
+
+Uno sguardo d'insieme sui contratti per la direzione e il registro dei finanziamenti, con quote, scadenze e rendicontazione.
+
+- Guida: https://aura.statocritico.it/guida/programmazione.html
+- Schede (2): Cruscotto, Finanziamenti
+
+#### Programmazione → Cruscotto
+
+- A cosa serve: Come vanno tutti i contratti: importo totale, contabilizzato, pagato, in ritardo e tre semafori (tempi, costi, documenti) con il motivo.
+- Permesso: `programmazione.cruscotto`
+- Chi la vede: Come la scheda Contratti, finché l'amministratore non cambia i Gruppi.
+- Comandi: filtri · Scarica la tabella · Pagina per la riunione (PDF) · Soglie (amministratore)
+- Guida: https://aura.statocritico.it/guida/programmazione.html#cruscotto
+
+#### Programmazione → Finanziamenti
+
+- A cosa serve: Fonti, quote sui contratti, scadenze e documenti da rendicontare; impegnato, liquidato e pagato letti da contratti e fatture.
+- Permesso: `programmazione.finanziamenti`
+- Chi la vede: Come la scheda Contratti, finché l'amministratore non cambia i Gruppi.
+- Comandi: Importa da Excel · Scarica · scelta della fonte di una fattura · Rendicontazione
+- Guida: https://aura.statocritico.it/guida/programmazione.html#finanziamenti
+
 ### Contratti
 
 Contratti dell'ente (diretti, accordi quadro, applicativi, gare, global service) con ordini di lavoro, ruoli, cronologia e documenti; vocabolari, operatori economici, RUP e assistenti al RUP.
 
 - Guida: https://aura.statocritico.it/guida/contratti.html
-- Schede (9): Contratti, Nuovi affidamenti, Tipi di contratto, Codici, Tipi di ruolo, Classificazioni, Categorie, Operatori, Assistenti
+- Schede (11): Contratti, Nuovi affidamenti, Garanzie e polizze, Subappalti, Tipi di contratto, Codici, Tipi di ruolo, Classificazioni, Categorie, Operatori, Assistenti
 
 #### Contratti → Contratti
 
@@ -367,6 +398,34 @@ Contratti dell'ente (diretti, accordi quadro, applicativi, gare, global service)
   - **Da attivare**: Per gli attivatori (permesso Presa in carico): prendi in carico, assegna, respingi, titolo, CPV, CCNL e Crea contratto. → https://aura.statocritico.it/guida/contratti.html#nuovi-affidamenti-da-attivare
   - **Scelta del CPV**: Finestra Proposte di AURA, Cerca e Albero, con i codici non selezionabili in grigio. → https://aura.statocritico.it/guida/contratti.html#nuovi-affidamenti-cpv
   - **Scelta del CCNL**: Finestra Proposte di AURA, Cerca e Per settore sull'Archivio dei contratti collettivi del CNEL. → https://aura.statocritico.it/guida/contratti.html#nuovi-affidamenti-ccnl
+
+#### Contratti → Garanzie e polizze
+
+- A cosa serve: Registro delle garanzie, importo dovuto e svincolo con formula e norma, controlli ed esame delle polizze.
+- Permesso: `contratti.garanzie`
+- Chi la vede: Come la scheda Contratti, finché l'amministratore non cambia i Gruppi.
+- Comandi: Importa da Excel · Esamina una polizza · Svincolo · Integrazione
+- Guida: https://aura.statocritico.it/guida/contratti.html#garanzie
+- Sotto-schede:
+  - **Registro**: Le garanzie dei contratti, in una griglia. → https://aura.statocritico.it/guida/contratti.html#garanzie-registro
+  - **Calcoli**: Importo dovuto e svincolo, con formula e norma. → https://aura.statocritico.it/guida/contratti.html#garanzie-calcoli
+  - **Controlli**: Importi insufficienti, scadenze, garanzie mancanti. → https://aura.statocritico.it/guida/contratti.html#garanzie-controlli
+  - **Esame delle polizze**: Lettura di una polizza clausola per clausola. → https://aura.statocritico.it/guida/contratti.html#garanzie-esame
+
+#### Contratti → Subappalti
+
+- A cosa serve: Istanze di subappalto e subaffidamenti: termini, documenti, somme, controlli e lettere.
+- Permesso: `contratti.subappalti`
+- Chi la vede: Come la scheda Contratti, finché l'amministratore non cambia i Gruppi.
+- Comandi: Importa da Excel · Documenti e lettere
+- Guida: https://aura.statocritico.it/guida/contratti.html#subappalti
+- Sotto-schede:
+  - **Registro**: Subappalti e subaffidamenti. → https://aura.statocritico.it/guida/contratti.html#subappalti-registro
+  - **Istanze**: Termine e giorni rimasti. → https://aura.statocritico.it/guida/contratti.html#subappalti-istanze
+  - **Documenti**: Documenti ricevuti per istanza. → https://aura.statocritico.it/guida/contratti.html#subappalti-documenti
+  - **Somme**: Totali per contratto e categoria. → https://aura.statocritico.it/guida/contratti.html#subappalti-somme
+  - **Controlli**: Che cosa manca o non torna. → https://aura.statocritico.it/guida/contratti.html#subappalti-controlli
+  - **Elenco documenti**: I documenti che l'ufficio chiede. → https://aura.statocritico.it/guida/contratti.html#subappalti-elenco-documenti
 
 #### Contratti → Tipi di contratto
 
@@ -423,7 +482,7 @@ Contratti dell'ente (diretti, accordi quadro, applicativi, gare, global service)
 Redazione guidata degli atti dai modelli, l'assistente con l'intelligenza artificiale, fasi dei contratti, libreria normativa, controllo successivo degli atti, modelli e checklist.
 
 - Guida: https://aura.statocritico.it/guida/atti.html
-- Schede (6): I miei atti, Assistente, Fasi, Libreria normativa, Controllo atti, Modelli e checklist
+- Schede (10): I miei atti, Assistente, Fasi, Libreria normativa, Tabelle, Linee guida, Relazioni, Controllo atti, Accesso agli atti, Modelli e checklist
 
 #### Atti → I miei atti
 
@@ -478,6 +537,30 @@ Redazione guidata degli atti dai modelli, l'assistente con l'intelligenza artifi
   - **Regolamenti e altre norme**: Regolamenti interni e norme caricate a mano (PDF, documenti), con il testo letto dal sistema da confermare. → https://aura.statocritico.it/guida/atti.html#libreria-regolamenti
   - **Consulta articolo**: Cerca e leggi un articolo nella versione vigente. → https://aura.statocritico.it/guida/atti.html#libreria-consulta-articolo
 
+#### Atti → Tabelle
+
+- A cosa serve: Le stesse domande a molti documenti: una riga per documento, una colonna per domanda, ogni risposta con frase e pagina.
+- Permesso: `atti.tabelle`
+- Chi la vede: Come la scheda I miei atti, finché l'amministratore non cambia i Gruppi.
+- Comandi: Nuova tabella · Scarica in Excel · Per Garanzie · Per Subappalti
+- Guida: https://aura.statocritico.it/guida/atti.html#tabelle
+
+#### Atti → Linee guida
+
+- A cosa serve: Le regole dell'ufficio con cui controllare un documento ricevuto; proposte come revisioni di Word.
+- Permesso: `atti.linee_guida`
+- Chi la vede: Come la scheda I miei atti, finché l'amministratore non cambia i Gruppi.
+- Comandi: Nuova linea guida · Approva · Controlla un documento
+- Guida: https://aura.statocritico.it/guida/atti.html#linee-guida
+
+#### Atti → Relazioni
+
+- A cosa serve: Relazioni guidate: relazione del RUP, istruttoria di variante, parere, DOCFAP, DIP, dossier dell'immobile.
+- Permesso: `atti.relazioni`
+- Chi la vede: Come la scheda I miei atti, finché l'amministratore non cambia i Gruppi.
+- Comandi: Nuova relazione · Riscrivi una sezione · Scarica · Archivia · Foglio di calcolo
+- Guida: https://aura.statocritico.it/guida/atti.html#relazioni
+
 #### Atti → Controllo atti
 
 - A cosa serve: Controllo successivo degli atti: si carica l'atto, AURA propone gli esiti della checklist e il controllore decide e scarica il verbale.
@@ -485,6 +568,14 @@ Redazione guidata degli atti dai modelli, l'assistente con l'intelligenza artifi
 - Chi la vede: Utenti con ruolo di controllore (gruppi RUP e Provveditore predefiniti) e permesso sulla scheda.
 - Comandi: Nuovo controllo · Rianalizza · Esito del controllore / Motivazione · Esporta il verbale del controllo · Versioni del verbale · Scarica il file originale
 - Guida: https://aura.statocritico.it/guida/atti.html#controllo
+
+#### Atti → Accesso agli atti
+
+- A cosa serve: Registro delle richieste di accesso, termini, controinteressati, copie oscurate e bozze delle risposte.
+- Permesso: `atti.accesso`
+- Chi la vede: I gruppi Amministrativi e RUP, finché l'amministratore non cambia i Gruppi: contiene i dati dei richiedenti.
+- Comandi: Nuova richiesta · Prepara la copia oscurata · bozze
+- Guida: https://aura.statocritico.it/guida/atti.html#accesso
 
 #### Atti → Modelli e checklist
 
@@ -573,7 +664,7 @@ Lo stato di un contratto: quadro economico prima dell'appalto, fasi fatte, salta
 Riepilogo economico dei contratti, documenti dai file XPWE di PriMus, certificati di pagamento, fatture, revisione dei prezzi e prezzari. AURA non tiene la contabilità dei lavori: la legge.
 
 - Guida: https://aura.statocritico.it/guida/contabilita.html
-- Schede (8): Riepilogo, Fatture, Liquidazione, Computi e SAL, Certificati di pagamento, Revisione prezzi, Prezzari, Gestionale contabile
+- Schede (9): Riepilogo, Fatture, Liquidazione, Computi e SAL, Certificati di pagamento, Revisione prezzi, Prezzari, Incentivi tecnici, Gestionale contabile
 
 #### Contabilità → Riepilogo
 
@@ -623,6 +714,20 @@ Riepilogo economico dei contratti, documenti dai file XPWE di PriMus, certificat
 - Permesso: `contabilita.prezzari`
 - Comandi: Importa un prezzario · Filtra le categorie · Accendi tutte le Regioni · Cerca voci · Confronta · Verifica XPWE · Nuovi prezzi
 - Guida: https://aura.statocritico.it/guida/contabilita.html#prezzari
+
+#### Contabilità → Incentivi tecnici
+
+- A cosa serve: Fondi per contratto, gruppo di lavoro, attività attestate, prospetto di liquidazione e limite annuo per persona.
+- Permesso: `contabilita.incentivi`
+- Chi la vede: Solo il gruppo Amministrativi, finché l'amministratore non cambia i Gruppi: contiene dati di persone.
+- Comandi: Valori di prova · Attesta · Prepara il prospetto
+- Guida: https://aura.statocritico.it/guida/contabilita.html#incentivi
+- Sotto-schede:
+  - **Regole**: Regolamento, aliquote, quote per funzione, riduzioni. → https://aura.statocritico.it/guida/contabilita.html#incentivi-regole
+  - **Fondi**: Il fondo di ogni contratto. → https://aura.statocritico.it/guida/contabilita.html#incentivi-fondi
+  - **Gruppo di lavoro**: Funzioni e attività svolte. → https://aura.statocritico.it/guida/contabilita.html#incentivi-gruppo-lavoro
+  - **Liquidazione**: Prospetti e quote liquidate. → https://aura.statocritico.it/guida/contabilita.html#incentivi-liquidazione-incentivi
+  - **Persone**: Totali dell'anno e limite. → https://aura.statocritico.it/guida/contabilita.html#incentivi-persone
 
 #### Contabilità → Gestionale contabile
 
@@ -1942,7 +2047,7 @@ non le avvia mai da sola. https://aura.statocritico.it/assistente-ai.html#chat-a
 
 ### Procedure guidate e macro
 
-Pulsante **Procedure**, fra «Guida» e «Chat AI», in ogni voce: 1025 lavori già pronti. AURA esegue i passi con i permessi dell'utente, apre le
+Pulsante **Procedure**, fra «Guida» e «Chat AI», in ogni voce: 1081 lavori già pronti. AURA esegue i passi con i permessi dell'utente, apre le
 pagine e si ferma per chiedere un dato, una scelta o un file. Prima di eliminare, inviare, pubblicare o sostituire in blocco c'è sempre una
 conferma; firme, approvazioni, password e permessi si fanno a mano («Tocca a te», poi «Fatto»). Chiuso il browser si riprende da «In sospeso».
 In **Strumenti → Macro** (permesso `strumenti.macro`) si leggono, si
@@ -1952,12 +2057,13 @@ Se un utente chiede come si fa un lavoro, indica prima la procedura e poi i pass
 
 Quante per voce, con qualche titolo:
 
-- **AURA-Home** (9): Trova un contratto da codice, CIG, ordine di lavoro o parole; Contratti in scadenza; Prepara un nuovo affidamento diretto dal preventivo; Affidamenti in attesa, dal più vecchio; Che cosa devo fare oggi; Scadenze di tutte le aree in un elenco solo → https://aura.statocritico.it/procedure.html#voce-home
-- **Patrimonio** (58): Quanto sono completi i dati di AURA; Registra una sede nuova; Controlla che cosa manca alle sedi; Riepilogo di una sede; Riepilogo degli ambiti: sedi, superfici, cantieri; Verifica che i dati siano pronti per le rendicontazioni → https://aura.statocritico.it/procedure.html#voce-patrimonio
-- **Contratti** (68): Prepara un elenco di contratti da scaricare; Contratti in scadenza; Contratti con dati mancanti; Assegna il RUP a più contratti; Registra un contratto già affidato; A che punto sono le gare → https://aura.statocritico.it/procedure.html#voce-contratti
-- **Atti** (40): Che cosa ho in sospeso negli Atti; Scrivi un atto nuovo, guidato; Completa un atto: solo quello che manca; Quali atti sono da finire e che cosa manca; Trova una frase in tutti i documenti; Controlla un atto già scritto → https://aura.statocritico.it/procedure.html#voce-atti
-- **Procedimento** (44): Crea un quadro economico da Excel; Collega un quadro al contratto; Completa i ruoli di un contratto di lavori; Quali contratti di lavori hanno ruoli scoperti; Che cosa manca a un contratto; A che punto sono tutti i contratti → https://aura.statocritico.it/procedure.html#voce-procedimento
-- **Contabilità** (70): Che cosa c'è da fare in Contabilità; Carica le fatture e sistema quelle dubbie; Abbina le fatture senza contratto; Quali fatture sono da pagare e quando; Carica un computo o una contabilità di PriMus; Registra un SAL dal file di contabilità → https://aura.statocritico.it/procedure.html#voce-contabilita
+- **AURA-Home** (15): Trova un contratto da codice, CIG, ordine di lavoro o parole; Contratti in scadenza; Prepara un nuovo affidamento diretto dal preventivo; Affidamenti in attesa, dal più vecchio; Che cosa devo fare oggi; Scadenze di tutte le aree in un elenco solo → https://aura.statocritico.it/procedure.html#voce-home
+- **Patrimonio** (59): Quanto sono completi i dati di AURA; Registra una sede nuova; Controlla che cosa manca alle sedi; Riepilogo di una sede; Riepilogo degli ambiti: sedi, superfici, cantieri; Verifica che i dati siano pronti per le rendicontazioni → https://aura.statocritico.it/procedure.html#voce-patrimonio
+- **Programmazione** (9): Il punto sui contratti; Contratti in ritardo di un RUP; Contratti che non si possono valutare e perché; Quanto resta di ogni finanziamento; Registra un finanziamento con un contratto → https://aura.statocritico.it/procedure.html#voce-programmazione
+- **Contratti** (84): Prepara un elenco di contratti da scaricare; Contratti in scadenza; Contratti con dati mancanti; Assegna il RUP a più contratti; Registra un contratto già affidato; A che punto sono le gare → https://aura.statocritico.it/procedure.html#voce-contratti
+- **Atti** (60): Che cosa ho in sospeso negli Atti; Scrivi un atto nuovo, guidato; Completa un atto: solo quello che manca; Quali atti sono da finire e che cosa manca; Trova una frase in tutti i documenti; Controlla un atto già scritto → https://aura.statocritico.it/procedure.html#voce-atti
+- **Procedimento** (48): Crea un quadro economico da Excel; Collega un quadro al contratto; Completa i ruoli di un contratto di lavori; Quali contratti di lavori hanno ruoli scoperti; Che cosa manca a un contratto; A che punto sono tutti i contratti → https://aura.statocritico.it/procedure.html#voce-procedimento
+- **Contabilità** (75): Che cosa c'è da fare in Contabilità; Carica le fatture e sistema quelle dubbie; Abbina le fatture senza contratto; Quali fatture sono da pagare e quando; Carica un computo o una contabilità di PriMus; Registra un SAL dal file di contabilità → https://aura.statocritico.it/procedure.html#voce-contabilita
 - **BIM** (94): Prendi le novità dagli ACDat; Apri una segnalazione e assegnala; Importa le segnalazioni da un file BCF; Sollecita le segnalazioni scadute; Compila la pagina di oggi del giornale dei lavori; Prepara il BIM per il primo uso → https://aura.statocritico.it/procedure.html#voce-bim
 - **Affitti** (68): Che cosa fare questa settimana negli affitti; Prepara gli affitti la prima volta; Crea documenti già compilati per più contratti o aste; Registra un contratto di locazione; Crea le rate dell'anno; Registra incassi e pagamenti delle rate → https://aura.statocritico.it/procedure.html#voce-affitti
 - **Manutenzione** (229): Che cosa scade in tutta la Manutenzione; Trova un impianto per matricola, codice o descrizione; Prepara le cartelle dei documenti; Registra lo stesso impianto in più padiglioni o sedi; Segna impianti fermi, dismessi o di nuovo in esercizio; Sedi con scadenze passate o dati mancanti → https://aura.statocritico.it/procedure.html#voce-manutenzione
@@ -2346,6 +2452,9 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 - **Patrimonio** — https://aura.statocritico.it/guida/patrimonio.html  
   Guida di Patrimonio: mappa, sedi e superfici, Identifica, ambiti, comuni, padiglioni, catasto, visure SISTER con SPID o CIE, rendicontazioni.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più Procedure guidate `#procedure-guidate` · Vedi anche `#vedi-anche`
+- **Programmazione** — https://aura.statocritico.it/guida/programmazione.html  
+  Guida di Programmazione: cruscotto della direzione con i semafori dei contratti, registro dei finanziamenti con quote, scadenze e rendicontazione.
+  Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più A cosa serve `#panoramica` · Procedure guidate `#procedure-guidate` · Vedi anche `#vedi-anche`
 - **Contratti** — https://aura.statocritico.it/guida/contratti.html  
   Guida di Contratti: nuovi affidamenti dal modulo del RUP, CPV e CCNL, codici, famiglie, scheda del contratto, ordini di lavoro, ruoli, operatori, RUP.
   Sezioni: una per scheda (vedi «Il menu di AURA, voce per voce»), più I codici dei contratti `#codici-contratto` · Procedure guidate `#procedure-guidate` · Vedi anche `#vedi-anche`
@@ -2393,7 +2502,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
   Sezioni: In breve `#in-breve` · Eseguire una procedura `#eseguire` · Se ti interrompi o qualcosa va storto `#interruzioni` · Con la Chat AI `#assistente` · Chi le può usare `#permessi` · Scriverne una nuova `#scrivere` · La prima macro `#la-prima-macro` · Le regole di scrittura `#le-regole-di-scrittura` · Fare domande `#fare-domande` · Le operazioni di AURA `#le-operazioni-di-aura` · Decidere e ripetere `#decidere-e-ripetere` · Quando qualcosa va storto `#quando-qualcosa-va-storto` · Una macro dentro l'altra `#una-macro-dentro-l-altra` · Le funzioni `#le-funzioni` · Consigli `#consigli` · Sicurezza `#sicurezza`
 - **Elenco delle procedure guidate** — https://aura.statocritico.it/procedure.html  
   Tutte le procedure guidate già pronte di AURA, divise per voce e per scheda del menu, con che cosa fanno, quanto durano e se chiedono un file.
-  Sezioni: AURA-Home `#voce-home` · Patrimonio `#voce-patrimonio` · Contratti `#voce-contratti` · Atti `#voce-atti` · Procedimento `#voce-procedimento` · Contabilità `#voce-contabilita` · BIM `#voce-bim` · Affitti `#voce-affitti` · Manutenzione `#voce-manutenzione` · Prev. incendi `#voce-prevenzione_incendi` · Energia `#voce-energia` · Archivi `#voce-archivi` · Trasparenza `#voce-trasparenza` · Strumenti `#voce-strumenti` · Amministrazione `#voce-amministrazione`
+  Sezioni: AURA-Home `#voce-home` · Patrimonio `#voce-patrimonio` · Programmazione `#voce-programmazione` · Contratti `#voce-contratti` · Atti `#voce-atti` · Procedimento `#voce-procedimento` · Contabilità `#voce-contabilita` · BIM `#voce-bim` · Affitti `#voce-affitti` · Manutenzione `#voce-manutenzione` · Prev. incendi `#voce-prevenzione_incendi` · Energia `#voce-energia` · Archivi `#voce-archivi` · Trasparenza `#voce-trasparenza` · Strumenti `#voce-strumenti` · Amministrazione `#voce-amministrazione`
 - **Novità** — https://aura.statocritico.it/novita.html  
   Le novità di AURA mese per mese: procedure guidate e macro, sedi in costruzione, tavole in PDF dai modelli BIM, Chat AI sui dati, obblighi di trasparenza e contratti pubblicati, catasto dell'ente e Identifica, prevenzione incendi, permessi per singolo utente, dichiarazioni di conflitto di interessi, Aggiungi contratto, Registro IA a sei mesi, nuovi affidamenti con CPV e CCNL, assistente specialistico, citazioni verificate, riservatezza, contratti e ordini di lavoro, mappa, visure.
   Sezioni: Dicembre 2026 `#2026-12` · Novembre 2026 `#2026-11`
@@ -2411,8 +2520,8 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 Questo file è **generato** dal generatore del sito (`sito/_build/genera.py` con `sito/_build/genera_agenti.py`,
 nel repository https://github.com/StatoCritico/AURA) a ogni rigenerazione del sito, dalle stesse fonti delle pagine:
 
-- `sito/_build/dati/menu.json`: 15 voci, 134 schede, 216 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
-- le 44 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
+- `sito/_build/dati/menu.json`: 16 voci, 144 schede, 231 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
+- le 45 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
 - i testi fissi in `sito/_build/pagine/agenti/*.md` (identità, regole di dominio, assistente, installazione, limiti, glossario, regole per rispondere), scritti dalle schede tecniche delle funzioni (`sito/_build/dati/funzioni.md`) e dalle pagine del sito;
 - `CHANGELOG.md` (codice di AURA): data delle ultime novità;
 - `api/src/strumenti_mcp.py` (codice di AURA): strumenti del server MCP (14);

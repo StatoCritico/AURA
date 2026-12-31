@@ -29,3 +29,12 @@ sottopagine:
     file: contratti/scheda_contratto.dart
   - pagina: "contratti.contratti#Storico"
     file: contratti/scheda_contratto.dart
+  # Garanzie e polizze (31/12/2026)
+  - pagina: "contratti.garanzie#Registro"
+    file: contratti/garanzie.dart
+  - pagina: "contratti.garanzie#Calcoli"
+    file: contratti/garanzie.dart
+  - pagina: "contratti.garanzie#Controlli"
+    file: contratti/garanzie.dart
+  - pagina: "contratti.garanzie#Esame delle polizze"
+    file: contratti/garanzie.dart

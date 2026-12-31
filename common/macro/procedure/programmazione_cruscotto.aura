@@ -1,0 +1,85 @@
+# Programmazione → Cruscotto: letture con i semafori già calcolati da AURA (common/cruscotto/regole.py).
+
+procedura programmazione.cruscotto.punto
+titolo "Il punto sui contratti"
+descrizione "Importi, contratti in ritardo e semafori di tempi, costi e documenti, con i contratti da guardare per primi."
+pagine programmazione, programmazione.cruscotto
+permesso mostra
+durata 1
+
+esegui cruscotto.cruscotto come c
+imposta i = c.indicatori
+mostra "{{i.contratti}} contratti, {{euro(numero(i.importo))}} in tutto: contabilizzati {{euro(numero(i.contabilizzato))}}, pagati {{euro(numero(i.pagato))}}. In ritardo {{i.in_ritardo}}."
+tabella [{area: "Tempi", v: i.semafori.tempi}, {area: "Costi", v: i.semafori.costi}, {area: "Documenti", v: i.semafori.documenti}] titolo "Semafori" colonne {"Semaforo": "area", "Rosso": "{{voce.v.rosso}}", "Giallo": "{{voce.v.giallo}}", "Verde": "{{voce.v.verde}}", "Non valutabile": "{{voce.v.non_valutabile}}"}
+imposta rossi = filtra(c.contratti, "peggiore", "rosso")
+se vuoto(rossi)
+  mostra "Nessun contratto in rosso."
+altrimenti
+  tabella rossi titolo "In rosso" colonne {"Contratto": "codice", "Titolo": "titolo", "RUP": "rup", "Tempi": "{{voce.semafori.tempi.motivo}}", "Costi": "{{voce.semafori.costi.motivo}}", "Documenti": "{{voce.semafori.documenti.motivo}}"}
+fine
+per ogni m in c.non_letti
+  avviso "Dati non letti questa volta: {{m}}."
+fine
+
+
+procedura programmazione.cruscotto.ritardi
+titolo "Contratti in ritardo di un RUP"
+descrizione "I contratti con la data di fine passata e senza ultimazione, per un RUP o per tutti."
+pagine programmazione.cruscotto, programmazione
+permesso mostra
+durata 1
+
+esegui cruscotto.cruscotto parametri {semaforo: "tempi:rosso"} come c
+se c.totale = 0
+  termina "Nessun contratto in ritardo."
+fine
+scegli rup "Di quale RUP?" da c.filtri.rup etichetta "{{voce.nome}}" aiuto "Nessuna scelta: tutti"
+esegui cruscotto.cruscotto parametri {semaforo: "tempi:rosso", rup: rup.valore} come suoi
+se suoi.totale = 0
+  termina "{{rup.nome}} non ha contratti in ritardo."
+fine
+tabella suoi.contratti titolo "Contratti in ritardo" colonne {"Contratto": "codice", "Titolo": "titolo", "Operatore": "operatore", "RUP": "rup", "Fine prevista": "{{data_it(voce.fine)}}", "Perché": "{{voce.semafori.tempi.motivo}}"}
+mostra "{{suoi.totale}} contratti in ritardo. Se i lavori sono finiti, scrivi la data di ultimazione in Procedimento → CRE e collaudo."
+
+
+procedura programmazione.cruscotto.senza_dati
+titolo "Contratti che non si possono valutare e perché"
+descrizione "Che cosa manca nei contratti con un semaforo «non valutabile»: date, importi, SAL o fatture."
+pagine programmazione.cruscotto, programmazione
+permesso mostra
+durata 1
+
+scegli area "Quale semaforo?" da [{codice: "tempi", nome: "Tempi"}, {codice: "costi", nome: "Costi"}, {codice: "documenti", nome: "Documenti"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "tempi"
+esegui cruscotto.cruscotto parametri {semaforo: "{{area}}:non_valutabile"} come c
+se c.totale = 0
+  termina "Tutti i contratti si possono valutare."
+fine
+imposta righe = []
+per ogni r in c.contratti
+  imposta motivo = r.semafori.tempi.motivo
+  se area = "costi"
+    imposta motivo = r.semafori.costi.motivo
+  altrimenti se area = "documenti"
+    imposta motivo = r.semafori.documenti.motivo
+  fine
+  imposta righe = righe + [{codice: r.codice, titolo: r.titolo, rup: r.rup, motivo: motivo}]
+fine
+tabella ordina(righe, "motivo") titolo "Contratti non valutabili" colonne {"Contratto": "codice", "Titolo": "titolo", "RUP": "rup", "Che cosa manca": "motivo"}
+se c.totale > lunghezza(righe)
+  avviso "Sono i primi {{lunghezza(righe)}} su {{c.totale}}: gli altri nel cruscotto, con il filtro del semaforo."
+fine
+
+
+procedura programmazione.cruscotto.riunione
+titolo "Prepara la pagina per la riunione"
+descrizione "Una pagina con indicatori, semafori e contratti da guardare per primi, per tutti o per un ambito o un RUP."
+pagine programmazione.cruscotto
+permesso usa
+durata 1
+
+esegui cruscotto.cruscotto come c
+scegli ambito "Quale ambito?" da c.filtri.ambito etichetta "{{voce.nome}}" aiuto "Nessuna scelta: tutti"
+scegli rup "Quale RUP?" da c.filtri.rup etichetta "{{voce.nome}}" aiuto "Nessuna scelta: tutti"
+scegli formato "Formato" da ["pdf", "xlsx"] obbligatorio predefinito "pdf"
+esegui cruscotto.riunione parametri {ambito: ambito.valore, rup: rup.valore, formato: formato} come pagina
+scarica pagina "Cruscotto dei contratti {{data_it(oggi())}}"

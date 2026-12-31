@@ -100,7 +100,7 @@ void _scarta(WidgetTester tester) {
   while (tester.takeException() != null) {} // i dati finti possono non bastare a una pagina: qui conta il riquadro
 }
 
-Future<void> _apri(WidgetTester tester, _Api api, {Utente? utente, Size misura = const Size(1700, 1000)}) async {
+Future<void> _apri(WidgetTester tester, _Api api, {Utente? utente, Size misura = const Size(1700, 1100)}) async {
   tester.view.physicalSize = misura;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);

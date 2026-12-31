@@ -49,6 +49,10 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("patrimonio.visure", "Visure", "patrimonio"),
     ("patrimonio.rendicontazioni", "Rendicontazioni", "patrimonio"),
     ("patrimonio.macro", "Macro", "patrimonio"),
+    ("programmazione", "Programmazione", None),  # 31/12/2026: cruscotto e finanziamenti
+    ("programmazione.cruscotto", "Cruscotto", "programmazione"),  # common/cruscotto
+    ("programmazione.finanziamenti", "Finanziamenti", "programmazione"),  # common/finanziamenti
+    ("programmazione.macro", "Macro", "programmazione"),
     ("contratti", "Contratti", None),
     ("contratti.contratti", "Contratti", "contratti"),
     ("contratti.proposte", "Nuovi affidamenti", "contratti"),
@@ -60,6 +64,8 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("contratti.categorie", "Categorie", "contratti"),
     ("contratti.operatori", "Operatori", "contratti"),
     ("contratti.assistenti", "Assistenti", "contratti"),  # assistenti al RUP (19/12/2026)
+    ("contratti.garanzie", "Garanzie e polizze", "contratti"),  # 31/12/2026: common/garanzie
+    ("contratti.subappalti", "Subappalti", "contratti"),  # common/subappalti
     ("contratti.macro", "Macro", "contratti"),
     ("atti", "Atti", None),
     ("atti.miei_atti", "I miei atti", "atti"),
@@ -68,6 +74,10 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("atti.libreria", "Libreria normativa", "atti"),
     ("atti.controllo", "Controllo atti", "atti"),
     ("atti.modelli", "Modelli e checklist", "atti"),
+    ("atti.tabelle", "Tabelle", "atti"),  # 31/12/2026: stesse domande a molti documenti (common/tabelle_estrazione)
+    ("atti.linee_guida", "Linee guida", "atti"),  # regole con cui controllare un documento (common/linee_guida)
+    ("atti.relazioni", "Relazioni", "atti"),  # relazioni guidate: le bozze delle macro (common/redazione)
+    ("atti.accesso", "Accesso agli atti", "atti"),  # registro delle richieste (common/accesso_atti)
     ("atti.macro", "Macro", "atti"),
     ("procedimento", "Procedimento", None),  # 23/12/2026: fasi e attività di un affidamento (common/procedimento)
     ("procedimento.quadro", "Quadro economico", "procedimento"),  # si scrive prima dell'appalto
@@ -89,6 +99,7 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("contabilita.revisione", "Revisione prezzi", "contabilita"),
     ("contabilita.prezzari", "Prezzari", "contabilita"),
     ("contabilita.collegamento", "Gestionale contabile", "contabilita"),
+    ("contabilita.incentivi", "Incentivi tecnici", "contabilita"),  # 31/12/2026: art. 45 (common/incentivi)
     ("contabilita.macro", "Macro", "contabilita"),
     ("bim", "BIM", None),  # 24/12/2026: modelli IFC delle sedi (common/bim)
     ("bim.sedi", "Sedi", "bim"),
@@ -275,7 +286,11 @@ _PRECEDENTI = {
     "amministrazione.rup": "contratti.rup",
     # BIM (24/12/2026) nasce con il permesso di Patrimonio → Sedi del gruppo; Configurazione no (PREDEFINITI_SCHEDE)
     **{k: "patrimonio.sedi" for k in ("bim.sedi", "bim.modelli", "bim.visualizzatore", "bim.esplora", "bim.tavole", "bim.verifica",
-                                      "bim.cantiere")},
+                                  "bim.cantiere")},
+    # 31/12/2026: le schede nuove nascono con il permesso degli stessi uffici (Incentivi e Accesso agli atti: PREDEFINITI_SCHEDE)
+    **{k: "contratti.contratti" for k in ("programmazione.cruscotto", "programmazione.finanziamenti", "contratti.garanzie", "contratti.subappalti")},
+    **{k: "atti.assistente" for k in ("atti.tabelle", "atti.linee_guida", "atti.relazioni")},
+    **{k: k for k in ("contabilita.incentivi", "atti.accesso")},  # non ereditano: dati personali
 }
 # voci che hanno cambiato chiave: i permessi personali passano alla nuova (quelli dei gruppi: _PRECEDENTI)
 RINOMINATE = {"contratti.rup": "amministrazione.rup", "procedimento.economico": "procedimento.riepilogo", "contabilita.quadro": "contabilita.riepilogo"}
@@ -288,6 +303,8 @@ def voce_precedente(chiave: str) -> str:
 
 # altre voci da cui prendere il permesso se manca la prima (righe salvate per voce principale)
 _PRECEDENTI_ALTERNATIVE = {"contratti.assistenti": ("contratti",),
+                           **{f"programmazione.{k}": ("contratti",) for k in ("cruscotto", "finanziamenti")},
+                           **{f"contratti.{k}": ("contratti",) for k in ("garanzie", "subappalti")},
                            **{f"procedimento.{k}": ("contratti",) for k in ("fasi", "attivita", "quadro", "certificato", "collegamenti", "revisione")},
                            **{k: ("contratti.contratti", "contratti") for k in ("procedimento.riepilogo", "contabilita.riepilogo")},
                            "procedimento.corrispondenza": ("atti",), "procedimento.protocollo": ("atti",),
@@ -394,6 +411,8 @@ PREDEFINITI_SCHEDE: dict[str, dict[str | None, str]] = {
     "bim.acdat": {None: INATTIVO},  # come Configurazione: da qui i dati escono verso altri enti
     "bim.configurazione": {None: INATTIVO},  # solo Admin, finché non lo si concede (24/12/2026)
     "strumenti.macro": {VISITATORI: INATTIVO, None: USA},  # le procedure di Strumenti e le macro proprie
+    "contabilita.incentivi": {"AMMINISTRATIVI": USA, None: INATTIVO},  # quote delle persone (31/12/2026)
+    "atti.accesso": {"AMMINISTRATIVI": USA, "RUP": USA, None: INATTIVO},  # dati dei richiedenti (31/12/2026)
     "contabilita.collegamento": {None: INATTIVO},  # indirizzo e credenziali del gestionale: solo Admin
 }
 

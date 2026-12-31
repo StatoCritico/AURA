@@ -1,0 +1,231 @@
+# Garanzie e polizze: registro, calcoli, avvisi, lettere ed esame delle polizze (M7).
+
+procedura contratti.garanzie.esamina
+titolo "Esamina una polizza o una fideiussione"
+descrizione "Carichi il PDF e scegli il contratto: AURA legge importo, date, CIG e clausole, mostra un colore per ogni punto con la pagina, prepara la richiesta di modifiche e, se confermi, aggiunge la garanzia al registro."
+pagine "contratti.garanzie#Esame delle polizze", contratti.garanzie, "contratti.garanzie#Registro"
+permesso usa
+durata 8
+
+carica polizza "La polizza o la fideiussione" tipi "pdf, p7m" obbligatorio aiuto "Meglio l'originale firmato digitalmente; va bene anche una scansione"
+chiama contratti.garanzie.scegli_contratto come contratto
+scegli tipo "Che garanzia è?" da ["Definitiva", "Provvisoria", "Anticipazione", "Rata di saldo", "CAR e RCT", "Postuma decennale", "Responsabilità professionale"] aiuto "Vuoto: lo cerca AURA nel testo"
+esegui garanzie.nuovo_esame modulo {contratto_id: contratto.id, tipo: tipo} file {file: polizza} come lavoro
+attendi garanzie.leggi_esame percorso {esame_id: lavoro.id} come esame finche esame.stato = "completato" o esame.stato = "errore" ogni 5 massimo 3600
+se esame.stato = "errore"
+  fallisci "Esame non riuscito: {{esame.errore}}"
+fine
+chiama contratti.garanzie.mostra_esame con {esame: esame}
+chiedi lettera si_no "Preparo la bozza della richiesta di modifiche?" predefinito (esame.esito.conto.rosso + esame.esito.conto.giallo) > 0
+se lettera
+  esegui garanzie.bozza_modifiche percorso {esame_id: esame.id} come bozza
+  esegui garanzie.documento corpo {titolo: bozza.titolo, testo: bozza.testo, formato: "docx"} come documento
+  scarica documento "{{bozza.titolo}}"
+fine
+chiama contratti.garanzie.registra con {esame: esame}
+
+
+procedura contratti.garanzie.scegli_contratto
+titolo "Scegli un contratto"
+descrizione "Cerca un contratto per codice o titolo: serve alle altre procedure delle garanzie."
+pagine "contratti.garanzie#Registro"
+permesso mostra
+durata 1
+
+chiedi cerca testo "Contratto: codice o parole del titolo" obbligatorio
+esegui patrimonio.voci_contratti parametri {q: cerca} come trovati
+se vuoto(trovati.voci)
+  fallisci "Nessun contratto con «{{cerca}}»."
+fine
+scegli contratto "Quale contratto?" da trovati.voci etichetta "{{voce.etichetta}}" obbligatorio predefinito trovati.voci[0]
+mostra contratto.etichetta
+restituisci contratto
+
+
+procedura contratti.garanzie.mostra_esame
+titolo "Rivedi l'esame di una polizza"
+descrizione "Punti dell'esame con colore, frase e pagina, modifiche da chiedere e dati letti."
+pagine "contratti.garanzie#Esame delle polizze"
+permesso mostra
+durata 1
+parametri esame
+
+se vuoto(esame)
+  esegui garanzie.elenco_esami come tutti
+  imposta pronti = filtra(tutti.esami, "stato", "completato")
+  se vuoto(pronti)
+    termina "Nessun esame finito."
+  fine
+  scegli scelto "Quale esame?" da pronti etichetta "{{voce.nome}} – {{voce.contratto}}" obbligatorio predefinito pronti[0]
+  esegui garanzie.leggi_esame percorso {esame_id: scelto.id} come esame
+fine
+imposta nomi = {verde: "In regola", giallo: "Da leggere", rosso: "Non va bene", da_controllare: "Da controllare"}
+imposta righe = []
+per ogni p in esame.esito.punti
+  imposta righe = righe + [con(p, {esito_colore: nomi[p.colore]})]
+fine
+tabella righe titolo "Esame di {{esame.nome}}" colonne {"Punto": "titolo", "Esito": "esito_colore", "Che cosa risulta": "esito", "Frase": "frase", "Pagina": "pagina", "Norma": "norma"}
+se non vuoto(esame.esito.modifiche)
+  mostra "Da chiedere: {{unisci(esame.esito.modifiche, "; ")}}."
+fine
+avviso unisci(esame.esito.avvertenze, " ")
+
+
+procedura contratti.garanzie.registra
+titolo "Aggiungi al registro una polizza esaminata"
+descrizione "Mostra i dati letti dalla polizza, ti fa correggere importo, numero e date, e scrive la riga solo dopo la conferma."
+pagine "contratti.garanzie#Registro", "contratti.garanzie#Esame delle polizze"
+permesso usa
+durata 3
+parametri esame
+
+se vuoto(esame)
+  esegui garanzie.elenco_esami come tutti
+  imposta liberi = []
+  per ogni e_ in tutti.esami
+    se e_.stato = "completato" e vuoto(e_.garanzia_id)
+      imposta liberi = liberi + [e_]
+    fine
+  fine
+  se vuoto(liberi)
+    termina "Nessun esame da aggiungere al registro."
+  fine
+  scegli scelto "Quale esame?" da liberi etichetta "{{voce.nome}} – {{voce.contratto}}" obbligatorio predefinito liberi[0]
+  esegui garanzie.leggi_esame percorso {esame_id: scelto.id} come esame
+fine
+imposta r = esame.proposta
+chiedi garante testo "Garante" predefinito r.garante massimo 255
+chiedi numero_p testo "Numero" predefinito r.numero massimo 80
+chiedi importo numero "Importo prestato in euro" predefinito r.importo_prestato minimo 0
+chiedi dal data "Decorrenza" predefinito r.decorrenza
+chiedi al data "Scadenza" predefinito r.scadenza aiuto "Vuota se vale fino al collaudo"
+chiedi note testo_lungo "Note"
+conferma "Aggiungo al registro la garanzia per {{esame.contratto}}?"
+esegui garanzie.registra_esame percorso {esame_id: esame.id} corpo {tipo: r.tipo, forma: r.forma, garante: garante, numero: numero_p, importo_prestato: importo, massimale_rct: r.massimale_rct, decorrenza: dal, scadenza: al, documento: r.documento, note: note} come fatto
+mostra "Garanzia nel registro. Resta il controllo presso il garante, con i recapiti degli albi ufficiali."
+
+
+procedura contratti.garanzie.importa
+titolo "Importa le garanzie dal foglio Excel"
+descrizione "Carichi il foglio dell'ufficio: AURA abbina le righe ai contratti per codice o CIG, mostra nuove, modificate ed errori, e scrive solo se confermi."
+pagine "contratti.garanzie#Registro", contratti.garanzie
+permesso usa
+durata 5
+
+carica foglio "Foglio delle garanzie" tipi "xlsx, ods, csv" obbligatorio aiuto "Prima riga con i titoli: Codice contratto o CIG, Tipo, Garante, Numero, Importo prestato, Decorrenza, Scadenza, Svincolato"
+esegui patrimonio.importa percorso {tabella: "garanzie"} file {file: foglio} come esito
+se non vuoto(esito.colonne_ignorate)
+  avviso "Colonne non riconosciute, non importate: {{unisci(esito.colonne_ignorate, ", ")}}."
+fine
+se non vuoto(esito.errori)
+  tabella esito.errori titolo "Righe da sistemare nel foglio" colonne {"Riga": "riga", "Che cosa non va": "messaggio"}
+  termina "Correggi le righe e ricarica il foglio: finché ce n'è una sbagliata AURA non scrive niente."
+fine
+se esito.conteggi.nuove + esito.conteggi.modificate = 0
+  termina "Niente da scrivere: le righe sono già uguali."
+fine
+conferma "Scrivo {{esito.conteggi.nuove}} garanzie nuove e ne aggiorno {{esito.conteggi.modificate}}?"
+esegui patrimonio.importa percorso {tabella: "garanzie"} modulo {conferma: "1"} file {file: foglio} come esito
+mostra "Fatto: {{esito.conteggi.nuove}} nuove, {{esito.conteggi.modificate}} aggiornate. Guarda gli avvisi in Controlli."
+
+
+procedura contratti.garanzie.avvisi
+titolo "Che cosa non va nelle garanzie"
+descrizione "Importi insufficienti, scadenze prima della fine, contratti senza garanzia: gli avvisi gravi e, se vuoi, gli altri."
+pagine contratti.garanzie, "contratti.garanzie#Controlli"
+permesso mostra
+durata 1
+
+esegui garanzie.controlli come c
+imposta alti = filtra(c.righe, "gravita", "alta")
+tabella alti titolo "Avvisi gravi" colonne {"Contratto": "contratto", "Avviso": "avviso", "Tipo": "tipo", "Che cosa risulta": "dettaglio", "Mancano €": "mancano", "Norma": "norma"}
+mostra c.messaggio
+chiedi altri si_no "Mostro anche quelli meno gravi?" predefinito falso
+se altri
+  imposta resto = filtra(c.righe, "gravita", "media") + filtra(c.righe, "gravita", "bassa")
+  tabella resto titolo "Altri avvisi" colonne {"Contratto": "contratto", "Avviso": "avviso", "Tipo": "tipo", "Che cosa risulta": "dettaglio"}
+fine
+
+
+procedura contratti.garanzie.senza
+titolo "Contratti senza garanzia"
+descrizione "Distingue le garanzie dovute che mancano da quelle da valutare: sotto soglia si può non chiederla, con la motivazione."
+pagine "contratti.garanzie#Controlli"
+permesso mostra
+durata 1
+
+esegui garanzie.controlli come c
+imposta mancano = filtra(c.righe, "codice", "manca")
+imposta dubbi = filtra(c.righe, "codice", "da_valutare")
+se vuoto(mancano) e vuoto(dubbi)
+  termina "Nessun contratto senza garanzia fra quelli controllati."
+fine
+tabella mancano titolo "Dovute e non registrate" colonne {"Contratto": "contratto", "Garanzia": "tipo", "Dovuti €": "mancano", "Norma": "norma"}
+tabella dubbi titolo "Da valutare" colonne {"Contratto": "contratto", "Garanzia": "tipo", "Che cosa fare": "dettaglio"}
+mostra "Se la garanzia non è stata richiesta aggiungi nel registro una riga «Non richiesta» con la motivazione nelle note."
+
+
+procedura contratti.garanzie.integrazione
+titolo "Chiedi all'impresa la garanzia o la sua integrazione"
+descrizione "Calcola quanto manca per il contratto scelto e prepara la lettera in Word, da correggere e firmare."
+pagine "contratti.garanzie#Controlli", "contratti.garanzie#Calcoli"
+permesso usa
+durata 3
+
+chiama contratti.garanzie.scegli_contratto come contratto
+scegli tipo "Quale garanzia?" da ["Definitiva", "Anticipazione", "Rata di saldo", "CAR e RCT", "Postuma decennale"] obbligatorio predefinito "Definitiva"
+esegui garanzie.bozza_integrazione parametri {contratto_id: contratto.id, tipo: tipo} come bozza
+mostra "Dovuti {{euro(bozza.dovuto)}} ({{bozza.formula}}), prestati {{euro(bozza.prestato)}}: mancano {{euro(bozza.mancano)}}. {{bozza.norma}}"
+se bozza.da_valutare
+  avviso "Sotto soglia la garanzia si può non chiedere, con motivazione: decidi prima di scrivere all'impresa."
+fine
+conferma "Preparo la lettera?"
+esegui garanzie.documento corpo {titolo: bozza.titolo, testo: bozza.testo, formato: "docx"} come documento
+scarica documento "{{bozza.titolo}}"
+mostra "È una bozza: completa le parti fra parentesi quadre. AURA non la invia."
+
+
+procedura contratti.garanzie.svincolo
+titolo "Prepara lo svincolo dopo un SAL"
+descrizione "Elenca le garanzie da svincolare in parte dopo l'ultimo SAL, mostra il calcolo e prepara la comunicazione al garante."
+pagine "contratti.garanzie#Calcoli", contratti.garanzie
+permesso usa
+durata 3
+
+esegui garanzie.calcoli come c
+imposta pronte = []
+per ogni g in c.righe
+  se non vuoto(g.da_svincolare) e g.da_svincolare > 1
+    imposta pronte = pronte + [g]
+  fine
+fine
+se vuoto(pronte)
+  termina "Nessuno svincolo da comunicare: serve un SAL in Contabilità, o un'anticipazione recuperata, dopo l'ultimo svincolo registrato."
+fine
+scegli scelta "Quale garanzia?" da pronte etichetta "{{voce.contratto}} – {{voce.tipo}}: {{euro(voce.da_svincolare)}}" obbligatorio predefinito pronte[0]
+esegui garanzie.bozza_svincolo percorso {garanzia_id: scelta.id} come bozza
+mostra "{{bozza.formula}}. Da svincolare {{euro(bozza.da_svincolare)}}, restano garantiti {{euro(bozza.resta)}}. {{bozza.norma}}"
+esegui garanzie.documento corpo {titolo: bozza.titolo, testo: bozza.testo, formato: "docx"} come documento
+scarica documento "{{bozza.titolo}}"
+conferma "La comunicazione è partita? Scrivo nel registro lo svincolo di {{euro(bozza.svincolabile)}} in tutto?" come inviata
+se inviata
+  esegui patrimonio.modifica percorso {tabella: "garanzie", id_: scelta.id} corpo {svincolato: bozza.svincolabile, svincolato_il: oggi()}
+  mostra "Svincolo registrato."
+fine
+
+
+procedura contratti.garanzie.quanto
+titolo "Quanto deve essere la garanzia"
+descrizione "Per un contratto calcola garanzia definitiva, anticipazione e polizza CAR, con formula e norma."
+pagine "contratti.garanzie#Calcoli"
+permesso mostra
+durata 1
+
+chiama contratti.garanzie.scegli_contratto come contratto
+imposta righe = []
+per ogni t in ["Definitiva", "Anticipazione", "CAR e RCT", "Postuma decennale"]
+  esegui garanzie.dovuto parametri {contratto_id: contratto.id, tipo: t} come d
+  imposta righe = righe + [d]
+fine
+tabella righe titolo "Garanzie per {{contratto.etichetta}}" colonne {"Garanzia": "tipo", "Dovuta?": "stato", "Importo €": "dovuto", "Come si calcola": "formula", "Norma": "norma", "Note": "note"}
+mostra "Importo del contratto: {{euro(d.importo_contratto)}}. {{unisci(d.avvertenze, " ")}}"

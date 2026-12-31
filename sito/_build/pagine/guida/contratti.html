@@ -401,6 +401,33 @@ affidamenti inviati si sceglie in <a href="@/guida/amministrazione.html#gruppi-d
 Organizzazione →
 Destinatari delle e-mail</a>.</p></div>
 
+<!-- ============================================================== GARANZIE -->
+<h2 id="garanzie">Garanzie e polizze</h2>
+<p class="chi">Permesso <code>contratti.garanzie</code>.</p>
+<p>Un registro unico di garanzie provvisorie e definitive, anticipazioni, rate di saldo e polizze. Si importa dal foglio Excel dell'ufficio: il contratto si riconosce da codice o CIG.</p>
+<h3 id="garanzie-registro">Registro</h3>
+<p>Una riga per garanzia, con garante, importo, scadenza, svincolo e controllo presso il garante. Una garanzia non chiesta si registra come «Non richiesta», con la motivazione.</p>
+<h3 id="garanzie-calcoli">Calcoli</h3>
+<p>L'importo dovuto e lo svincolo progressivo, ognuno con la formula e la norma. Per i contratti con il codice del 2016 AURA scrive «regole non calcolate».</p>
+<h3 id="garanzie-controlli">Controlli</h3>
+<p>Importo insufficiente, contratto aumentato senza integrazione, scadenza prima della fine dei lavori, garanzia che manca. Le lettere di svincolo e di integrazione si correggono e si scaricano; AURA non le invia.</p>
+<h3 id="garanzie-esame">Esame delle polizze</h3>
+<p>Carica il PDF, anche scansionato, e scegli il contratto. AURA legge una clausola per volta e mostra la frase con la pagina: beneficiario, importo, durata, rinuncia alla preventiva escussione, pagamento a prima richiesta. Il colore lo danno regole fisse; <strong>se la frase non si trova l'esito è «da controllare», mai verde</strong>. Della firma dice solo se c'è, non se è valida.</p>
+
+<!-- ============================================================== SUBAPPALTI -->
+<h2 id="subappalti">Subappalti</h2>
+<p class="chi">Permesso <code>contratti.subappalti</code>.</p>
+<h3 id="subappalti-registro">Registro</h3>
+<p>Le istanze di subappalto e i subaffidamenti comunicati, importabili da Excel. Se il codice del contratto non si trova la riga resta, da abbinare.</p>
+<h3 id="subappalti-istanze">Istanze e termini</h3>
+<p>Per ogni istanza il termine di 30 o 15 giorni, i giorni rimasti e come è calcolato. Proroga e sospensione si scrivono a mano, con il motivo.</p>
+<h3 id="subappalti-documenti">Documenti e lettere</h3>
+<p id="subappalti-elenco-documenti">Si spuntano i documenti ricevuti; l'elenco si cambia nella sottoscheda Elenco documenti. Richiesta di integrazione, autorizzazione e diniego nascono come atti modificabili: servono i modelli del pacchetto «Documenti dei subappalti» (<a href="@/guida/amministrazione.html#pacchetti">Amministrazione → Pacchetti</a>).</p>
+<h3 id="subappalti-somme">Somme</h3>
+<p>Totali per contratto e categoria, con la quota sul contratto e quella delle piccole e medie imprese.</p>
+<h3 id="subappalti-controlli">Controlli</h3>
+<p>Documenti che mancano prima di un pagamento, termini passati, pagamento diretto dovuto. Nei <a href="@/guida/contabilita.html#certificati">certificati di pagamento</a> AURA propone i subappaltatori da pagare.</p>
+
 <h2 id="tipi">Tipi di contratto</h2>
 <p class="chi">Permesso <code>contratti.tipi</code>.</p>
 <p>I tipi con sigla, denominazione, sottovoce di Contratti in cui finiscono, validità e note. Le sigle

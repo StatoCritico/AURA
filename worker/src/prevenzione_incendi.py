@@ -21,6 +21,7 @@ from common import collegamenti
 from common import destinatari_email as DE
 from common import posta
 from common.models import Ente
+from common.scadenzario.modelli import email_unica
 from common.prevenzione_incendi import attivita as A
 from common.prevenzione_incendi import sgsa
 from common.prevenzione_incendi import strategia as S
@@ -96,28 +97,35 @@ class LavoriPrevenzioneIncendi:
                 await dbn.rollback()
                 return [], [], False
 
+    async def messaggi(self, db, ente: Ente, adesso: datetime) -> list[tuple[list[str], str, str]]:
+        """(destinatari, oggetto, testo) dell'e-mail di oggi; vuoto se non c'è niente in scadenza."""
+        if self.giorni <= 0:
+            return []
+        async with self.sessionmaker_dati() as dbn:
+            righe = await A.scadenze(dbn, self.giorni, oggi=adesso.date())
+        strutture, legge, legge_da_sola = await self._strategia(adesso.date())
+        if not (righe or strutture or legge_da_sola):
+            return []
+        utenti = await DE.destinatari(db, ente.id, TIPO)
+        return [([u.email for u in utenti], *testo_email(righe, self.giorni, await posta.indirizzo_app(db, ente), strutture, legge))]
+
     async def controlla(self, adesso: datetime | None = None) -> int:
         """Se è il momento, accoda le e-mail; restituisce quante."""
         adesso = adesso or datetime.now()
         if not self.dovuto(adesso):
             return 0
         self._ultima = adesso.date()
-        async with self.sessionmaker_dati() as dbn:
-            righe = await A.scadenze(dbn, self.giorni, oggi=adesso.date())
-        strutture, legge, legge_da_sola = await self._strategia(adesso.date())
-        if not (righe or strutture or legge_da_sola):
-            return 0
         codice = (getattr(self.settings, "ente_dati", "") or "").strip()
         inviate = 0
         async with self.sessionmaker() as db:
             q = select(Ente).where(Ente.attivo.is_(True))
             enti = [e for e in (await db.scalars(q)).all() if not codice or e.codice == codice]
             for ente in enti[:1] if not codice and len(enti) > 1 else enti:  # i dati delle sedi sono di un solo ente
-                utenti = await DE.destinatari(db, ente.id, TIPO)
-                oggetto, testo = testo_email(righe, self.giorni, await posta.indirizzo_app(db, ente), strutture, legge)
-                inviate += posta.accoda(db, ente, [u.email for u in utenti], oggetto, testo, origine="prevenzione_incendi")
+                if await email_unica(db, ente.id):  # la prepara lo scadenzario, con lo stesso testo (scadenzario.py)
+                    continue
+                for emails, oggetto, testo in await self.messaggi(db, ente, adesso):
+                    inviate += posta.accoda(db, ente, emails, oggetto, testo, origine="prevenzione_incendi")
             await db.commit()
         if inviate:
-            log.info("Prev. incendi: %d e-mail sulle scadenze (%d attività, %d strutture, %d di legge)", inviate, len(righe),
-                     len(strutture), len(legge))  # fmt: skip
+            log.info("Prev. incendi: %d e-mail sulle scadenze", inviate)
         return inviate

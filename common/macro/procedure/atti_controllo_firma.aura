@@ -1,0 +1,60 @@
+# Atti → I miei atti: controllo prima della firma (M6). Le decisioni sui rilievi e le correzioni le fa una persona nella pagina dell'atto.
+
+procedura atti.miei_atti.prima_della_firma
+titolo "Controlla un atto prima della firma"
+descrizione "Confronta l'atto con il contratto, rifà i conti, cerca parti vuote e allegati mancanti, verifica norme e checklist. Vale anche per un file."
+pagine atti.miei_atti, atti
+permesso usa
+durata 10
+parametri bozza_id
+
+imposta di_aura = vero
+se vuoto(bozza_id)
+  chiedi di_aura si_no "L'atto è fra «I miei atti»?" predefinito vero aiuto "No: carichi il file"
+fine
+se di_aura
+  se vuoto(bozza_id)
+    esegui bozze.elenco come atti
+    se vuoto(atti)
+      termina "Non hai atti in corso."
+    fine
+    scegli bozza_id "Quale atto?" da atti valore "id" etichetta "{{se_vuoto(voce.oggetto, voce.modello)}} – {{se_vuoto(voce.contratto, "atto libero")}}" obbligatorio
+  fine
+  esegui controllo_firma.avvia corpo {bozza_id: bozza_id} come c
+altrimenti
+  carica documento "L'atto da controllare" tipi "pdf, docx, doc, odt, rtf, p7m" obbligatorio
+  imposta contratti = []
+  prova
+    esegui ricerca_documenti.contratti come contratti
+  se errore
+    imposta contratti = []
+  fine
+  scegli contratto_id "Contratto" da contratti valore "id" etichetta "{{voce.etichetta}}" aiuto "Senza contratto AURA non può confrontare CIG, importi, nomi e date"
+  esegui norme.tipologie come tipologie
+  scegli tipologia "Tipo di atto" da tipologie valore "codice" etichetta "{{voce.descrizione}}" aiuto "Decide la checklist"
+  chiedi allegati testo_lungo "Allegati che accompagnano l'atto" aiuto "Uno per riga"
+  esegui controllo_firma.avvia_file modulo {contratto_id: se_vuoto(contratto_id, ""), tipologia_atto: se_vuoto(tipologia, ""), allegati: se_vuoto(allegati, "")} file {file: documento} come c
+fine
+prova
+  attendi controllo_firma.dettaglio percorso {controllo_id: c.id} come c finche c.stato != "in_coda" ogni 10 massimo 1800
+se errore
+  termina "Il controllo è ancora in corso: lo ritrovi nella pagina dell'atto."
+fine
+se c.stato = "errore"
+  fallisci "Il controllo non è riuscito: {{c.errore}}"
+fine
+mostra "Esito: {{c.esito_testo}}. {{c.nota}}"
+se non vuoto(c.non_fatti)
+  avviso "Controlli non fatti: {{unisci(c.non_fatti, ", ")}}."
+fine
+se vuoto(c.rilievi)
+  mostra "Nessun rilievo."
+altrimenti
+  tabella c.rilievi titolo "Rilievi, dal più grave" colonne {"Gravità": "gravita", "Rilievo": "titolo", "Dettaglio": "dettaglio", "Punto del testo": "frase"}
+fine
+esegui controllo_firma.esporta percorso {controllo_id: c.id} parametri {formato: "xlsx"} come foglio
+scarica foglio "Rilievi {{c.titolo}}"
+se di_aura e non vuoto(c.rilievi)
+  apri "atti.miei_atti"
+  istruzione "Apri l'atto e premi «Prima della firma» per accettare o ignorare i rilievi e correggere il testo."
+fine

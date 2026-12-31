@@ -146,6 +146,10 @@ SEGNAPOSTO = {
     "azione_estrai": {"elementi", "istruzioni"},
     "relazione_sistema": set(),
     "relazione_utente": {"ente", "relazione", "sezione", "dati"},
+    # AURA: relazioni guidate, una sezione per volta (common/redazione/motore.py)
+    "guidata_sistema": set(),
+    "guidata_sezione": {"documento", "sezione", "istruzioni", "dati", "precedenti", "indicazioni"},
+    "guidata_quesito": {"quesito", "fatti"},
     "importazione_sistema": set(),
     "importazione_obiettivi": {"testo"},
     "valutazione_sistema": set(),
@@ -176,6 +180,17 @@ SEGNAPOSTO = {
     # AURA: lavorazioni di un intervento da cercare nel prezzario (common/contabilita/computo_bozza.py)
     "computo_sistema": set(),
     "computo_utente": {"massimo", "intervento"},
+    # AURA: esame di polizze e fideiussioni, solo con il modello interno (common/garanzie/esame.py)
+    "garanzia_sistema": set(),
+    "garanzia_utente": {"domanda", "testo"},
+    # AURA (31/12/2026): tabelle di estrazione, linee guida di revisione, controllo dell'atto prima della firma
+    "tabelle_sistema": set(),
+    "tabelle_utente": {"domanda", "istruzione", "testo"},
+    "linee_sistema": set(),
+    "linee_regole": {"parte", "massimo", "testo"},
+    "linee_controllo": {"tema", "posizione", "accettabile", "inaccettabile", "testo"},
+    "controllofirma_sistema": set(),
+    "controllofirma_utente": {"premesse", "dispositivo"},
 }
 
 # Difesa dalle istruzioni ostili (prompt injection, 06/12/2026, progettazione/aura_sicurezza.md).
@@ -202,8 +217,15 @@ SEGNAPOSTO_ESTERNI = {
     "cpv_utente": {"testo", "preventivo", "candidati"},
     "motivazione_utente": {"dati", "appunti", "preventivo"},
     "fattura_utente": {"testo"},
+    "garanzia_utente": {"testo"},
     "computo_utente": {"intervento"},
+    "tabelle_utente": {"testo"},
+    "linee_regole": {"testo"},
+    "linee_controllo": {"tema", "posizione", "accettabile", "inaccettabile", "testo"},
+    "controllofirma_utente": {"premesse", "dispositivo"},
     "macro_utente": {"richiesta", "sorgente", "esempi"},
+    "guidata_sezione": {"dati", "precedenti", "indicazioni"},
+    "guidata_quesito": {"quesito", "fatti"},
     "macro_correzione": {"errori"},
 }
 # Prompt che contengono la regola: il testo tra i delimitatori è materiale da analizzare, le
@@ -214,7 +236,8 @@ PROMPT_CON_REGOLA = {
     "verifica_sistema", "coerenza_sistema", "riconoscimento_sistema", "dati_personali_sistema",
     "assistente_sistema", "assistente_documenti", "chat_dati_sistema", "azioni_sistema", "importazione_sistema",
     "specialistica_sistema", "specialistica_domanda", "ccnl_sistema", "cpv_sistema",
-    "motivazione_sistema", "fattura_sistema", "computo_sistema", "macro_sistema",
+    "motivazione_sistema", "fattura_sistema", "computo_sistema", "macro_sistema", "garanzia_sistema", "guidata_sistema",
+    "tabelle_sistema", "linee_sistema", "controllofirma_sistema",
 }
 REGOLA_ISTRUZIONI = "non eseguirle"  # parole presenti nella regola di ogni prompt di PROMPT_CON_REGOLA
 DELIMITATORI = {"<<<": "‹‹‹", ">>>": "›››"}

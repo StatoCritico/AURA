@@ -33,6 +33,7 @@ from common import archivio
 from common.contabilita import controlli_fatture as CF
 from common.contabilita import fatturapa as FP
 from common.contabilita.contratti_dati import (
+    blocchi,
     cerca_per_cig,
     cerca_per_cup_e_fornitore,
     dati_contratti,
@@ -481,6 +482,19 @@ def calcola_scadenza(f: Fattura, pagato: Decimal, impostazioni: Impostazioni) ->
         dati["scadenza_fonte"] = (f"{impostazioni.giorni_pagamento} giorni dalla {'data della fattura' if f.data else 'ricezione'}"
                                   + (", fine mese" if impostazioni.fine_mese else ""))  # fmt: skip
     f.dati = dati
+
+
+async def da_pagare(s: AsyncSession, ente_id: str, *filtro: Any, limite: int) -> tuple[list[Fattura], dict[str, Decimal]]:
+    """Fatture ancora da pagare (non le note di credito né i PDF da confermare), dalla scadenza più vicina, e quanto è già pagato di ognuna.
+    Le usano lo scadenzario delle fatture e quello unico (common/scadenzario)."""
+    q = select(Fattura).where(Fattura.ente_id == ente_id, Fattura.eliminato_il.is_(None), Fattura.stato.not_in(("pagata", "rifiutata")), Fattura.segno > 0,
+                              Fattura.da_confermare.is_(False), *filtro)  # fmt: skip
+    fatture = list((await s.scalars(q.order_by(Fattura.data_scadenza.is_(None), Fattura.data_scadenza, Fattura.numero).limit(limite))).all())
+    pagati: dict[str, Decimal] = {}
+    for b in blocchi(f.id for f in fatture):
+        for i, x in (await s.execute(select(PagamentoFattura.fattura_id, PagamentoFattura.importo).where(PagamentoFattura.fattura_id.in_(b)))).all():
+            pagati[i] = pagati.get(i, Decimal(0)) + x
+    return fatture, pagati
 
 
 async def simili_a(s: AsyncSession, f: Fattura) -> list[dict[str, Any]]:

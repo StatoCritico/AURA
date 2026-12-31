@@ -4,7 +4,7 @@ Ogni voce del menu, sottomenu e scheda si apre con un solo collegamento, da mett
 
 Nel codice: `common/collegamenti.py` (`pagina(indirizzo, "patrimonio", "Sedi", "Terreni")`) e `frontend/src/lib/stato/percorso.dart`. Nell'app il pulsante con la catena, in alto a destra, copia l'indirizzo della pagina a video. Le schede che dipendono dai dati (server MCP, tipi di e-mail) seguono la stessa regola; così le schede dentro la scheda di una riga, per esempio `/vai/patrimonio/sedi/immobili/superfici?id=12` e `/vai/contratti/contratti/diretti/cig-e-cup?id=12`.
 
-Elenco scritto da `test/collegamenti_test.dart`: 399 pagine.
+Elenco scritto da `test/collegamenti_test.dart`: 452 pagine.
 
 
 ## Affitti
@@ -96,6 +96,7 @@ Elenco scritto da `test/collegamenti_test.dart`: 399 pagine.
 ## Atti
 
 - `/vai/atti`
+- `/vai/atti/accesso-agli-atti`
 - `/vai/atti/assistente`
 - `/vai/atti/controllo-atti`
 - `/vai/atti/fasi`
@@ -105,10 +106,13 @@ Elenco scritto da `test/collegamenti_test.dart`: 399 pagine.
 - `/vai/atti/libreria-normativa/norme-normattiva`
 - `/vai/atti/libreria-normativa/regolamenti-e-altre-norme`
 - `/vai/atti/libreria-normativa/riferimenti`
+- `/vai/atti/linee-guida`
 - `/vai/atti/modelli-e-checklist`
 - `/vai/atti/modelli-e-checklist/checklist`
 - `/vai/atti/modelli-e-checklist/modelli-di-atto`
 - `/vai/atti/modelli-e-checklist/specificita`
+- `/vai/atti/relazioni`
+- `/vai/atti/tabelle`
 
 ## BIM
 
@@ -155,6 +159,29 @@ Elenco scritto da `test/collegamenti_test.dart`: 399 pagine.
 - `/vai/contabilita/computi-e-sal`
 - `/vai/contabilita/fatture`
 - `/vai/contabilita/gestionale-contabile`
+- `/vai/contabilita/incentivi-tecnici`
+- `/vai/contabilita/incentivi-tecnici/fondi`
+- `/vai/contabilita/incentivi-tecnici/fondi/contratti-senza-fondo`
+- `/vai/contabilita/incentivi-tecnici/fondi/dati-dei-fondi`
+- `/vai/contabilita/incentivi-tecnici/fondi/quadro-dei-fondi`
+- `/vai/contabilita/incentivi-tecnici/gruppo-di-lavoro`
+- `/vai/contabilita/incentivi-tecnici/gruppo-di-lavoro/attivita`
+- `/vai/contabilita/incentivi-tecnici/gruppo-di-lavoro/incarichi`
+- `/vai/contabilita/incentivi-tecnici/gruppo-di-lavoro/proposte`
+- `/vai/contabilita/incentivi-tecnici/liquidazione`
+- `/vai/contabilita/incentivi-tecnici/liquidazione/da-liquidare`
+- `/vai/contabilita/incentivi-tecnici/liquidazione/prospetti`
+- `/vai/contabilita/incentivi-tecnici/liquidazione/quote-liquidate`
+- `/vai/contabilita/incentivi-tecnici/persone`
+- `/vai/contabilita/incentivi-tecnici/persone/elenco`
+- `/vai/contabilita/incentivi-tecnici/persone/limiti`
+- `/vai/contabilita/incentivi-tecnici/persone/totale-dell-anno`
+- `/vai/contabilita/incentivi-tecnici/regole`
+- `/vai/contabilita/incentivi-tecnici/regole/aliquote`
+- `/vai/contabilita/incentivi-tecnici/regole/controllo`
+- `/vai/contabilita/incentivi-tecnici/regole/quote-per-funzione`
+- `/vai/contabilita/incentivi-tecnici/regole/regolamenti`
+- `/vai/contabilita/incentivi-tecnici/regole/riduzioni`
 - `/vai/contabilita/liquidazione`
 - `/vai/contabilita/prezzari`
 - `/vai/contabilita/prezzari/aggiornamenti`
@@ -184,8 +211,20 @@ Elenco scritto da `test/collegamenti_test.dart`: 399 pagine.
 - `/vai/contratti/contratti/diretti`
 - `/vai/contratti/contratti/gare`
 - `/vai/contratti/contratti/global`
+- `/vai/contratti/garanzie-e-polizze`
+- `/vai/contratti/garanzie-e-polizze/calcoli`
+- `/vai/contratti/garanzie-e-polizze/controlli`
+- `/vai/contratti/garanzie-e-polizze/esame-delle-polizze`
+- `/vai/contratti/garanzie-e-polizze/registro`
 - `/vai/contratti/nuovi-affidamenti`
 - `/vai/contratti/operatori`
+- `/vai/contratti/subappalti`
+- `/vai/contratti/subappalti/controlli`
+- `/vai/contratti/subappalti/documenti`
+- `/vai/contratti/subappalti/elenco-documenti`
+- `/vai/contratti/subappalti/istanze`
+- `/vai/contratti/subappalti/registro`
+- `/vai/contratti/subappalti/somme`
 - `/vai/contratti/tipi-di-contratto`
 - `/vai/contratti/tipi-di-ruolo`
 
@@ -243,6 +282,10 @@ Elenco scritto da `test/collegamenti_test.dart`: 399 pagine.
 - `/vai/energia/utenze/convenzioni`
 - `/vai/energia/utenze/moduli-di-adesione`
 - `/vai/energia/utenze/punti`
+
+## AURA-Home
+
+- `/vai/home/scadenzario`
 
 ## Manutenzione
 
@@ -410,6 +453,22 @@ Elenco scritto da `test/collegamenti_test.dart`: 399 pagine.
 - `/vai/procedimento/revisione-prezzi/quale-si-applica`
 - `/vai/procedimento/revisione-prezzi/revisione`
 - `/vai/procedimento/riepilogo`
+
+## Programmazione
+
+- `/vai/programmazione`
+- `/vai/programmazione/cruscotto`
+- `/vai/programmazione/finanziamenti`
+- `/vai/programmazione/finanziamenti/avvisi`
+- `/vai/programmazione/finanziamenti/contratti`
+- `/vai/programmazione/finanziamenti/da-prev-incendi`
+- `/vai/programmazione/finanziamenti/documenti`
+- `/vai/programmazione/finanziamenti/fatture`
+- `/vai/programmazione/finanziamenti/fonti`
+- `/vai/programmazione/finanziamenti/quadro`
+- `/vai/programmazione/finanziamenti/quote`
+- `/vai/programmazione/finanziamenti/rendicontazione`
+- `/vai/programmazione/finanziamenti/scadenze`
 
 ## Strumenti
 

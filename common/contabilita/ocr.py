@@ -90,15 +90,15 @@ def _tesseract(pgm: bytes, lingue: str, pagina: int) -> list[Parola]:
     return uscita
 
 
-def parole_pdf(contenuto: bytes) -> list[Parola] | None:
-    """Le parole della scansione, pagina per pagina; None se non si può leggere."""
+def parole_pdf(contenuto: bytes, pagine: list[int] | None = None) -> list[Parola] | None:
+    """Le parole della scansione, pagina per pagina; None se non si può leggere. [pagine]: solo queste, da 1 (chi chiama ne limita il numero)."""
     if not disponibile():
         return None
     with _POSTI:
-        return _leggi(contenuto)
+        return _leggi(contenuto, pagine)
 
 
-def _leggi(contenuto: bytes) -> list[Parola] | None:
+def _leggi(contenuto: bytes, pagine: list[int] | None = None) -> list[Parola] | None:
     import pypdfium2 as P
 
     lingue, uscita = _lingue(), []
@@ -107,7 +107,7 @@ def _leggi(contenuto: bytes) -> list[Parola] | None:
     except P.PdfiumError:
         return None
     try:
-        for n in range(min(len(pdf), MASSIMO_PAGINE)):
+        for n in range(min(len(pdf), MASSIMO_PAGINE)) if pagine is None else [x - 1 for x in pagine if 0 < x <= len(pdf)]:
             pagina = pdf[n]
             larghezza, altezza = pagina.get_size()
             scala = min(DPI / 72, (MASSIMO_PUNTI / max(larghezza * altezza, 1)) ** 0.5)

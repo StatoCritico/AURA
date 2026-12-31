@@ -1,0 +1,136 @@
+# AURA-Home → Scadenzario: ogni riga si vede e si cambia con i permessi della sua scheda; li controlla la rotta.
+
+procedura home.scadenzario.mie
+titolo "Le mie scadenze"
+descrizione "Mostra le scadenze di cui sei responsabile o sostituto, passate ed entro i giorni che scegli."
+pagine "home#Scadenzario"
+permesso mostra
+durata 1
+
+scegli vista "Entro quanti giorni?" da ["7", "30", "90", "180"] obbligatorio predefinito "30"
+esegui scadenzario.scadenze parametri {vista: "scadute", mie: "1"} come passate
+esegui scadenzario.scadenze parametri {vista: vista, mie: "1"} come prossime
+imposta righe = passate.scadenze + prossime.scadenze
+se vuoto(righe)
+  termina "Non sei responsabile o sostituto di nessuna scadenza passata o entro {{vista}} giorni."
+fine
+tabella righe titolo "Le tue scadenze" colonne {"Data": "{{data_it(voce.data)}}", "Giorni": "giorni", "Che cosa": "titolo", "Riguarda": "oggetto", "Dove si risolve": "dove"}
+mostra "{{passate.totale}} passate, {{prossime.totale}} entro {{vista}} giorni."
+
+
+procedura home.scadenzario.passate
+titolo "Scadenze passate e chi le segue"
+descrizione "Elenca le scadenze passate di un'area, le più vecchie per prime, con il responsabile e l'eventuale rinvio."
+pagine "home#Scadenzario"
+permesso mostra
+durata 1
+
+esegui scadenzario.scadenze parametri {vista: "scadute"} come tutte
+se vuoto(tutte.scadenze)
+  termina "Nessuna scadenza passata fra quelle che puoi vedere."
+fine
+scegli area "Quale area?" da unici(estrai(tutte.scadenze, "area")) aiuto "Nessuna scelta: tutte"
+imposta righe = tutte.scadenze
+se non vuoto(area)
+  esegui scadenzario.scadenze parametri {vista: "scadute", area: area} come sua
+  imposta righe = sua.scadenze
+fine
+imposta senza = filtra(righe, "responsabile", nullo)
+tabella righe titolo "Scadenze passate" colonne {"Data": "{{data_it(voce.data)}}", "Giorni": "giorni", "Che cosa": "titolo", "Riguarda": "oggetto", "Responsabile": "responsabile", "Rinviata al": "{{se_vuoto(voce.rinvio.al, "")}}", "Dove si risolve": "dove"}
+mostra "{{lunghezza(righe)}} scadenze passate, {{lunghezza(senza)}} senza responsabile."
+
+
+procedura home.scadenzario.assegna
+titolo "Assegna un responsabile alle scadenze che non ce l'hanno"
+descrizione "Fra le scadenze senza responsabile di un'area ne scegli una o più, poi la persona e il sostituto."
+pagine "home#Scadenzario"
+permesso mostra
+durata 2
+
+scegli vista "Quali scadenze?" da [{codice: "scadute", nome: "Passate"}, {codice: "30", nome: "Entro 30 giorni"}, {codice: "90", nome: "Entro 90 giorni"}, {codice: "180", nome: "Entro 180 giorni"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "90"
+esegui scadenzario.scadenze parametri {vista: vista} come r
+imposta libere = filtra(filtra(r.scadenze, "responsabile", nullo), "modificabile", vero)
+se vuoto(libere)
+  termina "Nessuna scadenza senza responsabile fra quelle che puoi cambiare."
+fine
+scegli area "Quale area?" da unici(estrai(libere, "area")) obbligatorio
+scegli scelte "Quali assegni?" da filtra(libere, "area", area) etichetta "{{data_it(voce.data)}} {{voce.titolo}} – {{voce.oggetto}}" multiplo obbligatorio
+imposta prima = primo(scelte)
+esegui scadenzario.persone parametri {voce: prima.voce} come p
+scegli chi "Chi se ne occupa?" da p.persone etichetta "{{voce.nome}}" obbligatorio
+scegli sostituto "Chi lo sostituisce?" da p.persone etichetta "{{voce.nome}}" aiuto "Facoltativo"
+conferma "Assegno {{lunghezza(scelte)}} scadenze a {{chi.nome}}?"
+imposta fatte = 0
+per ogni s in scelte
+  prova
+    esegui scadenzario.assegna corpo {fonte: s.fonte, chiave: s.chiave, responsabile_id: chi.id, sostituto_id: sostituto.id} come nuova
+    imposta fatte = fatte + 1
+  se errore
+    avviso "{{s.titolo}} – {{s.oggetto}}: {{errore.messaggio}}"
+  fine
+fine
+mostra "Assegnate {{fatte}} scadenze a {{chi.nome}}."
+
+
+procedura home.scadenzario.nuova
+titolo "Aggiungi una scadenza a mano"
+descrizione "Per le scadenze che nessuna pagina di AURA conosce: data, che cosa, responsabile. La vedi tu e chi la segue."
+pagine "home#Scadenzario"
+permesso mostra
+durata 1
+
+chiedi titolo_s testo "Che cosa scade?" obbligatorio massimo 200
+chiedi giorno data "Quando?" obbligatorio predefinito aggiungi_giorni(oggi(), 30)
+chiedi oggetto testo "Riguarda" massimo 255 aiuto "Un contratto, una sede, una persona. Facoltativo"
+chiedi dettaglio testo_lungo "Note" massimo 2000 aiuto "Facoltative"
+chiedi importante si_no "È importante?" predefinito falso
+esegui scadenzario.persone come p
+scegli chi "Chi se ne occupa?" da p.persone etichetta "{{voce.nome}}" aiuto "Nessuna scelta: tu"
+imposta peso = "normale"
+se importante
+  imposta peso = "alto"
+fine
+conferma "Aggiungo «{{titolo_s}}» per il {{data_it(giorno)}}?"
+esegui scadenzario.nuova corpo {titolo: titolo_s, data: giorno, oggetto: oggetto, dettaglio: dettaglio, peso: peso, responsabile_id: chi.id} come nuova
+mostra "Aggiunta: {{nuova.titolo}}, il {{data_it(nuova.data)}}, responsabile {{nuova.responsabile}}."
+
+
+procedura home.scadenzario.rinvia
+titolo "Rinvia una scadenza con il motivo"
+descrizione "Sposta il promemoria e registra il motivo. La data vera non cambia e resta a video."
+pagine "home#Scadenzario"
+permesso mostra
+durata 1
+
+scegli vista "Quali scadenze?" da [{codice: "scadute", nome: "Passate"}, {codice: "30", nome: "Entro 30 giorni"}, {codice: "90", nome: "Entro 90 giorni"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "scadute"
+chiedi parole testo "Cerca" aiuto "Contratto, sede o parola del titolo. Vuoto: tutte"
+esegui scadenzario.scadenze parametri {vista: vista, q: parole} come r
+imposta mie = filtra(r.scadenze, "modificabile", vero)
+se vuoto(mie)
+  termina "Nessuna scadenza che tu possa rinviare con questa ricerca."
+fine
+scegli s "Quale?" da mie etichetta "{{data_it(voce.data)}} {{voce.titolo}} – {{voce.oggetto}}" obbligatorio
+chiedi al data "Ricordamela il" obbligatorio predefinito aggiungi_giorni(oggi(), 30) minimo aggiungi_giorni(oggi(), 1)
+chiedi motivo testo_lungo "Motivo" obbligatorio massimo 1000
+conferma "Rinvio il promemoria al {{data_it(al)}}? La scadenza resta il {{data_it(s.data)}}."
+esegui scadenzario.rinvia corpo {fonte: s.fonte, chiave: s.chiave, al: al, motivo: motivo} come fatto
+mostra "Promemoria rinviato al {{data_it(al)}}. La data della scadenza è sempre il {{data_it(fatto.data)}}."
+
+
+procedura home.scadenzario.chiudi
+titolo "Chiudi una scadenza scritta a mano"
+descrizione "Solo quelle aggiunte a mano: le altre si chiudono da sole quando il dato è aggiornato nella loro pagina."
+pagine "home#Scadenzario"
+permesso mostra
+durata 1
+
+esegui scadenzario.scadenze parametri {vista: "scadute"} come passate
+esegui scadenzario.scadenze parametri {vista: "180"} come prossime
+imposta righe = filtra(filtra(passate.scadenze + prossime.scadenze, "libera", vero), "modificabile", vero)
+se vuoto(righe)
+  termina "Nessuna scadenza scritta a mano da chiudere."
+fine
+scegli s "Quale chiudi?" da righe etichetta "{{data_it(voce.data)}} {{voce.titolo}}" obbligatorio
+chiedi nota testo_lungo "Come è finita?" massimo 1000 aiuto "Facoltativo"
+esegui scadenzario.chiudi percorso {id_: s.chiave} corpo {nota: nota} come fatto
+mostra "Chiusa: {{s.titolo}}."

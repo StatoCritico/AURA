@@ -67,7 +67,7 @@ class _CertificatiState extends State<_Certificati> {
     try {
       final c = id == null ? null : await _api.get('$_base/$id') as Map<String, dynamic>;
       if (!mounted) return;
-      final cambiato = await showDialog<bool>(context: context, builder: (_) => FinestraCertificato(api: _api, elenco: _dati!, certificato: c));
+      final cambiato = await showDialog<bool>(context: context, builder: (_) => FinestraCertificato(api: _api, elenco: _dati!, certificato: c, contratto: widget.contratto));
       if (cambiato == true && mounted) await _carica();
     } catch (e) {
       if (mounted) mostraErrore(context, e);

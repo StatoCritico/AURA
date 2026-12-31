@@ -1,0 +1,140 @@
+# AURA – Subappalti: richiesta di integrazione dell'istanza di subappalto (31/12/2026).
+# Testo standard di partenza con soli segnaposto; i capoversi con «verifica» escono in giallo finché l'ufficio non li conferma.
+
+codice: SUBAPPALTI_INTEGRAZIONE
+versione: 1
+titolo: "Richiesta di integrazione dell'istanza di subappalto"
+descrizione: "Lettera all'appaltatore con i documenti che mancano."
+tipologia_atto: COMUNICAZIONE
+provvedimento: "Richiesta di integrazione"
+organo: Responsabile unico del progetto
+formula_dispositivo: CHIEDE
+classificazione:
+  fasi: []
+  tipi_contratto: []
+  codici: []
+campi:
+  luogo:
+    etichetta: Luogo
+    tipo: testo
+    obbligatorio: false
+  data_documento:
+    etichetta: Data del documento
+    tipo: data
+  operatore_denominazione:
+    etichetta: Appaltatore
+    tipo: testo
+  operatore_pec:
+    etichetta: PEC dell'appaltatore
+    tipo: testo
+    obbligatorio: false
+  oggetto_contratto:
+    etichetta: Oggetto del contratto
+    tipo: testo_lungo
+  codice_contratto:
+    etichetta: Codice del contratto
+    tipo: testo
+    obbligatorio: false
+  cig:
+    etichetta: CIG
+    tipo: testo
+    obbligatorio: false
+  subappaltatore:
+    etichetta: Subappaltatore
+    tipo: testo
+  subappaltatore_cf:
+    etichetta: Codice fiscale o partita IVA del subappaltatore
+    tipo: testo
+    obbligatorio: false
+  lavorazioni:
+    etichetta: Lavorazioni e categoria
+    tipo: testo
+  importo_subappalto:
+    etichetta: Importo del subappalto, IVA esclusa (euro)
+    tipo: importo
+  data_istanza:
+    etichetta: Data dell'istanza
+    tipo: data
+  protocollo_istanza:
+    etichetta: Protocollo dell'istanza
+    tipo: testo
+    obbligatorio: false
+  documenti_mancanti:
+    etichetta: Documenti che mancano
+    tipo: elenco
+    minimo: 1
+    sottocampi:
+      nome:
+        etichetta: Documento
+        tipo: testo
+  giorni_integrazione:
+    etichetta: Giorni per integrare
+    tipo: numero
+    predefinito: '10'
+  rup_nome_completo:
+    etichetta: Chi firma (titolo, nome e cognome)
+    tipo: testo
+  rup_qualifica:
+    etichetta: Qualifica di chi firma
+    tipo: testo
+    predefinito: Responsabile unico del progetto
+fasi:
+- numero: 1
+  titolo: Destinatario e oggetto
+  sezioni:
+  - titolo: Data e destinatario
+    capoversi:
+    - id: data
+      testo: '{{luogo}}, {{data_documento}}'
+    - id: destinatario
+      testo: |-
+        Spett.le {{operatore_denominazione}}
+        {{operatore_pec}}
+  - titolo: Oggetto
+    oggetto: true
+    capoversi:
+    - id: oggetto
+      testo: 'richiesta di integrazione dell''istanza di subappalto – {{oggetto_contratto}} – contratto {{codice_contratto}}, CIG {{cig}} – subappaltatore {{subappaltatore}}'
+- numero: 2
+  titolo: Istanza
+  sezioni:
+  - titolo: Istanza ricevuta
+    capoversi:
+    - id: istanza
+      testo: 'Con istanza del {{data_istanza}} (prot. {{protocollo_istanza}}) avete chiesto di affidare in subappalto a {{subappaltatore}}
+        (C.F./P.IVA {{subappaltatore_cf}}) le prestazioni seguenti: {{lavorazioni}}, per euro {{importo_subappalto}}, IVA esclusa.'
+- numero: 3
+  titolo: Richiesta
+  sezioni:
+  - titolo: Documenti
+    capoversi:
+    - id: premessa
+      testo: 'Per completare l''istruttoria mancano:'
+    - id: documenti
+      ripeti_per: documenti_mancanti
+      testo: '- {{documenti_mancanti.nome}};'
+  - titolo: Termine
+    capoversi:
+    - id: termine
+      testo: Vi chiediamo di trasmetterli entro {{giorni_integrazione}} giorni dal ricevimento di questa lettera.
+    - id: sospensione
+      verifica: Effetto della richiesta sul termine da confermare con l'ufficio (L. 241/1990, art. 2 c. 7).
+      testo: Il termine per l'autorizzazione previsto dall'art. 119, comma 16, del D.Lgs. 36/2023 resta sospeso, per una sola volta e per non più
+        di trenta giorni, fino al ricevimento dei documenti.
+    - id: divieto
+      testo: Fino all'autorizzazione il subappaltatore non può iniziare le prestazioni.
+- numero: 4
+  titolo: Chiusura e firma
+  sezioni:
+  - titolo: Chiusura
+    capoversi:
+    - id: saluti
+      testo: Distinti saluti.
+  - titolo: Firma
+    capoversi:
+    - id: firma
+      modificabile: false
+      testo: Firmato digitalmente da {{rup_nome_completo}}, {{rup_qualifica}}
+scenari:
+- nome: Prova
+  risposte: {}

@@ -1,0 +1,306 @@
+# Atti → Relazioni: relazioni guidate. Un documento per procedura, tutti con le stesse rotte (redazione.*); la parte comune è in fondo.
+
+procedura atti.relazioni.rup_stato
+titolo "Relazione del RUP sul contratto"
+descrizione "Raccoglie iter, tempi, importi, modifiche e criticità di un contratto, chiede periodo e destinatario e scrive la bozza della relazione."
+pagine atti.relazioni, procedimento.fasi, procedimento.attivita, procedimento.riepilogo
+permesso usa
+durata 5
+
+chiama atti.relazioni.scrivi_contratto con {tipo: "rup_stato"}
+
+
+procedura atti.relazioni.variante
+titolo "Istruttoria per una modifica o una variante"
+descrizione "Chiede che cosa è successo, calcola limiti e margine dell'art. 120, copertura e tempi, e scrive la bozza dell'istruttoria. Il caso lo scegli tu."
+pagine atti.relazioni, procedimento.riepilogo, procedimento.quadro
+permesso usa
+durata 8
+
+chiama atti.relazioni.scrivi_contratto con {tipo: "variante"}
+
+
+procedura atti.relazioni.parere
+titolo "Scrivi un parere motivato su un quesito"
+descrizione "Precisa il quesito, chiede i fatti che contano, cerca le norme in vigore e scrive argomenti a favore, contrari e conclusione."
+pagine atti.relazioni, atti
+permesso usa
+durata 8
+
+conferma "Il quesito riguarda un contratto?" come su_contratto
+se su_contratto
+  chiama atti.relazioni.scrivi_contratto con {tipo: "parere"}
+altrimenti
+  chiama atti.relazioni.scrivi con {tipo: "parere"}
+fine
+
+
+procedura atti.relazioni.docfap
+titolo "Bozza del DOCFAP di una sede"
+descrizione "Prepara il documento di fattibilità delle alternative progettuali con lo stato di fatto già compilato; le scelte di progetto restano da completare."
+pagine atti.relazioni, procedimento.quadro
+permesso usa
+durata 10
+
+chiama atti.relazioni.scrivi_sede con {tipo: "docfap"}
+
+
+procedura atti.relazioni.dip
+titolo "Bozza del DIP di una sede"
+descrizione "Prepara il documento di indirizzo alla progettazione con lo stato di fatto già compilato; obiettivi, budget e tempi li chiede a te."
+pagine atti.relazioni, procedimento.fasi
+permesso usa
+durata 10
+
+chiama atti.relazioni.scrivi_sede con {tipo: "dip"}
+
+
+procedura atti.relazioni.immobile
+titolo "Dossier di un immobile"
+descrizione "Mette insieme catasto, titolo, superfici, impianti, pratiche e contratti di una sede, con incongruenze e documenti mancanti."
+pagine atti.relazioni
+permesso usa
+durata 6
+
+chiama atti.relazioni.scrivi_sede con {tipo: "immobile"}
+
+
+procedura atti.relazioni.riprendi
+titolo "Riprendi una relazione non finita"
+descrizione "Elenca le relazioni con domande o sezioni ancora da fare e continua da dove eri."
+pagine atti.relazioni
+permesso usa
+durata 5
+
+esegui redazione.elenco come tutte
+imposta aperte = []
+per ogni r in tutte
+  se r.stato in ["domande", "raccolta", "scrittura"]
+    imposta aperte = aperte + [r]
+  fine
+fine
+se vuoto(aperte)
+  termina "Non ci sono relazioni da finire."
+fine
+scegli scelta "Quale relazione?" da aperte etichetta "{{voce.tipo_nome}} – {{voce.oggetto}} – {{data_it(voce.updated_at)}}" obbligatorio
+esegui redazione.leggi percorso {id_: scelta.id} come relazione
+chiama atti.relazioni.completa con {relazione: relazione}
+
+
+procedura atti.relazioni.consegna
+titolo "Archivia o scarica una relazione finita"
+descrizione "Salva la relazione nella fase del contratto che scegli, o la scarica in Word o OpenDocument."
+pagine atti.relazioni
+permesso usa
+durata 2
+
+esegui redazione.elenco come tutte
+imposta finite = []
+per ogni r in tutte
+  se r.stato in ["pronta", "archiviata"]
+    imposta finite = finite + [r]
+  fine
+fine
+se vuoto(finite)
+  termina "Non ci sono relazioni finite."
+fine
+scegli r "Quale relazione?" da finite etichetta "{{voce.titolo}} – {{data_it(voce.updated_at)}}" obbligatorio
+se r.da_rivedere > 0
+  avviso "Restano {{r.da_rivedere}} punti da verificare: nel documento sono in giallo."
+fine
+chiama atti.relazioni.salva con {relazione: r}
+
+
+procedura atti.relazioni.su_contratto
+titolo "Relazione, istruttoria o parere su un contratto"
+descrizione "Sceglie il documento da preparare sul contratto e lo scrive: relazione del RUP, istruttoria per una variante, parere motivato."
+pagine contratti.contratti
+permesso usa
+durata 8
+
+scegli tipo "Che cosa preparo?" da [{codice: "rup_stato", nome: "Relazione del RUP"}, {codice: "variante", nome: "Istruttoria per modifica o variante"}, {codice: "parere", nome: "Parere motivato"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio
+chiama atti.relazioni.scrivi_contratto con {tipo: tipo}
+
+
+procedura atti.relazioni.su_sede
+titolo "DOCFAP, DIP o dossier di una sede"
+descrizione "Sceglie il documento da preparare sulla sede e lo scrive con i dati di AURA."
+pagine patrimonio.sedi
+permesso usa
+durata 8
+
+scegli tipo "Che cosa preparo?" da [{codice: "immobile", nome: "Dossier dell'immobile"}, {codice: "dip", nome: "DIP"}, {codice: "docfap", nome: "DOCFAP"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio
+chiama atti.relazioni.scrivi_sede con {tipo: tipo}
+
+
+# --------------------------------------------------------------- parti comuni (senza pagine: si usano con «chiama»)
+
+procedura atti.relazioni.scrivi_contratto
+titolo "Relazione su un contratto"
+descrizione "Fa scegliere il contratto e comincia."
+parametri tipo
+
+chiedi cerca testo "Quale contratto?" obbligatorio minimo 2 aiuto "Codice, CIG o parole dell'oggetto"
+esegui contratti.elenco_contratti parametri {q: cerca, limit: 100} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca}}»."
+fine
+scegli c "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+chiama atti.relazioni.scrivi con {tipo: tipo, contratto: c.id}
+
+
+procedura atti.relazioni.scrivi_sede
+titolo "Documento su una sede"
+descrizione "Fa scegliere la sede e comincia."
+parametri tipo
+
+chiedi cerca testo "Quale sede?" obbligatorio minimo 2 aiuto "Codice o parole del nome"
+esegui patrimonio.elenco percorso {tabella: "sedi"} parametri {q: cerca, per_pagina: 200, ordina: "codice"} come trovate
+se vuoto(trovate.righe)
+  termina "Nessuna sede con «{{cerca}}»."
+fine
+scegli s "Sede" da trovate.righe etichetta "{{voce.codice}} – {{voce.denominazione}}" obbligatorio
+imposta contratto = nullo
+se tipo = "dip"
+  chiedi cerca_contratto testo "C'è già un contratto o un affidamento in AURA?" aiuto "Codice o parole dell'oggetto: serve per il quadro economico. Vuoto: no"
+  se non vuoto(cerca_contratto)
+    esegui contratti.elenco_contratti parametri {q: cerca_contratto, limit: 100} come trovati
+    scegli contratto "Contratto" da trovati.contratti valore "id" etichetta "{{voce.codice}} – {{voce.titolo}}"
+  fine
+fine
+chiama atti.relazioni.scrivi con {tipo: tipo, sede: s.id, contratto: contratto}
+
+
+procedura atti.relazioni.scrivi
+titolo "Comincia una relazione"
+descrizione "Crea la relazione e la completa."
+parametri tipo, contratto, sede
+
+esegui redazione.nuova corpo {tipo: tipo, contratto_id: contratto, sede_id: sede} come relazione
+chiama atti.relazioni.completa con {relazione: relazione}
+
+
+procedura atti.relazioni.completa
+titolo "Completa una relazione"
+descrizione "Fa le domande, raccoglie i dati e scrive una sezione per volta."
+parametri relazione
+
+imposta r = relazione
+mentre non vuoto(r.domande_nuove)
+  imposta risposte = []
+  per ogni d in r.domande_nuove
+    chiama atti.relazioni.domanda con {d: d} come valore
+    imposta risposte = risposte + [{codice: d.codice, valore: valore}]
+  fine
+  esegui redazione.rispondi percorso {id_: r.id} corpo {risposte: risposte} come r
+fine
+imposta senza_modello = falso
+mentre r.da_fare > 0
+  se non vuoto(r.prossima)
+    mostra "Scrivo: {{r.prossima}}"
+  altrimenti
+    mostra "Raccolgo i dati"
+  fine
+  prova
+    esegui redazione.avanti percorso {id_: r.id} corpo {senza_modello: senza_modello} come r
+  se errore
+    se errore.stato != 502
+      fallisci errore.messaggio
+    fine
+    conferma "{{errore.messaggio}}. Vado avanti con i soli dati, senza il testo del modello?"
+    imposta senza_modello = vero
+  fine
+fine
+mostra "{{r.titolo}}: bozza pronta, {{lunghezza(r.sezioni)}} sezioni."
+se non vuoto(r.ipotesi)
+  tabella r.ipotesi titolo "Ipotesi usate al posto delle risposte" colonne {"Domanda": "domanda", "Valore": "valore"}
+fine
+se non vuoto(r.mancanti)
+  imposta righe = []
+  per ogni m in r.mancanti
+    imposta righe = righe + [{che_cosa: m}]
+  fine
+  tabella righe titolo "Dati mancanti" colonne {"Che cosa manca": "che_cosa"}
+fine
+imposta da_vedere = []
+per ogni x in r.rilievi
+  imposta da_vedere = da_vedere + [{sezione: "Documento", testo: x, motivo: "Controllo di qualità"}]
+fine
+per ogni s in r.sezioni
+  per ogni a in s.avvisi
+    imposta da_vedere = da_vedere + [{sezione: s.titolo, testo: a.testo, motivo: a.motivo}]
+  fine
+  per ogni v in s.da_verificare
+    imposta da_vedere = da_vedere + [{sezione: s.titolo, testo: v, motivo: "Da verificare"}]
+  fine
+fine
+se non vuoto(da_vedere)
+  tabella da_vedere titolo "Punti da verificare" colonne {"Sezione": "sezione", "Testo": "testo", "Perché": "motivo"}
+fine
+apri "atti.relazioni"
+mostra "Rileggi e correggi le sezioni in Atti → Relazioni. Il documento non è firmato né inviato."
+chiama atti.relazioni.salva con {relazione: r}
+
+
+procedura atti.relazioni.domanda
+titolo "Una domanda della relazione"
+descrizione "Fa la domanda nel suo formato e restituisce la risposta."
+parametri d
+
+imposta x = nullo
+se d.tipo = "scelta"
+  se d.obbligatoria
+    scegli y "{{d.testo}}" da d.opzioni etichetta "{{voce[1]}}" obbligatorio aiuto se_vuoto(d.aiuto, "")
+  altrimenti
+    scegli y "{{d.testo}}" da d.opzioni etichetta "{{voce[1]}}" aiuto se_vuoto(d.aiuto, "")
+  fine
+  se non vuoto(y)
+    imposta x = y[0]
+  fine
+altrimenti se d.tipo = "si_no"
+  chiedi x si_no "{{d.testo}}" aiuto se_vuoto(d.aiuto, "")
+altrimenti se d.tipo = "numero"
+  se d.obbligatoria
+    chiedi x numero "{{d.testo}}" obbligatorio aiuto se_vuoto(d.aiuto, "")
+  altrimenti
+    chiedi x numero "{{d.testo}}" aiuto se_vuoto(d.aiuto, "")
+  fine
+altrimenti se d.tipo = "data"
+  se d.obbligatoria
+    chiedi x data "{{d.testo}}" obbligatorio aiuto se_vuoto(d.aiuto, "")
+  altrimenti
+    chiedi x data "{{d.testo}}" aiuto se_vuoto(d.aiuto, "")
+  fine
+altrimenti se d.tipo = "testo_lungo"
+  se d.obbligatoria
+    chiedi x testo_lungo "{{d.testo}}" obbligatorio aiuto se_vuoto(d.aiuto, "")
+  altrimenti
+    chiedi x testo_lungo "{{d.testo}}" predefinito d.ipotesi aiuto se_vuoto(d.aiuto, "")
+  fine
+altrimenti se d.obbligatoria
+  chiedi x testo "{{d.testo}}" obbligatorio aiuto se_vuoto(d.aiuto, "")
+altrimenti
+  chiedi x testo "{{d.testo}}" aiuto se_vuoto(d.aiuto, "")
+fine
+restituisci x
+
+
+procedura atti.relazioni.salva
+titolo "Salva la relazione"
+descrizione "Archivia nella fase del contratto o scarica."
+parametri relazione
+
+imposta scelte = [{codice: "no", nome: "Niente per ora"}, {codice: "docx", nome: "Scarica in Word"}, {codice: "odt", nome: "Scarica in OpenDocument"}]
+se non vuoto(relazione.contratto_id)
+  imposta scelte = scelte + [{codice: "archivia", nome: "Archivia nella cartella del contratto"}]
+fine
+scegli che_cosa "Che cosa faccio del documento?" da scelte valore "codice" etichetta "{{voce.nome}}" predefinito "no"
+se che_cosa = "archivia"
+  esegui atti.elenco_fasi come fasi
+  scegli fase "In quale fase?" da fasi valore "codice" etichetta "{{voce.codice}} {{voce.nome}}" predefinito relazione.fase
+  esegui redazione.archivia percorso {id_: relazione.id} corpo {fase: fase} come salvata
+  mostra "Archiviata: {{salvata.file}}"
+altrimenti se che_cosa in ["docx", "odt"]
+  esegui redazione.documento percorso {id_: relazione.id} parametri {formato: che_cosa} come documento
+  scarica documento
+fine

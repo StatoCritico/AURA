@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../stato/auth_state.dart';
 import 'comuni.dart';
+import 'permessi.dart';
+import 'scadenzario.dart';
 import 'scarica_tabella.dart';
 
 /// A cosa serve ogni voce del menu (per le schede "I tuoi moduli").
@@ -9,6 +11,7 @@ const _descrizioni = {
   'Patrimonio': 'Immobili dell\'azienda: edifici, dati catastali e documenti.',
   'Affitti': 'Locazioni attive e passive, spese condominiali, immobili da reddito e aste, con scadenze e controlli.',
   'BIM': 'Modelli IFC delle sedi: visualizzatore, ricerche, verifiche del progetto, tavole in PDF, rilievi con nuvole di punti, segnalazioni BCF e giornale dei lavori.',
+  'Programmazione': 'Cruscotto dei contratti per la direzione e finanziamenti da rendicontare.',
   'Contratti': 'Affidamenti diretti, accordi quadro e gare.',
   'Manutenzione': 'Scadenze, autorizzazioni, impianti e documenti di ogni sede.',
   'Prev. incendi': 'Attività soggette, pratiche e scadenze dei Vigili del fuoco, squadra antincendio.',
@@ -26,8 +29,8 @@ const _descrizioni = {
   'Amministrazione': 'Utenti, strutture, accesso e configurazione dell\'ente.',
 };
 
-/// Pagina iniziale dopo l'accesso: saluto, messaggio dell'amministratore dell'ente, le cose da
-/// fare per l'utente (con la voce del menu dove si fanno) e i moduli a cui ha accesso.
+/// AURA-Home, la pagina iniziale: due schede (31/12/2026), «Home» e «Scadenzario» (ui/scadenzario.dart). Chi non ha nessun modulo vede
+/// solo la Home.
 class HomePage extends StatefulWidget {
   const HomePage({super.key, required this.utente, required this.moduli, required this.onApri});
 
@@ -35,11 +38,56 @@ class HomePage extends StatefulWidget {
   final List<(String, IconData)> moduli; // voci del menu (etichetta, icona), senza la Home
   final void Function(String voce, String? scheda) onApri; // apre la voce del menu (e la scheda)
 
+  static const schede = [
+    Scheda(Icon(Icons.home_outlined), 'Home', suggerimento: 'Messaggi, cose da fare e i tuoi moduli'),
+    Scheda(Icon(Icons.event_note_outlined), 'Scadenzario', suggerimento: 'Le scadenze di tutte le pagine che vedi, in un elenco o in un calendario'),
+  ];
+
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin {
+  late final TabController _schede;
+
+  @override
+  void initState() {
+    super.initState();
+    _schede = TabController(length: HomePage.schede.length, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _schede.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget permesso(Widget pagina) => PermessoScheda.voce(context, 'home', child: pagina);
+    final casa = permesso(_Casa(utente: widget.utente, moduli: widget.moduli, onApri: widget.onApri));
+    if (widget.moduli.isEmpty) return casa;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      BarraSchede(controller: _schede, schede: HomePage.schede),
+      Expanded(child: TabBarView(controller: _schede, physics: const NeverScrollableScrollPhysics(), children: [casa, permesso(const ScadenzarioPagina())])),
+    ]);
+  }
+}
+
+/// Scheda «Home»: saluto, messaggio dell'amministratore dell'ente, le cose da
+/// fare per l'utente (con la voce del menu dove si fanno) e i moduli a cui ha accesso.
+class _Casa extends StatefulWidget {
+  const _Casa({required this.utente, required this.moduli, required this.onApri});
+
+  final Utente utente;
+  final List<(String, IconData)> moduli; // voci del menu (etichetta, icona), senza la Home
+  final void Function(String voce, String? scheda) onApri; // apre la voce del menu (e la scheda)
+
+  @override
+  State<_Casa> createState() => _CasaState();
+}
+
+class _CasaState extends State<_Casa> {
   late Future<Map<String, dynamic>> _home;
 
   @override
