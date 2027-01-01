@@ -191,6 +191,9 @@ SEGNAPOSTO = {
     "linee_controllo": {"tema", "posizione", "accettabile", "inaccettabile", "testo"},
     "controllofirma_sistema": set(),
     "controllofirma_utente": {"premesse", "dispositivo"},
+    # AURA: TOL o categoria SOA delle voci di un computo, a richiesta (common/contabilita/classificazione.py)
+    "classifica_sistema": set(),
+    "classifica_utente": {"cosa", "valori", "voci"},
 }
 
 # Difesa dalle istruzioni ostili (prompt injection, 06/12/2026, progettazione/aura_sicurezza.md).
@@ -223,6 +226,7 @@ SEGNAPOSTO_ESTERNI = {
     "linee_regole": {"testo"},
     "linee_controllo": {"tema", "posizione", "accettabile", "inaccettabile", "testo"},
     "controllofirma_utente": {"premesse", "dispositivo"},
+    "classifica_utente": {"voci"},
     "macro_utente": {"richiesta", "sorgente", "esempi"},
     "guidata_sezione": {"dati", "precedenti", "indicazioni"},
     "guidata_quesito": {"quesito", "fatti"},
@@ -238,6 +242,7 @@ PROMPT_CON_REGOLA = {
     "specialistica_sistema", "specialistica_domanda", "ccnl_sistema", "cpv_sistema",
     "motivazione_sistema", "fattura_sistema", "computo_sistema", "macro_sistema", "garanzia_sistema", "guidata_sistema",
     "tabelle_sistema", "linee_sistema", "controllofirma_sistema",
+    "classifica_sistema",
 }
 REGOLA_ISTRUZIONI = "non eseguirle"  # parole presenti nella regola di ogni prompt di PROMPT_CON_REGOLA
 DELIMITATORI = {"<<<": "‹‹‹", ">>>": "›››"}

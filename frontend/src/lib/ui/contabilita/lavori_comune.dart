@@ -115,7 +115,7 @@ class FinestraLavori extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
         child: Row(children: [
           Expanded(child: Text(titolo, style: Theme.of(context).textTheme.titleLarge, maxLines: 2, overflow: TextOverflow.ellipsis)),
-          IconButton(icon: const Icon(Icons.close), tooltip: 'Chiudi', onPressed: () => Navigator.pop(context)),
+          IconButton(icon: const Icon(Icons.close), tooltip: 'Chiudi', onPressed: () => Navigator.maybePop(context)),
         ]),
       ),
       const Divider(),

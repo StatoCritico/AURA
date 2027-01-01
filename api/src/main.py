@@ -98,6 +98,8 @@ from routers import bim_lenti  # AURA: BIM, lenti: regole di colore salvate e co
 from routers import bim_tavole  # AURA: BIM, tavole: spazio carta, serie, cartigli, revisioni, stampe in PDF
 from routers import bim_codici  # AURA: BIM, codici di locali e asset, confronto con il gestionale tecnico
 from routers import bim_nuvole  # AURA: BIM, rilievi: nuvole di punti
+from routers import computi_verifiche  # AURA: Computi: prezzi del prezzario, categorie SOA, manodopera, altro prezzario
+from routers import computi_tol  # AURA: Computi: TOL delle voci
 from web import AttiFlask, ErroreApi
 from common.config import Settings, get_settings
 from common.db import crea_engine, crea_sessionmaker
@@ -351,6 +353,8 @@ def create_app(
     app.register_blueprint(bim_codici.bp)  # AURA: BIM (codici di locali e asset)
     app.register_blueprint(bim_nuvole.bp)  # AURA: BIM (rilievi)
     app.register_blueprint(acdat.bp)  # AURA: BIM → ACDat (common/acdat)
+    app.register_blueprint(computi_verifiche.bp)
+    app.register_blueprint(computi_tol.bp)
 
     app.register_blueprint(macro.bp)  # AURA: macro e procedure guidate
 

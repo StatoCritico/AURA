@@ -8,6 +8,7 @@ import '../permessi.dart';
 import '../scarica_tabella.dart' hide numero;
 import 'bozza_planimetria.dart';
 import 'bozza_proposte.dart';
+import 'computi_controlli.dart';
 import 'comune.dart';
 import 'lavori_comune.dart';
 import 'prezzari_comune.dart';
@@ -133,7 +134,7 @@ class _FinestraBozzaState extends State<FinestraBozza> {
 
   static Dati _perApi(Dati v) => {
         for (final k in const ['voce_id', 'categoria', 'sicurezza', 'quantita', 'da_verificare', 'motivo', 'misure']) k: ?v[k],
-        if (v['voce_id'] == null) for (final k in const ['codice', 'descrizione', 'um', 'prezzo']) k: ?v[k],
+        if (v['voce_id'] == null) for (final k in const ['codice', 'descrizione', 'um', 'prezzo', 'incidenze', 'capitolo']) k: ?v[k],
       };
 
   Future<bool> _salva() async {
@@ -250,7 +251,7 @@ class _FinestraBozzaState extends State<FinestraBozza> {
   Widget build(BuildContext context) {
     final avvisi = elencoDi(_bozza['avvisi']);
     return PopScope(
-      canPop: !_modificata,
+      canPop: !_modificata && !_salvata,
       onPopInvokedWithResult: (fatto, _) => fatto ? null : _chiudi(),
       child: FinestraLavori(
         titolo: '${_bozza['titolo']}',
@@ -285,6 +286,13 @@ class _FinestraBozzaState extends State<FinestraBozza> {
           ],
         ]),
         azioni: [
+          MenuControlli(
+            api: widget.api,
+            computo: (oggetto: 'bozza', id: _id, titolo: '${_bozza['titolo']}', contratto: _bozza['contratto_id'] as int?),
+            attivo: _voci.isNotEmpty && !_lavoro,
+            prima: () async => !_modificata || await _salva(),
+            cambiato: () => setState(() => _salvata = true),
+          ),
           if (!_soloLettura) ...[
             MenuAnchor(
               builder: (_, c, _) => OutlinedButton.icon(

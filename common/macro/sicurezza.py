@@ -90,6 +90,8 @@ LIBERE_PER_AREA: dict[str, str] = {
     "catalogo": "crea_voce modifica_voce",
     "ccnl": "aggiorna suggerisci",
     "checklists": "crea",
+    "computi_tol": "tol_dal_modello",  # le conferme di TOL e categorie restano `conferma`: le decide l'utente
+    "computi_verifiche": "anteprima_cambio crea_da_cambio soa_dal_modello",
     "contabilita_collegamento": "proposta prova sincronizza",
     "contabilita_computi": "abbina_elenco archivia_bozza archivia_certificato archivia_documento_sal calcola_certificato calcola_sal carica_file crea_certificato "
                            "crea_sal modifica_certificato modifica_file modifica_sal nuova_bozza planimetria salva_bozza scomponi",

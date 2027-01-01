@@ -29,7 +29,7 @@ contabile (NFS di Dedalus, web service SOAP di cui mancano ancora i riferimenti)
 
 ## Migrazioni
 0170 computi, SAL, certificati · 0171 prezzari · 0172 fatture e quadro economico · 0173 gestionale contabile e voce in
-`server_mcp` · 0174 revisione prezzi · 0175 liquidazione · 0177 fonti dei prezzari · 0176 adeguamenti e indici TOL (Procedimento) · 0178 quadro senza contratto, incarichi del quadro, `contratti.prezzario_id`. Libera 0179 · 0221 computi in preparazione.
+`server_mcp` · 0174 revisione prezzi · 0175 liquidazione · 0177 fonti dei prezzari · 0176 adeguamenti e indici TOL (Procedimento) · 0178 quadro senza contratto, incarichi del quadro, `contratti.prezzario_id`. Libera 0179 · 0221 computi in preparazione · 0274 TOL e categorie SOA dei computi (`aura_computi_controlli.md`).
 
 ## Prezzari ad albero, adeguamento e revisione (23/12, 17:29; posizione decisa il 24/12)
 Richiesta dell'utente: nel menu Procedimento i prezzari regionali ad albero e una pagina Prezzi con adeguamento e revisione secondo le regole del 2026, partendo da un file di contabilità

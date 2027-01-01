@@ -13,6 +13,7 @@ from http import HTTPStatus
 from typing import Any, Literal
 
 import contabilita_lavori as L
+from computi_comune import copia_classificazioni
 from auth.gruppi import richiede_voce
 from deps import audit, db, ente_id, impostazioni, risorse, utente
 from flask import request
@@ -23,6 +24,8 @@ from sqlalchemy import func, select, update
 from web import ErroreApi, allegato, corpo, nessun_contenuto
 
 from common import archivio
+from common.contabilita import bozze_copia
+from common.contabilita import classificazione as C
 from common.contabilita import computo_bozza as B
 from common.contabilita import controlli as K
 from common.contabilita import documenti as D
@@ -57,6 +60,8 @@ class VoceIn(BaseModel):
     descrizione: str | None = Field(None, max_length=20000)
     um: str | None = Field(None, max_length=30)
     prezzo: str | None = Field(None, max_length=30)
+    incidenze: dict[Literal["manodopera", "sicurezza", "materiali", "attrezzature"], str | None] | None = None  # di un nuovo prezzo, se si conoscono
+    capitolo: str | None = Field(None, max_length=500)  # idem
     categoria: str | None = Field(None, max_length=255)
     sicurezza: bool = False
     quantita: str | None = Field(None, max_length=30)
@@ -115,6 +120,19 @@ async def _voci(ids: set[int], prezzario_id: str) -> dict[int, VocePrezzario]:
     return out
 
 
+def _incidenze(valori: dict[str, str | None], n: int) -> dict[str, str | None]:
+    out = {}
+    for k, v in valori.items():
+        try:
+            p = d(v)
+        except ValueError as e:
+            raise ErroreApi(NON_VALIDO, f"Voce {n}, {k}: {e}") from e
+        if p is not None and not 0 <= p <= 100:
+            raise ErroreApi(NON_VALIDO, f"Voce {n}, {k}: è una percentuale fra 0 e 100")
+        out[k] = testo(p)
+    return out
+
+
 async def _completa(voci: list[VoceIn], prezzario_id: str) -> dict[str, Any]:
     """Le voci come si salvano: quelle del prezzario con i suoi dati, le altre come nuovi prezzi."""
     del_prezzario = await _voci({v.voce_id for v in voci if v.voce_id is not None}, prezzario_id)
@@ -141,6 +159,10 @@ async def _completa(voci: list[VoceIn], prezzario_id: str) -> dict[str, Any]:
             except ValueError as e:
                 raise ErroreApi(NON_VALIDO, f"Voce {n}, prezzo: {e}") from e
             x |= {"codice": codice, "descrizione": v.descrizione.strip(), "um": (v.um or "").strip(), "prezzo": testo(prezzo)}
+            if v.incidenze:
+                x["incidenze"] = _incidenze(v.incidenze, n)
+            if v.capitolo and v.capitolo.strip():
+                x["capitolo"] = v.capitolo.strip()
         out.append(x)
     return {"voci": out}
 
@@ -169,10 +191,12 @@ async def nuova_bozza():
     if not p.numero_voci:
         raise ErroreApi(NON_VALIDO, "Il prezzario scelto non ha voci")
     b = BozzaComputo(ente_id=ente_id(), contratto_id=a.contratto.id if a else None, ordine_id=a.ordine_id if a else None, prezzario_id=p.id, titolo=m.titolo.strip(),
-                     oggetto=(m.oggetto or "").strip() or (origine.oggetto if origine else None), dati=origine.dati if origine else {"voci": []},
+                     oggetto=(m.oggetto or "").strip() or (origine.oggetto if origine else None), dati=bozze_copia.copia(origine.dati) if origine else {"voci": []},
                      totale=origine.totale if origine else None, versione=1, creato_da=utente().username)  # fmt: skip
     db().add(b)
     await db().flush()
+    if origine:
+        await copia_classificazioni(origine.id, C.BOZZA, b.id)
     audit(db(), utente(), "contab_bozze", b.id, "CREATA", {"titolo": b.titolo, "prezzario_id": p.id, "da": m.da})
     await db().commit()
     await db().refresh(b)
@@ -190,7 +214,8 @@ async def leggi_bozza(bozza_id: str):
 async def salva_bozza(bozza_id: str):
     """Salva tutte le voci. 409 se nel frattempo un altro ha salvato."""
     b, m = await _bozza(bozza_id), corpo(SalvaBozza)
-    dati = await _completa(m.voci, b.prezzario_id)
+    # oltre alle voci la bozza ha altri dati, che l'app non rimanda (per esempio le regole applicate): restano
+    dati = {**b.dati, **await _completa(m.voci, b.prezzario_id)}
     try:
         doc = await asyncio.to_thread(B.documento, dati, m.oggetto)
     except B.BozzaNonValida as e:
@@ -382,6 +407,7 @@ async def archivia_bozza(bozza_id: str):
                  riepilogo=per_json(riepilogo), avvisi=per_json(avvisi), creato_da=utente().username)  # fmt: skip
     db().add(f)
     await db().flush()
+    await copia_classificazioni(b.id, C.FILE, f.id)  # TOL e categorie SOA confermate restano con il computo
     audit(db(), utente(), "contab_file", f.id, "CARICATO", {"nome": nome, "contratto_id": f.contratto_id, "da_bozza": b.id, "totale": str(f.totale)})
     await db().commit()
     await db().refresh(f)

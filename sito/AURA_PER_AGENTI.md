@@ -1,6 +1,6 @@
 # AURA per gli assistenti e gli agenti AI
 
-> **File generato il 31/12/2026** dal sito di documentazione https://aura.statocritico.it/ · Versione di AURA documentata:
+> **File generato il 01/01/2027** dal sito di documentazione https://aura.statocritico.it/ · Versione di AURA documentata:
 > ramo `v1`, novità fino al 31/12/2026 (https://aura.statocritico.it/novita.html) · Indirizzo stabile di questo file: https://aura.statocritico.it/AURA_PER_AGENTI.md · Indice breve:
 > https://aura.statocritico.it/llms.txt
 >
@@ -689,9 +689,9 @@ Riepilogo economico dei contratti, documenti dai file XPWE di PriMus, certificat
 
 #### Contabilità → Computi e SAL
 
-- A cosa serve: I file XPWE di PriMus del contratto: controlli, voci e misure, SAL, confronti e prospetti.
+- A cosa serve: I file XPWE di PriMus del contratto: controlli, voci e misure, SAL, confronti e prospetti; controllo dei prezzi, passaggio a un altro prezzario, TOL e categorie SOA.
 - Permesso: `contabilita.computi`
-- Comandi: Carica un file XPWE · Nuovo SAL · Confronta · Esporta
+- Comandi: Carica un file XPWE · Nuovo SAL · Confronta · Esporta · Controlli e gara
 - Guida: https://aura.statocritico.it/guida/contabilita.html#computi
 
 #### Contabilità → Certificati di pagamento

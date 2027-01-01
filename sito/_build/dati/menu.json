@@ -1158,13 +1158,14 @@
      "etichetta": "Computi e SAL",
      "permesso": "contabilita.computi",
      "icona_material": "calculate_outlined",
-     "descrizione": "I file XPWE di PriMus del contratto: controlli, voci e misure, SAL, confronti e prospetti.",
+     "descrizione": "I file XPWE di PriMus del contratto: controlli, voci e misure, SAL, confronti e prospetti; controllo dei prezzi, passaggio a un altro prezzario, TOL e categorie SOA.",
      "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
      "comandi": [
       "Carica un file XPWE",
       "Nuovo SAL",
       "Confronta",
-      "Esporta"
+      "Esporta",
+      "Controlli e gara"
      ],
      "stato": "attiva",
      "in_arrivo": false,

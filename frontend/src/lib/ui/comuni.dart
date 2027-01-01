@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
@@ -75,19 +77,88 @@ class _LiberaAllaFineState extends State<LiberaAllaFine> {
   Widget build(BuildContext context) => widget.child;
 }
 
-void mostraErrore(BuildContext context, Object errore) {
+void mostraErrore(BuildContext context, Object errore) => _avvisa(context, errore.toString(), errore: true);
+
+void mostraMessaggio(BuildContext context, String testo) => _avvisa(context, testo);
+
+/// Il messaggio in basso. Da una finestra aperta non si usa lo SnackBar della pagina: resterebbe sotto il velo scuro, illeggibile.
+void _avvisa(BuildContext context, String testo, {bool errore = false}) {
   if (!context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-    content: Text(errore.toString()),
-    backgroundColor: Theme.of(context).colorScheme.error,
-    behavior: SnackBarBehavior.floating,
-  ));
+  final sfondo = errore ? Theme.of(context).colorScheme.error : null;
+  final sopra = ModalRoute.of(context) is PopupRoute ? Overlay.maybeOf(context, rootOverlay: true) : null;
+  _togliAvviso?.call();
+  if (sopra == null) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(testo), backgroundColor: sfondo, behavior: SnackBarBehavior.floating));
+    return;
+  }
+  late final OverlayEntry voce;
+  void togli() {
+    if (_togliAvviso != togli) return;
+    _togliAvviso = null;
+    voce.remove();
+  }
+
+  voce = OverlayEntry(builder: (_) => _AvvisoSopra(testo: testo, sfondo: sfondo, errore: errore, onFine: togli));
+  _togliAvviso = togli;
+  sopra.insert(voce);
 }
 
-void mostraMessaggio(BuildContext context, String testo) {
-  if (!context.mounted) return;
-  ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(testo), behavior: SnackBarBehavior.floating));
+VoidCallback? _togliAvviso;
+
+class _AvvisoSopra extends StatefulWidget {
+  const _AvvisoSopra({required this.testo, required this.sfondo, required this.errore, required this.onFine});
+
+  final String testo;
+  final Color? sfondo;
+  final bool errore;
+  final VoidCallback onFine;
+
+  @override
+  State<_AvvisoSopra> createState() => _AvvisoSopraState();
+}
+
+class _AvvisoSopraState extends State<_AvvisoSopra> {
+  late final Timer _fine;
+
+  @override
+  void initState() {
+    super.initState();
+    // un errore si deve poter leggere: resta un po' di più
+    _fine = Timer(Duration(seconds: widget.errore ? 8 : 4), widget.onFine);
+  }
+
+  @override
+  void dispose() {
+    _fine.cancel();
+    if (_togliAvviso == widget.onFine) _togliAvviso = null;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colori = Theme.of(context).colorScheme;
+    final testo = widget.errore ? colori.onError : colori.onInverseSurface;
+    return Positioned(
+      left: 16,
+      right: 16,
+      bottom: 16 + MediaQuery.viewInsetsOf(context).bottom,
+      child: Semantics(
+        liveRegion: true,
+        child: Material(
+          color: widget.sfondo ?? colori.inverseSurface,
+          elevation: 6,
+          borderRadius: BorderRadius.circular(4),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+            child: Row(children: [
+              Expanded(child: Text(widget.testo, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: testo))),
+              IconButton(icon: Icon(Icons.close, color: testo), tooltip: 'Chiudi il messaggio', onPressed: widget.onFine),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// "2026-10-12" o "2026-10-12T10:00:00" -> "12/10/2026"

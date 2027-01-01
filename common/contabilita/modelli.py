@@ -123,6 +123,32 @@ class BozzaComputo(_Comune, Base):
     versione: Mapped[int] = mapped_column(Integer, default=1)
 
 
+class ClassificazioneVoce(Base):
+    """TOL o categoria SOA confermata per un articolo (o una categoria) di un computo, file o bozza (0274). `chiave`: impronta di
+    classificazione.py. `valore` vuoto: tolta, la riga resta con chi e quando. `versione` cresce a ogni modifica."""
+
+    __tablename__ = "contab_classificazioni"
+    __table_args__ = (UniqueConstraint("oggetto_id", "tipo", "ambito", "chiave", name="uq_contab_classificazioni"),
+                      Index("ix_contab_classificazioni_codice", "ente_id", "tipo", "chiave_prezzario"))  # fmt: skip
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=nuovo_id)
+    ente_id: Mapped[str] = _ente()
+    oggetto: Mapped[str] = mapped_column(String(5))  # file, bozza
+    oggetto_id: Mapped[str] = mapped_column(String(36))  # contab_file.id, contab_bozze.id
+    tipo: Mapped[str] = mapped_column(String(4))  # tol, soa
+    ambito: Mapped[str] = mapped_column(String(10), default="articolo")  # articolo, categoria (del computo)
+    chiave: Mapped[str] = mapped_column(String(64))
+    codice: Mapped[str | None] = mapped_column(String(80))
+    chiave_prezzario: Mapped[str | None] = mapped_column(String(80))  # come prezzari_voci.chiave: la stessa voce negli altri computi
+    descrizione: Mapped[str | None] = mapped_column(String(500))  # dell'articolo, o il nome della categoria
+    capitolo: Mapped[str | None] = mapped_column(String(500))
+    valore: Mapped[str | None] = mapped_column(String(10))  # 1-20, OG1, OS28...
+    origine: Mapped[str] = mapped_column(String(15), default="manuale")  # da dove veniva la proposta confermata
+    versione: Mapped[int] = mapped_column(Integer, default=1)
+    confermata_da: Mapped[str | None] = mapped_column(String(150))
+    confermata_il: Mapped[datetime] = mapped_column(DateTime)
+
+
 class Certificato(_Comune, Base):
     """Certificato di pagamento. `dati`: valori scelti dall'utente; `calcolo`: tutti i passaggi del conto, con le
     formule in parole, fissati all'emissione. Un certificato emesso non si modifica: si annulla."""

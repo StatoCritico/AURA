@@ -128,6 +128,7 @@ FUNZIONE_DEL_PROMPT: dict[str, str] = {
     "tabelle_sistema": "tabelle",
     "linee_sistema": "linee_guida",
     "controllofirma_sistema": "controllo_firma",
+    "classifica_sistema": "computo",
 }
 # Prompt che non portano il compito: la correzione dopo una risposta non valida è un nuovo
 # tentativo del compito precedente, la nota della pseudonimizzazione si aggiunge al sistema.

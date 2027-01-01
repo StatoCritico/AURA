@@ -3,6 +3,17 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 31/12/2026 – Computi: controllo dei prezzi, TOL, altro prezzario, categorie SOA
+
+- **Contabilità → Computi e SAL**: pulsante **Controlli e gara** nei file XPWE e nei computi in preparazione. Documento: `progettazione/aura_computi_controlli.md`.
+- **Controlla i prezzi**: ogni articolo contro un prezzario, con il ribasso già applicato riconosciuto e la relazione in PDF, Excel e LibreOffice.
+- **Passa a un altro prezzario**: anteprima voce per voce e computo nuovo; l'originale non cambia.
+- **TOL per la revisione dei prezzi**: proposte da confermare, pesi che sommano 100, scomposizione da allegare, revisione dei prezzi già compilata anche con i pesi del SAL.
+- **Categorie SOA e manodopera**: prevalente, scorporabili, classifiche, manodopera e sicurezza per categoria; importi e categorie in «Nuovi affidamenti».
+- Un nuovo prezzo di un computo conserva incidenze e capitolo. La X di un computo modificato chiede conferma, prima perdeva le modifiche.
+- I messaggi dati da una finestra aperta stanno sopra la finestra: prima erano sotto il velo scuro.
+- Migrazione 0274, da eseguire **prima** di riavviare l'API: senza la tabella non vanno «Duplica» e «Archivia fra i file».
+
 ## 31/12/2026 – Finanziamenti, garanzie, subappalti, incentivi, scadenzario, accesso agli atti e relazioni guidate
 
 Prime versioni, con le ipotesi numerate nei documenti di `progettazione/`: vanno riviste con chi segue ogni materia.

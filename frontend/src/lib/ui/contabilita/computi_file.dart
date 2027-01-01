@@ -8,6 +8,7 @@ import '../comune/tabella_lettura.dart';
 import '../comuni.dart';
 import '../permessi.dart';
 import '../scarica_tabella.dart';
+import 'computi_controlli.dart';
 import 'comune.dart';
 import 'lavori_comune.dart';
 
@@ -180,6 +181,14 @@ class _FinestraFileState extends State<FinestraFile> with SingleTickerProviderSt
         AzioneModifica(child: IconButton(icon: const Icon(Icons.edit_outlined), tooltip: 'Titolo e note', onPressed: () => _modifica(f))),
       ]),
       Text('Totale lordo delle ${r['numero_voci']} voci'),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: MenuControlli(
+          api: widget.api,
+          computo: (oggetto: 'file', id: widget.fileId, titolo: '${f['titolo'] ?? f['nome_file']}', contratto: f['contratto_id'] as int?),
+          cambiato: () => setState(() => _cambiato = true),
+        ),
+      ),
       if ('${f['note'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('${f['note']}')),
       const SizedBox(height: 12),
       RigheImporti([

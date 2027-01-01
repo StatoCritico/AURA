@@ -1,7 +1,7 @@
 # Operazioni per le macro
 
 Scritto da `python3 api/src/macro_catalogo.py --scrivi`: non modificarlo a mano.
-1288 operazioni. `*` = campo obbligatorio; «altri» = la rotta accetta campi che l'analisi non conosce.
+1302 operazioni. `*` = campo obbligatorio; «altri» = la rotta accetta campi che l'analisi non conosce.
 
 Classi: **libera**; **conferma** (il motore chiede sempre); **a_mano** (la macro non la esegue: `apri` e `istruzione`). Un'operazione libera con
 `conferma`, `forza`, `sostituisci`, `elimina` o `modalita: "applica"` chiede conferma.
@@ -1103,6 +1103,49 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
 - **checklists.nuova_versione** `PUT /api/v1/checklists/codice/<codice>` [conferma] Crea una nuova versione della checklist e disattiva le precedenti. Se la checklist deriva da un pacchetto standard, resta il riferimento allo standard: un aggiornamento successivo la riconosce come modificata dall'ente.
   - corpo: titolo* (testo), tipologia_atto* (testo), modello (testo), modulo (testo), descrizione (testo), elementi* (elenco di oggetto {titolo*, regola*, riferimenti, obbligatorio, capoversi})
   - permesso: ruolo ADMIN
+## computi_tol
+
+- **computi_tol.conferma_tol** `PUT /api/v1/contabilita/computi-tol/<oggetto>/<id_>` [conferma]
+  - corpo: righe* (elenco di oggetto {ambito, chiave*, valore, versione, origine})
+  - permesso: contabilita.computi:usa
+- **computi_tol.documento_tol** `GET /api/v1/contabilita/computi-tol/<oggetto>/<id_>/documento` [libera] La scomposizione da allegare al progetto: `formato` pdf, xlsx, ods.
+  - parametri: formato
+  - permesso: contabilita.computi:usa
+- **computi_tol.pesi_revisione** `GET /api/v1/contabilita/computi-tol/<oggetto>/<id_>/pesi` [libera] Pesi per la Revisione prezzi. `sal_id`: anche quelli del singolo SAL (tabella C). `base`, `dal`, `al` (aaaa-mm): gli indici, pronti per la revisione, e l'indice sintetico mese per mese.
+  - parametri: sal_id, base, dal, al
+  - permesso: contabilita.computi:mostra
+- **computi_tol.tol_dal_modello** `POST /api/v1/contabilita/computi-tol/<oggetto>/<id_>/modello` [libera] Proposte del modello interno per le voci rimaste senza TOL. Non salva nulla.
+  - corpo: chiavi (elenco di testo)
+  - permesso: contabilita.computi:usa
+- **computi_tol.tol_del_computo** `GET /api/v1/contabilita/computi-tol/<oggetto>/<id_>` [libera] TOL di ogni voce, confermata o proposta, e scomposizione. `semplifica=1`: senza le TOL sotto il 4% (tabella B).
+  - permesso: contabilita.computi:mostra
+## computi_verifiche
+
+- **computi_verifiche.anteprima_cambio** `POST /api/v1/contabilita/computi-verifiche/<oggetto>/<id_>/cambio` [libera] Il computo con i prezzi di un altro prezzario: totale prima e dopo, voce per voce. Non salva nulla.
+  - corpo: prezzario_id* (testo), scelte (oggetto), soglia (numero), versione (intero)
+  - permesso: contabilita.computi:mostra
+- **computi_verifiche.categorie_soa** `GET /api/v1/contabilita/computi-verifiche/<oggetto>/<id_>/soa` [libera] Categoria OG/OS di ogni voce, confermata o proposta, e prospetto per la gara. `ripartisci=0`: sicurezza a parte.
+  - permesso: contabilita.computi:mostra
+- **computi_verifiche.conferma_soa** `PUT /api/v1/contabilita/computi-verifiche/<oggetto>/<id_>/soa` [conferma]
+  - corpo: righe* (elenco di oggetto {ambito, chiave*, valore, versione, origine})
+  - permesso: contabilita.computi:usa
+- **computi_verifiche.controllo_prezzi** `GET /api/v1/contabilita/computi-verifiche/<oggetto>/<id_>/prezzi` [libera] Ogni articolo del computo contro il prezzario (`prezzario_id`; vuoto: quello del contratto).
+  - parametri: prezzario_id
+  - permesso: contabilita.computi:mostra
+- **computi_verifiche.crea_da_cambio** `POST /api/v1/contabilita/computi-verifiche/<oggetto>/<id_>/cambio/crea` [libera] La bozza nuova con i prezzi dell'anteprima. L'originale resta com'è.
+  - corpo: prezzario_id* (testo), scelte (oggetto), soglia (numero), versione (intero), titolo* (testo), totale_atteso* (testo)
+  - permesso: contabilita.computi:usa
+- **computi_verifiche.documento_soa** `GET /api/v1/contabilita/computi-verifiche/<oggetto>/<id_>/soa/documento` [libera]
+  - parametri: formato
+  - permesso: contabilita.computi:usa
+- **computi_verifiche.prezzari** `GET /api/v1/contabilita/computi-verifiche/<oggetto>/<id_>/prezzari` [libera] I prezzari dell'ente fra cui scegliere, con quello proposto.
+  - permesso: contabilita.computi:mostra
+- **computi_verifiche.relazione_prezzi** `GET /api/v1/contabilita/computi-verifiche/<oggetto>/<id_>/prezzi/documento` [libera] La relazione di controllo: `formato` pdf, xlsx, ods.
+  - parametri: formato, prezzario_id
+  - permesso: contabilita.computi:usa
+- **computi_verifiche.soa_dal_modello** `POST /api/v1/contabilita/computi-verifiche/<oggetto>/<id_>/soa/modello` [libera] Proposte del modello interno per le voci rimaste senza categoria. Non salva nulla.
+  - corpo: chiavi (elenco di testo)
+  - permesso: contabilita.computi:usa
 ## configurazione
 
 - **configurazione.voci** `GET /api/v1/configurazione/voci` [libera]
@@ -1242,7 +1285,7 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
   - parametri: formato, a, b, per_categoria, altri
   - permesso: contabilita.computi:usa
 - **contabilita_computi.salva_bozza** `PUT /api/v1/contabilita/bozze/<bozza_id>` [libera] Salva tutte le voci. 409 se nel frattempo un altro ha salvato.
-  - corpo: versione* (intero), titolo* (testo), oggetto (testo), voci* (elenco di oggetto {voce_id, codice, descrizione, um, prezzo, categoria, sicurezza, quantita, misure, da_verificare, moti)
+  - corpo: versione* (intero), titolo* (testo), oggetto (testo), voci* (elenco di oggetto {voce_id, codice, descrizione, um, prezzo, incidenze, capitolo, categoria, sicurezza, quantita, misure)
   - permesso: contabilita.computi:usa
 - **contabilita_computi.scarica_certificato** `GET /api/v1/contabilita/certificati/<certificato_id>/documento` [libera]
   - parametri: formato

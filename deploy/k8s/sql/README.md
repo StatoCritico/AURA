@@ -139,6 +139,7 @@ File SQL da eseguire **in ordine**, una sola volta ciascuno, sul database MySQL 
 | `0115_interventi_in_ordini_lavoro.sql` | AURA (19/12/2026): gli interventi diventano ordini di lavoro (collegati all'OdL esistente o OdL nuovo col primo numero libero; non i servizi professionali, i chiusi e quelli senza contratto); la tabella `interventi` resta in sola lettura; ente `ausl` (`SET @aura_0115_ente`); rieseguibile, righe di controllo |
 | `0116_assistenti_rup.sql` | AURA (19/12/2026): `contratti.assistente_rup_email` e `assistente_rup_conferma` (collazione di `rup_email`) e indice; rieseguibile |
 | `0117_siseps.sql` | AURA (19/12/2026): tabelle `siseps_*` (impostazioni, versioni, strutture, abbinamenti alle sedi, posti letto, degenze) e voce «Dati ospedalieri SISEPS» in Archivi → Server MCP (servizio `mcp-siseps`, interno, INSERT IGNORE) per il server MCP dei dati ospedalieri; rieseguibile |
+| `0274_computi_classificazioni.sql` | AURA (31/12/2026), Contabilità → Computi e SAL: `contab_classificazioni` (TOL e categorie SOA confermate). Prima dell'API nuova. Solo tabelle nuove; rieseguibile |
 
 **Tabelle dei dati dell'ufficio tecnico (già «tabelle»).** Ambiti, comuni, sedi, catasto,
 padiglioni, tipi_contratto, operatori, contratti, classificazioni, ruoli, interventi, rup, codici_appalti,
