@@ -1229,7 +1229,12 @@
       "Nuovo SAL",
       "Confronta",
       "Esporta",
-      "Controlli e gara"
+      "Controlli e gara",
+      "Computo da PDF",
+      "Dal modello IFC",
+      "Aggiorna le piante",
+      "Disciplinare tecnico",
+      "Congruità dell'offerta"
      ],
      "stato": "attiva",
      "in_arrivo": false,

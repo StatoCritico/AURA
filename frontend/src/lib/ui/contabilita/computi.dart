@@ -13,6 +13,7 @@ import 'computi_confronto.dart';
 import 'computi_file.dart';
 import 'computi_sal.dart';
 import 'comune.dart';
+import 'documenti_computo.dart';
 import 'lavori_comune.dart';
 
 /// Contabilità → Computi e SAL: file XPWE del contratto (o OdL), stati di avanzamento ricavati dai file, documenti e
@@ -152,6 +153,7 @@ class _LavoriState extends State<_Lavori> {
           ScaricaTabella.mappe(titolo: 'Computi in preparazione', elenco: _bozze, colonne: {
             'Titolo': 'titolo', 'Oggetto': 'oggetto', 'Prezzario': 'prezzario', 'Voci': 'numero_voci', 'Totale €': (b) => numero(b['totale']),
           }),
+          StrumentiComputo(api: _api, ambito: _ambito, alCambio: _carica),
         ]),
         if (_bozze.isEmpty) const Text('Nessuno. Un computo nuovo prende le voci da un prezzario; finito, si archivia fra i file.'),
         for (final b in _bozze) _schedaBozza(b),

@@ -1,7 +1,7 @@
 """Strumenti della Chat AI (25/12/2026, progettazione/aura_chat_ai.md): tutti di sola lettura.
 
 Li esegue routers/chat_ai.py con l'utente e l'ente della richiesta, quindi con i suoi permessi. Quelli sulle tabelle
-stanno in common/chat_dati.py, quelli sui modelli BIM in strumenti_chat_bim.py; quelli già pronti per il server MCP (sede, contratto, atti del contratto, articolo
+stanno in common/chat_dati.py, quelli sui modelli BIM in strumenti_chat_bim.py, quelli sui computi in strumenti_chat_computo.py; quelli già pronti per il server MCP (sede, contratto, atti del contratto, articolo
 vigente, termini) sono gli stessi oggetti di strumenti_mcp.py. Quelli nuovi NON si aggiungono al server MCP: una
 chiave personale data a un programma esterno non deve aprire più dati di prima. Quelli sulle procedure guidate
 (cercarle, leggerne i passi, proporne una) stanno in macro_assistente.py.
@@ -15,6 +15,7 @@ from sqlalchemy.exc import DBAPIError
 
 import macro_assistente as MA
 import strumenti_chat_bim as SB
+import strumenti_chat_computo as SCO
 import strumenti_mcp as S
 from common import chat_dati as D
 from common import gruppi as G
@@ -128,4 +129,4 @@ PROPRI: list[Strumento] = [
               S._schema({"testo": {"type": "string", "maxLength": 200}, "contratto": {"type": "string", "maxLength": 10}}, ("testo",)),
               cerca_nei_documenti),
 ]  # fmt: skip
-STRUMENTI: list[Strumento] = [*PROPRI, *MA.STRUMENTI, *SB.STRUMENTI, *(s for s in S.STRUMENTI if s.nome in DEL_SERVER_MCP)]
+STRUMENTI: list[Strumento] = [*PROPRI, *MA.STRUMENTI, *SB.STRUMENTI, *SCO.STRUMENTI, *(s for s in S.STRUMENTI if s.nome in DEL_SERVER_MCP)]

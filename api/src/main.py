@@ -107,6 +107,11 @@ from routers import fascicolo_opera  # AURA: Procedimento → Fascicolo dell'ope
 from routers import calendario  # AURA: Scadenze nel calendario (.ics)
 from routers import computi_verifiche  # AURA: Computi: prezzi del prezzario, categorie SOA, manodopera, altro prezzario
 from routers import computi_tol  # AURA: Computi: TOL delle voci
+from routers import computi_pdf  # AURA: Computi: lettura da PDF
+from routers import computi_disciplinare  # AURA: Computi: disciplinare tecnico
+from routers import computi_offerta  # AURA: Computi: congruità dell'offerta
+from routers import computi_ifc  # AURA: Computi: quantità dal modello IFC
+from routers import computi_piante  # AURA: Computi: legame con la pianta DXF
 from web import AttiFlask, ErroreApi
 from common.config import Settings, get_settings
 from common.db import crea_engine, crea_sessionmaker
@@ -369,6 +374,11 @@ def create_app(
     app.register_blueprint(calendario.bp)
     app.register_blueprint(computi_verifiche.bp)
     app.register_blueprint(computi_tol.bp)
+    app.register_blueprint(computi_pdf.bp)
+    app.register_blueprint(computi_disciplinare.bp)
+    app.register_blueprint(computi_offerta.bp)
+    app.register_blueprint(computi_ifc.bp)
+    app.register_blueprint(computi_piante.bp)
 
     app.register_blueprint(macro.bp)  # AURA: macro e procedure guidate
 

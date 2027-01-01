@@ -1,7 +1,7 @@
 # Operazioni per le macro
 
 Scritto da `python3 api/src/macro_catalogo.py --scrivi`: non modificarlo a mano.
-1386 operazioni. `*` = campo obbligatorio; «altri» = la rotta accetta campi che l'analisi non conosce.
+1442 operazioni. `*` = campo obbligatorio; «altri» = la rotta accetta campi che l'analisi non conosce.
 
 Classi: **libera**; **conferma** (il motore chiede sempre); **a_mano** (la macro non la esegue: `apri` e `istruzione`). Un'operazione libera con
 `conferma`, `forza`, `sostituisci`, `elimina` o `modalita: "applica"` chiede conferma.
@@ -1111,6 +1111,168 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
 - **checklists.nuova_versione** `PUT /api/v1/checklists/codice/<codice>` [conferma] Crea una nuova versione della checklist e disattiva le precedenti. Se la checklist deriva da un pacchetto standard, resta il riferimento allo standard: un aggiornamento successivo la riconosce come modificata dall'ente.
   - corpo: titolo* (testo), tipologia_atto* (testo), modello (testo), modulo (testo), descrizione (testo), elementi* (elenco di oggetto {titolo*, regola*, riferimenti, obbligatorio, capoversi})
   - permesso: ruolo ADMIN
+## computi_disciplinare
+
+- **computi_disciplinare.approva** `POST /api/v1/contabilita/disciplinari/paragrafi/<paragrafo_id>/approva` [a_mano] Una persona approva il testo che ha letto: `versione` è quella che ha davanti.
+  - corpo: versione* (intero)
+  - permesso: contabilita.computi:usa
+- **computi_disciplinare.documento** `GET /api/v1/contabilita/disciplinari/<disciplinare_id>/documento` [libera] Il disciplinare sulla carta intestata, con le norme citate in fondo. Entrano solo i testi approvati, nella versione approvata.
+  - permesso: contabilita.computi:usa
+- **computi_disciplinare.elenco_disciplinari** `GET /api/v1/contabilita/disciplinari` [libera]
+  - parametri: contratto_id, ordine_id
+  - permesso: contabilita.computi:mostra
+- **computi_disciplinare.elimina** `DELETE /api/v1/contabilita/disciplinari/<disciplinare_id>` [conferma]
+  - permesso: contabilita.computi:usa
+- **computi_disciplinare.elimina_paragrafo** `DELETE /api/v1/contabilita/disciplinari/paragrafi/<paragrafo_id>` [conferma]
+  - permesso: contabilita.computi:usa
+- **computi_disciplinare.esempi** `POST /api/v1/contabilita/disciplinari/paragrafi/esempi` [conferma] Quattro testi generici scritti per AURA, in bozza e segnati «da verificare». Quelli già presenti non si ripetono.
+  - permesso: contabilita.computi:usa
+- **computi_disciplinare.importa** `POST /api/v1/contabilita/disciplinari/paragrafi/importa` [libera] Un documento Word (`file`: docx, doc, odt) diviso ai titoli. Senza `conferma` è un'anteprima; con `conferma=1` entrano in bozza le sezioni di `scelti` (posizioni da 0, JSON). Il titolo che contiene la sezione è proposto come capitolo.
+  - modulo: conferma, scelti
+  - permesso: contabilita.computi:usa
+- **computi_disciplinare.leggi** `GET /api/v1/contabilita/disciplinari/<disciplinare_id>` [libera]
+  - permesso: contabilita.computi:mostra
+- **computi_disciplinare.leggi_paragrafo** `GET /api/v1/contabilita/disciplinari/paragrafi/<paragrafo_id>` [libera]
+  - permesso: contabilita.computi:mostra
+- **computi_disciplinare.nuovo** `POST /api/v1/contabilita/disciplinari` [libera]
+  - corpo: titolo* (testo), oggetto (testo), computo_tipo* (testo), computo_id* (testo)
+  - permesso: contabilita.computi:usa
+- **computi_disciplinare.nuovo_paragrafo** `POST /api/v1/contabilita/disciplinari/paragrafi` [libera]
+  - corpo: titolo* (testo), testo (testo), norme (elenco di testo), capitoli (elenco di testo), codici (elenco di testo), parole (elenco di testo), ordine (intero), note (testo)
+  - permesso: contabilita.computi:usa
+- **computi_disciplinare.paragrafi** `GET /api/v1/contabilita/disciplinari/paragrafi` [libera]
+  - permesso: contabilita.computi:mostra
+- **computi_disciplinare.proponi** `POST /api/v1/contabilita/disciplinari/paragrafi/proponi` [libera] Una bozza dal modello interno, per una lavorazione. Entra nell'archivio in bozza: nei documenti ci va solo se una persona la approva.
+  - corpo: lavorazione* (testo)
+  - permesso: contabilita.computi:usa
+- **computi_disciplinare.ricerca** `POST /api/v1/contabilita/disciplinari/<disciplinare_id>/ricerca` [libera] Aggiunge i paragrafi che ora riguardano il computo e non c'erano (testi nuovi, voci cambiate). Quelli tolti a mano no.
+  - corpo: versione* (intero)
+  - permesso: contabilita.computi:usa
+- **computi_disciplinare.ritira** `POST /api/v1/contabilita/disciplinari/paragrafi/<paragrafo_id>/ritira` [conferma] Toglie l'approvazione: il paragrafo non entra più nei documenti. Le versioni restano.
+  - corpo: versione* (intero)
+  - permesso: contabilita.computi:usa
+- **computi_disciplinare.salva** `PUT /api/v1/contabilita/disciplinari/<disciplinare_id>` [libera] L'elenco dei paragrafi nell'ordine scelto. Quelli tolti a mano non tornano con una nuova ricerca.
+  - corpo: versione* (intero), titolo* (testo), oggetto (testo), righe* (elenco di oggetto {paragrafo_id*, capitolo})
+  - permesso: contabilita.computi:usa
+- **computi_disciplinare.salva_paragrafo** `PUT /api/v1/contabilita/disciplinari/paragrafi/<paragrafo_id>` [libera] Un testo cambiato torna in bozza; quello approvato prima resta nei documenti finché non si approva il nuovo. Cambiare solo ciò che serve ad abbinarlo (capitoli, codici, parole, ordine, note) non tocca l'approvazione.
+  - corpo: titolo* (testo), testo (testo), norme (elenco di testo), capitoli (elenco di testo), codici (elenco di testo), parole (elenco di testo), ordine (intero), note (testo), versione* (intero)
+  - permesso: contabilita.computi:usa
+## computi_ifc
+
+- **computi_ifc.aggiorna** `POST /api/v1/contabilita/computi-ifc/aggiorna` [conferma] Applica il confronto confermato (`firma`): se nel frattempo il risultato è cambiato, 409. Le righe corrette a mano restano.
+  - corpo: bozza_id* (testo), versione* (testo), regole (elenco di testo), versione_bozza (intero), firma (testo)
+  - permesso: contabilita.computi:usa
+- **computi_ifc.anteprima** `POST /api/v1/contabilita/computi-ifc/anteprima` [libera] Che cosa prendono le regole: quantità, elementi senza quantità, presi due volte, non presi. Non salva nulla. Con `?righe=tutte` (chi scarica) gli elenchi sono interi.
+  - parametri: righe (tutte)
+  - corpo: bozza_id* (testo), versione* (testo), regole (elenco di testo), versione_bozza (intero), firma (testo)
+  - permesso: contabilita.computi:mostra, contabilita.computi:usa
+- **computi_ifc.applica** `POST /api/v1/contabilita/computi-ifc/applica` [conferma] Mette nel computo le misure delle regole scelte (`regole` obbligatorio), con la loro origine.
+  - corpo: bozza_id* (testo), versione* (testo), regole (elenco di testo), versione_bozza (intero), firma (testo)
+  - permesso: contabilita.computi:usa
+- **computi_ifc.campi** `GET /api/v1/contabilita/computi-ifc/campi` [libera] Classi, piani, materiali, proprietà e quantità di una versione; di ogni quantità la grandezza (`certa` se è un nome dello standard).
+  - parametri: versione
+  - permesso: contabilita.computi:mostra
+- **computi_ifc.confronto** `POST /api/v1/contabilita/computi-ifc/confronto` [libera] Che cosa cambia nel computo con questa versione del modello. Non salva nulla.
+  - parametri: righe (tutte)
+  - corpo: bozza_id* (testo), versione* (testo), regole (elenco di testo), versione_bozza (intero), firma (testo)
+  - permesso: contabilita.computi:mostra, contabilita.computi:usa
+- **computi_ifc.dove** `GET /api/v1/contabilita/computi-ifc/dove` [libera] Le righe dei computi in preparazione che vengono da un elemento del modello (`guid`).
+  - parametri: guid
+  - permesso: contabilita.computi:mostra
+- **computi_ifc.elementi** `POST /api/v1/contabilita/computi-ifc/elementi` [libera] Ciò che serve al visualizzatore BIM per aprire gli elementi di una misura.
+  - corpo: versione* (testo), guid* (elenco di testo)
+  - permesso: contabilita.computi:mostra, bim.visualizzatore:mostra
+- **computi_ifc.elimina_regola** `DELETE /api/v1/contabilita/computi-ifc/regole/<regola_id>` [conferma]
+  - permesso: contabilita.computi:usa
+- **computi_ifc.modelli** `GET /api/v1/contabilita/computi-ifc/modelli` [libera] I modelli con una versione pronta; prima quelli del contratto del computo. Con `bozza_id` anche quali il computo usa già.
+  - parametri: bozza_id
+  - permesso: contabilita.computi:mostra
+- **computi_ifc.nuova_regola** `POST /api/v1/contabilita/computi-ifc/regole` [conferma]
+  - corpo: nome* (testo), filtri* (elenco di oggetto {campo*, op, valore}), modo (tutti|uno), misura* (oggetto {tipo, campo, grandezza, fattore, fattore_um, percentuale, detrazione}), raggruppa (elemento|piano|tipo), categoria (testo), voce_id (intero), note (testo), versione (intero)
+  - permesso: contabilita.computi:usa
+- **computi_ifc.regole** `GET /api/v1/contabilita/computi-ifc/regole` [libera]
+  - permesso: contabilita.computi:mostra
+- **computi_ifc.salva_regola** `PUT /api/v1/contabilita/computi-ifc/regole/<regola_id>` [conferma]
+  - corpo: nome* (testo), filtri* (elenco di oggetto {campo*, op, valore}), modo (tutti|uno), misura* (oggetto {tipo, campo, grandezza, fattore, fattore_um, percentuale, detrazione}), raggruppa (elemento|piano|tipo), categoria (testo), voce_id (intero), note (testo), versione (intero)
+  - permesso: contabilita.computi:usa
+## computi_offerta
+
+- **computi_offerta.elenco** `GET /api/v1/contabilita/offerte` [libera]
+  - parametri: contratto_id
+  - permesso: contabilita.computi:mostra
+- **computi_offerta.elimina** `DELETE /api/v1/contabilita/offerte/<offerta_id>` [conferma]
+  - permesso: contabilita.computi:usa
+- **computi_offerta.importa** `POST /api/v1/contabilita/offerte/<offerta_id>/importa` [libera] Il foglio compilato dall'operatore. I dati di gara restano quelli di AURA: se nel foglio sono diversi lo dice. Non salva.
+  - permesso: contabilita.computi:usa
+- **computi_offerta.leggi** `GET /api/v1/contabilita/offerte/<offerta_id>` [libera]
+  - permesso: contabilita.computi:mostra
+- **computi_offerta.lettera** `GET /api/v1/contabilita/offerte/<offerta_id>/lettera` [libera] La richiesta di spiegazioni in bozza: si completa, si protocolla e si firma fuori da AURA.
+  - permesso: contabilita.computi:usa
+- **computi_offerta.modello** `GET /api/v1/contabilita/offerte/<offerta_id>/modello` [libera]
+  - permesso: contabilita.computi:usa
+- **computi_offerta.modello_vuoto** `GET /api/v1/contabilita/offerte/modello` [libera]
+  - permesso: contabilita.computi:usa
+- **computi_offerta.nuova** `POST /api/v1/contabilita/offerte` [libera]
+  - corpo: titolo* (testo), operatore (testo), contratto_id (intero), dati (oggetto {natura, progetto, offerta, voci, squadra, lettera})
+  - permesso: contabilita.computi:usa
+- **computi_offerta.progetto** `GET /api/v1/contabilita/offerte/progetto` [libera] Quello che AURA sa del progetto, con la fonte di ogni valore; con un computo anche le sue voci, da giustificare una per una.
+  - parametri: contratto_id, computo_id, computo_tipo
+  - permesso: contabilita.computi:mostra
+- **computi_offerta.prospetto** `GET /api/v1/contabilita/offerte/<offerta_id>/prospetto` [libera]
+  - parametri: formato
+  - permesso: contabilita.computi:usa
+- **computi_offerta.salva** `PUT /api/v1/contabilita/offerte/<offerta_id>` [libera]
+  - corpo: versione* (intero), titolo* (testo), operatore (testo), note (testo), dati* (oggetto {natura, progetto, offerta, voci, squadra, lettera})
+  - permesso: contabilita.computi:usa
+## computi_pdf
+
+- **computi_pdf.carica** `POST /api/v1/contabilita/computi-pdf` [libera]
+  - modulo: contratto_id, ordine_id
+  - permesso: contabilita.computi:usa
+- **computi_pdf.elenco** `GET /api/v1/contabilita/computi-pdf` [libera]
+  - parametri: contratto_id, ordine_id
+  - permesso: contabilita.computi:mostra
+- **computi_pdf.elimina** `DELETE /api/v1/contabilita/computi-pdf/<pdf_id>` [conferma]
+  - permesso: contabilita.computi:usa
+- **computi_pdf.esporta** `GET /api/v1/contabilita/computi-pdf/<pdf_id>/esporta` [libera]
+  - parametri: formato
+  - permesso: contabilita.computi:usa
+- **computi_pdf.in_bozza** `POST /api/v1/contabilita/computi-pdf/<pdf_id>/bozza` [conferma] Il computo letto diventa un computo in preparazione. Il totale resta quello delle voci del PDF: vedi [C.per_bozza].
+  - corpo: versione* (intero), titolo* (testo), accetta (si_no), prezzario_id* (testo), oggetto (testo)
+  - permesso: contabilita.computi:usa
+- **computi_pdf.in_file** `POST /api/v1/contabilita/computi-pdf/<pdf_id>/archivia` [conferma] Il computo letto diventa un file XPWE di Computi e SAL.
+  - corpo: versione* (intero), titolo* (testo), accetta (si_no), tipo (testo), data_documento (data)
+  - permesso: contabilita.computi:usa
+- **computi_pdf.leggi** `GET /api/v1/contabilita/computi-pdf/<pdf_id>` [libera]
+  - permesso: contabilita.computi:mostra
+- **computi_pdf.originale** `GET /api/v1/contabilita/computi-pdf/<pdf_id>/originale` [libera]
+  - permesso: contabilita.computi:usa
+- **computi_pdf.pagina** `GET /api/v1/contabilita/computi-pdf/<pdf_id>/pagina/<int:numero>` [libera]
+  - permesso: contabilita.computi:mostra
+- **computi_pdf.salva** `PUT /api/v1/contabilita/computi-pdf/<pdf_id>` [libera] Salva le voci corrette e rifà i conti. Le righe del PDF che servono ai controlli (riporti e totali stampati) restano quelle lette.
+  - corpo: versione* (intero), totale_pdf (testo), voci* (elenco di oggetto {id*, numero, codice, descrizione, um, categoria, quantita, prezzo, importo, misure, parziali, pagina,)
+  - permesso: contabilita.computi:usa
+## computi_piante
+
+- **computi_piante.aggiorna** `POST /api/v1/contabilita/computi-piante/<pianta_id>/aggiorna` [conferma] Applica il confronto confermato (`firma`) e conserva la pianta nuova come versione successiva.
+  - modulo: bozza_id, ruoli (oggetto), unita (mm|cm|m), versione_bozza (intero), firma (testo), scelte
+  - file: file*
+  - permesso: contabilita.computi:usa
+- **computi_piante.confronto** `POST /api/v1/contabilita/computi-piante/<pianta_id>/confronto` [libera] Che cosa cambia con la DXF nuova (`file`): locali, aperture e muri, righe e importi delle voci. Non conserva né salva nulla.
+  - parametri: righe (tutte)
+  - modulo: bozza_id, ruoli (oggetto), unita (mm|cm|m), versione_bozza (intero), firma (testo), scelte
+  - file: file*
+  - permesso: contabilita.computi:usa
+- **computi_piante.elimina** `DELETE /api/v1/contabilita/computi-piante/<pianta_id>` [conferma] Smette di seguire la pianta: tutte le sue versioni. Le misure già nel computo restano, con i loro numeri.
+  - permesso: contabilita.computi:usa
+- **computi_piante.misura** `POST /api/v1/contabilita/computi-piante/bozze/<bozza_id>/misura` [conferma] Come `planimetria` con i `lavori`, ma la pianta si conserva e le righe di misura hanno l'origine. Il computo si salva dall'app.
+  - modulo: ruoli (oggetto), unita (mm|cm|m), lavori (elenco di testo), ricerche (oggetto), locali (oggetto), aperture (oggetto), altezza (numero), altezza_porte (numero), altezza_finestre (numero), davanzale (numero), altezza_rivestimento (numero), muro_esterno (numero), riquadrature (si_no), scelte
+  - file: file*
+  - permesso: contabilita.computi:usa
+- **computi_piante.piante** `GET /api/v1/contabilita/computi-piante/bozze/<bozza_id>` [libera]
+  - permesso: contabilita.computi:mostra
+- **computi_piante.scarica** `GET /api/v1/contabilita/computi-piante/<pianta_id>/file` [libera]
+  - permesso: contabilita.computi:usa
 ## computi_tol
 
 - **computi_tol.conferma_tol** `PUT /api/v1/contabilita/computi-tol/<oggetto>/<id_>` [conferma]

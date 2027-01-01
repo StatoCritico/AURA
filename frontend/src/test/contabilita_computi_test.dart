@@ -158,6 +158,8 @@ void main() {
       expect(latin1.decode(r.lastWhere((x) => x.url.path == '$_k/file').bodyBytes), contains('name="conferma"'));
       // dettaglio del file con le misure
       await _tocca(tester, find.textContaining('57.700,00 € lordi'));
+      await tester.drag(find.textContaining('Totale lordo delle'), const Offset(0, -200));
+      await tester.pumpAndSettle();
       expect(find.text('Voci più pesanti'), findsOneWidget);
       await _tocca(tester, find.text('Voci'));
       expect(find.text('Pagina 1 di 3'), findsOneWidget);

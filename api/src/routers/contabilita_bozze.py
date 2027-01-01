@@ -27,6 +27,7 @@ from common import archivio
 from common.contabilita import bozze_copia
 from common.contabilita import classificazione as C
 from common.contabilita import computo_bozza as B
+from common.contabilita import computo_origini as O
 from common.contabilita import controlli as K
 from common.contabilita import documenti as D
 from common.contabilita import planimetria as PL
@@ -52,6 +53,7 @@ class Misura(BaseModel):
     larghezza: str | None = Field(None, max_length=200)
     altezza: str | None = Field(None, max_length=200)
     detrazione: bool = False
+    origine: dict[str, Any] | None = None  # da un modello IFC o da una pianta (computo_origini.py): si conserva com'è
 
 
 class VoceIn(BaseModel):
@@ -133,6 +135,11 @@ def _incidenze(valori: dict[str, str | None], n: int) -> dict[str, str | None]:
     return out
 
 
+def _misura(m: Misura) -> dict[str, Any]:
+    origine = O.pulisci(m.origine)
+    return m.model_dump(exclude_defaults=True, exclude={"origine"}) | ({"origine": origine} if origine else {})
+
+
 async def _completa(voci: list[VoceIn], prezzario_id: str) -> dict[str, Any]:
     """Le voci come si salvano: quelle del prezzario con i suoi dati, le altre come nuovi prezzi."""
     del_prezzario = await _voci({v.voce_id for v in voci if v.voce_id is not None}, prezzario_id)
@@ -141,7 +148,7 @@ async def _completa(voci: list[VoceIn], prezzario_id: str) -> dict[str, Any]:
     out = []
     for n, v in enumerate(voci, 1):
         x = {"voce_id": v.voce_id, "categoria": (v.categoria or "").strip() or None, "sicurezza": v.sicurezza, "quantita": (v.quantita or "").strip() or None,
-             "misure": [m.model_dump(exclude_defaults=True) for m in v.misure], "da_verificare": v.da_verificare, "motivo": v.motivo if v.da_verificare else None}  # fmt: skip
+             "misure": [_misura(m) for m in v.misure], "da_verificare": v.da_verificare, "motivo": v.motivo if v.da_verificare else None}  # fmt: skip
         if v.voce_id is not None:
             p = del_prezzario.get(v.voce_id)
             if p is None:

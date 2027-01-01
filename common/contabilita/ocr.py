@@ -98,6 +98,21 @@ def parole_pdf(contenuto: bytes, pagine: list[int] | None = None) -> list[Parola
         return _leggi(contenuto, pagine)
 
 
+def leggi_pagina(pagina, numero: int, lingue: str | None = None, tratti: list[tuple[int, int, int]] | None = None) -> tuple[list[Parola], float]:
+    """Le parole di una pagina di pypdfium2 riconosciute da Tesseract e la scala del disegno (punti dell'immagine per punto del PDF).
+    [tratti]: vi si aggiungono i tratti orizzontali lunghi (x0, x1, y), nei punti dell'immagine: i bordi di una tabella."""
+    larghezza, altezza = pagina.get_size()
+    scala = min(DPI / 72, (MASSIMO_PUNTI / max(larghezza * altezza, 1)) ** 0.5)
+    b = pagina.render(scale=scala, grayscale=True)
+    grezzi = bytes(b.buffer)
+    punti = grezzi if b.stride == b.width else b"".join(grezzi[y * b.stride : y * b.stride + b.width] for y in range(b.height))
+    if tratti is not None:
+        neri = punti.translate(_SOGLIA)
+        for y in range(b.height):
+            tratti += [(m.start() - y * b.width, m.end() - y * b.width, y) for m in _LUNGA.finditer(neri, y * b.width, (y + 1) * b.width)]
+    return _tesseract(b"P5 %d %d 255\n" % (b.width, b.height) + senza_linee(punti, b.width, b.height), lingue or _lingue(), numero), scala
+
+
 def _leggi(contenuto: bytes, pagine: list[int] | None = None) -> list[Parola] | None:
     import pypdfium2 as P
 
@@ -108,13 +123,7 @@ def _leggi(contenuto: bytes, pagine: list[int] | None = None) -> list[Parola] | 
         return None
     try:
         for n in range(min(len(pdf), MASSIMO_PAGINE)) if pagine is None else [x - 1 for x in pagine if 0 < x <= len(pdf)]:
-            pagina = pdf[n]
-            larghezza, altezza = pagina.get_size()
-            scala = min(DPI / 72, (MASSIMO_PUNTI / max(larghezza * altezza, 1)) ** 0.5)
-            b = pagina.render(scale=scala, grayscale=True)
-            grezzi = bytes(b.buffer)
-            punti = grezzi if b.stride == b.width else b"".join(grezzi[y * b.stride : y * b.stride + b.width] for y in range(b.height))
-            uscita += _tesseract(b"P5 %d %d 255\n" % (b.width, b.height) + senza_linee(punti, b.width, b.height), lingue, n + 1)
+            uscita += leggi_pagina(pdf[n], n + 1, lingue)[0]
     except (P.PdfiumError, subprocess.SubprocessError, OSError, ValueError) as e:
         log.warning("Scansione non letta: %s", type(e).__name__)
         return uscita or None

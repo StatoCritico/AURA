@@ -21,11 +21,14 @@ const _parametri = [
 
 /// Una pianta DXF: ciò che AURA ha letto, da controllare, e i lavori da misurare. Restituisce la risposta con le lavorazioni proposte.
 class FinestraPlanimetria extends StatefulWidget {
-  const FinestraPlanimetria({super.key, required this.api, required this.percorso, required this.file});
+  const FinestraPlanimetria({super.key, required this.api, required this.percorso, required this.file, this.conserva});
 
   final ApiClient api;
   final String percorso;
   final FileScelto file;
+
+  /// Indirizzo che misura e conserva la pianta con il computo, se l'utente lo chiede.
+  final String? conserva;
 
   @override
   State<FinestraPlanimetria> createState() => _FinestraPlanimetriaState();
@@ -34,7 +37,7 @@ class FinestraPlanimetria extends StatefulWidget {
 class _FinestraPlanimetriaState extends State<FinestraPlanimetria> {
   Dati? _letta;
   Object? _errore;
-  bool _lavoro = false, _riquadrature = false;
+  bool _lavoro = false, _riquadrature = false, _conserva = false;
   String? _unita;
   final Map<String, String> _ruoli = {};
   final Map<String, Dati> _locali = {}, _aperture = {};
@@ -56,8 +59,8 @@ class _FinestraPlanimetriaState extends State<FinestraPlanimetria> {
     super.dispose();
   }
 
-  Future<Dati> _manda(Dati scelte) async =>
-      await widget.api.postMultipart(widget.percorso, campi: {'scelte': jsonEncode(scelte)}, campoFile: 'file', bytes: widget.file.bytes, nomeFile: widget.file.name) as Dati;
+  Future<Dati> _manda(Dati scelte, [String? percorso]) async =>
+      await widget.api.postMultipart(percorso ?? widget.percorso, campi: {'scelte': jsonEncode(scelte)}, campoFile: 'file', bytes: widget.file.bytes, nomeFile: widget.file.name) as Dati;
 
   /// Rilegge il disegno con i ruoli e l'unità scelti: le correzioni ai locali valgono per gli id, che possono cambiare.
   Future<void> _leggi() async {
@@ -90,7 +93,7 @@ class _FinestraPlanimetriaState extends State<FinestraPlanimetria> {
       final r = await _manda({
         ...numeri, 'ruoli': _ruoli, 'unita': _unita, 'riquadrature': _riquadrature, 'locali': _locali, 'aperture': _aperture, //
         'lavori': [..._lavori], 'ricerche': {for (final l in _lavori) l: _ricerche[l]!.text.trim()}, //
-      });
+      }, _conserva ? widget.conserva : null);
       if (mounted) Navigator.pop(context, r);
     } catch (e) {
       if (mounted) {
@@ -122,7 +125,7 @@ class _FinestraPlanimetriaState extends State<FinestraPlanimetria> {
       titolo: 'Pianta ${widget.file.name}',
       larghezza: 1100,
       corpo: ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('Controlla ciò che AURA ha letto, poi scegli i lavori da misurare. Il file non viene conservato.'),
+        const Text('Controlla ciò che AURA ha letto, poi scegli i lavori da misurare.'),
         if (_lavoro) const Padding(padding: EdgeInsets.only(top: 8), child: LinearProgressIndicator()),
         if (_errore != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text('$_errore', style: TextStyle(color: Theme.of(context).colorScheme.error))),
         if (r != null) ...[
@@ -211,6 +214,15 @@ class _FinestraPlanimetriaState extends State<FinestraPlanimetria> {
                 if (_lavori.contains(e.key))
                   SizedBox(width: 380, child: TextField(controller: _ricerche['${e.key}'], decoration: const InputDecoration(labelText: 'Parole da cercare nel prezzario', isDense: true))),
               ]),
+            ),
+          if (widget.conserva != null)
+            SwitchListTile(
+              key: const ValueKey('pianta-conserva'),
+              contentPadding: EdgeInsets.zero,
+              value: _conserva,
+              onChanged: (v) => setState(() => _conserva = v),
+              title: const Text('Conserva la pianta con il computo'),
+              subtitle: const Text('Quando arriva una pianta nuova AURA mostra che cosa cambia e aggiorna le misure. Se è spento, il file non viene conservato.'),
             ),
           const SizedBox(height: 12),
           Text('Regole di misura: ${(r['fonti'] as Map).values.join('. ')}.', style: piccolo),

@@ -30,6 +30,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from common.bim import modelli as bm
 from common.bim import modelli_codici as bc
 from common.contabilita import modelli as cm
+from common.contabilita import modelli_documenti as cd
+from common.contabilita import modelli_origini as cor
 from common.contratti.modelli import OrdineLavoro
 from common.dati_ente import modelli as nb
 from common.dati_ente.db import colonne_tabella
@@ -98,6 +100,15 @@ CATALOGO: dict[str, Voce] = {
     "contab_classificazioni": Voce(cm.ClassificazioneVoce, "TOL e categorie SOA delle voci dei computi", ("contabilita.computi",),
                                    "tipo tol o soa; oggetto_id = contab_file o contab_bozze; valore vuoto = tolta; senza importi",
                                    nascoste=("chiave", "chiave_prezzario", "versione")),
+    "contab_computi_regole": Voce(cor.RegolaComputo, "Regole per il computo dai modelli IFC", ("contabilita.computi",), "quali elementi, con quale voce di prezzario",
+                                  solo=("nome", "voce_codice", "voce_descrizione", "voce_um", "categoria", "raggruppa")),
+    "contab_computi_pdf": Voce(cd.ComputoPdf, "Computi letti da un PDF", ("contabilita.computi",), "le voci no",
+                               solo=("contratto_id", "nome_file", "stato", "pagine", "messaggio", "esito_tipo", "created_at")),
+    "contab_disc_paragrafi": Voce(cd.ParagrafoDisciplinare, "Testi del disciplinare tecnico", ("contabilita.computi",), "titolo, stato, approvazione",
+                                  solo=("titolo", "stato", "approvato_da", "approvato_il", "origine", "created_at")),
+    "contab_disciplinari": Voce(cd.Disciplinare, "Disciplinari tecnici", ("contabilita.computi",), solo=("contratto_id", "titolo", "oggetto", "created_at")),
+    "contab_offerte": Voce(cd.Offerta, "Offerte confrontate con il progetto", ("contabilita.computi",), "titolo e operatore, senza conti",
+                           solo=("contratto_id", "titolo", "operatore", "created_at")),
     "contab_certificati": Voce(cm.Certificato, "Certificati di pagamento", ("contabilita.certificati",)),
     "quadri_economici": Voce(cm.QuadroEconomico, "Quadri economici", ("procedimento.quadro", *_RIEPILOGO)),
     "quadri_voci": Voce(cm.VoceQuadro, "Voci dei quadri economici", ("procedimento.quadro", *_RIEPILOGO),

@@ -711,7 +711,7 @@ Riepilogo economico dei contratti, documenti dai file XPWE di PriMus, certificat
 
 - A cosa serve: I file XPWE di PriMus del contratto: controlli, voci e misure, SAL, confronti e prospetti; controllo dei prezzi, passaggio a un altro prezzario, TOL e categorie SOA.
 - Permesso: `contabilita.computi`
-- Comandi: Carica un file XPWE · Nuovo SAL · Confronta · Esporta · Controlli e gara
+- Comandi: Carica un file XPWE · Nuovo SAL · Confronta · Esporta · Controlli e gara · Computo da PDF · Dal modello IFC · Aggiorna le piante · Disciplinare tecnico · Congruità dell'offerta
 - Guida: https://aura.statocritico.it/guida/contabilita.html#computi
 
 #### Contabilità → Certificati di pagamento

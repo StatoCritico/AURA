@@ -3,6 +3,18 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 31/12/2026 – Computi da PDF, da IFC e da pianta, disciplinare tecnico, congruità dell'offerta, computi in Chat AI
+
+- **Computo da PDF**: legge un computo o un elenco prezzi, anche scansionato, rifà tutti i conti e segna ciò che non torna accanto alla pagina. Documento: `progettazione/aura_computi_documenti.md`.
+- **Disciplinare tecnico**: archivio dei testi dell'ufficio con versioni e approvazione; dal computo AURA sceglie i paragrafi, elenca le voci senza testo e prepara il Word.
+- **Congruità dell'offerta**: progetto e offerta a confronto, conto economico, manodopera, foglio Excel per l'operatore, richiesta di spiegazioni in bozza. AURA non giudica: valuta il RUP.
+- **Dal modello IFC**: quantità con le regole dell'ente, anteprima degli elementi senza quantità o non presi, aggiornamento con una versione nuova; dalla misura all'elemento nel modello.
+  Le righe corrette a mano non si sovrascrivono mai. Documento: `progettazione/aura_computi_ifc_chat.md`.
+- **Pianta DXF conservata** (a scelta): con una pianta nuova si vede che cosa cambia nei locali e nelle voci e si aggiorna dopo la conferma.
+- **Chat AI**: domande sui computi (totali, voci più pesanti, confronti, SAL) e modifiche preparate su una copia, da confermare una alla volta. Un numero che non viene dai dati si toglie dalla risposta.
+- **Servizio `bim`**: una quantità IFC con un'unità propria si converte con quella; se l'unità non si riconosce la quantità non si usa e AURA lo dice. I modelli già caricati vanno riconvertiti per averlo.
+- Migrazioni 0276-0279, solo tabelle nuove. Si aggiornano api, worker, frontend e servizio `bim`.
+
 ## 31/12/2026 – Esecuzione dei lavori, fascicolo dell'opera e scadenze nel calendario
 
 - **Procedimento → Esecuzione** (scheda nuova), cinque sottoschede con un solo permesso. Documento: `progettazione/aura_esecuzione.md`.

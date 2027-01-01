@@ -3,7 +3,8 @@
 - `GET /api/v1/chat-ai?pagina=`: se si può usare (modello interno configurato) e perché no;
 - `POST /api/v1/chat-ai/messaggi` {messaggi, pagina, sottopagina?}: la risposta alla conversazione. Il modello sceglie gli strumenti
   di sola lettura (strumenti_chat.py), AURA li esegue con i permessi dell'utente e gli restituisce i risultati, per
-  al più MAX_PASSI passi e SECONDI_MASSIMI secondi; poi deve rispondere con ciò che ha.
+  al più MAX_PASSI passi e SECONDI_MASSIMI secondi; poi deve rispondere con ciò che ha;
+- `POST /api/v1/chat-ai/computo` {proposta, firma}: l'utente ha confermato la modifica di un computo proposta in `modifica` (strumenti_chat_computo.py).
 
 Chi vuole FARE qualcosa riceve anche `procedure` [{codice, titolo, descrizione, valori}]: le procedure guidate proposte (macro_assistente.py),
 con un pulsante per avviarle. Il modello non le esegue mai; i `valori` riconosciuti nella domanda li conferma l'utente.
@@ -32,10 +33,12 @@ import istruzioni_ostili
 import macro_assistente as MA
 import strumenti_chat as SC
 import strumenti_chat_bim as SB
+import strumenti_chat_computo as SCO
 from auth.gruppi import verifica_voce
 from common import gruppi as G
 from common import registro_ia
 from common.chat_dati import CATALOGO, descrivi_catalogo
+from common.contabilita import computo_chat as CC
 from common.llm import PROVIDER_ESTERNI, LlmError, neutralizza_delimitatori, testo_prompt
 from common.macro.procedure import nome_pagina
 from common.mcp_server import protocollo as P
@@ -72,6 +75,11 @@ class DomandaIn(BaseModel):
     messaggi: list[Messaggio] = Field(min_length=1, max_length=200)
     pagina: str | None = Field(None, max_length=60)  # chiave della voce del menu aperta
     sottopagina: str | None = Field(None, max_length=200)  # chiave completa, con le sottoschede: energia.arera#Indagini
+
+
+class ModificaIn(BaseModel):
+    proposta: dict[str, Any]
+    firma: str = Field(min_length=64, max_length=64)
 
 
 async def _controlla(pagina: str | None, livello: str) -> None:
@@ -169,7 +177,7 @@ def _usato(s: P.Strumento, argomenti: dict[str, Any], r: dict[str, Any], app: di
     """Che cosa si è letto, per l'utente. La struttura di una tabella e le procedure guidate non sono dati. [app]: modelli BIM letti ed elementi da aprire."""
     if app is not None:
         return {"titolo": s.titolo, "voci": list(s.voci), **app}
-    if s.nome == "struttura_dati" or s in MA.STRUMENTI:
+    if s.nome in ("struttura_dati", "computo_proponi") or s in MA.STRUMENTI:
         return None
     if s.nome == "interroga_dati":
         v = CATALOGO[r["tabella"]]
@@ -177,7 +185,7 @@ def _usato(s: P.Strumento, argomenti: dict[str, Any], r: dict[str, Any], app: di
         if argomenti.get("testo"):
             filtri.append(f"testo «{argomenti['testo']}»")
         return {"titolo": v.titolo, "voci": list(v.voci), "righe": r["righe_trovate"], "filtri": filtri}
-    di_che = argomenti.get("codice") or argomenti.get("contratto") or argomenti.get("estremi") or argomenti.get("testo")
+    di_che = (r.get("titolo") if r.get("computo") else None) or argomenti.get("codice") or argomenti.get("contratto") or argomenti.get("estremi") or argomenti.get("testo")
     righe = r.get("righe_trovate", r.get("documenti_trovati", len(r["atti"]) if "atti" in r else None))
     return {"titolo": s.titolo, "voci": list(s.voci), "righe": righe, "filtri": [str(di_che)[:80]] if di_che else []}
 
@@ -200,14 +208,18 @@ async def messaggio():
     sistema = testo_prompt(
         "chat_dati_sistema", tabelle=descrivi_catalogo(c) or "(nessuna: il gruppo dell'utente non vede dati)",
         oggi=f"{GIORNI[oggi.weekday()]} {oggi:%d/%m/%Y}", pagina=nome_pagina(pagina) if pagina else "non indicata", procedure=adatte,
-        bim=ISTRUZIONI_BIM if any(n in permessi for n in ("bim_elementi", "bim_verifiche", "bim_segnalazioni")) else "")  # fmt: skip
+        bim=(ISTRUZIONI_BIM if any(n in permessi for n in ("bim_elementi", "bim_verifiche", "bim_segnalazioni")) else "")
+        + (SCO.ISTRUZIONI if "computo_elenco" in permessi else ""))  # fmt: skip
     descrittori = [_descrittore(s) for s in permessi.values()]
     conversazione = _storia(dati.messaggi)
+    # da qui possono venire i numeri delle misure: solo i messaggi dell'utente, anche quelli fuori dalla storia mandata al modello
+    computo = g.turno_computo = SCO.Turno([m.content for m in dati.messaggi if m.role == "user"], [m.content for m in dati.messaggi if m.role == "assistant"])
     usati: list[dict[str, Any]] = []
     proposte: dict[str, dict[str, Any]] = {}  # codice -> procedura proposta
     letti: list[dict[str, str]] = []  # risultati, per il controllo delle istruzioni ostili
     fine = time.monotonic() + SECONDI_MASSIMI
     errori = passi = 0
+    corretta = False
     while True:
         await c.libera()
         ultimo = passi >= MAX_PASSI or time.monotonic() > fine
@@ -219,12 +231,22 @@ async def messaggio():
         chiamate = [] if ultimo else r.get("tool_calls") or []
         if not chiamate:
             testo = _testo(r.get("content"))
+            # importi e quantità di un computo vengono dai dati: se non ci sono il modello si corregge una volta, poi non si mostrano
+            inventati = CC.non_letti(testo, computo.letti, [*computo.messaggi, *computo.precedenti]) if computo.letti else []
+            if inventati and not corretta and time.monotonic() < fine:
+                corretta = True
+                conversazione += [{"role": "assistant", "content": testo}, {"role": "user", "content":
+                                  f"Questi numeri non sono nei dati letti: {', '.join(inventati)}. Riscrivi la risposta usando solo i numeri letti con gli strumenti."}]  # fmt: skip
+                passi = MAX_PASSI
+                continue
+            testo = CC.nascondi(testo, inventati)
             break
         conversazione.append({"role": "assistant", "content": r.get("content") or "", "tool_calls": chiamate})
         for chiamata in chiamate:
             s = permessi.get((chiamata.get("function") or {}).get("name"))
             argomenti, risultato, riuscito = await _esegui(s, chiamata)
             app = risultato.pop(SB.PER_APP, None)  # per l'interfaccia, non per il modello
+            risultato.pop(SCO.PER_APP, None)
             contenuto = json.dumps(risultato, ensure_ascii=False, default=str)
             if len(contenuto) > MAX_RISULTATO:
                 contenuto = contenuto[:MAX_RISULTATO] + " […] (risultato troncato: restringi la richiesta)"
@@ -248,8 +270,19 @@ async def messaggio():
     procedure = list(proposte.values())[: MA.MAX_PROPOSTE]
     await registro_ia.segnala(passi=passi, strumenti=len(usati), strumenti_errori=errori, procedure=len(procedure))
     avvisi = await istruzioni_ostili.passaggi(letti)
+    if inventati:
+        avvisi.append("La risposta conteneva importi o quantità che non risultano dai dati letti: AURA li ha tolti")
     await c.libera()
-    return {"testo": testo, "dati": usati, "avvisi": avvisi, "procedure": procedure}
+    return {"testo": testo, "dati": usati, "avvisi": avvisi, "procedure": procedure, "modifica": computo.modifica}
+
+
+@bp.post("/computo")
+@accesso
+async def conferma_modifica():
+    """La modifica di un computo confermata dall'utente: si fa su una copia (strumenti_chat_computo.py). Serve «Usa» su Computi e SAL."""
+    await verifica_voce(SCO.VOCE, G.USA)
+    dati = corpo(ModificaIn)
+    return await SCO.conferma(dati.proposta, dati.firma)
 
 
 def _testo(contenuto: Any) -> str:

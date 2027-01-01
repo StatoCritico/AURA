@@ -30,6 +30,7 @@ A_MANO_PER_AREA: dict[str, str] = {
     # chi approva e con quale regola lo decide una persona; i PDF delle tavole li manda il browser che le disegna
     "bim_flussi": "cambia_regola passaggio",
     "bim_tavole": "carica_pdf tavola_non_riuscita",
+    "computi_disciplinare": "approva",  # un testo entra nei documenti solo se una persona lo ha letto
     "contabilita_collegamento": "configura",
     "contabilita_computi": "annulla_certificato emetti_certificato",
     "contabilita_fatture": "cambia_stato",
@@ -92,7 +93,12 @@ LIBERE_PER_AREA: dict[str, str] = {
     "checklists": "crea",
     "computi_tol": "tol_dal_modello",  # le conferme di TOL e categorie restano `conferma`: le decide l'utente
     "computi_verifiche": "anteprima_cambio crea_da_cambio soa_dal_modello",
+    "computi_disciplinare": "importa nuovo nuovo_paragrafo proponi ricerca salva salva_paragrafo",
+    "computi_offerta": "importa nuova salva",
+    "computi_pdf": "carica salva",
     "contabilita_collegamento": "proposta prova sincronizza",
+    "computi_ifc": "anteprima confronto elementi",
+    "computi_piante": "confronto",
     "contabilita_computi": "abbina_elenco archivia_bozza archivia_certificato archivia_documento_sal calcola_certificato calcola_sal carica_file crea_certificato "
                            "crea_sal modifica_certificato modifica_file modifica_sal nuova_bozza planimetria salva_bozza scomponi",
     "contabilita_fatture": "carica_fatture classifica_quota collega_quadro conferma_abbinamento importa_quadro leggi_foglio "

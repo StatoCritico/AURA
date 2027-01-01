@@ -95,6 +95,7 @@ from belfiore import LavoriBelfiore
 from anac import LavoriAnac
 from prezzari_fonti import LavoriPrezzari  # prezzari regionali dai siti ufficiali (23/12/2026)
 from corrispondenza import LavoriCorrispondenza
+from computi_pdf import LavoriComputiPdf  # computi letti da PDF lunghi o scansionati (31/12/2026)
 from contabilita import LavoriContabilita  # gestionale contabile (23/12/2026)
 from siseps import LavoriSiseps
 from ccnl import LavoriCcnl
@@ -202,6 +203,7 @@ class Worker:
         self.corrispondenza = LavoriCorrispondenza(sessionmaker, settings, getattr(self.contorni, "sessionmaker_dati", None))
         # Contabilità (23/12/2026): giro periodico del gestionale contabile, solo se attivo
         self.contabilita = LavoriContabilita(sessionmaker, settings, getattr(self.contorni, "sessionmaker_dati", None))
+        self.computi_pdf = LavoriComputiPdf(sessionmaker, settings)
         # Prev. incendi (21/12/2026): e-mail settimanale dei rinnovi antincendio in scadenza
         self.prevenzione = LavoriPrevenzioneIncendi(sessionmaker, settings, getattr(self.contorni, "sessionmaker_dati", None))
         # Manutenzione (25/12/2026): richieste programmate di sottoscrizione dei locali medici
@@ -580,6 +582,8 @@ class Worker:
             await self.webhook.gestisci(dati)
         elif "giro_specialistica_id" in dati:
             await self.specialistica.gestisci(dati)
+        elif "computo_pdf_id" in dati:
+            self.computi_pdf.controlla()
         else:
             await self.archivi.gestisci(dati)
 
@@ -774,6 +778,7 @@ class Worker:
             self.contabilita.controlla()
         except Exception:
             log.exception("Errore nell'avvio del giro del gestionale contabile")
+        self.computi_pdf.controlla()
         try:
             if await self.ccnl.manutenzione():
                 log.info("CCNL: avviato l'aggiornamento dall'Archivio del CNEL")

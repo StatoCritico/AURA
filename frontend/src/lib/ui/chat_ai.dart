@@ -13,6 +13,7 @@ import 'bim/codici_cerca.dart';
 import 'bim/comuni_bim.dart' show elencoDi, oggettoDi;
 import 'colori_voci.dart';
 import 'comuni.dart';
+import 'contabilita/chat_computo.dart';
 import 'icone_aura.dart';
 import 'navigazione.dart';
 import 'permessi.dart';
@@ -68,6 +69,7 @@ class MessaggioChatAi {
       : daUtente = true,
         dati = const [],
         avvisi = const [],
+        modifica = null,
         procedure = const [];
 
   MessaggioChatAi.risposta(Map<String, dynamic> j)
@@ -75,12 +77,16 @@ class MessaggioChatAi {
         testo = j['testo'] as String? ?? '',
         dati = [for (final d in j['dati'] as List? ?? const []) DatoUsato.daJson(d as Map<String, dynamic>)],
         avvisi = [for (final a in j['avvisi'] as List? ?? const []) '$a'],
+        modifica = j['modifica'] as Map<String, dynamic>?,
         procedure = [for (final p in j['procedure'] as List? ?? const []) if (p is Map && p['codice'] != null) ProceduraProposta.daJson(p)];
 
   final bool daUtente;
   final String testo;
   final List<DatoUsato> dati;
   final List<String> avvisi;
+
+  /// Modifica di un computo da confermare: la Chat AI la propone, non la fa.
+  final Map<String, dynamic>? modifica;
 
   /// Procedure guidate che rispondono alla domanda: le avvia sempre l'utente.
   final List<ProceduraProposta> procedure;
@@ -156,6 +162,12 @@ class StatoChatAi extends StatoRiquadro {
     avvisa();
   }
 
+  /// Una frase di AURA nella conversazione, per esempio dopo una modifica confermata.
+  void aggiungi(String testo) {
+    messaggi.add(MessaggioChatAi.risposta({'testo': testo}));
+    avvisa();
+  }
+
   void nuova() {
     _turno++;
     messaggi.clear();
@@ -224,7 +236,7 @@ class _PulsanteChatAiState extends State<PulsanteChatAi> {
   Guida _guida(Utente? utente) => conStato(
         const Guida(PulsanteChatAi.testo, [
           'Apre un riquadro sul lato destro, dove chiedere in italiano ciò che c\'è in AURA: quante sedi, quali contratti in scadenza, quanto si è speso.',
-          'L\'assistente legge solo i dati che il tuo gruppo può vedere e non modifica nulla. Sotto ogni risposta c\'è l\'elenco dei dati letti: fai clic per aprire la pagina e controllare.',
+          'L\'assistente legge solo i dati che il tuo gruppo può vedere e non modifica nulla da solo: di un computo può preparare una modifica, che confermi tu e si fa su una copia. Sotto ogni risposta c\'è l\'elenco dei dati letti: fai clic per aprire la pagina e controllare.',
           'Per scrivere testi, lavorare sui tuoi documenti o interrogare le norme usa Atti → Assistente.',
         ]),
         _perStato(utente),
@@ -315,6 +327,7 @@ class PannelloChatAi extends StatefulWidget {
           ('prevenzione_incendi.attivita', 'Quali rinnovi antincendio scadono entro sei mesi?'),
           ('energia.ape', 'Quali APE sono scaduti?'),
           ('bim.esplora', 'Quante porte ci sono in ogni piano, nei modelli BIM di una sede?'),
+          ('contabilita.computi', 'Quali sono le voci più pesanti di un computo?'),
           ('affitti.passive', 'Quanto paghiamo in un anno di locazioni passive?'),
         ])
           if (u.vedeVoce(voce)) (voce, domanda),
@@ -481,6 +494,8 @@ class _PannelloChatAiState extends State<PannelloChatAi> {
         ),
         for (final a in m.avvisi)
           Padding(padding: const EdgeInsets.only(top: 6), child: Text(a, style: tema.textTheme.bodySmall?.copyWith(color: colori.error))),
+        if (m.modifica case final modifica?)
+          SchedaModificaComputo(api: apiDi(context), modifica: modifica, attiva: !_soloLettura, fatta: _s.aggiungi),
         if (Procedure.di(context) case final procedure?)
           for (final p in m.procedure.take(PannelloChatAi.proposteRisposta))
             _avvia(procedure, p),
@@ -536,7 +551,7 @@ class _PannelloChatAiState extends State<PannelloChatAi> {
   Widget _inizio(ThemeData tema) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('Chiedi qualcosa sui dati di AURA', style: tema.textTheme.titleSmall),
         const SizedBox(height: 4),
-        Text('Leggo solo ciò che il tuo gruppo può vedere e non modifico nulla.', style: tema.textTheme.bodySmall),
+        Text('Leggo solo ciò che il tuo gruppo può vedere e non modifico nulla senza la tua conferma.', style: tema.textTheme.bodySmall),
         const SizedBox(height: 12),
         if (!_soloLettura && _s.motivo == null)
           for (final e in PannelloChatAi.esempi(widget.utente, _s.pagina))

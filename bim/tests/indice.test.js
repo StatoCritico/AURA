@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { test } from 'node:test';
-import { apri, perNome } from './aiuti.js';
+import { ModelloFrammenti, convertiIfc } from '../src/server/adattatore.js';
+import { scriviIndice } from '../src/server/indice.js';
+import { apri, IFC, perNome } from './aiuti.js';
 
 const circa = (a, b, d = 2e-4) => a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) <= d);
 
@@ -77,4 +82,30 @@ test('IFC2X3 in piedi', async () => {
   assert.ok(circa(t.box, [1, 2, 3, 5, 2.3, 3.5]));
   assert.ok(Math.abs(t.quantita.Length - 4) < 1e-9);
   assert.equal(indice.piani[1].quota, 3.5);
+});
+
+test('quantità con un’unità propria: vale quella, non quella del progetto', async () => {
+  // lunghezza in metri in un progetto in millimetri, area in centimetri quadrati, volume con un’unità derivata che non si sa leggere
+  const cartella = fs.mkdtempSync(path.join(os.tmpdir(), 'bim-unita-'));
+  const file = path.join(cartella, 'unita.ifc');
+  const ifc = fs.readFileSync(IFC('dati.ifc'), 'utf8')
+    .replace("IFCQUANTITYLENGTH('Length',$,$,5000.,$)", "IFCQUANTITYLENGTH('Length',$,#9001,5.,$)")
+    .replace("IFCQUANTITYAREA('NetSideArea',$,$,13.11,$)", "IFCQUANTITYAREA('NetSideArea',$,#9002,131100.,$)")
+    .replace("IFCQUANTITYVOLUME('NetVolume',$,$,4.5,$)", "IFCQUANTITYVOLUME('NetVolume',$,#9003,4.5,$)")
+    .replace(/ENDSEC;\s*END-ISO/, `#9001=IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.);
+#9002=IFCSIUNIT(*,.AREAUNIT.,.CENTI.,.SQUARE_METRE.);
+#9003=IFCDERIVEDUNIT((#9004),.USERDEFINED.,'x');
+#9004=IFCDERIVEDUNITELEMENT(#9001,3);
+ENDSEC;
+END-ISO`);
+  fs.writeFileSync(file, ifc);
+  const modello = await ModelloFrammenti.apri(await convertiIfc(file));
+  scriviIndice(modello, path.join(cartella, 'indice.json'));
+  const indice = JSON.parse(fs.readFileSync(path.join(cartella, 'indice.json'), 'utf8'));
+  fs.rmSync(cartella, { recursive: true });
+  const q = perNome(indice, 'Muro 1').quantita;
+  assert.equal(q.Length, 5);
+  assert.equal(q.NetSideArea, 13.11);
+  assert.equal(q.NetVolume, undefined);
+  assert.deepEqual(indice.quantita_unita_ignota, ['NetVolume']);
 });

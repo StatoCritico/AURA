@@ -38,7 +38,7 @@ lead: Dai file di PriMus ai documenti, dalle fatture al quadro economico: tutto 
 <p>Carica i file XPWE del contratto (computo, contabilità, variante). Prima di salvare AURA mostra il totale ricalcolato e i controlli: voci senza prezzo, quantità che non corrispondono alle misure, codici ripetuti con prezzi diversi, voci oltre il computo.</p>
 <p><strong>Registrare un SAL.</strong> Un file XPWE non contiene i SAL: contiene le voci con le misure. Premi <span class="tasto">Nuovo SAL</span> e indica l'ultima voce compresa, la stessa della stampa di PriMus: il totale si aggiorna mentre scegli. Scrivi il totale della stampa per il riscontro, di' se i prezzi sono già ribassati e quali voci sono sicurezza, poi <span class="tasto">Calcola</span> e salva. In alternativa si usa un file per ogni SAL, la differenza fra due file o la data delle misure.</p>
 <p><strong>Preparare un computo.</strong> Premi <span class="tasto">Nuovo computo</span> e scegli il prezzario: resterà quello. Le voci si aggiungono in quattro modi: <span class="tasto">Cerca nel prezzario</span>, <span class="tasto">Descrivi un intervento</span>, <span class="tasto">Da un elenco Excel</span>, <span class="tasto">Da una pianta DXF</span>. Negli ultimi tre AURA propone le voci e tu spunti quelle giuste. Tocca una voce per scrivere le misure, anche come formule. <span class="tasto">Salva e calcola</span> aggiorna gli importi e i controlli; <span class="tasto">Archivia fra i file</span> lo mette fra i file del contratto.</p>
-<p><strong>Dalla pianta.</strong> Serve un DXF con il contorno chiuso di ogni locale. AURA mostra layer, locali, porte, finestre e muri letti: correggi nomi, altezze e ruoli, scegli i lavori e controlla le voci. Le quantità seguono regole fisse, scritte in fondo alla finestra; il file non viene conservato. Un DWG va prima salvato in DXF.</p>
+<p><strong>Dalla pianta.</strong> Serve un DXF con il contorno chiuso di ogni locale. AURA mostra layer, locali, porte, finestre e muri letti: correggi nomi, altezze e ruoli, scegli i lavori e controlla le voci. Le quantità seguono regole fisse, scritte in fondo alla finestra; il file si conserva solo se lo scegli. Un DWG va prima salvato in DXF.</p>
 <p>Dal SAL si scaricano libretto delle misure, registro, sommario, stato di avanzamento, situazione contabile, manodopera e sicurezza, uno per uno o in un fascicolo. Sono prospetti ricavati dal file: non sostituiscono i documenti firmati dal direttore dei lavori. <strong>Confronta</strong> mette a fianco due file: quantità e importi in più, in meno, nuovi e tolti.</p>
 
 <h3 id="computi-controlli">Controlli e gara</h3>
@@ -50,6 +50,25 @@ lead: Dai file di PriMus ai documenti, dalle fatture al quadro economico: tutto 
 <li><strong>Categorie SOA e manodopera</strong>: categoria prevalente, scorporabili, classifiche, manodopera e sicurezza. <span class="tasto">Porta in Nuovi affidamenti</span> crea la bozza con importi e categorie.</li>
 </ul>
 <div class="attenzione"><p><strong>Attenzione.</strong> La percentuale della manodopera si calcola solo sulle voci che ne hanno l'incidenza. AURA dice quante sono.</p></div>
+
+<h3 id="computi-pdf">Computo da PDF</h3>
+<p><span class="tasto">Computo da PDF</span> legge un computo o un elenco prezzi, anche scansionato. AURA rifà ogni conto: le voci rosse sono da controllare, e <span class="tasto">Guarda nella pagina</span> mostra la riga del PDF accanto ai valori letti. Alla fine diventa un computo in preparazione o un file; se il totale è diverso da quello scritto nel PDF, AURA lo dice sempre.</p>
+<h3 id="computi-ifc">Dal modello IFC</h3>
+<p>In un computo in preparazione, <span class="tasto">Dal modello IFC</span> prende le quantità con le <strong>regole dell'ente</strong>: quali elementi, quale quantità, quale voce del prezzario.</p>
+<ol class="passi">
+<li>Scegli modello e versione, poi le regole. <span class="tasto">Nuova regola</span> ne aggiunge una.</li>
+<li><span class="tasto">Anteprima</span>: quantità, importi, elementi senza quantità, elementi presi due volte o mai presi.</li>
+<li><span class="tasto">Metti nel computo</span>. Con una versione nuova del modello c'è <span class="tasto">Aggiorna</span>.</li>
+</ol>
+<p>Una riga che hai corretto a mano non si sovrascrive mai: resta e la voce diventa «Da verificare». Dalla riga si apre l'elemento nel modello.</p>
+<h3 id="computi-piante">Piante che si aggiornano</h3>
+<p>Accendi <strong>Conserva la pianta con il computo</strong> quando misuri da una DXF. Se il disegno cambia, <span class="tasto">Aggiorna le piante</span> mostra locali, aperture, muri e importi cambiati; niente si tocca prima della conferma.</p>
+<h3 id="computi-disciplinare">Disciplinare tecnico</h3>
+<p>L'<strong>Archivio dei testi</strong> tiene i paragrafi dell'ufficio con le loro versioni. <span class="tasto">Nuovo da un computo</span> sceglie quelli adatti alle voci e dice quali lavorazioni non hanno un testo. Nel documento entrano solo i testi <strong>approvati da una persona</strong>. <span class="tasto">Proponi una bozza</span> chiede un testo di partenza al modello interno.</p>
+<h3 id="computi-congruita">Congruità dell'offerta</h3>
+<p>Mette a fianco progetto e offerta: conto economico, spese generali, utile, manodopera. Il foglio Excel si manda all'operatore e si rilegge; <span class="tasto">Richiesta di spiegazioni</span> prepara la lettera in bozza. <strong>AURA segnala, non giudica</strong>: decide il RUP.</p>
+<h3 id="computi-chat">Computi in Chat AI</h3>
+<p>Esempi: «Quali sono le voci più pesanti del computo della palestra?», «Aggiungi l'intonaco: 4,20 per 3». Le risposte usano solo i numeri del computo. Una modifica si vede prima e dopo; con <span class="tasto">Conferma</span> si fa su una <strong>copia</strong>, mai sull'originale.</p>
 
 <h2 id="certificati">Certificati di pagamento</h2>
 <p>Premi <span class="tasto">Nuovo certificato</span>: numero e SAL sono proposti. Controlla anticipazione, trattenute e IVA, spunta le verifiche e salva la bozza. Ogni passaggio del conto è spiegato: netto progressivo, ritenuta dello 0,50%, recupero dell'anticipazione, certificati precedenti, credito, IVA. Con <span class="tasto">Emetti</span> il conto si blocca; per correggerlo il certificato si annulla. Il documento si scarica in PDF, Excel o LibreOffice.</p>

@@ -146,6 +146,10 @@ File SQL da eseguire **in ordine**, una sola volta ciascuno, sul database MySQL 
 | `0266_esecuzione_materiali.sql` | AURA (31/12/2026), Procedimento → Esecuzione → Materiali e CAM: `esec_materiali`, `esec_cam_contratti`, `esec_cam_verifiche`, `esec_documentazione`. Prima della 0267. Solo tabelle nuove; rieseguibile |
 | `0267_esecuzione_sicurezza.sql` | AURA (31/12/2026), Procedimento → Esecuzione → Sicurezza di cantiere: `esec_cantieri`, `esec_imprese`. Solo tabelle nuove; rieseguibile |
 | `0274_computi_classificazioni.sql` | AURA (31/12/2026), Contabilità → Computi e SAL: `contab_classificazioni` (TOL e categorie SOA confermate). Prima dell'API nuova. Solo tabelle nuove; rieseguibile |
+| `0276_computi_pdf.sql` | AURA (31/12/2026), Computo da PDF: `contab_computi_pdf`. Prima del worker nuovo. Solo tabelle nuove; rieseguibile |
+| `0277_disciplinare_offerte.sql` | AURA (31/12/2026), Disciplinare tecnico e congruità dell'offerta: `contab_disc_paragrafi`, `contab_disc_versioni`, `contab_disciplinari`, `contab_offerte`. Solo tabelle nuove; rieseguibile |
+| `0278_computi_regole_ifc.sql` | AURA (31/12/2026), Computo dal modello IFC: `contab_computi_regole`. Solo tabelle nuove; rieseguibile |
+| `0279_computi_piante.sql` | AURA (31/12/2026), Piante DXF conservate con il computo: `contab_computi_piante`. Solo tabelle nuove; rieseguibile |
 
 **Tabelle dei dati dell'ufficio tecnico (già «tabelle»).** Ambiti, comuni, sedi, catasto,
 padiglioni, tipi_contratto, operatori, contratti, classificazioni, ruoli, interventi, rup, codici_appalti,

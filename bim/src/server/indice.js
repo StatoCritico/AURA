@@ -37,6 +37,7 @@ function valore(v, tipo) {
   return typeof v === 'number' ? pulito(v) : v;
 }
 
+/** Unità del progetto per tipo; `$fattore(id)` dà il fattore SI di un'unità qualsiasi, null se non si riconosce. */
 function leggiUnita(m) {
   const progetto = m.idDiCategoria('IFCPROJECT')[0];
   const insieme = m.collegati(progetto, 'UnitsInContext')[0];
@@ -64,6 +65,7 @@ function leggiUnita(m) {
       nome: [d.Prefix, d.Name].filter(Boolean).join('_') || null, fattore_si: pulito(fattore(id) ?? NaN),
     };
   }
+  Object.defineProperty(unita, '$fattore', { value: (id) => fattore(id), enumerable: false });
   return unita;
 }
 
@@ -95,6 +97,7 @@ function leggiInsiemi(m, unita) {
       default: fuori[nome] = testo(d.UsageName);
     }
   };
+  const insolite = []; // quantità tolte perché con un'unità propria che non si sa leggere
   const mettiQ = (fuori, id, prefisso, giri) => {
     const d = quantita.get(id);
     if (!d || giri > 5) return;
@@ -107,9 +110,14 @@ function leggiInsiemi(m, unita) {
     const [campo, unitaDi] = VALORI_QUANTITA[categoria];
     const v = Number(d[campo]);
     if (d[campo] === undefined || d[campo] === null || !Number.isFinite(v)) return;
-    // la quantità può avere un'unità propria: in quel caso il fattore del progetto non vale e il dato si tiene com'è
-    const propria = m.collegati(id, 'Unit').length > 0;
-    fuori[nome] = pulito(v * ((unitaDi && !propria && unita[unitaDi]?.fattore_si) || 1));
+    // la quantità può avere un'unità propria: vale quella e non quella del progetto
+    const [propria] = m.collegati(id, 'Unit');
+    const f = propria === undefined ? (unitaDi && unita[unitaDi]?.fattore_si) || 1 : unita.$fattore(propria);
+    if (f === null) { // unità non riconosciuta (derivata, monetaria): meglio nessuna quantità che una sbagliata
+      insolite.push(nome);
+      return;
+    }
+    fuori[nome] = pulito(v * f);
   };
   const pset = new Map();
   for (const id of m.idDiCategoria('IFCPROPERTYSET')) {
@@ -123,7 +131,7 @@ function leggiInsiemi(m, unita) {
     for (const q of m.collegati(id, 'Quantities')) mettiQ(valori, q, '', 0);
     qto.set(id, { nome: nomi.get(id)?.Name ?? 'Senza nome', valori });
   }
-  return { pset, qto };
+  return { pset, qto, insolite: [...new Set(insolite)].sort() };
 }
 
 /**
@@ -199,7 +207,7 @@ export function cercaPiano(m) {
 /** Scrive indice.json un elemento alla volta (i modelli grandi non stanno in una sola stringa). Restituisce le statistiche. */
 export function scriviIndice(m, percorso) {
   const unita = leggiUnita(m);
-  const { pset, qto } = leggiInsiemi(m, unita);
+  const { pset, qto, insolite } = leggiInsiemi(m, unita);
   const materiali = m.attributi(m.idDiCategoria(...MATERIALI));
   const classificazioni = m.attributi(m.idDiCategoria('IFCCLASSIFICATIONREFERENCE', 'IFCCLASSIFICATION'));
 
@@ -281,7 +289,7 @@ export function scriviIndice(m, percorso) {
     scrivi(`{"schema":${JSON.stringify(m.schema)},"progetto":${JSON.stringify({
       id: progetto ?? null, guid: progetto === undefined ? null : m.guid(progetto), nome: testo(dp.Name),
       nome_lungo: testo(dp.LongName), descrizione: testo(dp.Description), fase: testo(dp.Phase), crs,
-    })},"unita":${JSON.stringify(unita)},"piani":${JSON.stringify(piani)},"elementi":[`);
+    })},"unita":${JSON.stringify(unita)},"quantita_unita_ignota":${JSON.stringify(insolite)},"piani":${JSON.stringify(piani)},"elementi":[`);
 
     for (let i = 0; i < m.elementi.length; i += 1000) {
       const ids = m.elementi.slice(i, i + 1000);

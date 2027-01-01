@@ -143,6 +143,7 @@ class Apertura:
     blocco: str
     misurata: bool = False  # larghezza presa dal disegno del blocco, non scritta
     davanzale: float | None = None
+    centro: Punto = (0.0, 0.0)  # serve a riconoscerla in una pianta nuova (computo_pianta.py)
 
 
 @dataclass
@@ -152,6 +153,7 @@ class Elemento:
     piano: str
     lunghezza: float
     spessore: float
+    centro: Punto = (0.0, 0.0)
 
 
 @dataclass
@@ -163,6 +165,7 @@ class Lettura:
     elementi: list[Elemento]
     piani: list[str]
     avvisi: list[str]
+    unita_file: str | None = None  # dichiarata nel DXF, che può essere sbagliata
 
     def json(self) -> dict[str, Any]:
         def arrotonda(v: Any) -> Any:
@@ -303,8 +306,9 @@ def leggi(contenuto: bytes, ruoli: dict[str, str] | None = None, unita: str | No
     for _, l in entita:
         conta[l] = conta.get(l, 0) + 1
     assegnati = {l: scelti.get(l) or ruolo(l) for l in conta}
+    unita_file = _INSUNITS.get(doc.header.get("$INSUNITS", 0))
     if unita not in UNITA:
-        unita = _INSUNITS.get(doc.header.get("$INSUNITS", 0))
+        unita = unita_file
         if unita is None:
             unita = _indovina(entita, assegnati)
             avvisi.append(f"Il disegno non dice l'unità di misura: AURA ha usato «{unita}». Controlla la superficie di un locale che conosci")
@@ -349,12 +353,12 @@ def leggi(contenuto: bytes, ruoli: dict[str, str] | None = None, unita: str | No
     for tipo in (DEMOLIZIONI, COSTRUZIONI):
         for i, p in enumerate(_unici(per_ruolo[tipo], avvisi, RUOLI[tipo].lower()), 1):
             lungo, s = striscia(p)
-            elementi.append(Elemento(f"{tipo[0].upper()}{i}", tipo, _piano_vicino(baricentro(p), locali), lungo, s))
+            elementi.append(Elemento(f"{tipo[0].upper()}{i}", tipo, _piano_vicino(baricentro(p), locali), lungo, s, baricentro(p)))
     grossi = [e.id for e in elementi if e.spessore > 1.2]
     if grossi:
         avvisi.append(f"{', '.join(grossi[:5])}: spessore oltre 1,20 m, forse non è l'impronta di un muro")
     layer = [{"nome": l, "entita": n, "ruolo": assegnati[l]} for l, n in sorted(conta.items(), key=lambda x: (assegnati[x[0]] == IGNORA, x[0].lower()))]
-    return Lettura(unita, layer, locali, aperture, elementi, list(dict.fromkeys(x.piano for x in locali)), avvisi)
+    return Lettura(unita, layer, locali, aperture, elementi, list(dict.fromkeys(x.piano for x in locali)), avvisi, unita_file)
 
 
 def _indovina(entita, assegnati) -> str:
@@ -501,7 +505,7 @@ def _aperture(inserti, locali: list[Locale], k: float, avvisi: list[str]) -> lis
             continue
         if alta is None:
             senza_altezza += 1
-        out.append(Apertura(f"{tipo[0].upper()}{n}", tipo, larga, alta, vicini, spessore, e.dxf.name, misura, davanzale))
+        out.append(Apertura(f"{tipo[0].upper()}{n}", tipo, larga, alta, vicini, spessore, e.dxf.name, misura, davanzale, origine))
     if fuori:
         avvisi.append(f"{fuori} porte o finestre non toccano un locale misurato: escluse")
     if misurate:
@@ -576,8 +580,8 @@ def _f(v: float) -> str:
     return f"{v:.2f}".replace(".", ",")
 
 
-def _riga(descrizione: str, *fattori: float | None, parti: float | None = None, detrazione: bool = False) -> dict[str, Any]:
-    r: dict[str, Any] = {"descrizione": descrizione}
+def _riga(descrizione: str, *fattori: float | None, da: tuple[str, ...], parti: float | None = None, detrazione: bool = False) -> dict[str, Any]:
+    r: dict[str, Any] = {"descrizione": descrizione, "da": da}
     if parti is not None:
         r["parti"] = f"{parti:g}"
     for k, v in zip(("lunghezza", "larghezza", "altezza"), fattori, strict=False):
@@ -593,9 +597,10 @@ def _nome(x: Locale, piani: int) -> str:
 
 
 def quantita(l: Lettura, scelte: list[str], par: Parametri, locali: dict[str, dict[str, Any]] | None = None,
-             aperture: dict[str, dict[str, Any]] | None = None, ricerche: dict[str, str] | None = None) -> list[Lavorazione]:  # fmt: skip
+             aperture: dict[str, dict[str, Any]] | None = None, ricerche: dict[str, str] | None = None, provenienza: bool = False) -> list[Lavorazione]:  # fmt: skip
     """Le lavorazioni scelte (chiavi di LAVORI) con le righe di misura. `locali` e `aperture`: correzioni dell'utente per id
-    (nome, altezza, bagno, escluso; larghezza, altezza, escluso)."""
+    (nome, altezza, bagno, escluso; larghezza, altezza, escluso). Con `provenienza` ogni riga ha `da`: (che cosa, id del locale o
+    dell'elemento, altro), da cui computo_pianta.py ricava la chiave stabile."""
     locali, aperture = locali or {}, aperture or {}
     stanze: dict[str, tuple[Locale, float]] = {}
     for x in l.locali:
@@ -617,46 +622,48 @@ def quantita(l: Lettura, scelte: list[str], par: Parametri, locali: dict[str, di
 
     def aggiungi(chiave: str, misure: list[dict[str, Any]], note: str = "") -> None:
         if chiave in scelte and misure:
+            if not provenienza:
+                misure = [{k: v for k, v in m.items() if k != "da"} for m in misure]
             nome, cerca, um, categoria = LAVORI[chiave]
             out.append(Lavorazione(nome, um=um, categoria=categoria, ricerca=(ricerche or {}).get(chiave) or cerca, misure=misure, note=note))
 
     superfici, soffitti, zoccoli, tinte, intonaci, piastrelle = [], [], [], [], [], []
     for x, h in stanze.values():
         nome = _nome(x, np)
-        pianta = _riga(nome, *x.lati) if x.lati else _riga(f"{nome}, superficie", x.area)
+        pianta = _riga(nome, *x.lati, da=("superficie", x.id)) if x.lati else _riga(f"{nome}, superficie", x.area, da=("superficie", x.id))
         superfici.append(pianta)
         soffitti.append(pianta)
-        superfici += [_riga(f"{nome}, a detrarre pilastro", a, detrazione=True) for a, _ in x.pilastri if a > par.non_pavimentato]
+        superfici += [_riga(f"{nome}, a detrarre pilastro", a, da=("pilastro", x.id, _f(a)), detrazione=True) for a, _ in x.pilastri if a > par.non_pavimentato]
         miei = [v for v in vani if x.id in v[0].locali]
         rivestito = min(par.altezza_rivestimento, h) if x.bagno else 0.0
         if x.bagno:
-            piastrelle.append(_riga(f"{nome}, perimetro", x.perimetro, None, rivestito))
+            piastrelle.append(_riga(f"{nome}, perimetro", x.perimetro, None, rivestito, da=("perimetro", x.id)))
             for v, larga, alta, sotto, _ in miei:
                 if (coperta := min(sotto + alta, rivestito) - sotto) > 0:
-                    piastrelle.append(_riga(f"{nome}, a detrarre {v.id}", larga, None, coperta, detrazione=True))
+                    piastrelle.append(_riga(f"{nome}, a detrarre {v.id}", larga, None, coperta, da=("vano", x.id, v.id), detrazione=True))
         else:
-            zoccoli.append(_riga(f"{nome}, perimetro", x.perimetro))
-            zoccoli += [_riga(f"{nome}, a detrarre {v.id}", larga, detrazione=True) for v, larga, _, sotto, _ in miei if not sotto]
+            zoccoli.append(_riga(f"{nome}, perimetro", x.perimetro, da=("perimetro", x.id)))
+            zoccoli += [_riga(f"{nome}, a detrarre {v.id}", larga, da=("vano", x.id, v.id), detrazione=True) for v, larga, _, sotto, _ in miei if not sotto]
         for elenco, da in ((tinte, rivestito), (intonaci, 0.0)):
             if h - da <= 0:
                 continue
-            elenco.append(_riga(f"{nome}, perimetro", x.perimetro, None, h - da))
-            elenco += [_riga(f"{nome}, pilastro", p, None, h - da) for _, p in x.pilastri]
+            elenco.append(_riga(f"{nome}, perimetro", x.perimetro, None, h - da, da=("perimetro", x.id)))
+            elenco += [_riga(f"{nome}, pilastro", p, None, h - da, da=("pilastro", x.id, _f(p))) for _, p in x.pilastri]
             for v, larga, alta, sotto, s in miei:
                 if s > par.muro_sottile + 0.005 and larga * alta <= par.vano_detratto:
                     continue  # vuoto per pieno
                 scoperta = min(sotto + alta, h) - max(sotto, da)
                 if scoperta > 0:
-                    elenco.append(_riga(f"{nome}, a detrarre {v.id}", larga, None, scoperta, detrazione=True))
+                    elenco.append(_riga(f"{nome}, a detrarre {v.id}", larga, None, scoperta, da=("vano", x.id, v.id), detrazione=True))
                     if par.riquadrature:
-                        elenco.append(_riga(f"{nome}, riquadratura {v.id}", larga + 2 * scoperta, s / 2))
+                        elenco.append(_riga(f"{nome}, riquadratura {v.id}", larga + 2 * scoperta, s / 2, da=("riquadratura", x.id, v.id)))
 
     def muri(tipo: str, sottili: bool, a_superficie: bool = False) -> list[dict[str, Any]]:
         righe = []
         for e in l.elementi:
             if e.tipo == tipo and (e.spessore <= par.muro_sottile + 0.005) == sottili:
                 nome = f"{e.piano} – {e.id}" if np > 1 and e.piano else e.id
-                righe.append(_riga(f"{nome}, spessore {e.spessore * 100:.0f} cm", e.lunghezza, None if sottili or a_superficie else e.spessore, par.altezza))
+                righe.append(_riga(f"{nome}, spessore {e.spessore * 100:.0f} cm", e.lunghezza, None if sottili or a_superficie else e.spessore, par.altezza, da=("muro", e.id)))
         return righe
 
     alzata = f"Altezza di {_f(par.altezza)} m per tutti i muri: controlla. Un vano porta interrotto nel disegno non è contato"
@@ -678,6 +685,6 @@ def quantita(l: Lettura, scelte: list[str], par: Parametri, locali: dict[str, di
         if any(i in stanze for i in v.locali):
             gruppo = porte if v.tipo == PORTE else finestre
             gruppo[_f(larga), _f(alta)] = gruppo.get((_f(larga), _f(alta)), 0) + 1
-    aggiungi("porte", [{"descrizione": f"luce {a} × {b}", "parti": str(n)} for (a, b), n in sorted(porte.items())])
-    aggiungi("finestre", [{"descrizione": f"luce {a} × {b}", "parti": str(n), "larghezza": a, "altezza": b} for (a, b), n in sorted(finestre.items())])
+    aggiungi("porte", [{"descrizione": f"luce {a} × {b}", "parti": str(n), "da": ("luce", "", f"{a} × {b}")} for (a, b), n in sorted(porte.items())])
+    aggiungi("finestre", [{"descrizione": f"luce {a} × {b}", "parti": str(n), "larghezza": a, "altezza": b, "da": ("luce", "", f"{a} × {b}")} for (a, b), n in sorted(finestre.items())])
     return out
