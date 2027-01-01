@@ -18,7 +18,7 @@ from common.scadenzario.esistenti import ESISTENTI
 log = logging.getLogger("aura.scadenzario")
 ENTRO = 365  # giorni avanti letti dai moduli: le viste arrivano a 180, il calendario a un anno
 DURATA = 60.0
-NOMI = {"garanzie": "Garanzie", "subappalti": "Subappalti", "finanziamenti": "Finanziamenti", "accesso_atti": "Accesso agli atti", "libere": "Scritte a mano",
+NOMI = {"garanzie": "Garanzie", "subappalti": "Subappalti", "finanziamenti": "Finanziamenti", "accesso_atti": "Accesso agli atti", "esecuzione": "Esecuzione dei lavori", "libere": "Scritte a mano",
         **{k: n for k, (n, _) in ESISTENTI.items()}}  # fmt: skip
 
 

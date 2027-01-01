@@ -9,7 +9,8 @@
    "chi": "Tutti i gruppi con permesso sulla voce «AURA-Home» (predefinito «Mostra»); se un utente non ha nessun'altra voce la vede comunque.",
    "comandi": [
     "Apri un modulo dalle schede «I tuoi moduli»",
-    "Apri una cosa da fare"
+    "Apri una cosa da fare",
+    "Scadenze nel calendario"
    ],
    "stato": "attiva",
    "fonte": "frontend/src/lib/ui/home_page.dart, ui/home_shell.dart",
@@ -943,7 +944,7 @@
    "chiave": "procedimento",
    "etichetta": "Procedimento",
    "icona": "account_tree",
-   "descrizione": "Lo stato di un contratto: quadro economico prima dell'appalto, fasi fatte, saltate e da fare, attività, corrispondenza e protocollo, riepilogo, CRE e collaudo, incarichi collegati ai lavori, revisione dei prezzi.",
+   "descrizione": "Lo stato di un contratto: quadro economico prima dell'appalto, fasi fatte, saltate e da fare, attività, corrispondenza e protocollo, riepilogo, esecuzione dei lavori, CRE e collaudo, fascicolo dell'opera, incarichi collegati ai lavori, revisione dei prezzi.",
    "fonte": "frontend/src/lib/ui/procedimento/procedimento_page.dart",
    "schede": [
     {
@@ -1079,6 +1080,52 @@
      "sottoschede": []
     },
     {
+     "chiave": "esecuzione",
+     "etichetta": "Esecuzione",
+     "permesso": "procedimento.esecuzione",
+     "icona_material": "engineering_outlined",
+     "descrizione": "Dalla consegna all'ultimazione dei lavori: verbali e termini, cronoprogramma, varianti, materiali e criteri ambientali, sicurezza.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Registra un verbale",
+      "Compila in AURA",
+      "Nuovo cronoprogramma",
+      "Nuova modifica",
+      "Aggiungi materiale",
+      "Dati del cantiere"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "verbali",
+       "etichetta": "Verbali e ordini",
+       "descrizione": "Verbali, ordini di servizio e scadenza aggiornata."
+      },
+      {
+       "chiave": "cronoprogramma",
+       "etichetta": "Cronoprogramma",
+       "descrizione": "Attività, Gantt, avanzamento e pagamenti previsti."
+      },
+      {
+       "chiave": "varianti",
+       "etichetta": "Varianti",
+       "descrizione": "Modifiche del contratto, limiti e adempimenti."
+      },
+      {
+       "chiave": "materiali",
+       "etichetta": "Materiali e CAM",
+       "descrizione": "Accettazione dei materiali e criteri ambientali minimi."
+      },
+      {
+       "chiave": "sicurezza",
+       "etichetta": "Sicurezza di cantiere",
+       "descrizione": "Notifica preliminare, imprese e documenti."
+      }
+     ],
+     "fonte": "frontend/src/lib/ui/procedimento/esecuzione/esecuzione.dart"
+    },
+    {
      "chiave": "certificato",
      "etichetta": "CRE e collaudo",
      "permesso": "procedimento.certificato",
@@ -1092,6 +1139,23 @@
      "stato": "attiva",
      "in_arrivo": false,
      "sottoschede": []
+    },
+    {
+     "chiave": "fascicolo",
+     "etichetta": "Fascicolo dell'opera",
+     "permesso": "procedimento.fascicolo",
+     "icona_material": "folder_copy_outlined",
+     "descrizione": "I documenti attesi fase per fase, quelli che mancano e il pacchetto da consegnare.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Prepara un pacchetto",
+      "Abbina un file",
+      "Documenti attesi"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [],
+     "fonte": "frontend/src/lib/ui/procedimento/fascicolo.dart"
     }
    ]
   },

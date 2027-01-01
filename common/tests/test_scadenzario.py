@@ -17,6 +17,9 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 import common.contabilita.modelli  # noqa: F401
 import common.patrimonio.modelli  # noqa: F401
 import common.procedimento.modelli  # noqa: F401
+import common.esecuzione.modelli_materiali  # noqa: F401
+import common.esecuzione.modelli_sicurezza  # noqa: F401
+from common.esecuzione.modelli_verbali import REGISTRATO, Verbale
 import common.trasparenza_sito.modelli  # noqa: F401
 from common import collegamenti
 import common.accesso_atti.modelli  # noqa: F401 (le tabelle di tutte le fonti, prima di create_all)
@@ -129,6 +132,8 @@ class Raccolta(unittest.TestCase):
                     await s.execute(update(Contratto).where(Contratto.id == uno.id).values(stato="esecuzione", data_fine=oggi - timedelta(days=3)))
                     await s.execute(update(Contratto).where(Contratto.id == due.id).values(stato="esecuzione", data_fine=oggi, durata_giorni=100, data_inizio=oggi, data_opzione=oggi + timedelta(days=9)))
                     await s.execute(update(Sede).where(Sede.id == 9).values(in_costruzione=True, fine_lavori_prevista=oggi + timedelta(days=20)))
+                    s.add(Verbale(ente_id=ente.id, contratto_id=due.id, tipo="consegna", modalita="totale", numero=1, data=oggi - timedelta(days=30), oggetto="c", fase="47",
+                                  stato=REGISTRATO))  # fmt: skip
                     await s.commit()
                 async def rotto(*_):
                     raise RuntimeError("modulo in errore")
@@ -137,7 +142,10 @@ class Raccolta(unittest.TestCase):
                 self.assertEqual(r.mancanti, [{"fonte": "affitti", "nome": "Affitti"}])
                 trovate = {(x.fonte, x.titolo, (x.data - oggi).days) for x in r.righe}
                 self.assertLessEqual({("contratti", "Fine del contratto", -3), ("contratti", "Fine del contratto", 100), ("contratti", "Termine per l'opzione", 9),
-                                      ("cantieri", "Fine lavori prevista", 20)}, trovate)  # fmt: skip
+                                      ("cantieri", "Fine lavori prevista", 20)}, trovate)
+                lavori = next(x for x in r.righe if x.fonte == "esecuzione")  # consegna 30 giorni fa, 100 giorni di tempo
+                self.assertEqual(((lavori.data - oggi).days, lavori.contratto_id, lavori.voce, lavori.peso), (70, due.id, "procedimento.esecuzione", "alto"))
+                self.assertIn(f"`{collegamenti.percorso('procedimento', lavori.percorso[0])}`", (RADICE / "progettazione" / "aura_collegamenti.md").read_text(encoding="utf-8"))  # fmt: skip
                 self.assertEqual(len({(x.fonte, x.chiave) for x in r.righe}), len(r.righe))
                 solo = await R.raccogli(sessioni, ente.id, con_dati=False)
                 self.assertEqual((solo.righe, solo.mancanti), ([], []))

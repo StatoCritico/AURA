@@ -437,6 +437,8 @@ _FILE_FACOLTATIVO = frozenset({
     "anticorruzione.importa_procedimenti", "trasparenza.importa_procedimenti", "trasparenza.nuova_analisi", "trasparenza.nuova_estrazione",
     "performance.importa_obiettivi", "contabilita_collegamento.wsdl", "contabilita_prezzari.aggiorna_xpwe", "contabilita_prezzari.esame",
     "contabilita_prezzari.rapporto", "contabilita_prezzari.salva_nuovi",
+    "esecuzione_materiali.carica_documento", "esecuzione_materiali.carica_prova", "esecuzione_sicurezza.carica_documento_cantiere",
+    "esecuzione_sicurezza.carica_documento_impresa",
 })  # fmt: skip
 _serratura = threading.Lock()
 

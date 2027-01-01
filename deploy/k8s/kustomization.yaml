@@ -166,6 +166,12 @@ configMapGenerator:
       - sql/0247_accesso_atti.sql
       - sql/0248_redazione.sql
       - sql/0249_controllo_firma.sql
+      - sql/0260_verbali_esecuzione.sql
+      - sql/0262_cronoprogramma.sql
+      - sql/0264_esecuzione_varianti.sql
+      - sql/0265_fascicolo_opera.sql
+      - sql/0266_esecuzione_materiali.sql
+      - sql/0267_esecuzione_sicurezza.sql
       - sql/0274_computi_classificazioni.sql
     options:
       disableNameSuffixHash: true   # cambiare lo schema non riavvia MySQL

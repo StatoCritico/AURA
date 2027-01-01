@@ -1,7 +1,7 @@
 # Operazioni per le macro
 
 Scritto da `python3 api/src/macro_catalogo.py --scrivi`: non modificarlo a mano.
-1302 operazioni. `*` = campo obbligatorio; «altri» = la rotta accetta campi che l'analisi non conosce.
+1386 operazioni. `*` = campo obbligatorio; «altri» = la rotta accetta campi che l'analisi non conosce.
 
 Classi: **libera**; **conferma** (il motore chiede sempre); **a_mano** (la macro non la esegue: `apri` e `istruzione`). Un'operazione libera con
 `conferma`, `forza`, `sostituisci`, `elimina` o `modalita: "applica"` chiede conferma.
@@ -1047,6 +1047,14 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
 - **bozze.espandi** `POST /api/v1/bozze/espandi` [libera] Riscrive appunti sintetici in linguaggio amministrativo (LLM).
   - corpo: sezione* (testo), appunti* (testo), oggetto (testo)
   - permesso: ruolo REDATTORE, atti.miei_atti:usa se scrive
+## calendario
+
+- **calendario.categorie** `GET /api/v1/calendario` [libera] Che cosa si può mettere nel file. Una categoria che l'utente non vede non compare.
+  - parametri: dal, al, miei, contratto_id
+  - permesso: home:mostra
+- **calendario.scarica** `GET /api/v1/calendario/scadenze.ics` [libera]
+  - parametri: categorie, promemoria, dal, al, miei, contratto_id
+  - permesso: home:mostra
 ## catalogo
 
 - **catalogo.catalogo** `GET /api/v1/anticorruzione/catalogo` [libera] Le voci del catalogo (per tipo e codice), con quanti elementi le usano.
@@ -2259,6 +2267,244 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
 - **ente.reimposta_password** `PUT /api/v1/ente/utenti/<utente_id>/password` [a_mano]
   - corpo: password* (testo)
   - permesso: ruolo ADMIN
+## esecuzione_cronoprogramma
+
+- **esecuzione_cronoprogramma.anteprima_spostamento** `GET /api/v1/esecuzione/cronoprogramma/versioni/<versione_id>/spostamento` [libera] Che cosa cambia spostando le attività non finite. Senza `giorni`: quelli di sospensione e proroga che la versione non comprende ancora.
+  - parametri: giorni
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **esecuzione_cronoprogramma.carica_documento** `POST /api/v1/esecuzione/cronoprogramma/versioni/<versione_id>/documento` [libera] Il cronoprogramma ricevuto o firmato (`file`), salvato nella cartella 48_Esecuzione del contratto. Uno nuovo si aggiunge senza cancellare il precedente.
+  - file: file*
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_cronoprogramma.computi** `GET /api/v1/esecuzione/cronoprogramma/<int:contratto_id>/computi` [libera] File di computo o di variante e computi in preparazione del contratto, con il ribasso scritto nel modulo di affidamento, se c'è. Il totale solo a chi vede Computi e SAL.
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **esecuzione_cronoprogramma.dal_computo** `POST /api/v1/esecuzione/cronoprogramma/versioni/<versione_id>/computo` [libera] Un'attività per ogni categoria (o capitolo) del computo, con l'importo netto; le durate le scrive l'utente. Senza `conferma` è un'anteprima.
+  - corpo: versione* (intero), origine* (file|bozza), id* (testo), per (categorie|capitoli), ribasso (testo o intero o numero), conferma (si_no)
+  - permesso: secondo i dati:usa, procedimento:usa, contabilita.computi:mostra
+- **esecuzione_cronoprogramma.documento** `GET /api/v1/esecuzione/cronoprogramma/versioni/<versione_id>/documento` [libera] Il documento caricato: un PDF si apre con «Mostra», gli altri formati si scaricano con «Usa».
+  - permesso: secondo i dati:mostra, procedimento:mostra, procedimento.esecuzione:usa
+- **esecuzione_cronoprogramma.economia** `GET /api/v1/esecuzione/cronoprogramma/versioni/<versione_id>/economia` [libera] Curva degli importi previsti, SAL registrati, scostamento all'ultimo SAL e pagamenti per mese e per anno. `giorni` fra la fine del mese dei lavori e il pagamento, `iva` e `anticipazione` in percentuale.
+  - parametri: giorni, iva, anticipazione
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **esecuzione_cronoprogramma.elenco** `GET /api/v1/esecuzione/cronoprogramma/<int:contratto_id>` [libera] Le versioni del cronoprogramma di un contratto, dalla più recente, con i termini e l'identificativo di quella vigente.
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **esecuzione_cronoprogramma.elimina_attivita** `DELETE /api/v1/esecuzione/cronoprogramma/attivita/<attivita_id>` [conferma] Toglie l'attività, ciò che contiene e i legami delle altre con lei. `versione` nell'indirizzo.
+  - parametri: versione
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_cronoprogramma.elimina_versione** `DELETE /api/v1/esecuzione/cronoprogramma/versioni/<versione_id>` [conferma] Toglie una versione in preparazione o vigente. Una versione superata non si tocca, e non torna vigente da sola.
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_cronoprogramma.esporta** `GET /api/v1/esecuzione/cronoprogramma/versioni/<versione_id>/esporta` [libera] Il cronoprogramma da scaricare. `formato`: pdf (diagramma di Gantt, `foglio` a3 o a4), xml (MS Project), xlsx, ods o csv (stesse colonne del modello).
+  - parametri: formato, foglio
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_cronoprogramma.importa** `POST /api/v1/esecuzione/cronoprogramma/<int:contratto_id>/importa` [libera] Un file (`file`): anteprima con attività, avvisi ed errori. Con `conferma=1` crea una versione nuova. Campi: `nome`, `tipo`, `inizio`, `vigente`.
+  - modulo: tipo, inizio, nome, conferma, vigente
+  - file: file*
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_cronoprogramma.leggi_versione** `GET /api/v1/esecuzione/cronoprogramma/versioni/<versione_id>` [libera] Una versione con tutte le attività, le date calcolate, gli avvisi e i termini del contratto.
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **esecuzione_cronoprogramma.modello** `GET /api/v1/esecuzione/cronoprogramma/modello` [libera] Il foglio da compilare, con cinque righe di esempio.
+  - parametri: formato
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_cronoprogramma.modifica_attivita** `PUT /api/v1/esecuzione/cronoprogramma/attivita/<attivita_id>` [libera] Cambia i campi mandati e rifà le date di tutto il cronoprogramma.
+  - corpo: versione* (intero), codice (testo), nome (testo), inizio (data), fine (data), durata (intero), importo (testo o intero o numero), avanzamento (testo o intero o numero), predecessori (testo), cardine (si_no), fissa (si_no)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_cronoprogramma.modifica_versione** `PUT /api/v1/esecuzione/cronoprogramma/versioni/<versione_id>` [libera] Dati della versione. Cambiando l'inizio si spostano le attività che non hanno una data propria.
+  - corpo: versione* (intero), nome (testo), tipo (progetto|contrattuale|aggiornato), inizio (data), data (data), atto (testo), giorni_termini (intero), note (testo)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_cronoprogramma.nuova_attivita** `POST /api/v1/esecuzione/cronoprogramma/versioni/<versione_id>/attivita` [libera] Attività nuova: dopo un'altra (`dopo_id`), dentro un gruppo (`padre_id`) o in fondo.
+  - corpo: versione* (intero), codice (testo), nome (testo), inizio (data), fine (data), durata (intero), importo (testo o intero o numero), avanzamento (testo o intero o numero), predecessori (testo), cardine (si_no), fissa (si_no), dopo_id (testo), padre_id (testo)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_cronoprogramma.nuova_versione** `POST /api/v1/esecuzione/cronoprogramma/<int:contratto_id>/versioni` [libera] Versione nuova: vuota, dalla data di inizio, o copia di un'altra dello stesso contratto.
+  - corpo: nome (testo), tipo (progetto|contrattuale|aggiornato), inizio (data), data (data), atto (testo), da (testo), vigente (si_no)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_cronoprogramma.rendi_vigente** `POST /api/v1/esecuzione/cronoprogramma/versioni/<versione_id>/vigente` [conferma] La versione diventa quella vigente; la vigente di prima diventa superata e non si modifica più.
+  - corpo: versione* (intero)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_cronoprogramma.sposta_attivita** `POST /api/v1/esecuzione/cronoprogramma/attivita/<attivita_id>/sposta` [libera] Su, giù, dentro il gruppo dell'attività che sta sopra, fuori dal suo gruppo; ciò che contiene la segue.
+  - corpo: versione* (intero), verso* (su|giu|dentro|fuori)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_cronoprogramma.sposta_dopo_sospensione** `POST /api/v1/esecuzione/cronoprogramma/versioni/<versione_id>/spostamento` [libera] Crea una versione aggiornata, in preparazione, con le attività non finite spostate: quella di partenza non cambia.
+  - corpo: giorni* (intero), nome (testo), atto (testo)
+  - permesso: secondo i dati:usa, procedimento:usa
+## esecuzione_materiali
+
+- **esecuzione_materiali.cam** `GET /api/v1/esecuzione/materiali/<int:contratto_id>/cam` [libera]
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **esecuzione_materiali.carica_documento** `POST /api/v1/esecuzione/materiali/<int:contratto_id>/registro/<materiale_id>/documenti` [libera] Carica o registra un documento del materiale.
+  - modulo: tipo* (testo), nome (testo), numero (testo), data (data), scadenza (data), testo (testo), note (testo)
+  - file: file
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_materiali.carica_prova** `POST /api/v1/esecuzione/materiali/<int:contratto_id>/cam/criteri/<codice>/documenti` [libera] Carica un documento di prova per un criterio (il collegamento si fa salvando il criterio).
+  - modulo: tipo* (testo), nome (testo), numero (testo), data (data), scadenza (data), testo (testo), note (testo)
+  - file: file
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_materiali.elimina_documento** `DELETE /api/v1/esecuzione/materiali/<int:contratto_id>/documenti/<documento_id>` [conferma]
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_materiali.elimina_materiale** `DELETE /api/v1/esecuzione/materiali/<int:contratto_id>/registro/<materiale_id>` [conferma]
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_materiali.esporta_cam** `GET /api/v1/esecuzione/materiali/<int:contratto_id>/cam/esporta` [libera] La tabella di verifica dei CAM da scaricare.
+  - parametri: formato
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_materiali.file_documento** `GET /api/v1/esecuzione/materiali/<int:contratto_id>/documenti/<documento_id>/file` [libera]
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **esecuzione_materiali.modifica_documento** `PUT /api/v1/esecuzione/materiali/<int:contratto_id>/documenti/<documento_id>` [conferma] Corregge i dati di un documento, per esempio la scadenza.
+  - corpo: tipo* (testo), nome* (testo), numero (testo), data (data), scadenza (data), testo (testo), note (testo), versione* (intero), esito (idoneo|da_integrare), esito_il (data), esito_da (testo)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_materiali.modifica_materiale** `PUT /api/v1/esecuzione/materiali/<int:contratto_id>/registro/<materiale_id>` [conferma] Modifica un materiale o scrive la decisione sull'accettazione.
+  - corpo: nome* (testo), fornitore (testo), marca_modello (testo), voce (oggetto {tipo*, id*, numero*}), togli_voce (si_no), richiesta_il (data), esito (in_esame|accettato|accettato_prescrizioni|rifiutato), motivo (testo), deciso_da (testo), deciso_il (data), documenti_richiesti (elenco di testo), posa_dove (testo), posa_il (data), note (testo), versione* (intero)
+  - permesso: secondo i dati:usa, procedimento:usa, contabilita.computi:mostra
+- **esecuzione_materiali.nuovo_materiale** `POST /api/v1/esecuzione/materiali/<int:contratto_id>/registro` [libera] Aggiunge un materiale al registro.
+  - corpo: nome* (testo), fornitore (testo), marca_modello (testo), voce (oggetto {tipo*, id*, numero*}), togli_voce (si_no), richiesta_il (data), esito (in_esame|accettato|accettato_prescrizioni|rifiutato), motivo (testo), deciso_da (testo), deciso_il (data), documenti_richiesti (elenco di testo), posa_dove (testo), posa_il (data), note (testo)
+  - permesso: secondo i dati:usa, procedimento:usa, contabilita.computi:mostra
+- **esecuzione_materiali.registro** `GET /api/v1/esecuzione/materiali/<int:contratto_id>` [libera]
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **esecuzione_materiali.scegli_edizione** `PUT /api/v1/esecuzione/materiali/<int:contratto_id>/cam/edizione` [conferma] Fissa l'edizione dei CAM del contratto. Cambiarla vuole il motivo; le verifiche fatte con l'altra restano.
+  - corpo: edizione* (testo), motivo (testo), versione (intero)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_materiali.verifica_criterio** `PUT /api/v1/esecuzione/materiali/<int:contratto_id>/cam/criteri/<codice>` [conferma] Scrive se il criterio si applica, se è verificato e con quale prova.
+  - corpo: applicabile (si_no), motivo (testo), verificato (si_no), prova (testo), prova_documento_id (testo), versione (intero)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_materiali.voci** `GET /api/v1/esecuzione/materiali/<int:contratto_id>/voci` [libera]
+  - parametri: q
+  - permesso: secondo i dati:mostra, procedimento:mostra, contabilita.computi:mostra
+## esecuzione_sicurezza
+
+- **esecuzione_sicurezza.carica_documento_cantiere** `POST /api/v1/esecuzione/sicurezza/<int:contratto_id>/documenti` [libera] Registra PSC, aggiornamento, verbale del CSE o copia della notifica: con il file, o con il testo del verbale.
+  - modulo: tipo* (testo), nome (testo), numero (testo), data (data), scadenza (data), testo (testo), note (testo)
+  - file: file
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_sicurezza.carica_documento_impresa** `POST /api/v1/esecuzione/sicurezza/<int:contratto_id>/imprese/<impresa_id>/documenti` [libera] Carica o registra un documento dell'impresa. Per il DURC, senza scadenza si contano i giorni di validità dalla data.
+  - modulo: tipo* (testo), nome (testo), numero (testo), data (data), scadenza (data), testo (testo), note (testo)
+  - file: file
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_sicurezza.cerca_operatori** `GET /api/v1/esecuzione/sicurezza/<int:contratto_id>/operatori` [libera] Operatori economici dell'archivio, per nome o partita IVA.
+  - parametri: q
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **esecuzione_sicurezza.documento_notifica** `GET /api/v1/esecuzione/sicurezza/<int:contratto_id>/notifica` [libera] La notifica preliminare con i dati che AURA conosce; il resto resta da scrivere.
+  - parametri: formato
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_sicurezza.elimina_documento** `DELETE /api/v1/esecuzione/sicurezza/<int:contratto_id>/documenti/<documento_id>` [conferma]
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_sicurezza.elimina_impresa** `DELETE /api/v1/esecuzione/sicurezza/<int:contratto_id>/imprese/<impresa_id>` [conferma]
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_sicurezza.file_documento** `GET /api/v1/esecuzione/sicurezza/<int:contratto_id>/documenti/<documento_id>/file` [libera]
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **esecuzione_sicurezza.modifica_documento** `PUT /api/v1/esecuzione/sicurezza/<int:contratto_id>/documenti/<documento_id>` [conferma] Corregge i dati di un documento o scrive la verifica del POS da parte del CSE.
+  - corpo: tipo* (testo), nome* (testo), numero (testo), data (data), scadenza (data), testo (testo), note (testo), versione* (intero), esito (idoneo|da_integrare), esito_il (data), esito_da (testo)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_sicurezza.modifica_impresa** `PUT /api/v1/esecuzione/sicurezza/<int:contratto_id>/imprese/<impresa_id>` [libera] Modifica ruolo, periodo e patente a crediti di un'impresa.
+  - corpo: ruolo* (affidataria|esecutrice|subappaltatrice|autonomo), in_cantiere (si_no), lavorazioni (testo), inizio (data), fine (data), patente_numero (testo), patente_punteggio (intero), patente_stato (attiva|sospesa|revocata), patente_controllo_il (data), patente_esenzione (soa_iii|fornitura|intellettuale|estero), note (testo), versione* (intero)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_sicurezza.nuova_impresa** `POST /api/v1/esecuzione/sicurezza/<int:contratto_id>/imprese` [libera] Aggiunge un'impresa o un lavoratore autonomo al cantiere.
+  - corpo: ruolo* (affidataria|esecutrice|subappaltatrice|autonomo), in_cantiere (si_no), lavorazioni (testo), inizio (data), fine (data), patente_numero (testo), patente_punteggio (intero), patente_stato (attiva|sospesa|revocata), patente_controllo_il (data), patente_esenzione (soa_iii|fornitura|intellettuale|estero), note (testo), operatore_id* (intero)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_sicurezza.salva_cantiere** `PUT /api/v1/esecuzione/sicurezza/<int:contratto_id>/cantiere` [libera] Salva i dati del cantiere per le regole e per la notifica preliminare.
+  - corpo: versione (intero), imprese_previste (intero), autonomi_previsti (intero), uomini_giorno (intero), lavoratori_max (intero), indirizzo (testo), natura_opera (testo), inizio (data), durata_giorni (intero), soggetti (oggetto), notifica_inviata_il (data)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_sicurezza.sicurezza** `GET /api/v1/esecuzione/sicurezza/<int:contratto_id>` [libera]
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **esecuzione_sicurezza.stampa_verbale** `GET /api/v1/esecuzione/sicurezza/<int:contratto_id>/documenti/<documento_id>/stampa` [libera] Il verbale del CSE scritto in AURA, da firmare fuori: poi si carica la copia firmata.
+  - parametri: formato
+  - permesso: secondo i dati:usa, procedimento:usa
+## esecuzione_varianti
+
+- **esecuzione_varianti.carica** `POST /api/v1/esecuzione/varianti/<int:contratto_id>/modifiche/<modifica_id>/file` [libera] Il file (perizia, atto firmato) va nella cartella della fase e si collega alla modifica. Non sovrascrive mai.
+  - file: file*
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_varianti.documento** `GET /api/v1/esecuzione/varianti/<int:contratto_id>/modifiche/<modifica_id>/documento/<nome>` [libera] `scheda`: riepilogo della modifica con le verifiche; `raffronto`: quadro di raffronto fra i due computi collegati.
+  - parametri: formato
+  - permesso: secondo i dati:usa, procedimento:usa, contabilita.computi:mostra
+- **esecuzione_varianti.elimina** `DELETE /api/v1/esecuzione/varianti/<int:contratto_id>/modifiche/<modifica_id>` [conferma] Toglie una modifica dal registro: file, atti e dati di Contabilità restano.
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_varianti.leggi** `GET /api/v1/esecuzione/varianti/<int:contratto_id>/modifiche/<modifica_id>` [libera] Una modifica con le verifiche e gli atti collegati.
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **esecuzione_varianti.modifica** `PUT /api/v1/esecuzione/varianti/<int:contratto_id>/modifiche/<modifica_id>` [conferma] Sostituisce tutti i campi. 409 se nel frattempo un altro ha salvato.
+  - corpo: numero (intero), tipo* (opzione|supplementare|imprevista|contraente|sotto_soglia|non_sostanziale|quinto|rinegoziazione), titolo* (testo), motivo (testo), stato (istruttoria|approvata|respinta|sottoscritta), in_piu (numero o testo), in_meno (numero o testo), ribasso (numero o testo), giorni (intero), prevista_in_gara (si_no), errore_progetto (si_no), data_proposta (data), data_approvazione (data), data_sottoscrizione (data), data_pubblicazione (data), data_anac (data), data_anac_documenti (data), prima_tipo (file|bozza), prima_id (testo), dopo_tipo (file|bozza), dopo_id (testo), quadro_id (testo), atti (elenco di oggetto {tipo*, id, percorso}), nuovi_prezzi (elenco di intero), note (testo), versione* (intero)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_varianti.nuova** `POST /api/v1/esecuzione/varianti/<int:contratto_id>` [libera] Registra una modifica del contratto; senza `numero` prende il prossimo.
+  - corpo: numero (intero), tipo* (opzione|supplementare|imprevista|contraente|sotto_soglia|non_sostanziale|quinto|rinegoziazione), titolo* (testo), motivo (testo), stato (istruttoria|approvata|respinta|sottoscritta), in_piu (numero o testo), in_meno (numero o testo), ribasso (numero o testo), giorni (intero), prevista_in_gara (si_no), errore_progetto (si_no), data_proposta (data), data_approvazione (data), data_sottoscrizione (data), data_pubblicazione (data), data_anac (data), data_anac_documenti (data), prima_tipo (file|bozza), prima_id (testo), dopo_tipo (file|bozza), dopo_id (testo), quadro_id (testo), atti (elenco di oggetto {tipo*, id, percorso}), nuovi_prezzi (elenco di intero), note (testo)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_varianti.opzioni** `GET /api/v1/esecuzione/varianti/<int:contratto_id>/opzioni` [libera] Che cosa si può collegare a una modifica: niente si scrive qui.
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **esecuzione_varianti.raffronto** `GET /api/v1/esecuzione/varianti/<int:contratto_id>/raffronto` [libera] `prima_tipo`, `prima_id`, `dopo_tipo`, `dopo_id`, `ribasso`: importi in più e in meno e voci cambiate. Non salva.
+  - parametri: ribasso, prima_tipo, prima_id, dopo_tipo, dopo_id
+  - permesso: secondo i dati:mostra, procedimento:mostra, contabilita.computi:mostra
+- **esecuzione_varianti.registro** `GET /api/v1/esecuzione/varianti/<int:contratto_id>` [libera] Il registro delle modifiche del contratto.
+  - permesso: secondo i dati:mostra, procedimento:mostra
+## esecuzione_verbali
+
+- **esecuzione_verbali.aggiorna** `PUT /api/v1/esecuzione/verbali/<int:contratto_id>/verbali/<verbale_id>` [libera]
+  - corpo: tipo* (consegna|sospensione|ripresa|proroga|ordine_servizio|ultimazione|constatazione|altro), modalita (totale|parziale|urgenza), ordine_id (testo), numero (intero), data* (data), oggetto (testo), testo (testo), motivo (testo), riferimento (testo), giorni (intero), nuovo_termine (data), sospensione_id (testo), firmatari (elenco di oggetto {ruolo, nome*}), giornale_id (testo), versione (intero)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_verbali.annulla** `POST /api/v1/esecuzione/verbali/<int:contratto_id>/verbali/<verbale_id>/annulla` [conferma]
+  - corpo: versione* (intero), motivo (testo)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_verbali.apri_file** `GET /api/v1/esecuzione/verbali/<int:contratto_id>/verbali/<verbale_id>/file` [libera] Il file firmato o, con `quale=documento`, quello compilato da AURA. Con «Mostra» si aprono solo i PDF.
+  - parametri: quale
+  - permesso: secondo i dati:mostra, procedimento:mostra, procedimento.esecuzione:usa
+- **esecuzione_verbali.archivia** `POST /api/v1/esecuzione/verbali/<int:contratto_id>/verbali/<verbale_id>/archivia` [libera] Salva il documento compilato nella cartella della fase, senza sovrascrivere.
+  - corpo: formato (docx|odt|pdf)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_verbali.carica_file** `POST /api/v1/esecuzione/verbali/<int:contratto_id>/verbali/<verbale_id>/file` [libera] Campo `file`: il verbale firmato. Va nella cartella della fase; un file già caricato resta in cartella e il verbale indica il nuovo.
+  - file: file*
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_verbali.componi** `POST /api/v1/esecuzione/verbali/<int:contratto_id>/componi` [libera] Titolo e testo già scritti con i dati del contratto. Quello che manca resta fra [[ ]]. Non salva niente.
+  - corpo: tipo* (consegna|sospensione|ripresa|proroga|ordine_servizio|ultimazione|constatazione|altro), modalita (totale|parziale|urgenza), ordine_id (testo), numero (intero), data* (data), oggetto (testo), testo (testo), motivo (testo), riferimento (testo), giorni (intero), nuovo_termine (data), sospensione_id (testo), firmatari (elenco di oggetto {ruolo, nome*}), giornale_id (testo), versione (intero)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_verbali.crea** `POST /api/v1/esecuzione/verbali/<int:contratto_id>/verbali` [libera]
+  - corpo: tipo* (consegna|sospensione|ripresa|proroga|ordine_servizio|ultimazione|constatazione|altro), modalita (totale|parziale|urgenza), ordine_id (testo), numero (intero), data* (data), oggetto (testo), testo (testo), motivo (testo), riferimento (testo), giorni (intero), nuovo_termine (data), sospensione_id (testo), firmatari (elenco di oggetto {ruolo, nome*}), giornale_id (testo), versione (intero)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_verbali.elenco** `GET /api/v1/esecuzione/verbali/<int:contratto_id>` [libera]
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **esecuzione_verbali.elimina** `DELETE /api/v1/esecuzione/verbali/<int:contratto_id>/verbali/<verbale_id>` [conferma] Solo una bozza: si segna eliminata e il numero torna libero. I file già in cartella restano.
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_verbali.giornale** `GET /api/v1/esecuzione/verbali/<int:contratto_id>/giornale` [libera]
+  - parametri: data
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **esecuzione_verbali.registra** `POST /api/v1/esecuzione/verbali/<int:contratto_id>/verbali/<verbale_id>/registra` [conferma] Da qui il verbale conta nei termini e non si modifica più. Gli avvisi non lo impediscono; i dati senza cui il conto è sbagliato sì.
+  - corpo: versione* (intero), motivo (testo)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_verbali.riporta** `POST /api/v1/esecuzione/verbali/<int:contratto_id>/riporta` [conferma] Scrive nella scheda CRE e collaudo i soli campi scelti, se i valori sono ancora quelli visti dall'utente.
+  - corpo: campi* (elenco di oggetto {campo*, attuale, proposto})
+  - permesso: secondo i dati:usa, procedimento:usa, procedimento.certificato:usa
+- **esecuzione_verbali.ripristina_testo** `DELETE /api/v1/esecuzione/verbali/testi/<chiave>` [conferma]
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_verbali.salva_testo** `PUT /api/v1/esecuzione/verbali/testi/<chiave>` [conferma] Il testo di partenza dell'ente per questo tipo di verbale, con i segnaposto {{campo}}.
+  - corpo: testo* (testo)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_verbali.scarica_documento** `GET /api/v1/esecuzione/verbali/<int:contratto_id>/verbali/<verbale_id>/documento` [libera]
+  - parametri: formato
+  - permesso: secondo i dati:usa, procedimento:usa
+- **esecuzione_verbali.scrivi_durata** `PUT /api/v1/esecuzione/verbali/<int:contratto_id>/durata` [conferma] La durata va nel contratto (Contratti → scheda del contratto, «Durata (giorni)»): qui si scrive solo se manca.
+  - corpo: giorni* (intero)
+  - permesso: secondo i dati:usa, procedimento:usa
+## fascicolo_opera
+
+- **fascicolo_opera.attesi** `GET /api/v1/fascicolo/attesi` [libera] I documenti attesi per fase: quelli di partenza e le scelte dell'ente.
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **fascicolo_opera.firme** `POST /api/v1/fascicolo/<int:contratto_id>/firme` [libera] Legge i file e dice se c'è una firma digitale e di chi. Non dice che è valida.
+  - corpo: percorsi* (elenco di testo)
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **fascicolo_opera.leggi** `GET /api/v1/fascicolo/<int:contratto_id>` [libera] Il fascicolo: `incarichi` = «tutti» o gli id separati da virgole.
+  - parametri: incarichi
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **fascicolo_opera.modifica_atteso** `PUT /api/v1/fascicolo/attesi/<codice>` [conferma] Cambia o spegne un documento atteso, per tutti i contratti dell'ente.
+  - corpo: fase* (testo), nome* (testo), parole (testo), natura (tutti|lavori|altri), obbligo (regola|sempre|casi), attivo (si_no)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **fascicolo_opera.nuovo_atteso** `POST /api/v1/fascicolo/attesi` [conferma] Aggiunge un documento atteso per tutti i contratti dell'ente.
+  - corpo: fase* (testo), nome* (testo), parole (testo), natura (tutti|lavori|altri), obbligo (regola|sempre|casi), attivo (si_no)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **fascicolo_opera.pacchetti** `GET /api/v1/fascicolo/<int:contratto_id>/pacchetti` [libera] I pacchetti preparati per il contratto, dal più recente.
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **fascicolo_opera.pacchetto** `GET /api/v1/fascicolo/<int:contratto_id>/pacchetti/<pacchetto_id>` [libera] Un pacchetto con l'elenco dei file e la loro impronta.
+  - permesso: secondo i dati:mostra, procedimento:mostra
+- **fascicolo_opera.prepara** `POST /api/v1/fascicolo/<int:contratto_id>/pacchetti` [conferma] Lo zip con i file scelti e l'indice (xlsx e HTML). Si scrive su un file temporaneo, si registra e si scarica.
+  - corpo: destinatario* (collaudatore|enti|archivio|altro), descrizione (testo), fasi (elenco di testo), esclusi (elenco di oggetto {contratto_id*, percorso*}), incarichi (elenco di testo)
+  - permesso: secondo i dati:usa, procedimento:usa
+- **fascicolo_opera.ripristina_atteso** `DELETE /api/v1/fascicolo/attesi/<codice>` [conferma] Un documento di partenza torna com'era; uno aggiunto dall'ente si spegne (gli abbinamenti già fatti restano).
+  - permesso: secondo i dati:usa, procedimento:usa
+- **fascicolo_opera.scegli** `PUT /api/v1/fascicolo/<int:contratto_id>/attesi/<codice>` [libera] Sostituisce la scelta sul documento atteso; senza abbinati e senza «non necessario» si torna al riconoscimento automatico.
+  - corpo: non_necessario (si_no), motivo (testo), abbinati (elenco di testo), versione (intero)
+  - permesso: secondo i dati:usa, procedimento:usa
 ## finanziamenti
 
 - **finanziamenti.antincendio** `GET /api/v1/finanziamenti/antincendio` [libera] I finanziamenti di Prev. incendi che si possono portare qui, con i contratti dei loro interventi.

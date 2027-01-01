@@ -11,6 +11,8 @@ import 'attivita.dart';
 import 'certificato.dart';
 import 'collegamenti.dart';
 import 'corrispondenza.dart';
+import 'esecuzione/esecuzione.dart';
+import 'fascicolo.dart';
 import 'fasi.dart';
 import 'prezzi.dart';
 import 'procedimento_api.dart';
@@ -35,7 +37,9 @@ class ProcedimentoPage extends StatefulWidget {
     (Icons.confirmation_number_outlined, 'Protocollo'),
     (Icons.price_change_outlined, 'Revisione prezzi'),
     (Icons.euro_outlined, 'Riepilogo'),
+    (Icons.engineering_outlined, 'Esecuzione'),
     (Icons.verified_outlined, 'CRE e collaudo'),
+    (Icons.folder_copy_outlined, 'Fascicolo dell\'opera'),
   ];
 
   @override
@@ -101,6 +105,8 @@ class _ProcedimentoPageState extends State<ProcedimentoPage> with SingleTickerPr
     return switch (ProcedimentoPage.voci[i].$2) {
       'Fasi' => FasiProcedimento(key: chiave, contrattoId: id),
       'Attività' => AttivitaProcedimento(key: chiave, contrattoId: id),
+      'Esecuzione' => EsecuzioneProcedimento(key: chiave, contrattoId: id),
+      'Fascicolo dell\'opera' => FascicoloProcedimento(key: chiave, contrattoId: id),
       'CRE e collaudo' => CertificatoProcedimento(key: chiave, contrattoId: id, vaiA: _vaiA),
       _ => CollegamentiProcedimento(key: chiave, contrattoId: id, apri: _scegli),
     };

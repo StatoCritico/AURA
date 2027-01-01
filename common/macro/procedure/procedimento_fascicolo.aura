@@ -1,0 +1,131 @@
+# Fascicolo dell'opera (Procedimento → Fascicolo dell'opera): che cosa manca, documenti non necessari, pacchetto da consegnare.
+
+procedura procedimento.fascicolo.manca
+titolo "Quali documenti mancano al fascicolo"
+descrizione "Elenca i documenti mancanti o da verificare, fase per fase, anche degli incarichi collegati."
+pagine procedimento.fascicolo
+permesso mostra
+durata 1
+
+esegui procedimento.contratti come contratti
+se vuoto(contratti)
+  termina "Non ci sono contratti: si registrano in Contratti."
+fine
+scegli contratto "Contratto" da contratti etichetta "{{voce.etichetta}}" obbligatorio aiuto "Si cerca per codice, oggetto o parole"
+chiedi incarichi si_no "Comprendo gli incarichi collegati?" predefinito falso
+imposta quali = ""
+se incarichi
+  imposta quali = "tutti"
+fine
+esegui fascicolo_opera.leggi percorso {contratto_id: contratto.id} parametri {incarichi: quali} come r
+imposta righe = []
+per ogni s in r.sezioni
+  per ogni a in s.avvisi
+    avviso "{{s.titolo}}: {{a}}"
+  fine
+  per ogni f in s.fasi
+    per ogni a in f.attesi
+      se a.stato = "mancante" o a.stato = "da_verificare"
+        imposta righe = righe + [{contratto: s.titolo, fase: f.cartella, documento: a.nome, stato: a.stato_nome, perche: a.perche}]
+      fine
+    fine
+  fine
+fine
+apri "procedimento.fascicolo"
+se vuoto(righe)
+  termina "Il fascicolo ha tutti i documenti attesi."
+fine
+tabella righe titolo "Mancanti o da verificare" colonne {"Contratto": "contratto", "Fase": "fase", "Documento": "documento", "Stato": "stato", "Perché": "perche"}
+mostra "{{lunghezza(filtra(righe, "stato", "Mancante"))}} documenti mancanti, {{lunghezza(filtra(righe, "stato", "Da verificare"))}} da verificare."
+
+
+procedura procedimento.fascicolo.sistema
+titolo "Sistema i documenti che mancano"
+descrizione "Passa uno per uno i documenti mancanti, e a scelta quelli da verificare: abbini il file giusto o scrivi perché non serve."
+pagine procedimento.fascicolo
+permesso usa
+durata 5
+
+esegui procedimento.contratti come contratti
+se vuoto(contratti)
+  termina "Non ci sono contratti: si registrano in Contratti."
+fine
+imposta miei = filtra(contratti, "modificabile", vero)
+se vuoto(miei)
+  termina "Puoi cambiare solo i tuoi contratti, e non ne hai."
+fine
+scegli contratto "Contratto" da miei etichetta "{{voce.etichetta}}" obbligatorio aiuto "Si cerca per codice, oggetto o parole"
+esegui fascicolo_opera.leggi percorso {contratto_id: contratto.id} come r
+imposta s = r.sezioni[0]
+imposta file = []
+per ogni f in s.fasi
+  imposta file = file + f.file
+fine
+chiedi anche_dubbi si_no "Passo anche i documenti da verificare, oltre a quelli mancanti?" predefinito falso
+imposta fatti = 0
+per ogni f in s.fasi
+  per ogni a in f.attesi
+    se a.stato = "mancante" o (anche_dubbi e a.stato = "da_verificare")
+      mostra "{{f.cartella}} – {{a.nome}}: {{a.perche}}"
+      scegli esito "Che cosa faccio?" da [{codice: "dopo", nome: "Lo lascio così"}, {codice: "file", nome: "Abbino un file"}, {codice: "no", nome: "Non è necessario"}, {codice: "basta", nome: "Mi fermo qui"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "dopo"
+      se esito = "basta"
+        apri "procedimento.fascicolo"
+        termina "{{fatti}} documenti sistemati."
+      fine
+      se esito = "no"
+        chiedi motivo testo "Perché non serve?" obbligatorio massimo 1000
+        esegui fascicolo_opera.scegli percorso {contratto_id: contratto.id, codice: a.codice} corpo {non_necessario: vero, motivo: motivo, versione: a.versione}
+        imposta fatti = fatti + 1
+      fine
+      se esito = "file" e vuoto(file)
+        avviso "Nella cartella del contratto non ci sono file."
+      fine
+      se esito = "file" e non vuoto(file)
+        scegli scelti "Quali file?" da file valore "percorso" etichetta "{{voce.percorso}}" multiplo obbligatorio
+        esegui fascicolo_opera.scegli percorso {contratto_id: contratto.id, codice: a.codice} corpo {abbinati: scelti, versione: a.versione}
+        imposta fatti = fatti + 1
+      fine
+    fine
+  fine
+fine
+apri "procedimento.fascicolo"
+mostra "{{fatti}} documenti sistemati."
+
+
+procedura procedimento.fascicolo.pacchetto
+titolo "Prepara il pacchetto per il collaudatore o un ente"
+descrizione "Mette in uno zip i documenti delle fasi scelte, con l'indice, e lo registra. Non invia niente."
+pagine procedimento.fascicolo
+permesso usa
+durata 2
+
+esegui procedimento.contratti come contratti
+se vuoto(contratti)
+  termina "Non ci sono contratti: si registrano in Contratti."
+fine
+imposta miei = filtra(contratti, "modificabile", vero)
+se vuoto(miei)
+  termina "Puoi cambiare solo i tuoi contratti, e non ne hai."
+fine
+scegli contratto "Contratto" da miei etichetta "{{voce.etichetta}}" obbligatorio aiuto "Si cerca per codice, oggetto o parole"
+esegui fascicolo_opera.leggi percorso {contratto_id: contratto.id} come r
+scegli destinatario "Per chi è?" da r.destinatari etichetta "{{voce.nome}}" obbligatorio
+imposta fasi = []
+imposta proposte = []
+per ogni f in r.sezioni[0].fasi
+  se non vuoto(f.file)
+    imposta fasi = fasi + [f]
+    se vuoto(destinatario.fasi) o f.codice in destinatario.fasi
+      imposta proposte = proposte + [f]
+    fine
+  fine
+fine
+se vuoto(fasi)
+  termina "Nella cartella del contratto non ci sono documenti."
+fine
+scegli scelte "Quali fasi?" da fasi etichetta "{{voce.cartella}} ({{lunghezza(voce.file)}} file)" multiplo obbligatorio predefinito proposte
+chiedi descrizione testo "Descrizione" massimo 255 aiuto "Facoltativa: resta nel registro dei pacchetti"
+esegui fascicolo_opera.prepara percorso {contratto_id: contratto.id} corpo {destinatario: destinatario.codice, descrizione: descrizione, fasi: estrai(scelte, "codice")} come pacchetto
+scarica pacchetto
+apri "procedimento.fascicolo"
+mostra "Pacchetto pronto e registrato. Controlla i dati personali prima di consegnarlo: AURA non lo invia."

@@ -9,3 +9,13 @@ sottopagine:
     file: procedimento/prezzi.dart
   - pagina: "procedimento.revisione#Quale si applica"
     file: procedimento/prezzi.dart
+  - pagina: "procedimento.esecuzione#Verbali e ordini"
+    file: procedimento/esecuzione/esecuzione.dart
+  - pagina: "procedimento.esecuzione#Cronoprogramma"
+    file: procedimento/esecuzione/esecuzione.dart
+  - pagina: "procedimento.esecuzione#Varianti"
+    file: procedimento/esecuzione/esecuzione.dart
+  - pagina: "procedimento.esecuzione#Materiali e CAM"
+    file: procedimento/esecuzione/materiali.dart
+  - pagina: "procedimento.esecuzione#Sicurezza di cantiere"
+    file: procedimento/esecuzione/sicurezza.dart

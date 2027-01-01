@@ -33,8 +33,14 @@ from common.contabilita import modelli as cm
 from common.contratti.modelli import OrdineLavoro
 from common.dati_ente import modelli as nb
 from common.dati_ente.db import colonne_tabella
+from common.esecuzione import modelli_cronoprogramma as ec
+from common.esecuzione import modelli_materiali as em
+from common.esecuzione import modelli_sicurezza as es
+from common.esecuzione import modelli_verbali as ev
+from common.esecuzione.varianti_modelli import Variante
 from common.patrimonio import modelli as pm
 from common.patrimonio import tabelle
+from common.procedimento import fascicolo_modelli as fom
 from common.procedimento import modelli as prm
 from common.trasparenza_sito import modelli as tm
 
@@ -66,6 +72,7 @@ class Voce:
 
 _BASE = ("prevenzione_incendi", "manutenzione", "energia", "affitti")
 _CONTRATTI = ("contratti.contratti",)
+_ESECUZIONE = ("procedimento.esecuzione",)
 _RIEPILOGO = ("contabilita.riepilogo", "procedimento.riepilogo")
 
 CATALOGO: dict[str, Voce] = {
@@ -96,6 +103,26 @@ CATALOGO: dict[str, Voce] = {
     "quadri_voci": Voce(cm.VoceQuadro, "Voci dei quadri economici", ("procedimento.quadro", *_RIEPILOGO),
                         padre=("quadro_id", "quadri_economici")),
     "procedimento_voci": Voce(prm.ProcedimentoVoce, "Varianti, opzioni, SAL e pagamenti del procedimento", _RIEPILOGO),
+    "esec_verbali": Voce(ev.Verbale, "Verbali e ordini di servizio", ("procedimento.esecuzione",), "contano solo quelli con stato «registrato»; "
+                         "la scadenza dei lavori la calcola la pagina, non la tabella",
+                         solo=("contratto_id", "ordine_id", "tipo", "modalita", "numero", "data", "oggetto", "motivo", "riferimento", "giorni", "nuovo_termine", "stato",
+                               "motivo_annullamento")),
+    "esec_cronoprogrammi": Voce(ec.Cronoprogramma, "Cronoprogrammi dei lavori", ("procedimento.esecuzione",), "versioni per contratto; stato: vigente, superato, preparazione",
+                                solo=("contratto_id", "numero", "nome", "tipo", "stato", "inizio", "data", "atto", "note")),
+    "esec_attivita": Voce(ec.AttivitaCronoprogramma, "Attività dei cronoprogrammi", ("procedimento.esecuzione",),
+                          "date calcolate; critica = senza margine; un gruppo ha già la somma delle sue attività: per i totali solo le righe con padre_id vuoto",
+                          padre=("cronoprogramma_id", "esec_cronoprogrammi"),
+                          solo=("cronoprogramma_id", "padre_id", "codice", "nome", "inizio", "fine", "durata", "importo", "avanzamento", "margine", "critica", "cardine")),
+    "esec_varianti": Voce(Variante, "Modifiche e varianti dei contratti", ("procedimento.esecuzione",), "importi netti in_piu e in_meno; "
+                          "gli importi del contratto sono in contratti, non sommarli",
+                          nascoste=("prima_tipo", "prima_id", "dopo_tipo", "dopo_id", "quadro_id", "atti", "nuovi_prezzi", "versione")),
+    "fascicolo_pacchetti": Voce(fom.PacchettoFascicolo, "Pacchetti del fascicolo dell'opera", ("procedimento.fascicolo",), "chi, quando e per chi; i file no",
+                                nascoste=("contenuto", "nome_file")),
+    "esec_materiali": Voce(em.Materiale, "Materiali del cantiere", _ESECUZIONE, "accettazione e posa", nascoste=("versione", "voce_fonte")),
+    "esec_cam_verifiche": Voce(em.CamVerifica, "Verifica dei CAM", _ESECUZIONE, "un criterio ambientale per riga; applicabile vuoto = da decidere", nascoste=("versione",)),
+    "esec_imprese": Voce(es.Impresa, "Imprese del cantiere", _ESECUZIONE, "ruolo, periodo, patente a crediti; operatore_id = operatori", nascoste=("versione",)),
+    "esec_documentazione": Voce(em.Documento, "Documenti di materiali, imprese e cantiere", _ESECUZIONE, "tipo (durc, pos, itp, dop...), scadenza; oggetto_id = materiale o impresa",
+                                nascoste=("versione", "percorso", "sha256", "testo")),
     "tr_obblighi": Voce(tm.Obbligo, "Obblighi di trasparenza", ("trasparenza.obblighi",)),
     # BIM: gli elementi non sono righe del database, li leggono gli strumenti bim_ (api/src/strumenti_chat_bim.py)
     "bim_modelli": Voce(bm.BimModello, "Modelli BIM", ("bim.modelli",), "titolo, sede, disciplina, fase"),

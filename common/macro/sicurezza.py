@@ -125,6 +125,14 @@ LIBERE_PER_AREA: dict[str, str] = {
     "finanziamenti": "assegna_fonte",
     "incentivi": "crea_fondi",
     "garanzie": "documento nuovo_esame ripeti_esame",  # l'aggiunta al registro (registra_esame) chiede sempre conferma
+    "esecuzione_cronoprogramma": "carica_documento dal_computo importa modifica_attivita modifica_versione nuova_attivita nuova_versione sposta_attivita "
+                                 "sposta_dopo_sospensione",
+    # cambiare una modifica del contratto (stato, importi) e preparare un pacchetto da consegnare restano con la conferma
+    "esecuzione_varianti": "carica nuova",
+    "fascicolo_opera": "firme scegli",
+    # la decisione sui materiali, la verifica dei CAM e quella del POS restano con la conferma
+    "esecuzione_materiali": "carica_documento carica_prova nuovo_materiale",
+    "esecuzione_sicurezza": "carica_documento_cantiere carica_documento_impresa modifica_impresa nuova_impresa salva_cantiere",
     "manutenzione": "adempimento_crea_riga cambia_legami_inail carica collega modifica nuovi_contratto nuovi_crea nuovi_proposta",
     "manutenzione_legionella": "importa leggi registro_importa",
     "monitoraggio": "avvisi_letti avviso_letto novita_correggi preferenze_salva tema_controlla tema_crea tema_iscriviti "
@@ -138,6 +146,7 @@ LIBERE_PER_AREA: dict[str, str] = {
                    "crea_piao crea_proposta importa_obiettivi",
     "prevenzione_documento": "nuova",
     "prevenzione_strategia": "importa",
+    "esecuzione_verbali": "aggiorna archivia carica_file componi crea",
     "procedimento": "collega crea_cartella nuova_voce salva_certificato scegli_fase",
     "procedimento_prezzi": "calcola importa_indici importo leggi_file modifica nuovo scrivi_indice",
     "protocollo": "prova",

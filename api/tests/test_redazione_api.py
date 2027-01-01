@@ -101,6 +101,12 @@ class Api(unittest.TestCase):
                                       f"data_fine='{FINE.isoformat()}', iva_percentuale=22 WHERE id=1"))
                 await db.execute(text("UPDATE contratti SET importo=90000, data_avvio_procedura='2022-02-01', codice_appalti_id=NULL WHERE id=4"))
                 db.add(ProcedimentoVoce(ente_id=ente.id, contratto_id="1", tipo="variante", data=date(2025, 9, 1), numero="1", descrizione="Prima variante", importo=35000))
+                from common.esecuzione.varianti_modelli import Variante
+
+                # il registro delle modifiche: la n. 1 è la stessa scritta a mano, la n. 2 è nuova, la n. 3 è ancora in istruttoria
+                db.add_all([Variante(ente_id=ente.id, contratto_id=1, numero=1, tipo="imprevista", titolo="Prima variante", stato="approvata", in_piu=35000, data_approvazione=date(2025, 9, 1)),
+                            Variante(ente_id=ente.id, contratto_id=1, numero=2, tipo="supplementare", titolo="Opere di finitura", stato="sottoscritta", in_piu=5000, in_meno=1000, data_sottoscrizione=date(2025, 10, 1)),
+                            Variante(ente_id=ente.id, contratto_id=1, numero=3, tipo="supplementare", titolo="Ancora da decidere", stato="istruttoria", in_piu=9000)])  # fmt: skip
                 q = QuadroEconomico(ente_id=ente.id, contratto_id=1, nome="Affidamento", tipo="lavori", fase="affidamento", vigente=True)
                 db.add(q)
                 await db.flush()
@@ -168,8 +174,9 @@ class Api(unittest.TestCase):
         self.assertIn("98.765,43", [x["testo"] for x in tempi["avvisi"]])
         self.assertTrue(any(x["tipo"] == "sentenza" for x in tempi["avvisi"]))
         self.assertIn("40 giorni oltre", str(self.sezione(r, "criticita")["tabelle"]))
-        self.assertIn("Prima variante", str(self.sezione(r, "modifiche")["tabelle"]))
-        self.assertIn("435.000,00", str(self.llm.prompt))  # importo aggiornato, calcolato da AURA
+        modifiche = str(self.sezione(r, "modifiche")["tabelle"])
+        self.assertEqual((modifiche.count("Prima variante"), modifiche.count("Opere di finitura"), modifiche.count("Ancora da decidere")), (1, 1, 0))
+        self.assertIn("439.000,00", str(self.llm.prompt))  # importo aggiornato, calcolato da AURA
         self.assertTrue(self.sezione(r, "cronologia")["tabelle"][0]["righe"])
         # correzione, avviso controllato, versioni
         s = f"/relazioni/{r['id']}/sezioni/tempi"
@@ -207,8 +214,8 @@ class Api(unittest.TestCase):
         self.assertTrue({"impreviste", "supplementari", "minori", "da_decidere"} <= {o[0] for o in nuove["caso"]["opzioni"]})
         r = self.fino_in_fondo(a, a("post", f"/relazioni/{r['id']}/risposte", json={"risposte": {"caso": None, "spiega_data": None}}))
         limiti = {x[0]: x for x in self.sezione(r, "limiti")["tabelle"][0]["righe"]}
-        self.assertEqual(limiti["Minore importo: 15% del contratto"][2:], ["60.000,00", "35.000,00", "25.000,00", "30.000,00", "-5.000,00", "NO"])
-        self.assertEqual(limiti["Quinto d'obbligo"][2], "87.000,00")
+        self.assertEqual(limiti["Minore importo: 15% del contratto"][2:], ["60.000,00", "39.000,00", "21.000,00", "30.000,00", "-9.000,00", "NO"])
+        self.assertEqual(limiti["Quinto d'obbligo"][2], "87.800,00")
         self.assertIn("lo sceglie il RUP", self.sezione(r, "caso")["da_verificare"][0])
         self.assertIn("mancano 10.000,00 €", self.sezione(r, "copertura")["testo"])
         self.assertIn((FINE + timedelta(days=20)).strftime("%d/%m/%Y"), self.sezione(r, "tempi")["testo"])
@@ -312,7 +319,7 @@ class Api(unittest.TestCase):
         x = t("post", "/relazioni", 201, json={"tipo": "rup_stato", "contratto_id": 1})
         x = self.fino_in_fondo(t, t("post", f"/relazioni/{x['id']}/risposte", json={"risposte": {}}))
         self.assertTrue(any("Riepilogo economico: non visibile" in m for m in x["mancanti"]))
-        self.assertNotIn("435.000", str(x["sezioni"]))
+        self.assertNotIn("439.000", str(x["sezioni"]))
         t("post", f"/relazioni/{x['id']}/archivia", 403, json={})
         t("delete", f"/relazioni/{x['id']}", 204)
         t("get", f"/relazioni/{x['id']}", 404)

@@ -1,0 +1,80 @@
+# Documenti attesi nel fascicolo di un contratto, fase per fase (v06). È un elenco di partenza generico: l'amministratore lo cambia in
+# Procedimento → Fascicolo dell'opera → Documenti attesi, senza toccare questo file.
+#
+#   codice   fisso: ci si aggancia ciò che gli utenti hanno abbinato. Non si riusa per un altro documento
+#   parole   gruppi separati da «;»: basta un gruppo, con tutte le sue parole (o il loro inizio) nel nome del file
+#   natura   tutti (predefinita), lavori, altri (servizi, forniture, incarichi)
+#   obbligo  regola: serve se la fase è necessaria (common/procedimento/regole.py) · casi: serve in alcuni casi · sempre
+attesi:
+  - {codice: "01-rup", fase: "01", nome: "Nomina del RUP o modulo dell'affidamento", parole: "nomina rup; modulo rup; nomina responsabile; incarico rup"}
+  - {codice: "01-conflitto", fase: "01", nome: "Dichiarazioni di assenza di conflitto di interessi", parole: "conflitto; assenza interess"}
+  - {codice: "03-capitolato", fase: "03", nome: "Capitolato o elaborati a base dell'affidamento", parole: "capitolato; csa; disciplinare; schema contratto"}
+  - {codice: "05-decisione", fase: "05", nome: "Decisione di contrarre", parole: "contrarre; decisione; determina; indizione"}
+  - {codice: "06-pubblicita", fase: "06", nome: "Bando, avviso o esito pubblicato", parole: "bando; avviso; esito; pubblicazion"}
+  - {codice: "08-invito", fase: "08", nome: "Invito o richiesta di preventivo", parole: "invito; richiesta preventiv; richiesta offert"}
+  - {codice: "09-cig", fase: "09", nome: "CIG", parole: "cig"}
+  - {codice: "09-cup", fase: "09", nome: "CUP", parole: "cup", obbligo: casi}
+  - {codice: "12-dichiarazioni", fase: "12", nome: "Dichiarazioni dell'operatore (DGUE o equivalente)", parole: "dgue; dichiarazion; autodichiarazion"}
+  - {codice: "12-tracciabilita", fase: "12", nome: "Tracciabilità dei pagamenti", parole: "tracciabilit; conto dedicato"}
+  - {codice: "13-tecnica", fase: "13", nome: "Offerta tecnica", parole: "offerta tecnic; relazione tecnic"}
+  - {codice: "14-economica", fase: "14", nome: "Offerta economica o preventivo", parole: "offerta; preventiv"}
+  - {codice: "16-commissione", fase: "16", nome: "Nomina della commissione e dichiarazioni", parole: "commission"}
+  - {codice: "17-seggio", fase: "17", nome: "Nomina del seggio di gara", parole: "seggio"}
+  - {codice: "18-verbali", fase: "18", nome: "Verbali di gara", parole: "verbal"}
+  - {codice: "20-durc", fase: "20", nome: "Regolarità contributiva (DURC)", parole: "durc; regolarit contributiv"}
+  - {codice: "20-requisiti", fase: "20", nome: "Esito dei controlli sui requisiti", parole: "casellario; requisit; annotazion; fvoe; agenzia entrate; antimafia"}
+  - {codice: "23-affidamento", fase: "23", nome: "Atto di affidamento o aggiudicazione", parole: "determin; aggiudicazion; affidament; deliber; decret"}
+  - {codice: "29-contratto", fase: "29", nome: "Contratto firmato", parole: "contratt; lettera ordine; scrittura privata"}
+  - {codice: "29-garanzia", fase: "29", nome: "Garanzia definitiva", parole: "cauzion; garanzia; fideiussion; fidejussion", obbligo: casi}
+  - {codice: "29-polizza", fase: "29", nome: "Polizze assicurative", parole: "polizz; assicuraz", obbligo: casi}
+  - {codice: "31-docfap", fase: "31", nome: "Documento di fattibilità delle alternative", parole: "docfap; alternativ"}
+  - {codice: "32-dip", fase: "32", nome: "Documento di indirizzo alla progettazione", parole: "dip; indirizzo progettazion"}
+  - {codice: "33-pfte", fase: "33", nome: "Progetto di fattibilità tecnico-economica", parole: "pfte; fattibilit; relazione generale"}
+  - {codice: "34-relazione", fase: "34", nome: "Relazione del progetto esecutivo", parole: "relazione; esecutiv"}
+  - {codice: "34-computo", fase: "34", nome: "Computo metrico estimativo ed elenco dei prezzi", parole: "comput; elenco prezz", natura: lavori}
+  - {codice: "34-psc", fase: "34", nome: "Piano di sicurezza e coordinamento", parole: "psc; sicurezza coordinament", natura: lavori, obbligo: casi}
+  - {codice: "35-verifica", fase: "35", nome: "Rapporto di verifica del progetto", parole: "verific"}
+  - {codice: "36-validazione", fase: "36", nome: "Atto di validazione", parole: "validazion"}
+  - {codice: "37-pareri", fase: "37", nome: "Pareri e autorizzazioni", parole: "parer; autorizzazion; nulla osta"}
+  - {codice: "40-dl", fase: "40", nome: "Incarico o nomina del direttore dei lavori", parole: "direttore lavori; direzione lavori; dl"}
+  - {codice: "40-cse", fase: "40", nome: "Incarico o nomina del coordinatore della sicurezza", parole: "coordinator; cse; csp", obbligo: casi}
+  - {codice: "41-modifica", fase: "41", nome: "Atto di modifica del contratto", parole: "modific; atto aggiuntiv; sottomission"}
+  - {codice: "42-opzione", fase: "42", nome: "Atto di attivazione dell'opzione", parole: "opzion; attivazion; integrazion"}
+  - {codice: "43-perizia", fase: "43", nome: "Perizia o relazione di variante", parole: "perizia; relazione variante; variante"}
+  - {codice: "43-approvazione", fase: "43", nome: "Approvazione della variante e atto di sottomissione", parole: "approvazion; sottomission; atto aggiuntiv"}
+  - {codice: "45-fatture", fase: "45", nome: "Fatture", parole: "fattur"}
+  - {codice: "47-consegna", fase: "47", nome: "Verbale di consegna dei lavori", parole: "consegna; avvio", natura: lavori}
+  - {codice: "47-avvio", fase: "47", nome: "Avvio dell'esecuzione", parole: "avvio; consegna", natura: altri}
+  - {codice: "48-notifica", fase: "48", nome: "Notifica preliminare", parole: "notifica preliminar", natura: lavori, obbligo: casi}
+  - {codice: "48-pos", fase: "48", nome: "Piani operativi di sicurezza", parole: "pos; piano operativ", natura: lavori, obbligo: casi}
+  - {codice: "48-ordini", fase: "48", nome: "Ordini di servizio e verbali", parole: "ordine servizio; ods; verbal", obbligo: casi}
+  - {codice: "49-sal", fase: "49", nome: "Stati di avanzamento", parole: "sal; stato avanzament", natura: lavori}
+  - {codice: "49-certificati", fase: "49", nome: "Certificati di pagamento", parole: "certificato pagament", natura: lavori}
+  - {codice: "49-finale", fase: "49", nome: "Conto finale", parole: "conto final", natura: lavori}
+  - {codice: "50-subaffidamenti", fase: "50", nome: "Comunicazioni dei subaffidamenti", parole: "subaffidament; subcontratt"}
+  - {codice: "51-subappalti", fase: "51", nome: "Autorizzazioni al subappalto", parole: "autorizzazion; subappalt"}
+  - {codice: "52-proroga", fase: "52", nome: "Richiesta e concessione della proroga", parole: "prorog"}
+  - {codice: "53-sospensione", fase: "53", nome: "Verbale di sospensione", parole: "sospension"}
+  - {codice: "53-ripresa", fase: "53", nome: "Verbale di ripresa", parole: "ripres"}
+  - {codice: "54-ultimazione", fase: "54", nome: "Certificato di ultimazione", parole: "ultimazion; fine lavori"}
+  - {codice: "56-allacci", fase: "56", nome: "Pratiche di allaccio", parole: "allacci"}
+  - {codice: "57-scia", fase: "57", nome: "Segnalazione certificata antincendio o pratica dei Vigili del fuoco", parole: "scia; vvf; cpi; vigili fuoco"}
+  - {codice: "58-dico", fase: "58", nome: "Dichiarazioni di conformità degli impianti", parole: "dico; conformit"}
+  - {codice: "58-costruito", fase: "58", nome: "Disegni come costruito", parole: "as built; asbuilt; costruit"}
+  - {codice: "58-manuali", fase: "58", nome: "Manuali d'uso e manutenzione, schede dei materiali", parole: "manual; scheda; schede; certificazion; ce; dop"}
+  - {codice: "58-fascicolo", fase: "58", nome: "Fascicolo dell'opera per la sicurezza", parole: "fascicolo"}
+  - {codice: "59-prove", fase: "59", nome: "Prove e controlli in corso di esecuzione", parole: "prova; prove; controll; verific; collaud"}
+  - {codice: "91-cre", fase: "91", nome: "Certificato di regolare esecuzione", parole: "cre; regolare esecuzion"}
+  - {codice: "93-atti", fase: "93", nome: "Atti collegati alla regolare esecuzione", parole: "approvazion; svincolo; regolare"}
+  - {codice: "95-nomina", fase: "95", nome: "Nomina del collaudatore", parole: "nomina; incarico"}
+  - {codice: "95-collaudo", fase: "95", nome: "Certificato di collaudo o di verifica di conformità", parole: "collaud; verifica conformit"}
+  - {codice: "95-statico", fase: "95", nome: "Collaudo statico", parole: "static", natura: lavori, obbligo: casi}
+  - {codice: "97-consegna", fase: "97", nome: "Verbale di consegna a chi fa la manutenzione", parole: "verbal; consegna"}
+
+# Fasi proposte per ogni destinatario: chi prepara il pacchetto le può cambiare. Fuori dalle proposte per l'esterno la corrispondenza e i
+# controlli sui requisiti, che di solito contengono dati personali.
+pacchetti:
+  collaudatore: {nome: "Collaudatore", fasi: ["23", "29", "34", "35", "36", "37", "40", "41", "42", "43", "47", "48", "49", "50", "51", "52", "53", "54", "56", "57", "58", "59", "95"]}
+  enti: {nome: "Altri enti", fasi: ["33", "34", "36", "37", "47", "54", "57", "58", "91", "95"]}
+  archivio: {nome: "Archivio", fasi: []}  # vuoto: tutte
+  altro: {nome: "Altro", fasi: []}

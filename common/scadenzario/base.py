@@ -33,5 +33,6 @@ FONTI: dict[str, str] = {
     "subappalti": "common.subappalti.scadenze",
     "finanziamenti": "common.finanziamenti.scadenze",
     "accesso_atti": "common.accesso_atti.scadenze",
+    "esecuzione": "common.esecuzione.scadenzario",
     # i moduli che c'erano già si leggono da common/scadenzario/esistenti.py
 }

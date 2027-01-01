@@ -11,6 +11,7 @@ import zlib
 from datetime import datetime
 
 A4 = (595.28, 841.89)
+A4_ORIZZONTALE, A3_ORIZZONTALE = (841.89, 595.28), (1190.55, 841.89)
 MARGINE = 42.0
 # larghezze di Helvetica in millesimi (32-126), dalle metriche pubbliche dei 14 caratteri base; le accentate come la lettera
 _LARGHEZZE = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, *[556] * 10, 278, 278, 584, 584, 584, 556, 1015, 667, 667,
@@ -57,9 +58,9 @@ def _stringa(testo: str) -> bytes:
 class Pdf:
     """Si scrive dall'alto in basso; le pagine si aggiungono da sole. `piede`: testo a sinistra del numero di pagina."""
 
-    def __init__(self, titolo: str, piede: str = ""):
-        self.titolo, self.piede = titolo, piede
-        self.largo = A4[0] - 2 * MARGINE
+    def __init__(self, titolo: str, piede: str = "", foglio: tuple[float, float] = A4):
+        self.titolo, self.piede, self.foglio = titolo, piede, foglio
+        self.largo = foglio[0] - 2 * MARGINE
         self.pagine: list[list[bytes]] = []
         self.sezioni: list[int] = []  # pagina da cui riparte la numerazione
         self.nuova_pagina()
@@ -69,7 +70,7 @@ class Pdf:
         if sezione:
             self.sezioni.append(len(self.pagine))
         self.pagine.append([])
-        self.y = A4[1] - MARGINE
+        self.y = self.foglio[1] - MARGINE
 
     def _spazio(self, alto: float) -> bool:
         if self.y - alto >= MARGINE + 18:
@@ -95,7 +96,7 @@ class Pdf:
 
     def linea(self) -> None:
         self.y -= 5
-        self.pagine[-1].append(b"0.6 w 0.6 G %.2f %.2f m %.2f %.2f l S" % (MARGINE, self.y, A4[0] - MARGINE, self.y))
+        self.pagine[-1].append(b"0.6 w 0.6 G %.2f %.2f m %.2f %.2f l S" % (MARGINE, self.y, self.foglio[0] - MARGINE, self.y))
         self.y -= 3
 
     def dati(self, coppie: list[tuple[str, str | None]], corpo: float = 9.5, etichetta: float = 120) -> None:
@@ -153,11 +154,11 @@ class Pdf:
             fine = min([s for s in self.sezioni if s > i] or [len(self.pagine)])
             numero = f"Pagina {i - inizio + 1} di {fine - inizio}"
             piede = [b"BT /F1 7.5 Tf %.2f %.2f Td %s Tj ET" % (MARGINE, MARGINE - 12, _stringa(a_capo(self.piede, self.largo - 80, 7.5)[0])),
-                     b"BT /F1 7.5 Tf %.2f %.2f Td %s Tj ET" % (A4[0] - MARGINE - larghezza(numero, 7.5), MARGINE - 12, _stringa(numero))]
+                     b"BT /F1 7.5 Tf %.2f %.2f Td %s Tj ET" % (self.foglio[0] - MARGINE - larghezza(numero, 7.5), MARGINE - 12, _stringa(numero))]
             flusso = zlib.compress(b"\n".join([*comandi, *piede]))
             oggetti.append(b"<< /Length %d /Filter /FlateDecode >>\nstream\n" % len(flusso) + flusso + b"\nendstream")
             oggetti.append(b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.2f %.2f] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents %d 0 R >>"
-                           % (*A4, len(oggetti)))  # fmt: skip
+                           % (*self.foglio, len(oggetti)))  # fmt: skip
             figli.append(b"%d 0 R" % len(oggetti))
         oggetti[0] = b"<< /Type /Catalog /Pages 2 0 R >>"
         oggetti[1] = b"<< /Type /Pages /Kids [%s] /Count %d >>" % (b" ".join(figli), len(figli))

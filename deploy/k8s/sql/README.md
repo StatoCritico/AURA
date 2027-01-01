@@ -139,6 +139,12 @@ File SQL da eseguire **in ordine**, una sola volta ciascuno, sul database MySQL 
 | `0115_interventi_in_ordini_lavoro.sql` | AURA (19/12/2026): gli interventi diventano ordini di lavoro (collegati all'OdL esistente o OdL nuovo col primo numero libero; non i servizi professionali, i chiusi e quelli senza contratto); la tabella `interventi` resta in sola lettura; ente `ausl` (`SET @aura_0115_ente`); rieseguibile, righe di controllo |
 | `0116_assistenti_rup.sql` | AURA (19/12/2026): `contratti.assistente_rup_email` e `assistente_rup_conferma` (collazione di `rup_email`) e indice; rieseguibile |
 | `0117_siseps.sql` | AURA (19/12/2026): tabelle `siseps_*` (impostazioni, versioni, strutture, abbinamenti alle sedi, posti letto, degenze) e voce «Dati ospedalieri SISEPS» in Archivi → Server MCP (servizio `mcp-siseps`, interno, INSERT IGNORE) per il server MCP dei dati ospedalieri; rieseguibile |
+| `0260_verbali_esecuzione.sql` | AURA (31/12/2026), Procedimento → Esecuzione → Verbali e ordini: `esec_verbali`, `esec_verbali_testi`. Solo tabelle nuove; rieseguibile |
+| `0262_cronoprogramma.sql` | AURA (31/12/2026), Procedimento → Esecuzione → Cronoprogramma: `esec_cronoprogrammi`, `esec_attivita`. Solo tabelle nuove; rieseguibile |
+| `0264_esecuzione_varianti.sql` | AURA (31/12/2026), Procedimento → Esecuzione → Varianti: `esec_varianti`. Solo tabelle nuove; rieseguibile |
+| `0265_fascicolo_opera.sql` | AURA (31/12/2026), Procedimento → Fascicolo dell'opera: `fascicolo_attesi`, `fascicolo_scelte`, `fascicolo_pacchetti`. Solo tabelle nuove; rieseguibile |
+| `0266_esecuzione_materiali.sql` | AURA (31/12/2026), Procedimento → Esecuzione → Materiali e CAM: `esec_materiali`, `esec_cam_contratti`, `esec_cam_verifiche`, `esec_documentazione`. Prima della 0267. Solo tabelle nuove; rieseguibile |
+| `0267_esecuzione_sicurezza.sql` | AURA (31/12/2026), Procedimento → Esecuzione → Sicurezza di cantiere: `esec_cantieri`, `esec_imprese`. Solo tabelle nuove; rieseguibile |
 | `0274_computi_classificazioni.sql` | AURA (31/12/2026), Contabilità → Computi e SAL: `contab_classificazioni` (TOL e categorie SOA confermate). Prima dell'API nuova. Solo tabelle nuove; rieseguibile |
 
 **Tabelle dei dati dell'ufficio tecnico (già «tabelle»).** Ambiti, comuni, sedi, catasto,

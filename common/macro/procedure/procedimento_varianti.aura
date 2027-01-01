@@ -1,0 +1,119 @@
+# Modifiche e varianti di un contratto (Procedimento → Esecuzione → Varianti). Gli importi del contratto restano quelli di Contabilità.
+
+procedura procedimento.varianti.verifica
+titolo "Controlla le modifiche di un contratto"
+descrizione "Elenca le modifiche con importo e giorni, e per ognuna i limiti superati o da verificare, con la norma."
+pagine "procedimento.esecuzione#Varianti", procedimento.esecuzione
+permesso mostra
+durata 1
+
+esegui procedimento.contratti come contratti
+se vuoto(contratti)
+  termina "Non ci sono contratti: si registrano in Contratti."
+fine
+scegli contratto "Contratto" da contratti etichetta "{{voce.etichetta}}" obbligatorio aiuto "Si cerca per codice, oggetto o parole"
+esegui esecuzione_varianti.registro percorso {contratto_id: contratto.id} come r
+per ogni a in r.avvisi
+  avviso "{{a}}"
+fine
+se vuoto(r.modifiche)
+  apri "procedimento.esecuzione#Varianti"
+  termina "Nessuna modifica registrata. {{r.confronto.testo}}"
+fine
+tabella r.modifiche titolo "Modifiche" colonne {"N.": "numero", "Titolo": "titolo", "Tipo": "tipo_nome", "Stato": "stato_nome", "Valore €": "{{euro(voce.netto)}}", "% del contratto": "percentuale", "Giorni": "giorni"}
+imposta righe = []
+per ogni m in r.modifiche
+  per ogni v in m.verifiche
+    se v.esito != "rispettata"
+      imposta righe = righe + [{numero: m.numero, verifica: v.titolo, esito: v.esito_nome, spiegazione: v.spiegazione, norma: v.riferimento}]
+    fine
+  fine
+fine
+se non vuoto(righe)
+  tabella righe titolo "Superate o da verificare" colonne {"Modifica": "numero", "Verifica": "verifica", "Esito": "esito", "Spiegazione": "spiegazione", "Norma": "norma"}
+fine
+apri "procedimento.esecuzione#Varianti"
+mostra "Contratto aggiornato: {{euro(r.riepilogo.aggiornato)}}. {{r.confronto.testo}} Le verifiche sono un aiuto: decide il RUP."
+
+
+procedura procedimento.varianti.nuova
+titolo "Registra una modifica del contratto"
+descrizione "Crea una modifica in istruttoria con tipo, motivo, importi e giorni. Gli importi si possono leggere da due computi."
+pagine "procedimento.esecuzione#Varianti"
+permesso usa
+durata 4
+
+esegui procedimento.contratti come contratti
+se vuoto(contratti)
+  termina "Non ci sono contratti: si registrano in Contratti."
+fine
+imposta miei = filtra(contratti, "modificabile", vero)
+se vuoto(miei)
+  termina "Puoi cambiare solo i tuoi contratti, e non ne hai."
+fine
+scegli contratto "Contratto" da miei etichetta "{{voce.etichetta}}" obbligatorio aiuto "Si cerca per codice, oggetto o parole"
+esegui esecuzione_varianti.registro percorso {contratto_id: contratto.id} come r
+esegui esecuzione_varianti.opzioni percorso {contratto_id: contratto.id} come opzioni
+scegli tipo "Che tipo di modifica è?" da r.tipi etichetta "{{voce.nome}} – {{voce.riferimento}}" obbligatorio
+mostra "{{tipo.aiuto}}"
+chiedi titolo testo "Titolo" obbligatorio massimo 255
+chiedi motivo testo_lungo "Motivo" obbligatorio
+imposta corpo = {tipo: tipo.codice, titolo: titolo, motivo: motivo}
+imposta da_computi = falso
+se lunghezza(opzioni.computi) >= 2
+  conferma "Leggo gli importi dal raffronto fra due computi del contratto?" come da_computi
+fine
+se da_computi
+  scegli prima "Computo prima della modifica" da opzioni.computi etichetta "{{voce.nome}} ({{voce.genere}}, {{euro(voce.totale)}})" obbligatorio
+  scegli dopo "Computo dopo la modifica" da opzioni.computi etichetta "{{voce.nome}} ({{voce.genere}}, {{euro(voce.totale)}})" obbligatorio
+  chiedi ribasso testo "Ribasso, per cento" obbligatorio predefinito opzioni.ribasso aiuto "Scrivi 0 se i prezzi sono già ribassati"
+  esegui esecuzione_varianti.raffronto percorso {contratto_id: contratto.id} parametri {prima_tipo: prima.tipo, prima_id: prima.id, dopo_tipo: dopo.tipo, dopo_id: dopo.id, ribasso: ribasso} come x
+  per ogni a in x.avvisi
+    avviso "{{a}}"
+  fine
+  tabella x.righe titolo "Voci cambiate" colonne {"Codice": "codice", "Lavorazione": "descrizione", "Differenza €": "{{euro(voce.differenza)}}", "Esito": "stato"}
+  imposta corpo = con(corpo, {prima_tipo: prima.tipo, prima_id: prima.id, dopo_tipo: dopo.tipo, dopo_id: dopo.id, ribasso: x.ribasso, in_piu: x.in_piu, in_meno: x.in_meno})
+altrimenti
+  chiedi in_piu numero "Importo in più, al netto del ribasso" minimo 0
+  chiedi in_meno numero "Importo in meno, al netto del ribasso" minimo 0
+  imposta corpo = con(corpo, {in_piu: in_piu, in_meno: in_meno})
+fine
+chiedi giorni numero "Giorni in più sul termine" minimo 0 massimo 3650
+imposta corpo = con(corpo, {giorni: giorni})
+conferma "Registro «{{titolo}}»: in più {{euro(corpo.in_piu)}}, in meno {{euro(corpo.in_meno)}}?"
+esegui esecuzione_varianti.nuova percorso {contratto_id: contratto.id} corpo corpo come m
+tabella m.verifiche titolo "Verifiche" colonne {"Verifica": "titolo", "Esito": "esito_nome", "Spiegazione": "spiegazione", "Norma": "riferimento"}
+apri "procedimento.esecuzione#Varianti"
+mostra "Modifica n. {{m.numero}} registrata, in istruttoria. Gli atti e il quadro economico si collegano dalla scheda."
+
+
+procedura procedimento.varianti.documenti
+titolo "Scarica la scheda di una modifica"
+descrizione "Prepara la scheda riassuntiva di una modifica del contratto e, se ci sono i due computi, il quadro di raffronto."
+pagine "procedimento.esecuzione#Varianti"
+permesso usa
+durata 1
+
+esegui procedimento.contratti come contratti
+se vuoto(contratti)
+  termina "Non ci sono contratti: si registrano in Contratti."
+fine
+scegli contratto "Contratto" da contratti etichetta "{{voce.etichetta}}" obbligatorio aiuto "Si cerca per codice, oggetto o parole"
+esegui esecuzione_varianti.registro percorso {contratto_id: contratto.id} come r
+se vuoto(r.modifiche)
+  termina "Nessuna modifica registrata."
+fine
+scegli m "Quale modifica?" da r.modifiche etichetta "n. {{voce.numero}} – {{voce.titolo}}" obbligatorio
+scegli formato "Formato" da ["pdf", "xlsx", "ods"] predefinito "pdf" obbligatorio
+esegui esecuzione_varianti.documento percorso {contratto_id: contratto.id, modifica_id: m.id, nome: "scheda"} parametri {formato: formato} come scheda
+scarica scheda
+se non vuoto(m.prima_id) e non vuoto(m.dopo_id)
+  prova
+    esegui esecuzione_varianti.documento percorso {contratto_id: contratto.id, modifica_id: m.id, nome: "raffronto"} parametri {formato: formato} come raffronto
+    scarica raffronto
+  se errore
+    avviso "Quadro di raffronto non preparato: {{errore.messaggio}}"
+  fine
+altrimenti
+  avviso "Senza i due computi collegati il quadro di raffronto non si può fare."
+fine

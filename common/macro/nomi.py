@@ -143,6 +143,13 @@ editor.riattiva Rimette in uso l'ultima versione
 editor.sblocca Prende in carico la bozza di un altro utente
 editor.scarta_bozza Scarta la bozza del modello
 cruscotto.salva_soglie Cambia le soglie dei semafori del cruscotto, per tutti
+esecuzione_verbali.registra Registra il verbale: da qui conta nei termini e non si modifica più
+esecuzione_verbali.annulla Annulla un verbale registrato
+esecuzione_verbali.elimina Elimina la bozza di un verbale (i file già in cartella restano)
+esecuzione_verbali.riporta Scrive le date dei verbali nella scheda CRE e collaudo
+esecuzione_verbali.ripristina_testo Torna al testo di partenza di AURA per questo tipo di verbale
+esecuzione_verbali.salva_testo Cambia il testo di partenza di questo tipo di verbale per tutto l'ente
+esecuzione_verbali.scrivi_durata Scrive nel contratto la durata in giorni
 energia_collegamenti.impostazioni_scrivi Cambia le fonti che prevalgono per i dati di energia
 energia_impianti.cancella_geometria Toglie il disegno dell'impianto dalla mappa
 energia_portali.lavori_crea Avvia lo scarico delle curve dal portale del distributore
@@ -218,6 +225,15 @@ strumenti.elimina_conversione Elimina la conversione e i suoi file
 strumenti_mcp.aggiorna Rilegge gli strumenti del server MCP
 trasparenza.aggiorna_pubblicazione_procedimenti Accende o spegne la pagina pubblica dei procedimenti
 trasparenza.elimina_lavoro Toglie il lavoro dall'elenco
+esecuzione_materiali.elimina_documento Toglie il documento del materiale (il file resta nella cartella)
+esecuzione_materiali.elimina_materiale Toglie il materiale dal registro
+esecuzione_materiali.modifica_documento Corregge i dati di un documento
+esecuzione_materiali.modifica_materiale Modifica il materiale o scrive la decisione sull'accettazione
+esecuzione_materiali.scegli_edizione Fissa l'edizione dei CAM del contratto
+esecuzione_materiali.verifica_criterio Scrive l'esito di un criterio CAM
+esecuzione_sicurezza.elimina_documento Toglie il documento del cantiere (il file resta nella cartella)
+esecuzione_sicurezza.elimina_impresa Toglie l'impresa dal cantiere
+esecuzione_sicurezza.modifica_documento Corregge un documento o scrive la verifica del POS
 trasparenza.elimina_procedimento Elimina il procedimento
 trasparenza_sito.escludi Esclude il contratto dal confronto con il sito
 trasparenza_sito.riammetti Rimette il contratto nel confronto con il sito
@@ -443,6 +459,29 @@ tabelle_estrazione.salva_modello Salva le domande come modello
 tabelle_estrazione.togli_documento Toglie il documento dalla tabella, con le sue risposte
 garanzie.elimina_esame Elimina l'esame della polizza, con il file caricato
 garanzie.registra_esame Scrive nel registro delle garanzie i dati della polizza esaminata
+contabilita_comune.cerca_contratti Cerca i contratti
+esecuzione_cronoprogramma.anteprima_spostamento Calcola che cosa cambia spostando le attività non finite
+esecuzione_cronoprogramma.carica_documento Mette il file del cronoprogramma nella cartella del contratto
+esecuzione_cronoprogramma.computi Cerca i computi del contratto
+esecuzione_cronoprogramma.dal_computo Prepara un'attività per ogni categoria del computo
+esecuzione_cronoprogramma.economia Calcola importi previsti, scostamento e pagamenti
+esecuzione_cronoprogramma.elenco Legge le versioni del cronoprogramma
+esecuzione_cronoprogramma.esporta Prepara il cronoprogramma da scaricare
+esecuzione_cronoprogramma.importa Legge le attività dal file
+esecuzione_materiali.cam Legge la verifica dei CAM
+esecuzione_materiali.registro Legge il registro dei materiali
+esecuzione_materiali.voci Cerca le voci del computo
+esecuzione_sicurezza.sicurezza Legge i dati di sicurezza del cantiere
+esecuzione_varianti.documento Prepara il documento della modifica
+esecuzione_varianti.nuova Registra la modifica del contratto
+esecuzione_varianti.raffronto Confronta i due computi
+esecuzione_verbali.carica_file Carica il verbale firmato nella cartella della fase
+esecuzione_verbali.crea Salva il verbale in bozza
+esecuzione_verbali.elenco Legge i verbali e i termini del contratto
+esecuzione_verbali.scarica_documento Prepara il verbale da firmare
+fascicolo_opera.leggi Legge il fascicolo dell'opera
+fascicolo_opera.prepara Prepara lo zip con i file scelti e l'indice
+fascicolo_opera.scegli Scrive la scelta sul documento atteso
 """.strip().splitlines())  # fmt: skip
 
 SE_SCRIVE: dict[str, str] = dict(riga.split(" ", 1) for riga in """
@@ -471,5 +510,6 @@ manutenzione_legionella.registro_importa Salva gli eventi del foglio nel registr
 patrimonio.importa Salva nella tabella le righe del foglio
 performance.crea_proposta Chiede all'approvatore di eliminare l'obiettivo: parte subito un'e-mail
 prevenzione_strategia.importa Salva i dati della cartella Excel
+esecuzione_cronoprogramma.importa Crea la versione del cronoprogramma con le attività del file
 webhook.avvia_giro Manda le modifiche a Bitrix24
 """.strip().splitlines())  # fmt: skip

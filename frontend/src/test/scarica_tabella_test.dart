@@ -18,6 +18,8 @@ import 'package:provider/provider.dart';
 /// compilare, scelta di una voce, anteprima di un file importato, navigazione) o se è una pagina pubblica senza accesso.
 const eccezioni = {
   'ui/atti/relazione_domande.dart': 'scelta di un contratto o di una sede e modulo delle domande',
+  'ui/finestra_calendario.dart': 'modulo: aree, periodo e promemoria del file di calendario',
+  'ui/procedimento/esecuzione/esecuzione.dart': 'le sottoschede: ScaricaTabella sta in ognuna',
   'ui/anteprima_importazione.dart': 'anteprima di un foglio da importare: le differenze da confermare',
   'ui/comune/filtro_excel.dart': 'l\'elenco dei valori di una colonna da spuntare, nel filtro automatico',
   'ui/comune/tabella_lettura.dart': 'il contenitore delle tabelle di lettura: ScaricaTabella sta nella pagina che lo usa',
@@ -42,6 +44,7 @@ const eccezioni = {
   'ui/atti/tabelle_estrazione_finestre.dart': 'moduli: scelta dei documenti e domande (la tabella si scarica nella sua pagina)',
   'ui/procedure/richiesta_macro.dart': 'modulo: la scelta chiesta da una procedura guidata e i file da caricare',
   'ui/procedimento/certificato.dart': 'modulo: i dati del certificato',
+  'ui/procedimento/esecuzione/varianti_modulo.dart': 'modulo: i dati di una modifica del contratto (l\'elenco si scarica in Varianti)',
   'ui/procedimento/procedimento_api.dart': 'il testo di un messaggio',
   'ui/procedimento/procedimento_page.dart': 'scelta del contratto (l\'elenco si scarica in Contratti)',
   'ui/procedimento/protocollo.dart': 'esito della ricerca di un solo protocollo',

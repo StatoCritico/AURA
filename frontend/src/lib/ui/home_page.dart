@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../stato/auth_state.dart';
 import 'comuni.dart';
+import 'finestra_calendario.dart';
 import 'permessi.dart';
 import 'scadenzario.dart';
 import 'scarica_tabella.dart';
@@ -157,11 +158,20 @@ class _CasaState extends State<_Casa> {
                           ),
                       ]),
               ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  key: const Key('scadenze-calendario'),
+                  onPressed: () => showDialog<void>(context: context, builder: (_) => const FinestraCalendario()),
+                  icon: const Icon(Icons.event_outlined),
+                  label: const Text('Scadenze nel calendario'),
+                ),
+              ),
             ]);
           },
         ),
       if (widget.moduli.isNotEmpty) ...[
-        const SizedBox(height: 8),
+        const SizedBox(height: 16),
         Text('I tuoi moduli', style: tema.textTheme.titleMedium),
         const SizedBox(height: 8),
         Wrap(spacing: 12, runSpacing: 12, children: [

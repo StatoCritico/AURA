@@ -1,0 +1,156 @@
+# Procedimento → Esecuzione → Materiali e CAM.
+
+procedura procedimento.esecuzione.materiali_da_sistemare
+titolo "Che cosa manca ai materiali di un contratto"
+descrizione "Elenca i materiali senza decisione, senza documenti o con certificati scaduti."
+pagine "procedimento.esecuzione#Materiali e CAM", procedimento.esecuzione
+permesso mostra
+durata 1
+
+esegui procedimento.contratti come contratti
+scegli contratto "Contratto" da filtra(contratti, "lavori", vero) etichetta "{{voce.etichetta}}" obbligatorio aiuto "Si cerca per codice, oggetto o parole"
+esegui esecuzione_materiali.registro percorso {contratto_id: contratto.id} come r
+imposta righe = []
+per ogni m in r.materiali
+  se non m.controllo.completo
+    imposta righe = righe + [m]
+  fine
+fine
+se vuoto(r.materiali)
+  termina "Nel registro non c'è ancora nessun materiale."
+fine
+se vuoto(righe)
+  termina "Tutti i {{r.riepilogo.totale}} materiali sono a posto."
+fine
+tabella righe titolo "Materiali da sistemare" colonne {"Materiale": "nome", "Fornitore": "fornitore", "Esito": "esito_nome", "Manca": "{{unisci(voce.controllo.mancano, "; ")}}", "Attenzione": "{{unisci(voce.controllo.avvisi, "; ")}}"}
+mostra "{{lunghezza(righe)}} materiali da sistemare su {{r.riepilogo.totale}}."
+
+
+procedura procedimento.esecuzione.materiale_nuovo
+titolo "Registra un materiale con i suoi documenti"
+descrizione "Aggiunge il materiale chiesto dall'impresa, lo collega a una voce di computo e carica scheda tecnica e DoP."
+pagine "procedimento.esecuzione#Materiali e CAM"
+permesso usa
+durata 4
+
+esegui procedimento.contratti come contratti
+scegli contratto "Contratto" da filtra(filtra(contratti, "lavori", vero), "modificabile", vero) etichetta "{{voce.etichetta}}" obbligatorio
+chiedi nome testo "Materiale o componente" obbligatorio massimo 255
+chiedi fornitore testo "Fornitore" massimo 200
+chiedi marca testo "Marca e modello" massimo 255
+chiedi richiesta data "Data della richiesta dell'impresa" predefinito oggi() massimo oggi()
+imposta corpo_materiale = {nome: nome, fornitore: fornitore, marca_modello: marca, richiesta_il: richiesta}
+chiedi con_voce si_no "Lo collego a una voce del computo?" predefinito falso
+se con_voce
+  chiedi cerca testo "Parole o codice della voce" obbligatorio
+  esegui esecuzione_materiali.voci percorso {contratto_id: contratto.id} parametri {q: cerca} come v
+  se vuoto(v.voci)
+    avviso "Nessuna voce con «{{cerca}}»: registro il materiale senza voce."
+  altrimenti
+    scegli scelta "Quale voce?" da v.voci etichetta "{{voce.codice}} – {{voce.descrizione}}"
+    se non vuoto(scelta)
+      imposta corpo_materiale = con(corpo_materiale, {voce: {tipo: scelta.tipo, id: scelta.id, numero: scelta.numero}})
+    fine
+  fine
+fine
+esegui esecuzione_materiali.nuovo_materiale percorso {contratto_id: contratto.id} corpo corpo_materiale come fatto
+carica scheda "Scheda tecnica (facoltativa)" tipi "pdf, p7m, jpg, png"
+se non vuoto(scheda)
+  esegui esecuzione_materiali.carica_documento percorso {contratto_id: contratto.id, materiale_id: fatto.nuovo} modulo {tipo: "scheda_tecnica"} file {file: scheda}
+fine
+carica dop "DoP e marcatura CE (facoltativa)" tipi "pdf, p7m, jpg, png"
+se non vuoto(dop)
+  esegui esecuzione_materiali.carica_documento percorso {contratto_id: contratto.id, materiale_id: fatto.nuovo} modulo {tipo: "dop"} file {file: dop}
+fine
+apri "procedimento.esecuzione"
+mostra "«{{nome}}» è nel registro, in esame."
+
+
+procedura procedimento.esecuzione.materiale_decisione
+titolo "Scrivi la decisione su un materiale"
+descrizione "Riporta se la direzione dei lavori ha accettato o rifiutato un materiale in esame, chi ha deciso e quando."
+pagine "procedimento.esecuzione#Materiali e CAM"
+permesso usa
+durata 2
+
+esegui procedimento.contratti come contratti
+scegli contratto "Contratto" da filtra(filtra(contratti, "lavori", vero), "modificabile", vero) etichetta "{{voce.etichetta}}" obbligatorio
+esegui esecuzione_materiali.registro percorso {contratto_id: contratto.id} come r
+imposta in_esame = filtra(r.materiali, "esito", "in_esame")
+se vuoto(in_esame)
+  termina "Nessun materiale in esame in questo contratto."
+fine
+scegli m "Quale materiale?" da in_esame etichetta "{{voce.nome}} {{se_vuoto(voce.marca_modello, "")}}" obbligatorio
+se non vuoto(m.controllo.mancano)
+  avviso "Prima di decidere guarda che cosa manca: {{unisci(m.controllo.mancano, "; ")}}"
+fine
+scegli esito "Che cosa ha deciso la direzione dei lavori?" da [{codice: "accettato", nome: "Accettato"}, {codice: "accettato_prescrizioni", nome: "Accettato con prescrizioni"}, {codice: "rifiutato", nome: "Rifiutato"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio
+imposta motivo = nullo
+se esito != "accettato"
+  chiedi motivo testo_lungo "Motivo del rifiuto o prescrizioni" obbligatorio massimo 2000
+fine
+chiedi chi testo "Chi ha deciso" obbligatorio massimo 150
+chiedi quando data "Data della decisione" predefinito oggi() massimo oggi()
+esegui esecuzione_materiali.modifica_materiale percorso {contratto_id: contratto.id, materiale_id: m.id} corpo {nome: m.nome, fornitore: m.fornitore, marca_modello: m.marca_modello, richiesta_il: m.richiesta_il, documenti_richiesti: m.documenti_richiesti, posa_dove: m.posa_dove, posa_il: m.posa_il, note: m.note, esito: esito, motivo: motivo, deciso_da: chi, deciso_il: quando, versione: m.versione}
+mostra "Decisione scritta per «{{m.nome}}»."
+
+
+procedura procedimento.esecuzione.cam_avvia
+titolo "Avvia la verifica dei CAM"
+descrizione "Fissa l'edizione dei criteri ambientali minimi e segna quelli che al contratto non si applicano, con il motivo."
+pagine "procedimento.esecuzione#Materiali e CAM"
+permesso usa
+durata 5
+
+esegui procedimento.contratti come contratti
+scegli contratto "Contratto" da filtra(filtra(contratti, "lavori", vero), "modificabile", vero) etichetta "{{voce.etichetta}}" obbligatorio
+esegui esecuzione_materiali.cam percorso {contratto_id: contratto.id} come c
+se vuoto(c.scelta)
+  mostra "{{c.proposta_motivo}}"
+  scegli edizione "Edizione dei CAM scritta nel capitolato" da c.edizioni valore "codice" etichetta "{{voce.titolo}}, dal {{data_it(voce.dal)}}" obbligatorio
+  esegui esecuzione_materiali.scegli_edizione percorso {contratto_id: contratto.id} corpo {edizione: edizione} come c
+fine
+imposta aperti = []
+per ogni k in c.criteri
+  se k.stato = "Da decidere"
+    imposta aperti = aperti + [k]
+  fine
+fine
+se vuoto(aperti)
+  termina "Tutti i criteri sono già decisi: completato {{c.avanzamento.percentuale}}%."
+fine
+scegli esclusi "Quali NON si applicano? Quelli con lo stesso motivo" da aperti etichetta "{{voce.codice}} – {{voce.titolo}} ({{voce.gruppo_nome}})" multiplo obbligatorio
+chiedi motivo testo "Perché non si applicano" obbligatorio massimo 1000
+per ogni k in esclusi
+  esegui esecuzione_materiali.verifica_criterio percorso {contratto_id: contratto.id, codice: k.codice} corpo {applicabile: falso, motivo: motivo, versione: k.versione}
+fine
+esegui esecuzione_materiali.cam percorso {contratto_id: contratto.id} come c
+mostra "Restano da decidere {{c.avanzamento.da_decidere}} criteri. Completato {{c.avanzamento.percentuale}}%."
+
+
+procedura procedimento.esecuzione.cam_scarica
+titolo "Scarica la verifica dei CAM"
+descrizione "Mostra a che punto è la verifica dei criteri ambientali minimi e scarica la tabella."
+pagine "procedimento.esecuzione#Materiali e CAM"
+permesso usa
+durata 1
+
+esegui procedimento.contratti come contratti
+scegli contratto "Contratto" da filtra(contratti, "lavori", vero) etichetta "{{voce.etichetta}}" obbligatorio
+esegui esecuzione_materiali.cam percorso {contratto_id: contratto.id} come c
+se vuoto(c.scelta)
+  termina "Per questo contratto l'edizione dei CAM non è ancora scelta: usa «Avvia la verifica dei CAM»."
+fine
+imposta aperti = []
+per ogni k in c.criteri
+  se k.conta e non k.fatto
+    imposta aperti = aperti + [k]
+  fine
+fine
+se non vuoto(aperti)
+  tabella aperti titolo "Criteri ancora aperti" colonne {"Criterio": "codice", "Titolo": "titolo", "Compete a": "compete_nome", "Stato": "stato", "Documento di prova": "prova"}
+fine
+scegli formato "Formato" da [{codice: "pdf", nome: "PDF"}, {codice: "xlsx", nome: "Excel"}, {codice: "ods", nome: "LibreOffice"}, {codice: "csv", nome: "CSV"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "pdf"
+esegui esecuzione_materiali.esporta_cam percorso {contratto_id: contratto.id} parametri {formato: formato} come documento
+scarica documento
+mostra "Completato {{c.avanzamento.percentuale}}%: {{c.avanzamento.fatti}} criteri su {{c.avanzamento.totale}}."

@@ -1,0 +1,1020 @@
+# Criteri ambientali minimi per i lavori edilizi: un'edizione per decreto. Titoli e indicazioni sono scritti da AURA: vale solo il testo del decreto.
+# `da_verificare: true`: del criterio non si è letto il testo nel decreto. Dopo la lettura si mette a false. Senza indicazione vale quella dell'edizione.
+# `nota` «letti una sola volta»: il numero viene dal decreto ma manca la seconda lettura di controllo.
+# Un'edizione nuova si aggiunge in cima; da quando un contratto usa un'edizione, i suoi codici NON si cambiano e NON si tolgono.
+# Edizione 2022: mancano i premianti 3.2.3-3.2.6, quelli dopo il 3.2.8 e il capitolo 4, perché il loro testo non è stato letto.
+edizioni:
+  - codice: "2025"
+    titolo: "D.M. 24 novembre 2025"
+    pubblicazione: "Gazzetta Ufficiale n. 281 del 3 dicembre 2025"
+    dal: 2026-02-02
+    al: null
+    transitorio: "l'edizione del 2022 vale ancora se il progetto posto a gara (esecutivo, o di fattibilità per l'appalto di progettazione e lavori insieme) è stato validato con quelle regole e il bando o l'invito esce entro tre mesi dalla validazione (art. 2)."
+    fonte: "Testo del decreto e dell'allegato 1 pubblicato da ANIT, letto in tutti i criteri con uno strumento che li riassume; data di entrata in vigore dalla circolare del Ministero dell'ambiente del 10 aprile 2026."
+    letto_il: 2026-12-31
+    da_verificare: false
+    gruppi:
+      progetto: "Incarico di progettazione"
+      territorio: "Area e territorio"
+      edificio: "Edificio"
+      prodotti: "Prodotti da costruzione"
+      cantiere: "Cantiere, nel progetto"
+      premianti_progetto: "Premianti per la progettazione: solo se offerti in gara"
+      esecuzione: "Obblighi dell'impresa"
+      premianti: "Premianti: solo se offerti in gara"
+      premianti_congiunto: "Premianti per progettazione e lavori insieme: solo se offerti in gara"
+    criteri:
+      - codice: "2.1.1"
+        gruppo: progetto
+        titolo: "Relazione CAM di progetto"
+        verifica: "Dal progetto di fattibilità in poi c'è la relazione che, criterio per criterio, spiega le scelte, richiama gli elaborati e indica le prove che l'impresa dovrà consegnare."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+      - codice: "2.1.2"
+        gruppo: progetto
+        titolo: "Contenuti del capitolato speciale"
+        verifica: "Il capitolato riporta i requisiti dei prodotti e, per ognuno, il tipo di prova ammesso. Per il riciclato valgono solo le certificazioni elencate nel criterio; i prodotti riusati ne sono esenti."
+        prova: "Capitolato speciale d'appalto"
+        compete: progettista
+      - codice: "2.1.3"
+        gruppo: progetto
+        titolo: "Progettazione in BIM"
+        verifica: "Quando il codice dei contratti impone il BIM (art. 43), il modello contiene i dati ambientali di opera, materiali e componenti, utili anche per manutenzione e riuso."
+        prova: "Offerta e piano di gestione informativa, modello"
+        compete: progettista
+      - codice: "2.2.1"
+        gruppo: territorio
+        titolo: "Biodiversità, clima e inquinamento dell'area"
+        verifica: "Si conservano gli habitat presenti e li si collega a quelli vicini; le fasce lungo i fiumi restano naturali; il verde segue i CAM del verde pubblico."
+        prova: "Relazione CAM di progetto, con il piano di manutenzione della fascia fluviale se c'è"
+        compete: progettista
+      - codice: "2.2.2"
+        gruppo: territorio
+        titolo: "Adattamento climatico dell'area"
+        verifica: "C'è l'analisi dei rischi climatici. Superficie permeabile almeno 60%, verde almeno 30%; pavimentazioni esterne con SRI almeno 29; parcheggi con almeno il 10% di copertura verde; tetti verdi, ventilati o con SRI almeno 29 (pendenza oltre 15%) o 76 (fino a 15%)."
+        prova: "Relazione CAM di progetto con l'analisi dei rischi climatici"
+        compete: progettista
+        nota: "Ogni soglia vale per interventi diversi: leggi nel criterio se riguarda il tuo."
+      - codice: "2.2.3"
+        gruppo: territorio
+        titolo: "Uso e protezione delle acque"
+        verifica: "Il deflusso non provoca erosione né allagamenti; la rete delle piogge è separata; l'acqua raccolta serve all'irrigazione; si tratta quella delle superfici che inquinano (primi 5 mm di pioggia)."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+        nota: "Valori letti una sola volta: ricontrollali nel decreto."
+      - codice: "2.2.4"
+        gruppo: territorio
+        titolo: "Aree per la raccolta differenziata"
+        verifica: "Ci sono spazi dedicati alla raccolta differenziata, secondo le regole del Comune. Per restauro e manutenzione solo dove è possibile."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+      - codice: "2.2.5"
+        gruppo: territorio
+        titolo: "Illuminazione pubblica"
+        verifica: "L'illuminazione pubblica nuova o rifatta segue i CAM propri (D.M. 27/9/2017)."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+      - codice: "2.2.6"
+        gruppo: territorio
+        titolo: "Sottoservizi per le reti"
+        verifica: "Le reti interrate nuove o rifatte stanno in canalizzazioni comuni, con spazio per gli ampliamenti."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+      - codice: "2.2.7"
+        gruppo: territorio
+        titolo: "Mobilità sostenibile"
+        verifica: "C'è l'analisi della domanda di mobilità. Distanze di riferimento: ferrovia 2.000 m, metropolitana 800 m, fermate in superficie 500 m. Posti bici per almeno il 50% degli utenti medi. Non vale per la manutenzione."
+        prova: "Relazione CAM di progetto con l'analisi della mobilità"
+        compete: progettista
+      - codice: "2.2.8"
+        gruppo: territorio
+        titolo: "Approvvigionamento energetico"
+        verifica: "Per quanto possibile l'energia viene da rinnovabili sul posto o vicine, comunità energetiche o teleriscaldamento efficiente. Per la manutenzione vale solo se cambiano gli impianti di climatizzazione."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+      - codice: "2.2.9"
+        gruppo: territorio
+        titolo: "Rapporto sullo stato dell'ambiente"
+        verifica: "Per nuove costruzioni e ampliamenti c'è il rapporto su stato di partenza, impatti e mitigazioni. Non serve per la manutenzione né per i progetti soggetti a VIA."
+        prova: "Rapporto firmato da un professionista abilitato, allegato alla relazione CAM"
+        compete: progettista
+      - codice: "2.3.1"
+        gruppo: edificio
+        titolo: "Diagnosi energetica"
+        verifica: "Riqualificazioni energetiche e ristrutturazioni importanti di edifici da 1.000 m² in su partono da una diagnosi dinamica oraria, con costi e benefici sul ciclo di vita. Non vale per la manutenzione."
+        prova: "Diagnosi di un esperto certificato UNI CEI 11339 o di una ESCo certificata UNI CEI 11352"
+        compete: progettista
+      - codice: "2.3.2"
+        gruppo: edificio
+        titolo: "Prestazione energetica estiva"
+        verifica: "In ogni locale occupato, dal 20 giugno al 21 settembre, oltre l'85% delle ore sta entro 4 °C dalla temperatura di riferimento. Vale per il nuovo e le ristrutturazioni importanti di primo livello; gli altri interventi non devono peggiorare."
+        prova: "Relazione CAM di progetto con il calcolo dinamico orario (UNI EN ISO 52016-1)"
+        compete: progettista
+      - codice: "2.3.3"
+        gruppo: edificio
+        titolo: "Benessere termico"
+        verifica: "Il comfort rispetta la categoria B della UNI EN ISO 7730; senza raffrescamento si dichiara la categoria adattiva. Vale per il nuovo e le ristrutturazioni importanti di primo livello."
+        prova: "Relazione CAM di progetto con il calcolo degli indici di comfort"
+        compete: progettista
+      - codice: "2.3.4"
+        gruppo: edificio
+        titolo: "Illuminazione interna"
+        verifica: "Impianto secondo UNI EN 12464-1, con regolazione automatica per presenza, luce naturale e orario, in classe B (UNI EN ISO 52120-1). In case, scuole e uffici LED da almeno 50.000 ore. Nella manutenzione vale se si sostituisce l'illuminazione."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+      - codice: "2.3.5"
+        gruppo: edificio
+        titolo: "Ispezione e manutenzione degli impianti"
+        verifica: "I locali tecnici permettono la manutenzione igienica e i circuiti hanno punti di accesso; per gli impianti ad aria è prevista l'ispezione iniziale (UNI EN 15780). Non vale per la manutenzione ordinaria."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+      - codice: "2.3.6"
+        gruppo: edificio
+        titolo: "Ventilazione e qualità dell'aria"
+        verifica: "Ventilazione meccanica in classe II (UNI EN 16798-1), o III se la II è impossibile e il criterio lo ammette; potenza specifica dei ventilatori sotto 1,5 kW/(m³/s); recupero di calore almeno 80%."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+      - codice: "2.3.7"
+        gruppo: edificio
+        titolo: "Illuminazione naturale"
+        verifica: "In almeno il 75% dei locali: 300 lux sul 50% della superficie e 100 lux sul 95%, per metà delle ore di luce. Scuole: 500 e 300 lux. Se una ristrutturazione non ci arriva, fattore medio di luce diurna oltre il 2% (scuole 3%)."
+        prova: "Relazione CAM di progetto con il calcolo UNI EN 17037 o misure sul posto"
+        compete: progettista
+      - codice: "2.3.8"
+        gruppo: edificio
+        titolo: "Controllo della radiazione solare"
+        verifica: "I vetri da est a ovest, passando per sud, sono schermati: schermi mobili almeno di classe 3 (UNI EN 14501), schermi fissi con fattore estivo sotto 0,85 e invernale sopra 0,3. Vale anche quando si sostituiscono i serramenti."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+      - codice: "2.3.9"
+        gruppo: edificio
+        titolo: "Tenuta all'aria"
+        verifica: "n50 sotto 2 ricambi l'ora per il nuovo e sotto 3,5 per le ristrutturazioni importanti di primo livello (UNI EN ISO 9972). Non vale per la manutenzione."
+        prova: "Relazione CAM di progetto e, al collaudo, misura sul posto"
+        compete: progettista
+      - codice: "2.3.10"
+        gruppo: edificio
+        titolo: "Comfort acustico"
+        verifica: "Almeno classe II della UNI 11367. Ospedali e case di cura: prestazione superiore (appendice A) e buona (appendice B). Scuole: UNI 11532-2. Se il D.P.C.M. 5/12/1997 è più severo, vale quello."
+        prova: "Relazione previsionale di un tecnico competente in acustica e, al collaudo, misure sul posto"
+        compete: progettista
+      - codice: "2.3.11"
+        gruppo: edificio
+        titolo: "Radon"
+        verifica: "Ci sono misure contro il radon e la media annua resta entro 200 Bq/m³. Nella manutenzione straordinaria vale se si toccano le strutture a contatto con il terreno."
+        prova: "Relazione CAM di progetto e, a fine lavori, misura annuale con dosimetri"
+        compete: progettista
+      - codice: "2.3.12"
+        gruppo: edificio
+        titolo: "Giunti fra serramenti e involucro"
+        verifica: "I nodi di posa dei serramenti seguono la UNI 11673-1. Vale anche quando la manutenzione sostituisce i serramenti esterni."
+        prova: "Relazione CAM di progetto; aiuta il rapporto di un laboratorio accreditato o un marchio di posa"
+        compete: progettista
+      - codice: "2.3.13"
+        gruppo: edificio
+        titolo: "Risanamento dall'umidità"
+        verifica: "Negli edifici con umidità ci sono diagnosi, progetto del rimedio e piano di controllo nel tempo. Vale anche per restauro e manutenzione."
+        prova: "Relazione CAM di progetto con la diagnosi e l'attestazione di efficacia del rimedio"
+        compete: progettista
+      - codice: "2.3.14"
+        gruppo: edificio
+        titolo: "Reti idriche separate"
+        verifica: "Reti distinte per piogge, acque grigie e nere; distribuzione distinta per acqua potabile e non potabile; consumi contabilizzati. Nella manutenzione straordinaria vale se si rifanno le reti."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+      - codice: "2.3.15"
+        gruppo: edificio
+        titolo: "Acque meteoriche"
+        verifica: "L'acqua piovana si raccoglie e si conserva per irrigazione o scarichi dei servizi (UNI/TS 11445, UNI EN 805). Non vale per la manutenzione."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+      - codice: "2.3.16"
+        gruppo: edificio
+        titolo: "Piano di manutenzione dell'opera"
+        verifica: "Il piano comprende manuali, programma, verifica delle prestazioni, cura del verde e controllo del radon dove serve. Vale anche per la manutenzione."
+        prova: "Piano di manutenzione con la tabella delle durate e delle loro fonti"
+        compete: progettista
+      - codice: "2.3.17"
+        gruppo: edificio
+        titolo: "Piano di decostruzione e fine vita"
+        verifica: "Nel nuovo e nelle ricostruzioni almeno il 70% in peso dei componenti, impianti esclusi, si può riusare o smontare in modo selettivo. Non vale per la manutenzione."
+        prova: "Piano di decostruzione con la tabella delle percentuali per materiale"
+        compete: progettista
+        nota: "Valori letti una sola volta: ricontrollali nel decreto."
+      - codice: "2.4.1"
+        gruppo: prodotti
+        titolo: "Emissioni negli ambienti interni"
+        verifica: "Pitture, adesivi, pavimenti, rivestimenti, controsoffitti e barriere al vapore interni stanno nei limiti a 28 giorni: composti organici volatili totali 1.000 µg/m³, formaldeide sotto 60, e gli altri della tabella. Ceramica e laterizi sono esclusi, salvo finiture organiche dopo la cottura."
+        prova: "Rapporto di prova (UNI EN 16516 o UNI EN ISO 16000) o etichetta elencata nel criterio"
+        compete: impresa
+      - codice: "2.4.2"
+        gruppo: prodotti
+        titolo: "Calcestruzzo di cantiere e preconfezionato"
+        verifica: "Riciclato, recuperato o sottoprodotti: almeno 5% del peso, senza contare l'acqua."
+        prova: "Certificazione ammessa dal criterio 2.1.2 con la quota scritta (per esempio EPD verificata, ReMade, Plastica Seconda Vita), consegnata alla direzione lavori: l'autodichiarazione non basta"
+        compete: impresa
+        nota: "Per 36 mesi si accetta un certificato con il solo totale, senza la divisione per tipo."
+      - codice: "2.4.3"
+        gruppo: prodotti
+        titolo: "Prefabbricati in calcestruzzo e blocchi"
+        verifica: "Riciclato, recuperato o sottoprodotti: almeno 5%; almeno 7,5% nei blocchi aerati autoclavati."
+        prova: "Certificazione ammessa dal criterio 2.1.2 con la quota scritta (per esempio EPD verificata, ReMade, Plastica Seconda Vita), consegnata alla direzione lavori: l'autodichiarazione non basta"
+        compete: impresa
+        nota: "Per 36 mesi si accetta un certificato con il solo totale, senza la divisione per tipo."
+      - codice: "2.4.4"
+        gruppo: prodotti
+        titolo: "Acciaio"
+        verifica: "Contenuto minimo per uso strutturale: 75% da forno elettrico non legato, 60% legato, 12% da ciclo integrale. Uso non strutturale: 65%, 60% e 12%."
+        prova: "Certificazione ammessa dal criterio 2.1.2 con la quota scritta (per esempio EPD verificata, ReMade, Plastica Seconda Vita), consegnata alla direzione lavori: l'autodichiarazione non basta. Per lo strutturale anche la rintracciabilità"
+        compete: impresa
+      - codice: "2.4.5"
+        gruppo: prodotti
+        titolo: "Laterizi"
+        verifica: "Per muri e solai almeno 15% (10% se solo riciclato o recuperato); per coperture, pavimenti, rivestimenti e faccia a vista almeno 7,5% (5%)."
+        prova: "Certificazione ammessa dal criterio 2.1.2 con la quota scritta (per esempio EPD verificata, ReMade, Plastica Seconda Vita), consegnata alla direzione lavori: l'autodichiarazione non basta"
+        compete: impresa
+        nota: "Per 36 mesi si accetta un certificato con il solo totale, senza la divisione per tipo."
+      - codice: "2.4.6"
+        gruppo: prodotti
+        titolo: "Legno"
+        verifica: "Il legno vergine viene da foreste gestite in modo sostenibile; quello riciclato ha almeno il 70% di materiale riciclato."
+        prova: "Certificato di catena di custodia (FSC o PEFC) o di riciclato, consegnato con il documento di trasporto"
+        compete: impresa
+      - codice: "2.4.7"
+        gruppo: prodotti
+        titolo: "Isolanti termici e acustici"
+        verifica: "Marcatura CE, niente sostanze molto preoccupanti oltre lo 0,1% e niente espandenti dannosi per l'ozono. Minimi: cellulosa 80%, lana di vetro 60%, vetro cellulare 50%, fibre di poliestere 40%, lana di roccia e polistirene sinterizzato 15%, polistirene estruso 10%, poliuretano rigido 3% (dal 2026) e flessibile 20%, agglomerati di poliuretano 70% e di gomma 60%."
+        prova: "Dichiarazione del legale rappresentante del produttore con schede di sicurezza o rapporti di prova; per il riciclato la certificazione del criterio 2.1.2"
+        compete: impresa
+        nota: "La tabella completa degli isolanti è stata letta una sola volta: ricontrolla il tuo materiale nel decreto."
+      - codice: "2.4.8"
+        gruppo: prodotti
+        titolo: "Pareti, contropareti e controsoffitti a secco"
+        verifica: "Riciclato, recuperato o sottoprodotti: almeno 10%; 5% per cartongesso e pannelli in gesso."
+        prova: "Certificazione ammessa dal criterio 2.1.2 con la quota scritta (per esempio EPD verificata, ReMade, Plastica Seconda Vita), consegnata alla direzione lavori: l'autodichiarazione non basta"
+        compete: impresa
+      - codice: "2.4.9"
+        gruppo: prodotti
+        titolo: "Murature in pietrame e miste"
+        verifica: "Pietre e blocchi sono solo di riuso o di recupero."
+        prova: "Relazione CAM di progetto e documenti di provenienza del materiale"
+        compete: impresa
+      - codice: "2.4.10"
+        gruppo: prodotti
+        titolo: "Pavimenti resilienti"
+        verifica: "Materiale riciclato almeno 20% in quelli di plastica (5% nelle superfici sportive), 10% in quelli di gomma; niente ritardanti di fiamma pericolosi."
+        prova: "Certificazione ammessa dal criterio 2.1.2 con la quota scritta (per esempio EPD verificata, ReMade, Plastica Seconda Vita), consegnata alla direzione lavori: l'autodichiarazione non basta. Per i ritardanti di fiamma schede di sicurezza e rapporti di prova"
+        compete: impresa
+      - codice: "2.4.11"
+        gruppo: prodotti
+        titolo: "Pavimenti e rivestimenti in ceramica"
+        verifica: "La produzione rispetta i limiti di polveri, fluoro e consumo d'acqua; almeno 5% di riciclato, recuperato o sottoprodotti."
+        prova: "Ecolabel UE o rapporto di ispezione ISO 17020; per il riciclato la certificazione del criterio 2.1.2"
+        compete: impresa
+      - codice: "2.4.12"
+        gruppo: prodotti
+        titolo: "Chiusure oscuranti e telai"
+        verifica: "Materiale riciclato almeno 20% nel PVC e 40% nell'alluminio. I telai in legno seguono il criterio 2.4.6."
+        prova: "Certificazione ammessa dal criterio 2.1.2 con la quota scritta (per esempio EPD verificata, ReMade, Plastica Seconda Vita), consegnata alla direzione lavori: l'autodichiarazione non basta"
+        compete: impresa
+      - codice: "2.4.13"
+        gruppo: prodotti
+        titolo: "Tubazioni in plastica"
+        verifica: "Tubi per fognature, scarichi e cavidotti: almeno 20%. Esclusi quelli che non propagano la fiamma."
+        prova: "Certificazione ammessa dal criterio 2.1.2 con la quota scritta (per esempio EPD verificata, ReMade, Plastica Seconda Vita), consegnata alla direzione lavori: l'autodichiarazione non basta"
+        compete: impresa
+      - codice: "2.4.14"
+        gruppo: prodotti
+        titolo: "Tubazioni in gres"
+        verifica: "Tubi per fognature: almeno 30%."
+        prova: "Certificazione ammessa dal criterio 2.1.2 con la quota scritta (per esempio EPD verificata, ReMade, Plastica Seconda Vita), consegnata alla direzione lavori: l'autodichiarazione non basta"
+        compete: impresa
+      - codice: "2.4.15"
+        gruppo: prodotti
+        titolo: "Pitture e vernici"
+        verifica: "Il prodotto non è classificato pericoloso per l'ambiente acquatico (H400, H410, H411)."
+        prova: "Dichiarazione del legale rappresentante con la scheda di sicurezza"
+        compete: impresa
+      - codice: "2.4.16"
+        gruppo: prodotti
+        titolo: "Rubinetteria e sanitari"
+        verifica: "Rubinetti fino a 6 litri al minuto, docce fino a 8; vasi fino a 6 litri a scarico pieno e 3,5 in media; orinatoi fino a 2 litri l'ora per vaso."
+        prova: "Dichiarazione del produttore, oppure Unified Water Label o Ecolabel UE"
+        compete: impresa
+      - codice: "2.4.17"
+        gruppo: prodotti
+        titolo: "Impianti tecnologici"
+        verifica: "I locali tecnici permettono una manutenzione igienica; per gli impianti ad aria ispezione iniziale (UNI EN 15780) e almeno classe B di automazione (UNI EN ISO 52120-1)."
+        prova: "Relazione CAM di progetto con locali tecnici, spazi minimi e punti di accesso"
+        compete: progettista
+      - codice: "2.4.18"
+        gruppo: prodotti
+        titolo: "Vetrate isolanti"
+        verifica: "Le vetrate sono certificate secondo la serie UNI EN 1279 da un organismo accreditato."
+        prova: "Certificato di conformità valido per ogni lotto e modello di vetro"
+        compete: impresa
+      - codice: "2.5.1"
+        gruppo: cantiere
+        titolo: "Prestazioni ambientali del cantiere"
+        verifica: "Progetto e capitolato elencano le misure per emissioni, rumore, polveri, acque, suolo, verde e rifiuti; l'impresa le precisa nel suo piano operativo (criterio 3.1.1)."
+        prova: "Relazione CAM di progetto e piano ambientale di cantiere"
+        compete: progettista
+      - codice: "2.5.2"
+        gruppo: cantiere
+        titolo: "Strato superficiale del terreno"
+        verifica: "Il primo strato di terreno si accantona a parte e si riusa per il verde."
+        prova: "Relazione CAM di progetto, profilo pedologico e relazione specialistica"
+        compete: progettista
+      - codice: "2.5.3"
+        gruppo: cantiere
+        titolo: "Rinterri e riempimenti"
+        verifica: "Si riusa lo scavo o si usa riciclato (UNI 11531-1). Miscele betonabili con almeno 70% di riciclato, miscele con leganti idraulici con almeno 30%."
+        prova: "Relazione CAM di progetto e documentazione tecnica del fabbricante delle miscele"
+        compete: progettista
+      - codice: "2.5.4"
+        gruppo: cantiere
+        titolo: "Riutilizzo e recupero dei rifiuti da demolizione"
+        verifica: "Il piano porta a recupero almeno il 70% in peso dei rifiuti non pericolosi da costruzione e demolizione, escluse terre e rocce da scavo."
+        prova: "Piano dei rifiuti con inventario, codici, quantità, impianti e fonti delle percentuali"
+        compete: progettista
+      - codice: "2.6.1"
+        gruppo: premianti_progetto
+        titolo: "Esperienza dei progettisti"
+        verifica: "Il gruppo di progettazione ha lavorato ad almeno due edifici pubblici sostenibili, con i CAM e collaudo positivo."
+        prova: "Curriculum con i documenti dei lavori svolti: niente dati personali superflui in AURA"
+        compete: progettista
+        premiante: true
+      - codice: "2.6.2"
+        gruppo: premianti_progetto
+        titolo: "Certificazione dei progettisti"
+        verifica: "Nel gruppo c'è chi ha la competenza certificata (ISO/IEC 17024)."
+        prova: "Certificato di un organismo accreditato"
+        compete: progettista
+        premiante: true
+      - codice: "2.6.3"
+        gruppo: premianti_progetto
+        titolo: "Ottimizzazione con LCA e LCC"
+        verifica: "Gli studi sul ciclo di vita mostrano almeno il 10% di miglioramento sui tre indicatori rispetto al progetto di fattibilità."
+        prova: "Relazioni LCA e LCC finali"
+        compete: progettista
+        premiante: true
+      - codice: "2.6.4"
+        gruppo: premianti_progetto
+        titolo: "Rischi non finanziari del progettista (ESG)"
+        verifica: "L'attestazione offerta è valida."
+        prova: "Attestazione di un organismo accreditato ISO/IEC 17029"
+        compete: progettista
+        premiante: true
+      - codice: "2.6.5"
+        gruppo: premianti_progetto
+        titolo: "Riuso delle acque grigie"
+        verifica: "Il nuovo o la ristrutturazione importante raccoglie le acque grigie per usi non potabili."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+        premiante: true
+      - codice: "2.6.6"
+        gruppo: premianti_progetto
+        titolo: "Più riciclato negli altri prodotti"
+        verifica: "Almeno 15% in peso di riciclato, recuperato o sottoprodotti sul totale dei materiali, di cui almeno 5% non strutturali."
+        prova: "Elenco dei materiali con i pesi e le certificazioni"
+        compete: progettista
+        premiante: true
+      - codice: "2.6.7"
+        gruppo: premianti_progetto
+        titolo: "Materiali rinnovabili"
+        verifica: "Almeno 20% in peso di prodotti di origine biologica fra i non strutturali, oppure almeno 20% di legno strutturale."
+        prova: "Relazione CAM di progetto e, per i compositi, etichetta o certificazione prevista dal criterio"
+        compete: progettista
+        premiante: true
+      - codice: "2.6.8"
+        gruppo: premianti_progetto
+        titolo: "Vetrate di qualità"
+        verifica: "Dove il vetro è dominante, le vetrate rispettano la UNI 7697."
+        prova: "Dichiarazioni del produttore con la resistenza all'urto (UNI EN 12600)"
+        compete: progettista
+        premiante: true
+      - codice: "2.6.9"
+        gruppo: premianti_progetto
+        titolo: "Automazione e controllo dell'edificio"
+        verifica: "Il sistema di automazione è in classe A (UNI EN ISO 52120-1)."
+        prova: "Progetto del sistema e asseverazione della classe (UNI/TS 11651)"
+        compete: progettista
+        premiante: true
+      - codice: "2.6.10"
+        gruppo: premianti_progetto
+        titolo: "Misura e verifica dei risparmi"
+        verifica: "È previsto un protocollo di misura: IPMVP, UNI ISO 50015 o UNI CEI EN 17267."
+        prova: "Piano di misura e verifica firmato da un professionista certificato o da una ESCo"
+        compete: progettista
+        premiante: true
+      - codice: "3.1.1"
+        gruppo: esecuzione
+        titolo: "Relazione CAM dell'impresa"
+        verifica: "L'impresa tiene aggiornata la relazione con prodotti usati, piano operativo di cantiere, rifiuti tracciati con i formulari e varianti; la consegna alla direzione lavori con lo stato finale."
+        prova: "Relazione CAM dell'impresa"
+        compete: impresa
+      - codice: "3.1.2"
+        gruppo: esecuzione
+        titolo: "Formazione del personale di cantiere"
+        verifica: "Chi coordina il cantiere è formato su scarichi, rifiuti e polveri."
+        prova: "Attestati consegnati alla direzione lavori all'ingresso in cantiere; in AURA basta indicare dove si trovano, senza i nomi dei lavoratori"
+        compete: impresa
+      - codice: "3.1.3"
+        gruppo: esecuzione
+        titolo: "Macchine operatrici"
+        verifica: "I motori termici sono almeno di fase IV dal 1/1/2026 e di fase V dal 1/1/2028."
+        prova: "Dichiarazioni di conformità delle macchine, prima dell'ingresso in cantiere"
+        compete: impresa
+      - codice: "3.1.4.1"
+        gruppo: esecuzione
+        titolo: "Lubrificanti compatibili con i mezzi"
+        verifica: "Oli e grassi sono adatti ai mezzi secondo il manuale del costruttore."
+        prova: "Elenco dei prodotti, prima dell'inizio dei lavori"
+        compete: impresa
+      - codice: "3.1.4.2"
+        gruppo: esecuzione
+        titolo: "Oli e grassi biodegradabili"
+        verifica: "I prodotti hanno Ecolabel UE o rispettano i limiti di biodegradabilità e bioaccumulo della tabella."
+        prova: "Elenco dei prodotti con etichetta o rapporti di prova, prima dell'inizio dei lavori"
+        compete: impresa
+      - codice: "3.1.4.3"
+        gruppo: esecuzione
+        titolo: "Oli minerali rigenerati"
+        verifica: "Base rigenerata almeno 40% negli oli motore, 80% negli idraulici, 30% in quelli per cambi e negli altri."
+        prova: "Elenco dei prodotti con certificazione del contenuto rigenerato (per esempio ReMade), prima dell'inizio dei lavori"
+        compete: impresa
+      - codice: "3.1.4.4"
+        gruppo: esecuzione
+        titolo: "Imballaggi in plastica dei lubrificanti"
+        verifica: "Almeno il 50% in peso della plastica dell'imballaggio primario è riciclata da post-consumo."
+        prova: "Elenco dei prodotti con la percentuale e la certificazione (Ecolabel UE, ReMade o Plastica Seconda Vita)"
+        compete: impresa
+      - codice: "3.2.1"
+        gruppo: premianti
+        titolo: "Sistemi di gestione ambientale dell'impresa"
+        verifica: "La certificazione offerta è valida; la registrazione EMAS vale più della ISO 14001."
+        prova: "Certificato ISO 14001 o registrazione EMAS"
+        compete: impresa
+        premiante: true
+      - codice: "3.2.2"
+        gruppo: premianti
+        titolo: "Certificazione degli stabilimenti di produzione"
+        verifica: "I prodotti offerti vengono da stabilimenti con ISO 14001 o EMAS."
+        prova: "Certificati dei siti di produzione"
+        compete: impresa
+        premiante: true
+      - codice: "3.2.3"
+        gruppo: premianti
+        titolo: "Etichette ambientali dei prodotti"
+        verifica: "I prodotti posati hanno Ecolabel UE oppure Made Green in Italy in classe A o B."
+        prova: "Marchio Ecolabel o attestato Made Green in Italy"
+        compete: impresa
+        premiante: true
+      - codice: "3.2.4"
+        gruppo: premianti
+        titolo: "Miglioramento ambientale dell'edificio (LCA)"
+        verifica: "Le migliorie riducono almeno del 5% ognuno dei tre indicatori principali e nessun altro indicatore peggiora oltre il 5%."
+        prova: "Relazione LCA delle migliorie"
+        compete: impresa
+        premiante: true
+      - codice: "3.2.5"
+        gruppo: premianti
+        titolo: "Rischi non finanziari dell'impresa (ESG)"
+        verifica: "L'attestazione offerta è valida."
+        prova: "Attestazione di un organismo accreditato ISO/IEC 17029"
+        compete: impresa
+        premiante: true
+      - codice: "3.2.6"
+        gruppo: premianti
+        titolo: "Emissioni interne migliorative"
+        verifica: "I prodotti posati stanno nei limiti più severi del criterio: per esempio composti organici volatili totali 500 µg/m³ e formaldeide sotto 10."
+        prova: "Schede tecniche, rapporti di prova o certificazioni"
+        compete: impresa
+        premiante: true
+        nota: "Valori letti una sola volta: ricontrollali nel decreto."
+      - codice: "3.2.7"
+        gruppo: premianti
+        titolo: "Materiali con prestazioni ambientali migliori"
+        verifica: "Cemento, alluminio, acciaio e plastiche primarie sono sostituiti con prodotti migliori, misurati con i criteri della tassonomia europea (reg. UE 2021/2139)."
+        prova: "Schede tecniche, certificati del produttore e attestazioni"
+        compete: impresa
+        premiante: true
+      - codice: "3.2.8"
+        gruppo: premianti
+        titolo: "Più aggregato riciclato nel calcestruzzo"
+        verifica: "La quota di aggregato riciclato, recuperato o sottoprodotto è quella offerta, sopra i minimi dei criteri 2.4.2 e 2.4.3."
+        prova: "Documentazione della miscela con la quota scritta"
+        compete: impresa
+        premiante: true
+      - codice: "3.2.9"
+        gruppo: premianti
+        titolo: "Prodotti da impianti con scambio di quote ETS"
+        verifica: "I prodotti vengono da impianti nei sistemi ETS: 100% per acciaio, calce e cartongesso; almeno 90% per clinker, ceramica e vetro piano."
+        prova: "Dichiarazione del legale rappresentante in gara e attestazione annuale di un verificatore accreditato"
+        compete: impresa
+        premiante: true
+      - codice: "3.2.10"
+        gruppo: premianti
+        titolo: "Capacità tecnica dei posatori"
+        verifica: "Posano solo installatori con la qualifica offerta."
+        prova: "Certificati o attestati di tutti i posatori, consegnati alla stazione appaltante; in AURA si indica dove si trovano, senza nomi"
+        compete: impresa
+        premiante: true
+      - codice: "3.2.11"
+        gruppo: premianti
+        titolo: "Posa dei serramenti"
+        verifica: "I nodi di posa sono quelli qualificati offerti (UNI 11673-1)."
+        prova: "Rapporti di prova di un laboratorio notificato o marchio della posa"
+        compete: impresa
+        premiante: true
+      - codice: "3.2.12.1"
+        gruppo: premianti
+        titolo: "Lubrificanti con Ecolabel"
+        verifica: "Tutti i lubrificanti biodegradabili, oli motore esclusi, hanno Ecolabel UE."
+        prova: "Elenco dei prodotti con il marchio, prima dell'inizio dei lavori"
+        compete: impresa
+        premiante: true
+      - codice: "3.2.12.2"
+        gruppo: premianti
+        titolo: "Più base rigenerata negli oli"
+        verifica: "La quota di base rigenerata è quella offerta, sopra i minimi del criterio 3.1.4.3."
+        prova: "Elenco dei prodotti con la certificazione, prima dell'inizio dei lavori"
+        compete: impresa
+        premiante: true
+      - codice: "3.2.12.3"
+        gruppo: premianti
+        titolo: "Più plastica riciclata negli imballaggi dei lubrificanti"
+        verifica: "La plastica riciclata da post-consumo dell'imballaggio primario supera il 50% in peso."
+        prova: "Elenco dei prodotti con la percentuale e la certificazione, prima dell'inizio dei lavori"
+        compete: impresa
+        premiante: true
+      - codice: "3.2.13"
+        gruppo: premianti
+        titolo: "Mezzi di cantiere elettrici"
+        verifica: "In cantiere si usano solo veicoli e macchine elettrici."
+        prova: "Impegno in gara, poi elenco dei mezzi e dichiarazioni di conformità alla direzione lavori"
+        compete: impresa
+        premiante: true
+      - codice: "4.3.1"
+        gruppo: premianti_congiunto
+        titolo: "Progetto migliorato con LCA"
+        verifica: "Le migliorie riducono almeno del 5% ognuno dei tre indicatori principali, senza peggiorare oltre il 5% gli altri né il costo sul ciclo di vita."
+        prova: "Relazione LCA allegata all'offerta, poi aggiornata nel progetto esecutivo"
+        compete: impresa
+        premiante: true
+        nota: "Valori letti una sola volta: ricontrollali nel decreto."
+      - codice: "4.3.2"
+        gruppo: premianti_congiunto
+        titolo: "Prestazione energetica migliore"
+        verifica: "Nuovo e ristrutturazioni di primo livello: almeno 10% meglio del riferimento della classe A4. Secondo livello: fabbisogno dell'involucro ridotto almeno del 30%, o del 50% se si rifà tutto."
+        prova: "Relazione tecnica del D.M. 26/6/2015 e LCA aggiornata"
+        compete: progettista
+        premiante: true
+        nota: "Valori letti una sola volta: ricontrollali nel decreto."
+      - codice: "4.3.3"
+        gruppo: premianti_congiunto
+        titolo: "Fine vita degli impianti"
+        verifica: "Gli impianti sono progettati per essere smontati e riciclati."
+        prova: "Piano di fine vita con i componenti recuperabili e il loro peso"
+        compete: progettista
+        premiante: true
+      - codice: "4.3.4"
+        gruppo: premianti_congiunto
+        titolo: "Ricarica dei veicoli elettrici"
+        verifica: "Sono realizzati i punti di ricarica o le predisposizioni offerti: numeri e potenze sono nella tabella del criterio."
+        prova: "Impegno in gara, poi progetto della ricarica"
+        compete: impresa
+        premiante: true
+  - codice: "2022"
+    titolo: "D.M. 23 giugno 2022 n. 256"
+    pubblicazione: "Gazzetta Ufficiale n. 183 del 6 agosto 2022; modificato dal D.M. 5 agosto 2024 (Gazzetta Ufficiale n. 196 del 22 agosto 2024)"
+    dal: 2022-12-04
+    al: 2026-02-01
+    transitorio: "dopo il 1° febbraio 2026 vale solo per i progetti validati con queste regole, se il bando o l'invito esce entro tre mesi dalla validazione (art. 2 del D.M. 24 novembre 2025)."
+    fonte: "Allegato in Gazzetta Ufficiale, copia di bosettiegatti.eu, letto in parte (dal criterio 2.3.5.5 al 3.2.2) con uno strumento che li riassume; modifica del 2024 dal sito del Ministero dell'ambiente. Mancano alcuni criteri premianti dei lavori e quelli per progettazione e lavori insieme."
+    letto_il: 2026-12-31
+    da_verificare: false
+    gruppi:
+      progetto: "Incarico di progettazione"
+      territorio: "Area e territorio"
+      edificio: "Edificio"
+      prodotti: "Prodotti da costruzione"
+      cantiere: "Cantiere, nel progetto"
+      premianti_progetto: "Premianti per la progettazione: solo se offerti in gara"
+      esecuzione: "Obblighi dell'impresa"
+      premianti: "Premianti: solo se offerti in gara"
+    criteri:
+      - codice: "2.2.1"
+        gruppo: progetto
+        titolo: "Relazione CAM"
+        verifica: "Il progetto ha la relazione sull'applicazione dei criteri."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+        da_verificare: true
+        nota: "Del criterio si è letto solo il titolo."
+      - codice: "2.2.2"
+        gruppo: progetto
+        titolo: "Contenuti del capitolato speciale"
+        verifica: "Il capitolato riporta criteri e documenti da consegnare."
+        prova: "Capitolato speciale d'appalto"
+        compete: progettista
+        da_verificare: true
+        nota: "Codice e titolo riportati a memoria."
+      - codice: "2.3.1"
+        gruppo: territorio
+        titolo: "Inserimento naturalistico e paesaggistico"
+        verifica: "Il progetto rispetta il requisito del criterio, se l'intervento rientra nei suoi casi."
+        prova: "Relazione CAM di progetto ed elaborati dell'area"
+        compete: progettista
+        da_verificare: true
+        nota: "Codice e titolo riportati a memoria."
+      - codice: "2.3.2"
+        gruppo: territorio
+        titolo: "Superficie permeabile"
+        verifica: "Il progetto rispetta il requisito del criterio, se l'intervento rientra nei suoi casi."
+        prova: "Relazione CAM di progetto ed elaborati dell'area"
+        compete: progettista
+        da_verificare: true
+        nota: "Codice e titolo riportati a memoria."
+      - codice: "2.3.3"
+        gruppo: territorio
+        titolo: "Isola di calore e inquinamento dell'aria"
+        verifica: "Il progetto rispetta il requisito del criterio, se l'intervento rientra nei suoi casi."
+        prova: "Relazione CAM di progetto ed elaborati dell'area"
+        compete: progettista
+        da_verificare: true
+        nota: "Codice e titolo riportati a memoria."
+      - codice: "2.3.4"
+        gruppo: territorio
+        titolo: "Effetti sulle acque superficiali e sotterranee"
+        verifica: "Il progetto rispetta il requisito del criterio, se l'intervento rientra nei suoi casi."
+        prova: "Relazione CAM di progetto ed elaborati dell'area"
+        compete: progettista
+        da_verificare: true
+        nota: "Del criterio si è letto solo il titolo."
+      - codice: "2.3.5.1"
+        gruppo: territorio
+        titolo: "Raccolta e riuso delle acque piovane"
+        verifica: "Il progetto rispetta il requisito del criterio, se l'intervento rientra nei suoi casi."
+        prova: "Relazione CAM di progetto ed elaborati dell'area"
+        compete: progettista
+        da_verificare: true
+        nota: "Del criterio si è letto solo il titolo."
+      - codice: "2.3.5.2"
+        gruppo: territorio
+        titolo: "Irrigazione del verde pubblico"
+        verifica: "Il progetto rispetta il requisito del criterio, se l'intervento rientra nei suoi casi."
+        prova: "Relazione CAM di progetto ed elaborati dell'area"
+        compete: progettista
+        da_verificare: true
+        nota: "Del criterio si è letto solo il titolo."
+      - codice: "2.3.5.3"
+        gruppo: territorio
+        titolo: "Aree per la raccolta differenziata"
+        verifica: "Il progetto rispetta il requisito del criterio, se l'intervento rientra nei suoi casi."
+        prova: "Relazione CAM di progetto ed elaborati dell'area"
+        compete: progettista
+        da_verificare: true
+        nota: "Del criterio si è letto solo il titolo."
+      - codice: "2.3.5.4"
+        gruppo: territorio
+        titolo: "Illuminazione pubblica"
+        verifica: "Il progetto rispetta il requisito del criterio, se l'intervento rientra nei suoi casi."
+        prova: "Relazione CAM di progetto ed elaborati dell'area"
+        compete: progettista
+        da_verificare: true
+        nota: "Del criterio si è letto solo il titolo."
+      - codice: "2.3.5.5"
+        gruppo: territorio
+        titolo: "Sottoservizi per le reti"
+        verifica: "Le reti interrate stanno in canalizzazioni comuni, con spazio per gli ampliamenti."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+      - codice: "2.3.6"
+        gruppo: territorio
+        titolo: "Infrastrutture secondarie e mobilità"
+        verifica: "Nuove costruzioni e ristrutturazioni urbanistiche: servizi e fermate entro 500 m, metropolitana entro 800 m, ferrovia entro 2.000 m; altrimenti navette e posti bici."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+        nota: "Valori letti una sola volta: ricontrollali nel decreto."
+      - codice: "2.3.7"
+        gruppo: territorio
+        titolo: "Approvvigionamento energetico"
+        verifica: "Nelle nuove aree e nelle ristrutturazioni urbanistiche il fabbisogno si copre con rinnovabili sul posto o vicine, meglio se in comunità energetica."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+      - codice: "2.3.8"
+        gruppo: territorio
+        titolo: "Rapporto sullo stato dell'ambiente"
+        verifica: "Nelle nuove aree e nelle ristrutturazioni urbanistiche c'è il rapporto su stato di partenza, modifiche e mitigazioni. Non serve per i progetti soggetti a VIA."
+        prova: "Rapporto di un professionista abilitato"
+        compete: progettista
+      - codice: "2.3.9"
+        gruppo: territorio
+        titolo: "Risparmio idrico"
+        verifica: "Rubinetti fino a 6 litri al minuto, docce fino a 8; cassette a doppio scarico, fino a 6 e 3 litri; orinatoi senz'acqua."
+        prova: "Relazione CAM di progetto; in esecuzione dichiarazione del produttore o etichetta del prodotto"
+        compete: progettista
+        nota: "Valori letti una sola volta: ricontrollali nel decreto."
+      - codice: "2.4.1"
+        gruppo: edificio
+        titolo: "Diagnosi energetica"
+        verifica: "Ristrutturazioni importanti e riqualificazioni: diagnosi standard per edifici da 1.000 a meno di 5.000 m², dinamica da 5.000 m² in su."
+        prova: "Diagnosi di un esperto certificato UNI CEI 11339 o di una ESCo certificata UNI CEI 11352"
+        compete: progettista
+        nota: "Valori letti una sola volta: ricontrollali nel decreto."
+      - codice: "2.4.2"
+        gruppo: edificio
+        titolo: "Prestazione energetica"
+        verifica: "Per il comfort estivo si sceglie una strada fra tre: massa delle pareti di almeno 250 kg/m², trasmittanza termica periodica entro i limiti, oppure calcolo dinamico con oltre l'85% delle ore entro 4 °C. Negli interventi minori l'estate non deve peggiorare."
+        prova: "Relazione CAM di progetto con la relazione tecnica del D.M. 26/6/2015"
+        compete: progettista
+        nota: "Valori letti una sola volta: ricontrollali nel decreto."
+      - codice: "2.4.3"
+        gruppo: edificio
+        titolo: "Illuminazione interna"
+        verifica: "Impianto secondo UNI EN 12464-1 con regolazione automatica per orario e luce naturale; in case, scuole e uffici LED da almeno 50.000 ore."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+      - codice: "2.4.4"
+        gruppo: edificio
+        titolo: "Ispezione e manutenzione degli impianti"
+        verifica: "Locali tecnici e punti di accesso permettono la manutenzione igienica; ispezione iniziale degli impianti ad aria (UNI EN 15780)."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+      - codice: "2.4.5"
+        gruppo: edificio
+        titolo: "Ventilazione e qualità dell'aria"
+        verifica: "Ventilazione meccanica secondo UNI 10339 o almeno classe II della UNI EN 16798-1 (III nei casi ammessi), con recupero di calore."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+      - codice: "2.4.6"
+        gruppo: edificio
+        titolo: "Benessere termico"
+        verifica: "Il comfort rispetta almeno la classe B della UNI EN ISO 7730."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+      - codice: "2.4.7"
+        gruppo: edificio
+        titolo: "Illuminazione naturale"
+        verifica: "300 lux nel 50% dei punti e 100 lux nel 95%, per metà delle ore di luce; valori più alti per scuole e nidi. Nelle ristrutturazioni fattore medio di luce diurna oltre il 2% (scuole 3%)."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+      - codice: "2.4.8"
+        gruppo: edificio
+        titolo: "Schermature dal sole"
+        verifica: "I vetri da est a ovest, passando per sud, hanno schermi esterni; fattore di trasmissione solare totale fino a 0,35."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+        nota: "Valori letti una sola volta: ricontrollali nel decreto."
+      - codice: "2.4.9"
+        gruppo: edificio
+        titolo: "Tenuta all'aria"
+        verifica: "n50 sotto 2 ricambi l'ora per il nuovo, sotto 3,5 per le ristrutturazioni importanti di primo livello."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+      - codice: "2.4.10"
+        gruppo: edificio
+        titolo: "Campi elettromagnetici negli interni"
+        verifica: "Quadri e montanti stanno fuori dai locali occupati, i conduttori sono posati vicini e i punti Wi-Fi lontani dalle persone."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+      - codice: "2.4.11"
+        gruppo: edificio
+        titolo: "Comfort acustico"
+        verifica: "Almeno classe II della UNI 11367; ospedali e case di cura: prestazione superiore e buona secondo le appendici; scuole UNI 11532-2."
+        prova: "Relazione previsionale di un tecnico competente in acustica e, al collaudo, misure sul posto"
+        compete: progettista
+      - codice: "2.4.12"
+        gruppo: edificio
+        titolo: "Radon"
+        verifica: "La media annua resta entro 200 Bq/m³."
+        prova: "Relazione CAM di progetto e misura di un servizio di dosimetria riconosciuto"
+        compete: progettista
+      - codice: "2.4.13"
+        gruppo: edificio
+        titolo: "Piano di manutenzione dell'opera"
+        verifica: "Il piano prevede la verifica delle prestazioni e il controllo della qualità dell'aria interna."
+        prova: "Piano di manutenzione con la documentazione dell'opera"
+        compete: progettista
+      - codice: "2.4.14"
+        gruppo: edificio
+        titolo: "Smontaggio e fine vita"
+        verifica: "Nel nuovo, nelle ricostruzioni e nelle ristrutturazioni edilizie almeno il 70% in peso dei componenti, impianti esclusi, si può smontare o demolire in modo selettivo."
+        prova: "Piano di disassemblaggio e demolizione selettiva"
+        compete: progettista
+        nota: "Valori letti una sola volta: ricontrollali nel decreto."
+      - codice: "2.5.1"
+        gruppo: prodotti
+        titolo: "Emissioni negli ambienti interni"
+        verifica: "I prodotti interni stanno nei limiti a 28 giorni: composti organici volatili totali 1.500 µg/m³, formaldeide sotto 60, e gli altri della tabella."
+        prova: "Rapporto di prova (UNI EN 16516 o UNI EN ISO 16000-9) o etichetta elencata nel criterio"
+        compete: impresa
+        nota: "Valori letti una sola volta: ricontrollali nel decreto."
+      - codice: "2.5.2"
+        gruppo: prodotti
+        titolo: "Calcestruzzo di cantiere e preconfezionato"
+        verifica: "Riciclato, recuperato o sottoprodotti: almeno 5% del peso, senza contare l'acqua."
+        prova: "Relazione CAM di progetto e certificazione del prodotto posato: i tipi ammessi si leggono nel decreto"
+        compete: impresa
+      - codice: "2.5.3"
+        gruppo: prodotti
+        titolo: "Prefabbricati in calcestruzzo e blocchi"
+        verifica: "Almeno 5%; almeno 7,5% nei blocchi aerati autoclavati."
+        prova: "Relazione CAM di progetto e certificazione del prodotto posato: i tipi ammessi si leggono nel decreto"
+        compete: impresa
+      - codice: "2.5.4"
+        gruppo: prodotti
+        titolo: "Acciaio"
+        verifica: "Uso strutturale: 75% da forno elettrico non legato, 60% legato, 12% da ciclo integrale. Uso non strutturale: 65%, 60% e 12%."
+        prova: "Relazione CAM di progetto e certificazione del prodotto posato: i tipi ammessi si leggono nel decreto"
+        compete: impresa
+      - codice: "2.5.5"
+        gruppo: prodotti
+        titolo: "Laterizi"
+        verifica: "Per muri e solai almeno 15% (10% se solo riciclato o recuperato); per coperture, pavimenti e faccia a vista almeno 7,5% (5%)."
+        prova: "Relazione CAM di progetto e certificazione del prodotto posato: i tipi ammessi si leggono nel decreto"
+        compete: impresa
+      - codice: "2.5.6"
+        gruppo: prodotti
+        titolo: "Legno"
+        verifica: "Il legno vergine viene da foreste gestite in modo sostenibile; quello riciclato ha almeno il 70% di materiale riciclato."
+        prova: "Certificato di catena di custodia (FSC o PEFC) o di riciclato"
+        compete: impresa
+      - codice: "2.5.7"
+        gruppo: prodotti
+        titolo: "Isolanti termici e acustici"
+        verifica: "Marcatura CE, niente sostanze molto preoccupanti oltre lo 0,1% e niente espandenti dannosi per l'ozono. Minimi per materiale nella tabella del criterio: per esempio cellulosa 80%, lana di vetro 60%, lana di roccia 15%, vetro cellulare 50%."
+        prova: "Dichiarazione del legale rappresentante del produttore con schede di sicurezza o rapporti di prova"
+        compete: impresa
+        nota: "Il vetro cellulare era al 60% prima del D.M. 5/8/2024."
+      - codice: "2.5.8"
+        gruppo: prodotti
+        titolo: "Pareti, contropareti e controsoffitti"
+        verifica: "Almeno 10%; 5% per i prodotti a base di gesso."
+        prova: "Relazione CAM di progetto e certificazione del prodotto posato: i tipi ammessi si leggono nel decreto"
+        compete: impresa
+      - codice: "2.5.9"
+        gruppo: prodotti
+        titolo: "Murature in pietrame e miste"
+        verifica: "Pietre e blocchi sono solo di riuso o di recupero."
+        prova: "Relazione CAM di progetto e documenti di provenienza del materiale"
+        compete: impresa
+      - codice: "2.5.10.1"
+        gruppo: prodotti
+        titolo: "Pavimentazioni dure"
+        verifica: "Le piastrelle di ceramica rispettano i criteri Ecolabel UE; dal 1/1/2024 quelli della decisione 2021/476."
+        prova: "Ecolabel UE, dichiarazione ambientale di prodotto o certificazione ammessa dal criterio"
+        compete: impresa
+        nota: "Valori letti una sola volta: ricontrollali nel decreto."
+      - codice: "2.5.10.2"
+        gruppo: prodotti
+        titolo: "Pavimenti resilienti"
+        verifica: "Almeno 20% di riciclato in quelli di plastica e 10% in quelli di gomma; niente ritardanti di fiamma pericolosi."
+        prova: "Relazione CAM di progetto e certificazione del prodotto posato: i tipi ammessi si leggono nel decreto"
+        compete: impresa
+      - codice: "2.5.11"
+        gruppo: prodotti
+        titolo: "Serramenti e oscuranti in PVC"
+        verifica: "Almeno 20%."
+        prova: "Relazione CAM di progetto e certificazione del prodotto posato: i tipi ammessi si leggono nel decreto"
+        compete: impresa
+      - codice: "2.5.12"
+        gruppo: prodotti
+        titolo: "Tubazioni in PVC e polipropilene"
+        verifica: "Almeno 20%."
+        prova: "Relazione CAM di progetto e certificazione del prodotto posato: i tipi ammessi si leggono nel decreto"
+        compete: impresa
+      - codice: "2.5.13"
+        gruppo: prodotti
+        titolo: "Pitture e vernici"
+        verifica: "Il prodotto rispetta uno dei requisiti del criterio: Ecolabel UE, metalli pesanti sotto lo 0,010% nella vernice secca, oppure niente sostanze H400, H410, H411."
+        prova: "Ecolabel, rapporti di prova o dichiarazione del legale rappresentante con fascicolo tecnico"
+        compete: impresa
+        nota: "Valori letti una sola volta: ricontrollali nel decreto."
+      - codice: "2.6.1"
+        gruppo: cantiere
+        titolo: "Prestazioni ambientali del cantiere"
+        verifica: "Il progetto elenca le misure per verde, rumore, emissioni, polveri, acque e rifiuti."
+        prova: "Relazione CAM di progetto"
+        compete: progettista
+        nota: "Per le fasi dei motori questo criterio e il 3.1.2 riportano date diverse: controlla nel decreto e nel capitolato quale vale."
+      - codice: "2.6.2"
+        gruppo: cantiere
+        titolo: "Demolizione selettiva e recupero dei rifiuti"
+        verifica: "Almeno il 70% in peso dei rifiuti non pericolosi, scavi esclusi, va a recupero."
+        prova: "Relazione CAM di progetto con la stima dei rifiuti"
+        compete: progettista
+      - codice: "2.6.3"
+        gruppo: cantiere
+        titolo: "Strato superficiale del terreno"
+        verifica: "Il primo strato di terreno si accantona a parte e si riusa per il verde."
+        prova: "Relazione CAM di progetto, profilo pedologico e relazione specialistica"
+        compete: progettista
+      - codice: "2.6.4"
+        gruppo: cantiere
+        titolo: "Rinterri e riempimenti"
+        verifica: "Si riusa lo scavo (UNI 11531-1). Miscele betonabili con almeno 70% di riciclato, miscele con leganti idraulici con almeno 30%."
+        prova: "Relazione CAM di progetto e documentazione tecnica del fabbricante"
+        compete: progettista
+      - codice: "2.7.1"
+        gruppo: premianti_progetto
+        titolo: "Certificazione dei progettisti"
+        verifica: "Nel gruppo c'è un esperto di aspetti ambientali ed energetici certificato (ISO/IEC 17024)."
+        prova: "Certificato valido"
+        compete: progettista
+        premiante: true
+      - codice: "2.7.2"
+        gruppo: premianti_progetto
+        titolo: "Studi LCA e LCC"
+        verifica: "Sono stati fatti gli studi sul ciclo di vita e sui costi promessi in offerta."
+        prova: "Metodo descritto nell'offerta e studi consegnati"
+        compete: progettista
+        premiante: true
+      - codice: "2.7.3"
+        gruppo: premianti_progetto
+        titolo: "Progettazione in BIM"
+        verifica: "Il modello contiene le informazioni ambientali dei capitoli 2.4, 2.5 e 2.6."
+        prova: "Impegno in gara e offerta tecnica"
+        compete: progettista
+        premiante: true
+      - codice: "2.7.4"
+        gruppo: premianti_progetto
+        titolo: "Rischi non finanziari del progettista (ESG)"
+        verifica: "L'attestazione offerta è valida."
+        prova: "Attestazione di un organismo accreditato"
+        compete: progettista
+        premiante: true
+      - codice: "3.1.1"
+        gruppo: esecuzione
+        titolo: "Formazione del personale di cantiere"
+        verifica: "Chi coordina il cantiere è formato su scarichi, rifiuti e polveri."
+        prova: "Impegno in gara, poi controllo della direzione lavori; in AURA niente nomi dei lavoratori"
+        compete: impresa
+      - codice: "3.1.2"
+        gruppo: esecuzione
+        titolo: "Macchine operatrici"
+        verifica: "I motori sono almeno di fase IIIA dal 2024, IV dal 2026 e V dal 2028."
+        prova: "Impegno in gara; manuali o libretti dei mezzi entro 60 giorni dal contratto"
+        compete: impresa
+        nota: "Valori letti una sola volta: ricontrollali nel decreto."
+      - codice: "3.1.3.1"
+        gruppo: esecuzione
+        titolo: "Lubrificanti compatibili con i mezzi"
+        verifica: "Se il costruttore non lo vieta, si usano oli e grassi biodegradabili o a base rigenerata."
+        prova: "Manuale di uso e manutenzione del mezzo"
+        compete: impresa
+      - codice: "3.1.3.2"
+        gruppo: esecuzione
+        titolo: "Oli e grassi biodegradabili"
+        verifica: "I prodotti hanno Ecolabel UE o etichetta equivalente, oppure rispettano i limiti di biodegradabilità della tabella."
+        prova: "Elenco dei prodotti con etichetta o rapporti di prova, entro 60 giorni"
+        compete: impresa
+        nota: "Valori letti una sola volta: ricontrollali nel decreto."
+      - codice: "3.1.3.3"
+        gruppo: esecuzione
+        titolo: "Oli minerali rigenerati"
+        verifica: "Base rigenerata almeno 40% negli oli motore, 80% negli idraulici, 30% in quelli per cambi e negli altri."
+        prova: "Elenco dei prodotti con certificazione del contenuto rigenerato"
+        compete: impresa
+      - codice: "3.1.3.4"
+        gruppo: esecuzione
+        titolo: "Imballaggi in plastica dei lubrificanti"
+        verifica: "Almeno il 25% in peso della plastica dell'imballaggio primario è riciclata."
+        prova: "Certificazione ReMade in Italy, Plastica Seconda Vita o Ecolabel UE"
+        compete: impresa
+        nota: "Valori letti una sola volta: ricontrollali nel decreto."
+      - codice: "3.2.1"
+        gruppo: premianti
+        titolo: "Sistemi di gestione ambientale dell'impresa"
+        verifica: "La certificazione offerta è valida."
+        prova: "Certificato ISO 14001 o registrazione EMAS"
+        compete: impresa
+        premiante: true
+      - codice: "3.2.2"
+        gruppo: premianti
+        titolo: "Rischi non finanziari dell'impresa (ESG)"
+        verifica: "L'attestazione offerta è valida, anche per i fornitori scelti con lo stesso metodo."
+        prova: "Attestazione di un organismo accreditato"
+        compete: impresa
+        premiante: true
+        da_verificare: true
+        nota: "Letto solo in parte: manca la fine del criterio."
+      - codice: "3.2.7"
+        gruppo: premianti
+        titolo: "Oli e grassi lubrificanti migliori"
+        verifica: "I lubrificanti sono quelli offerti in gara."
+        prova: "Elenco dei prodotti con la certificazione"
+        compete: impresa
+        premiante: true
+        da_verificare: true
+        nota: "Del criterio si è letto solo il titolo."
+      - codice: "3.2.8"
+        gruppo: premianti
+        titolo: "Emissioni interne migliorative"
+        verifica: "I prodotti posati hanno le emissioni offerte."
+        prova: "Rapporti di prova o certificazioni"
+        compete: impresa
+        premiante: true
+        da_verificare: true
+        nota: "Del criterio si è letto solo il titolo."

@@ -1,0 +1,154 @@
+# Procedimento → Esecuzione → Verbali e ordini.
+
+procedura procedimento.esecuzione.termini
+titolo "A che punto sono i termini dei lavori"
+descrizione "Consegna, durata, sospensioni, proroghe, scadenza aggiornata, giorni che mancano o di ritardo, e gli avvisi sui verbali."
+pagine procedimento.esecuzione, "procedimento.esecuzione#Verbali e ordini"
+permesso mostra
+durata 1
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui esecuzione_verbali.elenco percorso {contratto_id: contratto.id} come p
+imposta t = p.termini
+se vuoto(t.scadenza)
+  mostra "La scadenza non si può calcolare."
+altrimenti
+  mostra "Consegna {{data_it(t.consegna)}}, durata {{t.durata_giorni}} giorni, sospensioni {{t.giorni_sospensione}}, proroghe {{t.giorni_proroga}}: scadenza {{data_it(t.scadenza)}}."
+  se t.giorni < 0
+    avviso "In ritardo di {{assoluto(t.giorni)}} giorni."
+  altrimenti se t.finiti
+    mostra "Lavori ultimati il {{data_it(t.ultimazione)}}, nei tempi."
+  altrimenti
+    mostra "Mancano {{t.giorni}} giorni."
+  fine
+fine
+per ogni a in t.avvisi
+  avviso "{{a}}"
+fine
+se non vuoto(p.controlli)
+  tabella p.controlli titolo "Che cosa controllare" colonne {"Avviso": "testo", "Riferimento": "norma"}
+fine
+tabella p.verbali titolo "Verbali e ordini" colonne {"Data": "{{data_it(voce.data)}}", "Tipo": "tipo_nome", "Numero": "numero", "Oggetto": "oggetto", "Stato": "stato_nome", "File firmato": "firmato"}
+
+
+procedura procedimento.esecuzione.registra
+titolo "Registra un verbale già firmato"
+descrizione "Chiede tipo, data e dati del verbale del direttore dei lavori, carica il file firmato e lo registra: da lì conta nei termini."
+pagine "procedimento.esecuzione#Verbali e ordini", procedimento.esecuzione
+permesso usa
+durata 2
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui esecuzione_verbali.elenco percorso {contratto_id: contratto.id} come p
+se non p.modificabile
+  termina "Puoi modificare solo i tuoi contratti."
+fine
+scegli tipo "Che verbale è?" da p.tipi etichetta "{{voce.nome}}" obbligatorio
+imposta modalita = nullo
+se non vuoto(tipo.modalita)
+  scegli modalita "Di che genere?" da tipo.modalita valore "codice" etichetta "{{voce.nome}}" obbligatorio
+fine
+chiedi giorno data "Data del verbale" obbligatorio predefinito oggi()
+chiedi numero numero "Numero" minimo 1 aiuto "Vuoto: il primo libero"
+chiedi oggetto testo "Oggetto" massimo 500 aiuto "Vuoto: il nome del verbale"
+imposta motivo = nullo
+imposta giorni = nullo
+se tipo.codice = "sospensione"
+  chiedi motivo testo_lungo "Motivo della sospensione" obbligatorio
+fine
+se tipo.codice = "proroga"
+  chiedi giorni numero "Giorni di proroga concessi" obbligatorio minimo 1
+fine
+carica firmato "Il verbale firmato" tipi "pdf, p7m, docx, odt, jpg, png" aiuto "Facoltativo: si può caricare dopo"
+esegui esecuzione_verbali.crea percorso {contratto_id: contratto.id} corpo {tipo: tipo.codice, modalita: modalita, data: giorno, numero: numero, oggetto: oggetto, motivo: motivo, giorni: giorni} come nuovo
+imposta v = nuovo.verbale
+se non vuoto(firmato)
+  esegui esecuzione_verbali.carica_file percorso {contratto_id: contratto.id, verbale_id: v.id} file {file: firmato} come con_file
+  imposta v = con_file.verbale
+fine
+esegui esecuzione_verbali.registra percorso {contratto_id: contratto.id, verbale_id: v.id} corpo {versione: v.versione} come fatto
+per ogni c in filtra(fatto.controlli, "verbale_id", v.id)
+  avviso "{{c.testo}}"
+fine
+apri "procedimento.esecuzione#Verbali e ordini"
+mostra "Verbale registrato: {{v.tipo_nome}} n. {{v.numero}}. Scadenza dei lavori: {{se_vuoto(data_it(fatto.termini.scadenza), "non calcolabile")}}."
+
+
+procedura procedimento.esecuzione.compila
+titolo "Prepara un verbale da firmare"
+descrizione "Scrive il testo di partenza con i dati del contratto, te lo fa completare e prepara il documento sulla carta intestata."
+pagine "procedimento.esecuzione#Verbali e ordini", procedimento.esecuzione
+permesso usa
+durata 5
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui esecuzione_verbali.elenco percorso {contratto_id: contratto.id} come p
+se non p.modificabile
+  termina "Puoi modificare solo i tuoi contratti."
+fine
+scegli tipo "Quale verbale?" da p.tipi etichetta "{{voce.nome}}" obbligatorio
+imposta modalita = nullo
+se non vuoto(tipo.modalita)
+  scegli modalita "Di che genere?" da tipo.modalita valore "codice" etichetta "{{voce.nome}}" obbligatorio
+fine
+chiedi giorno data "Data del verbale" obbligatorio predefinito oggi()
+chiedi motivo testo_lungo "Motivo" aiuto "Per sospensioni, proroghe, ordini e consegne parziali o urgenti"
+chiedi riferimento testo "Atto o lettera di riferimento" massimo 300 aiuto "Facoltativo"
+imposta giorni = nullo
+se tipo.codice = "proroga"
+  chiedi giorni numero "Giorni di proroga concessi" obbligatorio minimo 1
+fine
+esegui esecuzione_verbali.componi percorso {contratto_id: contratto.id} corpo {tipo: tipo.codice, modalita: modalita, data: giorno, motivo: motivo, riferimento: riferimento, giorni: giorni} come bozza
+se non vuoto(bozza.mancanti)
+  mostra "Da completare, fra doppie parentesi quadre: {{unisci(bozza.mancanti, ", ")}}."
+fine
+chiedi testo_finale testo_lungo "Testo del verbale" obbligatorio predefinito bozza.testo massimo 60000
+esegui esecuzione_verbali.crea percorso {contratto_id: contratto.id} corpo {tipo: tipo.codice, modalita: modalita, data: giorno, motivo: motivo, riferimento: riferimento, giorni: giorni, testo: testo_finale} come nuovo
+esegui esecuzione_verbali.scarica_documento percorso {contratto_id: contratto.id, verbale_id: nuovo.verbale.id} come documento
+scarica documento "{{nuovo.verbale.tipo_nome}} n. {{nuovo.verbale.numero}}"
+apri "procedimento.esecuzione#Verbali e ordini"
+mostra "Bozza salvata. Fai firmare il documento, poi ricaricalo e premi «Registra»."
+
+
+procedura procedimento.esecuzione.file_mancanti
+titolo "Carica i file firmati che mancano"
+descrizione "Cerca i verbali registrati senza il file firmato e te li fa caricare uno alla volta."
+pagine "procedimento.esecuzione#Verbali e ordini"
+permesso usa
+durata 3
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui esecuzione_verbali.elenco percorso {contratto_id: contratto.id} come p
+imposta senza = filtra(filtra(p.verbali, "stato", "registrato"), "firmato", nullo)
+se vuoto(senza)
+  termina "Tutti i verbali registrati hanno il file firmato."
+fine
+imposta caricati = 0
+per ogni v in senza
+  carica firmato "{{v.tipo_nome}} n. {{v.numero}} del {{data_it(v.data)}}" tipi "pdf, p7m, docx, odt, jpg, png" aiuto "Senza file si passa al prossimo"
+  se non vuoto(firmato)
+    esegui esecuzione_verbali.carica_file percorso {contratto_id: contratto.id, verbale_id: v.id} file {file: firmato}
+    imposta caricati = caricati + 1
+  fine
+fine
+mostra "File caricati: {{caricati}} su {{lunghezza(senza)}}."

@@ -1,0 +1,683 @@
+{
+ "vuoto": {
+  "contratto": {
+   "id": "1",
+   "codice": "25L07",
+   "titolo": "Sostituzione caldaia della sede di Riccione",
+   "operatore": "Edilcostruzioni Romagna S.r.l.",
+   "stato": "esecuzione",
+   "famiglia": "affidamento",
+   "lavori": true
+  },
+  "affidamento": {
+   "natura": "lavori",
+   "codice": "36/2023",
+   "procedura": "diretto",
+   "importo": 100000.0,
+   "manutenzione": null,
+   "soglia_europea": 5538000.0
+  },
+  "modifiche": [],
+  "riepilogo": {
+   "iniziale": "100000.00",
+   "approvate": "0",
+   "sottoscritte": "0",
+   "in_istruttoria": "0",
+   "aggiornato": "100000.00",
+   "percentuale": "0.00",
+   "senza_importo": []
+  },
+  "confronto": {
+   "esito": "diversi",
+   "testo": "Nel registro 0,00 € approvate, in Contabilità 5.130,00 € (quadro «Variante n. 1»): controlla quale importo è giusto."
+  },
+  "contabilita": {
+   "varianti": "5130.00",
+   "fonte": "quadro «Variante n. 1»"
+  },
+  "a_mano": [
+   {
+    "id": 1,
+    "tipo": "variante",
+    "numero": "1",
+    "data": null,
+    "importo": "5130.00",
+    "descrizione": null,
+    "modifica": null
+   }
+  ],
+  "termini": {
+   "scadenza": null,
+   "giorni_proroga": 0,
+   "giorni_modifiche": 0,
+   "da_registrare": 0,
+   "scadenza_proposta": null,
+   "avvisi": [
+    "Nessun verbale registrato"
+   ]
+  },
+  "tipi": [
+   {
+    "codice": "opzione",
+    "nome": "Prevista nei documenti di gara",
+    "aiuto": "Clausole chiare, precise e univoche nei documenti di gara, anche come opzioni.",
+    "riferimento": "D.Lgs. 36/2023, art. 120, comma 1, lett. a)"
+   },
+   {
+    "codice": "supplementare",
+    "nome": "Lavori, servizi o forniture supplementari",
+    "aiuto": "Prestazioni necessarie non comprese nell'appalto, quando cambiare contraente è impraticabile o troppo oneroso.",
+    "riferimento": "D.Lgs. 36/2023, art. 120, comma 1, lett. b)"
+   },
+   {
+    "codice": "imprevista",
+    "nome": "Variante in corso d'opera per cause impreviste",
+    "aiuto": "Norme nuove, eventi straordinari, ritrovamenti o difficoltà del sottosuolo non prevedibili.",
+    "riferimento": "D.Lgs. 36/2023, art. 120, comma 1, lett. c)"
+   },
+   {
+    "codice": "contraente",
+    "nome": "Cambio del contraente",
+    "aiuto": "Successione, fusione o altra sostituzione dell'impresa nei casi ammessi.",
+    "riferimento": "D.Lgs. 36/2023, art. 120, comma 1, lett. d)"
+   },
+   {
+    "codice": "sotto_soglia",
+    "nome": "Di valore limitato",
+    "aiuto": "Sotto la soglia europea e sotto il 15% del contratto (10% per servizi e forniture).",
+    "riferimento": "D.Lgs. 36/2023, art. 120, comma 3"
+   },
+   {
+    "codice": "non_sostanziale",
+    "nome": "Non sostanziale",
+    "aiuto": "Non altera struttura del contratto ed equilibrio economico.",
+    "riferimento": "D.Lgs. 36/2023, art. 120, commi 5, 6 e 7"
+   },
+   {
+    "codice": "quinto",
+    "nome": "Aumento o diminuzione entro il quinto",
+    "aiuto": "L'impresa esegue alle condizioni originarie fino a un quinto dell'importo.",
+    "riferimento": "D.Lgs. 36/2023, art. 120, comma 9"
+   },
+   {
+    "codice": "rinegoziazione",
+    "nome": "Rinegoziazione",
+    "aiuto": "Per riportare in equilibrio il contratto (principio dell'art. 9).",
+    "riferimento": "D.Lgs. 36/2023, art. 120, comma 8"
+   }
+  ],
+  "stati": [
+   {
+    "codice": "istruttoria",
+    "nome": "In istruttoria"
+   },
+   {
+    "codice": "approvata",
+    "nome": "Approvata"
+   },
+   {
+    "codice": "respinta",
+    "nome": "Respinta"
+   },
+   {
+    "codice": "sottoscritta",
+    "nome": "Sottoscritta"
+   }
+  ],
+  "avvisi": [],
+  "modificabile": true
+ },
+ "opzioni": {
+  "computi": [
+   {
+    "tipo": "bozza",
+    "id": "f28e422c-ded6-4902-a56a-bfc043a908b2",
+    "nome": "Progetto",
+    "genere": "in preparazione",
+    "data": null,
+    "totale": null
+   },
+   {
+    "tipo": "bozza",
+    "id": "4f462516-71a1-4840-bb52-567ff882941f",
+    "nome": "Variante",
+    "genere": "in preparazione",
+    "data": null,
+    "totale": null
+   }
+  ],
+  "quadri": [
+   {
+    "id": "f5099475-b2b1-46af-8d81-853d55fa1c04",
+    "nome": "Affidamento",
+    "fase": "affidamento",
+    "data": null,
+    "vigente": false
+   },
+   {
+    "id": "1a24f978-0d37-4f5a-a013-e3dd272e1507",
+    "nome": "Variante n. 1",
+    "fase": "variante",
+    "data": null,
+    "vigente": true
+   }
+  ],
+  "nuovi_prezzi": [
+   {
+    "voce_id": 1,
+    "codice": "NP.01",
+    "descrizione": "Voce nuova",
+    "um": "m",
+    "prezzo": "7.00000",
+    "prezzario": "Nuovi prezzi"
+   }
+  ],
+  "atti": [
+   {
+    "id": "ed30586d-5ecd-4fb5-9f13-1dfdc03343d1",
+    "nome": "Approvazione della variante",
+    "fase": null
+   }
+  ],
+  "file": [
+   {
+    "percorso": "43_Varianti/Perizia.pdf",
+    "nome": "Perizia.pdf",
+    "fase": "43"
+   }
+  ],
+  "ribasso": null,
+  "avvisi": []
+ },
+ "raffronto": {
+  "prima": "Progetto (in preparazione)",
+  "dopo": "Variante (in preparazione)",
+  "ribasso": "10",
+  "lordo_piu": "5700.00",
+  "lordo_meno": "0",
+  "sicurezza_piu": "0",
+  "sicurezza_meno": "0",
+  "in_piu": "5130.00",
+  "in_meno": "0.00",
+  "avvisi": [],
+  "voci_nuove": 1,
+  "righe": [
+   {
+    "codice": "A",
+    "descrizione": "Lavorazione A",
+    "um": "m",
+    "quantita_prima": "1000",
+    "quantita_dopo": "1500",
+    "importo_prima": "10000.00",
+    "importo_dopo": "15000.00",
+    "differenza": "5000.00",
+    "stato": "Quantità variata",
+    "con_analisi": false
+   },
+   {
+    "codice": "NP.01",
+    "descrizione": "Lavorazione NP.01",
+    "um": "m",
+    "quantita_prima": null,
+    "quantita_dopo": "100",
+    "importo_prima": "0",
+    "importo_dopo": "700.00",
+    "differenza": "700.00",
+    "stato": "Nuova",
+    "con_analisi": true
+   }
+  ]
+ },
+ "registro": {
+  "contratto": {
+   "id": "1",
+   "codice": "25L07",
+   "titolo": "Sostituzione caldaia della sede di Riccione",
+   "operatore": "Edilcostruzioni Romagna S.r.l.",
+   "stato": "esecuzione",
+   "famiglia": "affidamento",
+   "lavori": true
+  },
+  "affidamento": {
+   "natura": "lavori",
+   "codice": "36/2023",
+   "procedura": "diretto",
+   "importo": 100000.0,
+   "manutenzione": null,
+   "soglia_europea": 5538000.0
+  },
+  "modifiche": [
+   {
+    "numero": 1,
+    "tipo": "imprevista",
+    "titolo": "Rinvenimento di una vasca",
+    "motivo": "Serbatoio interrato non segnalato",
+    "stato": "approvata",
+    "in_piu": "25130.00",
+    "in_meno": "0.00",
+    "ribasso": "10.00000",
+    "giorni": 20,
+    "prevista_in_gara": null,
+    "errore_progetto": false,
+    "data_proposta": null,
+    "data_approvazione": "2026-10-01",
+    "data_sottoscrizione": null,
+    "data_pubblicazione": null,
+    "data_anac": null,
+    "data_anac_documenti": null,
+    "prima_tipo": "bozza",
+    "prima_id": "f28e422c-ded6-4902-a56a-bfc043a908b2",
+    "dopo_tipo": "bozza",
+    "dopo_id": "4f462516-71a1-4840-bb52-567ff882941f",
+    "quadro_id": "1a24f978-0d37-4f5a-a013-e3dd272e1507",
+    "nuovi_prezzi": [
+     {
+      "voce_id": 1,
+      "codice": "NP.01"
+     }
+    ],
+    "note": null,
+    "id": "ed7c0c10-7f5a-4680-8d79-217ff773d060",
+    "tipo_nome": "Variante in corso d'opera per cause impreviste",
+    "riferimento": "D.Lgs. 36/2023, art. 120, comma 1, lett. c)",
+    "stato_nome": "Approvata",
+    "netto": "25130.00",
+    "percentuale": "25.13",
+    "fase": "43",
+    "verifiche": [
+     {
+      "codice": "limite_50",
+      "titolo": "Aumento fino al 50% del contratto iniziale",
+      "esito": "rispettata",
+      "esito_nome": "Rispettata",
+      "spiegazione": "L'aumento è 25.130,00 €, il 25,13% del contratto iniziale (100.000,00 €); il limite è 50.000,00 €. Il limite vale per ciascuna modifica.",
+      "riferimento": "D.Lgs. 36/2023, art. 120, comma 2",
+      "entro": null
+     },
+     {
+      "codice": "quinto_cumulato",
+      "titolo": "Quinto dell'importo, tutte le modifiche insieme",
+      "esito": "superata",
+      "esito_nome": "Superata",
+      "spiegazione": "In tutto 25.130,00 €, il 25,13% del contratto iniziale; il quinto è 20.000,00 €. Oltre il quinto l'impresa non è obbligata: serve il suo accordo in un atto aggiuntivo.",
+      "riferimento": "D.Lgs. 36/2023, art. 120, comma 9, e allegato II.14, art. 5, comma 6",
+      "entro": null
+     },
+     {
+      "codice": "quadro",
+      "titolo": "Copertura nel quadro economico",
+      "esito": "rispettata",
+      "esito_nome": "Rispettata",
+      "spiegazione": "Il totale del quadro resta entro 120.000,00 €: la modifica si paga con le somme già previste.",
+      "riferimento": "D.Lgs. 36/2023, allegato II.14, art. 5, commi 3 e 8",
+      "entro": null
+     },
+     {
+      "codice": "autorizzazione",
+      "titolo": "Autorizzazione",
+      "esito": "rispettata",
+      "esito_nome": "Rispettata",
+      "spiegazione": "Approvata il 01/10/2026, con l'atto collegato.",
+      "riferimento": "D.Lgs. 36/2023, art. 120, comma 13",
+      "entro": null
+     },
+     {
+      "codice": "nuovi_prezzi",
+      "titolo": "Nuovi prezzi",
+      "esito": "non_verificabile",
+      "esito_nome": "Non verificabile",
+      "spiegazione": "1 nuovo prezzo: vanno concordati fra direttore dei lavori e impresa e approvati prima di contabilizzarli. AURA non vede il verbale.",
+      "riferimento": "D.Lgs. 36/2023, allegato II.14, art. 5, commi 7 e 8",
+      "entro": null
+     },
+     {
+      "codice": "pubblicazione",
+      "titolo": "Avviso della modifica",
+      "esito": "non_verificabile",
+      "esito_nome": "Non verificabile",
+      "spiegazione": "Da pubblicare a livello nazionale: scrivi la data quando è fatto.",
+      "riferimento": "D.Lgs. 36/2023, art. 120, comma 14",
+      "entro": null
+     },
+     {
+      "codice": "anac",
+      "titolo": "Comunicazione ad ANAC",
+      "esito": "non_verificabile",
+      "esito_nome": "Non verificabile",
+      "spiegazione": "Da comunicare con la piattaforma di approvvigionamento digitale: scrivi la data quando è fatto. Il testo vigente non indica un termine in giorni.",
+      "riferimento": "D.Lgs. 36/2023, art. 120, comma 15, e allegato II.14, art. 5, comma 11",
+      "entro": null
+     }
+    ],
+    "esito": "superata",
+    "importo_quadro": {
+     "nel_quadro": "5130.00",
+     "modifica": "25130.00",
+     "uguali": false
+    },
+    "versione": 1,
+    "creato_da": "paolo",
+    "modificato_il": "2026-12-31T14:42:26"
+   },
+   {
+    "numero": 2,
+    "tipo": "quinto",
+    "titolo": "Meno intonaci",
+    "motivo": null,
+    "stato": "istruttoria",
+    "in_piu": null,
+    "in_meno": "500.00",
+    "ribasso": null,
+    "giorni": null,
+    "prevista_in_gara": null,
+    "errore_progetto": false,
+    "data_proposta": null,
+    "data_approvazione": null,
+    "data_sottoscrizione": null,
+    "data_pubblicazione": null,
+    "data_anac": null,
+    "data_anac_documenti": null,
+    "prima_tipo": null,
+    "prima_id": null,
+    "dopo_tipo": null,
+    "dopo_id": null,
+    "quadro_id": null,
+    "nuovi_prezzi": [],
+    "note": null,
+    "id": "a37d4b05-498b-4c5a-8899-2c5d8cd2762d",
+    "tipo_nome": "Aumento o diminuzione entro il quinto",
+    "riferimento": "D.Lgs. 36/2023, art. 120, comma 9",
+    "stato_nome": "In istruttoria",
+    "netto": "-500.00",
+    "percentuale": "-0.50",
+    "fase": "41",
+    "verifiche": [
+     {
+      "codice": "quinto",
+      "titolo": "Questa modifica entro il quinto",
+      "esito": "rispettata",
+      "esito_nome": "Rispettata",
+      "spiegazione": "Valore 500,00 €; il quinto è 25.026,00 €, calcolato sul contratto con le modifiche già intervenute (125.130,00 €).",
+      "riferimento": "D.Lgs. 36/2023, art. 120, comma 9, e allegato II.14, art. 5, comma 6",
+      "entro": null
+     },
+     {
+      "codice": "quinto_cumulato",
+      "titolo": "Quinto dell'importo, tutte le modifiche insieme",
+      "esito": "superata",
+      "esito_nome": "Superata",
+      "spiegazione": "In tutto 24.630,00 €, il 24,63% del contratto iniziale; il quinto è 20.000,00 €. Oltre il quinto l'impresa non è obbligata: serve il suo accordo in un atto aggiuntivo.",
+      "riferimento": "D.Lgs. 36/2023, art. 120, comma 9, e allegato II.14, art. 5, comma 6",
+      "entro": null
+     },
+     {
+      "codice": "in_gara",
+      "titolo": "Prevista nei documenti di gara",
+      "esito": "non_verificabile",
+      "esito_nome": "Non verificabile",
+      "spiegazione": "Il quinto è stabilito nei documenti di gara iniziali? AURA non lo sa: controlla e indicalo nella modifica.",
+      "riferimento": "D.Lgs. 36/2023, art. 120, comma 9",
+      "entro": null
+     },
+     {
+      "codice": "quadro",
+      "titolo": "Copertura nel quadro economico",
+      "esito": "non_verificabile",
+      "esito_nome": "Non verificabile",
+      "spiegazione": "Collega la versione «variante» del quadro economico: AURA confronta il totale con la versione precedente.",
+      "riferimento": "D.Lgs. 36/2023, allegato II.14, art. 5, commi 3 e 8",
+      "entro": null
+     },
+     {
+      "codice": "autorizzazione",
+      "titolo": "Autorizzazione",
+      "esito": "non_verificabile",
+      "esito_nome": "Non verificabile",
+      "spiegazione": "Da completare: lo stato «approvata», la data, l'atto collegato. La modifica va autorizzata prima di eseguirla.",
+      "riferimento": "D.Lgs. 36/2023, art. 120, comma 13",
+      "entro": null
+     }
+    ],
+    "esito": "superata",
+    "importo_quadro": null,
+    "versione": 1,
+    "creato_da": "paolo",
+    "modificato_il": "2026-12-31T14:42:27"
+   }
+  ],
+  "riepilogo": {
+   "iniziale": "100000.00",
+   "approvate": "25130.00",
+   "sottoscritte": "0",
+   "in_istruttoria": "-500.00",
+   "aggiornato": "125130.00",
+   "percentuale": "25.13",
+   "senza_importo": []
+  },
+  "confronto": {
+   "esito": "diversi",
+   "testo": "Nel registro 25.130,00 € approvate, in Contabilità 5.130,00 € (quadro «Variante n. 1»): controlla quale importo è giusto."
+  },
+  "contabilita": {
+   "varianti": "5130.00",
+   "fonte": "quadro «Variante n. 1»"
+  },
+  "a_mano": [
+   {
+    "id": 1,
+    "tipo": "variante",
+    "numero": "1",
+    "data": null,
+    "importo": "5130.00",
+    "descrizione": null,
+    "modifica": null
+   }
+  ],
+  "termini": {
+   "scadenza": "2027-01-01",
+   "giorni_proroga": 5,
+   "giorni_modifiche": 20,
+   "da_registrare": 15,
+   "scadenza_proposta": "2027-01-16",
+   "avvisi": []
+  },
+  "tipi": [
+   {
+    "codice": "opzione",
+    "nome": "Prevista nei documenti di gara",
+    "aiuto": "Clausole chiare, precise e univoche nei documenti di gara, anche come opzioni.",
+    "riferimento": "D.Lgs. 36/2023, art. 120, comma 1, lett. a)"
+   },
+   {
+    "codice": "supplementare",
+    "nome": "Lavori, servizi o forniture supplementari",
+    "aiuto": "Prestazioni necessarie non comprese nell'appalto, quando cambiare contraente è impraticabile o troppo oneroso.",
+    "riferimento": "D.Lgs. 36/2023, art. 120, comma 1, lett. b)"
+   },
+   {
+    "codice": "imprevista",
+    "nome": "Variante in corso d'opera per cause impreviste",
+    "aiuto": "Norme nuove, eventi straordinari, ritrovamenti o difficoltà del sottosuolo non prevedibili.",
+    "riferimento": "D.Lgs. 36/2023, art. 120, comma 1, lett. c)"
+   },
+   {
+    "codice": "contraente",
+    "nome": "Cambio del contraente",
+    "aiuto": "Successione, fusione o altra sostituzione dell'impresa nei casi ammessi.",
+    "riferimento": "D.Lgs. 36/2023, art. 120, comma 1, lett. d)"
+   },
+   {
+    "codice": "sotto_soglia",
+    "nome": "Di valore limitato",
+    "aiuto": "Sotto la soglia europea e sotto il 15% del contratto (10% per servizi e forniture).",
+    "riferimento": "D.Lgs. 36/2023, art. 120, comma 3"
+   },
+   {
+    "codice": "non_sostanziale",
+    "nome": "Non sostanziale",
+    "aiuto": "Non altera struttura del contratto ed equilibrio economico.",
+    "riferimento": "D.Lgs. 36/2023, art. 120, commi 5, 6 e 7"
+   },
+   {
+    "codice": "quinto",
+    "nome": "Aumento o diminuzione entro il quinto",
+    "aiuto": "L'impresa esegue alle condizioni originarie fino a un quinto dell'importo.",
+    "riferimento": "D.Lgs. 36/2023, art. 120, comma 9"
+   },
+   {
+    "codice": "rinegoziazione",
+    "nome": "Rinegoziazione",
+    "aiuto": "Per riportare in equilibrio il contratto (principio dell'art. 9).",
+    "riferimento": "D.Lgs. 36/2023, art. 120, comma 8"
+   }
+  ],
+  "stati": [
+   {
+    "codice": "istruttoria",
+    "nome": "In istruttoria"
+   },
+   {
+    "codice": "approvata",
+    "nome": "Approvata"
+   },
+   {
+    "codice": "respinta",
+    "nome": "Respinta"
+   },
+   {
+    "codice": "sottoscritta",
+    "nome": "Sottoscritta"
+   }
+  ],
+  "avvisi": [],
+  "modificabile": true
+ },
+ "modifica": {
+  "numero": 1,
+  "tipo": "imprevista",
+  "titolo": "Rinvenimento di una vasca",
+  "motivo": "Serbatoio interrato non segnalato",
+  "stato": "approvata",
+  "in_piu": "25130.00",
+  "in_meno": "0.00",
+  "ribasso": "10.00000",
+  "giorni": 20,
+  "prevista_in_gara": null,
+  "errore_progetto": false,
+  "data_proposta": null,
+  "data_approvazione": "2026-10-01",
+  "data_sottoscrizione": null,
+  "data_pubblicazione": null,
+  "data_anac": null,
+  "data_anac_documenti": null,
+  "prima_tipo": "bozza",
+  "prima_id": "f28e422c-ded6-4902-a56a-bfc043a908b2",
+  "dopo_tipo": "bozza",
+  "dopo_id": "4f462516-71a1-4840-bb52-567ff882941f",
+  "quadro_id": "1a24f978-0d37-4f5a-a013-e3dd272e1507",
+  "nuovi_prezzi": [
+   {
+    "voce_id": 1,
+    "codice": "NP.01"
+   }
+  ],
+  "note": null,
+  "id": "ed7c0c10-7f5a-4680-8d79-217ff773d060",
+  "tipo_nome": "Variante in corso d'opera per cause impreviste",
+  "riferimento": "D.Lgs. 36/2023, art. 120, comma 1, lett. c)",
+  "stato_nome": "Approvata",
+  "netto": "25130.00",
+  "percentuale": "25.13",
+  "fase": "43",
+  "verifiche": [
+   {
+    "codice": "limite_50",
+    "titolo": "Aumento fino al 50% del contratto iniziale",
+    "esito": "rispettata",
+    "esito_nome": "Rispettata",
+    "spiegazione": "L'aumento è 25.130,00 €, il 25,13% del contratto iniziale (100.000,00 €); il limite è 50.000,00 €. Il limite vale per ciascuna modifica.",
+    "riferimento": "D.Lgs. 36/2023, art. 120, comma 2",
+    "entro": null
+   },
+   {
+    "codice": "quinto_cumulato",
+    "titolo": "Quinto dell'importo, tutte le modifiche insieme",
+    "esito": "superata",
+    "esito_nome": "Superata",
+    "spiegazione": "In tutto 25.130,00 €, il 25,13% del contratto iniziale; il quinto è 20.000,00 €. Oltre il quinto l'impresa non è obbligata: serve il suo accordo in un atto aggiuntivo.",
+    "riferimento": "D.Lgs. 36/2023, art. 120, comma 9, e allegato II.14, art. 5, comma 6",
+    "entro": null
+   },
+   {
+    "codice": "quadro",
+    "titolo": "Copertura nel quadro economico",
+    "esito": "rispettata",
+    "esito_nome": "Rispettata",
+    "spiegazione": "Il totale del quadro resta entro 120.000,00 €: la modifica si paga con le somme già previste.",
+    "riferimento": "D.Lgs. 36/2023, allegato II.14, art. 5, commi 3 e 8",
+    "entro": null
+   },
+   {
+    "codice": "autorizzazione",
+    "titolo": "Autorizzazione",
+    "esito": "rispettata",
+    "esito_nome": "Rispettata",
+    "spiegazione": "Approvata il 01/10/2026, con l'atto collegato.",
+    "riferimento": "D.Lgs. 36/2023, art. 120, comma 13",
+    "entro": null
+   },
+   {
+    "codice": "nuovi_prezzi",
+    "titolo": "Nuovi prezzi",
+    "esito": "non_verificabile",
+    "esito_nome": "Non verificabile",
+    "spiegazione": "1 nuovo prezzo: vanno concordati fra direttore dei lavori e impresa e approvati prima di contabilizzarli. AURA non vede il verbale.",
+    "riferimento": "D.Lgs. 36/2023, allegato II.14, art. 5, commi 7 e 8",
+    "entro": null
+   },
+   {
+    "codice": "pubblicazione",
+    "titolo": "Avviso della modifica",
+    "esito": "non_verificabile",
+    "esito_nome": "Non verificabile",
+    "spiegazione": "Da pubblicare a livello nazionale: scrivi la data quando è fatto.",
+    "riferimento": "D.Lgs. 36/2023, art. 120, comma 14",
+    "entro": null
+   },
+   {
+    "codice": "anac",
+    "titolo": "Comunicazione ad ANAC",
+    "esito": "non_verificabile",
+    "esito_nome": "Non verificabile",
+    "spiegazione": "Da comunicare con la piattaforma di approvvigionamento digitale: scrivi la data quando è fatto. Il testo vigente non indica un termine in giorni.",
+    "riferimento": "D.Lgs. 36/2023, art. 120, comma 15, e allegato II.14, art. 5, comma 11",
+    "entro": null
+   }
+  ],
+  "esito": "superata",
+  "importo_quadro": {
+   "nel_quadro": "5130.00",
+   "modifica": "25130.00",
+   "uguali": false
+  },
+  "versione": 1,
+  "creato_da": "paolo",
+  "modificato_il": "2026-12-31T14:42:26",
+  "atti": [
+   {
+    "tipo": "atto",
+    "id": "ed30586d-5ecd-4fb5-9f13-1dfdc03343d1",
+    "nome": "Approvazione della variante",
+    "presente": true,
+    "apribile": true
+   },
+   {
+    "tipo": "file",
+    "percorso": "43_Varianti/Perizia.pdf",
+    "nome": "Perizia.pdf",
+    "presente": true,
+    "apribile": true
+   }
+  ]
+ }
+}

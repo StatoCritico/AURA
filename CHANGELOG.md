@@ -3,6 +3,20 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 31/12/2026 – Esecuzione dei lavori, fascicolo dell'opera e scadenze nel calendario
+
+- **Procedimento → Esecuzione** (scheda nuova), cinque sottoschede con un solo permesso. Documento: `progettazione/aura_esecuzione.md`.
+  - **Verbali e ordini**: consegne, sospensioni, riprese, proroghe, ordini di servizio, ultimazione. Si registra il verbale firmato del direttore dei lavori o si compila in AURA; la scadenza
+    aggiornata si calcola da sola e le date si riportano in «CRE e collaudo».
+  - **Cronoprogramma**: versioni, attività con legami e percorso critico, diagramma di Gantt, attività dal computo, confronto con i SAL in euro e giorni, pagamenti per anno e per mese, MS Project ed Excel.
+  - **Varianti**: registro delle modifiche con i limiti del codice, adempimenti verso ANAC, importi dal raffronto dei computi. Le modifiche approvate entrano nelle relazioni guidate.
+  - **Materiali e CAM**: accettazione dei materiali con documenti e scadenze; criteri ambientali minimi con l'edizione del contratto, prove e percentuale.
+  - **Sicurezza di cantiere**: dice se servono notifica preliminare, coordinatori e PSC, compila la notifica, controlla POS, idoneità, DURC e patente a crediti. Nessun dato dei singoli lavoratori.
+- **Procedimento → Fascicolo dell'opera**: documenti attesi fase per fase, che cosa manca, pacchetto zip con indice e impronta.
+- **AURA-Home → Scadenze nel calendario**: file .ics di contratti, lavori, affitti, antincendio, manutenzione, fatture, garanzie, subappalti e finanziamenti, con promemoria e collegamento ad AURA.
+- **Scadenzario**: fine dei lavori calcolata dai verbali, sospensioni lunghe, documenti del cantiere in scadenza.
+- Migrazioni 0260, 0262, 0264, 0265, 0266, 0267: solo tabelle nuove.
+
 ## 31/12/2026 – Computi: controllo dei prezzi, TOL, altro prezzario, categorie SOA
 
 - **Contabilità → Computi e SAL**: pulsante **Controlli e gara** nei file XPWE e nei computi in preparazione. Documento: `progettazione/aura_computi_controlli.md`.

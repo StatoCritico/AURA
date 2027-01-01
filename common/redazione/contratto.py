@@ -147,11 +147,32 @@ async def _economico(ctx: Contesto, d: DatiContratto) -> None:
     V = PM.ProcedimentoVoce
     a_mano = [{"tipo": v.tipo, "data": v.data, "numero": v.numero, "descrizione": v.descrizione, "importo": v.importo}
               for v in await ctx.sessione.scalars(select(V).where(V.ente_id == ctx.ente_id, V.contratto_id == str(d.id)).order_by(V.data, V.id))]  # fmt: skip
+    a_mano = await _con_il_registro(ctx, d, a_mano)
     atti = EC.voci_da_atti([{"id": b.id, "oggetto": b.oggetto or b.tipologia_atto, "valori": valori_atto(b.risposte_json, b.valori_json)} for b, _ in await _atti(ctx, d)])
     EC.senza_doppioni(a_mano, atti)
     d.voci = [v for v in a_mano + atti if not v.get("doppia")]
     campi = {k: d[k] for k in ("importo_base", "importo", "importo_sicurezza", "importo_manodopera", "importo_opzioni", "importo_incentivi", "iva_percentuale")}
     d.economico = EC.riepilogo(campi, d.voci, importo_finale=d.dati.importo_finale if d.dati else None)
+
+
+async def _con_il_registro(ctx: Contesto, d: DatiContratto, a_mano: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Le modifiche approvate del registro (Procedimento → Esecuzione → Varianti) fra le voci economiche: una voce scritta a mano che ripete una
+    modifica del registro non si conta due volte. Senza il permesso su Esecuzione restano solo le voci scritte a mano."""
+    from common.esecuzione import varianti as VA
+    from common.esecuzione.varianti_modelli import Variante as M
+
+    if not await puo(ctx, "procedimento.esecuzione"):
+        return a_mano
+    righe = [r for r in await ctx.sessione.scalars(select(M).where(M.ente_id == ctx.ente_id, M.contratto_id == d.id, M.eliminato_il.is_(None)).order_by(M.numero))
+             if r.stato in VA.DECISE and (r.in_piu is not None or r.in_meno is not None)]
+    registro = [{"tipo": "opzione" if r.tipo == VA.OPZIONE else "variante" if r.tipo == VA.IMPREVISTA else "modifica", "data": r.data_approvazione or r.data_sottoscrizione, "numero": str(r.numero),
+                 "descrizione": r.titolo, "importo": (r.in_piu or Decimal(0)) - (r.in_meno or Decimal(0))} for r in righe]
+
+    def ripete(v: dict[str, Any]) -> bool:
+        return v["tipo"] in ("variante", "modifica", "opzione") and any(
+            v["importo"] == r["importo"] and (str(v["numero"] or "").strip().lower().lstrip("n.° 0") == r["numero"] or (v["data"] and v["data"] == r["data"])) for r in registro)
+
+    return [v for v in a_mano if not ripete(v)] + registro
 
 
 async def cartella(ctx: Contesto, d: DatiContratto) -> Any:

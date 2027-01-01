@@ -1,0 +1,165 @@
+# Procedimento → Esecuzione → Sicurezza di cantiere.
+
+procedura procedimento.esecuzione.sicurezza_situazione
+titolo "Sicurezza del cantiere: che cosa manca"
+descrizione "Dice se servono notifica preliminare, CSP, CSE e PSC, ed elenca le imprese con documenti mancanti o scaduti."
+pagine "procedimento.esecuzione#Sicurezza di cantiere", procedimento.esecuzione
+permesso mostra
+durata 1
+
+esegui procedimento.contratti come contratti
+scegli contratto "Contratto" da filtra(contratti, "lavori", vero) etichetta "{{voce.etichetta}}" obbligatorio aiuto "Si cerca per codice, oggetto o parole"
+esegui esecuzione_sicurezza.sicurezza percorso {contratto_id: contratto.id} come s
+tabella s.regole titolo "Che cosa serve" colonne {"Domanda": "domanda", "Esito": "esito_nome", "Motivo": "motivo", "Riferimento": "riferimento"}
+per ogni a in s.avvisi
+  avviso "{{a}}"
+fine
+imposta righe = []
+per ogni i in s.imprese
+  se non i.controllo.in_regola
+    imposta righe = righe + [i]
+  fine
+fine
+se vuoto(s.imprese)
+  termina "Non c'è ancora nessuna impresa registrata nel cantiere."
+fine
+se vuoto(righe)
+  termina "Le {{s.riepilogo.imprese}} imprese hanno i documenti richiesti."
+fine
+tabella righe titolo "Imprese da sistemare" colonne {"Impresa": "nome", "Ruolo": "ruolo_nome", "Problemi": "{{unisci(voce.controllo.problemi, "; ")}}"}
+
+
+procedura procedimento.esecuzione.sicurezza_notifica
+titolo "Prepara la notifica preliminare"
+descrizione "Chiede i dati che mancano, dice se la notifica serve e scarica il documento da completare e inviare."
+pagine "procedimento.esecuzione#Sicurezza di cantiere"
+permesso usa
+durata 4
+
+esegui procedimento.contratti come contratti
+scegli contratto "Contratto" da filtra(filtra(contratti, "lavori", vero), "modificabile", vero) etichetta "{{voce.etichetta}}" obbligatorio
+esegui esecuzione_sicurezza.sicurezza percorso {contratto_id: contratto.id} come s
+imposta k = s.cantiere
+chiedi previste numero "Quante imprese esecutrici si prevedono, senza i lavoratori autonomi?" minimo 1 predefinito k.imprese_previste
+chiedi autonomi numero "Quanti lavoratori autonomi?" minimo 0 predefinito k.autonomi_previsti
+chiedi uomini numero "Uomini-giorno presunti" minimo 0 predefinito k.uomini_giorno
+chiedi lavoratori numero "Numero massimo di lavoratori insieme in cantiere" minimo 1 predefinito k.lavoratori_max
+chiedi indirizzo testo "Indirizzo del cantiere" predefinito k.indirizzo massimo 300
+imposta dati = {imprese_previste: previste, autonomi_previsti: autonomi, uomini_giorno: uomini, lavoratori_max: lavoratori, indirizzo: indirizzo, natura_opera: k.natura_opera, inizio: k.inizio, durata_giorni: k.durata_giorni, soggetti: k.soggetti, notifica_inviata_il: k.notifica_inviata_il, versione: k.versione}
+esegui esecuzione_sicurezza.salva_cantiere percorso {contratto_id: contratto.id} corpo dati come s
+imposta esito = trova(s.regole, "chiave", "notifica")
+mostra "{{esito.domanda}} {{esito.esito_nome}}. {{esito.motivo}}"
+se esito.esito != "si"
+  conferma "Preparo lo stesso il documento?"
+fine
+se non vuoto(s.notifica.mancano)
+  avviso "Da scrivere a mano nel documento: {{unisci(s.notifica.mancano, "; ")}}"
+fine
+scegli formato "Formato" da [{codice: "xlsx", nome: "Excel, da completare"}, {codice: "ods", nome: "LibreOffice, da completare"}, {codice: "pdf", nome: "PDF"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "xlsx"
+esegui esecuzione_sicurezza.documento_notifica percorso {contratto_id: contratto.id} parametri {formato: formato} come documento
+scarica documento
+istruzione "Completa il documento con i codici fiscali e invialo con il portale della regione o per PEC. Poi scrivi in Sicurezza di cantiere la data di invio."
+
+
+procedura procedimento.esecuzione.sicurezza_impresa
+titolo "Aggiungi un'impresa al cantiere"
+descrizione "Prende l'impresa dall'archivio, scrive ruolo e patente a crediti e carica DURC, POS e idoneità."
+pagine "procedimento.esecuzione#Sicurezza di cantiere"
+permesso usa
+durata 5
+
+esegui procedimento.contratti come contratti
+scegli contratto "Contratto" da filtra(filtra(contratti, "lavori", vero), "modificabile", vero) etichetta "{{voce.etichetta}}" obbligatorio
+chiedi cerca testo "Nome o partita IVA dell'impresa" obbligatorio
+esegui esecuzione_sicurezza.cerca_operatori percorso {contratto_id: contratto.id} parametri {q: cerca} come trovate
+se vuoto(trovate.operatori)
+  termina "Nessuna impresa con «{{cerca}}»: aggiungila prima in Contratti → Operatori economici."
+fine
+scegli impresa "Quale?" da trovate.operatori etichetta "{{voce.nome}} {{se_vuoto(voce.codice, "")}}" obbligatorio
+scegli ruolo "Ruolo" da [{codice: "affidataria", nome: "Impresa affidataria"}, {codice: "esecutrice", nome: "Esecutrice (consorziata o mandante)"}, {codice: "subappaltatrice", nome: "Subappaltatrice"}, {codice: "autonomo", nome: "Lavoratore autonomo"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio
+scegli esenzione "Patente a crediti" da [{codice: "", nome: "Ha la patente"}, {codice: "soa_iii", nome: "Non serve: SOA in classifica III o superiore"}, {codice: "fornitura", nome: "Non serve: sola fornitura"}, {codice: "intellettuale", nome: "Non serve: prestazione intellettuale"}, {codice: "estero", nome: "Documento equivalente estero"}] etichetta "{{voce.nome}}" obbligatorio
+imposta corpo_impresa = {operatore_id: impresa.id, ruolo: ruolo}
+se esenzione.codice = ""
+  chiedi numero_patente testo "Numero della patente" massimo 60
+  chiedi crediti numero "Crediti" minimo 0 massimo 100
+  imposta corpo_impresa = con(corpo_impresa, {patente_numero: numero_patente, patente_punteggio: crediti})
+altrimenti
+  imposta corpo_impresa = con(corpo_impresa, {patente_esenzione: esenzione.codice})
+fine
+chiedi controllo data "Quando l'hai controllato?" massimo oggi() predefinito oggi()
+esegui esecuzione_sicurezza.nuova_impresa percorso {contratto_id: contratto.id} corpo con(corpo_impresa, {patente_controllo_il: controllo}) come s
+avviso "{{s.avviso_persone}}"
+carica durc "DURC (facoltativo)" tipi "pdf, p7m"
+se non vuoto(durc)
+  chiedi scadenza data "Scadenza del DURC" obbligatorio
+  esegui esecuzione_sicurezza.carica_documento_impresa percorso {contratto_id: contratto.id, impresa_id: s.nuova} modulo {tipo: "durc", scadenza: scadenza} file {file: durc}
+fine
+carica pos "POS (facoltativo)" tipi "pdf, p7m, zip"
+se non vuoto(pos)
+  esegui esecuzione_sicurezza.carica_documento_impresa percorso {contratto_id: contratto.id, impresa_id: s.nuova} modulo {tipo: "pos"} file {file: pos}
+fine
+carica idoneita "Documenti dell'idoneità tecnico-professionale (facoltativi)" tipi "pdf, p7m, zip"
+se non vuoto(idoneita)
+  esegui esecuzione_sicurezza.carica_documento_impresa percorso {contratto_id: contratto.id, impresa_id: s.nuova} modulo {tipo: "itp"} file {file: idoneita}
+fine
+apri "procedimento.esecuzione"
+mostra "{{impresa.nome}} è nel cantiere."
+
+
+procedura procedimento.esecuzione.sicurezza_durc
+titolo "Aggiorna i DURC scaduti"
+descrizione "Mostra le imprese con il DURC mancante, scaduto o in scadenza e carica quelli nuovi."
+pagine "procedimento.esecuzione#Sicurezza di cantiere"
+permesso usa
+durata 3
+
+esegui procedimento.contratti come contratti
+scegli contratto "Contratto" da filtra(filtra(contratti, "lavori", vero), "modificabile", vero) etichetta "{{voce.etichetta}}" obbligatorio
+esegui esecuzione_sicurezza.sicurezza percorso {contratto_id: contratto.id} come s
+se vuoto(s.imprese)
+  apri "procedimento.esecuzione#Sicurezza di cantiere"
+  termina "Non c'è ancora nessuna impresa registrata nel cantiere: aggiungila, poi controlla i DURC."
+fine
+imposta righe = []
+per ogni i in s.imprese
+  imposta d = trova(i.controllo.documenti, "tipo", "durc")
+  se i.controllo.presente e d.stato != "presente" e d.stato != "senza_file"
+    imposta righe = righe + [{id: i.id, nome: i.nome, stato: d.stato, scadenza: d.scadenza}]
+  fine
+fine
+se vuoto(righe)
+  termina "I DURC delle imprese in cantiere sono validi per almeno 30 giorni."
+fine
+tabella righe titolo "DURC da aggiornare" colonne {"Impresa": "nome", "Stato": "stato", "Scadenza": "scadenza"}
+scegli scelte "Per quali hai il DURC nuovo?" da righe etichetta "{{voce.nome}}" multiplo obbligatorio
+per ogni x in scelte
+  carica durc "DURC di {{x.nome}}" tipi "pdf, p7m" obbligatorio
+  chiedi scadenza data "Scadenza" obbligatorio
+  esegui esecuzione_sicurezza.carica_documento_impresa percorso {contratto_id: contratto.id, impresa_id: x.id} modulo {tipo: "durc", scadenza: scadenza} file {file: durc}
+fine
+mostra "Aggiornati {{lunghezza(scelte)}} DURC."
+
+
+procedura procedimento.esecuzione.sicurezza_verbale
+titolo "Registra un verbale di coordinamento del CSE"
+descrizione "Carica il verbale ricevuto dal coordinatore, oppure lo scrive in AURA e prepara il PDF da firmare."
+pagine "procedimento.esecuzione#Sicurezza di cantiere"
+permesso usa
+durata 3
+
+esegui procedimento.contratti come contratti
+scegli contratto "Contratto" da filtra(filtra(contratti, "lavori", vero), "modificabile", vero) etichetta "{{voce.etichetta}}" obbligatorio
+chiedi numero testo "Numero del verbale" massimo 60
+chiedi giorno data "Data" obbligatorio massimo oggi()
+chiedi pronto si_no "Hai già il file?" predefinito vero
+se pronto
+  carica verbale "Il verbale" tipi "pdf, p7m" obbligatorio
+  esegui esecuzione_sicurezza.carica_documento_cantiere percorso {contratto_id: contratto.id} modulo {tipo: "verbale_cse", numero: numero, data: giorno} file {file: verbale}
+  termina "Verbale registrato."
+fine
+chiedi contenuto testo_lungo "Testo del verbale" obbligatorio aiuto "Imprese presenti e decisioni, senza i nomi dei lavoratori"
+esegui esecuzione_sicurezza.carica_documento_cantiere percorso {contratto_id: contratto.id} modulo {tipo: "verbale_cse", numero: numero, data: giorno, testo: contenuto} come s
+imposta scritto = ultimo(filtra(s.documenti, "tipo", "verbale_cse"))
+esegui esecuzione_sicurezza.stampa_verbale percorso {contratto_id: contratto.id, documento_id: scritto.id} parametri {formato: "pdf"} come documento
+scarica documento
+istruzione "Fai firmare il PDF fuori da AURA, poi carica la copia firmata in Sicurezza di cantiere."

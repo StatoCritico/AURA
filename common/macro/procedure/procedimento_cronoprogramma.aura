@@ -1,0 +1,250 @@
+# Cronoprogramma dei lavori (Procedimento → Esecuzione → Cronoprogramma).
+
+procedura procedimento.cronoprogramma.nuovo
+titolo "Prepara il cronoprogramma dal computo"
+descrizione "Crea un cronoprogramma con un'attività per ogni categoria del computo, chiede quanti giorni dura ognuna e calcola la fine dei lavori."
+pagine "procedimento.esecuzione#Cronoprogramma"
+permesso usa
+durata 8
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto, lavori: "1"} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto di lavori con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui esecuzione_cronoprogramma.elenco percorso {contratto_id: contratto.id} come cr
+se non vuoto(cr.vigente)
+  avviso "C'è già un cronoprogramma vigente: quello nuovo resta in preparazione finché non lo rendi vigente tu."
+fine
+esegui esecuzione_cronoprogramma.computi percorso {contratto_id: contratto.id} come fonti
+se vuoto(fonti.computi)
+  termina "Il contratto non ha computi: caricane uno in Contabilità → Computi e SAL."
+fine
+scegli computo "Da quale computo?" da fonti.computi etichetta "{{voce.titolo}} ({{voce.tipo}}), {{euro(voce.totale)}}" obbligatorio
+chiedi inizio data "Inizio dei lavori" obbligatorio predefinito se_vuoto(cr.termini.consegna, oggi()) aiuto "Di solito la consegna dei lavori"
+chiedi ribasso testo "Ribasso del contratto %" obbligatorio predefinito se_vuoto(fonti.ribasso, "0") formato "^[0-9]{1,2}([.,][0-9]{1,6})?$" aiuto "La sicurezza non si ribassa"
+esegui esecuzione_cronoprogramma.nuova_versione percorso {contratto_id: contratto.id} corpo {inizio: inizio, tipo: "contrattuale"} come v
+esegui esecuzione_cronoprogramma.dal_computo percorso {versione_id: v.id} corpo {versione: v.versione, origine: computo.origine, id: computo.id, ribasso: ribasso, conferma: vero} come fatto
+imposta v = fatto.cronoprogramma
+imposta precedente = ""
+per ogni a in v.attivita
+  se non a.gruppo
+    chiedi giorni numero "«{{a.nome}}» ({{euro(a.importo)}}): quanti giorni dura?" minimo 1 aiuto "Giorni naturali e consecutivi. Vuoto: la salto"
+    se non vuoto(giorni)
+      imposta dopo = ""
+      se non vuoto(precedente)
+        chiedi segue si_no "Comincia quando finisce l'attività {{precedente}}?" predefinito vero
+        se segue
+          imposta dopo = precedente
+        fine
+      fine
+      esegui esecuzione_cronoprogramma.modifica_attivita percorso {attivita_id: a.id} corpo {versione: v.versione, durata: intero(giorni), predecessori: dopo} come v
+      imposta precedente = a.codice
+    fine
+  fine
+fine
+per ogni x in v.avvisi
+  avviso "{{x}}"
+fine
+apri "procedimento.esecuzione#Cronoprogramma"
+mostra "Cronoprogramma pronto: fine dei lavori il {{data_it(v.al)}}. Controlla i legami, poi rendilo vigente da «Altro»."
+
+
+procedura procedimento.cronoprogramma.importa
+titolo "Importa il cronoprogramma dell'impresa"
+descrizione "Legge un file XML di MS Project o un foglio Excel, mostra attività e avvisi e crea una versione nuova."
+pagine "procedimento.esecuzione#Cronoprogramma"
+permesso usa
+durata 3
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto, lavori: "1"} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto di lavori con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+carica documento "Il cronoprogramma" tipi "xml, xlsx, ods, csv" obbligatorio aiuto "Da MS Project: «Salva con nome», formato XML"
+esegui esecuzione_cronoprogramma.importa percorso {contratto_id: contratto.id} file {file: documento} come letto
+se non vuoto(letto.errori)
+  per ogni x in letto.errori
+    avviso "{{x}}"
+  fine
+  termina "Correggi il file e riparti: non ho scritto niente."
+fine
+imposta inizio = letto.inizio
+se vuoto(inizio)
+  chiedi inizio data "Il file non ha date: quando cominciano i lavori?" obbligatorio
+fine
+tabella letto.attivita titolo "Attività lette" colonne {"Codice": "codice", "Attività": "nome", "Inizio": "{{data_it(voce.inizio)}}", "Giorni": "durata", "Fine": "{{data_it(voce.fine)}}", "Dopo di": "predecessori", "Importo €": "{{euro(voce.importo)}}"}
+per ogni x in letto.avvisi
+  avviso "{{x}}"
+fine
+scegli tipo "Che cronoprogramma è?" da [{codice: "progetto", nome: "Di progetto"}, {codice: "contrattuale", nome: "Contrattuale"}, {codice: "aggiornato", nome: "Aggiornato"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "contrattuale"
+chiedi nome testo "Nome della versione" obbligatorio predefinito letto.nome massimo 150
+conferma "Creo la versione con {{lunghezza(letto.attivita)}} attività?"
+esegui esecuzione_cronoprogramma.importa percorso {contratto_id: contratto.id} modulo {conferma: "1", nome: nome, tipo: tipo, inizio: inizio} file {file: documento} come fatto
+apri "procedimento.esecuzione#Cronoprogramma"
+mostra "Versione n. {{fatto.cronoprogramma.numero}} creata, in preparazione. Se va bene rendila vigente da «Altro»."
+
+
+procedura procedimento.cronoprogramma.ritardo
+titolo "Questo cantiere è in ritardo?"
+descrizione "Confronta l'ultimo SAL con il cronoprogramma vigente e il termine contrattuale, ed elenca le attività che non possono slittare."
+pagine "procedimento.esecuzione#Cronoprogramma", procedimento.esecuzione
+permesso mostra
+durata 1
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto, lavori: "1"} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto di lavori con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui esecuzione_cronoprogramma.elenco percorso {contratto_id: contratto.id} come cr
+se vuoto(cr.vigente)
+  termina "Questo contratto non ha un cronoprogramma vigente."
+fine
+esegui esecuzione_cronoprogramma.leggi_versione percorso {versione_id: cr.vigente} come v
+esegui esecuzione_cronoprogramma.economia percorso {versione_id: cr.vigente} come m
+se vuoto(m.scostamento)
+  mostra "Senza un SAL con data e importo il ritardo sui lavori non si può calcolare."
+altrimenti
+  mostra "{{m.scostamento.messaggio}}: al {{data_it(m.scostamento.data)}} previsti {{euro(m.scostamento.previsto)}}, eseguiti {{euro(m.scostamento.eseguito)}}."
+fine
+se vuoto(v.termini.scadenza)
+  mostra "Il termine contrattuale non è ancora noto: registra il verbale di consegna."
+altrimenti
+  mostra "Il cronoprogramma finisce il {{data_it(v.al)}}, il termine contrattuale è il {{data_it(v.termini.scadenza)}}."
+fine
+per ogni x in v.avvisi + m.avvisi
+  avviso "{{x}}"
+fine
+imposta critiche = filtra(filtra(v.attivita, "critica", vero), "gruppo", falso)
+tabella critiche titolo "Attività critiche: se slittano, slitta la fine" colonne {"Codice": "codice", "Attività": "nome", "Inizio": "{{data_it(voce.inizio)}}", "Fine": "{{data_it(voce.fine)}}", "Fatto %": "avanzamento"}
+
+
+procedura procedimento.cronoprogramma.sposta
+titolo "Aggiorna il cronoprogramma dopo una sospensione o una proroga"
+descrizione "Prende i giorni dai verbali, mostra quali attività si spostano e crea una versione aggiornata."
+pagine "procedimento.esecuzione#Cronoprogramma"
+permesso usa
+durata 2
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto, lavori: "1"} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto di lavori con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui esecuzione_cronoprogramma.elenco percorso {contratto_id: contratto.id} come cr
+se vuoto(cr.vigente)
+  termina "Questo contratto non ha un cronoprogramma vigente."
+fine
+esegui esecuzione_cronoprogramma.anteprima_spostamento percorso {versione_id: cr.vigente} come p
+mostra "Dai verbali: {{p.giorni_sospensione}} giorni di sospensione, {{p.giorni_proroga}} di proroga, {{p.gia_compresi}} già compresi nel cronoprogramma."
+imposta proposti = se_vuoto(p.proposti, 0)
+se proposti < 1
+  conferma "Non ci sono giorni nuovi da aggiungere. Sposto lo stesso le attività?"
+  imposta proposti = nullo
+fine
+chiedi giorni numero "Di quanti giorni sposto le attività non finite?" obbligatorio minimo 1 predefinito proposti
+esegui esecuzione_cronoprogramma.anteprima_spostamento percorso {versione_id: cr.vigente} parametri {giorni: intero(giorni)} come p
+per ogni x in p.avvisi
+  avviso "{{x}}"
+fine
+se vuoto(p.righe)
+  termina "Non c'è nessuna attività da spostare."
+fine
+tabella p.righe titolo "Che cosa cambia" colonne {"Codice": "codice", "Attività": "nome", "Inizio di prima": "{{data_it(voce.inizio_prima)}}", "Fine di prima": "{{data_it(voce.fine_prima)}}", "Inizio": "{{data_it(voce.inizio)}}", "Fine": "{{data_it(voce.fine)}}", "Come": "come"}
+chiedi atto testo "Verbale o atto" aiuto "Per esempio: verbale di ripresa n. 2" massimo 255
+conferma "Creo la versione aggiornata? La fine dei lavori passa dal {{data_it(p.fine_prima)}} al {{data_it(p.fine)}}."
+esegui esecuzione_cronoprogramma.sposta_dopo_sospensione percorso {versione_id: cr.vigente} corpo {giorni: intero(giorni), atto: atto} come nuova
+apri "procedimento.esecuzione#Cronoprogramma"
+mostra "Versione n. {{nuova.numero}} creata, in preparazione. Controllala, poi rendila vigente da «Altro»."
+
+
+procedura procedimento.cronoprogramma.pagamenti
+titolo "Quanto pagheremo per questi lavori, anno per anno"
+descrizione "Dal cronoprogramma vigente ricava i pagamenti previsti per anno e per mese, utili per programmare la spesa."
+pagine "procedimento.esecuzione#Cronoprogramma"
+permesso mostra
+durata 1
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto, lavori: "1"} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto di lavori con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui esecuzione_cronoprogramma.elenco percorso {contratto_id: contratto.id} come cr
+se vuoto(cr.vigente)
+  termina "Questo contratto non ha un cronoprogramma vigente."
+fine
+chiedi giorni numero "Giorni fra la fine del mese e il pagamento" predefinito 30 minimo 0 massimo 365
+chiedi anticipazione numero "Anticipazione %" predefinito 0 minimo 0 massimo 30 aiuto "Di norma 20% (art. 125, comma 1, D.Lgs. 36/2023); 0 se non è stata chiesta"
+esegui esecuzione_cronoprogramma.economia percorso {versione_id: cr.vigente} parametri {giorni: intero(giorni), anticipazione: testo(anticipazione)} come m
+per ogni x in m.avvisi
+  avviso "{{x}}"
+fine
+se vuoto(m.anni)
+  termina "Mancano giorni o importi delle attività: scrivili nel cronoprogramma."
+fine
+tabella m.anni titolo "Per anno, IVA esclusa" colonne {"Anno": "anno", "Lavori previsti €": "{{euro(voce.lavori)}}", "Pagamenti previsti €": "{{euro(voce.pagamento)}}", "Certificati emessi €": "{{euro(voce.certificato)}}"}
+tabella m.mesi titolo "Per mese, IVA esclusa" colonne {"Mese": "mese", "Lavori previsti €": "{{euro(voce.lavori)}}", "Pagamenti previsti €": "{{euro(voce.pagamento)}}", "Certificati emessi €": "{{euro(voce.certificato)}}"}
+mostra "È una previsione: non tiene conto di ritenute, penali e revisione dei prezzi."
+
+
+procedura procedimento.cronoprogramma.avanzamento
+titolo "Aggiorna l'avanzamento delle attività"
+descrizione "Passa una per una le attività cominciate e non finite del cronoprogramma vigente e chiede la percentuale fatta."
+pagine "procedimento.esecuzione#Cronoprogramma"
+permesso usa
+durata 3
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto, lavori: "1"} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto di lavori con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui esecuzione_cronoprogramma.elenco percorso {contratto_id: contratto.id} come cr
+se vuoto(cr.vigente)
+  termina "Questo contratto non ha un cronoprogramma vigente."
+fine
+esegui esecuzione_cronoprogramma.leggi_versione percorso {versione_id: cr.vigente} come v
+imposta quante = 0
+per ogni a in v.attivita
+  se non a.gruppo e numero(a.avanzamento) < 100 e a.inizio <= oggi()
+    chiedi fatto numero "«{{a.nome}}», dal {{data_it(a.inizio)}}: quanto è fatto, in %?" minimo 0 massimo 100 predefinito numero(a.avanzamento)
+    se non vuoto(fatto) e fatto != numero(a.avanzamento)
+      esegui esecuzione_cronoprogramma.modifica_attivita percorso {attivita_id: a.id} corpo {versione: v.versione, avanzamento: testo(fatto)} come v
+      imposta quante = quante + 1
+    fine
+  fine
+fine
+apri "procedimento.esecuzione#Cronoprogramma"
+mostra "{{quante}} attività aggiornate. Lavori fatti: {{arrotonda(numero(v.avanzamento), 0)}}%."
+
+
+procedura procedimento.cronoprogramma.scarica
+titolo "Scarica il cronoprogramma in PDF o per MS Project"
+descrizione "Prepara il diagramma di Gantt in PDF, il file XML per MS Project o il foglio Excel della versione che scegli."
+pagine "procedimento.esecuzione#Cronoprogramma"
+permesso usa
+durata 1
+
+chiedi cerca_contratto testo "Quale contratto?" aiuto "Codice, CIG, impresa o parole dell'oggetto. Vuoto: i 30 più recenti"
+esegui contabilita_comune.cerca_contratti parametri {q: cerca_contratto, lavori: "1"} come trovati
+se vuoto(trovati.contratti)
+  termina "Nessun contratto di lavori con «{{cerca_contratto}}». Riparti e cerca con altre parole."
+fine
+scegli contratto "Contratto" da trovati.contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+esegui esecuzione_cronoprogramma.elenco percorso {contratto_id: contratto.id} come cr
+se vuoto(cr.versioni)
+  termina "Questo contratto non ha ancora un cronoprogramma."
+fine
+scegli versione "Quale versione?" da cr.versioni etichetta "n. {{voce.numero}} – {{voce.nome}} ({{voce.stato_nome}})" obbligatorio predefinito cr.versioni[0]
+scegli formato "In quale formato?" da [{codice: "pdf", nome: "Diagramma in PDF"}, {codice: "xml", nome: "MS Project (XML)"}, {codice: "xlsx", nome: "Excel"}] valore "codice" etichetta "{{voce.nome}}" obbligatorio predefinito "pdf"
+esegui esecuzione_cronoprogramma.esporta percorso {versione_id: versione.id} parametri {formato: formato} come f
+scarica f "Cronoprogramma"

@@ -4,7 +4,7 @@ Ogni voce del menu, sottomenu e scheda si apre con un solo collegamento, da mett
 
 Nel codice: `common/collegamenti.py` (`pagina(indirizzo, "patrimonio", "Sedi", "Terreni")`) e `frontend/src/lib/stato/percorso.dart`. Nell'app il pulsante con la catena, in alto a destra, copia l'indirizzo della pagina a video. Le schede che dipendono dai dati (server MCP, tipi di e-mail) seguono la stessa regola; così le schede dentro la scheda di una riga, per esempio `/vai/patrimonio/sedi/immobili/superfici?id=12` e `/vai/contratti/contratti/diretti/cig-e-cup?id=12`.
 
-Elenco scritto da `test/collegamenti_test.dart`: 452 pagine.
+Elenco scritto da `test/collegamenti_test.dart`: 454 pagine.
 
 
 ## Affitti
@@ -444,6 +444,8 @@ Elenco scritto da `test/collegamenti_test.dart`: 452 pagine.
 - `/vai/procedimento/collegamenti`
 - `/vai/procedimento/corrispondenza`
 - `/vai/procedimento/cre-e-collaudo`
+- `/vai/procedimento/esecuzione`
+- `/vai/procedimento/fascicolo-dell-opera`
 - `/vai/procedimento/fasi`
 - `/vai/procedimento/protocollo`
 - `/vai/procedimento/quadro-economico`

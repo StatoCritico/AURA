@@ -1,0 +1,5660 @@
+{
+ "fascicolo": {
+  "sezioni": [
+   {
+    "contratto_id": "1",
+    "titolo": "25L07 Sostituzione caldaia della sede di Riccione",
+    "ruolo": null,
+    "fasi": [
+     {
+      "codice": "01",
+      "cartella": "01_Istruttoria",
+      "nome": "Istruttoria",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "01-rup",
+        "fase": "01",
+        "nome": "Nomina del RUP o modulo dell'affidamento",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Nomina del RUP e dichiarazioni di assenza di conflitto di interessi",
+        "riferimento": "D.Lgs. 36/2023, artt. 15 e 16",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "01-conflitto",
+        "fase": "01",
+        "nome": "Dichiarazioni di assenza di conflitto di interessi",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Nomina del RUP e dichiarazioni di assenza di conflitto di interessi",
+        "riferimento": "D.Lgs. 36/2023, artt. 15 e 16",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "03",
+      "cartella": "03_Allegati",
+      "nome": "Allegati",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "03-capitolato",
+        "fase": "03",
+        "nome": "Capitolato o elaborati a base dell'affidamento",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Capitolato ed elaborati a base dell'affidamento: per gli affidamenti semplici può bastare il preventivo",
+        "riferimento": "D.Lgs. 36/2023, art. 87",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "05",
+      "cartella": "05_Indizione",
+      "nome": "Indizione",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "05-decisione",
+        "fase": "05",
+        "nome": "Decisione di contrarre",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Affidamento diretto: la decisione sta nell'atto unico di affidamento (fase 23)",
+        "riferimento": "D.Lgs. 36/2023, art. 17 c. 2",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "06",
+      "cartella": "06_Pubblicazioni",
+      "nome": "Pubblicazioni",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "06-pubblicita",
+        "fase": "06",
+        "nome": "Bando, avviso o esito pubblicato",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "L'avviso sui risultati è dovuto anche per gli affidamenti diretti; di solito sta sul sito e non in cartella",
+        "riferimento": "D.Lgs. 36/2023, artt. 28 e 50 c. 9",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "08",
+      "cartella": "08_Invito",
+      "nome": "Invito",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "08-invito",
+        "fase": "08",
+        "nome": "Invito o richiesta di preventivo",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Affidamento diretto: la richiesta di preventivo non è obbligatoria, ma documenta la scelta",
+        "riferimento": "D.Lgs. 36/2023, art. 50 c. 1",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "09",
+      "cartella": "09_CIG_CUP",
+      "nome": "CIG CUP",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "09-cig",
+        "fase": "09",
+        "nome": "CIG",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "CIG per ogni contratto; CUP se è un investimento",
+        "riferimento": "L. 136/2010, art. 3; L. 3/2003, art. 11",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "09-cup",
+        "fase": "09",
+        "nome": "CUP",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Serve solo in alcuni casi",
+        "riferimento": "L. 136/2010, art. 3; L. 3/2003, art. 11",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "12",
+      "cartella": "12_Busta_Amm",
+      "nome": "Busta Amm",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "12-dichiarazioni",
+        "fase": "12",
+        "nome": "Dichiarazioni dell'operatore (DGUE o equivalente)",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Dichiarazioni dell'operatore sui requisiti e sulla tracciabilità",
+        "riferimento": "D.Lgs. 36/2023, artt. 17 c. 2 e 52",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "12-tracciabilita",
+        "fase": "12",
+        "nome": "Tracciabilità dei pagamenti",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Dichiarazioni dell'operatore sui requisiti e sulla tracciabilità",
+        "riferimento": "D.Lgs. 36/2023, artt. 17 c. 2 e 52",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "13",
+      "cartella": "13_Busta_Tec",
+      "nome": "Busta Tec",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "13-tecnica",
+        "fase": "13",
+        "nome": "Offerta tecnica",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Affidamento diretto: nessuna offerta tecnica da valutare",
+        "riferimento": "D.Lgs. 36/2023, art. 108",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "14",
+      "cartella": "14_Busta_Eco",
+      "nome": "Busta Eco",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "14-economica",
+        "fase": "14",
+        "nome": "Offerta economica o preventivo",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Preventivo o offerta economica",
+        "riferimento": "D.Lgs. 36/2023, art. 17 c. 2",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "16",
+      "cartella": "16_Commissione",
+      "nome": "Commissione",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "16-commissione",
+        "fase": "16",
+        "nome": "Nomina della commissione e dichiarazioni",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Affidamento diretto: nessuna commissione",
+        "riferimento": "D.Lgs. 36/2023, artt. 51 e 93",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "17",
+      "cartella": "17_Seggio_Gara",
+      "nome": "Seggio Gara",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "17-seggio",
+        "fase": "17",
+        "nome": "Nomina del seggio di gara",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Affidamento diretto: nessun seggio di gara",
+        "riferimento": "D.Lgs. 36/2023, art. 93",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "18",
+      "cartella": "18_Verbali",
+      "nome": "Verbali",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "18-verbali",
+        "fase": "18",
+        "nome": "Verbali di gara",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Affidamento diretto: nessuna seduta di gara",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "20",
+      "cartella": "20_Controlli",
+      "nome": "Controlli",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "20-durc",
+        "fase": "20",
+        "nome": "Regolarità contributiva (DURC)",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Verifica dei requisiti prima dell'affidamento o dell'aggiudicazione",
+        "riferimento": "D.Lgs. 36/2023, artt. 17 c. 5, 94, 95 e 99",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "20-requisiti",
+        "fase": "20",
+        "nome": "Esito dei controlli sui requisiti",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Verifica dei requisiti prima dell'affidamento o dell'aggiudicazione",
+        "riferimento": "D.Lgs. 36/2023, artt. 17 c. 5, 94, 95 e 99",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "23",
+      "cartella": "23_Aggiudicazione",
+      "nome": "Aggiudicazione",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "23-affidamento",
+        "fase": "23",
+        "nome": "Atto di affidamento o aggiudicazione",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Atto unico con oggetto, importo, contraente, ragioni della scelta e requisiti",
+        "riferimento": "D.Lgs. 36/2023, art. 17 c. 2",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "29",
+      "cartella": "29_Contratto",
+      "nome": "Contratto",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "29-contratto",
+        "fase": "29",
+        "nome": "Contratto firmato",
+        "stato": "presente",
+        "stato_nome": "Presente",
+        "perche": "Riconosciuto dal nome del file",
+        "riferimento": "D.Lgs. 36/2023, artt. 18 e 53",
+        "a_mano": false,
+        "file": [
+         "29_Contratto/Contratto firmato.pdf"
+        ],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "29-garanzia",
+        "fase": "29",
+        "nome": "Garanzia definitiva",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Nella fase c'è un file, nessuno con un nome che lo fa riconoscere: abbina quello giusto",
+        "riferimento": "D.Lgs. 36/2023, artt. 18 e 53",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "29-polizza",
+        "fase": "29",
+        "nome": "Polizze assicurative",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Nella fase c'è un file, nessuno con un nome che lo fa riconoscere: abbina quello giusto",
+        "riferimento": "D.Lgs. 36/2023, artt. 18 e 53",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [
+       {
+        "percorso": "29_Contratto/Contratto firmato.pdf",
+        "nome": "Contratto firmato.pdf",
+        "data": "2026-12-31",
+        "byte": 18,
+        "firmabile": true
+       }
+      ],
+      "atti": []
+     },
+     {
+      "codice": "31",
+      "cartella": "31_DOCFAP",
+      "nome": "DOCFAP",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "31-docfap",
+        "fase": "31",
+        "nome": "Documento di fattibilità delle alternative",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Confronto tra alternative: dipende dall'importo e dal tipo di opera",
+        "riferimento": "D.Lgs. 36/2023, allegato I.7, art. 2",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "32",
+      "cartella": "32_DIP",
+      "nome": "DIP",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "32-dip",
+        "fase": "32",
+        "nome": "Documento di indirizzo alla progettazione",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Lo redige il RUP prima di affidare la progettazione; la verifica del progetto si fa rispetto a questo documento",
+        "riferimento": "D.Lgs. 36/2023, artt. 41 c. 3 e 42, allegato I.7",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "33",
+      "cartella": "33_PFTE",
+      "nome": "PFTE",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "33-pfte",
+        "fase": "33",
+        "nome": "Progetto di fattibilità tecnico-economica",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Primo livello di progettazione: serve, tranne che per la manutenzione. Dai dati del contratto non si capisce se lo è",
+        "riferimento": "D.Lgs. 36/2023, art. 41 cc. 1 e 5",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "34",
+      "cartella": "34_Esecutivo",
+      "nome": "Esecutivo",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "34-relazione",
+        "fase": "34",
+        "nome": "Relazione del progetto esecutivo",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Progetto esecutivo a base dei lavori",
+        "riferimento": "D.Lgs. 36/2023, art. 41 c. 1",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "34-computo",
+        "fase": "34",
+        "nome": "Computo metrico estimativo ed elenco dei prezzi",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Progetto esecutivo a base dei lavori",
+        "riferimento": "D.Lgs. 36/2023, art. 41 c. 1",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "34-psc",
+        "fase": "34",
+        "nome": "Piano di sicurezza e coordinamento",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Serve solo in alcuni casi",
+        "riferimento": "D.Lgs. 36/2023, art. 41 c. 1",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "35",
+      "cartella": "35_Verifica",
+      "nome": "Verifica",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "35-verifica",
+        "fase": "35",
+        "nome": "Rapporto di verifica del progetto",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Verifica del progetto rispetto al documento di indirizzo e alle norme",
+        "riferimento": "D.Lgs. 36/2023, art. 42",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "36",
+      "cartella": "36_Validazione",
+      "nome": "Validazione",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "36-validazione",
+        "fase": "36",
+        "nome": "Atto di validazione",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Atto firmato dal RUP con gli esiti della verifica",
+        "riferimento": "D.Lgs. 36/2023, art. 42 c. 4",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "37",
+      "cartella": "37_Pareri",
+      "nome": "Pareri",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "37-pareri",
+        "fase": "37",
+        "nome": "Pareri e autorizzazioni",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se servono pareri o autorizzazioni di altri enti",
+        "riferimento": "D.Lgs. 36/2023, art. 38",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "40",
+      "cartella": "40_Professionisti",
+      "nome": "Professionisti",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "40-dl",
+        "fase": "40",
+        "nome": "Incarico o nomina del direttore dei lavori",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Direttore dei lavori prima dell'avvio; coordinatore per l'esecuzione se ci sono più imprese",
+        "riferimento": "D.Lgs. 36/2023, art. 114 c. 2; D.Lgs. 81/2008, art. 90",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "40-cse",
+        "fase": "40",
+        "nome": "Incarico o nomina del coordinatore della sicurezza",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Serve solo in alcuni casi",
+        "riferimento": "D.Lgs. 36/2023, art. 114 c. 2; D.Lgs. 81/2008, art. 90",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "41",
+      "cartella": "41_Modifiche",
+      "nome": "Modifiche",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "41-modifica",
+        "fase": "41",
+        "nome": "Atto di modifica del contratto",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se il contratto si modifica",
+        "riferimento": "D.Lgs. 36/2023, art. 120",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "42",
+      "cartella": "42_Opzioni",
+      "nome": "Opzioni",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "42-opzione",
+        "fase": "42",
+        "nome": "Atto di attivazione dell'opzione",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se si usa un'opzione prevista dal contratto",
+        "riferimento": "D.Lgs. 36/2023, art. 120 c. 1 lett. a",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "43",
+      "cartella": "43_Varianti",
+      "nome": "Varianti",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "43-perizia",
+        "fase": "43",
+        "nome": "Perizia o relazione di variante",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se c'è una variante in corso d'opera",
+        "riferimento": "D.Lgs. 36/2023, art. 120",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "43-approvazione",
+        "fase": "43",
+        "nome": "Approvazione della variante e atto di sottomissione",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se c'è una variante in corso d'opera",
+        "riferimento": "D.Lgs. 36/2023, art. 120",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "45",
+      "cartella": "45_Fatture",
+      "nome": "Fatture",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "45-fatture",
+        "fase": "45",
+        "nome": "Fatture",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Per i lavori le fatture stanno di norma in 49_Contab",
+        "riferimento": "D.Lgs. 36/2023, art. 125",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "47",
+      "cartella": "47_Consegna",
+      "nome": "Consegna",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "47-consegna",
+        "fase": "47",
+        "nome": "Verbale di consegna dei lavori",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Verbale di consegna, di norma entro 45 giorni dalla stipula: fa decorrere il termine dei lavori",
+        "riferimento": "D.Lgs. 36/2023, allegato II.14, art. 3",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "48",
+      "cartella": "48_Esecuzione",
+      "nome": "Esecuzione",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "48-notifica",
+        "fase": "48",
+        "nome": "Notifica preliminare",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Serve solo in alcuni casi",
+        "riferimento": "D.Lgs. 36/2023, art. 114",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "48-pos",
+        "fase": "48",
+        "nome": "Piani operativi di sicurezza",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Serve solo in alcuni casi",
+        "riferimento": "D.Lgs. 36/2023, art. 114",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "48-ordini",
+        "fase": "48",
+        "nome": "Ordini di servizio e verbali",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Serve solo in alcuni casi",
+        "riferimento": "D.Lgs. 36/2023, art. 114",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "49",
+      "cartella": "49_Contab",
+      "nome": "Contab",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "49-sal",
+        "fase": "49",
+        "nome": "Stati di avanzamento",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Stati di avanzamento, certificati di pagamento e conto finale",
+        "riferimento": "D.Lgs. 36/2023, artt. 115 e 125, allegato II.14, art. 12",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "49-certificati",
+        "fase": "49",
+        "nome": "Certificati di pagamento",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Stati di avanzamento, certificati di pagamento e conto finale",
+        "riferimento": "D.Lgs. 36/2023, artt. 115 e 125, allegato II.14, art. 12",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "49-finale",
+        "fase": "49",
+        "nome": "Conto finale",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Stati di avanzamento, certificati di pagamento e conto finale",
+        "riferimento": "D.Lgs. 36/2023, artt. 115 e 125, allegato II.14, art. 12",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "50",
+      "cartella": "50_Subaffidamenti",
+      "nome": "Subaffidamenti",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "50-subaffidamenti",
+        "fase": "50",
+        "nome": "Comunicazioni dei subaffidamenti",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se ci sono subcontratti che non sono subappalto: vanno comunicati prima di iniziare",
+        "riferimento": "D.Lgs. 36/2023, art. 119 c. 2",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "51",
+      "cartella": "51_Subappalti",
+      "nome": "Subappalti",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "51-subappalti",
+        "fase": "51",
+        "nome": "Autorizzazioni al subappalto",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se c'è subappalto: serve l'autorizzazione",
+        "riferimento": "D.Lgs. 36/2023, art. 119",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "52",
+      "cartella": "52_Proroghe",
+      "nome": "Proroghe",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "52-proroga",
+        "fase": "52",
+        "nome": "Richiesta e concessione della proroga",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se l'operatore chiede una proroga",
+        "riferimento": "D.Lgs. 36/2023, art. 121 c. 8",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "53",
+      "cartella": "53_Sospensioni",
+      "nome": "Sospensioni",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "53-sospensione",
+        "fase": "53",
+        "nome": "Verbale di sospensione",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se l'esecuzione è stata sospesa",
+        "riferimento": "D.Lgs. 36/2023, art. 121",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "53-ripresa",
+        "fase": "53",
+        "nome": "Verbale di ripresa",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se l'esecuzione è stata sospesa",
+        "riferimento": "D.Lgs. 36/2023, art. 121",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "54",
+      "cartella": "54_Ultimazione",
+      "nome": "Ultimazione",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "54-ultimazione",
+        "fase": "54",
+        "nome": "Certificato di ultimazione",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Nella fase c'è un file, nessuno con un nome che lo fa riconoscere: abbina quello giusto",
+        "riferimento": "D.Lgs. 36/2023, allegato II.14, art. 1 c. 2 lett. t",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [
+       {
+        "percorso": "54_Ultimazione/scansione.pdf",
+        "nome": "scansione.pdf",
+        "data": "2026-12-31",
+        "byte": 13,
+        "firmabile": true
+       }
+      ],
+      "atti": []
+     },
+     {
+      "codice": "56",
+      "cartella": "56_Allacci",
+      "nome": "Allacci",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "56-allacci",
+        "fase": "56",
+        "nome": "Pratiche di allaccio",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se servono allacci",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "57",
+      "cartella": "57_Scia_VVF",
+      "nome": "Scia VVF",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "57-scia",
+        "fase": "57",
+        "nome": "Segnalazione certificata antincendio o pratica dei Vigili del fuoco",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se c'è un'attività soggetta ai controlli dei Vigili del fuoco",
+        "riferimento": "D.P.R. 151/2011, art. 4",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "58",
+      "cartella": "58_Doc_Tecnica",
+      "nome": "Doc Tecnica",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "58-dico",
+        "fase": "58",
+        "nome": "Dichiarazioni di conformità degli impianti",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Dichiarazioni di conformità se si toccano impianti, e disegni come costruito",
+        "riferimento": "D.M. 37/2008, art. 7",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "58-costruito",
+        "fase": "58",
+        "nome": "Disegni come costruito",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Dichiarazioni di conformità se si toccano impianti, e disegni come costruito",
+        "riferimento": "D.M. 37/2008, art. 7",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "58-manuali",
+        "fase": "58",
+        "nome": "Manuali d'uso e manutenzione, schede dei materiali",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Dichiarazioni di conformità se si toccano impianti, e disegni come costruito",
+        "riferimento": "D.M. 37/2008, art. 7",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "58-fascicolo",
+        "fase": "58",
+        "nome": "Fascicolo dell'opera per la sicurezza",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Dichiarazioni di conformità se si toccano impianti, e disegni come costruito",
+        "riferimento": "D.M. 37/2008, art. 7",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "59",
+      "cartella": "59_Prove_Verifiche",
+      "nome": "Prove Verifiche",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "59-prove",
+        "fase": "59",
+        "nome": "Prove e controlli in corso di esecuzione",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Prove e controlli in corso di esecuzione, se previsti",
+        "riferimento": "D.Lgs. 36/2023, art. 116 c. 11",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "91",
+      "cartella": "91_CRE",
+      "nome": "CRE",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "91-cre",
+        "fase": "91",
+        "nome": "Certificato di regolare esecuzione",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Lavori fino a 1 milione di euro: l'ente può scegliere il CRE al posto del collaudo. Lo emette il direttore dei lavori, lo conferma il RUP, entro 3 mesi dall'ultimazione.",
+        "riferimento": "D.Lgs. 36/2023, art. 116 c. 7 e allegato II.14, art. 28",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "93",
+      "cartella": "93_Reg_Esec",
+      "nome": "Reg Esec",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "93-atti",
+        "fase": "93",
+        "nome": "Atti collegati alla regolare esecuzione",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Atti collegati alla regolare esecuzione, se ci sono",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "95",
+      "cartella": "95_Collaudo",
+      "nome": "Collaudo",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "95-nomina",
+        "fase": "95",
+        "nome": "Nomina del collaudatore",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "C'è o è stato scelto il certificato di regolare esecuzione",
+        "riferimento": "D.Lgs. 36/2023, art. 116 c. 7 e allegato II.14, art. 28",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "95-collaudo",
+        "fase": "95",
+        "nome": "Certificato di collaudo o di verifica di conformità",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "C'è o è stato scelto il certificato di regolare esecuzione",
+        "riferimento": "D.Lgs. 36/2023, art. 116 c. 7 e allegato II.14, art. 28",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "95-statico",
+        "fase": "95",
+        "nome": "Collaudo statico",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "C'è o è stato scelto il certificato di regolare esecuzione",
+        "riferimento": "D.Lgs. 36/2023, art. 116 c. 7 e allegato II.14, art. 28",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "97",
+      "cartella": "97_Consegna_Finale",
+      "nome": "Consegna Finale",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "97-consegna",
+        "fase": "97",
+        "nome": "Verbale di consegna a chi fa la manutenzione",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Consegna a chi fa la manutenzione, se previsto",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "99",
+      "cartella": "99_Archivio",
+      "nome": "Archivio",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [],
+      "file": [
+       {
+        "percorso": "99_Archivio/vecchio.txt",
+        "nome": "vecchio.txt",
+        "data": "2026-12-31",
+        "byte": 7,
+        "firmabile": false
+       }
+      ],
+      "atti": []
+     }
+    ],
+    "conti": {
+     "presente": 1,
+     "mancante": 20,
+     "non_necessario": 8,
+     "da_verificare": 34
+    },
+    "documenti": 3,
+    "byte": 38,
+    "cartella_trovata": true,
+    "avvisi": [],
+    "modificabile": true
+   }
+  ],
+  "incarichi": [
+   {
+    "contratto_id": "4",
+    "contratto": "23I34",
+    "oggetto": "Direzione lavori e CSE caldaia Riccione",
+    "nome": "Studio Tecnico Rossi",
+    "ruoli": [
+     "Direttore dei lavori",
+     "Coordinatore per la sicurezza in esecuzione"
+    ]
+   }
+  ],
+  "stati": {
+   "presente": "Presente",
+   "mancante": "Mancante",
+   "non_necessario": "Non necessario",
+   "da_verificare": "Da verificare"
+  },
+  "destinatari": [
+   {
+    "codice": "collaudatore",
+    "nome": "Collaudatore",
+    "fasi": [
+     "23",
+     "29",
+     "34",
+     "35",
+     "36",
+     "37",
+     "40",
+     "41",
+     "42",
+     "43",
+     "47",
+     "48",
+     "49",
+     "50",
+     "51",
+     "52",
+     "53",
+     "54",
+     "56",
+     "57",
+     "58",
+     "59",
+     "95"
+    ]
+   },
+   {
+    "codice": "enti",
+    "nome": "Altri enti",
+    "fasi": [
+     "33",
+     "34",
+     "36",
+     "37",
+     "47",
+     "54",
+     "57",
+     "58",
+     "91",
+     "95"
+    ]
+   },
+   {
+    "codice": "archivio",
+    "nome": "Archivio",
+    "fasi": []
+   },
+   {
+    "codice": "altro",
+    "nome": "Altro",
+    "fasi": []
+   }
+  ],
+  "max_byte": 524288000,
+  "modificabile": true,
+  "amministratore": false
+ },
+ "incarichi": {
+  "sezioni": [
+   {
+    "contratto_id": "1",
+    "titolo": "25L07 Sostituzione caldaia della sede di Riccione",
+    "ruolo": null,
+    "fasi": [
+     {
+      "codice": "01",
+      "cartella": "01_Istruttoria",
+      "nome": "Istruttoria",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "01-rup",
+        "fase": "01",
+        "nome": "Nomina del RUP o modulo dell'affidamento",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Nomina del RUP e dichiarazioni di assenza di conflitto di interessi",
+        "riferimento": "D.Lgs. 36/2023, artt. 15 e 16",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "01-conflitto",
+        "fase": "01",
+        "nome": "Dichiarazioni di assenza di conflitto di interessi",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Nomina del RUP e dichiarazioni di assenza di conflitto di interessi",
+        "riferimento": "D.Lgs. 36/2023, artt. 15 e 16",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "03",
+      "cartella": "03_Allegati",
+      "nome": "Allegati",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "03-capitolato",
+        "fase": "03",
+        "nome": "Capitolato o elaborati a base dell'affidamento",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Capitolato ed elaborati a base dell'affidamento: per gli affidamenti semplici può bastare il preventivo",
+        "riferimento": "D.Lgs. 36/2023, art. 87",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "05",
+      "cartella": "05_Indizione",
+      "nome": "Indizione",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "05-decisione",
+        "fase": "05",
+        "nome": "Decisione di contrarre",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Affidamento diretto: la decisione sta nell'atto unico di affidamento (fase 23)",
+        "riferimento": "D.Lgs. 36/2023, art. 17 c. 2",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "06",
+      "cartella": "06_Pubblicazioni",
+      "nome": "Pubblicazioni",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "06-pubblicita",
+        "fase": "06",
+        "nome": "Bando, avviso o esito pubblicato",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "L'avviso sui risultati è dovuto anche per gli affidamenti diretti; di solito sta sul sito e non in cartella",
+        "riferimento": "D.Lgs. 36/2023, artt. 28 e 50 c. 9",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "08",
+      "cartella": "08_Invito",
+      "nome": "Invito",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "08-invito",
+        "fase": "08",
+        "nome": "Invito o richiesta di preventivo",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Affidamento diretto: la richiesta di preventivo non è obbligatoria, ma documenta la scelta",
+        "riferimento": "D.Lgs. 36/2023, art. 50 c. 1",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "09",
+      "cartella": "09_CIG_CUP",
+      "nome": "CIG CUP",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "09-cig",
+        "fase": "09",
+        "nome": "CIG",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "CIG per ogni contratto; CUP se è un investimento",
+        "riferimento": "L. 136/2010, art. 3; L. 3/2003, art. 11",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "09-cup",
+        "fase": "09",
+        "nome": "CUP",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Serve solo in alcuni casi",
+        "riferimento": "L. 136/2010, art. 3; L. 3/2003, art. 11",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "12",
+      "cartella": "12_Busta_Amm",
+      "nome": "Busta Amm",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "12-dichiarazioni",
+        "fase": "12",
+        "nome": "Dichiarazioni dell'operatore (DGUE o equivalente)",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Dichiarazioni dell'operatore sui requisiti e sulla tracciabilità",
+        "riferimento": "D.Lgs. 36/2023, artt. 17 c. 2 e 52",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "12-tracciabilita",
+        "fase": "12",
+        "nome": "Tracciabilità dei pagamenti",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Dichiarazioni dell'operatore sui requisiti e sulla tracciabilità",
+        "riferimento": "D.Lgs. 36/2023, artt. 17 c. 2 e 52",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "13",
+      "cartella": "13_Busta_Tec",
+      "nome": "Busta Tec",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "13-tecnica",
+        "fase": "13",
+        "nome": "Offerta tecnica",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Affidamento diretto: nessuna offerta tecnica da valutare",
+        "riferimento": "D.Lgs. 36/2023, art. 108",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "14",
+      "cartella": "14_Busta_Eco",
+      "nome": "Busta Eco",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "14-economica",
+        "fase": "14",
+        "nome": "Offerta economica o preventivo",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Preventivo o offerta economica",
+        "riferimento": "D.Lgs. 36/2023, art. 17 c. 2",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "16",
+      "cartella": "16_Commissione",
+      "nome": "Commissione",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "16-commissione",
+        "fase": "16",
+        "nome": "Nomina della commissione e dichiarazioni",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Affidamento diretto: nessuna commissione",
+        "riferimento": "D.Lgs. 36/2023, artt. 51 e 93",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "17",
+      "cartella": "17_Seggio_Gara",
+      "nome": "Seggio Gara",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "17-seggio",
+        "fase": "17",
+        "nome": "Nomina del seggio di gara",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Affidamento diretto: nessun seggio di gara",
+        "riferimento": "D.Lgs. 36/2023, art. 93",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "18",
+      "cartella": "18_Verbali",
+      "nome": "Verbali",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "18-verbali",
+        "fase": "18",
+        "nome": "Verbali di gara",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Affidamento diretto: nessuna seduta di gara",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "20",
+      "cartella": "20_Controlli",
+      "nome": "Controlli",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "20-durc",
+        "fase": "20",
+        "nome": "Regolarità contributiva (DURC)",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Verifica dei requisiti prima dell'affidamento o dell'aggiudicazione",
+        "riferimento": "D.Lgs. 36/2023, artt. 17 c. 5, 94, 95 e 99",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "20-requisiti",
+        "fase": "20",
+        "nome": "Esito dei controlli sui requisiti",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Verifica dei requisiti prima dell'affidamento o dell'aggiudicazione",
+        "riferimento": "D.Lgs. 36/2023, artt. 17 c. 5, 94, 95 e 99",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "23",
+      "cartella": "23_Aggiudicazione",
+      "nome": "Aggiudicazione",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "23-affidamento",
+        "fase": "23",
+        "nome": "Atto di affidamento o aggiudicazione",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Atto unico con oggetto, importo, contraente, ragioni della scelta e requisiti",
+        "riferimento": "D.Lgs. 36/2023, art. 17 c. 2",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "29",
+      "cartella": "29_Contratto",
+      "nome": "Contratto",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "29-contratto",
+        "fase": "29",
+        "nome": "Contratto firmato",
+        "stato": "presente",
+        "stato_nome": "Presente",
+        "perche": "Riconosciuto dal nome del file",
+        "riferimento": "D.Lgs. 36/2023, artt. 18 e 53",
+        "a_mano": false,
+        "file": [
+         "29_Contratto/Contratto firmato.pdf"
+        ],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "29-garanzia",
+        "fase": "29",
+        "nome": "Garanzia definitiva",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Nella fase c'è un file, nessuno con un nome che lo fa riconoscere: abbina quello giusto",
+        "riferimento": "D.Lgs. 36/2023, artt. 18 e 53",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "29-polizza",
+        "fase": "29",
+        "nome": "Polizze assicurative",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Nella fase c'è un file, nessuno con un nome che lo fa riconoscere: abbina quello giusto",
+        "riferimento": "D.Lgs. 36/2023, artt. 18 e 53",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [
+       {
+        "percorso": "29_Contratto/Contratto firmato.pdf",
+        "nome": "Contratto firmato.pdf",
+        "data": "2026-12-31",
+        "byte": 18,
+        "firmabile": true
+       }
+      ],
+      "atti": []
+     },
+     {
+      "codice": "31",
+      "cartella": "31_DOCFAP",
+      "nome": "DOCFAP",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "31-docfap",
+        "fase": "31",
+        "nome": "Documento di fattibilità delle alternative",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Confronto tra alternative: dipende dall'importo e dal tipo di opera",
+        "riferimento": "D.Lgs. 36/2023, allegato I.7, art. 2",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "32",
+      "cartella": "32_DIP",
+      "nome": "DIP",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "32-dip",
+        "fase": "32",
+        "nome": "Documento di indirizzo alla progettazione",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Lo redige il RUP prima di affidare la progettazione; la verifica del progetto si fa rispetto a questo documento",
+        "riferimento": "D.Lgs. 36/2023, artt. 41 c. 3 e 42, allegato I.7",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "33",
+      "cartella": "33_PFTE",
+      "nome": "PFTE",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "33-pfte",
+        "fase": "33",
+        "nome": "Progetto di fattibilità tecnico-economica",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Primo livello di progettazione: serve, tranne che per la manutenzione. Dai dati del contratto non si capisce se lo è",
+        "riferimento": "D.Lgs. 36/2023, art. 41 cc. 1 e 5",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "34",
+      "cartella": "34_Esecutivo",
+      "nome": "Esecutivo",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "34-relazione",
+        "fase": "34",
+        "nome": "Relazione del progetto esecutivo",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Progetto esecutivo a base dei lavori",
+        "riferimento": "D.Lgs. 36/2023, art. 41 c. 1",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "34-computo",
+        "fase": "34",
+        "nome": "Computo metrico estimativo ed elenco dei prezzi",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Progetto esecutivo a base dei lavori",
+        "riferimento": "D.Lgs. 36/2023, art. 41 c. 1",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "34-psc",
+        "fase": "34",
+        "nome": "Piano di sicurezza e coordinamento",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Serve solo in alcuni casi",
+        "riferimento": "D.Lgs. 36/2023, art. 41 c. 1",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "35",
+      "cartella": "35_Verifica",
+      "nome": "Verifica",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "35-verifica",
+        "fase": "35",
+        "nome": "Rapporto di verifica del progetto",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Verifica del progetto rispetto al documento di indirizzo e alle norme",
+        "riferimento": "D.Lgs. 36/2023, art. 42",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "36",
+      "cartella": "36_Validazione",
+      "nome": "Validazione",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "36-validazione",
+        "fase": "36",
+        "nome": "Atto di validazione",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Atto firmato dal RUP con gli esiti della verifica",
+        "riferimento": "D.Lgs. 36/2023, art. 42 c. 4",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "37",
+      "cartella": "37_Pareri",
+      "nome": "Pareri",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "37-pareri",
+        "fase": "37",
+        "nome": "Pareri e autorizzazioni",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se servono pareri o autorizzazioni di altri enti",
+        "riferimento": "D.Lgs. 36/2023, art. 38",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "40",
+      "cartella": "40_Professionisti",
+      "nome": "Professionisti",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "40-dl",
+        "fase": "40",
+        "nome": "Incarico o nomina del direttore dei lavori",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Direttore dei lavori prima dell'avvio; coordinatore per l'esecuzione se ci sono più imprese",
+        "riferimento": "D.Lgs. 36/2023, art. 114 c. 2; D.Lgs. 81/2008, art. 90",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "40-cse",
+        "fase": "40",
+        "nome": "Incarico o nomina del coordinatore della sicurezza",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Serve solo in alcuni casi",
+        "riferimento": "D.Lgs. 36/2023, art. 114 c. 2; D.Lgs. 81/2008, art. 90",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "41",
+      "cartella": "41_Modifiche",
+      "nome": "Modifiche",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "41-modifica",
+        "fase": "41",
+        "nome": "Atto di modifica del contratto",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se il contratto si modifica",
+        "riferimento": "D.Lgs. 36/2023, art. 120",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "42",
+      "cartella": "42_Opzioni",
+      "nome": "Opzioni",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "42-opzione",
+        "fase": "42",
+        "nome": "Atto di attivazione dell'opzione",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se si usa un'opzione prevista dal contratto",
+        "riferimento": "D.Lgs. 36/2023, art. 120 c. 1 lett. a",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "43",
+      "cartella": "43_Varianti",
+      "nome": "Varianti",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "43-perizia",
+        "fase": "43",
+        "nome": "Perizia o relazione di variante",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se c'è una variante in corso d'opera",
+        "riferimento": "D.Lgs. 36/2023, art. 120",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "43-approvazione",
+        "fase": "43",
+        "nome": "Approvazione della variante e atto di sottomissione",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se c'è una variante in corso d'opera",
+        "riferimento": "D.Lgs. 36/2023, art. 120",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "45",
+      "cartella": "45_Fatture",
+      "nome": "Fatture",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "45-fatture",
+        "fase": "45",
+        "nome": "Fatture",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Per i lavori le fatture stanno di norma in 49_Contab",
+        "riferimento": "D.Lgs. 36/2023, art. 125",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "47",
+      "cartella": "47_Consegna",
+      "nome": "Consegna",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "47-consegna",
+        "fase": "47",
+        "nome": "Verbale di consegna dei lavori",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Verbale di consegna, di norma entro 45 giorni dalla stipula: fa decorrere il termine dei lavori",
+        "riferimento": "D.Lgs. 36/2023, allegato II.14, art. 3",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "48",
+      "cartella": "48_Esecuzione",
+      "nome": "Esecuzione",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "48-notifica",
+        "fase": "48",
+        "nome": "Notifica preliminare",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Serve solo in alcuni casi",
+        "riferimento": "D.Lgs. 36/2023, art. 114",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "48-pos",
+        "fase": "48",
+        "nome": "Piani operativi di sicurezza",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Serve solo in alcuni casi",
+        "riferimento": "D.Lgs. 36/2023, art. 114",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "48-ordini",
+        "fase": "48",
+        "nome": "Ordini di servizio e verbali",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Serve solo in alcuni casi",
+        "riferimento": "D.Lgs. 36/2023, art. 114",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "49",
+      "cartella": "49_Contab",
+      "nome": "Contab",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "49-sal",
+        "fase": "49",
+        "nome": "Stati di avanzamento",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Stati di avanzamento, certificati di pagamento e conto finale",
+        "riferimento": "D.Lgs. 36/2023, artt. 115 e 125, allegato II.14, art. 12",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "49-certificati",
+        "fase": "49",
+        "nome": "Certificati di pagamento",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Stati di avanzamento, certificati di pagamento e conto finale",
+        "riferimento": "D.Lgs. 36/2023, artt. 115 e 125, allegato II.14, art. 12",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "49-finale",
+        "fase": "49",
+        "nome": "Conto finale",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Stati di avanzamento, certificati di pagamento e conto finale",
+        "riferimento": "D.Lgs. 36/2023, artt. 115 e 125, allegato II.14, art. 12",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "50",
+      "cartella": "50_Subaffidamenti",
+      "nome": "Subaffidamenti",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "50-subaffidamenti",
+        "fase": "50",
+        "nome": "Comunicazioni dei subaffidamenti",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se ci sono subcontratti che non sono subappalto: vanno comunicati prima di iniziare",
+        "riferimento": "D.Lgs. 36/2023, art. 119 c. 2",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "51",
+      "cartella": "51_Subappalti",
+      "nome": "Subappalti",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "51-subappalti",
+        "fase": "51",
+        "nome": "Autorizzazioni al subappalto",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se c'è subappalto: serve l'autorizzazione",
+        "riferimento": "D.Lgs. 36/2023, art. 119",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "52",
+      "cartella": "52_Proroghe",
+      "nome": "Proroghe",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "52-proroga",
+        "fase": "52",
+        "nome": "Richiesta e concessione della proroga",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se l'operatore chiede una proroga",
+        "riferimento": "D.Lgs. 36/2023, art. 121 c. 8",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "53",
+      "cartella": "53_Sospensioni",
+      "nome": "Sospensioni",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "53-sospensione",
+        "fase": "53",
+        "nome": "Verbale di sospensione",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se l'esecuzione è stata sospesa",
+        "riferimento": "D.Lgs. 36/2023, art. 121",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "53-ripresa",
+        "fase": "53",
+        "nome": "Verbale di ripresa",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se l'esecuzione è stata sospesa",
+        "riferimento": "D.Lgs. 36/2023, art. 121",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "54",
+      "cartella": "54_Ultimazione",
+      "nome": "Ultimazione",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "54-ultimazione",
+        "fase": "54",
+        "nome": "Certificato di ultimazione",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Nella fase c'è un file, nessuno con un nome che lo fa riconoscere: abbina quello giusto",
+        "riferimento": "D.Lgs. 36/2023, allegato II.14, art. 1 c. 2 lett. t",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [
+       {
+        "percorso": "54_Ultimazione/scansione.pdf",
+        "nome": "scansione.pdf",
+        "data": "2026-12-31",
+        "byte": 13,
+        "firmabile": true
+       }
+      ],
+      "atti": []
+     },
+     {
+      "codice": "56",
+      "cartella": "56_Allacci",
+      "nome": "Allacci",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "56-allacci",
+        "fase": "56",
+        "nome": "Pratiche di allaccio",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se servono allacci",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "57",
+      "cartella": "57_Scia_VVF",
+      "nome": "Scia VVF",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "57-scia",
+        "fase": "57",
+        "nome": "Segnalazione certificata antincendio o pratica dei Vigili del fuoco",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se c'è un'attività soggetta ai controlli dei Vigili del fuoco",
+        "riferimento": "D.P.R. 151/2011, art. 4",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "58",
+      "cartella": "58_Doc_Tecnica",
+      "nome": "Doc Tecnica",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "58-dico",
+        "fase": "58",
+        "nome": "Dichiarazioni di conformità degli impianti",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Dichiarazioni di conformità se si toccano impianti, e disegni come costruito",
+        "riferimento": "D.M. 37/2008, art. 7",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "58-costruito",
+        "fase": "58",
+        "nome": "Disegni come costruito",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Dichiarazioni di conformità se si toccano impianti, e disegni come costruito",
+        "riferimento": "D.M. 37/2008, art. 7",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "58-manuali",
+        "fase": "58",
+        "nome": "Manuali d'uso e manutenzione, schede dei materiali",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Dichiarazioni di conformità se si toccano impianti, e disegni come costruito",
+        "riferimento": "D.M. 37/2008, art. 7",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "58-fascicolo",
+        "fase": "58",
+        "nome": "Fascicolo dell'opera per la sicurezza",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Dichiarazioni di conformità se si toccano impianti, e disegni come costruito",
+        "riferimento": "D.M. 37/2008, art. 7",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "59",
+      "cartella": "59_Prove_Verifiche",
+      "nome": "Prove Verifiche",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "59-prove",
+        "fase": "59",
+        "nome": "Prove e controlli in corso di esecuzione",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Prove e controlli in corso di esecuzione, se previsti",
+        "riferimento": "D.Lgs. 36/2023, art. 116 c. 11",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "91",
+      "cartella": "91_CRE",
+      "nome": "CRE",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "91-cre",
+        "fase": "91",
+        "nome": "Certificato di regolare esecuzione",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Lavori fino a 1 milione di euro: l'ente può scegliere il CRE al posto del collaudo. Lo emette il direttore dei lavori, lo conferma il RUP, entro 3 mesi dall'ultimazione.",
+        "riferimento": "D.Lgs. 36/2023, art. 116 c. 7 e allegato II.14, art. 28",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "93",
+      "cartella": "93_Reg_Esec",
+      "nome": "Reg Esec",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "93-atti",
+        "fase": "93",
+        "nome": "Atti collegati alla regolare esecuzione",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Atti collegati alla regolare esecuzione, se ci sono",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "95",
+      "cartella": "95_Collaudo",
+      "nome": "Collaudo",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "95-nomina",
+        "fase": "95",
+        "nome": "Nomina del collaudatore",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "C'è o è stato scelto il certificato di regolare esecuzione",
+        "riferimento": "D.Lgs. 36/2023, art. 116 c. 7 e allegato II.14, art. 28",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "95-collaudo",
+        "fase": "95",
+        "nome": "Certificato di collaudo o di verifica di conformità",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "C'è o è stato scelto il certificato di regolare esecuzione",
+        "riferimento": "D.Lgs. 36/2023, art. 116 c. 7 e allegato II.14, art. 28",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "95-statico",
+        "fase": "95",
+        "nome": "Collaudo statico",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "C'è o è stato scelto il certificato di regolare esecuzione",
+        "riferimento": "D.Lgs. 36/2023, art. 116 c. 7 e allegato II.14, art. 28",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "97",
+      "cartella": "97_Consegna_Finale",
+      "nome": "Consegna Finale",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "97-consegna",
+        "fase": "97",
+        "nome": "Verbale di consegna a chi fa la manutenzione",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Consegna a chi fa la manutenzione, se previsto",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "99",
+      "cartella": "99_Archivio",
+      "nome": "Archivio",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [],
+      "file": [
+       {
+        "percorso": "99_Archivio/vecchio.txt",
+        "nome": "vecchio.txt",
+        "data": "2026-12-31",
+        "byte": 7,
+        "firmabile": false
+       }
+      ],
+      "atti": []
+     }
+    ],
+    "conti": {
+     "presente": 1,
+     "mancante": 20,
+     "non_necessario": 8,
+     "da_verificare": 34
+    },
+    "documenti": 3,
+    "byte": 38,
+    "cartella_trovata": true,
+    "avvisi": [],
+    "modificabile": true
+   },
+   {
+    "contratto_id": "4",
+    "titolo": "23I34 Direzione lavori e CSE caldaia Riccione",
+    "ruolo": "Direttore dei lavori, Coordinatore per la sicurezza in esecuzione",
+    "fasi": [
+     {
+      "codice": "01",
+      "cartella": "01_Istruttoria",
+      "nome": "Istruttoria",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "01-rup",
+        "fase": "01",
+        "nome": "Nomina del RUP o modulo dell'affidamento",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Nomina del RUP e dichiarazioni di assenza di conflitto di interessi",
+        "riferimento": "D.Lgs. 36/2023, artt. 15 e 16",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "01-conflitto",
+        "fase": "01",
+        "nome": "Dichiarazioni di assenza di conflitto di interessi",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Nomina del RUP e dichiarazioni di assenza di conflitto di interessi",
+        "riferimento": "D.Lgs. 36/2023, artt. 15 e 16",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "03",
+      "cartella": "03_Allegati",
+      "nome": "Allegati",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "03-capitolato",
+        "fase": "03",
+        "nome": "Capitolato o elaborati a base dell'affidamento",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Capitolato ed elaborati a base dell'affidamento: per gli affidamenti semplici può bastare il preventivo",
+        "riferimento": "D.Lgs. 36/2023, art. 87",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "05",
+      "cartella": "05_Indizione",
+      "nome": "Indizione",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "05-decisione",
+        "fase": "05",
+        "nome": "Decisione di contrarre",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Affidamento diretto: la decisione sta nell'atto unico di affidamento (fase 23)",
+        "riferimento": "D.Lgs. 36/2023, art. 17 c. 2",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "06",
+      "cartella": "06_Pubblicazioni",
+      "nome": "Pubblicazioni",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "06-pubblicita",
+        "fase": "06",
+        "nome": "Bando, avviso o esito pubblicato",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "L'avviso sui risultati è dovuto anche per gli affidamenti diretti; di solito sta sul sito e non in cartella",
+        "riferimento": "D.Lgs. 36/2023, artt. 28 e 50 c. 9",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "08",
+      "cartella": "08_Invito",
+      "nome": "Invito",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "08-invito",
+        "fase": "08",
+        "nome": "Invito o richiesta di preventivo",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Affidamento diretto: la richiesta di preventivo non è obbligatoria, ma documenta la scelta",
+        "riferimento": "D.Lgs. 36/2023, art. 50 c. 1",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "09",
+      "cartella": "09_CIG_CUP",
+      "nome": "CIG CUP",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "09-cig",
+        "fase": "09",
+        "nome": "CIG",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "CIG per ogni contratto; CUP se è un investimento",
+        "riferimento": "L. 136/2010, art. 3; L. 3/2003, art. 11",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "09-cup",
+        "fase": "09",
+        "nome": "CUP",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Serve solo in alcuni casi",
+        "riferimento": "L. 136/2010, art. 3; L. 3/2003, art. 11",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "12",
+      "cartella": "12_Busta_Amm",
+      "nome": "Busta Amm",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "12-dichiarazioni",
+        "fase": "12",
+        "nome": "Dichiarazioni dell'operatore (DGUE o equivalente)",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Dichiarazioni dell'operatore sui requisiti e sulla tracciabilità",
+        "riferimento": "D.Lgs. 36/2023, artt. 17 c. 2 e 52",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "12-tracciabilita",
+        "fase": "12",
+        "nome": "Tracciabilità dei pagamenti",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Dichiarazioni dell'operatore sui requisiti e sulla tracciabilità",
+        "riferimento": "D.Lgs. 36/2023, artt. 17 c. 2 e 52",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "13",
+      "cartella": "13_Busta_Tec",
+      "nome": "Busta Tec",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "13-tecnica",
+        "fase": "13",
+        "nome": "Offerta tecnica",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Affidamento diretto: nessuna offerta tecnica da valutare",
+        "riferimento": "D.Lgs. 36/2023, art. 108",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "14",
+      "cartella": "14_Busta_Eco",
+      "nome": "Busta Eco",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "14-economica",
+        "fase": "14",
+        "nome": "Offerta economica o preventivo",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Preventivo o offerta economica",
+        "riferimento": "D.Lgs. 36/2023, art. 17 c. 2",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "16",
+      "cartella": "16_Commissione",
+      "nome": "Commissione",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "16-commissione",
+        "fase": "16",
+        "nome": "Nomina della commissione e dichiarazioni",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Affidamento diretto: nessuna commissione",
+        "riferimento": "D.Lgs. 36/2023, artt. 51 e 93",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "17",
+      "cartella": "17_Seggio_Gara",
+      "nome": "Seggio Gara",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "17-seggio",
+        "fase": "17",
+        "nome": "Nomina del seggio di gara",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Affidamento diretto: nessun seggio di gara",
+        "riferimento": "D.Lgs. 36/2023, art. 93",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "18",
+      "cartella": "18_Verbali",
+      "nome": "Verbali",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "18-verbali",
+        "fase": "18",
+        "nome": "Verbali di gara",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Affidamento diretto: nessuna seduta di gara",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "20",
+      "cartella": "20_Controlli",
+      "nome": "Controlli",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "20-durc",
+        "fase": "20",
+        "nome": "Regolarità contributiva (DURC)",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Sotto 40.000 euro bastano le dichiarazioni sostitutive: verifica a campione, con le regole dell'ente",
+        "riferimento": "D.Lgs. 36/2023, art. 52 c. 1",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "20-requisiti",
+        "fase": "20",
+        "nome": "Esito dei controlli sui requisiti",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Sotto 40.000 euro bastano le dichiarazioni sostitutive: verifica a campione, con le regole dell'ente",
+        "riferimento": "D.Lgs. 36/2023, art. 52 c. 1",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "23",
+      "cartella": "23_Aggiudicazione",
+      "nome": "Aggiudicazione",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "23-affidamento",
+        "fase": "23",
+        "nome": "Atto di affidamento o aggiudicazione",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Atto unico con oggetto, importo, contraente, ragioni della scelta e requisiti",
+        "riferimento": "D.Lgs. 36/2023, art. 17 c. 2",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "29",
+      "cartella": "29_Contratto",
+      "nome": "Contratto",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "29-contratto",
+        "fase": "29",
+        "nome": "Contratto firmato",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Forma scritta, a pena di nullità; negli affidamenti diretti basta lo scambio di lettere, anche per PEC. Garanzia definitiva: sotto soglia si può non chiedere, con motivazione; se chiesta è il 5%",
+        "riferimento": "D.Lgs. 36/2023, artt. 18 e 53",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "29-garanzia",
+        "fase": "29",
+        "nome": "Garanzia definitiva",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Serve solo in alcuni casi",
+        "riferimento": "D.Lgs. 36/2023, artt. 18 e 53",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "29-polizza",
+        "fase": "29",
+        "nome": "Polizze assicurative",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Serve solo in alcuni casi",
+        "riferimento": "D.Lgs. 36/2023, artt. 18 e 53",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "31",
+      "cartella": "31_DOCFAP",
+      "nome": "DOCFAP",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "31-docfap",
+        "fase": "31",
+        "nome": "Documento di fattibilità delle alternative",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Fase dei lavori",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "32",
+      "cartella": "32_DIP",
+      "nome": "DIP",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "32-dip",
+        "fase": "32",
+        "nome": "Documento di indirizzo alla progettazione",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Fase dei lavori",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "33",
+      "cartella": "33_PFTE",
+      "nome": "PFTE",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "33-pfte",
+        "fase": "33",
+        "nome": "Progetto di fattibilità tecnico-economica",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Fase dei lavori",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "34",
+      "cartella": "34_Esecutivo",
+      "nome": "Esecutivo",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "34-relazione",
+        "fase": "34",
+        "nome": "Relazione del progetto esecutivo",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Gli elaborati del professionista stanno di norma nel contratto dei lavori serviti",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "35",
+      "cartella": "35_Verifica",
+      "nome": "Verifica",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "35-verifica",
+        "fase": "35",
+        "nome": "Rapporto di verifica del progetto",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Fase dei lavori",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "36",
+      "cartella": "36_Validazione",
+      "nome": "Validazione",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "36-validazione",
+        "fase": "36",
+        "nome": "Atto di validazione",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Fase dei lavori",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "37",
+      "cartella": "37_Pareri",
+      "nome": "Pareri",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "37-pareri",
+        "fase": "37",
+        "nome": "Pareri e autorizzazioni",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Fase dei lavori",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "40",
+      "cartella": "40_Professionisti",
+      "nome": "Professionisti",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "40-dl",
+        "fase": "40",
+        "nome": "Incarico o nomina del direttore dei lavori",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Fase dei lavori",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "40-cse",
+        "fase": "40",
+        "nome": "Incarico o nomina del coordinatore della sicurezza",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Fase dei lavori",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "41",
+      "cartella": "41_Modifiche",
+      "nome": "Modifiche",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "41-modifica",
+        "fase": "41",
+        "nome": "Atto di modifica del contratto",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se il contratto si modifica",
+        "riferimento": "D.Lgs. 36/2023, art. 120",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "42",
+      "cartella": "42_Opzioni",
+      "nome": "Opzioni",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "42-opzione",
+        "fase": "42",
+        "nome": "Atto di attivazione dell'opzione",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se si usa un'opzione prevista dal contratto",
+        "riferimento": "D.Lgs. 36/2023, art. 120 c. 1 lett. a",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "43",
+      "cartella": "43_Varianti",
+      "nome": "Varianti",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "43-perizia",
+        "fase": "43",
+        "nome": "Perizia o relazione di variante",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se c'è una variante in corso d'opera",
+        "riferimento": "D.Lgs. 36/2023, art. 120",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "43-approvazione",
+        "fase": "43",
+        "nome": "Approvazione della variante e atto di sottomissione",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se c'è una variante in corso d'opera",
+        "riferimento": "D.Lgs. 36/2023, art. 120",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "45",
+      "cartella": "45_Fatture",
+      "nome": "Fatture",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "45-fatture",
+        "fase": "45",
+        "nome": "Fatture",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Fatture e pagamenti",
+        "riferimento": "D.Lgs. 36/2023, art. 125",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "47",
+      "cartella": "47_Consegna",
+      "nome": "Consegna",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "47-avvio",
+        "fase": "47",
+        "nome": "Avvio dell'esecuzione",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Avvio dell'esecuzione dato dal direttore dell'esecuzione",
+        "riferimento": "D.Lgs. 36/2023, allegato II.14, art. 31 c. 2 lett. c",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "48",
+      "cartella": "48_Esecuzione",
+      "nome": "Esecuzione",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "48-ordini",
+        "fase": "48",
+        "nome": "Ordini di servizio e verbali",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Serve solo in alcuni casi",
+        "riferimento": "D.Lgs. 36/2023, art. 114",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "50",
+      "cartella": "50_Subaffidamenti",
+      "nome": "Subaffidamenti",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "50-subaffidamenti",
+        "fase": "50",
+        "nome": "Comunicazioni dei subaffidamenti",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se ci sono subcontratti che non sono subappalto: vanno comunicati prima di iniziare",
+        "riferimento": "D.Lgs. 36/2023, art. 119 c. 2",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "51",
+      "cartella": "51_Subappalti",
+      "nome": "Subappalti",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "51-subappalti",
+        "fase": "51",
+        "nome": "Autorizzazioni al subappalto",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se c'è subappalto: serve l'autorizzazione",
+        "riferimento": "D.Lgs. 36/2023, art. 119",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "52",
+      "cartella": "52_Proroghe",
+      "nome": "Proroghe",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "52-proroga",
+        "fase": "52",
+        "nome": "Richiesta e concessione della proroga",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se l'operatore chiede una proroga",
+        "riferimento": "D.Lgs. 36/2023, art. 121 c. 8",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "53",
+      "cartella": "53_Sospensioni",
+      "nome": "Sospensioni",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "53-sospensione",
+        "fase": "53",
+        "nome": "Verbale di sospensione",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se l'esecuzione è stata sospesa",
+        "riferimento": "D.Lgs. 36/2023, art. 121",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "53-ripresa",
+        "fase": "53",
+        "nome": "Verbale di ripresa",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Solo se l'esecuzione è stata sospesa",
+        "riferimento": "D.Lgs. 36/2023, art. 121",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "54",
+      "cartella": "54_Ultimazione",
+      "nome": "Ultimazione",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "54-ultimazione",
+        "fase": "54",
+        "nome": "Certificato di ultimazione",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Certificato del direttore dell'esecuzione, dopo la comunicazione di fine delle prestazioni",
+        "riferimento": "D.Lgs. 36/2023, allegato II.14, art. 31 c. 2 lett. n",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "56",
+      "cartella": "56_Allacci",
+      "nome": "Allacci",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "56-allacci",
+        "fase": "56",
+        "nome": "Pratiche di allaccio",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Fase dei lavori",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "57",
+      "cartella": "57_Scia_VVF",
+      "nome": "Scia VVF",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "57-scia",
+        "fase": "57",
+        "nome": "Segnalazione certificata antincendio o pratica dei Vigili del fuoco",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Fase dei lavori",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "58",
+      "cartella": "58_Doc_Tecnica",
+      "nome": "Doc Tecnica",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "58-dico",
+        "fase": "58",
+        "nome": "Dichiarazioni di conformità degli impianti",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Fase dei lavori",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "58-costruito",
+        "fase": "58",
+        "nome": "Disegni come costruito",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Fase dei lavori",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "58-manuali",
+        "fase": "58",
+        "nome": "Manuali d'uso e manutenzione, schede dei materiali",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Fase dei lavori",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "58-fascicolo",
+        "fase": "58",
+        "nome": "Fascicolo dell'opera per la sicurezza",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Fase dei lavori",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "59",
+      "cartella": "59_Prove_Verifiche",
+      "nome": "Prove Verifiche",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "59-prove",
+        "fase": "59",
+        "nome": "Prove e controlli in corso di esecuzione",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Prove e controlli in corso di esecuzione, se previsti",
+        "riferimento": "D.Lgs. 36/2023, art. 116 c. 11",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "91",
+      "cartella": "91_CRE",
+      "nome": "CRE",
+      "necessita": "NECESSARIA",
+      "attesi": [
+       {
+        "codice": "91-cre",
+        "fase": "91",
+        "nome": "Certificato di regolare esecuzione",
+        "stato": "mancante",
+        "stato_nome": "Mancante",
+        "perche": "Servizi e forniture sotto soglia: il CRE può sostituire la verifica di conformità. Lo emette il direttore dell'esecuzione, lo conferma il RUP, nessun termine proprio nell'art. 38.",
+        "riferimento": "D.Lgs. 36/2023, allegato II.14, art. 38",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "93",
+      "cartella": "93_Reg_Esec",
+      "nome": "Reg Esec",
+      "necessita": "SECONDO_CASI",
+      "attesi": [
+       {
+        "codice": "93-atti",
+        "fase": "93",
+        "nome": "Atti collegati alla regolare esecuzione",
+        "stato": "da_verificare",
+        "stato_nome": "Da verificare",
+        "perche": "Atti collegati alla regolare esecuzione, se ci sono",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "95",
+      "cartella": "95_Collaudo",
+      "nome": "Collaudo",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "95-nomina",
+        "fase": "95",
+        "nome": "Nomina del collaudatore",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "C'è o è stato scelto il certificato di regolare esecuzione",
+        "riferimento": "D.Lgs. 36/2023, allegato II.14, art. 38",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       },
+       {
+        "codice": "95-collaudo",
+        "fase": "95",
+        "nome": "Certificato di collaudo o di verifica di conformità",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "C'è o è stato scelto il certificato di regolare esecuzione",
+        "riferimento": "D.Lgs. 36/2023, allegato II.14, art. 38",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     },
+     {
+      "codice": "97",
+      "cartella": "97_Consegna_Finale",
+      "nome": "Consegna Finale",
+      "necessita": "NON_NECESSARIA",
+      "attesi": [
+       {
+        "codice": "97-consegna",
+        "fase": "97",
+        "nome": "Verbale di consegna a chi fa la manutenzione",
+        "stato": "non_necessario",
+        "stato_nome": "Non necessario",
+        "perche": "Fase dei lavori",
+        "riferimento": "",
+        "a_mano": false,
+        "file": [],
+        "file_spariti": [],
+        "atti": [],
+        "non_necessario": false,
+        "motivo": null,
+        "scelto_da": null,
+        "versione": null
+       }
+      ],
+      "file": [],
+      "atti": []
+     }
+    ],
+    "conti": {
+     "presente": 0,
+     "mancante": 10,
+     "non_necessario": 22,
+     "da_verificare": 23
+    },
+    "documenti": 0,
+    "byte": 0,
+    "cartella_trovata": false,
+    "avvisi": [
+     "La cartella del contratto non esiste nell'archivio"
+    ],
+    "modificabile": true
+   }
+  ],
+  "incarichi": [
+   {
+    "contratto_id": "4",
+    "contratto": "23I34",
+    "oggetto": "Direzione lavori e CSE caldaia Riccione",
+    "nome": "Studio Tecnico Rossi",
+    "ruoli": [
+     "Direttore dei lavori",
+     "Coordinatore per la sicurezza in esecuzione"
+    ]
+   }
+  ],
+  "stati": {
+   "presente": "Presente",
+   "mancante": "Mancante",
+   "non_necessario": "Non necessario",
+   "da_verificare": "Da verificare"
+  },
+  "destinatari": [
+   {
+    "codice": "collaudatore",
+    "nome": "Collaudatore",
+    "fasi": [
+     "23",
+     "29",
+     "34",
+     "35",
+     "36",
+     "37",
+     "40",
+     "41",
+     "42",
+     "43",
+     "47",
+     "48",
+     "49",
+     "50",
+     "51",
+     "52",
+     "53",
+     "54",
+     "56",
+     "57",
+     "58",
+     "59",
+     "95"
+    ]
+   },
+   {
+    "codice": "enti",
+    "nome": "Altri enti",
+    "fasi": [
+     "33",
+     "34",
+     "36",
+     "37",
+     "47",
+     "54",
+     "57",
+     "58",
+     "91",
+     "95"
+    ]
+   },
+   {
+    "codice": "archivio",
+    "nome": "Archivio",
+    "fasi": []
+   },
+   {
+    "codice": "altro",
+    "nome": "Altro",
+    "fasi": []
+   }
+  ],
+  "max_byte": 524288000,
+  "modificabile": true,
+  "amministratore": false
+ },
+ "pacchetti": {
+  "pacchetti": [
+   {
+    "id": "b67c04b4-5a92-40f5-a4e8-0563d38dd479",
+    "destinatario": "collaudatore",
+    "destinatario_nome": "Collaudatore",
+    "descrizione": "Per il collaudo",
+    "nome_file": "Fascicolo 25L07 collaudatore 20261231.zip",
+    "fasi": null,
+    "documenti": 3,
+    "mancanti": 20,
+    "dimensione": 14984,
+    "sha256": "0923625ebf6873e0ad63227fb7365fa092ede92baf0aa9e34a22a67acaaf1fd0",
+    "creato_da": "paolo",
+    "creato_il": "2026-12-31T14:42:33"
+   }
+  ]
+ },
+ "attesi": {
+  "attesi": [
+   {
+    "codice": "01-rup",
+    "fase": "01",
+    "nome": "Nomina del RUP o modulo dell'affidamento",
+    "parole": "nomina rup; modulo rup; nomina responsabile; incarico rup",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "01-conflitto",
+    "fase": "01",
+    "nome": "Dichiarazioni di assenza di conflitto di interessi",
+    "parole": "conflitto; assenza interess",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "03-capitolato",
+    "fase": "03",
+    "nome": "Capitolato o elaborati a base dell'affidamento",
+    "parole": "capitolato; csa; disciplinare; schema contratto",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "05-decisione",
+    "fase": "05",
+    "nome": "Decisione di contrarre",
+    "parole": "contrarre; decisione; determina; indizione",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "06-pubblicita",
+    "fase": "06",
+    "nome": "Bando, avviso o esito pubblicato",
+    "parole": "bando; avviso; esito; pubblicazion",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "08-invito",
+    "fase": "08",
+    "nome": "Invito o richiesta di preventivo",
+    "parole": "invito; richiesta preventiv; richiesta offert",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "09-cig",
+    "fase": "09",
+    "nome": "CIG",
+    "parole": "cig",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "09-cup",
+    "fase": "09",
+    "nome": "CUP",
+    "parole": "cup",
+    "natura": "tutti",
+    "obbligo": "casi",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "In alcuni casi"
+   },
+   {
+    "codice": "12-dichiarazioni",
+    "fase": "12",
+    "nome": "Dichiarazioni dell'operatore (DGUE o equivalente)",
+    "parole": "dgue; dichiarazion; autodichiarazion",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "12-tracciabilita",
+    "fase": "12",
+    "nome": "Tracciabilità dei pagamenti",
+    "parole": "tracciabilit; conto dedicato",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "13-tecnica",
+    "fase": "13",
+    "nome": "Offerta tecnica",
+    "parole": "offerta tecnic; relazione tecnic",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "14-economica",
+    "fase": "14",
+    "nome": "Offerta economica o preventivo",
+    "parole": "offerta; preventiv",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "16-commissione",
+    "fase": "16",
+    "nome": "Nomina della commissione e dichiarazioni",
+    "parole": "commission",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "17-seggio",
+    "fase": "17",
+    "nome": "Nomina del seggio di gara",
+    "parole": "seggio",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "18-verbali",
+    "fase": "18",
+    "nome": "Verbali di gara",
+    "parole": "verbal",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "20-durc",
+    "fase": "20",
+    "nome": "Regolarità contributiva (DURC)",
+    "parole": "durc; regolarit contributiv",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "20-requisiti",
+    "fase": "20",
+    "nome": "Esito dei controlli sui requisiti",
+    "parole": "casellario; requisit; annotazion; fvoe; agenzia entrate; antimafia",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "23-affidamento",
+    "fase": "23",
+    "nome": "Atto di affidamento o aggiudicazione",
+    "parole": "determin; aggiudicazion; affidament; deliber; decret",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "29-contratto",
+    "fase": "29",
+    "nome": "Contratto firmato",
+    "parole": "contratt; lettera ordine; scrittura privata",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "29-garanzia",
+    "fase": "29",
+    "nome": "Garanzia definitiva",
+    "parole": "cauzion; garanzia; fideiussion; fidejussion",
+    "natura": "tutti",
+    "obbligo": "casi",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "In alcuni casi"
+   },
+   {
+    "codice": "29-polizza",
+    "fase": "29",
+    "nome": "Polizze assicurative",
+    "parole": "polizz; assicuraz",
+    "natura": "tutti",
+    "obbligo": "casi",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "In alcuni casi"
+   },
+   {
+    "codice": "31-docfap",
+    "fase": "31",
+    "nome": "Documento di fattibilità delle alternative",
+    "parole": "docfap; alternativ",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "32-dip",
+    "fase": "32",
+    "nome": "Documento di indirizzo alla progettazione",
+    "parole": "dip; indirizzo progettazion",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "33-pfte",
+    "fase": "33",
+    "nome": "Progetto di fattibilità tecnico-economica",
+    "parole": "pfte; fattibilit; relazione generale",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "34-relazione",
+    "fase": "34",
+    "nome": "Relazione del progetto esecutivo",
+    "parole": "relazione; esecutiv",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "34-computo",
+    "fase": "34",
+    "nome": "Computo metrico estimativo ed elenco dei prezzi",
+    "parole": "comput; elenco prezz",
+    "natura": "lavori",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Solo lavori",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "34-psc",
+    "fase": "34",
+    "nome": "Piano di sicurezza e coordinamento",
+    "parole": "psc; sicurezza coordinament",
+    "natura": "lavori",
+    "obbligo": "casi",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Solo lavori",
+    "obbligo_nome": "In alcuni casi"
+   },
+   {
+    "codice": "35-verifica",
+    "fase": "35",
+    "nome": "Rapporto di verifica del progetto",
+    "parole": "verific",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "36-validazione",
+    "fase": "36",
+    "nome": "Atto di validazione",
+    "parole": "validazion",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "37-pareri",
+    "fase": "37",
+    "nome": "Pareri e autorizzazioni",
+    "parole": "parer; autorizzazion; nulla osta",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "40-dl",
+    "fase": "40",
+    "nome": "Incarico o nomina del direttore dei lavori",
+    "parole": "direttore lavori; direzione lavori; dl",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "40-cse",
+    "fase": "40",
+    "nome": "Incarico o nomina del coordinatore della sicurezza",
+    "parole": "coordinator; cse; csp",
+    "natura": "tutti",
+    "obbligo": "casi",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "In alcuni casi"
+   },
+   {
+    "codice": "41-modifica",
+    "fase": "41",
+    "nome": "Atto di modifica del contratto",
+    "parole": "modific; atto aggiuntiv; sottomission",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "42-opzione",
+    "fase": "42",
+    "nome": "Atto di attivazione dell'opzione",
+    "parole": "opzion; attivazion; integrazion",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "43-perizia",
+    "fase": "43",
+    "nome": "Perizia o relazione di variante",
+    "parole": "perizia; relazione variante; variante",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "43-approvazione",
+    "fase": "43",
+    "nome": "Approvazione della variante e atto di sottomissione",
+    "parole": "approvazion; sottomission; atto aggiuntiv",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "45-fatture",
+    "fase": "45",
+    "nome": "Fatture",
+    "parole": "fattur",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "47-consegna",
+    "fase": "47",
+    "nome": "Verbale di consegna dei lavori",
+    "parole": "consegna; avvio",
+    "natura": "lavori",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Solo lavori",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "47-avvio",
+    "fase": "47",
+    "nome": "Avvio dell'esecuzione",
+    "parole": "avvio; consegna",
+    "natura": "altri",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Servizi, forniture e incarichi",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "48-notifica",
+    "fase": "48",
+    "nome": "Notifica preliminare",
+    "parole": "notifica preliminar",
+    "natura": "lavori",
+    "obbligo": "casi",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Solo lavori",
+    "obbligo_nome": "In alcuni casi"
+   },
+   {
+    "codice": "48-pos",
+    "fase": "48",
+    "nome": "Piani operativi di sicurezza",
+    "parole": "pos; piano operativ",
+    "natura": "lavori",
+    "obbligo": "casi",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Solo lavori",
+    "obbligo_nome": "In alcuni casi"
+   },
+   {
+    "codice": "48-ordini",
+    "fase": "48",
+    "nome": "Ordini di servizio e verbali",
+    "parole": "ordine servizio; ods; verbal",
+    "natura": "tutti",
+    "obbligo": "casi",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "In alcuni casi"
+   },
+   {
+    "codice": "49-sal",
+    "fase": "49",
+    "nome": "Stati di avanzamento",
+    "parole": "sal; stato avanzament",
+    "natura": "lavori",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Solo lavori",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "49-certificati",
+    "fase": "49",
+    "nome": "Certificati di pagamento",
+    "parole": "certificato pagament",
+    "natura": "lavori",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Solo lavori",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "49-finale",
+    "fase": "49",
+    "nome": "Conto finale",
+    "parole": "conto final",
+    "natura": "lavori",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Solo lavori",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "50-subaffidamenti",
+    "fase": "50",
+    "nome": "Comunicazioni dei subaffidamenti",
+    "parole": "subaffidament; subcontratt",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "51-subappalti",
+    "fase": "51",
+    "nome": "Autorizzazioni al subappalto",
+    "parole": "autorizzazion; subappalt",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "52-proroga",
+    "fase": "52",
+    "nome": "Richiesta e concessione della proroga",
+    "parole": "prorog",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "53-sospensione",
+    "fase": "53",
+    "nome": "Verbale di sospensione",
+    "parole": "sospension",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "53-ripresa",
+    "fase": "53",
+    "nome": "Verbale di ripresa",
+    "parole": "ripres",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "54-ultimazione",
+    "fase": "54",
+    "nome": "Certificato di ultimazione",
+    "parole": "ultimazion; fine lavori",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "56-allacci",
+    "fase": "56",
+    "nome": "Pratiche di allaccio",
+    "parole": "allacci",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "57-scia",
+    "fase": "57",
+    "nome": "Segnalazione certificata antincendio o pratica dei Vigili del fuoco",
+    "parole": "scia; vvf; cpi; vigili fuoco",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "58-dico",
+    "fase": "58",
+    "nome": "Dichiarazioni di conformità degli impianti",
+    "parole": "dico; conformit",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "58-costruito",
+    "fase": "58",
+    "nome": "Disegni come costruito",
+    "parole": "as built; asbuilt; costruit",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "58-manuali",
+    "fase": "58",
+    "nome": "Manuali d'uso e manutenzione, schede dei materiali",
+    "parole": "manual; scheda; schede; certificazion; ce; dop",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "58-fascicolo",
+    "fase": "58",
+    "nome": "Fascicolo dell'opera per la sicurezza",
+    "parole": "fascicolo",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "59-prove",
+    "fase": "59",
+    "nome": "Prove e controlli in corso di esecuzione",
+    "parole": "prova; prove; controll; verific; collaud",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "91-cre",
+    "fase": "91",
+    "nome": "Certificato di regolare esecuzione",
+    "parole": "cre; regolare esecuzion",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "93-atti",
+    "fase": "93",
+    "nome": "Atti collegati alla regolare esecuzione",
+    "parole": "approvazion; svincolo; regolare",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "95-nomina",
+    "fase": "95",
+    "nome": "Nomina del collaudatore",
+    "parole": "nomina; incarico",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "95-collaudo",
+    "fase": "95",
+    "nome": "Certificato di collaudo o di verifica di conformità",
+    "parole": "collaud; verifica conformit",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   },
+   {
+    "codice": "95-statico",
+    "fase": "95",
+    "nome": "Collaudo statico",
+    "parole": "static",
+    "natura": "lavori",
+    "obbligo": "casi",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Solo lavori",
+    "obbligo_nome": "In alcuni casi"
+   },
+   {
+    "codice": "97-consegna",
+    "fase": "97",
+    "nome": "Verbale di consegna a chi fa la manutenzione",
+    "parole": "verbal; consegna",
+    "natura": "tutti",
+    "obbligo": "regola",
+    "attivo": true,
+    "origine": "aura",
+    "natura_nome": "Tutti i contratti",
+    "obbligo_nome": "Quando serve la fase"
+   }
+  ],
+  "fasi": [
+   {
+    "codice": "00",
+    "nome": "00_Corrisp"
+   },
+   {
+    "codice": "01",
+    "nome": "01_Istruttoria"
+   },
+   {
+    "codice": "02",
+    "nome": "02_Normativa"
+   },
+   {
+    "codice": "03",
+    "nome": "03_Allegati"
+   },
+   {
+    "codice": "05",
+    "nome": "05_Indizione"
+   },
+   {
+    "codice": "06",
+    "nome": "06_Pubblicazioni"
+   },
+   {
+    "codice": "08",
+    "nome": "08_Invito"
+   },
+   {
+    "codice": "09",
+    "nome": "09_CIG_CUP"
+   },
+   {
+    "codice": "10",
+    "nome": "10_Quesiti"
+   },
+   {
+    "codice": "12",
+    "nome": "12_Busta_Amm"
+   },
+   {
+    "codice": "13",
+    "nome": "13_Busta_Tec"
+   },
+   {
+    "codice": "14",
+    "nome": "14_Busta_Eco"
+   },
+   {
+    "codice": "16",
+    "nome": "16_Commissione"
+   },
+   {
+    "codice": "17",
+    "nome": "17_Seggio_Gara"
+   },
+   {
+    "codice": "18",
+    "nome": "18_Verbali"
+   },
+   {
+    "codice": "20",
+    "nome": "20_Controlli"
+   },
+   {
+    "codice": "21",
+    "nome": "21_Soccorso"
+   },
+   {
+    "codice": "23",
+    "nome": "23_Aggiudicazione"
+   },
+   {
+    "codice": "25",
+    "nome": "25_Deroghe"
+   },
+   {
+    "codice": "26",
+    "nome": "26_Accesso_Atti"
+   },
+   {
+    "codice": "29",
+    "nome": "29_Contratto"
+   },
+   {
+    "codice": "31",
+    "nome": "31_DOCFAP"
+   },
+   {
+    "codice": "32",
+    "nome": "32_DIP"
+   },
+   {
+    "codice": "33",
+    "nome": "33_PFTE"
+   },
+   {
+    "codice": "34",
+    "nome": "34_Esecutivo"
+   },
+   {
+    "codice": "35",
+    "nome": "35_Verifica"
+   },
+   {
+    "codice": "36",
+    "nome": "36_Validazione"
+   },
+   {
+    "codice": "37",
+    "nome": "37_Pareri"
+   },
+   {
+    "codice": "40",
+    "nome": "40_Professionisti"
+   },
+   {
+    "codice": "41",
+    "nome": "41_Modifiche"
+   },
+   {
+    "codice": "42",
+    "nome": "42_Opzioni"
+   },
+   {
+    "codice": "43",
+    "nome": "43_Varianti"
+   },
+   {
+    "codice": "44",
+    "nome": "44_Ordini"
+   },
+   {
+    "codice": "45",
+    "nome": "45_Fatture"
+   },
+   {
+    "codice": "47",
+    "nome": "47_Consegna"
+   },
+   {
+    "codice": "48",
+    "nome": "48_Esecuzione"
+   },
+   {
+    "codice": "49",
+    "nome": "49_Contab"
+   },
+   {
+    "codice": "50",
+    "nome": "50_Subaffidamenti"
+   },
+   {
+    "codice": "51",
+    "nome": "51_Subappalti"
+   },
+   {
+    "codice": "52",
+    "nome": "52_Proroghe"
+   },
+   {
+    "codice": "53",
+    "nome": "53_Sospensioni"
+   },
+   {
+    "codice": "54",
+    "nome": "54_Ultimazione"
+   },
+   {
+    "codice": "56",
+    "nome": "56_Allacci"
+   },
+   {
+    "codice": "57",
+    "nome": "57_Scia_VVF"
+   },
+   {
+    "codice": "58",
+    "nome": "58_Doc_Tecnica"
+   },
+   {
+    "codice": "59",
+    "nome": "59_Prove_Verifiche"
+   },
+   {
+    "codice": "91",
+    "nome": "91_CRE"
+   },
+   {
+    "codice": "93",
+    "nome": "93_Reg_Esec"
+   },
+   {
+    "codice": "95",
+    "nome": "95_Collaudo"
+   },
+   {
+    "codice": "97",
+    "nome": "97_Consegna_Finale"
+   },
+   {
+    "codice": "98",
+    "nome": "98_Revoca"
+   },
+   {
+    "codice": "99",
+    "nome": "99_Archivio"
+   }
+  ],
+  "nature": {
+   "tutti": "Tutti i contratti",
+   "lavori": "Solo lavori",
+   "altri": "Servizi, forniture e incarichi"
+  },
+  "obblighi": {
+   "regola": "Quando serve la fase",
+   "sempre": "Sempre",
+   "casi": "In alcuni casi"
+  },
+  "modificabile": true
+ }
+}

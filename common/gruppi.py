@@ -88,7 +88,9 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("procedimento.protocollo", "Protocollo", "procedimento"),
     ("procedimento.revisione", "Revisione prezzi", "procedimento"),  # adeguamento e revisione: la stessa scheda di Contabilità
     ("procedimento.riepilogo", "Riepilogo", "procedimento"),  # la stessa scheda di Contabilità → Riepilogo
+    ("procedimento.esecuzione", "Esecuzione", "procedimento"),  # verbali, cronoprogramma, varianti, materiali, sicurezza (31/12/2026)
     ("procedimento.certificato", "CRE e collaudo", "procedimento"),
+    ("procedimento.fascicolo", "Fascicolo dell'opera", "procedimento"),
     ("procedimento.macro", "Macro", "procedimento"),
     ("contabilita", "Contabilità", None),  # 23/12/2026: documenti dai file XPWE, fatture, quadro economico (common/contabilita)
     ("contabilita.riepilogo", "Riepilogo", "contabilita"),  # la stessa scheda di Procedimento → Riepilogo
@@ -274,6 +276,8 @@ _PRECEDENTI = {
     "procedimento.quadro": "contratti.contratti",
     "procedimento.revisione": "contratti.contratti",
     "procedimento.certificato": "contratti.contratti",
+    "procedimento.esecuzione": "contratti.contratti",
+    "procedimento.fascicolo": "contratti.contratti",
     "procedimento.collegamenti": "contratti.contratti",
     "procedimento.corrispondenza": "atti.miei_atti",
     "procedimento.protocollo": "atti.miei_atti",
@@ -305,7 +309,7 @@ def voce_precedente(chiave: str) -> str:
 _PRECEDENTI_ALTERNATIVE = {"contratti.assistenti": ("contratti",),
                            **{f"programmazione.{k}": ("contratti",) for k in ("cruscotto", "finanziamenti")},
                            **{f"contratti.{k}": ("contratti",) for k in ("garanzie", "subappalti")},
-                           **{f"procedimento.{k}": ("contratti",) for k in ("fasi", "attivita", "quadro", "certificato", "collegamenti", "revisione")},
+                           **{f"procedimento.{k}": ("contratti",) for k in ("fasi", "attivita", "quadro", "certificato", "collegamenti", "revisione", "esecuzione", "fascicolo")},
                            **{k: ("contratti.contratti", "contratti") for k in ("procedimento.riepilogo", "contabilita.riepilogo")},
                            "procedimento.corrispondenza": ("atti",), "procedimento.protocollo": ("atti",),
                            "trasparenza.obblighi": ("contratti",), "trasparenza.contratti": ("contratti",),
