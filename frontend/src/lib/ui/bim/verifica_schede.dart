@@ -5,9 +5,10 @@ import 'automazioni.dart';
 import 'codici.dart';
 import 'ids_archivio.dart';
 import 'matrici.dart';
+import 'qualita.dart';
 import 'verifica.dart';
 
-/// BIM → Verifica progetto: verifiche, gruppi e matrici, IDS, codici, automazioni.
+/// BIM → Verifica progetto: verifiche, gruppi e matrici, IDS, codici, automazioni, qualità.
 class VerificaSchede extends StatefulWidget {
   const VerificaSchede({super.key});
 
@@ -17,6 +18,7 @@ class VerificaSchede extends StatefulWidget {
     ('IDS', IdsArchivioBim(), 'Requisiti informativi: che cosa devono contenere i modelli (standard IDS)'),
     ('Codici', CodiciBim(), 'Codici di locali e impianti nei modelli: formati, controllo, confronto con il gestionale'),
     ('Automazioni', AutomazioniBim(), 'Controlli che partono da soli a ogni versione nuova di un modello'),
+    ('Qualità', QualitaBim(), 'Per ogni modello: dati mancanti, IDS, codici, interferenze e segnalazioni aperte'),
   ];
 
   @override

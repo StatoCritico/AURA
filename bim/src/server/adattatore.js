@@ -219,3 +219,28 @@ export class ModelloFrammenti {
 
   chiudi() { this._m.dispose(); }
 }
+
+const costruttori = new Map();
+const posti = new Map();
+/** Nome dello schema di web-ifc («IFC2X3», «IFC4», «IFC4X3») per quello scritto nel file; null se non è gestito. */
+export function schemaNoto(nome) {
+  const cercato = String(nome ?? '').toUpperCase();
+  return (WEBIFC.SchemaNames ?? []).find((nomi) => nomi?.includes(cercato))?.[0] ?? null;
+}
+/** Posto degli attributi di una classe (maiuscola) nell'istruzione STEP: {GlobalId: 0, OwnerHistory: 1, Name: 2, …}; null se la classe non c'è. */
+export function attributiDi(schema, classe) {
+  const chiave = `${schema}/${classe}`;
+  if (posti.has(chiave)) return posti.get(chiave);
+  if (!costruttori.has(schema)) {
+    costruttori.set(schema, new Map(Object.entries(WEBIFC[schema] ?? {}).filter(([, v]) => typeof v === 'function').map(([k, v]) => [k.toUpperCase(), v])));
+  }
+  const C = costruttori.get(schema).get(classe);
+  let trovati = null;
+  if (C) {
+    // il costruttore riceve gli attributi nell'ordine dello schema: con dei segnaposto si legge dove va ognuno
+    const segni = Array.from({ length: 60 }, (_, i) => `§${i}`);
+    trovati = Object.fromEntries(Object.entries(new C(...segni)).filter(([, v]) => typeof v === 'string' && v.startsWith('§')).map(([k, v]) => [k, Number(v.slice(1))]));
+  }
+  posti.set(chiave, trovati);
+  return trovati;
+}

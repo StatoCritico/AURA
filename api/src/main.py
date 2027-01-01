@@ -105,6 +105,12 @@ from routers import esecuzione_materiali  # AURA: Procedimento → Esecuzione �
 from routers import esecuzione_sicurezza  # AURA: Procedimento → Esecuzione → Sicurezza di cantiere
 from routers import fascicolo_opera  # AURA: Procedimento → Fascicolo dell'opera
 from routers import calendario  # AURA: Scadenze nel calendario (.ics)
+from routers import bim_informativa  # AURA: BIM → Gestione informativa
+from routers import bim_consegna  # AURA: BIM → Consegna as built
+from routers import bim_correzioni  # AURA: BIM: correzione dei dati IFC da Excel
+from routers import bim_qualita  # AURA: BIM: qualità dei modelli per sede
+from routers import bim_simulazione  # AURA: BIM: simulazione 4D e 5D
+from routers import bim_piante  # AURA: BIM: piante DXF sotto il modello
 from routers import computi_verifiche  # AURA: Computi: prezzi del prezzario, categorie SOA, manodopera, altro prezzario
 from routers import computi_tol  # AURA: Computi: TOL delle voci
 from routers import computi_pdf  # AURA: Computi: lettura da PDF
@@ -372,6 +378,12 @@ def create_app(
     app.register_blueprint(esecuzione_sicurezza.bp)
     app.register_blueprint(fascicolo_opera.bp)
     app.register_blueprint(calendario.bp)
+    app.register_blueprint(bim_informativa.bp)
+    app.register_blueprint(bim_consegna.bp)
+    app.register_blueprint(bim_correzioni.bp)
+    app.register_blueprint(bim_qualita.bp)
+    app.register_blueprint(bim_simulazione.bp)
+    app.register_blueprint(bim_piante.bp)
     app.register_blueprint(computi_verifiche.bp)
     app.register_blueprint(computi_tol.bp)
     app.register_blueprint(computi_pdf.bp)

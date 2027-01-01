@@ -1,0 +1,111 @@
+# BIM → Verifica progetto → Qualità: che cosa dicono i controlli già fatti e quali mancano. «Mai controllato» non è zero problemi.
+
+procedura bim.qualita.sede
+titolo "Qualità dei modelli di una sede"
+descrizione "Per ogni modello: dati mancanti, IDS, codici, interferenze e segnalazioni aperte, con ciò che non è mai stato controllato."
+pagine "bim.verifica#Qualità"
+permesso mostra
+durata 1
+
+chiama bim.comune.sede_pronti come s
+esegui bim_qualita.quadro parametri {sede_id: s.sede.id} come q
+imposta righe = []
+imposta segnalate = []
+imposta mai = 0
+per ogni m in q.modelli
+  se m.segnalazioni > 0
+    imposta segnalate = segnalate + [m]
+  fine
+  per ogni k in chiavi(q.nomi)
+    imposta c = m.controlli[k]
+    imposta righe = righe + [{modello: m.titolo, ultima: m.ultima_versione.numero, controllo: q.nomi[k], stato: q.stati[c.stato], valore: c.valore, versione: c.numero, data: c.data}]
+    se c.stato = "mai"
+      imposta mai = mai + 1
+    fine
+  fine
+fine
+tabella righe titolo "Controlli dei modelli di {{s.sede.codice}}" colonne {"Modello": "modello", "Ultima versione": "ultima", "Controllo": "controllo", "Stato": "stato", "Problemi": "valore", "Sulla versione": "versione", "Fatto il": "{{data_it(voce.data)}}"}
+se segnalate
+  tabella segnalate titolo "Segnalazioni aperte" colonne {"Modello": "titolo", "Aperte": "segnalazioni"}
+fine
+mostra "Modelli: {{lunghezza(q.modelli)}}. Controlli mai fatti: {{mai}}. Dove «Problemi» è vuoto il controllo non è mai stato fatto, o nel modello non c'era niente da controllare: non vuol dire zero."
+
+
+procedura bim.qualita.controlla
+titolo "Fai i controlli che mancano sui modelli"
+descrizione "Mette in coda, sull'ultima versione di ogni modello, solo i controlli non ancora fatti: ontologia, codici, IDS e matrici che scegli."
+pagine "bim.verifica#Qualità"
+permesso usa
+durata 5
+
+chiama bim.comune.sede_pronti come s
+esegui bim_qualita.possibili parametri {sede_id: s.sede.id} come p
+imposta voci = []
+per ogni k in [{v: "ontologia", n: "Dati mancanti secondo l'ontologia"}, {v: "ids", n: "IDS"}, {v: "codici", n: "Codici di locali e impianti"}, {v: "interferenze", n: "Interferenze"}]
+  se vuoto(p.impedimenti[k.v])
+    imposta voci = voci + [k]
+  altrimenti
+    avviso "{{k.n}}: {{p.impedimenti[k.v]}}"
+  fine
+fine
+se vuoto(voci)
+  fallisci "Nessun controllo si può fare: serve prima la configurazione indicata qui sopra."
+fine
+scegli controlli "Quali controlli?" da voci valore "v" etichetta "{{voce.n}}" multiplo obbligatorio
+imposta ids = []
+se "ids" in controlli
+  scegli ids "Quali IDS?" da p.ids valore "id" etichetta "{{voce.titolo}}" multiplo obbligatorio
+fine
+imposta matrici = []
+se "interferenze" in controlli
+  scegli matrici "Quali matrici?" da p.matrici valore "id" etichetta "{{voce.titolo}} ({{voce.coppie}} coppie)" multiplo obbligatorio
+fine
+esegui bim_qualita.controlla corpo {sede_id: s.sede.id, controlli: controlli, ids: ids, matrici: matrici} come r
+se r.saltati
+  tabella r.saltati titolo "Non messi in coda" colonne {"Modello": "modello", "Perché": "motivo"}
+fine
+se vuoto(r.verifiche)
+  termina "Niente da fare: questi controlli ci sono già sulle ultime versioni."
+fine
+conferma "{{lunghezza(r.verifiche)}} controlli in coda. Aspetto che finiscano?" come aspetta
+se aspetta
+  chiama bim.comune.attendi_verifiche con {verifiche: r.verifiche} come esiti
+  tabella esiti titolo "Esiti" colonne {"Controllo": "titolo", "Stato": "stato", "Problemi": "totale", "Errore": "errore"}
+fine
+apri "bim.verifica#Qualità"
+
+
+procedura bim.qualita.mai
+titolo "Modelli mai controllati, in tutte le sedi"
+descrizione "Percorre le sedi con modelli e trova quelli con controlli mai fatti o fatti solo su una versione superata."
+pagine "bim.verifica#Qualità"
+permesso mostra
+durata 2
+
+esegui bim.sedi parametri {con_modelli: 1} come sedi
+se vuoto(sedi)
+  termina "Nessuna sede ha ancora un modello."
+fine
+imposta righe = []
+per ogni s in sedi
+  esegui bim_qualita.quadro parametri {sede_id: s.id} come q
+  per ogni m in q.modelli
+    imposta mai = []
+    imposta vecchi = []
+    per ogni k in chiavi(q.nomi)
+      se m.controlli[k].stato = "mai"
+        imposta mai = mai + [q.nomi[k]]
+      altrimenti se m.controlli[k].stato = "vecchio"
+        imposta vecchi = vecchi + [q.nomi[k]]
+      fine
+    fine
+    se mai o vecchi
+      imposta righe = righe + [{sede: s.codice, modello: m.titolo, mai: unisci(mai, ", "), vecchi: unisci(vecchi, ", ")}]
+    fine
+  fine
+fine
+se vuoto(righe)
+  termina "Tutti i modelli hanno tutti i controlli sull'ultima versione."
+fine
+tabella righe titolo "Controlli da fare" colonne {"Sede": "sede", "Modello": "modello", "Mai fatti": "mai", "Da ripetere": "vecchi"}
+mostra "Modelli con controlli da fare: {{lunghezza(righe)}}."

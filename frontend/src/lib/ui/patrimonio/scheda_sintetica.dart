@@ -8,7 +8,8 @@ import 'navigazione.dart';
 /// Scheda sintetica di una sede (clic su una sede nella mappa o negli elenchi collegati), con
 /// la freccia che apre la pagina Sedi con la scheda singola di quella sede e la X che la chiude
 /// (17/12/2026: sopra la mappa il clic fuori dalla finestra lo prende l'iframe, non la chiude).
-Future<void> mostraSchedaSintetica(BuildContext context, int sedeId) async {
+/// [modelliBim] e [apriBim]: dalla mappa, per chi vede il BIM, quanti modelli ha la sede e «Apri nel BIM».
+Future<void> mostraSchedaSintetica(BuildContext context, int sedeId, {int modelliBim = 0, VoidCallback? apriBim}) async {
   // il navigatore si prende qui: la finestra non sta sotto la pagina Patrimonio
   final navigatore = navigatoreDi(context);
   final ap = ApiPatrimonio(apiDi(context));
@@ -44,6 +45,13 @@ Future<void> mostraSchedaSintetica(BuildContext context, int sedeId) async {
                   navigatore.vai('sedi', id: sedeId);
                 },
                 chiudi: () => Navigator.pop(c),
+                modelliBim: modelliBim,
+                apriBim: modelliBim == 0 || apriBim == null
+                    ? null
+                    : () {
+                        Navigator.pop(c);
+                        apriBim();
+                      },
               );
             },
           ),
@@ -54,11 +62,13 @@ Future<void> mostraSchedaSintetica(BuildContext context, int sedeId) async {
 }
 
 class _Sintesi extends StatelessWidget {
-  const _Sintesi({required this.dati, required this.apri, required this.chiudi});
+  const _Sintesi({required this.dati, required this.apri, required this.chiudi, this.modelliBim = 0, this.apriBim});
 
   final Map<String, dynamic> dati;
   final VoidCallback apri;
   final VoidCallback chiudi;
+  final int modelliBim;
+  final VoidCallback? apriBim;
 
   @override
   Widget build(BuildContext context) {
@@ -109,6 +119,16 @@ class _Sintesi extends StatelessWidget {
               SizedBox(width: 130, child: Text(k, style: tema.textTheme.bodySmall)),
               Expanded(child: Text(v.isEmpty ? '—' : v)),
             ]),
+          ),
+        if (apriBim != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: OutlinedButton.icon(
+              key: const ValueKey('apri-nel-bim'),
+              onPressed: apriBim,
+              icon: const Icon(Icons.view_in_ar, size: 18),
+              label: Text('Apri nel BIM ($modelliBim modell${modelliBim == 1 ? 'o' : 'i'})'),
+            ),
           ),
       ]),
     );

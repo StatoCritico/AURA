@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:atti_pa/api/api_client.dart';
 import 'package:atti_pa/ui/crediti.dart';
+import 'package:atti_pa/ui/navigazione.dart';
 import 'package:atti_pa/ui/patrimonio/mappa_page.dart';
 import 'package:atti_pa/ui/patrimonio/navigazione.dart';
 import 'package:atti_pa/ui/patrimonio/vista_mappa.dart';
@@ -102,6 +103,35 @@ void main() {
     await tester.pumpAndSettle();
     expect((vista.ultimo('livelli')!['livelli'] as Map)['costruzione'], isFalse);
     expect(find.text('2 sedi sulla mappa'), findsOneWidget);
+  });
+
+  testWidgets('modelli BIM: filtro, conteggio e «Apri nel BIM» con la sede scelta', (tester) async {
+    final vista = await apri(tester, elencoSedi: [
+      {...sedi[0], 'modelli_bim': 0},
+      {...sedi[1], 'modelli_bim': 2},
+    ]);
+    expect(find.text('Solo con modello BIM (1)'), findsOneWidget);
+    expect(acceso(tester, 'solo_bim'), isFalse);
+    // la riga dei comandi non cambia: la scelta sta fra i livelli
+    expect(find.descendant(of: find.byType(Wrap).first, matching: find.textContaining('BIM')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('livello-solo_bim')));
+    await tester.pumpAndSettle();
+    expect((vista.ultimo('livelli')!['livelli'] as Map)['solo_bim'], isTrue);
+    expect(find.text('1 sedi sulla mappa'), findsOneWidget);
+    vista.suMessaggio!({'tipo': 'sede', 'id': 2});
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apri nel BIM (2 modelli)'));
+    await tester.pumpAndSettle();
+    expect(NavigazioneAura.istanza.richiesta!.voce, 'bim');
+    expect(NavigazioneAura.istanza.prendiParametri('bim')!['sede'], {'id': 2, 'codice': '4TER', 'nome': 'Terreno'});
+  });
+
+  testWidgets('senza il permesso sul BIM (dato assente) niente filtro né pulsante', (tester) async {
+    final vista = await apri(tester);
+    expect(find.byKey(const ValueKey('livello-solo_bim')), findsNothing);
+    vista.suMessaggio!({'tipo': 'sede', 'id': 2});
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('apri-nel-bim')), findsNothing);
   });
 
   testWidgets('livelli predefiniti, configurazione e sedi mandate alla mappa', (tester) async {

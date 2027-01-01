@@ -29,6 +29,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from common.bim import modelli as bm
 from common.bim import modelli_codici as bc
+from common.bim import modelli_simulazione as bsi
 from common.contabilita import modelli as cm
 from common.contabilita import modelli_documenti as cd
 from common.contabilita import modelli_origini as cor
@@ -144,6 +145,9 @@ CATALOGO: dict[str, Voce] = {
                           solo=("tipo", "titolo", "sede_id", "stato", "errore", "finita_il")),
     "bim_giornale": Voce(bm.BimGiornale, "Giornale dei lavori", ("bim.cantiere",), "una riga per pagina",
                          solo=("contratto_id", "sede_id", "data", "progressivo", "stato", "meteo", "chiuso_il", "dl_verificato_il")),
+    "bim_simulazioni": Voce(bsi.BimSimulazione, "Simulazioni dei lavori sul modello", ("bim.visualizzatore",), "una per contratto", solo=("contratto_id", "creato_da", "creato_il", "aggiornato_il")),
+    "bim_simulazioni_attivita": Voce(bsi.BimSimulazioneAttivita, "Attività collegate al modello", ("bim.visualizzatore",), "tipo: costruzione, demolizione, provvisorio, solo_tempo",
+                                     padre=("simulazione_id", "bim_simulazioni"), solo=("simulazione_id", "codice", "nome", "tipo")),  # fmt: skip
     "bim_codici_elenchi": Voce(bc.BimCodiciElenco, "Elenchi di locali e asset importati dal gestionale", ("bim.verifica",), "solo quando e quante righe",
                                solo=("tipo", "nome_file", "estratto_il", "numero_righe")),
 }  # fmt: skip
@@ -232,8 +236,21 @@ _BIM_ALTRE: dict[str, tuple[str, str, tuple[str, ...], tuple[str, ...]]] = {
     "bim_tavole": ("common.bim.modelli_tavole", "Tavole BIM", ("bim.tavole",), ("serie_id", "numero", "titolo", "formato")),
     "bim_tavole_revisioni": ("common.bim.modelli_tavole", "Revisioni emesse delle tavole BIM", ("bim.tavole",),
                              ("tavola_id", "indice", "descrizione", "data", "emessa_il")),
+    "bim_giornale_segnalazioni": ("common.bim.giornale_segnalazioni", "Segnalazioni nate dal giornale dei lavori", ("bim.cantiere",),
+                                  ("giornale_id", "segnalazione_id", "parte", "testo", "creato_il")),
+    "bim_consegne": ("common.bim.modelli_consegna", "Consegne as built al gestionale tecnico", ("bim.consegna",),
+                     ("sede_id", "contratto_id", "titolo", "stato", "destinatario", "consegnata_il", "esito_il", "motivo", "creato_il")),
     "bim_nuvole": ("common.bim.modelli_nuvole", "Rilievi: nuvole di punti", ("bim.modelli",),
                    ("sede_id", "padiglione_id", "titolo", "data_rilievo", "formato", "punti", "stato", "note")),
+    "bim_piante": ("common.bim.modelli_piante", "Piante DXF da vedere sotto i modelli BIM", ("bim.modelli",),
+                   ("sede_id", "padiglione_id", "titolo", "piano", "quota", "nome_file", "unita", "stato", "note")),
+    "bim_correzioni": ("common.bim.modelli_correzioni", "Correzioni dei dati dei modelli BIM fatte in Excel", ("bim.modelli",),
+                       ("modello_id", "titolo", "origine", "elementi", "fase", "stato", "errore", "nota", "confermato_il")),
+    # gestione informativa (31/12/2026): le offerte dei concorrenti e le note dei commissari no, durante la gara sono riservate
+    "bim_informative": ("common.bim.modelli_informativa", "Gestione informativa BIM degli interventi", ("bim.informativa",),
+                        ("contratto_id", "oggetto", "cup", "tipo_intervento", "importo_lavori", "data_avvio")),
+    "bim_inf_consegne": ("common.bim.modelli_informativa", "Consegne di modelli BIM previste", ("bim.informativa",),
+                         ("informativa_id", "titolo", "scadenza", "modello_id")),
 }  # fmt: skip
 
 

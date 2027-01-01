@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../bim/codici_cerca.dart' show apriSedeNelBim;
 import '../comuni.dart';
 import '../crediti.dart';
 import '../scarica_tabella.dart';
@@ -38,6 +39,8 @@ import 'vista_mappa.dart';
 ///   [nomiPredefiniti] e [codiciPredefiniti]); nomi dei comuni (da lontano sopra i 10.000 abitanti,
 ///   da vicino tutti); da [zoomContorni] il contorno delle sedi con un retino (particelle catastali
 ///   dell'AdE, `GET /mappa/contorni`; per gli edifici i corpi di fabbrica degli archivi di EuGEnio).
+/// - (31/12/2026) Sedi con modelli BIM: segno viola, livello «Solo con modello BIM» e «Apri nel BIM» nella scheda sintetica. Il
+///   dato (`modelli_bim`) arriva dall'API solo a chi vede il BIM; senza, niente segno e niente filtro.
 /// - (11/12/2026) Viste 2D, 3D e Modello ([SceltaModoMappa], [VistaMappaModo]); Modello dal 18/12/2026 (tetti e finestre).
 class MappaPatrimonio extends StatefulWidget {
   const MappaPatrimonio({super.key, this.controllo});
@@ -85,6 +88,7 @@ class MappaPatrimonio extends StatefulWidget {
     'contorni': true,
     'catasto': false,
     'fabbricati': false,
+    'solo_bim': false,
   };
 
   @override
@@ -199,12 +203,15 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> with VistaMappaModo<M
 
   bool _inCostruzione(Map<String, dynamic> s) => s['in_costruzione'] == true;
 
+  /// L'API dice i modelli solo a chi vede il BIM.
+  bool get _conBim => _sedi.any((s) => s.containsKey('modelli_bim'));
+
   static int livelloCategoria(Map<String, dynamic> s) => MappaPatrimonioLivelli.categoria(s);
 
   List<Map<String, dynamic>> get _visibili => [
         for (final s in _sedi)
           if (_livelli[_tipo(s)] == true && (!_dismessa(s) || _livelli['dismesse'] == true) &&
-              (!_inCostruzione(s) || _livelli['costruzione'] != false))
+              (!_inCostruzione(s) || _livelli['costruzione'] != false) && (_livelli['solo_bim'] != true || modelliBimDi(s) > 0))
             s,
       ];
 
@@ -245,7 +252,10 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> with VistaMappaModo<M
         });
       case 'sede':
         final id = (m['id'] as num?)?.toInt();
-        if (id != null) mostraSchedaSintetica(context, id);
+        final s = _sedi.where((x) => x['id'] == id).firstOrNull;
+        if (id != null) {
+          mostraSchedaSintetica(context, id, modelliBim: s == null ? 0 : modelliBimDi(s), apriBim: s == null ? null : () => apriSedeNelBim(context, s));
+        }
     }
   }
 
@@ -356,6 +366,9 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> with VistaMappaModo<M
               _casella('costruzione', 'Sedi in costruzione (${_conta(_inCostruzione)})',
                   simbolo: CustomPaint(size: const Size.square(14), painter: _Simbolo(_Forma.cerchio, _stili['edificio']!.colore, cantiere: true)),
                   nota: 'bordo arancione tratteggiato'),
+              if (_conBim)
+                _casella('solo_bim', 'Solo con modello BIM (${_conta((s) => modelliBimDi(s) > 0)})',
+                    simbolo: const Icon(Icons.view_in_ar, size: 16, color: coloreBim), nota: 'le sedi con modelli hanno un segno viola'),
               _casella('contorni', 'Contorni delle sedi',
                   simbolo: CustomPaint(size: const Size.square(14), painter: _Retino(_stili['edificio']!.colore)),
                   nota: 'retino sulle particelle catastali (AdE) e sui corpi degli edifici (DBTR)',
@@ -527,6 +540,7 @@ class _MappaPatrimonioState extends State<MappaPatrimonio> with VistaMappaModo<M
         'Codice': 'codice', 'Denominazione': 'denominazione', 'Tipo': (s) => _etichette[_tipo(s.cast())], 'Ambito': 'ambito', 'Comune': 'comune',
         'Indirizzo': 'indirizzo', 'Latitudine': 'lat', 'Longitudine': 'lon', 'Dismessa': (s) => _dismessa(s.cast()),
         'In costruzione': (s) => _inCostruzione(s.cast()),
+        if (_conBim) 'Modelli BIM': 'modelli_bim',
       }),
       _sceltaAmbito(),
       _sceltaEtichette('scelta-nomi', 'Nomi delle sedi',

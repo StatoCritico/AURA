@@ -26,8 +26,10 @@ import { PannelloLenti } from "./pannelli/lenti";
 import { PannelloMisure } from "./pannelli/misure";
 import { PannelloModelli } from "./pannelli/modelli";
 import { PannelloNuvole } from "./pannelli/nuvole";
+import { PannelloPianteDxf } from "./pannelli/piante_dxf";
 import { PannelloProprieta } from "./pannelli/proprieta";
 import { PannelloSezioni } from "./pannelli/sezioni";
+import { PannelloSimulazione } from "./pannelli/simulazione";
 import { PannelloStruttura } from "./pannelli/struttura";
 import { PannelloTavole } from "./pannelli/tavole";
 import { PannelloVerifica } from "./pannelli/verifica";
@@ -37,7 +39,7 @@ import { avviso, finestra, premi, pulsante } from "./ui/comuni";
 import { h, messaggioErrore, plurale, ritarda, sostituisci } from "./ui/dom";
 import { icona } from "./ui/icone";
 
-/** Le voci della barra: quindici pannelli in otto gruppi. Dentro un gruppo si passa da uno all'altro con le linguette in cima al pannello. */
+/** Le voci della barra: diciassette pannelli in nove gruppi. Dentro un gruppo si passa da uno all'altro con le linguette in cima al pannello. */
 const GRUPPI: { id: string; testo: string; icona: string; titolo: string; voci: { id: string; testo: string; titolo: string }[] }[] = [
   { id: "elementi", testo: "Elementi", icona: "classi", titolo: "Che cosa c'è nel modello: classi, piani, ricerca, modelli aperti", voci: [
     { id: "classi", testo: "Classi", titolo: "Accendi e spegni i tipi di elemento (muri, porte, tubi…)" },
@@ -55,8 +57,11 @@ const GRUPPI: { id: string; testo: string; icona: string; titolo: string; voci: 
   { id: "disegni", testo: "Disegni", icona: "tavole", titolo: "Piante, prospetti e fogli da stampare", voci: [
     { id: "tavole", testo: "Piante e DXF", titolo: "Una pianta o un prospetto alla volta, anche in DXF" },
     { id: "carta", testo: "Spazio carta", titolo: "Fogli con finestre in scala, cartiglio e stampa in PDF" }] },
-  { id: "rilievi", testo: "Rilievi", icona: "nuvole", titolo: "Nuvole di punti sopra il modello", voci: [{ id: "nuvole", testo: "Rilievi", titolo: "" }] },
+  { id: "rilievi", testo: "Rilievi", icona: "nuvole", titolo: "Nuvole di punti e piante DXF insieme al modello", voci: [
+    { id: "nuvole", testo: "Rilievi", titolo: "Nuvole di punti" },
+    { id: "piante", testo: "DXF sotto il modello", titolo: "Piante DXF alla quota del loro piano" }] },
   { id: "verifica", testo: "Verifica", icona: "verifica", titolo: "IDS, interferenze e confronti", voci: [{ id: "verifica", testo: "Verifica", titolo: "" }] },
+  { id: "simulazione", testo: "Simulazione", icona: "storia", titolo: "I lavori nel tempo: il modello alla data scelta, dal cronoprogramma", voci: [{ id: "simulazione", testo: "Simulazione", titolo: "" }] },
   { id: "guide", testo: "Guide", icona: "aiuto", titolo: "Percorsi guidati, un passo alla volta", voci: [{ id: "guide", testo: "Guide", titolo: "" }] },
 ];
 const gruppoDi = (voce: string) => GRUPPI.find((g) => g.voci.some((v) => v.id === voce));
@@ -118,6 +123,7 @@ export class App implements Contesto {
   #sezioniPannello: PannelloSezioni;
   #lenti: PannelloLenti;
   #nuvole: PannelloNuvole;
+  #piante: PannelloPianteDxf;
 
   constructor(radice: HTMLElement) {
     this.#palco.append(this.#tela, this.#stato, this.#selezione, this.#fonti, this.#carico);
@@ -154,11 +160,14 @@ export class App implements Contesto {
     this.#sezioniPannello = new PannelloSezioni(this);
     this.#lenti = new PannelloLenti(this);
     this.#nuvole = new PannelloNuvole(this);
+    this.#piante = new PannelloPianteDxf(this);
+    const simulazione = new PannelloSimulazione(this);
+    this.#palco.append(simulazione.barra.elemento);
     for (const p of [
       this.#classi, new PannelloModelli(this),
       new PannelloStruttura(this, (m, i) => { this.apri("tavole"); void this.#tavole.apriPiano(m, i); }),
       this.#sezioniPannello, new PannelloMisure(this), new PannelloViste(this), dintorni, new PannelloColora(this), this.#tavole,
-      new PannelloEsplora(this), this.#verifica, this.#lenti, this.#carta, this.#nuvole,
+      new PannelloEsplora(this), this.#verifica, this.#lenti, this.#carta, this.#nuvole, this.#piante, simulazione,
       new PannelloGuide(this),
     ]) this.#pannelli.set(p.id, p);
 
@@ -273,6 +282,7 @@ export class App implements Contesto {
     this.#tema = t;
     document.documentElement.dataset.tema = t;
     this.motore.tema(t);
+    this.#piante.tema(t === "scuro");
   }
 
   #disegnaStato(): void {
@@ -481,6 +491,7 @@ export class App implements Contesto {
       return this.misure.tocca(e.clientX, e.clientY);
     }
     if (this.#nuvole.aspetta) return this.#nuvole.tocca(e.clientX, e.clientY);
+    if (this.#piante.aspetta) return this.#piante.tocca(e.clientX, e.clientY);
     await this.scena.applica(); // un elemento appena nascosto non si deve poter toccare
     const c = await this.motore.colpisci(e.clientX, e.clientY);
     if (this.#sezioniPannello.aspettaFaccia) {
@@ -523,6 +534,7 @@ export class App implements Contesto {
       if (this.#sezioniPannello.aspettaFaccia) return this.#sezioniPannello.prendiFaccia(false);
       if (this.misure.attiva) return this.misure.annulla();
       if (this.#nuvole.aspetta) return this.#nuvole.annulla();
+      if (this.#piante.aspetta) return this.#piante.annulla();
       if (!vuoto(this.scena.selezione)) return this.scena.seleziona(new Map());
       if (this.scena.primoPiano) return this.scena.vistaNormale();
       if (this.motore.navigazione === "persona") return void this.#cambiaPersona();
@@ -671,6 +683,7 @@ export class App implements Contesto {
       sezioni: this.sezioni.dati(), colora, contesto: this.dintorni.dati(),
       ...(lente ? { lente: lente.id, lente_dati: { titolo: lente.titolo, dati: lente.dati } } : {}),
       ...(this.#nuvole.usato ? { nuvole: this.#nuvole.accese() } : {}),
+      ...(this.#piante.usato ? { piante: this.#piante.accese() } : {}),
     };
   }
   async ripristinaVista(d: DatiVista): Promise<void> {
@@ -699,6 +712,7 @@ export class App implements Contesto {
     this.#comandoApp = false;
     this.sezioni.ripristina(d.sezioni ?? []);
     if (d.nuvole) void this.#nuvole.mostraRilievi(d.nuvole).catch((e) => this.#errore(e));
+    if (d.piante) void this.#piante.mostraPiante(d.piante, false).catch((e) => this.#errore(e));
     if (d.contesto?.acceso) void this.dintorni.accendi(d.contesto);
     else if (d.contesto && this.dintorni.acceso) this.dintorni.spegni();
     await this.motore.impostaCamera(d.camera);
@@ -755,7 +769,8 @@ export class App implements Contesto {
         default_visibility: predefinita, exceptions: (predefinita ? nascosti : visti).map((g) => ({ ifc_guid: g })),
         view_setup_hints: { spaces_visible: spazi, space_boundaries_visible: false, openings_visible: aperture },
       },
-      coloring: (s.colorazione?.voci ?? []).map((v) => ({
+      // chi riapre la vista accende tutto ciò che è colorato: gli elementi che la simulazione nasconde non ci vanno
+      coloring: (s.colorazione?.voci ?? []).filter((v) => (v.opacita ?? 1) > 0.2).map((v) => ({
         color: v.colore.slice(1).toUpperCase(), components: s.guidDi(v.elementi).map((g) => ({ ifc_guid: g })),
       })).filter((v) => v.components.length),
     };
@@ -908,6 +923,11 @@ export class App implements Contesto {
         return this.#quandoPronto(() => {
           const d = m.dati as DatiVista & ViewpointBcf;
           provaci(d?.formato === 1 ? this.ripristinaVista(d) : this.ripristinaBcf(d, m.fuoco === true));
+        });
+      case "piante":
+        return this.#quandoPronto(() => {
+          this.apri("piante");
+          provaci(this.#piante.mostraPiante(Array.isArray(m.piante) ? m.piante.filter((x) => typeof x === "string") : []));
         });
       case "stampa":
         return this.#suTavole((s) => eseguiStampa(Array.isArray(m.tavole) ? m.tavole : [], m.opzioni ?? {}, { calcola, libera, di: invia }, s));

@@ -1,0 +1,248 @@
+# BIM → Gestione informativa (common/bim/informativa.py): soglie, adempimenti e modello generico del capitolato informativo.
+#
+# Testi scritti per AURA. La struttura segue i contenuti minimi dell'allegato I.9 del D.Lgs. 36/2023 (art. 1, commi 8-11) e la logica della
+# serie UNI 11337 e della UNI EN ISO 19650, di cui NON è riportato il testo. Ogni ente li modifica nel suo capitolato.
+# Letto il 31/12/2026: art. 43, art. 225-bis comma 2 e allegato I.9 nel testo dopo il D.Lgs. 209/2024 (fonti in progettazione/aura_bim_informativa.md).
+
+obbligo:
+  dal: 2025-01-01
+  soglia: 2000000
+  # soglia dell'art. 14, comma 1, lett. a), per gli edifici dell'art. 10, comma 1, del D.Lgs. 42/2004. La Commissione europea la rivede ogni due
+  # anni: fuori da questi periodi AURA dice «non verificabile» finché qui non si aggiunge quella nuova.
+  soglie_ue:
+    - {dal: 2024-01-01, al: 2025-12-31, importo: 5538000, fonte: "Reg. delegato (UE) 2023/2495"}
+    - {dal: 2026-01-01, al: 2027-12-31, importo: 5404000, fonte: "Reg. delegato (UE) 2025/2152"}
+
+# `ambito`: ente = una volta per tutta la stazione appaltante; intervento = per ogni intervento
+adempimenti:
+  - codice: formazione
+    ambito: ente
+    nome: Piano di formazione del personale
+    spiegazione: Formare chi si occupa della gestione informativa, secondo il ruolo.
+    riferimento: D.Lgs. 36/2023, all. I.9, art. 1, comma 2, lett. a)
+  - codice: strumenti
+    ambito: ente
+    nome: Piano di acquisto e manutenzione di hardware e software
+    spiegazione: Che cosa serve per i processi decisionali e informativi, e chi lo mantiene.
+    riferimento: D.Lgs. 36/2023, all. I.9, art. 1, comma 2, lett. b)
+  - codice: atto_organizzativo
+    ambito: ente
+    nome: Atto di organizzazione
+    spiegazione: Ruoli, responsabilità, processi, flussi, standard e requisiti della gestione informativa.
+    riferimento: D.Lgs. 36/2023, all. I.9, art. 1, comma 2, lett. c)
+  - codice: gestore_acdat
+    ambito: ente
+    nome: Nomina del gestore dell'ambiente di condivisione dei dati
+    spiegazione: Di preferenza un dipendente con competenze adeguate; se manca, un incarico esterno.
+    riferimento: D.Lgs. 36/2023, all. I.9, art. 1, comma 3
+    persona: true
+  - codice: gestore_processi
+    ambito: ente
+    nome: Nomina di almeno un gestore dei processi digitali
+    spiegazione: Segue i processi supportati dai modelli informativi. Se sono più d'uno, scriverli tutti.
+    riferimento: D.Lgs. 36/2023, all. I.9, art. 1, comma 3
+    persona: true
+  - codice: acdat
+    ambito: ente
+    nome: Ambiente di condivisione dei dati dell'ente
+    spiegazione: Un ambiente proprio, con regole su accesso, proprietà dei dati, sicurezza e riservatezza.
+    riferimento: D.Lgs. 36/2023, all. I.9, art. 1, comma 4
+  - codice: coordinatore_flussi
+    ambito: intervento
+    nome: Nomina del coordinatore dei flussi informativi
+    spiegazione: Per ogni intervento, nella struttura di supporto al RUP.
+    riferimento: D.Lgs. 36/2023, all. I.9, art. 1, comma 3
+    persona: true
+  - codice: capitolato
+    ambito: intervento
+    nome: Capitolato informativo negli atti di gara
+    spiegazione: Coerente con il documento di indirizzo alla progettazione o con il livello di progettazione a base di gara.
+    riferimento: D.Lgs. 36/2023, all. I.9, art. 1, commi 8 e 9
+  - codice: offerta
+    ambito: intervento
+    nome: Offerta di gestione informativa dei concorrenti
+    spiegazione: Dovuta nelle gare con l'offerta economicamente più vantaggiosa. Con un altro criterio segnare «non dovuto».
+    riferimento: D.Lgs. 36/2023, all. I.9, art. 1, comma 10, lett. b)
+  - codice: piano
+    ambito: intervento
+    nome: Piano di gestione informativa approvato
+    spiegazione: Lo presenta l'affidatario dopo la firma del contratto e prima dell'esecuzione; si aggiorna in corso d'opera.
+    riferimento: D.Lgs. 36/2023, all. I.9, art. 1, comma 10, lett. c)
+  - codice: modelli_finali
+    ambito: intervento
+    nome: Modelli aggiornati e relazione specialistica a fine lavori
+    spiegazione: L'affidatario li consegna per il collaudo o la verifica di conformità; li controlla l'organo di collaudo.
+    riferimento: D.Lgs. 36/2023, all. I.9, art. 1, comma 11
+
+fasi:
+  pfte: Fattibilità tecnica ed economica
+  esecutivo: Progetto esecutivo
+  costruzione: Costruzione
+  as_built: Fine lavori
+
+# scala di AURA per il contenuto geometrico: parole, non sigle di una norma
+geometria:
+  nessuno: {nome: Non richiesto, significato: L'oggetto non si modella in questa fase.}
+  ingombro: {nome: Ingombro, significato: Forma semplificata con posizione e dimensioni massime.}
+  definito: {nome: Definito, significato: "Forma, posizione, dimensioni e collegamenti da cui ricavare quantità e tavole."}
+  dettaglio: {nome: Di dettaglio, significato: "Prodotto o sistema scelto, con spazi di montaggio e di manutenzione."}
+  costruito: {nome: Come costruito, significato: Posizione e prodotto verificati dopo la posa.}
+geometria_predefinita: {pfte: ingombro, esecutivo: definito, costruzione: dettaglio, as_built: costruito}
+
+# {oggetto}, {ente}, {cup} si sostituiscono alla creazione. «[da completare: …]» resta evidenziato nel Word e impedisce di approvare.
+# `risposta`: i concorrenti rispondono a questa sezione nell'offerta di gestione informativa.
+sezioni:
+  - codice: premessa
+    titolo: Oggetto e documenti di riferimento
+    riferimento: D.Lgs. 36/2023, art. 43; all. I.9, art. 1, commi 6-9
+    testo: |
+      Questo capitolato stabilisce quali informazioni digitali servono a {ente} per l'intervento «{oggetto}» (CUP {cup}), come si producono, si consegnano e si controllano.
+      Fa parte dei documenti contrattuali. I concorrenti vi rispondono con l'offerta di gestione informativa; l'affidatario lo attua con il piano di gestione informativa.
+      Le specifiche tecniche di riferimento sono, nell'ordine:
+      - le norme europee e internazionali recepite in Italia, prima fra tutte la serie UNI EN ISO 19650;
+      - le norme nazionali della serie UNI 11337, per ciò che le precedenti non regolano.
+      Documento di indirizzo alla progettazione o progetto a base di gara: [da completare: titolo, data e livello di progettazione].
+  - codice: obiettivi
+    titolo: Obiettivi informativi della stazione appaltante
+    riferimento: All. I.9, art. 1, commi 2-bis e 8, lett. a)
+    risposta: true
+    testo: |
+      Le informazioni richieste servono a:
+      - decidere sulle alternative e verificare che il progetto risponda alle esigenze sanitarie e tecniche;
+      - controllare quantità, costi e tempi prima e durante i lavori;
+      - ridurre le interferenze fra architettura, strutture e impianti prima del cantiere;
+      - gestire l'edificio dopo i lavori, con locali e impianti riconoscibili dai codici dell'ente.
+      Obiettivi propri di questo intervento: [da completare: obiettivi specifici].
+  - codice: usi
+    titolo: Usi dei modelli
+    riferimento: All. I.9, art. 1, comma 8, lett. a)
+    risposta: true
+    testo: |
+      I modelli si usano almeno per:
+      - coordinare le discipline e cercare le interferenze;
+      - ricavare le tavole e gli elaborati principali, senza dati in contrasto con il modello;
+      - calcolare le quantità, collegate alle voci del computo;
+      - seguire l'avanzamento dei lavori;
+      - consegnare i dati per la gestione e la manutenzione.
+      Per ogni uso l'offerta indica chi lo svolge, con quali strumenti e quando.
+  - codice: ruoli
+    titolo: Ruoli e responsabilità
+    riferimento: All. I.9, art. 1, commi 3, 9 e 10, lett. b) ed e)
+    risposta: true
+    testo: |
+      Per la stazione appaltante:
+      - gestore dell'ambiente di condivisione dei dati: [da completare: nome o ufficio];
+      - gestore dei processi digitali: [da completare: nome o ufficio];
+      - coordinatore dei flussi informativi dell'intervento: [da completare: nome o ufficio].
+      L'affidatario indica nell'offerta chi risponde della gestione informativa, chi coordina i modelli e chi produce il modello di ogni disciplina, con le esperienze utili.
+      L'affidatario coordina anche i subappaltatori e i consulenti: per la stazione appaltante l'interlocutore resta uno.
+  - codice: livelli
+    titolo: Livelli di fabbisogno informativo
+    riferimento: All. I.9, art. 1, comma 8, lett. a)
+    risposta: true
+    testo: |
+      La tabella allegata dice, per ogni classe di oggetti e per ogni fase, quanto deve essere definita la geometria, quali informazioni sono obbligatorie e quali documenti si collegano.
+      Si chiede solo ciò che serve agli usi indicati: un dettaglio maggiore non dà diritto a compensi e non sostituisce le informazioni mancanti.
+      Il file IDS allegato riporta gli stessi requisiti nella forma che un programma può controllare. Se i due allegati non coincidono si segnala alla stazione appaltante prima di modellare.
+  - codice: formati
+    titolo: Formati dei file e interoperabilità
+    riferimento: D.Lgs. 36/2023, art. 43, comma 3; all. I.9, art. 1, commi 5 e 8, lett. d)
+    risposta: true
+    testo: |
+      I dati si scambiano in formati aperti e non proprietari. Nessun concorrente è obbligato a usare un programma determinato.
+      - Modelli: IFC, versione IFC4 (ISO 16739-1) o successiva, con un file per disciplina e un file coordinato.
+      - Requisiti: IDS. Segnalazioni: BCF.
+      - Elaborati: PDF/A. Tabelle e computi: formato aperto di foglio di calcolo.
+      - In aggiunta, i file nativi: [da completare: se si chiedono, e in quale versione].
+      Tutti i modelli usano le stesse unità di misura, la stessa origine e la stessa posizione geografica: [da completare: sistema di riferimento e punto di origine].
+      L'affidatario garantisce che i file si aprano e si leggano per la durata del contratto e della garanzia.
+  - codice: nomi
+    titolo: Nomi, codici e classificazione
+    riferimento: All. I.9, art. 1, comma 8, lett. b)
+    risposta: true
+    testo: |
+      File, modelli, piani e locali seguono una regola di denominazione unica: [da completare: regola dei nomi dei file].
+      Locali e impianti portano i codici della stazione appaltante, unici nella sede. L'affidatario chiede i codici mancanti e non ne inventa.
+      Gli oggetti si assegnano alla classe IFC corrispondente e, dove indicato nella tabella dei livelli, alla classe dell'ente.
+  - codice: acdat
+    titolo: Ambiente di condivisione dei dati
+    riferimento: All. I.9, art. 1, commi 4, 8, lett. c), e 10, lett. d)
+    risposta: true
+    testo: |
+      Tutto si consegna nell'ambiente di condivisione dei dati della stazione appaltante: [da completare: nome, indirizzo e chi dà gli accessi].
+      Una consegna fatta con altri mezzi non vale.
+      Ogni file ha uno stato:
+      - in lavorazione, visibile solo a chi lo prepara;
+      - condiviso, per il coordinamento fra le discipline;
+      - pubblicato, dopo l'approvazione della stazione appaltante;
+      - archiviato, quando è superato da una versione successiva.
+      Accessi, letture e modifiche restano registrati. Le versioni pubblicate non si cancellano e non si sostituiscono.
+  - codice: flussi
+    titolo: Flussi e controlli delle informazioni
+    riferimento: All. I.9, art. 1, commi 8, lett. b), e 10, lett. f)
+    risposta: true
+    testo: |
+      Prima di ogni consegna l'affidatario controlla:
+      - che il modello si apra e contenga tutti gli oggetti previsti;
+      - che le informazioni obbligatorie ci siano e rispettino il file IDS;
+      - che codici, piani e locali siano corretti;
+      - che tavole, relazioni e quantità corrispondano al modello.
+      Consegna l'esito insieme al modello. La stazione appaltante ripete i controlli e comunica le osservazioni in formato BCF entro [da completare: numero] giorni.
+  - codice: interferenze
+    titolo: Coordinamento e interferenze
+    riferimento: All. I.9, art. 1, comma 10, lett. e)
+    risposta: true
+    testo: |
+      Il coordinamento riguarda gli oggetti dello stesso modello, i modelli di discipline diverse e la coerenza fra modelli ed elaborati.
+      Si controllano almeno strutture con impianti, impianti fra loro e spazi di manutenzione delle macchine. Tolleranze per ogni coppia: [da completare: tolleranze in millimetri].
+      Ogni interferenza ha un responsabile, una scadenza e una soluzione scritta. Quelle accettate si motivano.
+      Riunioni di coordinamento: ogni [da completare: numero] settimane.
+  - codice: consegne
+    titolo: Programma delle consegne
+    riferimento: All. I.9, art. 1, commi 8, lett. b), e 10, lett. d)
+    risposta: true
+    testo: |
+      I modelli si consegnano alle scadenze stabilite nel piano di gestione informativa, almeno:
+      - alla fine di ogni livello di progettazione;
+      - prima dell'inizio di ogni parte importante dei lavori;
+      - alla fine dei lavori.
+      Una consegna incompleta o che non supera i controlli si considera non avvenuta. Conseguenze dei ritardi: [da completare: penali, coerenti con il contratto].
+  - codice: proprieta
+    titolo: Proprietà e uso dei dati
+    riferimento: All. I.9, art. 1, commi 4 e 8, lett. c)
+    risposta: true
+    testo: |
+      Modelli, dati e documenti consegnati sono della stazione appaltante, che può usarli, modificarli e affidarli ad altri per l'intervento, la gestione e i lavori successivi.
+      Restano fermi il diritto d'autore e la proprietà intellettuale degli autori. Le librerie di oggetti di terzi si segnalano prima, con le loro condizioni d'uso.
+      Chi firma un documento ne resta responsabile; le modifiche successive di altri non gli sono attribuite.
+  - codice: sicurezza
+    titolo: Riservatezza e sicurezza delle informazioni
+    riferimento: All. I.9, art. 1, commi 4 e 8, lett. c)
+    risposta: true
+    testo: |
+      Le informazioni su locali sensibili, impianti di sicurezza e continuità dei servizi sanitari si condividono solo con chi ne ha bisogno.
+      Nei modelli non si scrivono dati personali. L'affidatario protegge i dati da perdita e accessi non autorizzati e avvisa la stazione appaltante di ogni incidente entro [da completare: ore] ore.
+  - codice: piano
+    titolo: Offerta e piano di gestione informativa
+    riferimento: All. I.9, art. 1, comma 10, lett. b) e c)
+    testo: |
+      Se la gara si aggiudica con l'offerta economicamente più vantaggiosa, il concorrente presenta l'offerta di gestione informativa e risponde a ogni sezione di questo capitolato.
+      L'affidatario presenta il piano di gestione informativa dopo la firma del contratto e prima di iniziare. Il piano parte dall'offerta, ne segue l'ordine e spiega ogni differenza.
+      Il piano vale dopo l'approvazione della stazione appaltante. Si aggiorna quando cambiano persone, strumenti, scadenze o lavori, e ogni versione si approva.
+  - codice: prevalenza
+    titolo: Valore contrattuale dei modelli
+    riferimento: All. I.9, art. 1, comma 10, lett. g), h) e i)
+    testo: |
+      Modelli ed elaborati devono dire la stessa cosa. Una differenza si segnala appena scoperta e si corregge nella consegna successiva.
+      Se il documento prevalente non è scritto altrove nel contratto, vale quanto stabilito dalle norme richiamate: [da completare: indicare se prevalgono i modelli o gli elaborati, dopo aver verificato quale regola si applica alla procedura].
+  - codice: fine_lavori
+    titolo: Modelli di fine lavori
+    riferimento: All. I.9, art. 1, comma 11
+    risposta: true
+    testo: |
+      Per il collaudo o la verifica di conformità l'affidatario consegna:
+      - i modelli aggiornati e coerenti con l'opera costruita;
+      - i dati per la gestione, con i codici di locali e impianti;
+      - manuali, certificati e schede collegati agli oggetti;
+      - una relazione specialistica che spiega come è stato rispettato questo capitolato.
+      Il controllo spetta all'organo di collaudo.

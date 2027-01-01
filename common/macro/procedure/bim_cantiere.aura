@@ -418,7 +418,8 @@ se solo_chiuse e lunghezza(bozze) = lunghezza(nel_periodo)
   termina "Nel periodo ci sono solo bozze: chiudile prima di scaricare il giornale."
 fine
 scegli formato "Formato" da [{nome: "pdf", etichetta: "PDF"}, {nome: "docx", etichetta: "Word"}] valore "nome" obbligatorio predefinito "pdf"
-esegui bim.esporta_giornale parametri {contratto_id: contratto.id, dal: dal, al: al, formato: formato, solo_chiuse: solo_chiuse} come documento
+chiedi con_segnalazioni si_no "Riporto le segnalazioni aperte dalle pagine, con lo stato di oggi?" predefinito falso aiuto "Non fanno parte delle pagine chiuse"
+esegui bim.esporta_giornale parametri {contratto_id: contratto.id, dal: dal, al: al, formato: formato, solo_chiuse: solo_chiuse, segnalazioni: con_segnalazioni} come documento
 scarica documento
 mostra "Giornale dal {{data_it(dal)}} al {{data_it(al)}} pronto. La firma si mette sul documento scaricato."
 
@@ -481,3 +482,34 @@ se non vuoto(scartati)
 fine
 apri "bim.cantiere#Giornale dei lavori"
 mostra "{{presi}} file allegati alla pagina del {{pagina.etichetta}}."
+
+
+procedura bim.giornale.segnalazioni
+titolo "A che punto sono le segnalazioni aperte dal giornale"
+descrizione "Per un contratto elenca le segnalazioni nate dalle pagine del giornale dei lavori ancora da chiudere, con il giorno di origine, chi se ne occupa e la scadenza."
+pagine "bim.cantiere#Giornale dei lavori", bim.cantiere
+permesso mostra
+durata 1
+
+esegui patrimonio.voci_contratti come contratti
+scegli contratto "Contratto" da contratti.voci obbligatorio
+esegui bim.elenco_segnalazioni parametri {contratto_id: contratto.id, origine: "giornale"} come nate
+imposta aperte = []
+per ogni s in nate
+  se s.stato != "Chiusa" e s.stato != "Risolta"
+    esegui bim.leggi_segnalazione percorso {id_: s.id} come intera
+    imposta nota = ""
+    se non vuoto(s.scadenza)
+      se giorni_fra(oggi(), s.scadenza) < 0
+        imposta nota = "scaduta"
+      fine
+    fine
+    imposta aperte = aperte + [{numero: s.numero, titolo: s.titolo, stato: s.stato, chi: s.assegnato_a, scadenza: s.scadenza, giorno: intera.giornale.data, pagina: intera.giornale.progressivo, nota: nota}]
+  fine
+fine
+apri "bim.cantiere#Giornale dei lavori"
+se vuoto(aperte)
+  termina "Nessuna segnalazione ancora aperta fra le {{lunghezza(nate)}} nate dal giornale."
+fine
+tabella ordina(aperte, "giorno") titolo "Segnalazioni aperte dal giornale" colonne {"N.": "numero", "Titolo": "titolo", "Stato": "stato", "Assegnata a": "chi", "Scadenza": "scadenza", "Giorno": "giorno", "Pagina": "pagina", "": "nota"}
+mostra "{{lunghezza(aperte)}} da chiudere su {{lunghezza(nate)}} nate dal giornale."

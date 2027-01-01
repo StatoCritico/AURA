@@ -70,6 +70,17 @@ lead: I modelli IFC delle sedi si aprono nel browser, si interrogano, si verific
 <p>Eliminando un rilievo i file restano e si può ripristinare; lo spazio si recupera con <span class="tasto">Libera lo spazio</span>, e allora non si torna indietro. <span class="tasto">Limiti</span> (serve «Usa» su Configurazione) fissa la grandezza dei file, lo spazio in tutto e la memoria della preparazione.</p>
 <div class="attenzione"><p><strong>Limiti di oggi.</strong> Le prove sono state fatte con nuvole generate al computer, fino a 25 milioni di punti: prova prima con un tuo file. AURA <strong>non calcola la distanza</strong> fra i punti e il modello: gli scostamenti si guardano e si misurano a mano.</p></div>
 
+<h3 id="modelli-correzioni">Correzioni</h3>
+<p>Corregge in Excel i dati di un modello: nomi, codici e proprietà, anche nuove. Si parte da <span class="tasto">Correggi in Excel</span> sull'ultima versione, dai risultati di Esplora o dagli errori di Codici.</p>
+<ol class="passi">
+<li><span class="tasto">Prepara l'Excel</span>, scaricalo e cambia le celle.</li>
+<li><span class="tasto">Ricarica l'Excel compilato</span>: AURA elenca che cosa cambia, le celle svuotate e quelle che non si applicano, con il motivo.</li>
+<li><span class="tasto">Crea la versione</span>: nasce una versione nuova, da approvare come le altre. Quella di partenza non si tocca.</li>
+</ol>
+<p>Non si correggono quantità, materiali e classificazioni. Fino a 20.000 elementi e 60 colonne per volta.</p>
+<h3 id="modelli-piante-dxf">Piante DXF</h3>
+<p>Una pianta disegnata si vede sotto il modello, alla quota del suo piano. <span class="tasto">Nuova pianta</span> la prende dal computer o dall'archivio; <span class="tasto">Apri sotto il modello</span> apre il visualizzatore. Lì si scelgono layer, colore e trasparenza, e con <span class="tasto">Posiziona con due punti</span> si mette al suo posto. DXF fino a 80 MB; un DWG va prima salvato in DXF. Campiture e immagini non si vedono: AURA dice quante sono.</p>
+
 <h2 id="visualizzatore">Visualizzatore</h2>
 <p>Apre insieme i modelli scelti, per esempio architettonico, strutture e impianti. <span class="tasto">Modelli</span> aggiunge o toglie un modello; <span class="tasto">Segnala</span> crea una segnalazione con la vista di quel momento. Il primo pulsante a destra, <span class="tasto">Apri a pieno schermo in una finestra a parte</span>, apre il modello in una finestra con il nome della sede, da spostare anche su un altro schermo: resta aperta cambiando pagina in AURA.</p>
 <p>I comandi sono in otto gruppi: <strong>Elementi</strong> (classi, struttura, Esplora, modelli aperti), <strong>Viste e sezioni</strong> (viste, sezioni, Contesto), <strong>Colori</strong> (lenti e Colora), <strong>Misure</strong>, <strong>Disegni</strong> (piante e DXF, spazio carta), <strong>Rilievi</strong>, <strong>Verifica</strong> e <strong>Guide</strong>. Dentro un gruppo si passa da una voce all'altra con le linguette.</p>
@@ -104,6 +115,15 @@ lead: I modelli IFC delle sedi si aprono nel browser, si interrogano, si verific
 <h3 id="visualizzatore-tavole">Piante e DXF</h3>
 <p>Nel gruppo <strong>Disegni</strong>. Da ogni piano si ricava la pianta all'altezza di taglio che vuoi, dai quattro lati i prospetti. La tavola ha titolo, scala, formato e quote e si scarica in <strong>DXF</strong>, <strong>PDF</strong> o immagine. Si disegnano solo gli elementi visibili. Serve per un disegno veloce: per un foglio con più disegni, da tenere e ristampare, premi <span class="tasto">Porta nello spazio carta</span> (vedi <a href="#tavole">Tavole</a>).</p>
 <div class="attenzione"><p><strong>Attenzione.</strong> Misure e tavole sono precise quanto il modello. Per un'opera esistente controlla sul posto prima di usarle.</p></div>
+
+<h3 id="visualizzatore-simulazione">Simulazione</h3>
+<p>Lega le attività del <a href="@/guida/procedimento.html#esecuzione-cronoprogramma">cronoprogramma</a> vigente agli elementi del modello, poi fa vedere il cantiere giorno per giorno.</p>
+<ol class="passi">
+<li>Scegli il contratto. Per ogni attività aggiungi gli elementi scelti nel modello, una regola (per esempio tutti i muri di un piano) o <span class="tasto">Proponi dal computo</span>.</li>
+<li><span class="tasto">Avvia la simulazione</span> e sposta il cursore delle date, o premi <span class="tasto">Riproduci</span>.</li>
+<li><strong>Confronta con l'avanzamento</strong>: rosso indietro, verde avanti.</li>
+</ol>
+<p>In basso ci sono l'importo previsto e i SAL alla data. Gli elementi senza attività restano in grigio e si contano. Importi e avanzamento si vedono solo con i permessi di Contabilità e di Esecuzione. Si scaricano l'immagine e le tabelle.</p>
 
 <h2 id="esplora">Esplora</h2>
 <p>Cerca gli elementi per classe, nome, piano, materiale, proprietà o quantità, con uno o più filtri che valgono tutti insieme o uno per volta. Il risultato è una tabella con i totali; si evidenzia o si isola nel modello, si raggruppa e si esporta in <strong>CSV</strong>, <strong>Excel</strong> o <strong>JSON</strong>. Le ricerche utili si salvano.</p>
@@ -222,6 +242,9 @@ lead: I modelli IFC delle sedi si aprono nel browser, si interrogano, si verific
 </ul>
 <div class="attenzione"><p><strong>Attenzione.</strong> Le verifiche aiutano a trovare i problemi, non sostituiscono la verifica del progetto né la responsabilità di chi la firma.</p></div>
 
+<h3 id="verifica-qualita">Qualità</h3>
+<p>Per ogni modello della sede: dati mancanti, IDS, codici, interferenze, segnalazioni aperte, con l'andamento fra le versioni. Un clic sul numero apre la verifica. <strong>«Mai controllato» non è zero</strong>: <span class="tasto">Fai i controlli che mancano</span> li mette in coda. Non c'è un voto unico.</p>
+
 <h2 id="cantiere">Cantiere e BCF</h2>
 <h3 id="cantiere-segnalazioni">Segnalazioni</h3>
 <p>Una segnalazione ha titolo, descrizione, tipo, priorità, stato, persona assegnata, scadenza, commenti e una o più viste del modello. <span class="tasto">Apri nel modello</span> riporta all'inquadratura salvata. Con <span class="tasto">Importa BCF</span> e <span class="tasto">Esporta BCF</span> (versioni 2.1 e 3.0) si scambiano con i programmi dei progettisti e delle imprese.</p>
@@ -236,6 +259,35 @@ lead: I modelli IFC delle sedi si aprono nel browser, si interrogano, si verific
 <p>Uno per contratto, una pagina per giorno: tempo e temperature, imprese e operai, mezzi, lavorazioni (anche collegate agli elementi del modello), forniture, disposizioni, osservazioni, foto e allegati. <span class="tasto">Pagina di oggi</span> apre il giorno, <span class="tasto">Copia dal giorno prima</span> riprende operai e mezzi, <span class="tasto">PDF o DOCX</span> scarica il periodo che scegli.</p>
 <!-- figura: guida-a/bim-giornale.webp | Calendario del giornale dei lavori con le pagine chiuse e la pagina del giorno in bozza | Il giornale di un contratto -->
 <p>Con <span class="tasto">Chiudi</span> la pagina non si può più cambiare: per correggerla si aggiunge una <strong>rettifica</strong> con il motivo. La chiusura in AURA non è una firma digitale.</p>
+
+<p id="cantiere-dal-giornale"><strong>Dal giornale a una segnalazione</strong>: la bandierina accanto a una riga o a una foto apre la segnalazione già compilata, anche se la pagina è chiusa. In fondo alla pagina si vede a che punto è. Nel PDF le segnalazioni entrano solo se lo chiedi.</p>
+
+<h2 id="informativa">Gestione informativa</h2>
+<p class="chi">Permesso <code>bim.informativa</code>.</p>
+<p>Tutto ciò che serve quando un intervento si fa con il BIM. Si parte da un contratto o da <span class="tasto">Nuovo intervento</span>.</p>
+<h3 id="informativa-obbligo">Obbligo e adempimenti</h3>
+<p>Dice se il BIM è obbligatorio, con il motivo e la norma. Se mancano dati scrive <strong>«non verificabile»</strong> e quali. Sotto, gli adempimenti dell'ente e dell'intervento, con data e file.</p>
+<h3 id="informativa-capitolato">Capitolato</h3>
+<p><span class="tasto">Prepara la bozza</span> scrive le sezioni del capitolato informativo, con i livelli per le classi dell'<a href="#configurazione-ontologia">ontologia</a>. Si approva solo quando non restano parti da completare; il Word le mostra in giallo. Si può allegare un IDS.</p>
+<h3 id="informativa-offerte">Offerte</h3>
+<p>Le risposte dei concorrenti affiancate, con le note dei commissari. AURA non dà punteggi.</p>
+<div class="attenzione"><p><strong>Attenzione.</strong> Le vede chi ha «Mostra» sulla scheda: non caricarle prima dell'apertura delle buste.</p></div>
+<h3 id="informativa-piano">Piano e consegne</h3>
+<p>Le versioni del piano di gestione informativa, con le differenze segnate e l'approvazione, e il calendario delle consegne dei modelli confrontato con le versioni caricate.</p>
+
+<h2 id="consegna">Consegna as built</h2>
+<p class="chi">Permesso <code>bim.consegna</code>.</p>
+<h3 id="consegna-consegne">Consegne</h3>
+<ol class="passi">
+<li><span class="tasto">Nuova consegna</span>: il contratto e i modelli di fine lavori.</li>
+<li><span class="tasto">Controlla ed estrai</span>: sette punti di controllo, locali e asset letti dai modelli. Una verifica che non c'è si dice «non eseguita».</li>
+<li>Aggiungi i documenti degli impianti dalla cartella del contratto: l'elenco dei mancanti si accorcia.</li>
+<li><span class="tasto">Scarica</span>: Excel per il gestionale, struttura COBie, pacchetto con IFC, elenchi, documenti e indice.</li>
+<li><span class="tasto">Consegna al gestore</span>, poi <span class="tasto">Accettata</span> o <span class="tasto">Respinta</span>. Resta lo storico.</li>
+</ol>
+<p>AURA non scrive nel gestionale: prepara i file.</p>
+<h3 id="consegna-colonne">Colonne e documenti</h3>
+<p>Le colonne degli elenchi, da quale proprietà del modello si leggono, quali elementi sono asset e quali documenti servono per ogni impianto. Vale per tutto l'ente.</p>
 
 <h2 id="acdat">ACDat</h2>
 <p class="chi">Nasce visibile solo per <strong>Admin</strong>. È facoltativa: senza collegamenti il resto di BIM funziona lo stesso.</p>

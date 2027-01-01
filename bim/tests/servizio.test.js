@@ -243,3 +243,28 @@ test('visualizzatore statico', async () => {
   assert.match(await r.text(), /non costruito/);
   assert.equal((await fetch(`${senza.base}/healthz`)).status, 200);
 });
+
+test('scrivi: legge i dati, corregge e restituisce l’IFC nuovo', async () => {
+  const MURO = '0ptC4ay7HORRONSjvYg4sM';
+  const manda = (richiesta, ifc = fs.readFileSync(IFC('dati.ifc'))) => {
+    const f = new FormData();
+    if (ifc) f.set('ifc', new Blob([ifc]));
+    f.set('richiesta', new Blob([typeof richiesta === 'string' ? richiesta : JSON.stringify(richiesta)]));
+    return s.posta('/api/scrivi', f);
+  };
+  const letto = await (await manda({ modo: 'leggi', guid: [MURO], proprieta: [['Pset_WallCommon', 'FireRating']] })).json();
+  assert.equal(letto.elementi[MURO].proprieta[0].v, 'REI 120');
+  const r = await manda({ modo: 'scrivi', modifiche: [{ guid: MURO, attributi: { Name: 'Nuovo' } }] });
+  assert.equal(r.status, 200);
+  const z = await leggiZip(await r.arrayBuffer());
+  assert.deepEqual(Object.keys(z).sort(), ['corretto.ifc', 'esito.json']);
+  assert.match(z['corretto.ifc'].toString('latin1'), /'Nuovo',\$,\$,#53,#54,'M-001'/);
+  assert.equal(JSON.parse(z['esito.json']).attributi, 1);
+  for (const [a, stato] of [[['{'], 400], [[{ modo: 'altro' }], 400], [[{ modo: 'leggi', guid: [] }], 400], [[{ modo: 'leggi', guid: [MURO] }, 'non è un IFC'], 422],
+    [[{ modo: 'scrivi', modifiche: [{ guid: MURO, attributi: { LongName: 'x' } }] }], 422], [[{ modo: 'leggi', guid: [MURO] }, null], 400]]) {
+    const x = await manda(...a);
+    assert.equal(x.status, stato, JSON.stringify(a).slice(0, 80));
+    assert.ok((await x.json()).errore);
+  }
+  assert.deepEqual(fs.readdirSync(lavori), [], 'niente resti');
+});

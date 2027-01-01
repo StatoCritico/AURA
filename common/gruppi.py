@@ -111,6 +111,8 @@ VOCI_MENU: tuple[tuple[str, str, str | None], ...] = (
     ("bim.tavole", "Tavole", "bim"),  # spazio carta, serie di tavole e stampa in PDF (25/12/2026)
     ("bim.verifica", "Verifica progetto", "bim"),
     ("bim.cantiere", "Cantiere e BCF", "bim"),
+    ("bim.informativa", "Gestione informativa", "bim"),  # capitolato informativo, offerte, piani (31/12/2026)
+    ("bim.consegna", "Consegna as built", "bim"),
     ("bim.acdat", "ACDat", "bim"),  # collegamenti con ACDat esterni (common/acdat)
     ("bim.configurazione", "Configurazione", "bim"),
     ("bim.macro", "Macro", "bim"),
@@ -290,7 +292,7 @@ _PRECEDENTI = {
     "amministrazione.rup": "contratti.rup",
     # BIM (24/12/2026) nasce con il permesso di Patrimonio → Sedi del gruppo; Configurazione no (PREDEFINITI_SCHEDE)
     **{k: "patrimonio.sedi" for k in ("bim.sedi", "bim.modelli", "bim.visualizzatore", "bim.esplora", "bim.tavole", "bim.verifica",
-                                  "bim.cantiere")},
+                                  "bim.cantiere", "bim.informativa", "bim.consegna")},
     # 31/12/2026: le schede nuove nascono con il permesso degli stessi uffici (Incentivi e Accesso agli atti: PREDEFINITI_SCHEDE)
     **{k: "contratti.contratti" for k in ("programmazione.cruscotto", "programmazione.finanziamenti", "contratti.garanzie", "contratti.subappalti")},
     **{k: "atti.assistente" for k in ("atti.tabelle", "atti.linee_guida", "atti.relazioni")},

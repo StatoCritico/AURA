@@ -135,9 +135,38 @@ async function confronto() {
   return { risultato: 'risultato.json', tipo: 'application/json; charset=utf-8' };
 }
 
+/** Legge o corregge i dati di un IFC senza riscriverlo (scrivi.js). */
+async function scrivi() {
+  const { controllaIfc, creaZip } = await import('./archivi.js');
+  const { leggiDati, scriviDati } = await import('./scrivi.js');
+  const t = performance.now();
+  let richiesta;
+  try { richiesta = JSON.parse(fs.readFileSync(file('richiesta'), 'utf8')); } catch (e) { throw new ErroreServizio(400, 'Il file «richiesta» non è JSON', e.message.slice(0, 200)); }
+  controllaIfc(file('ifc'));
+  try {
+    if (richiesta?.modo === 'leggi') {
+      fs.writeFileSync(file('risultato.json'), JSON.stringify(leggiDati(file('ifc'), richiesta)));
+      return { risultato: 'risultato.json', tipo: 'application/json; charset=utf-8' };
+    }
+    if (richiesta?.modo !== 'scrivi') throw new ErroreServizio(400, 'Il campo «modo» è «leggi» o «scrivi»');
+    const esito = scriviDati(file('ifc'), file('corretto.ifc'), richiesta);
+    fs.writeFileSync(file('esito.json'), JSON.stringify({ ...esito, secondi: secondi(t), memoria_picco_mb: piccoMb() }));
+  } catch (e) {
+    if (e instanceof ErroreServizio) throw e;
+    if (e instanceof RangeError) throw new ErroreServizio(413, 'Modello troppo grande per la memoria assegnata alla correzione', e.message);
+    if (e?.code) throw e; // disco pieno e simili
+    throw new ErroreServizio(422, 'L’IFC non si può correggere', String(e?.message ?? e).slice(0, 500));
+  }
+  await creaZip(file('risultato.zip'), [
+    { percorso: file('corretto.ifc'), nome: 'corretto.ifc', comprimi: true },
+    { percorso: file('esito.json'), nome: 'esito.json', comprimi: true },
+  ]);
+  return { risultato: 'risultato.zip', tipo: 'application/zip' };
+}
+
 let fine;
 try {
-  fine = await { converti, clash, ids, confronta: confronto }[lavoro.tipo]();
+  fine = await { converti, scrivi, clash, ids, confronta: confronto }[lavoro.tipo]();
 } catch (e) {
   const atteso = e instanceof ErroreServizio;
   if (!atteso) process.stderr.write(`${e?.stack ?? e}\n`);

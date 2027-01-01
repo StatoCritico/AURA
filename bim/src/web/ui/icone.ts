@@ -60,6 +60,8 @@ const T: Record<string, string> = {
   duplica: '<path d="M9 9h11v11H9z"/><path d="M15 9V4H4v11h5M14.500 12v5M12 14.500h5"/>',
   avanti: '<path d="M9 9h11v11H9z" fill="currentColor"/><path d="M15 9V4H4v11h5"/>',
   dietro: '<path d="M9 9h11v11H9z"/><path d="M15 9V4H4v11h5z" fill="currentColor"/>',
+  riproduci: '<path d="M7 4.500l12 7.500-12 7.500z"/>',
+  pausa: '<path d="M8 5v14M16 5v14"/>',
   scatola: '<path d="M4 4h16v16H4z" stroke-dasharray="3 2"/><path d="M8.5 8.500h7v7h-7z"/>',
 };
 export type NomeIcona = keyof typeof T;

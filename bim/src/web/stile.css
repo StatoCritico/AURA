@@ -295,3 +295,34 @@ textarea { font: inherit; color: var(--testo); background: var(--contenitore); b
 @media (max-width: 759px) {
   .guida { max-height: 38vh; font-size: 13px; }
 }
+
+/* simulazione dei lavori */
+.sim-barra { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 3; background: var(--superficie); border-radius: 16px; box-shadow: var(--ombra); padding: 6px 12px; display: flex; flex-direction: column; gap: 4px; }
+.sim-riga { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sim-riga input[type=range] { flex: 1; min-width: 90px; }
+.sim-riga select { min-height: 32px; }
+.sim-indietro .icona { transform: rotate(180deg); }
+.sim-importi { display: flex; flex-wrap: wrap; gap: 0 18px; margin-left: auto; font-variant-numeric: tabular-nums; }
+.palco:has(.sim-barra:not([hidden])) .selezione { bottom: 112px; }
+.palco:has(.carta:not([hidden])) > .sim-barra { display: none; }
+.sim-naturale { background: linear-gradient(135deg, #e8dfd2 50%, #b7b2a8 50%); }
+.legenda li > button:disabled { opacity: .6; cursor: default; background: none; }
+.sim-attivita > li > div, .sim-perso > div { width: 100%; }
+.sim-attivita .voce { width: 100%; }
+.sim-dettaglio { padding: 4px 4px 12px 12px; margin-left: 4px; border-left: 2px solid var(--bordo-tenue); }
+.sim-dettaglio .filtro { grid-template-columns: 1fr 1fr auto; }
+.sim-dettaglio .filtro > :nth-child(3) { grid-column: 1 / 3; grid-row: 2; }
+.sim-dettaglio .filtro > .pulsante { grid-row: 1; grid-column: 3; }
+.sim-perso { padding: 6px 0; }
+.sim-perso select, .elenco .sim-perso select { max-width: 100%; }
+@media (max-width: 759px) {
+  /* sul telefono la barra non deve coprire il modello: un giro in meno e la velocità normale */
+  .sim-barra { left: 6px; right: 6px; bottom: 6px; padding: 4px 8px; flex-flow: row wrap; align-items: center; }
+  .sim-riga { display: contents; }
+  .sim-velocita, .sim-riga label .nota { display: none; }
+  .sim-riga input[type=range] { flex: 1 0 150px; }
+  .sim-riga input[type=date] { min-height: 32px; width: 128px; padding: 0 6px; }
+  .sim-riga label select { width: 104px; padding: 0 4px; }
+  .sim-importi { font-size: 12.5px; margin: 0; }
+}
+.sim-finestra { width: min(620px, calc(100vw - 24px)); }

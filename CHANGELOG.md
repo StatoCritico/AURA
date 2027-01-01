@@ -3,6 +3,19 @@
 AURA – Azienda USL Risorse e Automazione: fork di [atti-pa](https://github.com/francesco74/atti-pa) per gli uffici
 tecnici delle aziende sanitarie e degli enti pubblici (AGPL-3.0). Ramo principale `v1`. Le novità di atti-pa a monte non sono elencate qui.
 
+## 31/12/2026 – BIM: gestione informativa, consegna as built, correzioni in Excel, piante DXF, simulazione 4D e 5D
+
+- **BIM → Gestione informativa** (scheda nuova): se il BIM è obbligatorio e perché, adempimenti, capitolato informativo con livelli e IDS, offerte affiancate senza punteggi, piano dell'affidatario e
+  consegne dei modelli. Documento: `progettazione/aura_bim_informativa.md`.
+- **BIM → Consegna as built** (scheda nuova): controllo dei modelli di fine lavori, locali e asset, documenti degli impianti, Excel per il gestionale tecnico, struttura COBie, pacchetto con indice.
+- **Modelli → Correzioni**: nomi, codici e proprietà si correggono in Excel; AURA mostra che cosa cambia e crea una versione nuova. Quella di partenza non si tocca.
+- **Modelli → Piante DXF**: una pianta si vede sotto il modello, alla quota del suo piano, con layer, trasparenza e posizione con due punti.
+- **Verifica progetto → Qualità**: per ogni modello i problemi trovati da ogni controllo, l'andamento fra le versioni e ciò che non è mai stato controllato.
+- **Visualizzatore → Simulazione**: le attività del cronoprogramma legate agli elementi e un cursore delle date, con importo previsto e SAL; immagine e tabelle da scaricare.
+- **Giornale dei lavori**: da una riga o da una foto nasce una segnalazione già compilata; la pagina mostra a che punto è.
+- **Mappe delle sedi**: segno e filtro delle sedi con modelli BIM, «Apri nel BIM».
+- Migrazioni 0268, 0270-0273, 0280, solo tabelle nuove. Si aggiornano **insieme** api, worker, frontend e servizio `bim`.
+
 ## 31/12/2026 – Computi da PDF, da IFC e da pianta, disciplinare tecnico, congruità dell'offerta, computi in Chat AI
 
 - **Computo da PDF**: legge un computo o un elenco prezzi, anche scansionato, rifà tutti i conti e segna ciò che non torna accanto alla pagina. Documento: `progettazione/aura_computi_documenti.md`.

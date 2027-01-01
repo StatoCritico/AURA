@@ -326,6 +326,16 @@ async def trova(db, ente_id: str, ids_id: str) -> BimIds | None:
     return await db.scalar(select(BimIds).where(BimIds.id == ids_id, BimIds.ente_id == ente_id, BimIds.eliminato_il.is_(None)))
 
 
+
+def saltate(riepilogo: dict[str, Any]) -> list[str]:
+    """Le specifiche che nessuno ha controllato. Un IDS può avere la stessa specifica una volta per schema (IFC4 e IFC4X3, come quello
+    dell'ontologia): se quella dello schema del modello è stata eseguita, l'altra non è una mancanza."""
+    voci = riepilogo.get("specifiche") or []
+    eseguite = {s.get("nome") for s in voci if s.get("esito") != "non_eseguita"}
+    return [s["nome"] for s in voci if s.get("esito") == "non_eseguita"
+            and not (s.get("nome") in eseguite and "schema diverso" in (s.get("nota") or ""))]  # la nota è di bim/src/server/ids.js
+
+
 async def ultima_versione(db, ids_id: str, numero: int | None = None, con_file: bool = False) -> BimIdsVersione | None:
     q = select(BimIdsVersione).where(BimIdsVersione.ids_id == ids_id).order_by(BimIdsVersione.numero.desc()).limit(1)
     if numero is not None:

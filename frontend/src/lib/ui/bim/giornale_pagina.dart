@@ -8,7 +8,9 @@ import '../../util/scelta_file.dart';
 import '../comuni.dart';
 import '../permessi.dart';
 import 'comuni_bim.dart';
+import 'collegamento.dart';
 import 'giornale.dart' show giornoIntero;
+import 'giornale_segnala.dart';
 import 'immagine_dati.dart';
 import 'segnalazione_nuova.dart' show CampoData;
 import 'stato_bim.dart';
@@ -319,6 +321,41 @@ class _PaginaGiornaleState extends State<PaginaGiornale> {
     }
   }
 
+  /// Una segnalazione già compilata da una riga o da una foto. In una bozza prima si salva: la segnalazione prende il testo salvato.
+  Future<void> _segnala(String parte, {int? riga, String? allegato}) async {
+    if (!_bloccata && (_id == null || _modificata) && !await _salva(messaggio: false)) return;
+    if (!mounted) return;
+    // le righe lasciate vuote non si salvano: la posizione è fra quelle scritte
+    final posto = riga == null
+        ? null
+        : _lavorazioni.righe.take(riga).where((r) => r.$2['testo']!.text.trim().isNotEmpty).length;
+    if (!await segnalaDalGiornale(context, _indirizzo, parte: parte, riga: posto, allegato: allegato) || !mounted) return;
+    _avvisa('Segnalazione creata: è qui sotto e fra le segnalazioni della sede');
+    try {
+      final r = oggettoDi(await apiDi(context).get(_indirizzo));
+      if (mounted) setState(() => _dati = {..._dati, 'segnalazioni': r['segnalazioni']});
+    } catch (_) {
+      // si vedrà riaprendo la pagina
+    }
+  }
+
+  Future<void> _apriSegnalazione(String id) async {
+    if (_modificata && !_bloccata) {
+      if (!await conferma(context, 'Uscire senza salvare?', 'Le modifiche a questa pagina andranno perse.')) return;
+      if (!mounted) return;
+    }
+    await apriCollegamento(context, context.read<StatoBim>(), 'Cantiere e BCF', id);
+  }
+
+  Widget _bandierina(String parte, String cosa, {int? riga}) => AzioneModifica(
+        child: IconButton(
+          key: ValueKey('segnala-$parte${riga == null ? '' : '-$riga'}'),
+          tooltip: 'Apri una segnalazione da $cosa',
+          icon: const Icon(Icons.flag_outlined, size: 20),
+          onPressed: _salvo ? null : () => _segnala(parte, riga: riga),
+        ),
+      );
+
   Future<void> _chiudiPagina() async {
     if ((_id == null || _modificata) && !await _salva(messaggio: false)) return;
     if (!mounted) return;
@@ -546,6 +583,8 @@ class _PaginaGiornaleState extends State<PaginaGiornale> {
                   _testo('osservazioni', 'Osservazioni', bloccata, righe: 3),
                 ]),
                 _allegatiSezione(bloccata),
+                if (elencoDi(_dati['segnalazioni']) case final nate when nate.isNotEmpty)
+                  SegnalazioniDellaPagina(nate, apri: _apriSegnalazione, giorno: isoData(_data)),
                 ExpansionTile(
                   key: const ValueKey('pagina-annotazioni'),
                   title: const Text('Altre annotazioni'),
@@ -666,9 +705,23 @@ class _PaginaGiornaleState extends State<PaginaGiornale> {
         minLines: righe,
         maxLines: numero ? 1 : righe + 4,
         keyboardType: numero ? const TextInputType.numberWithOptions(decimal: true, signed: true) : null,
-        onChanged: (_) => _toccata(),
-        decoration: InputDecoration(labelText: etichetta, isDense: true),
+        onChanged: (_) {
+          _toccata();
+          if (_segnalabili.containsKey(campo)) setState(() {}); // la bandierina compare con il testo
+        },
+        decoration: InputDecoration(
+          labelText: etichetta,
+          isDense: true,
+          suffixIcon: !_segnalabili.containsKey(campo) || _testi[campo]!.text.trim().isEmpty
+              ? null
+              : _bandierina(_segnalabili[campo]!, '«$etichetta»'),
+        ),
       );
+
+  /// I testi da cui si apre una segnalazione: campo → parte della pagina (common/bim/giornale_segnalazioni.py).
+  static final _segnalabili = {
+    'disposizioni': 'disposizioni', 'osservazioni': 'osservazioni', for (final k in annotazioniGiornale.keys) k: 'annotazioni.$k',
+  };
 
   Widget _elenco(String titolo, _Righe righe, String voce, bool bloccata, Map<String, String> campi) {
     Widget campo(int i, String c, {bool numero = false}) => TextField(
@@ -698,6 +751,7 @@ class _PaginaGiornaleState extends State<PaginaGiornale> {
                 setState(() {});
               },
             );
+            final segnala = voce == 'lavorazione' ? _bandierina('lavorazioni', 'questa lavorazione', riga: i) : null;
             final elementi = vociDi(righe.righe[i].$1['elementi']).length;
             final nota = elementi == 0 ? null : Text('$elementi elementi del modello collegati', style: Theme.of(context).textTheme.bodySmall);
             if (spazio.maxWidth >= 520) {
@@ -705,6 +759,7 @@ class _PaginaGiornaleState extends State<PaginaGiornale> {
                 Row(children: [
                   for (final c in testi) ...[Expanded(child: campo(i, c)), const SizedBox(width: 8)],
                   if (conNumero) SizedBox(width: 72, child: campo(i, 'numero', numero: true)),
+                  ?segnala,
                   if (!bloccata) togli,
                 ]),
                 ?nota,
@@ -712,7 +767,7 @@ class _PaginaGiornaleState extends State<PaginaGiornale> {
             }
             // telefono: un campo per riga, il numero accanto al secondo
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Row(children: [Expanded(child: campo(i, testi[0])), if (!bloccata) togli]),
+              Row(children: [Expanded(child: campo(i, testi[0])), ?segnala, if (!bloccata) togli]),
               const SizedBox(height: 8),
               Row(children: [
                 Expanded(child: campo(i, testi[1])),
@@ -752,6 +807,7 @@ class _PaginaGiornaleState extends State<PaginaGiornale> {
                   dati: a,
                   indirizzo: '$_indirizzo/allegati/${a['id']}',
                   togli: bloccata ? null : () => _togliAllegato(a),
+                  segnala: _salvo ? null : () => _segnala('allegato', allegato: '${a['id']}'),
                 ),
             ]),
         ],
@@ -768,11 +824,11 @@ class _PaginaGiornaleState extends State<PaginaGiornale> {
 
 /// Un allegato: l'immagine piccola (un tocco la apre) o il nome del file da scaricare.
 class _Allegato extends StatefulWidget {
-  const _Allegato({super.key, required this.dati, required this.indirizzo, this.togli});
+  const _Allegato({super.key, required this.dati, required this.indirizzo, this.togli, this.segnala});
 
   final Riga dati;
   final String indirizzo;
-  final VoidCallback? togli;
+  final VoidCallback? togli, segnala;
 
   @override
   State<_Allegato> createState() => _AllegatoState();
@@ -810,6 +866,14 @@ class _AllegatoState extends State<_Allegato> {
           ),
         Row(children: [
           Expanded(child: Text(nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall)),
+          AzioneModifica(
+            child: IconButton(
+              tooltip: 'Apri una segnalazione da $nome',
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.flag_outlined, size: 16),
+              onPressed: widget.segnala,
+            ),
+          ),
           if (widget.togli != null)
             IconButton(tooltip: 'Togli $nome', icon: const Icon(Icons.close, size: 16), onPressed: widget.togli),
         ]),

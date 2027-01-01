@@ -759,10 +759,10 @@ Riepilogo economico dei contratti, documenti dai file XPWE di PriMus, certificat
 
 ### BIM
 
-Modelli IFC delle sedi nel browser: visualizzatore 3D con le classi da accendere e spegnere, ricerche e quantità, spazio carta, tavole e stampa massiva in PDF, interferenze con le matrici, IDS, codici di locali e asset, rilievi con nuvole di punti, approvazioni, segnalazioni BCF, giornale dei lavori, scambio con ACDat esterni, ontologia dell'ente.
+Modelli IFC delle sedi nel browser: visualizzatore 3D con le classi da accendere e spegnere, ricerche e quantità, spazio carta, tavole e stampa massiva in PDF, interferenze con le matrici, IDS, codici di locali e asset, rilievi con nuvole di punti, approvazioni, segnalazioni BCF, giornale dei lavori, simulazione 4D e 5D, gestione informativa, consegna as built, scambio con ACDat esterni, ontologia dell'ente.
 
 - Guida: https://aura.statocritico.it/guida/bim.html
-- Schede (9): Sedi, Modelli, Visualizzatore, Esplora, Tavole, Verifica progetto, Cantiere e BCF, ACDat, Configurazione
+- Schede (11): Sedi, Modelli, Visualizzatore, Esplora, Tavole, Verifica progetto, Cantiere e BCF, Gestione informativa, Consegna as built, ACDat, Configurazione
 
 #### BIM → Sedi
 
@@ -775,7 +775,7 @@ Modelli IFC delle sedi nel browser: visualizzatore 3D con le classi da accendere
 
 - A cosa serve: I modelli IFC della sede con le versioni, la cronologia, le approvazioni e i rilievi con nuvole di punti.
 - Permesso: `bim.modelli`
-- Comandi: Nuovo modello · Dal computer / Prendi dall'archivio · Apri insieme · Apri · IFC · FRAG · Riconverti · Nuova versione · Confronta con la… · Che cosa è cambiato · Storia di un elemento · Manda in verifica / Approva / Respingi · Toccano a me · Nuovo rilievo · Apri nel visualizzatore · Limiti
+- Comandi: Nuovo modello · Dal computer / Prendi dall'archivio · Apri insieme · Apri · IFC · FRAG · Riconverti · Nuova versione · Confronta con la… · Che cosa è cambiato · Storia di un elemento · Manda in verifica / Approva / Respingi · Toccano a me · Nuovo rilievo · Apri nel visualizzatore · Limiti · Correggi in Excel
 - Guida: https://aura.statocritico.it/guida/bim.html#modelli
 - Sotto-schede:
   - **Modelli**: Caricamento degli IFC, disciplina, fase, versioni e conversione. → https://aura.statocritico.it/guida/bim.html#modelli-elenco
@@ -784,6 +784,8 @@ Modelli IFC delle sedi nel browser: visualizzatore 3D con le classi da accendere
   - **Cronologia**: Tutte le versioni con note, elementi aggiunti, modificati e tolti; storia di un elemento. → https://aura.statocritico.it/guida/bim.html#modelli-cronologia
   - **Approvazioni**: Verifica e approvazione delle versioni, con il registro dei passaggi. Non è una firma digitale. → https://aura.statocritico.it/guida/bim.html#modelli-approvazioni
   - **Rilievi**: Nuvole di punti LAS, LAZ, PLY ed E57 da vedere sopra il modello. → https://aura.statocritico.it/guida/bim.html#modelli-rilievi
+  - **Correzioni**: I dati di un modello corretti in Excel. → https://aura.statocritico.it/guida/bim.html#modelli-correzioni
+  - **Piante DXF**: Piante da vedere sotto il modello. → https://aura.statocritico.it/guida/bim.html#modelli-piante-dxf
 
 #### BIM → Visualizzatore
 
@@ -800,6 +802,7 @@ Modelli IFC delle sedi nel browser: visualizzatore 3D con le classi da accendere
   - **Rilievi**: Nuvole di punti sopra il modello: colori, misure, allineamento. → https://aura.statocritico.it/guida/bim.html#visualizzatore-rilievi
   - **Guide**: Dieci percorsi che indicano i comandi veri, uno alla volta. → https://aura.statocritico.it/guida/bim.html#visualizzatore-guide
   - **Piante e tavole**: Piante e prospetti in scala con quote, in DXF, PDF e immagine. → https://aura.statocritico.it/guida/bim.html#visualizzatore-tavole
+  - **Simulazione**: Il cantiere giorno per giorno, con gli importi. → https://aura.statocritico.it/guida/bim.html#visualizzatore-simulazione
 
 #### BIM → Esplora
 
@@ -837,6 +840,7 @@ Modelli IFC delle sedi nel browser: visualizzatore 3D con le classi da accendere
   - **IDS**: Archivio degli IDS dell'ente, eseguiti dal server; una specifica non valutabile risulta «non eseguita». → https://aura.statocritico.it/guida/bim.html#verifica-ids
   - **Codici**: Codici di locali e asset nei modelli: formati, controllo, confronto con il gestionale, ricerca. → https://aura.statocritico.it/guida/bim.html#verifica-codici
   - **Automazioni**: Controlli che partono da soli a ogni versione nuova, con registro e avvisi. → https://aura.statocritico.it/guida/bim.html#verifica-automazioni
+  - **Qualità**: I problemi di ogni modello e i controlli mai fatti. → https://aura.statocritico.it/guida/bim.html#verifica-qualita
 
 #### BIM → Cantiere e BCF
 
@@ -847,6 +851,28 @@ Modelli IFC delle sedi nel browser: visualizzatore 3D con le classi da accendere
 - Sotto-schede:
   - **Segnalazioni**: Elenco o bacheca per stato, assegnazione con avviso per e-mail, documenti, storico, commenti e viste del modello; BCF 2.1 e 3.0. → https://aura.statocritico.it/guida/bim.html#cantiere-segnalazioni
   - **Giornale dei lavori**: Una pagina al giorno per contratto; chiusa non si cambia, si aggiunge una rettifica. → https://aura.statocritico.it/guida/bim.html#cantiere-giornale
+
+#### BIM → Gestione informativa
+
+- A cosa serve: Obbligo del BIM, capitolato informativo, offerte dei concorrenti, piano dell'affidatario e consegne dei modelli.
+- Permesso: `bim.informativa`
+- Comandi: Nuovo intervento · Prepara la bozza · Aggiungi un'offerta · Carica il piano · Aggiungi una consegna
+- Guida: https://aura.statocritico.it/guida/bim.html#informativa
+- Sotto-schede:
+  - **Obbligo e adempimenti**: Se il BIM è obbligatorio e che cosa fare. → https://aura.statocritico.it/guida/bim.html#informativa-obbligo
+  - **Capitolato**: Capitolato informativo, livelli e IDS. → https://aura.statocritico.it/guida/bim.html#informativa-capitolato
+  - **Offerte**: Risposte dei concorrenti affiancate. → https://aura.statocritico.it/guida/bim.html#informativa-offerte
+  - **Piano e consegne**: Piano di gestione informativa e scadenze. → https://aura.statocritico.it/guida/bim.html#informativa-piano
+
+#### BIM → Consegna as built
+
+- A cosa serve: Dai modelli di fine lavori agli elenchi e ai documenti per il gestionale tecnico.
+- Permesso: `bim.consegna`
+- Comandi: Nuova consegna · Controlla ed estrai · Scarica · Consegna al gestore
+- Guida: https://aura.statocritico.it/guida/bim.html#consegna
+- Sotto-schede:
+  - **Consegne**: Controlli, documenti e pacchetto. → https://aura.statocritico.it/guida/bim.html#consegna-consegne
+  - **Colonne e documenti**: Come si leggono gli asset e che cosa si aspetta. → https://aura.statocritico.it/guida/bim.html#consegna-colonne
 
 #### BIM → ACDat
 
@@ -2067,7 +2093,7 @@ non le avvia mai da sola. https://aura.statocritico.it/assistente-ai.html#chat-a
 
 ### Procedure guidate e macro
 
-Pulsante **Procedure**, fra «Guida» e «Chat AI», in ogni voce: 1108 lavori già pronti. AURA esegue i passi con i permessi dell'utente, apre le
+Pulsante **Procedure**, fra «Guida» e «Chat AI», in ogni voce: 1135 lavori già pronti. AURA esegue i passi con i permessi dell'utente, apre le
 pagine e si ferma per chiedere un dato, una scelta o un file. Prima di eliminare, inviare, pubblicare o sostituire in blocco c'è sempre una
 conferma; firme, approvazioni, password e permessi si fanno a mano («Tocca a te», poi «Fatto»). Chiuso il browser si riprende da «In sospeso».
 In **Strumenti → Macro** (permesso `strumenti.macro`) si leggono, si
@@ -2084,7 +2110,7 @@ Quante per voce, con qualche titolo:
 - **Atti** (60): Che cosa ho in sospeso negli Atti; Scrivi un atto nuovo, guidato; Completa un atto: solo quello che manca; Quali atti sono da finire e che cosa manca; Trova una frase in tutti i documenti; Controlla un atto già scritto → https://aura.statocritico.it/procedure.html#voce-atti
 - **Procedimento** (75): Crea un quadro economico da Excel; Collega un quadro al contratto; Completa i ruoli di un contratto di lavori; Quali contratti di lavori hanno ruoli scoperti; Che cosa manca a un contratto; A che punto sono tutti i contratti → https://aura.statocritico.it/procedure.html#voce-procedimento
 - **Contabilità** (75): Che cosa c'è da fare in Contabilità; Carica le fatture e sistema quelle dubbie; Abbina le fatture senza contratto; Quali fatture sono da pagare e quando; Carica un computo o una contabilità di PriMus; Registra un SAL dal file di contabilità → https://aura.statocritico.it/procedure.html#voce-contabilita
-- **BIM** (94): Prendi le novità dagli ACDat; Apri una segnalazione e assegnala; Importa le segnalazioni da un file BCF; Sollecita le segnalazioni scadute; Compila la pagina di oggi del giornale dei lavori; Prepara il BIM per il primo uso → https://aura.statocritico.it/procedure.html#voce-bim
+- **BIM** (121): Prendi le novità dagli ACDat; Apri una segnalazione e assegnala; Importa le segnalazioni da un file BCF; Sollecita le segnalazioni scadute; Compila la pagina di oggi del giornale dei lavori; Prepara il BIM per il primo uso → https://aura.statocritico.it/procedure.html#voce-bim
 - **Affitti** (68): Che cosa fare questa settimana negli affitti; Prepara gli affitti la prima volta; Crea documenti già compilati per più contratti o aste; Registra un contratto di locazione; Crea le rate dell'anno; Registra incassi e pagamenti delle rate → https://aura.statocritico.it/procedure.html#voce-affitti
 - **Manutenzione** (229): Che cosa scade in tutta la Manutenzione; Trova un impianto per matricola, codice o descrizione; Prepara le cartelle dei documenti; Registra lo stesso impianto in più padiglioni o sedi; Segna impianti fermi, dismessi o di nuovo in esercizio; Sedi con scadenze passate o dati mancanti → https://aura.statocritico.it/procedure.html#voce-manutenzione
 - **Prev. incendi** (79): Che cosa è urgente nella prevenzione incendi; Prepara Prev. incendi la prima volta; Importa la strategia da Excel; Aggiorna una tabella della prevenzione incendi da un foglio; Riepilogo antincendio di una sede; Completa i dati antincendio di una sede → https://aura.statocritico.it/procedure.html#voce-prevenzione_incendi
@@ -2540,7 +2566,7 @@ Ricerca nel sito: il pulsante con la lente in alto in ogni pagina.
 Questo file è **generato** dal generatore del sito (`sito/_build/genera.py` con `sito/_build/genera_agenti.py`,
 nel repository https://github.com/StatoCritico/AURA) a ogni rigenerazione del sito, dalle stesse fonti delle pagine:
 
-- `sito/_build/dati/menu.json`: 16 voci, 146 schede, 236 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
+- `sito/_build/dati/menu.json`: 16 voci, 148 schede, 246 sotto-schede, 9 voci del menu utente (ricavate da `frontend/src/lib/stato/voci_menu.dart` e dalle pagine dell'interfaccia);
 - le 45 pagine del sito generate da `sito/_build/pagine/**` (titoli, descrizioni, ancore);
 - i testi fissi in `sito/_build/pagine/agenti/*.md` (identità, regole di dominio, assistente, installazione, limiti, glossario, regole per rispondere), scritti dalle schede tecniche delle funzioni (`sito/_build/dati/funzioni.md`) e dalle pagine del sito;
 - `CHANGELOG.md` (codice di AURA): data delle ultime novità;

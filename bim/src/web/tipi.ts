@@ -166,6 +166,8 @@ export interface DatiVista {
   lente_dati?: { titolo: string; dati: DatiLente } | null;
   /** rilievi accesi (nuvole di punti) */
   nuvole?: string[];
+  /** piante DXF accese */
+  piante?: string[];
   /** dintorni della sede; manca nelle viste salvate prima del 26/12/2026 */
   contesto?: DatiContesto;
 }
@@ -344,6 +346,8 @@ export type MessaggioIn =
   | { tipo: "stampa"; tavole: string[]; opzioni?: OpzioniStampa }
   | { tipo: "genera"; richiesta: RichiestaGenera }
   | { tipo: "annulla" }
+  /** piante DXF da accendere (pannelli/piante_dxf.ts); le altre si spengono */
+  | { tipo: "piante"; piante: string[] }
   | { tipo: "stato?" }
   | { tipo: "viewpoint?" };
 
@@ -355,6 +359,8 @@ export type MessaggioOut =
   | { tipo: "selezione"; elementi: ElementoScelto[] }
   | { tipo: "stato"; dati: DatiVista }
   | { tipo: "viewpoint"; bcf: ViewpointBcf; immagine: string }
+  /** da «Esplora»: gli elementi trovati si vogliono correggere in Excel; la finestra la apre l'app */
+  | { tipo: "correggi"; ricerca: { versioni: string[]; filtri: RichiestaEsplora["filtri"]; modo?: RichiestaEsplora["modo"]; totale: number } }
   | { tipo: "verifica_avviata"; verifiche: string[] }
   /** una tavola dello spazio carta è stata cambiata (salvata: false) o salvata */
   | { tipo: "tavola"; id: string; salvata: boolean }

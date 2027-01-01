@@ -261,6 +261,32 @@ class BimApi(unittest.TestCase):
             for voce in set(prima):
                 self._sql(f"UPDATE gruppo_voci SET permesso = 'mostra' WHERE voce = '{voce}' AND {visitatori}")
 
+    def test_modelli_sulla_mappa(self):
+        """`modelli_bim` in /patrimonio/mappa/sedi solo a chi vede il BIM; mai i modelli di un altro ente o eliminati."""
+        c, l = self._client(), self._client("lettore")
+        mappa = "/api/v1/patrimonio/mappa/sedi?anche_senza_posizione=1"
+
+        def quanti(chi):
+            return {s["id"]: s.get("modelli_bim") for s in self._ok(chi.get(mappa, base_url=ENTE))["sedi"]}
+
+        visitatori = "gruppo_id IN (SELECT id FROM gruppi WHERE codice = 'VISITATORI')"
+        prima = self._sql(f"SELECT voce FROM gruppo_voci WHERE permesso = 'mostra' AND voce LIKE 'bim%' AND {visitatori}")
+        self._sql(f"UPDATE gruppo_voci SET permesso = 'mostra' WHERE voce LIKE 'patrimonio%' AND {visitatori}")
+        base = quanti(c)[self.sede["id"]]
+        self.assertIsNotNone(base)
+        m = self._ok(c.post(B + "/modelli", base_url=ENTE, json={"titolo": "Sulla mappa", "sede_id": self.sede["id"]}), 201)
+        self._ok(self._client(base=ALTRO).post(B + "/modelli", base_url=ALTRO, json={"titolo": "Di altri"}), 201)
+        self.assertEqual((quanti(c)[self.sede["id"]], quanti(l)[self.sede["id"]]), (base + 1, base + 1))
+        self._sql(f"UPDATE gruppo_voci SET permesso = 'inattivo' WHERE voce LIKE 'bim%' AND {visitatori}")
+        try:
+            testo = l.get(mappa, base_url=ENTE).get_data(as_text=True)
+            self.assertNotIn("modelli_bim", testo)
+        finally:
+            for voce in set(prima):
+                self._sql(f"UPDATE gruppo_voci SET permesso = 'mostra' WHERE voce = '{voce}' AND {visitatori}")
+        self.assertEqual(c.delete(f"{B}/modelli/{m['id']}", base_url=ENTE).status_code, 204)
+        self.assertEqual(quanti(c)[self.sede["id"]], base)
+
     def test_modelli_versioni_e_file(self):
         c = self._client()
         self._no(c.post(B + "/modelli", base_url=ENTE, json={"titolo": "X", "sede_id": 999999}), 422, "Sede")
@@ -515,6 +541,54 @@ class BimApi(unittest.TestCase):
         self._no(c.get(p, base_url=ENTE), 404)
 
     # --- giornale ------------------------------------------------------------------------------------------------
+
+    def test_segnalazione_dal_giornale(self):
+        """Funzione 19: la proposta compilata, il legame fuori dalla pagina chiusa, le foto, la stampa solo a richiesta."""
+        c, l, altro = self._client(), self._client("lettore"), self._client(base=ALTRO)
+        g = B + "/giornale"
+        p = self._ok(c.post(g, base_url=ENTE, json={
+            "contratto_id": self.contratto[1], "sede_id": self.sede["id"], "data": "2025-11-04", "compilato_da": "Direttore di prova", "ruolo_compilatore": "direttore_lavori",
+            "lavorazioni": [{"testo": "Posa delle canaline"}, {"testo": "Parete con fessura passante\nda controllare", "luogo": "Piano 1, locale 12",
+                                                                 "elementi": [{"guid": "0" * 22, "versione": "non-c-e-piu"}]}],
+            "disposizioni": "Rifare il giunto entro venerdì"}), 201)
+        self.assertEqual(p["segnalazioni"], [])
+        f = self._ok(c.post(f"{g}/{p['id']}/allegati", base_url=ENTE, data={"file": (io.BytesIO(b"\xff\xd8foto"), "crepa.jpg")}), 201)
+        k = self._ok(c.post(f"{g}/{p['id']}/chiudi", base_url=ENTE))
+        prop = self._ok(c.get(f"{g}/{p['id']}/segnalazioni/proposta?parte=lavorazioni&riga=1", base_url=ENTE))
+        self.assertEqual((prop["titolo"], prop["contratto_id"], prop["sede"]["id"], prop["versioni"]), ("Parete con fessura passante", self.contratto[1], self.sede["id"], []))
+        self.assertIn("Dove: Piano 1, locale 12", prop["descrizione"])
+        self.assertIn(f"pagina n. {p['progressivo']} del 04/11/2025", prop["descrizione"])
+        self.assertEqual([(x["id"], x["scelta"]) for x in prop["foto"]], [(f["id"], True)])
+        for parte, testo in (("lavorazioni&riga=7", "non è più nella pagina"), ("osservazioni", "vuoto"), ("boh", "sconosciuta"), ("allegato&allegato_id=x", "allegato")):
+            self._no(c.get(f"{g}/{p['id']}/segnalazioni/proposta?parte={parte}", base_url=ENTE), 422, testo)
+        self._no(l.get(f"{g}/{p['id']}/segnalazioni/proposta?parte=disposizioni", base_url=ENTE), 403)
+        self._no(altro.get(f"{g}/{p['id']}/segnalazioni/proposta?parte=disposizioni", base_url=ALTRO), 404)
+
+        corpo = {"parte": "lavorazioni", "riga": 1, "titolo": prop["titolo"], "descrizione": prop["descrizione"], "assegnato_a": "Impresa di prova",
+                 "scadenza": "2025-11-10", "foto": [f["id"]], "contratto_id": self.contratto[0], "sede_id": None}  # contratto e sede: quelli della pagina
+        s = self._ok(c.post(f"{g}/{p['id']}/segnalazioni", base_url=ENTE, json=corpo), 201)
+        self.assertEqual((s["origine"], s["contratto_id"], s["sede_id"], s["scadenza"]), ("giornale", self.contratto[1], self.sede["id"], "2025-11-10"))
+        self.assertEqual((s["giornale"]["pagina_id"], s["giornale"]["data"], s["giornale"]["contratto"]["id"]), (p["id"], "2025-11-04", self.contratto[1]))
+        self.assertEqual([d["nome"] for d in s["documenti"]], ["crepa.jpg"])
+        self.assertEqual(c.get(f"{B}/segnalazioni/{s['id']}/documenti/{s['documenti'][0]['id']}", base_url=ENTE).data, b"\xff\xd8foto")
+        self._no(c.post(f"{g}/{p['id']}/segnalazioni", base_url=ENTE, json={**corpo, "foto": ["x"]}), 422, "foto")
+        self._no(l.post(f"{g}/{p['id']}/segnalazioni", base_url=ENTE, json=corpo), 403)
+        self._no(altro.post(f"{g}/{p['id']}/segnalazioni", base_url=ALTRO, json=corpo), 404)
+
+        letta = self._ok(l.get(f"{g}/{p['id']}", base_url=ENTE))  # chi vede il giornale vede le segnalazioni
+        self.assertEqual([(x["numero"], x["stato"], x["parte"], x["riga"]) for x in letta["segnalazioni"]], [(s["numero"], "Aperta", "lavorazioni", 1)])
+        self.assertEqual((letta["integra"], letta["impronta"], letta["aggiornato_il"]), (True, k["impronta"], k["aggiornato_il"]))
+        self._ok(c.patch(f"{B}/segnalazioni/{s['id']}", base_url=ENTE, json={"stato": "Risolta"}))
+        esporta = f"{g}/esporta?contratto_id={self.contratto[1]}&dal=2025-11-04&al=2025-11-04"
+        self.assertEqual(c.get(esporta, base_url=ENTE).status_code, 200)
+        self.assertNotIn("Segnalazioni aperte da questa pagina", self.documenti.html)
+        self.assertEqual(c.get(esporta + "&segnalazioni=1", base_url=ENTE).status_code, 200)
+        self.assertIn("Segnalazioni aperte da questa pagina", self.documenti.html)
+        self.assertIn("Risolta", self.documenti.html)
+        self.assertEqual(c.delete(f"{B}/segnalazioni/{s['id']}", base_url=ENTE).status_code, 204)
+        self.assertEqual(self._ok(c.get(f"{g}/{p['id']}", base_url=ENTE))["segnalazioni"], [])
+        # una segnalazione che non viene dal giornale non ha un giorno di origine
+        self.assertIsNone(self._ok(c.post(B + "/segnalazioni", base_url=ENTE, json={"titolo": "A mano"}), 201)["giornale"])
 
     def test_giornale(self):
         c, (contratto, altro) = self._client(), self.contratto

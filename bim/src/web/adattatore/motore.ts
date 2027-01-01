@@ -244,6 +244,29 @@ export class Motore implements Disegno {
     return { versione: c.fragments.modelId, id: c.localId, punto: c.point, normale: c.normal ?? null };
   }
 
+  /** Il punto del modello sotto il puntatore, agganciato a vertici e spigoli vicini (rilievi e piante DXF). */
+  async aggancia(x: number, y: number): Promise<THREE.Vector3 | null> {
+    const r = this.contenitore.getBoundingClientRect();
+    const raggi = this.componenti.get(OBC.Raycasters).get(this.mondo);
+    const cam = this.mondo.camera.three;
+    // Si toccano quasi sempre gli angoli: se si cade appena fuori dalla sagoma, o l'aggancio porta lontano, si prova
+    // tutt'intorno e si tiene il punto che a video resta più vicino al tocco.
+    let scelto: THREE.Vector3 | null = null;
+    let meglio = Infinity;
+    for (const [dx, dy] of [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5], [4, 4], [-4, 4], [4, -4], [-4, -4]]) {
+      const c = await raggi.castRay({
+        position: new THREE.Vector2(((x + dx - r.left) / r.width) * 2 - 1, -((y + dy - r.top) / r.height) * 2 + 1), items: [],
+        snappingClasses: [FRAGS.SnappingClass.POINT, FRAGS.SnappingClass.LINE, FRAGS.SnappingClass.FACE],
+      });
+      if (!c) continue;
+      const q = c.point.clone().project(cam);
+      const d = Math.hypot(((q.x + 1) / 2) * r.width - (x - r.left), ((1 - q.y) / 2) * r.height - (y - r.top));
+      if (d < meglio) [scelto, meglio] = [c.point.clone(), d];
+      if (d < 3) break;
+    }
+    return scelto;
+  }
+
   // ---- ingombri e camera -----------------------------------------------------------------------
   async riquadro(elementi?: IdPerModello): Promise<THREE.Box3> {
     const b = new THREE.Box3();

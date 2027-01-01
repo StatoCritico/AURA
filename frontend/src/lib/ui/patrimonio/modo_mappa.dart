@@ -2,6 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'vista_mappa.dart';
 
+/// Segno delle sedi con modelli BIM (COLORE_BIM di web/mappa3d/aura_mappa.js).
+const coloreBim = Color(0xFF6A1B9A);
+
+/// I modelli BIM della sede; 0 se non ne ha o se chi guarda non vede il BIM (l'API non manda il dato).
+int modelliBimDi(Map<String, dynamic> s) => (s['modelli_bim'] as num?)?.toInt() ?? 0;
+
 /// Viste della mappa, come in EuGEnio: 2D, 3D (edifici estrusi degli archivi di EuGEnio) e Modello
 /// (18/12/2026: da vicino gli edifici disegnati con three.js come nei «Modelli 3D» di EuGEnio, con i tetti a falde
 /// stimati e le finestre ipotetiche a 1/8 della superficie in pianta per piano; web/mappa3d/aura_modello.js). La vista «3D Tiles» di Google

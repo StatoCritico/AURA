@@ -12,6 +12,7 @@ import 'approvazioni.dart';
 import 'archivio.dart';
 import 'caricamento.dart';
 import 'comuni_bim.dart';
+import 'correzioni.dart';
 import 'file_grande.dart';
 import 'modulo_modello.dart';
 import 'nota_versione.dart';
@@ -427,6 +428,19 @@ class _ModelliBimState extends State<ModelliBim> {
                   icon: const Icon(Icons.download_outlined, size: 18),
                   label: const Text('FRAG'),
                 ),
+              ),
+            ),
+          // solo l'ultima versione: da una vecchia si perderebbero le modifiche venute dopo
+          if (v['stato'] == 'pronto' && '${versioniDi(m).firstWhere((x) => x['stato'] != 'errore', orElse: () => v)['id']}' == id)
+            AzioneModifica(
+              child: TextButton.icon(
+                key: ValueKey('bim-correggi-$id'),
+                onPressed: () async {
+                  await correggiModello(context, [aperto(m, v)]);
+                  if (mounted) _carica();
+                },
+                icon: const Icon(Icons.edit_note, size: 18),
+                label: const Text('Correggi in Excel'),
               ),
             ),
           if (v['stato'] == 'errore' || v['stato'] == 'pronto')

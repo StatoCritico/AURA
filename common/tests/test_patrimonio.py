@@ -106,7 +106,7 @@ class Mappa(unittest.TestCase):
         self.assertIn("m.getZoom() < ZOOM_SOVRACOMUNALE ? visibili().filter((s) => livelloCategoria(s) === 1)", codice)
         self.assertNotIn("pitchWithRotate: false", codice)  # in 3D Ctrl/tasto destro inclinano anche
         # nomi dei comuni, sedi ed etichette tornano sopra i confini (C.alza)
-        self.assertIn('for (const id of ["comuni-nomi-grandi", "comuni-nomi-piccoli", "sedi", "sedi-etichette"]) m.moveLayer(id)', codice)
+        self.assertIn('for (const id of ["comuni-nomi-grandi", "comuni-nomi-piccoli", "sedi", "sedi-bim", "sedi-etichette"]) m.moveLayer(id)', codice)
         # etichette con le glifi servite dalla pagina (CSP: nessun font esterno), nomi dei comuni e licenza dei caratteri
         self.assertIn("glyphs/{fontstack}/{range}.pbf", codice)
         for font in ("NotoSansRegular", "NotoSansMedium"):

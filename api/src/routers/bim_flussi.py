@@ -4,7 +4,7 @@ avvisi delle segnalazioni, revisione e approvazione di versioni e serie di tavol
 - `GET /cronologia?sede_id=&modello_id=&persona=&dal=&al=` · `POST /cronologia/confronti` {versione_id} · `GET /cronologia/confronti/<id>`
 - `PATCH /versioni/<id>/nota` {nota} · `GET /elementi/<guid>/storia?versione=|modello_id=&prima_di=`
 - `POST /segnalazioni/<id>/commenti/<commento>/email` {destinatari?, conferma?}: un proprio commento per e-mail
-- `GET /utenti?q=&per=segnalazioni|versione|serie`
+- `GET /utenti?q=&per=segnalazioni|versione|serie|piano`
 - `GET /segnalazioni/<id>/archivio?cartella=` (solo cartelle della sede e del contratto) · `POST /segnalazioni/<id>/documenti` {percorso} o file (campo `file`) ·
   `GET|DELETE /segnalazioni/<id>/documenti/<documento>`
 - `GET|PUT /avvisi/preferenze` {attivi}
@@ -18,6 +18,7 @@ from __future__ import annotations
 import asyncio
 import re
 import uuid
+from collections.abc import Callable
 from datetime import date, datetime, time, timedelta
 from http import HTTPStatus
 from pathlib import Path, PurePosixPath
@@ -236,18 +237,18 @@ async def storia_elemento(guid: str):
 
 # --- persone ---------------------------------------------------------------------------------------------------
 
-_persone = richiede_voce("bim", "usa", scheda=lambda _k: ("bim.cantiere", "bim.modelli", "bim.tavole"))
+_persone = richiede_voce("bim", "usa", scheda=lambda _k: ("bim.cantiere", "bim.modelli", "bim.tavole", "bim.informativa"))
 
 
 @bp.get("/utenti")
 @_persone
 async def utenti():
     """?q=: utenti attivi dell'ente per nome, nome utente o ufficio (al massimo 20). `accesso`: vede la scheda che gli serve;
-    con per=versione|serie solo chi può verificare e approvare («Usa»)."""
+    con per=versione|serie|piano solo chi può verificare e approvare («Usa»)."""
     per = request.args.get("per") or "segnalazioni"
     scheda = {"segnalazioni": "cantiere", **F.SCHEDE}.get(per)
     if scheda is None:
-        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "per: segnalazioni, versione o serie")
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "per: segnalazioni, versione, serie o piano")
     q = select(User).where(User.ente_id == ente_id(), User.attivo.is_(True))
     for parola in (request.args.get("q") or "").split()[:6]:
         p = "%" + re.sub(r"([%_\\])", r"\\\1", parola) + "%"
@@ -313,9 +314,10 @@ async def commento_email(id_: str, commento_id: str):
 # --- documenti delle segnalazioni ------------------------------------------------------------------------------
 
 
-async def _cartelle_ammesse(s: BimSegnalazione) -> list[dict[str, str]]:
+async def _cartelle_ammesse(s: BimSegnalazione, visibile: Callable[[str], bool] = lambda _id: True) -> list[dict[str, str]]:
     """Dove si possono prendere i documenti (30/12/2026): la cartella del contratto della segnalazione, quelle dei contratti dei modelli
-    BIM della sua sede e la cartella della sede fra le visure. {nome, percorso}: solo quelle che ci sono, mai la radice."""
+    BIM della sua sede e la cartella della sede fra le visure. {nome, percorso}: solo quelle che ci sono, mai la radice. [visibile]: quali
+    contratti si possono proporre."""
     radice = percorsi.radice().resolve()
     contratti = {s.contratto_id} if s.contratto_id else set()
     sede = None
@@ -323,6 +325,7 @@ async def _cartelle_ammesse(s: BimSegnalazione) -> list[dict[str, str]]:
         contratti |= set((await db().scalars(select(BimModello.contratto_id).where(
             BimModello.ente_id == ente_id(), BimModello.sede_id == s.sede_id, BimModello.eliminato_il.is_(None), BimModello.contratto_id.is_not(None)))).all())  # fmt: skip
         sede = (await B._righe(Sede, {s.sede_id})).get(s.sede_id)
+    contratti = {c for c in contratti if visibile(str(c))}
     base = await percorsi.percorso_ente(db(), ente_id(), "contratti")
     visure = await percorsi.percorso_ente(db(), ente_id(), CV.CHIAVE)
     righe = await B._righe(Contratto, contratti)
@@ -505,7 +508,7 @@ async def salva_preferenze():
 
 
 def _per_tipo(livello: str):
-    """La scheda dipende dal tipo di oggetto: Modelli per le versioni, Tavole per le serie."""
+    """La scheda dipende dal tipo di oggetto: Modelli per le versioni, Tavole per le serie, Gestione informativa per i piani."""
     return richiede_voce("bim", livello, scheda=lambda k: F.SCHEDE.get(k.get("tipo") or request.args.get("oggetto_tipo") or "versione", "modelli"))
 
 
@@ -622,6 +625,10 @@ async def leggi_approvazione(tipo: str, id_: str):
 async def passaggio(tipo: str, id_: str):
     dati = corpo(PassaggioIn)
     o = await _oggetto(tipo, id_)
+    if tipo == "piano" and dati.azione not in ("verificata", "approva", "respingi"):  # gli altri passaggi: solo sui contratti visibili
+        from routers.bim_informativa import _informativa
+
+        await _informativa(o.gruppo, scrivi=True)
     scelti: dict[str, User | None] = {"verifica": None, "approva": None}
     if dati.azione == "manda":
         for ruolo, scelto in (("verifica", dati.verifica_id), ("approva", dati.approva_id)):

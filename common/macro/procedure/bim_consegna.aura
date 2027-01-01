@@ -1,0 +1,252 @@
+# BIM → Consegna as built: dai modelli di fine lavori ai file per il gestionale tecnico.
+
+# Sceglie una consegna → la consegna intera. [stato]: solo quelle in quello stato (nullo: tutte).
+procedura bim.consegna.comune.scegli
+titolo "Scegli la consegna"
+parametri stato
+
+se vuoto(stato)
+  esegui bim_consegna.registro come r
+altrimenti
+  esegui bim_consegna.registro parametri {stato: stato} come r
+fine
+se vuoto(r.consegne)
+  fallisci "Non c'è nessuna consegna da scegliere: creane una con «Prepara una consegna as built»."
+fine
+scegli x "Consegna" da r.consegne etichetta "{{voce.titolo}} – sede {{voce.sede.codice}} ({{voce.stato_nome}})" obbligatorio predefinito primo(r.consegne)
+esegui bim_consegna.leggi percorso {id_: x.id} come c
+restituisci c
+
+
+procedura bim.consegna.prepara
+titolo "Prepara una consegna as built"
+descrizione "Sceglie sede, contratto e modelli di fine lavori, li controlla, ne legge locali e asset e mostra che cosa manca."
+pagine "bim.consegna#Consegne", bim.consegna
+permesso usa
+durata 5
+
+esegui bim.sedi parametri {con_modelli: 1} come sedi
+se vuoto(sedi)
+  termina "Nessuna sede ha ancora un modello: caricane uno in BIM → Modelli."
+fine
+scegli sede "Sede" da sedi etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio
+esegui bim_consegna.modelli_as_built parametri {sede_id: sede.id} come m
+se vuoto(m.modelli)
+  apri "bim.modelli#Modelli"
+  termina "{{sede.codice}} non ha modelli «As built» pronti. Carica gli IFC di fine lavori, o cambia la fase di quelli che ci sono, poi riprova."
+fine
+imposta pronti = []
+per ogni x in m.modelli
+  imposta v = primo(x.versioni)
+  imposta pronti = pronti + [{id: v.id, titolo: "{{x.titolo}} (v{{v.numero}})"}]
+fine
+scegli versioni "Modelli da consegnare" da pronti valore "id" etichetta "{{voce.titolo}}" multiplo obbligatorio predefinito pronti aiuto "Di ogni modello l'ultima versione"
+esegui patrimonio.voci_contratti come contratti
+scegli contratto "Contratto dei lavori" da contratti.voci obbligatorio
+chiedi titolo testo "Titolo" obbligatorio massimo 255 predefinito "Consegna as built {{sede.codice}}"
+conferma "Creo la consegna e leggo {{lunghezza(versioni)}} modelli?"
+esegui bim_consegna.nuova corpo {sede_id: sede.id, contratto_id: numero(contratto.id), titolo: titolo, versioni: versioni} come c
+esegui bim_consegna.controlla percorso {id_: c.id} corpo {versione: c.versione} come c
+apri "bim.consegna#Consegne"
+tabella c.punti_controllo titolo "Controllo preliminare" colonne {"Controllo": "nome", "Esito": "esito", "Che cosa": "sintesi"}
+mostra "Trovati {{c.locali}} locali e {{c.asset}} asset. Apri la consegna dall'elenco per aggiungere i documenti e scaricare i file."
+
+
+procedura bim.consegna.dati_mancanti
+titolo "Che cosa manca a una consegna as built"
+descrizione "Per una consegna dice quali dati mancano a locali e asset, quali documenti e quali controlli: l'elenco da mandare a chi ha fatto i modelli."
+pagine bim.consegna, "bim.consegna#Consegne", "bim.consegna#Colonne e documenti"
+permesso mostra
+durata 2
+
+chiama bim.consegna.comune.scegli con {stato: nullo} come c
+se vuoto(c.riepilogo)
+  termina "Di «{{c.titolo}}» non sono ancora stati letti i modelli: apri la consegna e premi «Controlla ed estrai»."
+fine
+imposta buchi = []
+per ogni t in ["locali", "asset"]
+  imposta parte = c.riepilogo.locali
+  se t = "asset"
+    imposta parte = c.riepilogo.asset
+  fine
+  per ogni x in parte.colonne
+    se x.mancanti > 0
+      imposta buchi = buchi + [{elenco: t, dato: x.titolo, mancanti: x.mancanti, totale: parte.totale, obbligatorio: x.obbligatorio}]
+    fine
+  fine
+fine
+apri "bim.consegna#Consegne"
+se non vuoto(buchi)
+  tabella buchi titolo "Dati che mancano nei modelli" colonne {"Elenco": "elenco", "Dato": "dato", "Righe senza": "mancanti", "Righe": "totale", "Obbligatorio": "obbligatorio"}
+fine
+se non vuoto(c.mancanti)
+  tabella c.mancanti titolo "Documenti che mancano" colonne {"Documento": "documento", "Tipo di asset": "tipo", "Asset senza": "mancanti", "Asset": "asset", "Obbligatorio": "obbligatorio"}
+fine
+imposta altri = []
+per ogni p in c.punti_controllo
+  se p.esito != "ok" e p.chiave != "dati" e p.chiave != "documenti"
+    imposta altri = altri + [p]
+  fine
+fine
+se non vuoto(altri)
+  tabella altri titolo "Altri controlli da vedere" colonne {"Controllo": "nome", "Esito": "esito", "Che cosa": "sintesi"}
+fine
+se vuoto(buchi) e vuoto(c.mancanti) e vuoto(altri)
+  mostra "Non manca niente: la consegna è pronta."
+altrimenti
+  mostra "I dati si completano nei modelli, da chi li ha fatti: poi si carica la nuova versione e si rifà il controllo."
+fine
+
+
+procedura bim.consegna.scarica
+titolo "Scarica i file di una consegna as built"
+descrizione "Prepara l'Excel per il gestionale tecnico, quello secondo la struttura COBie o il pacchetto completo con modelli, documenti e indice."
+pagine "bim.consegna#Consegne", bim.consegna
+permesso usa
+durata 2
+
+chiama bim.consegna.comune.scegli con {stato: nullo} come c
+se vuoto(c.riepilogo)
+  termina "Di «{{c.titolo}}» non sono ancora stati letti i modelli: apri la consegna e premi «Controlla ed estrai»."
+fine
+scegli cosa "Che cosa ti serve" da [{nome: "tutte", etichetta: "Excel per il gestionale, tutte le righe"}, {nome: "nuovi", etichetta: "Excel per il gestionale, solo ciò che là non c'è"}, {nome: "cobie", etichetta: "Excel secondo la struttura COBie"}, {nome: "pacchetto", etichetta: "Pacchetto completo (IFC, elenchi, documenti, indice)"}] valore "nome" obbligatorio predefinito "tutte" aiuto "«Solo ciò che là non c'è» chiede l'elenco del gestionale, caricato in Verifica progetto → Codici"
+se cosa = "cobie"
+  esegui bim_consegna.scarica_cobie percorso {id_: c.id} come documento
+altrimenti se cosa = "pacchetto"
+  esegui bim_consegna.scarica_pacchetto percorso {id_: c.id} come documento
+altrimenti
+  esegui bim_consegna.scarica_excel percorso {id_: c.id} parametri {righe: cosa} come documento
+fine
+scarica documento
+mostra "Pronto. I dati che nel modello non ci sono restano celle vuote."
+
+
+procedura bim.consegna.esito
+titolo "Registra consegna, accettazione o rifiuto"
+descrizione "Segna quando la consegna as built è passata al gestore, e poi se l'ha accettata o respinta e perché."
+pagine "bim.consegna#Consegne", bim.consegna
+permesso usa
+durata 2
+
+chiama bim.consegna.comune.scegli con {stato: nullo} come c
+se vuoto(c.passaggi)
+  termina "«{{c.titolo}}» è di un contratto che non è fra i tuoi: puoi solo leggerla."
+fine
+imposta nomi = {in_preparazione: "Riporta in preparazione", consegnata: "Consegnata al gestore", accettata: "Accettata", respinta: "Respinta"}
+imposta voci = []
+se contiene(c.passaggi, "consegnata")
+  imposta voci = voci + [{stato: "consegnata", nome: nomi.consegnata}]
+fine
+se contiene(c.passaggi, "accettata")
+  imposta voci = voci + [{stato: "accettata", nome: nomi.accettata}, {stato: "respinta", nome: nomi.respinta}]
+fine
+se contiene(c.passaggi, "in_preparazione")
+  imposta voci = voci + [{stato: "in_preparazione", nome: nomi.in_preparazione}]
+fine
+scegli nuovo "Che cosa è successo" da voci etichetta "{{voce.nome}}" obbligatorio
+se nuovo.stato = "consegnata" e vuoto(c.riepilogo)
+  termina "Prima apri la consegna e premi «Controlla ed estrai»."
+fine
+imposta giorno = nullo
+imposta destinatario = nullo
+se nuovo.stato != "in_preparazione"
+  chiedi giorno data "Data" obbligatorio predefinito oggi() massimo oggi()
+fine
+se nuovo.stato = "consegnata"
+  chiedi destinatario testo "A chi" massimo 255 aiuto "Ufficio o ditta che gestisce gli impianti. Facoltativo"
+fine
+se nuovo.stato = "respinta" o nuovo.stato = "in_preparazione"
+  chiedi nota testo_lungo "Perché" obbligatorio
+altrimenti
+  chiedi nota testo_lungo "Nota" aiuto "Facoltativa"
+fine
+imposta aperti = []
+per ogni p in c.punti_controllo
+  se p.esito != "ok"
+    imposta aperti = aperti + [p]
+  fine
+fine
+imposta sicuro = falso
+se nuovo.stato = "consegnata" e non vuoto(aperti)
+  tabella aperti titolo "Punti ancora da vedere" colonne {"Controllo": "nome", "Esito": "esito", "Che cosa": "sintesi"}
+  conferma "Consegno lo stesso? I punti restano scritti nel registro."
+  imposta sicuro = vero
+fine
+esegui bim_consegna.cambia_stato percorso {id_: c.id} corpo {versione: c.versione, stato: nuovo.stato, data: giorno, destinatario: destinatario, nota: nota, confermo_problemi: sicuro} come c
+apri "bim.consegna#Consegne"
+mostra "«{{c.titolo}}»: {{c.stato_nome}}."
+
+
+procedura bim.consegna.colonna
+titolo "Aggiungi una colonna agli elenchi per il gestionale"
+descrizione "Sceglie una proprietà che c'è davvero nei modelli di una sede e la mette in una colonna nuova degli elenchi di locali o asset, per tutto l'ente."
+pagine "bim.consegna#Colonne e documenti", bim.consegna
+permesso usa
+durata 3
+
+esegui bim_consegna.leggi_config come k
+scegli lista "In quale elenco" da [{nome: "asset", etichetta: "Asset"}, {nome: "locali", etichetta: "Locali"}] valore "nome" obbligatorio predefinito "asset"
+esegui bim.sedi parametri {con_modelli: 1} come sedi
+se vuoto(sedi)
+  termina "Nessuna sede ha ancora un modello da cui leggere le proprietà."
+fine
+scegli sede "Sede da cui leggere le proprietà" da sedi etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio
+esegui bim_consegna.modelli_as_built parametri {sede_id: sede.id} come m
+se vuoto(m.modelli)
+  termina "{{sede.codice}} non ha modelli «As built» pronti: scegli un'altra sede."
+fine
+scegli modello "Modello" da m.modelli etichetta "{{voce.titolo}}" obbligatorio predefinito primo(m.modelli)
+esegui bim.campi_versione percorso {id_: primo(modello.versioni).id} come campi
+imposta fonti = []
+per ogni q in campi.quantita
+  imposta fonti = fonti + ["quantita.{{q}}"]
+fine
+scegli insieme "Insieme di proprietà" da chiavi(campi.pset) aiuto "Vuoto: scegli fra le sole quantità"
+se non vuoto(insieme)
+  imposta fonti = []
+  per ogni n in campi.pset[insieme]
+    imposta fonti = fonti + ["pset.{{insieme}}.{{n}}"]
+  fine
+fine
+se vuoto(fonti)
+  termina "Nel modello non ci sono proprietà fra cui scegliere."
+fine
+scegli fonte "Proprietà" da fonti obbligatorio
+chiedi titolo testo "Titolo della colonna" obbligatorio massimo 100
+chiedi campo testo "Sigla della colonna" obbligatorio formato "^[a-z][a-z0-9_]{0,39}$" aiuto "Minuscolo e senza spazi, per esempio potenza_kw"
+chiedi obbligatorio si_no "È obbligatoria?" predefinito falso aiuto "Il controllo dirà quante righe non ce l'hanno"
+imposta config = k.config
+imposta nuova = {campo: campo, titolo: titolo, fonti: [fonte], obbligatorio: obbligatorio, esporta: vero}
+se lista = "asset"
+  imposta config = con(config, {asset: config.asset + [nuova]})
+altrimenti
+  imposta config = con(config, {locali: config.locali + [nuova]})
+fine
+esegui bim_consegna.salva_config corpo {config: config, versione: k.versione}
+apri "bim.consegna#Colonne e documenti"
+mostra "Aggiunta la colonna «{{titolo}}»: si riempie dal prossimo «Controlla ed estrai»."
+
+
+procedura bim.consegna.documento_atteso
+titolo "Aggiungi un documento atteso per gli impianti"
+descrizione "Dice quale documento serve per gli asset (tutti o di alcune classi): il controllo della consegna segnala quelli che non ce l'hanno."
+pagine "bim.consegna#Colonne e documenti", bim.consegna
+permesso usa
+durata 1
+
+esegui bim_consegna.leggi_config come k
+tabella k.config.documenti titolo "Documenti attesi di adesso" colonne {"Documento": "nome", "Obbligatorio": "obbligatorio"}
+chiedi nome testo "Documento" obbligatorio massimo 150 aiuto "Per esempio: libretto di impianto"
+chiedi chiave testo "Sigla" obbligatorio formato "^[a-z][a-z0-9_]{0,39}$" aiuto "Minuscolo e senza spazi, per esempio libretto"
+chiedi classi testo "Per quali classi IFC" aiuto "Separate da virgola, per esempio IfcBoiler, IfcChiller. Vuoto: tutti gli asset"
+chiedi obbligatorio si_no "È obbligatorio?" predefinito vero
+imposta elenco = []
+per ogni c in dividi(se_vuoto(classi, ""), ",")
+  se non vuoto(spazi(c))
+    imposta elenco = elenco + [spazi(c)]
+  fine
+fine
+imposta config = con(k.config, {documenti: k.config.documenti + [{chiave: chiave, nome: nome, classi: elenco, obbligatorio: obbligatorio}]})
+esegui bim_consegna.salva_config corpo {config: config, versione: k.versione}
+apri "bim.consegna#Colonne e documenti"
+mostra "Aggiunto «{{nome}}»: le consegne in preparazione lo chiedono da subito."

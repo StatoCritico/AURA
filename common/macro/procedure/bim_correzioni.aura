@@ -1,0 +1,111 @@
+# BIM → Modelli: correzioni dei dati in Excel (api/src/routers/bim_correzioni.py).
+
+procedura bim.correzioni.codici
+titolo "Correggi in Excel i codici mancanti o errati di un modello"
+descrizione "Cerca nel modello gli elementi con il codice di locale o di asset mancante o sbagliato e ti dà l'Excel da compilare."
+pagine "bim.modelli#Correzioni", "bim.verifica#Codici"
+permesso usa
+durata 5
+
+chiama bim.correzioni.scegli_modello come m
+scegli controlli "Quali problemi" da [{v: "mancante", n: "Codice mancante"}, {v: "formato", n: "Formato errato"}, {v: "doppio", n: "Codice doppio"}, {v: "sede", n: "Sede diversa"}, {v: "piano", n: "Piano diverso"}] valore "v" etichetta "{{voce.n}}" multiplo obbligatorio predefinito ["mancante", "formato"]
+esegui bim_correzioni.da_codici corpo {versione_id: m.versione, controlli: controlli} come c
+chiama bim.correzioni.dai_excel con {id: c.id}
+
+
+procedura bim.correzioni.senza_nome
+titolo "Completa in Excel gli elementi senza nome o senza codice"
+descrizione "Prepara l'Excel con i soli elementi del modello che non hanno il nome o il codice (Tag), da compilare e ricaricare."
+pagine "bim.modelli#Correzioni"
+permesso usa
+durata 5
+
+chiama bim.correzioni.scegli_modello come m
+scegli dato "Che cosa manca" da [{campo: "nome", attributo: "Name", n: "Il nome"}, {campo: "codice", attributo: "Tag", n: "Il codice (Tag)"}] etichetta "{{voce.n}}" obbligatorio
+esegui bim_correzioni.nuova corpo {versione_id: m.versione, filtri: [{campo: dato.campo, op: "manca"}], colonne: [{attributo: dato.attributo}], titolo: "Elementi senza {{minuscolo(dato.n)}}: {{m.nome}}"} come c
+chiama bim.correzioni.dai_excel con {id: c.id}
+
+
+procedura bim.correzioni.ricarica
+titolo "Ricarica l'Excel compilato e crea la versione corretta"
+descrizione "Legge l'Excel compilato, fa vedere che cosa cambia e, dopo la tua conferma, crea la versione nuova del modello."
+pagine "bim.modelli#Correzioni"
+permesso usa
+durata 10
+
+esegui bim_correzioni.elenco come tutte
+imposta aperte = []
+per ogni c in tutte
+  se c.fase in ["da_compilare", "anteprima"] e non c.superata
+    imposta aperte = aperte + [c]
+  fine
+fine
+se vuoto(aperte)
+  termina "Non ci sono correzioni in attesa dell'Excel: cominciane una con «Correggi i dati di un modello»."
+fine
+scegli c "Quale correzione" da aperte etichetta "{{voce.titolo}} – {{voce.elementi}} elementi" obbligatorio
+carica documento "L'Excel compilato" tipi "xlsx, ods" obbligatorio
+esegui bim_correzioni.ricarica percorso {id_: c.id} file {file: documento} come a
+imposta r = a.riepilogo
+mostra "Cambiano {{r.cambiano}} valori di {{r.elementi}} elementi. Celle svuotate: {{r.svuotate}}. Celle che non si applicano: {{r.errori}}. Righe con un GUID sconosciuto: {{r.sconosciuti}}."
+per ogni x in r.avvisi
+  avviso x
+fine
+per ogni esito_ in ["errore", "svuota", "cambia"]
+  esegui bim_correzioni.righe percorso {id_: c.id} parametri {esito: esito_, per_pagina: 200} come righe
+  se non vuoto(righe.righe)
+    imposta nomi = {errore: "Non si applicano", svuota: "Celle svuotate", cambia: "Cambiano (al massimo 200)"}
+    tabella righe.righe titolo nomi[esito_] colonne {"Elemento": "elemento", "Dato": "campo", "Prima": "prima", "Dopo": "dopo", "Nota": "motivo"}
+  fine
+fine
+imposta svuota = falso
+se r.svuotate > 0
+  conferma "Le {{r.svuotate}} celle svuotate cancellano il valore nel modello? Con Annulla resta com'era." come svuota
+fine
+se r.cambiano = 0 e non svuota
+  termina "Non c'è niente da scrivere: il modello non cambia."
+fine
+chiedi nota testo_lungo "Nota della versione" aiuto "Facoltativa: che cosa cambia AURA lo scrive da sé"
+esegui bim_correzioni.conferma percorso {id_: c.id} corpo {revisione: a.revisione, svuota: svuota, nota: nota}
+attendi bim_correzioni.leggi percorso {id_: c.id} come f finche f.fase = "fatta" o f.stato = "errore" ogni 10 massimo 3600
+se f.stato = "errore"
+  fallisci "La versione non è stata creata: {{f.errore}}"
+fine
+mostra "Creata la versione {{f.numero_nuovo}} di {{f.modello}}, con {{f.esito.valori}} valori corretti."
+apri "bim.modelli#Modelli"
+
+
+procedura bim.correzioni.scegli_modello
+titolo "Sceglie un modello pronto"
+
+esegui bim.sedi parametri {con_modelli: 1} come sedi
+se vuoto(sedi)
+  termina "Non ci sono ancora modelli: caricane uno da BIM → Modelli."
+fine
+scegli sede "Sede" da sedi etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio
+esegui bim.elenco_modelli parametri {sede_id: sede.id} come modelli
+imposta pronti = []
+per ogni m in modelli
+  se non vuoto(m.ultima_versione) e m.ultima_versione.stato = "pronto"
+    imposta pronti = pronti + [{versione: m.ultima_versione.id, nome: "{{m.titolo}} (versione {{m.ultima_versione.numero}})"}]
+  fine
+fine
+se vuoto(pronti)
+  termina "I modelli di questa sede non sono ancora pronti."
+fine
+scegli scelto "Modello" da pronti etichetta "{{voce.nome}}" obbligatorio
+restituisci scelto
+
+
+procedura bim.correzioni.dai_excel
+titolo "Aspetta la lettura e dà l'Excel"
+parametri id
+
+attendi bim_correzioni.leggi percorso {id_: id} come c finche c.stato = "pronto" o c.stato = "errore" ogni 5 massimo 1800
+se c.stato = "errore"
+  fallisci "I dati del modello non si sono letti: {{c.errore}}"
+fine
+esegui bim_correzioni.scarica percorso {id_: id} come foglio
+scarica foglio "Correzioni {{c.modello}} v{{c.numero}}"
+apri "bim.modelli#Correzioni"
+mostra "Ci sono {{c.elementi}} elementi. Compila le celle bianche, poi usa la procedura «Ricarica l'Excel compilato» o apri la correzione in questa pagina."

@@ -24,8 +24,10 @@ const statiSegnalazione = <String, String>{
 };
 const prioritaSegnalazione = <String, String>{'Alta': 'Alta', 'Media': 'Media', 'Bassa': 'Bassa'};
 
-/// Il modulo di una segnalazione, nuova ([id] null) o da modificare. true se salvata.
-Future<bool> apriModuloSegnalazione(BuildContext context, {Riga dati = const {}, String? id, Riga insieme = const {}}) async {
+/// Il modulo di una segnalazione, nuova ([id] null) o da modificare. true se salvata. [indirizzo] e [inizio]: per quelle che nascono
+/// da un'altra pagina (il giornale), dove si manda la nuova e che cosa mostrare sopra i campi.
+Future<bool> apriModuloSegnalazione(BuildContext context,
+    {Riga dati = const {}, String? id, Riga insieme = const {}, String? indirizzo, Widget Function(void Function(VoidCallback) aggiorna)? inizio}) async {
   final api = apiDi(context);
   final stato = context.read<StatoBim>();
   final titolo = TextEditingController(text: testoDi(dati['titolo']));
@@ -47,6 +49,7 @@ Future<bool> apriModuloSegnalazione(BuildContext context, {Riga dati = const {},
             ImmagineDati(immagine, altezza: 180),
             spazio,
           ],
+          if (inizio != null) ...[inizio(aggiorna), spazio],
           TextField(
             key: const ValueKey('segnalazione-titolo'),
             controller: titolo,
@@ -104,7 +107,7 @@ Future<bool> apriModuloSegnalazione(BuildContext context, {Riga dati = const {},
       if (id != null) {
         await api.patch('$percorsoBim/segnalazioni/$id', corpo);
       } else {
-        await api.post('$percorsoBim/segnalazioni', {
+        await api.post(indirizzo ?? '$percorsoBim/segnalazioni', {
           'sede_id': stato.sede?['id'],
           'versioni': [for (final m in stato.aperti) m.versione],
           ...corpo,

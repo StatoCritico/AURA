@@ -1359,7 +1359,7 @@
    "chiave": "bim",
    "etichetta": "BIM",
    "icona": "view_in_ar",
-   "descrizione": "Modelli IFC delle sedi nel browser: visualizzatore 3D con le classi da accendere e spegnere, ricerche e quantità, spazio carta, tavole e stampa massiva in PDF, interferenze con le matrici, IDS, codici di locali e asset, rilievi con nuvole di punti, approvazioni, segnalazioni BCF, giornale dei lavori, scambio con ACDat esterni, ontologia dell'ente.",
+   "descrizione": "Modelli IFC delle sedi nel browser: visualizzatore 3D con le classi da accendere e spegnere, ricerche e quantità, spazio carta, tavole e stampa massiva in PDF, interferenze con le matrici, IDS, codici di locali e asset, rilievi con nuvole di punti, approvazioni, segnalazioni BCF, giornale dei lavori, simulazione 4D e 5D, gestione informativa, consegna as built, scambio con ACDat esterni, ontologia dell'ente.",
    "fonte": "frontend/src/lib/ui/bim/bim_page.dart",
    "schede": [
     {
@@ -1402,7 +1402,8 @@
       "Toccano a me",
       "Nuovo rilievo",
       "Apri nel visualizzatore",
-      "Limiti"
+      "Limiti",
+      "Correggi in Excel"
      ],
      "stato": "attiva",
      "in_arrivo": false,
@@ -1440,6 +1441,16 @@
        "chiave": "rilievi",
        "etichetta": "Rilievi",
        "descrizione": "Nuvole di punti LAS, LAZ, PLY ed E57 da vedere sopra il modello."
+      },
+      {
+       "chiave": "correzioni",
+       "etichetta": "Correzioni",
+       "descrizione": "I dati di un modello corretti in Excel."
+      },
+      {
+       "chiave": "piante-dxf",
+       "etichetta": "Piante DXF",
+       "descrizione": "Piante da vedere sotto il modello."
       }
      ]
     },
@@ -1508,6 +1519,11 @@
        "chiave": "tavole",
        "etichetta": "Piante e tavole",
        "descrizione": "Piante e prospetti in scala con quote, in DXF, PDF e immagine."
+      },
+      {
+       "chiave": "simulazione",
+       "etichetta": "Simulazione",
+       "descrizione": "Il cantiere giorno per giorno, con gli importi."
       }
      ]
     },
@@ -1664,6 +1680,11 @@
        "chiave": "automazioni",
        "etichetta": "Automazioni",
        "descrizione": "Controlli che partono da soli a ogni versione nuova, con registro e avvisi."
+      },
+      {
+       "chiave": "qualita",
+       "etichetta": "Qualità",
+       "descrizione": "I problemi di ogni modello e i controlli mai fatti."
       }
      ]
     },
@@ -1703,6 +1724,75 @@
        "descrizione": "Una pagina al giorno per contratto; chiusa non si cambia, si aggiunge una rettifica."
       }
      ]
+    },
+    {
+     "chiave": "informativa",
+     "etichetta": "Gestione informativa",
+     "permesso": "bim.informativa",
+     "icona_material": "fact_check_outlined",
+     "descrizione": "Obbligo del BIM, capitolato informativo, offerte dei concorrenti, piano dell'affidatario e consegne dei modelli.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Nuovo intervento",
+      "Prepara la bozza",
+      "Aggiungi un'offerta",
+      "Carica il piano",
+      "Aggiungi una consegna"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "obbligo",
+       "etichetta": "Obbligo e adempimenti",
+       "descrizione": "Se il BIM è obbligatorio e che cosa fare."
+      },
+      {
+       "chiave": "capitolato",
+       "etichetta": "Capitolato",
+       "descrizione": "Capitolato informativo, livelli e IDS."
+      },
+      {
+       "chiave": "offerte",
+       "etichetta": "Offerte",
+       "descrizione": "Risposte dei concorrenti affiancate."
+      },
+      {
+       "chiave": "piano",
+       "etichetta": "Piano e consegne",
+       "descrizione": "Piano di gestione informativa e scadenze."
+      }
+     ],
+     "fonte": "frontend/src/lib/ui/bim/informativa.dart"
+    },
+    {
+     "chiave": "consegna",
+     "etichetta": "Consegna as built",
+     "permesso": "bim.consegna",
+     "icona_material": "inventory_2_outlined",
+     "descrizione": "Dai modelli di fine lavori agli elenchi e ai documenti per il gestionale tecnico.",
+     "chi": "Gruppi con «Usa» (modifica) o «Mostra» (sola consultazione) sulla scheda; Admin sempre «Usa».",
+     "comandi": [
+      "Nuova consegna",
+      "Controlla ed estrai",
+      "Scarica",
+      "Consegna al gestore"
+     ],
+     "stato": "attiva",
+     "in_arrivo": false,
+     "sottoschede": [
+      {
+       "chiave": "consegne",
+       "etichetta": "Consegne",
+       "descrizione": "Controlli, documenti e pacchetto."
+      },
+      {
+       "chiave": "colonne",
+       "etichetta": "Colonne e documenti",
+       "descrizione": "Come si leggono gli asset e che cosa si aspetta."
+      }
+     ],
+     "fonte": "frontend/src/lib/ui/bim/consegna.dart"
     },
     {
      "chiave": "acdat",

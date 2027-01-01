@@ -222,3 +222,11 @@ void apriNelBim(Riga sede, List<Riga> modelli, List<Riga> elementi) => Navigazio
       'modelli': modelli,
       'elementi': [for (final e in elementi) {'versione': '${e['versione']}', 'guid': '${e['guid']}'}],
     });
+
+/// Da una mappa delle sedi alla voce BIM con la sede già scelta: «Modelli» o, se il gruppo non la vede, la prima scheda che vede.
+/// [sede]: una riga di `GET /patrimonio/mappa/sedi`.
+void apriSedeNelBim(BuildContext context, Map<String, dynamic> sede) => NavigazioneAura.istanza.vai('bim',
+    scheda: vedeScheda(context, 'bim', 'Modelli') ? 'Modelli' : null,
+    parametri: {
+      'sede': <String, dynamic>{'id': sede['id'], 'codice': sede['codice'], 'nome': sede['denominazione']},
+    });

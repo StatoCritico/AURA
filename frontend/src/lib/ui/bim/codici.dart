@@ -9,6 +9,7 @@ import 'codici_cerca.dart';
 import 'codici_confronto.dart';
 import 'codici_formati.dart';
 import 'comuni_bim.dart';
+import 'correzioni.dart';
 import 'sedi.dart';
 import 'stato_bim.dart';
 import 'verifiche_riquadro.dart';
@@ -250,6 +251,7 @@ class _ControlloCodiciState extends State<ControlloCodici> {
       final v = _controlli?.where((x) => '${x['id']}' == _aperto).firstOrNull;
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (v != null) NonConfrontati(oggettoDi(v['riepilogo'])),
+        if (v != null && oggettoDi(v['riepilogo'])['da_correggere'] != 0) CorreggiCodici(versioni: [for (final x in vociDi(v['versioni'])) '$x']),
         Expanded(
           child: EsitiVerifica(key: ValueKey('esiti-$_aperto'), id: _aperto!, controllo: _controllo, indietro: () => setState(() => _aperto = null)),
         ),
@@ -300,6 +302,50 @@ class _ControlloCodiciState extends State<ControlloCodici> {
       ),
     ]);
   }
+}
+
+/// «Correggi in Excel»: gli elementi con il codice mancante o errato di una delle [versioni] controllate. Nasce una versione del modello:
+/// conta il permesso su Modelli.
+class CorreggiCodici extends StatelessWidget {
+  const CorreggiCodici({super.key, required this.versioni});
+
+  final List<String> versioni;
+
+  Future<void> _apri(BuildContext context) async {
+    try {
+      final modelli = await ApiBim(apiDi(context)).conVersioni(context.read<StatoBim>().sedeId!, versioni);
+      if (!context.mounted) return;
+      if (modelli.isEmpty) return mostraMessaggio(context, 'I modelli di questo controllo non ci sono più.');
+      final scelto = modelli.length == 1
+          ? modelli.single
+          : await showDialog<ModelloAperto>(
+              context: context,
+              builder: (c) => SimpleDialog(title: const Text('Di quale modello?'), children: [
+                for (final m in modelli) SimpleDialogOption(onPressed: () => Navigator.pop(c, m), child: Text(m.etichetta)),
+              ]),
+            );
+      if (scelto != null && context.mounted) await correggiCodici(context, scelto.versione);
+    } catch (e) {
+      if (context.mounted) mostraErrore(context, e);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: AzioneModifica(
+            consultazione: !vedeScheda(context, 'bim', 'Modelli') || solaLetturaScheda(context, 'bim', 'Modelli'),
+            child: OutlinedButton.icon(
+              key: const ValueKey('codici-correggi'),
+              onPressed: () => _apri(context),
+              icon: const Icon(Icons.edit_note, size: 18),
+              label: const Text('Correggi in Excel'),
+            ),
+          ),
+        ),
+      );
 }
 
 /// Che cosa il controllo non ha potuto confrontare: non sono errori, ma si dice.

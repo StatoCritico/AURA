@@ -39,7 +39,7 @@ export const pausa = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
 /** Le voci stanno in gruppi: apre il gruppo di [voce] (id o testo della linguetta) se la linguetta non si vede ancora. */
 const DI_GRUPPO = { Classi: 'classi', Struttura: 'struttura', Esplora: 'esplora', Modelli: 'modelli', Viste: 'viste', Sezioni: 'sezioni', Lenti: 'lenti', Colora: 'colora',
-  Contesto: 'dintorni', 'Piante e DXF': 'tavole', 'Spazio carta': 'carta', Misure: 'misure', Rilievi: 'nuvole', Verifica: 'verifica', Guide: 'guide' };
+  Contesto: 'dintorni', 'Piante e DXF': 'tavole', 'Spazio carta': 'carta', Misure: 'misure', Rilievi: 'nuvole', 'DXF sotto il modello': 'piante', Verifica: 'verifica', Guide: 'guide' };
 export async function apriVoce(cornice, nome) {
   const voce = DI_GRUPPO[nome] ?? nome;
   const stato = await cornice.evaluate((v) => {

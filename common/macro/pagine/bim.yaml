@@ -51,3 +51,21 @@ sottopagine:
     file: bim/configurazione.dart
   - pagina: "bim.configurazione#Ontologia"
     file: bim/configurazione.dart
+  - pagina: "bim.modelli#Piante DXF"
+    file: bim/modelli_schede.dart
+  - pagina: "bim.modelli#Correzioni"
+    file: bim/modelli_schede.dart
+  - pagina: "bim.consegna#Consegne"
+    file: bim/consegna.dart
+  - pagina: "bim.consegna#Colonne e documenti"
+    file: bim/consegna.dart
+  - pagina: "bim.verifica#Qualità"
+    file: bim/verifica_schede.dart
+  - pagina: "bim.informativa#Obbligo e adempimenti"
+    file: bim/informativa.dart
+  - pagina: "bim.informativa#Capitolato"
+    file: bim/informativa.dart
+  - pagina: "bim.informativa#Offerte"
+    file: bim/informativa.dart
+  - pagina: "bim.informativa#Piano e consegne"
+    file: bim/informativa.dart

@@ -31,6 +31,7 @@
 // Aggiunte dell'11/12/2026 (la vista «3D Tiles» di Google tramite Cesium ion è stata tolta il 17/12/2026):
 //  - «vai» a una sede (elenco degli edifici di Manutenzione ed Energia): volo sulla sede, nella vista scelta, con un anello
 //    sulla sede scelta.
+// Aggiunta del 31/12/2026: segno viola sulle sedi con modelli BIM (`modelli_bim`, solo per chi vede il BIM) e livello «solo_bim».
 //
 // Protocollo con l'app (postMessage, solo stessa origine e solo con la finestra madre):
 //  app → pagina  { tipo: "configura", config, tessere, prova, contorni, livelli, etichette, tema }
@@ -53,6 +54,7 @@
   const invia = (m) => { if (madre) madre.postMessage(m, location.origin); };
 
   // colori e forme di EuGEnio (fase5-sito/sito/fv_cer.js: COLORE_EDIFICI, COLORI_TERRENI)
+  const COLORE_BIM = "#6a1b9a";   // segno delle sedi con modelli BIM (lo stesso della legenda in mappa_page.dart)
   const COLORI_STATO = { rosso: "#c62828", giallo: "#f9a825", verde: "#2e7d32", grigio: "#9e9e9e" };   // scadenze (Manutenzione)
   const BORDO = "#1a1a1a", GRIGIO = "#9a9a9a", CANTIERE = "#ff6d00";
   const STILI = { edificio: ["cerchio", "#1e88e5"], terreno: ["rombo", "#2e9d4f"], altro: ["triangolo", "#f08a00"] };
@@ -160,9 +162,21 @@
       }
     }
   }
+  // (31/12/2026) segno delle sedi con modelli BIM: un cubo bianco su fondo viola, in alto a destra del simbolo
+  function segnoBim() {
+    const n = 18 * PR, c = document.createElement("canvas"); c.width = n; c.height = n;
+    const g = c.getContext("2d"), m = n / 2, r = n * 0.3, x = r * 0.866;
+    g.fillStyle = COLORE_BIM; g.strokeStyle = "#ffffff"; g.lineWidth = 1.5 * PR; g.lineJoin = "round";
+    g.beginPath(); g.arc(m, m, m - PR, 0, 2 * Math.PI); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(m, m - r); g.lineTo(m + x, m - r / 2); g.lineTo(m + x, m + r / 2); g.lineTo(m, m + r); g.lineTo(m - x, m + r / 2);
+    g.lineTo(m - x, m - r / 2); g.closePath(); g.moveTo(m - x, m - r / 2); g.lineTo(m, m); g.lineTo(m + x, m - r / 2); g.moveTo(m, m); g.lineTo(m, m + r);
+    g.stroke();
+    return g.getImageData(0, 0, n, n);
+  }
   const tipoDi = (s) => (STILI[String(s.tipo || "").toLowerCase()] ? String(s.tipo).toLowerCase() : "altro");
   const dismessa = (s) => s.dismessa === true || s.dismesso === true;
   const inCostruzione = (s) => s.in_costruzione === true;
+  const modelliBim = (s) => Math.max(0, Number(s.modelli_bim) || 0);   // c'è solo per chi vede il BIM
   const numero = (v) => (typeof v === "number" ? v : Number(String(v ?? "").replace(",", ".")));
 
   // ------------------------------------------------------------------ configurazione e mappa
@@ -271,6 +285,10 @@
         "icon-image": icona,
         "icon-size": ["interpolate", ["linear"], ["zoom"], 8, ["*", 0.5, ["get", "scala"]], 17, ["*", 1, ["get", "scala"]]],
         "icon-allow-overlap": true, "icon-ignore-placement": true, "symbol-sort-key": ["get", "ordine"] } });
+      m.addImage("sede-bim", segnoBim(), { pixelRatio: PR });
+      m.addLayer({ id: "sedi-bim", type: "symbol", source: "sedi", filter: [">", ["get", "bim"], 0], layout: { "icon-image": "sede-bim",
+        "icon-size": ["interpolate", ["linear"], ["zoom"], 8, ["*", 0.6, ["get", "scala"]], 17, ["*", 1, ["get", "scala"]]],
+        "icon-offset": [13, -13], "icon-allow-overlap": true, "icon-ignore-placement": true } });
       // etichette delle sedi (testo impostato da etichette()): gli ospedali hanno la precedenza sugli altri
       m.addLayer({ id: "sedi-etichette", type: "symbol", source: "sedi", layout: {
         "text-field": "", "text-font": ["NotoSansMedium"], "text-max-width": 14, "text-padding": 2,
@@ -283,7 +301,7 @@
         try { await C.aggiungi(m, { clic: false, prima: "comuni-nomi-grandi" }); stato.confini = true; } catch { /* confini non disponibili */ }
       }
       // confini_gl.js li alza sopra a tutto (C.alza): nomi dei comuni e sedi tornano sopra i confini
-      for (const id of ["comuni-nomi-grandi", "comuni-nomi-piccoli", "sedi", "sedi-etichette"]) m.moveLayer(id);
+      for (const id of ["comuni-nomi-grandi", "comuni-nomi-piccoli", "sedi", "sedi-bim", "sedi-etichette"]) m.moveLayer(id);
       m.moveLayer("sedi-stato", "sedi");
       m.moveLayer("scelta", "sedi");
       caricaNomiComuni();
@@ -309,6 +327,7 @@
           + `${k.particelle.length > 4 ? " …" : ""}${k.esito === "punto" ? " (quella del punto: nessuna in catasto qui)" : ""}` : "";
       const righe = [p.stato_testo, p.indirizzo, p.comune, p.categoria ? `categoria: ${p.categoria}` : "", p.dismessa ? "dismessa" : "",
         p.in_costruzione ? "in costruzione (fuori dalle rendicontazioni)" : "",
+        p.bim > 0 ? (p.bim === 1 ? "un modello BIM" : `${p.bim} modelli BIM`) : "",
         p.invertite ? "latitudine e longitudine scambiate nel database" : "", m.getZoom() >= ZOOM_CONTORNI ? part : ""].filter(Boolean);
       for (const t of righe) { box.appendChild(h("br")); box.append(t); }
       box.appendChild(h("br")); box.appendChild(h("i", null, "clic: apri la scheda della sede"));
@@ -382,7 +401,7 @@
       const t = tipoDi(s), d = dismessa(s), cat = livelloCategoria(s), base = nomeSimbolo(t, cat, d ? "dismessa" : inCostruzione(s) ? "cantiere" : "");
       return { type: "Feature", geometry: { type: "Point", coordinates: [numero(s.lon), numero(s.lat)] },
         properties: { id: s.id, codice: s.codice || "", denominazione: s.denominazione || "", tipo: t, dismessa: d, in_costruzione: inCostruzione(s),
-          stato: s.stato || "", stato_testo: s.stato_testo || "",
+          stato: s.stato || "", stato_testo: s.stato_testo || "", bim: modelliBim(s),
           invertite: s.invertite === true, indirizzo: s.indirizzo || "", comune: s.comune || "",
           livello: cat, categoria: CATEGORIE[cat].nome, scala: CATEGORIE[cat].scala,
           icona: base, icona_vicino: STILI[t][0] === "cerchio" ? `${base}-vicino` : base,
@@ -397,13 +416,14 @@
   }
   function visibili() {
     return stato.sedi.filter((s) => stato.livelli[tipoDi(s)] && (!dismessa(s) || stato.livelli.dismesse)
-      && (!inCostruzione(s) || stato.livelli.costruzione !== false));
+      && (!inCostruzione(s) || stato.livelli.costruzione !== false) && (!stato.livelli.solo_bim || modelliBim(s) > 0));
   }
   function filtroSedi() {
     const tipi = Object.keys(STILI).filter((t) => stato.livelli[t]);
     const f = ["all", ["in", ["get", "tipo"], ["literal", tipi]]];
     if (!stato.livelli.dismesse) f.push(["!", ["get", "dismessa"]]);
     if (stato.livelli.costruzione === false) f.push(["!", ["get", "in_costruzione"]]);
+    if (stato.livelli.solo_bim) f.push([">", ["get", "bim"], 0]);
     return f;
   }
   function filtri() {
@@ -412,6 +432,7 @@
     const f = filtroSedi();
     m.setFilter("sedi", f);
     if (m.getLayer("sedi-stato")) m.setFilter("sedi-stato", ["all", f, ["!=", ["get", "stato"], ""]]);
+    if (m.getLayer("sedi-bim")) m.setFilter("sedi-bim", ["all", f, [">", ["get", "bim"], 0]]);
     m.setFilter("sedi-etichette", f);
     m.setFilter("contorni-retino", ["all", f, ["==", ["get", "retino"], true]]);
     m.setFilter("contorni-bordo", ["all", f, ["==", ["get", "retino"], true]]);
@@ -637,7 +658,7 @@
         }
       }
       features.push({ type: "Feature", geometry: k.geometria,
-        properties: { id, tipo: t, dismessa: dismessa(s), in_costruzione: inCostruzione(s), retino, codice: s.codice || "" } });
+        properties: { id, tipo: t, dismessa: dismessa(s), in_costruzione: inCostruzione(s), bim: modelliBim(s), retino, codice: s.codice || "" } });
     }
     m.getSource("contorni").setData({ type: "FeatureCollection", features });
     for (const a of stato.chiaviCorpi.keys()) corpiContorni(a);

@@ -1,5 +1,7 @@
 import type { IndiceNuvola } from "./adattatore/nuvole";
+import type { AspettoPianta } from "./adattatore/piante_dxf";
 import type { Allineamento, Coppia, Terna } from "./dati/allinea";
+import type { PosizionePianta, Punto } from "./dati/pianta_dxf";
 import type {
   ConfigMappa, ContestoSede, GruppoEsiti, IdsArchiviato, Indice, LenteSalvata, RicercaSalvata, RichiestaEsplora, RispostaEsplora, Verifica, VistaSalvata,
 } from "./tipi";
@@ -19,6 +21,29 @@ export interface Rilievo {
   impronta: string | null;
   allineamento: Allineamento | null;
   statistiche: { passo_mm?: number } | null;
+}
+
+/** Riga di `GET /piante` (api/src/routers/bim_piante.py). */
+export interface PiantaDxf {
+  id: string;
+  titolo: string;
+  piano: string | null;
+  quota: number;
+  nome_file: string;
+  stato: string;
+  errore: string | null;
+  /** null: mai letta, non si può accendere */
+  impronta: string | null;
+  unita_file: string | null;
+  unita: string | null;
+  metri_per_unita: number | null;
+  misura_m: [number, number] | null;
+  avviso_scala: string | null;
+  layer: { nome: string; colore: string; linee: number; testi: number }[] | null;
+  aspetto: Partial<AspettoPianta> | null;
+  posizione: PosizionePianta | null;
+  statistiche: { avvisi?: string[] } | null;
+  revisione: number;
 }
 
 const BASE = "/api/v1/bim";
@@ -173,6 +198,14 @@ export const api = {
     (await chiama(`/nuvole/${id(n)}/blocchi/${id(impronta)}/${da}-${a}`, { signal: stop })).arrayBuffer(),
   allineaNuvola: (n: string, v: { modo: string; coppie?: Coppia[]; rotazione?: number; perno?: Terna; traslazione?: Terna }) =>
     json<Rilievo>(`/nuvole/${id(n)}/allineamento`, invia("PUT", v)),
+
+  piante: async (sede?: string | number | null) =>
+    elenco<PiantaDxf>(await json(`/piante${sede == null ? "" : `?sede_id=${id(String(sede))}`}`)),
+  disegnoPianta: async (n: string, impronta: string) => (await chiama(`/piante/${id(n)}/disegno/${id(impronta)}`)).arrayBuffer(),
+  salvaPianta: (n: string, v: { revisione: number; aspetto: AspettoPianta; quota: number; piano: string | null; unita: string }) =>
+    json<PiantaDxf>(`/piante/${id(n)}`, invia("PATCH", v)),
+  posizionePianta: (n: string, v: { revisione: number; modo: string; disegno?: Punto[]; modello?: Punto[]; tieni_scala?: boolean }) =>
+    json<PiantaDxf>(`/piante/${id(n)}/posizione`, invia("PUT", v)),
 };
 
 /** Spazio carta: tavole e serie (progettazione/aura_bim_2.md), lenti e segnalazioni che gli servono. */

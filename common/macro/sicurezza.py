@@ -29,6 +29,8 @@ A_MANO_PER_AREA: dict[str, str] = {
     "bim": "carica_pezzo chiudi_pagina verifica_dl",
     # chi approva e con quale regola lo decide una persona; i PDF delle tavole li manda il browser che le disegna
     "bim_flussi": "cambia_regola passaggio",
+    # il capitolato lo approva una persona, le note alle offerte sono il giudizio di un commissario
+    "bim_informativa": "elimina_nota modifica_nota nuova_nota stato_capitolato",
     "bim_tavole": "carica_pdf tavola_non_riuscita",
     "computi_disciplinare": "approva",  # un testo entra nei documenti solo se una persona lo ha letto
     "contabilita_collegamento": "configura",
@@ -74,16 +76,23 @@ LIBERE_PER_AREA: dict[str, str] = {
                "popola_anteprima popola_catasto popola_scarica popola_sedi prova_server_mcp",
     "atti": "crea_fase modifica_fase",
     "bim": "commenta controlla_aggiornamenti crea_segnalazione esplora esporta_ricerca importa_bcf "
-           "modifica_modello modifica_pagina modifica_segnalazione nuova_bim_ricerche nuova_bim_viste nuova_pagina "
+           "modifica_modello modifica_pagina modifica_segnalazione nuova_bim_ricerche nuova_bim_viste nuova_pagina segnala_dal_giornale "
            "nuova_verifica nuova_versione nuovo_allegato nuovo_caricamento nuovo_modello riconverti segnala_esiti "
            "stato_esito",
     "bim_automazioni": "esegui_ids modifica_ids nuova_versione_ids nuovo_ids segui",
+    "bim_consegna": "collega_documenti controlla modifica modifica_documento nuova",
     "bim_codici": "controlla_codici leggi_elenco prova_codice",
     "bim_coordinamento": "anteprima_gruppo controlla_matrice modifica_gruppo modifica_matrice nuova_matrice nuovo_gruppo "
                          "ricontrolla_esiti ricontrolla_segnalazione stato_esiti",
+    "bim_correzioni": "da_codici nuova ricarica riprova",  # la versione nuova nasce solo con «conferma», che chiede sempre
     "bim_flussi": "chiedi_confronto commento_email nota_versione nuovo_documento salva_preferenze",
+    "bim_informativa": "aggiorna_livelli allega_ids documento_adempimento documento_offerta modifica modifica_capitolato modifica_consegna "
+                       "modifica_offerta modifica_piano nuova nuova_consegna nuova_offerta nuovo_capitolato nuovo_piano salva_adempimento",
     "bim_lenti": "modifica_lente nuova_lente",
+    "bim_qualita": "controlla",
     "bim_nuvole": "allineamento modifica nuova riprepara ripristina",
+    "bim_piante": "modifica nuova posizione rileggi",
+    "bim_simulazione": "collega proposta riallinea sposta",
     "bim_tavole": "componi duplica_serie duplica_tavola modifica_cartiglio modifica_serie modifica_tavola nuova_serie nuova_stampa "
                   "nuova_tavola nuovo_cartiglio ordina_serie",
     "bim_ontologia": "controlla crea_classe crea_proprieta crea_relazione importa modifica_classe modifica_proprieta",

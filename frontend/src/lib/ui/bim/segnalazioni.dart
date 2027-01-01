@@ -13,12 +13,13 @@ import 'commento_email.dart';
 import 'comuni_bim.dart';
 import 'immagine_dati.dart';
 import 'sedi.dart';
+import 'giornale_segnala.dart';
 import 'ricontrolla.dart';
 import 'segnalazione_corredo.dart';
 import 'segnalazione_nuova.dart';
 import 'stato_bim.dart';
 
-const _origini = {'clash': 'da interferenza', 'ids': 'da IDS', 'bcf': 'importata'};
+const _origini = {'clash': 'da interferenza', 'ids': 'da IDS', 'bcf': 'importata', 'giornale': 'dal giornale dei lavori'};
 
 /// Le segnalazioni BCF della sede: elenco con filtri e, a destra o al suo posto sul telefono, il dettaglio.
 class SegnalazioniBim extends StatefulWidget {
@@ -453,6 +454,7 @@ class _DettaglioSegnalazioneState extends State<DettaglioSegnalazione> {
             ]),
             if (testoDi(s['descrizione']).isNotEmpty)
               Padding(padding: const EdgeInsets.only(top: 12), child: SelectableText(testoDi(s['descrizione']))),
+            if (s['giornale'] is Map) GiornoDiOrigine(oggettoDi(s['giornale'])),
             if (s['origine'] == 'clash') RicontrollaSegnalazione(id: widget.id, stato: s['stato'], cambiata: widget.cambiata),
             const SizedBox(height: 12),
             for (final v in viste) ...[

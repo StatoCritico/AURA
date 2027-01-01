@@ -4,6 +4,7 @@ import type { Insieme } from "../dati/modello";
 import { quanti } from "../dati/modello";
 import { campiDi, type CampoRicerca, nomeCampo, suggerimenti } from "../dati/valori";
 import type { Filtro, Operatore, RicercaSalvata, RichiestaEsplora, RispostaEsplora, RiferimentoElemento } from "../tipi";
+import { inFinestra, invia } from "../messaggi";
 import { h, messaggioErrore, numero, plurale, scaricaFile, sostituisci } from "../ui/dom";
 import { avviso, chiediTitolo, conferma, pulsante, scelta } from "../ui/comuni";
 import { valoreLeggibile } from "./proprieta";
@@ -159,6 +160,9 @@ export class PannelloEsplora implements Pannello {
           this.c.puoScrivere() && h("span", { class: "gruppo-esporta" }, h("span", { class: "nota" }, "Esporta"),
             (["csv", "xlsx", "json"] as const).map((f) =>
               pulsante({ testo: f.toUpperCase(), tipo: "contorno", titolo: `Scarica in ${f.toUpperCase()}`, su: () => void this.#esporta(f) }))),
+          // la finestra è dell'app: nella finestra a parte non c'è
+          this.c.puoScrivere() && !inFinestra && pulsante({ testo: "Correggi in Excel", tipo: "contorno", titolo: "Esporta i dati di questi elementi, correggili in Excel e crea una versione nuova del modello",
+            su: () => { const { versioni, filtri, modo } = this.#richiesta!; invia({ tipo: "correggi", ricerca: { versioni, filtri, modo, totale: x.totale } }); } }),
         ]),
       x.gruppi?.length ? h("details", { open: true, class: "gruppi" }, h("summary", null, `Gruppi per ${nomeCampo(this.#richiesta?.raggruppa ?? "").toLowerCase()}`),
         h("div", { class: "scorri" }, h("table", { class: "tabella" },

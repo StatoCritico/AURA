@@ -57,6 +57,7 @@ from common.bim import esplora as E
 from common.bim import flussi as F
 from common.bim import georef as GEO
 from common.bim import giornale as G
+from common.bim import giornale_segnalazioni as GS
 from common.bim import nuvole as N
 from common.bim import segnalazioni as SE
 from common.bim import verifiche as V
@@ -66,7 +67,9 @@ from common.bim.modelli import (BOZZA, CHIUSO, DISCIPLINE, ERRORE, FASI, IMPOSTA
                                 BimImpostazioni, BimModello, BimPosizione, BimRicerca, BimSegnalazione, BimVerifica, BimVersione, BimVista,
                                 adesso, copia_stati, impostazioni_ente)  # fmt: skip
 from common.bim.modelli_coordinamento import RICONTROLLO, BimMatrice, BimMatriceProva
+from common.bim.modelli_flussi import BimSegnalazioneDocumento
 from common.bim.modelli_tavole import BimSerie, BimTavola
+from common.bim.piante import MAX_MB as PIANTE_MAX_MB
 from common.dati_ente import scrittura
 from common.dati_ente.modelli import Ambito, Comune, Contratto, Padiglione, Sede
 from common.documenti import DocumentiError
@@ -91,7 +94,7 @@ ALLEGATI = {".pdf": "application/pdf", ".jpg": "image/jpeg", ".jpeg": "image/jpe
 IN_LINEA = ("application/pdf", "image/jpeg", "image/png", "image/webp")
 _cache: A.CacheIndici | None = None
 
-for _tipo in (E.RicercaNonValida, BCF.BcfNonValido, V.VerificaNonValida, G.PaginaNonValida):
+for _tipo in (E.RicercaNonValida, BCF.BcfNonValido, V.VerificaNonValida, G.PaginaNonValida, GS.RigaNonTrovata):
     bp.register_error_handler(_tipo, lambda e: ({"detail": str(e)}, HTTPStatus.UNPROCESSABLE_ENTITY))
 
 
@@ -361,7 +364,7 @@ async def elimina_modello(id_: str):
 
 
 class CaricamentoIn(BaseModel):
-    tipo: Literal["ifc", "nuvola"] = "ifc"  # nuvola: rilievi (bim_nuvole.py), con altri formati e altri limiti
+    tipo: Literal["ifc", "nuvola", "dxf"] = "ifc"  # nuvola: rilievi (bim_nuvole.py); dxf: piante (bim_piante.py), con altri formati e limiti
     nome: Titolo
     dimensione: int = Field(gt=0)
     sha256: str | None = Field(default=None, pattern=r"^[0-9a-fA-F]{64}$")
@@ -372,6 +375,10 @@ class CaricamentoIn(BaseModel):
         v = PurePosixPath(v.replace("\\", "/")).name
         if info.data.get("tipo") == "nuvola":
             return v  # lo controlla N.controlla_arrivo, che dice anche la conversione da fare
+        if info.data.get("tipo") == "dxf":
+            if not v.lower().endswith(".dxf"):
+                raise ValueError("serve un file .dxf: un DWG si apre nel CAD e si salva in DXF")
+            return v
         if not v.lower().endswith(A.ESTENSIONI):
             raise ValueError("servono file .ifc o .ifczip")
         return v
@@ -395,6 +402,8 @@ async def nuovo_caricamento():
     if dati.tipo == "ifc" and dati.dimensione > massimo:
         raise ErroreApi(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, f"File troppo grande: massimo {imp['dimensione_massima_mb']} MB "
                                                                 "(si cambia in BIM → Configurazione → Cartelle)")
+    if dati.tipo == "dxf" and dati.dimensione > PIANTE_MAX_MB * 1024 * 1024:
+        raise ErroreApi(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, f"File troppo grande: una pianta DXF ha al massimo {PIANTE_MAX_MB} MB. Nel CAD lasciare solo la pianta che serve")
     base = await _base(True)
     miei = (await db().scalars(select(BimCaricamento).where(BimCaricamento.ente_id == ente_id()))).all()
     limite = adesso() - timedelta(hours=imp["ore_caricamenti"])
@@ -985,7 +994,11 @@ async def _segnalazione_intera(s: BimSegnalazione) -> dict[str, Any]:
     commenti = (await _commenti([s.id])).get(s.id, [])
     c = (await _righe(Contratto, {s.contratto_id} if s.contratto_id else set())).get(s.contratto_id)
     sede = (await _righe(Sede, {s.sede_id} if s.sede_id else set())).get(s.sede_id)
-    return {**_segnalazione_out(s), **await F.corredo(db(), s.id), "sede": {"id": sede.id, "codice": sede.codice, "nome": sede.denominazione} if sede else None,
+    giornale = await GS.origine(db(), ente_id(), s.id) if s.origine == GS.ORIGINE else None
+    if giornale:  # il contratto della pagina, che può non essere più quello della segnalazione
+        k = (await _righe(Contratto, {giornale["contratto_id"]})).get(giornale["contratto_id"])
+        giornale["contratto"] = {"id": k.id, "codice": k.codice, "titolo": k.titolo} if k else None
+    return {**_segnalazione_out(s), **await F.corredo(db(), s.id), "giornale": giornale, "sede": {"id": sede.id, "codice": sede.codice, "nome": sede.denominazione} if sede else None,
             "contratto": (c.codice or c.titolo) if c else None, "commenti": [_commento_out(c) for c in commenti], "viste": _viste(s.viste), "extra": s.extra or {}}
 
 
@@ -1517,6 +1530,7 @@ async def _pagina(id_: str, blocca: bool = False, bozza: bool = False) -> BimGio
 async def _pagina_intera(p: BimGiornale) -> dict[str, Any]:
     allegati = (await _allegati([p.id])).get(p.id, [])
     d = _pagina_out(p, allegati)
+    d["segnalazioni"] = (await GS.di_pagine(db(), ente_id(), [p.id])).get(p.id, [])
     altre = select(BimGiornale.id, BimGiornale.progressivo, BimGiornale.stato)
     d["rettifiche"] = [{"id": i, "progressivo": n, "stato": s} for i, n, s in (await db().execute(
         altre.where(BimGiornale.rettifica_di == p.id, BimGiornale.ente_id == ente_id()).order_by(BimGiornale.progressivo))).all()]  # fmt: skip
@@ -1743,10 +1757,65 @@ async def elimina_allegato(id_: str, allegato_id: str):
     return nessun_contenuto()
 
 
+# --- dal giornale a una segnalazione (common/bim/giornale_segnalazioni.py) ------------------------------------------
+
+
+@bp.get("/giornale/<id_>/segnalazioni/proposta")
+@_voce("usa", "cantiere")
+async def proposta_segnalazione(id_: str):
+    """?parte=lavorazioni&riga=0 | disposizioni | osservazioni | annotazioni.<chiave> | allegato&allegato_id=: la segnalazione già
+    compilata, da confermare. Non scrive nulla. Vale anche per le pagine chiuse."""
+    p = await _pagina(id_)
+    allegati = (await _allegati([p.id])).get(p.id, [])
+    r = GS.proposta(p, allegati, request.args.get("parte") or "", request.args.get("riga", type=int), request.args.get("allegato_id"))
+    c = (await _righe(Contratto, {p.contratto_id})).get(p.contratto_id)
+    sede = (await _righe(Sede, {p.sede_id} if p.sede_id else set())).get(p.sede_id)
+    if r["versioni"]:  # una versione tolta dopo non impedisce di segnalare
+        r["versioni"] = list((await db().scalars(select(BimVersione.id).where(BimVersione.id.in_(r["versioni"]), BimVersione.ente_id == ente_id())
+                                                 .order_by(BimVersione.id))).all())  # fmt: skip
+    return {**r, "data": _iso(p.data), "progressivo": p.progressivo, "contratto": (c.codice or c.titolo) if c else None,
+            "sede": {"id": sede.id, "codice": sede.codice, "nome": sede.denominazione} if sede else None}  # fmt: skip
+
+
+class SegnalazioneGiornaleIn(SegnalazioneIn):
+    parte: str = Field(max_length=40)
+    riga: int | None = Field(default=None, ge=0)
+    allegato_id: str | None = Field(default=None, max_length=36)
+    foto: list[str] = Field(default_factory=list, max_length=100)  # allegati della pagina da collegare
+
+
+@bp.post("/giornale/<id_>/segnalazioni")
+@_voce("usa", "cantiere")
+async def segnala_dal_giornale(id_: str):
+    """Contratto e giorno sono quelli della pagina; la sede è quella della pagina o, se non ne ha una, quella mandata."""
+    dati = corpo(SegnalazioneGiornaleIn)
+    # la pagina si blocca: in una bozza la riga non cambia mentre si crea la segnalazione, ed è la riga scelta
+    p = await _pagina(id_, blocca=True)
+    allegati = {a.id: a for a in (await _allegati([p.id])).get(p.id, [])}
+    riga = GS.proposta(p, list(allegati.values()), dati.parte, dati.riga, dati.allegato_id)
+    if any(f not in allegati for f in dati.foto):
+        raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "Una foto scelta non è più nella pagina")
+    campi = dati.model_dump(exclude={"parte", "riga", "allegato_id", "foto"})
+    campi |= {"contratto_id": p.contratto_id, "sede_id": p.sede_id or dati.sede_id}
+    await _controlla_segnalazione(campi)
+    campi["viste"] = _viste_testo([BCF.normalizza_vista(v) for v in campi["viste"]])
+    s = await _nuova_segnalazione(GS.ORIGINE, **campi)
+    db().add(GS.BimGiornaleSegnalazione(id=str(uuid.uuid4()), ente_id=ente_id(), giornale_id=p.id, segnalazione_id=s.id, parte=riga["parte"], riga=riga["riga"],
+                                        allegato_id=riga["allegato_id"], testo=riga["testo"], creato_da=utente().username, creato_il=adesso()))  # fmt: skip
+    for f in dict.fromkeys(dati.foto):  # lo stesso file, senza copiarlo: gli allegati del giornale non si cancellano mai dal disco
+        a = allegati[f]
+        db().add(BimSegnalazioneDocumento(id=str(uuid.uuid4()), segnalazione_id=s.id, origine="allegato", nome=a.nome, tipo=a.tipo, dimensione=a.dimensione,
+                                          sha256=a.sha256, percorso=a.percorso, creato_da=utente().username, creato_il=adesso()))  # fmt: skip
+    audit(db(), utente(), "bim_segnalazione", s.id, "CREAZIONE", {"numero": s.numero, "titolo": s.titolo, "giornale": p.id, "pagina": p.progressivo, "parte": dati.parte})
+    await db().commit()
+    return await _segnalazione_intera(s), HTTPStatus.CREATED
+
+
 @bp.get("/giornale/esporta")
 @_voce("usa", "cantiere")
 async def esporta_giornale():
-    """PDF o DOCX delle pagine del contratto in ordine di numero, bozze comprese (segnate) salvo solo_chiuse=1."""
+    """PDF o DOCX delle pagine del contratto in ordine di numero, bozze comprese (segnate) salvo solo_chiuse=1. Con segnalazioni=1 anche
+    numero e stato delle segnalazioni nate da ogni pagina."""
     formato = request.args.get("formato", "pdf")
     if formato not in ("pdf", "docx"):
         raise ErroreApi(HTTPStatus.UNPROCESSABLE_ENTITY, "formato: pdf o docx")
@@ -1764,7 +1833,8 @@ async def esporta_giornale():
     allegati = await _allegati([p.id for p in pagine])
     numeri = dict((await db().execute(select(BimGiornale.id, BimGiornale.progressivo).where(
         BimGiornale.id.in_([p.rettifica_di for p in pagine if p.rettifica_di])))).all())  # fmt: skip
-    sezioni = G.sezioni([(p, allegati.get(p.id, []), numeri.get(p.rettifica_di)) for p in pagine])
+    nate = await GS.di_pagine(db(), ente_id(), [p.id for p in pagine]) if request.args.get("segnalazioni") in ("1", "true") else None
+    sezioni = G.sezioni([(p, allegati.get(p.id, []), numeri.get(p.rettifica_di)) for p in pagine], nate)
     codice = contratto.codice or str(contratto.id)
     html = html_relazione("Giornale dei lavori", f"{ente().nome} – contratto {codice}: {contratto.titolo} – {G.NORMA}", sezioni)
     try:

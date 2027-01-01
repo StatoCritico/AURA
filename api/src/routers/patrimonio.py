@@ -38,6 +38,8 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+from common import gruppi as GR
+from common.bim.modelli import BimModello
 from common.models import Ruolo, Struttura, User
 from common.dati_ente import scrittura
 from common.dati_ente.db import colonne_presenti, messaggio_errore
@@ -385,6 +387,20 @@ async def mappa_config():
     }
 
 
+async def _modelli_bim() -> dict[int, int] | None:
+    """Quanti modelli BIM ha ogni sede; None a chi non vede il BIM: il dato non esce nemmeno come zero."""
+    if not GR.basta(await _permesso("bim"), GR.MOSTRA):
+        return None
+    try:
+        async with db().begin_nested():
+            return dict((await db().execute(select(BimModello.sede_id, func.count()).where(
+                BimModello.ente_id == ente_id(), BimModello.eliminato_il.is_(None), BimModello.sede_id.is_not(None))
+                .group_by(BimModello.sede_id))).all())  # fmt: skip
+    except DBAPIError as e:  # tabelle del BIM non ancora create: la mappa si vede lo stesso
+        log.warning("Modelli BIM sulla mappa non leggibili: %s", e.orig)
+        return None
+
+
 @bp.get("/mappa/sedi")
 @lettura_mappa
 async def mappa_sedi():
@@ -395,7 +411,9 @@ async def mappa_sedi():
     non deve far fallire la richiesta; mappa.coordinate() le interpreta e corregge lat/lon scambiate.
 
     Con `anche_senza_posizione=1` (elenco degli edifici di Manutenzione ed Energia) ci sono anche le
-    sedi senza coordinate utilizzabili, con lat e lon nulli (la mappa le salta)."""
+    sedi senza coordinate utilizzabili, con lat e lon nulli (la mappa le salta).
+
+    `modelli_bim` (31/12/2026): i modelli della sede, solo per chi vede la voce BIM."""
     tutte = (request.args.get("anche_senza_posizione") or "").lower() in ("1", "true", "si", "sì")
     presenti = await _presenti("sedi")
     q = await _query("sedi", presenti=presenti)
@@ -419,6 +437,7 @@ async def mappa_sedi():
         tipi_ignoti += tipo == "altro"
         con_coordinate.append((s, lat, lon, tipo, esito))
     etichette = await _etichette("sedi", [x[0] for x in con_coordinate], presenti)
+    modelli = await _modelli_bim()
     diagnosi = mappa.diagnosi(esiti, len(sedi))
     diagnosi["tipi_ignoti"] = tipi_ignoti
     if any(e != "ok" for e in esiti) or tipi_ignoti:
@@ -432,6 +451,7 @@ async def mappa_sedi():
         "tipologia": tipo, "dismesso": bool(s.dismessa),
         "indirizzo": " ".join(x for x in (s.indirizzo, s.localita) if x) or None,
         "comune": etichette["comune_id"].get(str(s.comune_id)), "ambito": etichette["ambito_id"].get(str(s.ambito_id)),
+        **({} if modelli is None else {"modelli_bim": modelli.get(s.id, 0)}),
     } for s, lat, lon, tipo, esito in con_coordinate], "diagnosi": diagnosi}  # fmt: skip
 
 

@@ -1,7 +1,7 @@
 # Operazioni per le macro
 
 Scritto da `python3 api/src/macro_catalogo.py --scrivi`: non modificarlo a mano.
-1442 operazioni. `*` = campo obbligatorio; «altri» = la rotta accetta campi che l'analisi non conosce.
+1539 operazioni. `*` = campo obbligatorio; «altri» = la rotta accetta campi che l'analisi non conosce.
 
 Classi: **libera**; **conferma** (il motore chiede sempre); **a_mano** (la macro non la esegue: `apri` e `istruzione`). Un'operazione libera con
 `conferma`, `forza`, `sostituisci`, `elimina` o `modalita: "applica"` chiede conferma.
@@ -510,8 +510,8 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
 - **bim.esporta_bcf** `GET /api/v1/bim/segnalazioni/esporta` [libera] ?versione=2.1|3.0 con gli stessi filtri dell'elenco (o id=…,…).
   - parametri: versione, sede_id, contratto_id, stato, tipo, priorita, assegnato_a, assegnato_id, origine, tavola_id, q, id
   - permesso: secondo i dati:usa, bim:usa
-- **bim.esporta_giornale** `GET /api/v1/bim/giornale/esporta` [libera] PDF o DOCX delle pagine del contratto in ordine di numero, bozze comprese (segnate) salvo solo_chiuse=1.
-  - parametri: formato, contratto_id, sede_id, dal, al, solo_chiuse
+- **bim.esporta_giornale** `GET /api/v1/bim/giornale/esporta` [libera] PDF o DOCX delle pagine del contratto in ordine di numero, bozze comprese (segnate) salvo solo_chiuse=1. Con segnalazioni=1 anche numero e stato delle segnalazioni nate da ogni pagina.
+  - parametri: formato, contratto_id, sede_id, dal, al, solo_chiuse, segnalazioni
   - permesso: secondo i dati:usa, bim:usa
 - **bim.esporta_ricerca** `POST /api/v1/bim/esplora/esporta` [libera]
   - parametri: formato
@@ -566,7 +566,7 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
   - file: file*
   - permesso: secondo i dati:usa, bim:usa
 - **bim.nuovo_caricamento** `POST /api/v1/bim/caricamenti` [libera]
-  - corpo: tipo (ifc|nuvola), nome* (testo), dimensione* (intero), sha256 (testo)
+  - corpo: tipo (ifc|nuvola|dxf), nome* (testo), dimensione* (intero), sha256 (testo)
   - permesso: secondo i dati:usa, bim:usa
 - **bim.nuovo_modello** `POST /api/v1/bim/modelli` [libera]
   - corpo: titolo* (testo), sede_id (intero), padiglione_id (intero), contratto_id (intero), disciplina (architettonico|strutturale|impianti|meccanico|elettrico|antincendio|idrico|coordinato|altro), fase (stato_di_fatto|progetto|as_built), note (testo)
@@ -574,6 +574,9 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
 - **bim.proposta_giornale** `GET /api/v1/bim/giornale/proposta` [libera] ?contratto_id=&data=: operai e mezzi del giorno prima (dell'ultima pagina), da confermare.
   - parametri: altri
   - permesso: secondo i dati:mostra, bim:mostra
+- **bim.proposta_segnalazione** `GET /api/v1/bim/giornale/<id_>/segnalazioni/proposta` [libera] ?parte=lavorazioni&riga=0 | disposizioni | osservazioni | annotazioni.<chiave> | allegato&allegato_id=: la segnalazione già compilata, da confermare. Non scrive nulla. Vale anche per le pagine chiuse.
+  - parametri: parte, riga, allegato_id
+  - permesso: secondo i dati:usa, bim:usa
 - **bim.rettifica_pagina** `POST /api/v1/bim/giornale/<id_>/rettifica` [conferma] Pagina nuova in bozza, con il contenuto di quella chiusa da correggere e il motivo; l'originale resta.
   - corpo: motivo* (testo)
   - permesso: secondo i dati:usa, bim:usa
@@ -590,6 +593,9 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
 - **bim.sedi** `GET /api/v1/bim/sedi` [libera] ?q=&ambito=<id o nome>&comune=<id>&livelli=ospedale,distretto,territorio&con_modelli=1. `modelli` = modelli BIM non eliminati della sede. Livelli come sulla mappa di Patrimonio: «territorio» = tutto ciò che non è ospedale né distretto.
   - parametri: con_modelli, ambito, comune, livelli, q
   - permesso: bim:mostra
+- **bim.segnala_dal_giornale** `POST /api/v1/bim/giornale/<id_>/segnalazioni` [libera] Contratto e giorno sono quelli della pagina; la sede è quella della pagina o, se non ne ha una, quella mandata.
+  - corpo: titolo* (testo), descrizione (testo), tipo (testo), stato (testo), priorita (testo), assegnato_a (testo), assegnato_id (testo), tavola (oggetto {tavola_id*, x*, y*}), scadenza (data), etichette (elenco di testo), sede_id (intero), contratto_id (intero), versioni (elenco di testo), viste (elenco di oggetto), parte* (testo), riga (intero), allegato_id (testo), foto (elenco di testo)
+  - permesso: secondo i dati:usa, bim:usa
 - **bim.segnala_esiti** `POST /api/v1/bim/verifiche/<id_>/segnalazioni` [libera] Una segnalazione per esito (o per gruppo di interferenze), con la vista BCF sugli elementi. Un esito già segnalato non si ripete; tutti gli esiti di un gruppo restano legati alla sua segnalazione.
   - corpo: chiavi (elenco di testo), gruppi (elenco di oggetto {titolo*, chiavi*}), contratto_id (intero), assegnato_a (testo), priorita (testo)
   - permesso: secondo i dati:usa, bim:usa
@@ -697,6 +703,69 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
   - permesso: secondo i dati:usa, bim:usa
 - **bim_codici.togli_elenco** `DELETE /api/v1/bim/codici/elenchi/<tipo>` [conferma]
   - permesso: secondo i dati:usa, bim:usa
+## bim_consegna
+
+- **bim_consegna.apri_documento** `GET /api/v1/bim/consegna/<id_>/documenti/<documento>` [libera]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_consegna.apri_impianti** `POST /api/v1/bim/consegna/<id_>/impianti` [conferma] Apre in Manutenzione → Nuovi impianti gli interventi scelti, con i loro adempimenti: solo quelli che l'utente conferma, tutti o nessuno.
+  - corpo: versione* (intero), scelti* (elenco di oggetto {chiave*, descrizione, potenza_kw}), data_fine_lavori (data), data_esercizio (data), data_conformita (data)
+  - permesso: secondo i dati:usa, bim:usa, manutenzione.nuovi_impianti:usa
+- **bim_consegna.cambia_stato** `POST /api/v1/bim/consegna/<id_>/stato` [conferma] Consegnare con punti da vedere o non eseguiti si può, ma va confermato: restano scritti nel registro.
+  - corpo: versione* (intero), stato* (in_preparazione|consegnata|accettata|respinta), data (data), destinatario (testo), nota (testo), confermo_problemi (si_no)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_consegna.collega_documenti** `POST /api/v1/bim/consegna/<id_>/documenti` [libera] I file restano dove sono: la consegna tiene il collegamento.
+  - corpo: percorsi* (elenco di testo), tipo* (testo), copre* (oggetto)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_consegna.confronto** `GET /api/v1/bim/consegna/<id_>/confronto` [libera]
+  - parametri: tipo
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_consegna.controlla** `POST /api/v1/bim/consegna/<id_>/controlla` [libera] I controlli non fermano la consegna: dicono punto per punto che cosa è a posto, che cosa no e che cosa non si è potuto controllare.
+  - corpo: versione* (intero)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_consegna.elimina** `DELETE /api/v1/bim/consegna/<id_>` [conferma] Solo in preparazione: una consegna già passata al gestore resta nel registro.
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_consegna.impianti** `GET /api/v1/bim/consegna/<id_>/impianti` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_consegna.leggi** `GET /api/v1/bim/consegna/<id_>` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_consegna.leggi_config** `GET /api/v1/bim/consegna/config` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_consegna.modelli_as_built** `GET /api/v1/bim/consegna/modelli` [libera] ?sede_id=: i modelli della sede con la fase «as built», ognuno con le versioni pronte (dalla più recente) e la loro approvazione.
+  - parametri: sede_id
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_consegna.modifica** `PATCH /api/v1/bim/consegna/<id_>` [libera] Cambiando le versioni dei modelli il controllo e gli elenchi estratti non valgono più: si rifanno.
+  - corpo: versione* (intero), titolo (testo), note (testo), versioni (elenco di testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_consegna.modifica_documento** `PATCH /api/v1/bim/consegna/<id_>/documenti/<documento>` [libera]
+  - corpo: tipo* (testo), copre* (oggetto)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_consegna.nuova** `POST /api/v1/bim/consegna` [libera]
+  - corpo: sede_id* (intero), contratto_id* (intero), titolo* (testo), versioni* (elenco di testo), note (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_consegna.registro** `GET /api/v1/bim/consegna` [libera]
+  - parametri: sede_id, contratto_id, stato
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_consegna.righe** `GET /api/v1/bim/consegna/<id_>/righe` [libera] ?tipo=locali|asset&q=&senza=<campo>: le righe estratte, al più MAX_ESITI a video (tutte si scaricano).
+  - parametri: tipo, q, senza
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_consegna.salva_config** `PUT /api/v1/bim/consegna/config` [conferma] Vale per le estrazioni da qui in avanti: quelle già fatte restano come sono.
+  - corpo: config* (oggetto), versione* (intero)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_consegna.scarica_cobie** `GET /api/v1/bim/consegna/<id_>/cobie` [libera]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_consegna.scarica_excel** `GET /api/v1/bim/consegna/<id_>/excel` [libera] Il file per il gestionale: due fogli. ?righe=tutte | nuovi | nuovi_diversi, secondo l'elenco del gestionale già caricato.
+  - parametri: righe
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_consegna.scarica_pacchetto** `GET /api/v1/bim/consegna/<id_>/pacchetto` [libera] Zip con IFC, elenchi, documenti e indice, composto mentre si scarica: i modelli possono pesare gigabyte.
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_consegna.scarica_tabella** `GET /api/v1/bim/consegna/<id_>/tabella` [libera] ?tipo=&formato=xlsx|ods|csv: tutte le righe di una lista, con le colonne che vanno nel foglio.
+  - parametri: tipo
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_consegna.sfoglia** `GET /api/v1/bim/consegna/<id_>/archivio` [libera] Come GET /bim/segnalazioni/<id>/archivio: solo le cartelle della sede e dei contratti visibili all'utente, per chi prepara la consegna.
+  - parametri: cartella
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_consegna.togli_documento** `DELETE /api/v1/bim/consegna/<id_>/documenti/<documento>` [conferma] Toglie il collegamento; il file resta nell'archivio.
+  - permesso: secondo i dati:usa, bim:usa
 ## bim_coordinamento
 
 - **bim_coordinamento.anteprima_gruppo** `POST /api/v1/bim/gruppi/anteprima` [libera] Quanti elementi prende adesso, sulle ultime versioni pronte dei modelli.
@@ -746,6 +815,37 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
   - permesso: secondo i dati:usa, bim:usa
 - **bim_coordinamento.stato_ricontrollo** `GET /api/v1/bim/segnalazioni/<id_>/ricontrolla` [libera] Quante interferenze sono legate alla segnalazione e com'è andato l'ultimo ricontrollo.
   - permesso: bim:mostra
+## bim_correzioni
+
+- **bim_correzioni.conferma** `POST /api/v1/bim/correzioni/<id_>/conferma` [conferma] Mette in coda la scrittura dell'IFC corretto. [revisione]: quella dell'anteprima che si è guardata.
+  - corpo: revisione* (intero), svuota (si_no), nota (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_correzioni.da_codici** `POST /api/v1/bim/correzioni/da-codici` [libera] Gli elementi il cui codice di locale o di asset manca o è sbagliato, con la colonna dove sta il codice e il problema trovato.
+  - corpo: versione_id* (testo), titolo (testo), controlli (elenco di scelta), tipo (locali|asset)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_correzioni.elenco** `GET /api/v1/bim/correzioni` [libera] ?sede_id=&modello_id=&versione_id=
+  - parametri: sede_id, modello_id, versione_id
+  - permesso: bim:mostra
+- **bim_correzioni.elimina** `DELETE /api/v1/bim/correzioni/<id_>` [conferma] La versione già creata resta.
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_correzioni.esporta_righe** `GET /api/v1/bim/correzioni/<id_>/righe/esporta` [libera]
+  - parametri: esito, q, formato (xlsx|ods|csv)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_correzioni.leggi** `GET /api/v1/bim/correzioni/<id_>` [libera]
+  - permesso: bim:mostra
+- **bim_correzioni.nuova** `POST /api/v1/bim/correzioni` [libera]
+  - corpo: versione_id* (testo), titolo (testo), filtri (elenco di oggetto {campo*, op, valore}), modo (tutti|uno), guid (elenco di testo), colonne (elenco di oggetto {attributo, pset, nome, tipo}), campi (elenco di testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_correzioni.ricarica** `POST /api/v1/bim/correzioni/<id_>/excel` [libera] L'Excel compilato (campo `file`): si confronta con i dati letti e si salva l'anteprima. Non scrive niente nel modello.
+  - file: file*
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_correzioni.righe** `GET /api/v1/bim/correzioni/<id_>/righe` [libera] ?esito=cambia|svuota|errore&q=&pagina=1&per_pagina=100
+  - parametri: esito, q, pagina, per_pagina
+  - permesso: bim:mostra
+- **bim_correzioni.riprova** `POST /api/v1/bim/correzioni/<id_>/riprova` [libera] Rimette in coda una lettura o una scrittura non riuscita.
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_correzioni.scarica** `GET /api/v1/bim/correzioni/<id_>/excel` [libera]
+  - permesso: secondo i dati:usa, bim:usa
 ## bim_flussi
 
 - **bim_flussi.cambia_regola** `PUT /api/v1/bim/approvazioni/regola` [a_mano]
@@ -795,8 +895,112 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
   - permesso: bim:mostra
 - **bim_flussi.togli_documento** `DELETE /api/v1/bim/segnalazioni/<id_>/documenti/<documento>` [conferma] Toglie il collegamento; il file resta nell'archivio.
   - permesso: secondo i dati:usa, bim:usa
-- **bim_flussi.utenti** `GET /api/v1/bim/utenti` [libera] ?q=: utenti attivi dell'ente per nome, nome utente o ufficio (al massimo 20). `accesso`: vede la scheda che gli serve; con per=versione|serie solo chi può verificare e approvare («Usa»).
+- **bim_flussi.utenti** `GET /api/v1/bim/utenti` [libera] ?q=: utenti attivi dell'ente per nome, nome utente o ufficio (al massimo 20). `accesso`: vede la scheda che gli serve; con per=versione|serie|piano solo chi può verificare e approvare («Usa»).
   - parametri: per, q
+  - permesso: secondo i dati:usa, bim:usa
+## bim_informativa
+
+- **bim_informativa.adempimenti** `GET /api/v1/bim/informativa/adempimenti` [libera]
+  - parametri: informativa
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_informativa.aggiorna_livelli** `POST /api/v1/bim/informativa/capitolati/<id_>/livelli` [libera] Aggiunge le classi dell'ontologia che mancano nella tabella; le righe già scritte non cambiano.
+  - corpo: revisione* (intero)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.allega_ids** `PUT /api/v1/bim/informativa/capitolati/<id_>/ids` [libera] Il capitolato tiene una copia del file com'è adesso: l'ontologia e l'archivio possono cambiare, il documento di gara no.
+  - corpo: revisione* (intero), ids (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.consegne** `GET /api/v1/bim/informativa/<id_>/consegne` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_informativa.contratti** `GET /api/v1/bim/informativa/contratti` [libera] ?q=: contratti per codice, titolo o CIG (al massimo 30), con i dati che si possono proporre. L'importo è solo di quelli di lavori: per un incarico di progettazione il costo dei lavori non è l'importo del contratto. E solo per chi vede i contratti.
+  - parametri: q
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_informativa.documento_adempimento** `POST /api/v1/bim/informativa/adempimenti/<codice>/documento` [libera] L'atto o la nomina: sostituisce il file collegato, che resta nell'archivio.
+  - parametri: informativa
+  - file: file*
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.documento_offerta** `POST /api/v1/bim/informativa/offerte/<id_>/documento` [libera]
+  - file: file*
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.elenco** `GET /api/v1/bim/informativa` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_informativa.elimina** `DELETE /api/v1/bim/informativa/<id_>` [conferma]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.elimina_capitolato** `DELETE /api/v1/bim/informativa/capitolati/<id_>` [conferma]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.elimina_consegna** `DELETE /api/v1/bim/informativa/consegne/<id_>` [conferma]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.elimina_nota** `DELETE /api/v1/bim/informativa/note/<id_>` [a_mano]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.elimina_offerta** `DELETE /api/v1/bim/informativa/offerte/<id_>` [conferma]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.elimina_piano** `DELETE /api/v1/bim/informativa/piani/<id_>` [conferma]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.esporta_livelli** `GET /api/v1/bim/informativa/capitolati/<id_>/livelli` [libera]
+  - parametri: formato (xlsx|ods|csv)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.esporta_offerte** `GET /api/v1/bim/informativa/<id_>/offerte/esporta` [libera]
+  - parametri: formato (xlsx|ods|csv)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.leggi** `GET /api/v1/bim/informativa/<id_>` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_informativa.leggi_capitolato** `GET /api/v1/bim/informativa/capitolati/<id_>` [libera]
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_informativa.modelli** `GET /api/v1/bim/informativa/modelli` [libera] ?q=: i modelli dell'ente da collegare a una consegna, con le loro versioni (al massimo 50 modelli).
+  - parametri: q
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_informativa.modifica** `PATCH /api/v1/bim/informativa/<id_>` [libera]
+  - corpo: contratto_id (intero), oggetto* (testo), cup (testo), tipo_intervento (nuova|esistente|manutenzione|senza_lavori), importo_lavori (numero o testo), data_avvio (data), bene_culturale (si_no), gia_digitale (si_no), docfap_2024 (si_no), volontaria (si_no), note (testo), revisione* (intero)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.modifica_capitolato** `PATCH /api/v1/bim/informativa/capitolati/<id_>` [libera]
+  - corpo: revisione* (intero), titolo (testo), nota (testo), sezioni (elenco di oggetto {codice, titolo*, riferimento, risposta, testo}), livelli (elenco di oggetto)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.modifica_consegna** `PATCH /api/v1/bim/informativa/consegne/<id_>` [libera]
+  - corpo: titolo* (testo), scadenza* (data), modello_id (testo), versione_id (testo), nota (testo), revisione* (intero)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.modifica_nota** `PATCH /api/v1/bim/informativa/note/<id_>` [a_mano]
+  - corpo: commissario* (testo), testo* (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.modifica_offerta** `PATCH /api/v1/bim/informativa/offerte/<id_>` [libera]
+  - corpo: revisione* (intero), concorrente (testo), risposte (oggetto), affidatario (si_no)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.modifica_piano** `PATCH /api/v1/bim/informativa/piani/<id_>` [libera]
+  - corpo: revisione* (intero), data (data), nota (testo), differenze (oggetto)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.nuova** `POST /api/v1/bim/informativa` [libera]
+  - corpo: contratto_id (intero), oggetto* (testo), cup (testo), tipo_intervento (nuova|esistente|manutenzione|senza_lavori), importo_lavori (numero o testo), data_avvio (data), bene_culturale (si_no), gia_digitale (si_no), docfap_2024 (si_no), volontaria (si_no), note (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.nuova_consegna** `POST /api/v1/bim/informativa/<id_>/consegne` [libera]
+  - corpo: titolo* (testo), scadenza* (data), modello_id (testo), versione_id (testo), nota (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.nuova_nota** `POST /api/v1/bim/informativa/offerte/<id_>/note` [a_mano]
+  - corpo: sezione* (testo), commissario* (testo), testo* (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.nuova_offerta** `POST /api/v1/bim/informativa/<id_>/offerte` [libera]
+  - corpo: concorrente* (testo), risposte (elenco di oggetto {sezione*, testo*})
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.nuovo_capitolato** `POST /api/v1/bim/informativa/<id_>/capitolati` [libera]
+  - corpo: da (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.nuovo_piano** `POST /api/v1/bim/informativa/<id_>/piani` [libera] Multipart: `file`, `data`, `nota`. Le differenze già segnate non si copiano: il piano nuovo va riletto.
+  - modulo: data, nota
+  - file: file*
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.offerte** `GET /api/v1/bim/informativa/<id_>/offerte` [libera]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.piani** `GET /api/v1/bim/informativa/<id_>/piani` [libera] Le versioni del piano e, sezione per sezione, che cosa chiede il capitolato e che cosa ha offerto l'affidatario.
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_informativa.riferimenti** `GET /api/v1/bim/informativa/riferimenti` [libera] I vocabolari della pagina e le soglie in uso, con la fonte.
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_informativa.salva_adempimento** `PUT /api/v1/bim/informativa/adempimenti/<codice>` [libera]
+  - parametri: informativa
+  - corpo: stato* (da_fare|in_corso|fatto|non_dovuto), data (data), estremi (testo), persona (testo), nota (testo), senza_documento (si_no), revisione (intero)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.scarica_documento** `GET /api/v1/bim/informativa/documenti/<id_>` [libera]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.stato_capitolato** `POST /api/v1/bim/informativa/capitolati/<id_>/stato` [a_mano] Approvare: registro interno, non una firma. La versione approvata prima diventa «superato».
+  - corpo: revisione* (intero), stato* (approvato)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_informativa.word_capitolato** `GET /api/v1/bim/informativa/capitolati/<id_>/word` [libera]
   - permesso: secondo i dati:usa, bim:usa
 ## bim_lenti
 
@@ -914,6 +1118,76 @@ Le colonne delle tabelle di `patrimonio.*`: `python3 -m common.macro.controlla -
   - permesso: secondo i dati:mostra, bim:mostra
 - **bim_ontologia.sistemi** `GET /api/v1/bim/ontologia/classi/sistemi` [libera]
   - permesso: secondo i dati:mostra, bim:mostra
+## bim_piante
+
+- **bim_piante.disegno** `GET /api/v1/bim/piante/<id_>/disegno/<impronta>` [libera]
+  - permesso: bim:mostra
+- **bim_piante.elenco** `GET /api/v1/bim/piante` [libera] ?sede_id=
+  - parametri: sede_id
+  - permesso: bim:mostra
+- **bim_piante.elimina** `DELETE /api/v1/bim/piante/<id_>` [conferma] Eliminazione logica: il file resta nell'archivio.
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_piante.leggi_pianta** `GET /api/v1/bim/piante/<id_>` [libera]
+  - permesso: bim:mostra
+- **bim_piante.modifica** `PATCH /api/v1/bim/piante/<id_>` [libera]
+  - corpo: revisione* (intero), titolo (testo), padiglione_id (intero), piano (testo), quota (numero), unita (mm|cm|dm|m|in|ft), note (testo), aspetto (oggetto {colore, opacita, layer_spenti, testi, davanti})
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_piante.nuova** `POST /api/v1/bim/piante` [libera]
+  - corpo: titolo* (testo), sede_id* (intero), padiglione_id (intero), piano (testo), quota (numero), unita (mm|cm|dm|m|in|ft), note (testo), caricamento_id (testo), percorso (testo)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_piante.originale** `GET /api/v1/bim/piante/<id_>/originale` [libera]
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_piante.piani** `GET /api/v1/bim/piante/piani` [libera] I piani dei modelli pronti della sede, con la quota: per associare una pianta senza scriverla a mano.
+  - parametri: sede_id
+  - permesso: bim:mostra
+- **bim_piante.posizione** `PUT /api/v1/bim/piante/<id_>/posizione` [libera]
+  - corpo: revisione* (intero), modo* (file|punti), disegno (elenco di elenco di numero), modello (elenco di elenco di numero), tieni_scala (si_no)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_piante.rileggi** `POST /api/v1/bim/piante/<id_>/rileggi` [libera] Di nuovo in coda, dopo un errore o un aggiornamento di AURA; intanto si vede il disegno di prima.
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_piante.sfoglia** `GET /api/v1/bim/piante/archivio` [libera]
+  - parametri: cartella
+  - permesso: secondo i dati:usa, bim:usa
+## bim_qualita
+
+- **bim_qualita.controlla** `POST /api/v1/bim/qualita/controlla` [libera]
+  - corpo: sede_id* (intero), modelli (elenco di testo), controlli* (elenco di scelta), ids (elenco di testo), matrici (elenco di testo), rifai (si_no)
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_qualita.possibili** `GET /api/v1/bim/qualita/possibili` [libera]
+  - parametri: sede_id
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_qualita.quadro** `GET /api/v1/bim/qualita` [libera]
+  - parametri: sede_id
+  - permesso: secondo i dati:mostra, bim:mostra
+## bim_simulazione
+
+- **bim_simulazione.collega** `POST /api/v1/bim/simulazione/<int:contratto_id>/collega` [libera] Tipo, regola ed elementi delle attività indicate; il resto non cambia. Gli elementi si aggiungono e si tolgono, non si riscrivono per intero.
+  - corpo: versione* (intero), versioni (elenco di testo), voci* (elenco di oggetto {attivita_id*, tipo, elementi})
+  - permesso: secondo i dati:usa, bim:usa, procedimento.esecuzione:mostra
+- **bim_simulazione.computi** `GET /api/v1/bim/simulazione/<int:contratto_id>/computi` [libera] I computi in preparazione del contratto con misure prese dai modelli aperti (`versioni`), qualunque ne fosse la versione.
+  - parametri: versioni
+  - permesso: secondo i dati:mostra, bim:mostra, procedimento.esecuzione:mostra, contabilita.computi:mostra
+- **bim_simulazione.contratti** `GET /api/v1/bim/simulazione/contratti` [libera] Quelli dei modelli aperti (`versioni`), quelli con un cronoprogramma vigente e quelli con una simulazione. Senza il permesso sul cronoprogramma solo gli ultimi.
+  - parametri: versioni, q
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_simulazione.leggi** `GET /api/v1/bim/simulazione/<int:contratto_id>` [libera]
+  - parametri: versioni
+  - permesso: secondo i dati:mostra, bim:mostra
+- **bim_simulazione.proposta** `POST /api/v1/bim/simulazione/<int:contratto_id>/proposta` [libera] Gli elementi di ogni categoria (o capitolo) del computo e l'attività con lo stesso nome. Non salva nulla: conferma chi prepara la simulazione.
+  - corpo: versioni* (elenco di testo), bozza_id* (testo), per (categorie|capitoli)
+  - permesso: secondo i dati:mostra, bim:mostra, procedimento.esecuzione:mostra, contabilita.computi:mostra
+- **bim_simulazione.riallinea** `POST /api/v1/bim/simulazione/<int:contratto_id>/riallinea` [libera] Scrive nei collegamenti le attività ritrovate nel cronoprogramma di adesso, così la prossima versione si confronta con questa.
+  - corpo: versione* (intero), versioni (elenco di testo)
+  - permesso: secondo i dati:usa, bim:usa, procedimento.esecuzione:mostra
+- **bim_simulazione.sposta** `POST /api/v1/bim/simulazione/<int:contratto_id>/collegamenti/<collegamento_id>/sposta` [libera]
+  - corpo: versione* (intero), versioni (elenco di testo), attivita_id* (testo)
+  - permesso: secondo i dati:usa, bim:usa, procedimento.esecuzione:mostra
+- **bim_simulazione.tabella** `GET /api/v1/bim/simulazione/<int:contratto_id>/tabella` [libera] La situazione alla data (`giorno`, predefinito oggi). `elenco`: attivita, una riga per attività con gli importi per chi può; elementi, una riga per ogni coppia elemento-attività, senza importi: l'importo è dell'attività e non si divide fra i suoi elementi.
+  - parametri: formato (xlsx|ods|csv), elenco, giorno, versioni
+  - permesso: secondo i dati:usa, bim:usa
+- **bim_simulazione.togli_collegamento** `DELETE /api/v1/bim/simulazione/<int:contratto_id>/collegamenti/<collegamento_id>` [conferma]
+  - parametri: versione, versioni
+  - permesso: secondo i dati:usa, bim:usa, procedimento.esecuzione:mostra
 ## bim_tavole
 
 - **bim_tavole.aggiorna_modelli** `POST /api/v1/bim/tavole/serie/<id_>/aggiorna-modelli` [conferma] Le finestre delle tavole passano all'ultima versione pronta dei loro modelli.

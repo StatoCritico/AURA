@@ -4,7 +4,7 @@ Ogni voce del menu, sottomenu e scheda si apre con un solo collegamento, da mett
 
 Nel codice: `common/collegamenti.py` (`pagina(indirizzo, "patrimonio", "Sedi", "Terreni")`) e `frontend/src/lib/stato/percorso.dart`. Nell'app il pulsante con la catena, in alto a destra, copia l'indirizzo della pagina a video. Le schede che dipendono dai dati (server MCP, tipi di e-mail) seguono la stessa regola; così le schede dentro la scheda di una riga, per esempio `/vai/patrimonio/sedi/immobili/superfici?id=12` e `/vai/contratti/contratti/diretti/cig-e-cup?id=12`.
 
-Elenco scritto da `test/collegamenti_test.dart`: 454 pagine.
+Elenco scritto da `test/collegamenti_test.dart`: 465 pagine.
 
 
 ## Affitti
@@ -133,11 +133,21 @@ Elenco scritto da `test/collegamenti_test.dart`: 454 pagine.
 - `/vai/bim/configurazione/installazione`
 - `/vai/bim/configurazione/ontologia`
 - `/vai/bim/configurazione/server-mcp`
+- `/vai/bim/consegna-as-built`
+- `/vai/bim/consegna-as-built/colonne-e-documenti`
+- `/vai/bim/consegna-as-built/consegne`
 - `/vai/bim/esplora`
+- `/vai/bim/gestione-informativa`
+- `/vai/bim/gestione-informativa/capitolato`
+- `/vai/bim/gestione-informativa/obbligo-e-adempimenti`
+- `/vai/bim/gestione-informativa/offerte`
+- `/vai/bim/gestione-informativa/piano-e-consegne`
 - `/vai/bim/modelli`
 - `/vai/bim/modelli/approvazioni`
+- `/vai/bim/modelli/correzioni`
 - `/vai/bim/modelli/cronologia`
 - `/vai/bim/modelli/modelli`
+- `/vai/bim/modelli/piante-dxf`
 - `/vai/bim/modelli/rilievi`
 - `/vai/bim/sedi`
 - `/vai/bim/tavole`
@@ -149,6 +159,7 @@ Elenco scritto da `test/collegamenti_test.dart`: 454 pagine.
 - `/vai/bim/verifica-progetto/codici`
 - `/vai/bim/verifica-progetto/gruppi-e-matrici`
 - `/vai/bim/verifica-progetto/ids`
+- `/vai/bim/verifica-progetto/qualita`
 - `/vai/bim/verifica-progetto/verifiche`
 - `/vai/bim/visualizzatore`
 

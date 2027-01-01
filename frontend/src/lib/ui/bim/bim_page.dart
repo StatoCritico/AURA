@@ -11,6 +11,8 @@ import 'cantiere.dart';
 import 'collegamento.dart';
 import 'comuni_bim.dart';
 import 'configurazione.dart';
+import 'consegna.dart';
+import 'informativa.dart';
 import 'modelli_schede.dart';
 import 'sedi.dart';
 import 'stato_bim.dart';
@@ -35,6 +37,8 @@ class BimPage extends StatefulWidget {
     (Icons.architecture, 'Tavole'),
     (Icons.rule_outlined, 'Verifica progetto'),
     (Icons.construction_outlined, 'Cantiere e BCF'),
+    (Icons.fact_check_outlined, 'Gestione informativa'),
+    (Icons.inventory_2_outlined, 'Consegna as built'),
     (Icons.hub_outlined, 'ACDat'),
     (Icons.settings_outlined, 'Configurazione'),
   ];
@@ -98,6 +102,8 @@ class _BimPageState extends State<BimPage> with SingleTickerProviderStateMixin {
         'Tavole' => const TavoleBim(),
         'Verifica progetto' => const VerificaSchede(),
         'Cantiere e BCF' => const CantiereBim(),
+        'Gestione informativa' => const InformativaBim(),
+        'Consegna as built' => const ConsegnaBim(),
         'ACDat' => const AcdatScheda(),
         _ => const ConfigurazioneBim(),
       };

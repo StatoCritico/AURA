@@ -45,12 +45,17 @@ class _GiornaleBimState extends State<GiornaleBim> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final c = context.watch<StatoBim>().contratto?['id'];
+    final stato = context.watch<StatoBim>();
+    final c = stato.contratto?['id'];
     if (c != _contratto) {
       _contratto = c;
       _aperta = null;
       _nuova = null;
       _carica();
+    }
+    if (stato.prendiDaAprire('giornale') case final id?) {
+      _aperta = id; // da una segnalazione nata qui
+      _nuova = null;
     }
   }
 
@@ -100,6 +105,7 @@ class _GiornaleBimState extends State<GiornaleBim> {
   Future<void> _esporta() async {
     DateTime? dal, al;
     var formato = 'pdf';
+    var segnalazioni = false;
     final api = apiDi(context);
     await apriModulo(
       context,
@@ -117,6 +123,15 @@ class _GiornaleBimState extends State<GiornaleBim> {
           voci: const {'pdf': 'PDF', 'docx': 'DOCX (Word)'},
           onCambia: (v) => aggiorna(() => formato = v ?? formato),
         ),
+        CheckboxListTile(
+          key: const ValueKey('giornale-stampa-segnalazioni'),
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          value: segnalazioni,
+          onChanged: (v) => aggiorna(() => segnalazioni = v ?? false),
+          title: const Text('Riporta le segnalazioni aperte dalle pagine'),
+          subtitle: const Text('Numero e stato di oggi: non fanno parte della pagina chiusa'),
+        ),
       ]),
       salva: () async {
         if (dal != null && al != null && al!.isBefore(dal!)) throw 'La data finale viene prima di quella iniziale.';
@@ -125,6 +140,7 @@ class _GiornaleBimState extends State<GiornaleBim> {
           'contratto_id': '$_contratto',
           'dal': dal == null ? '' : isoData(dal!),
           'al': al == null ? '' : isoData(al!),
+          if (segnalazioni) 'segnalazioni': '1',
         });
       },
     );

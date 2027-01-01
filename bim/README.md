@@ -22,7 +22,7 @@ Dietro un proxy aziendale che ricifra il traffico: `docker build --secret id=ca,
 | Variabile | Predefinito | |
 |---|---|---|
 | `BIM_API_KEY` | vuota | chiave di `/api` (intestazione `X-API-Key`). **Senza chiave `/api` risponde 503** |
-| `BIM_PARALLELE` | 1 | lavori insieme (conversioni, clash, confronti); oltre: 429 |
+| `BIM_PARALLELE` | 1 | lavori insieme (conversioni, correzioni, clash, confronti); oltre: 429 |
 | `BIM_MEMORIA_MB` | 4096 | memoria residente massima di un lavoro: oltre, il processo figlio si ferma (413) |
 | `BIM_TEMPO_MAX_S` | 1800 | durata massima di un lavoro (504) |
 | `BIM_MASSIMO_MB` | 1024 | dimensione massima dei file ricevuti, e dell'IFC dentro un `.ifczip` |
@@ -126,6 +126,15 @@ risulta tutto tolto e aggiunto. Si vedono anche gli spostamenti (da 1 mm, dal `b
 `geometria.area`) e le rotazioni dentro lo stesso ingombro (`geometria.disposizione`): queste ultime solo se tutti e due gli indici
 hanno `geometria.momenti`, altrimenti lo dice un avviso e la versione va riconvertita.
 
+### `POST /api/scrivi`
+Multipart: `ifc` (il file STEP, non `.ifczip`) e `richiesta` (JSON). Corregge attributi e proprietà senza riscrivere il file: ciò che non si chiede resta uguale byte per
+byte (`src/server/step.js`, `scrivi.js`; regole in `progettazione/aura_bim_correzioni_piante.md`).
+
+- `{modo: "leggi", guid: […], proprieta: [[pset, nome], …]}` → `{schema, elementi: {guid: {classe, attributi, proprieta}}, ripetuti, mancanti}`. Ogni proprietà è `{v, t, o, c, x}`:
+  valore, tipo IFC, origine (`elemento`, `tipo` o `null`), in comune con altri elementi, perché non si può cambiare.
+- `{modo: "scrivi", modifiche: [{guid, attributi: {Name: "…"|null}, proprieta: [{pset, nome, valore, tipo}]}]}` → zip con `corretto.ifc` ed `esito.json`. O tutte le modifiche o
+  nessuna (422). `tipo` serve solo alle proprietà che non hanno ancora un valore.
+
 ## Rilievi (nuvole di punti)
 Il servizio non le tocca: le prepara il worker (`common/bim/nuvole_prepara.py`) e il visualizzatore le legge dall'API di AURA a
 blocchi (`src/web/adattatore/nuvole.ts`). Nuvole sintetiche: `node tests/genera_nuvole.mjs modello.ifc uscita.las 1000000`; prove nel
@@ -143,4 +152,5 @@ il PDF; `dati/foglio_pdf.ts` scrive il PDF vettoriale, `dati/genera.ts` impagina
 tavole una per volta e le manda ad AURA, che le unisce. I caratteri incorporati sono in `src/web/caratteri` (Roboto, Apache 2.0).
 
     node --test tests/foglio.test.js                       # senza browser: misure, formati, impaginazione
+    npm run build && node tests/web/prova_simulazione.mjs [cartella]   # simulazione dei lavori: API finta, modelli veri e Chrome
     npm run build && PYTHON=…/venv/bin/python node tests/web/prova_tavole.mjs [cartella]   # API vera e Chrome; QUANTE=200

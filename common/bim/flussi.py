@@ -1,6 +1,6 @@
 """BIM: cronologia delle versioni, storia di un elemento, revisione e approvazione (progettazione/aura_bim_2.md).
 
-**Approvazione.** Vale per una versione di un modello o per una serie di tavole. Gli stati seguono quelli di un ACDat (UNI EN ISO
+**Approvazione.** Vale per una versione di un modello, per una serie di tavole o per una versione del piano di gestione informativa. Gli stati seguono quelli di un ACDat (UNI EN ISO
 19650-1): in lavorazione; condivisa e in verifica = condiviso; approvata = pubblicato; superata = archiviato. Una versione respinta
 torna in lavorazione. Il collegamento con gli ACDat (common/acdat) non ha stati di pubblicazione: la BCF API e la Documents API non li
 dicono, quindi non c'è niente da tradurre. **Non è una firma digitale**: è un registro interno di chi ha verificato e approvato.
@@ -22,6 +22,7 @@ from common.bim import esplora as E
 from common.bim.avvisi import accoda
 from common.bim.modelli import BimModello, BimVersione, adesso, impostazioni_ente
 from common.bim.modelli_flussi import BimApprovazione, BimApprovazionePasso, BimSegnalazioneDocumento, BimSegnalazioneStorico
+from common.bim.modelli_informativa import BimInformativa, BimPiano
 from common.models import Base, User
 
 # --- approvazione: regole --------------------------------------------------------------------------------------
@@ -31,8 +32,8 @@ IN_LAVORAZIONE, CONDIVISA, IN_VERIFICA, APPROVATA, RESPINTA, SUPERATA = ("in_lav
 NOMI = {IN_LAVORAZIONE: "In lavorazione", CONDIVISA: "Condivisa", IN_VERIFICA: "In verifica", APPROVATA: "Approvata", RESPINTA: "Respinta",
         SUPERATA: "Superata"}  # fmt: skip
 STATI = tuple(NOMI)
-TIPI = ("versione", "serie")
-SCHEDE = {"versione": "modelli", "serie": "tavole"}  # il permesso «Usa» di chi agisce
+TIPI = ("versione", "serie", "piano")
+SCHEDE = {"versione": "modelli", "serie": "tavole", "piano": "informativa"}  # il permesso «Usa» di chi agisce
 
 # azione -> (da quali stati, a quale)
 AZIONI = {
@@ -45,6 +46,7 @@ AZIONI = {
     "riapri": ((APPROVATA,), IN_LAVORAZIONE),
 }
 SUPERA = "supera"  # non si chiede: avviene quando si approva una versione successiva
+NOMI_SCHEDE = {"versione": "Modelli", "serie": "Tavole", "piano": "Gestione informativa"}
 CAMBIATA = "cambiata"  # non si chiede: il contenuto di una serie condivisa, in verifica o approvata è cambiato
 NOTA_OBBLIGATORIA = ("respingi", "riapri")
 
@@ -121,6 +123,11 @@ async def oggetti(db, ente_id: str, tipo: str, ids: Iterable[str]) -> dict[str, 
         righe = (await db.execute(select(BimVersione, BimModello).join(BimModello, BimModello.id == BimVersione.modello_id).where(
             BimVersione.id.in_(ids), BimVersione.ente_id == ente_id, BimModello.eliminato_il.is_(None)))).all()  # fmt: skip
         return {v.id: Oggetto("versione", v.id, f"{m.titolo} (v{v.numero})", m.id, v.numero, v.creato_da, m.sede_id, v.convertito_il is not None) for v, m in righe}
+    if tipo == "piano":
+        righe = (await db.execute(select(BimPiano, BimInformativa).join(BimInformativa, BimInformativa.id == BimPiano.informativa_id).where(
+            BimPiano.id.in_(ids), BimPiano.ente_id == ente_id, BimPiano.eliminato_il.is_(None), BimInformativa.eliminato_il.is_(None)))).all()  # fmt: skip
+        # l'autore è l'affidatario, che non è in AURA: chi ha caricato il file per lui lo può approvare
+        return {p.id: Oggetto("piano", p.id, f"Piano di gestione informativa v{p.numero}: {i.oggetto}"[:300], i.id, p.numero, None, None) for p, i in righe}
     classe = _classe_serie()
     if classe is None:
         return {}
@@ -142,7 +149,7 @@ async def stati(db, ente_id: str, tipo: str, ids: Iterable[str]) -> dict[str, st
 async def _blocca(db, ente_id: str, o: Oggetto) -> dict[str, BimApprovazione]:
     """Le righe del gruppo bloccate fino al commit (due approvazioni insieme si mettono in fila): id dell'oggetto -> riga."""
     # prima la riga del modello o della serie, che c'è sempre: due primi passaggi insieme non finiscono in deadlock
-    classe = BimModello if o.tipo == "versione" else _classe_serie()
+    classe = {"versione": BimModello, "piano": BimInformativa}.get(o.tipo) or _classe_serie()
     await db.execute(select(classe.id).where(classe.id == o.gruppo).with_for_update())
     q = select(BimApprovazione).where(BimApprovazione.ente_id == ente_id, BimApprovazione.oggetto_tipo == o.tipo, BimApprovazione.gruppo == o.gruppo).with_for_update()
     return {a.oggetto_id: a for a in (await db.scalars(q.execution_options(populate_existing=True))).all()}
@@ -207,7 +214,7 @@ async def contenuto_cambiato(db, ente_id: str, tipo: str, id_: str, u: User, cos
     _segna(db, a, CAMBIATA, IN_LAVORAZIONE, u, cosa, None)
     await db.flush()
     await accoda(db, ente_id=ente_id, destinatari=persone, tipo="approvazione", titolo=f"{o.titolo}: cambiata, non è più «{NOMI[era]}»",
-                 testo=f"{nome(u)}: {cosa}. Va rimandata in verifica.", scheda="Modelli" if tipo == "versione" else "Tavole",
+                 testo=f"{nome(u)}: {cosa}. Va rimandata in verifica.", scheda=NOMI_SCHEDE[tipo],
                  oggetto_id=f"{tipo}:{id_}", autore=u.id)  # fmt: skip
     return True
 
@@ -231,7 +238,7 @@ async def _avvisa(db, ente_id: str, o: Oggetto, a: BimApprovazione, azione: str,
     else:
         return
     await accoda(db, ente_id=ente_id, destinatari=[c for c in chi if c], tipo="approvazione", titolo=titolo, testo=f"{nome(u)}{f': {nota}' if nota else ''}",
-                 scheda="Modelli" if o.tipo == "versione" else "Tavole", oggetto_id=f"{o.tipo}:{o.id}", autore=u.id)  # fmt: skip
+                 scheda=NOMI_SCHEDE[o.tipo], oggetto_id=f"{o.tipo}:{o.id}", autore=u.id)  # fmt: skip
 
 
 # --- persone, documenti e storico delle segnalazioni --------------------------------------------------------------

@@ -1,0 +1,350 @@
+# BIM → Gestione informativa: obbligo e adempimenti, capitolato, offerte, piano e consegne.
+# Il capitolato e il piano si approvano a mano nella pagina, le note alle offerte le scrivono i commissari.
+
+# Sceglie una gestione informativa che si può modificare (o, con {tutte: vero}, anche solo leggere) → la riga dell'elenco.
+procedura bim.informativa.scegli
+titolo "Scelta dell'intervento"
+parametri tutte
+
+esegui bim_informativa.elenco come righe
+se non tutte
+  imposta righe = filtra(righe, "modificabile", vero)
+fine
+se vuoto(righe)
+  fallisci "Non c'è ancora un intervento: aprilo con «Il BIM è obbligatorio per questo intervento?»."
+fine
+scegli i "Intervento" da righe etichetta "{{se_vuoto(voce.contratto.codice, "senza contratto")}} – {{voce.oggetto}}" obbligatorio
+restituisci i
+
+
+# ------------------------------------------------------------------------------------------------ Obbligo e adempimenti
+
+procedura bim.informativa.obbligo
+titolo "Il BIM è obbligatorio per questo intervento?"
+descrizione "Chiede i dati che servono, apre la gestione informativa dell'intervento e dice se l'obbligo c'è, con la norma. Se manca un dato lo dice."
+pagine "bim.informativa#Obbligo e adempimenti", bim.informativa
+permesso usa
+durata 4
+
+conferma "L'intervento ha già un contratto in AURA?" come con_contratto
+imposta c = {}
+se con_contratto
+  chiedi parola testo "Codice, titolo o CIG del contratto" obbligatorio minimo 2
+  esegui bim_informativa.contratti parametri {q: parola} come contratti
+  imposta contratti = filtra(contratti, "modificabile", vero)
+  se vuoto(contratti)
+    fallisci "Nessun contratto trovato fra quelli che puoi modificare."
+  fine
+  scegli c "Contratto" da contratti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+fine
+chiedi oggetto testo "Oggetto dell'intervento" obbligatorio massimo 500 predefinito c.titolo
+scegli tipo "Che intervento è?" da [{v: "nuova", n: "Nuova costruzione"}, {v: "esistente", n: "Intervento su una costruzione esistente"}, {v: "manutenzione", n: "Manutenzione ordinaria o straordinaria"}, {v: "senza_lavori", n: "Fornitura o servizio senza progettazione né lavori"}] valore "v" etichetta "{{voce.n}}"
+chiedi importo numero "Costo presunto di tutti i lavori (euro, IVA esclusa)" minimo 0 predefinito c.importo_lavori aiuto "Dell'intervento intero, anche se l'affidamento è solo la progettazione o un lotto. Vuoto: non si sa"
+chiedi avvio data "Avvio della procedura (bando, lettera di invito o determina)" predefinito c.data_avvio
+imposta tre = [{v: vero, n: "Sì"}, {v: falso, n: "No"}]
+scegli bene "L'edificio è un bene culturale?" da tre etichetta "{{voce.n}}" aiuto "Art. 10, comma 1, del D.Lgs. 42/2004. Vuoto: non si sa"
+scegli digitale "L'opera è già stata eseguita con la gestione informativa digitale?" da tre etichetta "{{voce.n}}" aiuto "Conta per la manutenzione"
+scegli docfap "Il procedimento era già avviato al 31/12/2024, con il documento di fattibilità delle alternative?" da tre etichetta "{{voce.n}}"
+esegui bim_informativa.nuova corpo {contratto_id: c.id, oggetto: oggetto, cup: c.cup, tipo_intervento: tipo, importo_lavori: importo, data_avvio: avvio, bene_culturale: bene.v, gia_digitale: digitale.v, docfap_2024: docfap.v} come i
+apri "bim.informativa#Obbligo e adempimenti"
+mostra "{{i.obbligo.nome}}. {{i.obbligo.motivo}} Riferimento: {{i.obbligo.riferimento}}."
+se non vuoto(i.obbligo.facolta)
+  mostra i.obbligo.facolta
+fine
+
+
+procedura bim.informativa.adempimenti_ente
+titolo "Aggiorna gli adempimenti dell'ente"
+descrizione "Mostra formazione, atto di organizzazione, nomine e ambiente dei dati, e registra uno per uno quelli che mancano."
+pagine "bim.informativa#Obbligo e adempimenti", bim.informativa
+permesso usa
+durata 5
+
+esegui bim_informativa.adempimenti come elenco
+tabella elenco titolo "Adempimenti dell'ente" colonne {"Adempimento": "nome", "Stato": "stato", "Data": "{{data_it(voce.data)}}", "Atto": "estremi", "Persona": "persona", "Riferimento": "riferimento"}
+imposta aperti = []
+per ogni a in elenco
+  se a.stato = "da_fare" o a.stato = "in_corso"
+    imposta aperti = aperti + [a]
+  fine
+fine
+se vuoto(aperti)
+  termina "Non resta niente da fare: tutti gli adempimenti dell'ente sono registrati."
+fine
+scegli scelti "Quali aggiorno?" da aperti etichetta "{{voce.nome}}" multiplo obbligatorio
+per ogni a in scelti
+  mostra "{{a.nome}}. {{a.spiegazione}} ({{a.riferimento}})"
+  scegli stato "A che punto è?" da [{v: "in_corso", n: "In corso"}, {v: "fatto", n: "Fatto"}] valore "v" etichetta "{{voce.n}}" obbligatorio
+  chiedi estremi testo "Atto (numero e data)" massimo 255 predefinito a.estremi
+  chiedi giorno data "Data" predefinito a.data
+  imposta persona = a.persona
+  se a.con_persona
+    chiedi persona testo "Persona nominata" massimo 500 predefinito a.persona
+  fine
+  esegui bim_informativa.salva_adempimento percorso {codice: a.codice} corpo {stato: stato, estremi: estremi, data: giorno, persona: persona, nota: a.nota, revisione: a.revisione} come elenco
+  carica atto "Il file dell'atto (facoltativo)" tipi "pdf, p7m, docx, odt"
+  se non vuoto(atto)
+    esegui bim_informativa.documento_adempimento percorso {codice: a.codice} file {file: atto} come elenco
+  fine
+fine
+mostra "Aggiornati: {{lunghezza(scelti)}}."
+
+
+procedura bim.informativa.situazione
+titolo "A che punto è la gestione informativa degli interventi"
+descrizione "Per ogni intervento: obbligo, capitolato, offerte e piano, con quelli obbligatori a cui manca qualcosa."
+pagine bim.informativa, "bim.informativa#Obbligo e adempimenti", "bim.informativa#Capitolato", "bim.informativa#Offerte", "bim.informativa#Piano e consegne"
+permesso mostra
+durata 1
+
+esegui bim_informativa.elenco come righe
+se vuoto(righe)
+  termina "Nessun intervento registrato in BIM → Gestione informativa."
+fine
+tabella righe titolo "Gestione informativa" colonne {"Contratto": "contratto.codice", "Intervento": "oggetto", "BIM": "obbligo.nome", "Capitolato": "capitolato.stato", "Offerte": "offerte", "Piano": "piano.stato"}
+imposta scoperti = []
+per ogni r in righe
+  se r.obbligo.esito = "obbligatorio"
+    imposta manca = []
+    se r.capitolato.stato != "approvato"
+      imposta manca = manca + ["capitolato approvato"]
+    fine
+    se r.piano.stato != "approvata"
+      imposta manca = manca + ["piano approvato"]
+    fine
+    se manca
+      imposta scoperti = scoperti + [con(r, {manca: unisci(manca, ", ")})]
+    fine
+  fine
+fine
+se scoperti
+  tabella scoperti titolo "BIM obbligatorio: che cosa manca" colonne {"Contratto": "contratto.codice", "Intervento": "oggetto", "Manca": "manca"}
+fine
+imposta incerti = 0
+per ogni r in righe
+  se r.obbligo.esito = "non_verificabile"
+    imposta incerti = incerti + 1
+  fine
+fine
+mostra "Interventi: {{lunghezza(righe)}}. Obbligatori a cui manca qualcosa: {{lunghezza(scoperti)}}. Obbligo non verificabile: {{incerti}}."
+
+
+# ---------------------------------------------------------------------------------------------------------- Capitolato
+
+procedura bim.informativa.capitolato_nuovo
+titolo "Prepara il capitolato informativo"
+descrizione "Crea una versione dal modello generico o da quella di prima, aggiunge le classi dell'ontologia, allega l'IDS e dice che cosa resta da scrivere."
+pagine bim.informativa, "bim.informativa#Capitolato"
+permesso usa
+durata 3
+
+chiama bim.informativa.scegli come i
+esegui bim_informativa.leggi percorso {id_: i.id} come i
+imposta da = nullo
+se i.capitolati
+  imposta prima = i.capitolati[0]
+  conferma "C'è già la versione {{prima.numero}} ({{prima.stato}}). Parto da quella?" come copia
+  se copia
+    imposta da = prima.id
+  fine
+fine
+esegui bim_informativa.nuovo_capitolato percorso {id_: i.id} corpo {da: da} come c
+se da
+  prova
+    esegui bim_informativa.aggiorna_livelli percorso {id_: c.id} corpo {revisione: c.revisione} come c
+    mostra "Classi nuove nella tabella dei livelli: {{c.aggiunte}}."
+  se errore
+    avviso errore.messaggio
+  fine
+fine
+prova
+  esegui bim_automazioni.elenco_ids come archivio
+se errore
+  imposta archivio = []
+  avviso "L'archivio degli IDS non si legge: {{errore.messaggio}}"
+fine
+se archivio
+  scegli x "Quale IDS alleghi?" da archivio etichetta "{{voce.titolo}} ({{voce.specifiche}} specifiche)" aiuto "Vuoto: resta com'è"
+  se non vuoto(x)
+    esegui bim_informativa.allega_ids percorso {id_: c.id} corpo {revisione: c.revisione, ids: x.id} come c
+  fine
+fine
+se c.da_completare
+  tabella c.da_completare titolo "Da scrivere prima di approvare" colonne {"Sezione": "titolo", "Che cosa": "testo"}
+fine
+apri "bim.informativa#Capitolato"
+mostra "Capitolato versione {{c.numero}}: {{lunghezza(c.sezioni)}} sezioni, {{lunghezza(c.livelli)}} classi nella tabella dei livelli, {{lunghezza(c.da_completare)}} parti da completare."
+
+
+procedura bim.informativa.capitolato_scarica
+titolo "Scarica il capitolato e i suoi allegati"
+descrizione "Dà il Word del capitolato, il foglio Excel dei livelli e il file IDS allegato, pronti per gli atti di gara."
+pagine "bim.informativa#Capitolato"
+permesso usa
+durata 1
+
+chiama bim.informativa.scegli con {tutte: vero} come i
+esegui bim_informativa.leggi percorso {id_: i.id} come i
+se vuoto(i.capitolati)
+  fallisci "Questo intervento non ha ancora un capitolato."
+fine
+scegli v "Versione" da i.capitolati etichetta "Versione {{voce.numero}} – {{voce.stato}}" obbligatorio predefinito primo(i.capitolati)
+se v.stato != "approvato"
+  avviso "La versione {{v.numero}} non è approvata: nel Word c'è scritto."
+fine
+esegui bim_informativa.word_capitolato percorso {id_: v.id} come documento
+scarica documento "Capitolato informativo v{{v.numero}}"
+esegui bim_informativa.esporta_livelli percorso {id_: v.id} parametri {formato: "xlsx"} come foglio
+scarica foglio "Livelli informativi v{{v.numero}}"
+esegui bim_informativa.leggi_capitolato percorso {id_: v.id} come c
+se vuoto(c.ids)
+  avviso "Nessun IDS allegato."
+altrimenti
+  esegui bim_informativa.scarica_documento percorso {id_: c.ids.documento_id} come requisiti
+  scarica requisiti c.ids.nome_file
+fine
+mostra "File pronti."
+
+
+# ------------------------------------------------------------------------------------------------------------- Offerte
+
+procedura bim.informativa.offerte_registra
+titolo "Registra le offerte dei concorrenti"
+descrizione "Per ogni concorrente chiede il nome, il file e la risposta alle sezioni del capitolato che scegli. Nessun punteggio."
+pagine "bim.informativa#Offerte"
+permesso usa
+durata 10
+
+chiama bim.informativa.scegli come i
+esegui bim_informativa.offerte percorso {id_: i.id} come d
+imposta sezioni = filtra(d.confronto, "chiesta", vero)
+se vuoto(sezioni)
+  fallisci "Serve prima un capitolato: senza le sue sezioni non c'è niente a cui rispondere."
+fine
+scegli scelte "Di quali sezioni scrivi la risposta adesso?" da sezioni etichetta "{{voce.titolo}}" multiplo aiuto "Le altre si completano nella pagina"
+imposta altra = vero
+imposta quante = 0
+mentre altra
+  chiedi nome testo "Concorrente" obbligatorio massimo 255
+  imposta risposte = []
+  per ogni s in se_vuoto(scelte, [])
+    chiedi risposta testo_lungo "{{nome}} – {{s.titolo}}" aiuto "Vuoto: non risponde"
+    se non vuoto(risposta)
+      imposta risposte = risposte + [{sezione: s.sezione, testo: risposta}]
+    fine
+  fine
+  esegui bim_informativa.nuova_offerta percorso {id_: i.id} corpo {concorrente: nome, risposte: risposte} come d
+  imposta sua = trova(d.offerte, "concorrente", nome)
+  carica offerta "Il file dell'offerta di {{nome}} (facoltativo)" tipi "pdf, p7m, docx, zip"
+  se non vuoto(offerta)
+    esegui bim_informativa.documento_offerta percorso {id_: sua.id} file {file: offerta} come d
+  fine
+  imposta quante = quante + 1
+  conferma "Un altro concorrente?" come altra
+fine
+apri "bim.informativa#Offerte"
+mostra "Offerte registrate: {{quante}}. Le note le scrivono i commissari nella pagina."
+
+
+procedura bim.informativa.offerte_mancanti
+titolo "A quali sezioni non hanno risposto i concorrenti"
+descrizione "Elenca le sezioni del capitolato senza risposta, concorrente per concorrente, e scarica il confronto completo."
+pagine "bim.informativa#Offerte"
+permesso usa
+durata 1
+
+chiama bim.informativa.scegli con {tutte: vero} come i
+esegui bim_informativa.offerte percorso {id_: i.id} come d
+se vuoto(d.offerte)
+  termina "Nessuna offerta registrata per questo intervento."
+fine
+imposta manca = []
+per ogni x in d.offerte
+  per ogni r in d.confronto
+    se r.chiesta e vuoto(r.risposte[x.id])
+      imposta manca = manca + [{concorrente: x.concorrente, sezione: r.titolo}]
+    fine
+  fine
+fine
+se manca
+  tabella manca titolo "Sezioni senza risposta" colonne {"Concorrente": "concorrente", "Sezione": "sezione"}
+altrimenti
+  mostra "Tutti hanno risposto a ogni sezione."
+fine
+conferma "Scarico il confronto in Excel?" come vuole
+se vuole
+  esegui bim_informativa.esporta_offerte percorso {id_: i.id} parametri {formato: "xlsx"} come foglio
+  scarica foglio "Confronto delle offerte"
+fine
+
+
+# -------------------------------------------------------------------------------------------------- Piano e consegne
+
+procedura bim.informativa.piano_carica
+titolo "Carica una versione del piano di gestione informativa"
+descrizione "Registra il file dell'affidatario e ti porta alla pagina per segnare le differenze e mandarlo in approvazione."
+pagine bim.informativa, "bim.informativa#Piano e consegne"
+permesso usa
+durata 3
+
+chiama bim.informativa.scegli come i
+carica piano "Il piano dell'affidatario" tipi "pdf, p7m, docx, odt" obbligatorio
+chiedi giorno data "Presentato il" predefinito oggi() massimo oggi()
+chiedi nota testo_lungo "Nota (facoltativa)" aiuto "Per esempio che cosa cambia dalla versione di prima"
+esegui bim_informativa.nuovo_piano percorso {id_: i.id} modulo {data: giorno, nota: nota} file {file: piano} come d
+se vuoto(d.capitolato)
+  avviso "L'intervento non ha un capitolato in AURA: non c'è con che cosa confrontare il piano."
+fine
+apri "bim.informativa#Piano e consegne"
+mostra "Piano versione {{d.piani[0].numero}} caricato. Sezioni da confrontare: {{d.piani[0].conti.da_vedere}}. L'approvazione si fa nella pagina."
+
+
+procedura bim.informativa.consegne_programma
+titolo "Scrivi le scadenze di consegna dei modelli"
+descrizione "Aggiunge una dopo l'altra le consegne previste dal piano, collegate ai modelli di BIM → Modelli."
+pagine "bim.informativa#Piano e consegne"
+permesso usa
+durata 4
+
+chiama bim.informativa.scegli come i
+esegui bim_informativa.modelli come modelli
+imposta altra = vero
+imposta quante = 0
+mentre altra
+  chiedi titolo_c testo "Che cosa si consegna" obbligatorio massimo 255 aiuto "Per esempio: modello architettonico, progetto esecutivo"
+  chiedi scadenza data "Entro il" obbligatorio
+  imposta m = {}
+  se modelli
+    scegli m "Modello" da modelli etichetta "{{voce.titolo}} ({{voce.disciplina}})" aiuto "Vuoto: si collega dopo. Senza modello la consegna non si può controllare"
+  fine
+  esegui bim_informativa.nuova_consegna percorso {id_: i.id} corpo {titolo: titolo_c, scadenza: scadenza, modello_id: m.id} come consegne
+  imposta quante = quante + 1
+  conferma "Un'altra consegna?" come altra
+fine
+tabella consegne titolo "Consegne" colonne {"Consegna": "titolo", "Entro il": "{{data_it(voce.scadenza)}}", "Modello": "modello", "Stato": "nome_stato"}
+mostra "Consegne aggiunte: {{quante}}."
+
+
+procedura bim.informativa.consegne_ritardi
+titolo "Consegne di modelli in ritardo o vicine"
+descrizione "Guarda tutti gli interventi: consegne scadute, consegnate in ritardo e in scadenza nei prossimi 30 giorni."
+pagine bim.informativa, "bim.informativa#Piano e consegne"
+permesso mostra
+durata 1
+
+esegui bim_informativa.elenco come righe
+imposta tutte = []
+per ogni i in righe
+  esegui bim_informativa.consegne percorso {id_: i.id} come consegne
+  per ogni c in consegne
+    imposta vicina = c.stato = "in_attesa" e c.giorni <= 30
+    se c.stato = "mancante" o c.stato = "in_ritardo" o c.stato = "non_verificabile" o vicina
+      imposta tutte = tutte + [con(c, {intervento: i.oggetto})]
+    fine
+  fine
+fine
+se vuoto(tutte)
+  termina "Nessuna consegna scaduta o in scadenza nei prossimi 30 giorni."
+fine
+tabella tutte titolo "Consegne da guardare" colonne {"Intervento": "intervento", "Consegna": "titolo", "Entro il": "{{data_it(voce.scadenza)}}", "Stato": "nome_stato", "Giorni": "giorni", "Modello": "modello", "Versione": "versione.numero"}
+mostra "Scadute e non consegnate: {{lunghezza(filtra(tutte, "stato", "mancante"))}}. In arrivo: {{lunghezza(filtra(tutte, "stato", "in_attesa"))}}."

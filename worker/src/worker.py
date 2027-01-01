@@ -111,7 +111,9 @@ from cpv import LavoriCpv
 from contorni import LavoriContorni
 from bim_avvisi import LavoriAvvisiBim  # avvisi per e-mail del BIM (25/12/2026)
 from bim import LavoriBim  # conversioni IFC, clash e confronti (24/12/2026)
+from bim_correzioni import LavoriCorrezioni  # BIM: dati degli IFC corretti da Excel (31/12/2026)
 from bim_nuvole import LavoriNuvole  # BIM, rilievi: preparazione delle nuvole di punti (25/12/2026)
+from bim_piante import LavoriPiante  # BIM: lettura delle piante DXF (31/12/2026)
 from acdat import LavoriAcdat  # collegamenti con ACDat esterni (24/12/2026)
 from specialistica import LavoriSpecialistica
 from common.embedding import crea_embedding
@@ -230,6 +232,8 @@ class Worker:
         # BIM (25/12/2026): avvisi di segnalazioni e approvazioni, raggruppati per persona
         self.bim_avvisi = LavoriAvvisiBim(sessionmaker)
         self.bim_nuvole = LavoriNuvole(sessionmaker, settings)  # rilievi, uno per volta (25/12/2026)
+        self.bim_correzioni = LavoriCorrezioni(sessionmaker, settings)
+        self.bim_piante = LavoriPiante(sessionmaker, settings)
         # ACDat esterni (24/12/2026): verifica delle capacità all'avvio e ogni giorno, allineamento, documenti
         self.acdat = LavoriAcdat(sessionmaker, settings, getattr(self.contorni, "sessionmaker_dati", None))
         # Assistente specialistico (AURA): giro notturno e «Aggiorna ora»
@@ -761,6 +765,8 @@ class Worker:
         except Exception:
             log.exception("Errore negli avvisi del BIM")
         self.bim_nuvole.controlla()
+        self.bim_correzioni.controlla()
+        self.bim_piante.controlla()
         self.acdat.controlla()
         try:
             self.anac.controlla()
@@ -944,6 +950,8 @@ class Worker:
         await self.bim_aggiornamenti.ferma()
         await self.bim.ferma()
         await self.bim_nuvole.ferma()
+        await self.bim_correzioni.ferma()
+        await self.bim_piante.ferma()
         await self.acdat.ferma()
         await self.siseps.ferma()
         await self.anac.ferma()

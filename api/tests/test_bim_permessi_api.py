@@ -24,22 +24,29 @@ from common.bim import modelli as M
 from common.bim import tavole as TV
 from common.bim import verifiche as V
 from common.bim.modelli_automazioni import BimAutomazione, BimAutomazioneEsecuzione, BimIds, BimIdsVersione
+from common.bim.modelli_consegna import BimConsegna, BimConsegnaDocumento
 from common.bim.modelli_coordinamento import BimGruppo, BimMatrice, BimMatriceProva, BimRicontrollo
 from common.bim.modelli_flussi import BimApprovazione, BimSegnalazioneDocumento
+from common.bim.modelli_informativa import BimConsegna as ConsegnaInformativa
+from common.bim.modelli_informativa import BimCapitolato, BimInformativa, BimInformativaDocumento, BimOfferta, BimOffertaNota, BimPiano
 from common.bim.modelli_lenti import BimLente
 from common.bim.modelli_nuvole import BimNuvola
 from common.bim.modelli_tavole import BimCartiglio, BimSerie, BimStampa, BimStampaTavola, BimTavola, BimTavolaRevisione
 from common.models import Base, Ente, GruppoVoce, User
 
 ENTE, ALTRO, P = T.ENTE, T.ALTRO, "/api/v1/bim"
-ROUTER = {"bim", "bim_coordinamento", "bim_automazioni", "bim_flussi", "bim_lenti", "bim_tavole", "bim_codici", "bim_nuvole", "bim_ontologia"}
+ROUTER = {"bim", "bim_coordinamento", "bim_automazioni", "bim_flussi", "bim_lenti", "bim_tavole", "bim_codici", "bim_nuvole", "bim_ontologia",
+          "bim_consegna", "bim_informativa", "bim_qualita"}
 # scritture che «Mostra» può fare: ricerche e prove che non salvano niente, preferenze solo proprie
 MOSTRA_PUO = {("POST", "/esplora"), ("POST", "/gruppi/anteprima"), ("POST", "/codici/prova"), ("PUT", "/avvisi/preferenze"), ("PUT", "/automazioni/<id_>/segui"),
               ("POST", "/ontologia/controlla")}  # fmt: skip
 # letture che chiedono «Usa»: esportazioni, scaricamenti, archivio, elenco delle persone
-SERVE_USA = {"/archivio", "/caricamenti/<id_>", "/versioni/<id_>/ifc", "/segnalazioni/esporta", "/segnalazioni/<id_>/archivio", "/giornale/esporta", "/ids/<id_>/file", "/utenti",
+SERVE_USA = {"/archivio", "/caricamenti/<id_>", "/versioni/<id_>/ifc", "/segnalazioni/esporta", "/segnalazioni/<id_>/archivio", "/giornale/esporta", "/giornale/<id_>/segnalazioni/proposta",
+             "/consegna/<id_>/archivio", "/consegna/<id_>/tabella", "/consegna/<id_>/excel", "/consegna/<id_>/cobie", "/consegna/<id_>/pacchetto",
+             "/consegna/<id_>/documenti/<documento>", "/ids/<id_>/file", "/utenti",
              "/nuvole/archivio", "/nuvole/<id_>/originale", "/ontologia/esporta", "/tavole/esporta", "/tavole/revisioni/<id_>/pdf",
-             "/tavole/stampe/<id_>/file/<int:n>", "/tavole/stampe/<id_>/elenco"}  # fmt: skip
+             "/tavole/stampe/<id_>/file/<int:n>", "/tavole/stampe/<id_>/elenco",
+             "/informativa/documenti/<id_>", "/informativa/capitolati/<id_>/word", "/informativa/capitolati/<id_>/livelli", "/informativa/<id_>/offerte/esporta", "/informativa/<id_>/offerte"}  # fmt: skip
 
 
 def nuovo() -> str:
@@ -56,7 +63,8 @@ async def oggetti(url: str, base, codice: str, sede: int, contratto: int) -> dic
         await db.flush()
         esiti = [{"chiave": "k1", "tipo": "rigido", "distanza_mm": -5, "a": {"modello": 0, "guid": f"{1:022d}"}, "b": {"modello": 0, "guid": f"{2:022d}"}}]
         x = {k: nuovo() for k in ("caricamento", "vista", "ricerca", "segnalazione", "documento", "commento", "clash", "confronto", "ricontrollo", "giornale", "allegato", "gruppo",
-                                  "matrice", "ids", "automazione", "lente", "serie", "tavola", "revisione", "cartiglio", "stampa", "nuvola")}  # fmt: skip
+                                  "matrice", "ids", "automazione", "lente", "serie", "tavola", "revisione", "cartiglio", "stampa", "nuvola", "consegna", "consegna_doc",
+                                  "informativa", "capitolato", "offerta", "nota", "piano", "consegna_inf", "documento_informativa")}  # fmt: skip
         comuni = {"ente_id": e, "creato_da": chi}
         verifica = {**comuni, "versioni": versioni, "stato": "pronto", "riepilogo": {}, "esiti": V.comprimi(esiti)}
         foglio = TV.foglio_vuoto()
@@ -76,12 +84,23 @@ async def oggetti(url: str, base, codice: str, sede: int, contratto: int) -> dic
             BimStampa(id=x["stampa"], opzioni={}, **comuni),
             BimNuvola(id=x["nuvola"], titolo="N", nome_file="n.las", formato="las", dimensione=1, cartella=f"_nuvole/{x['nuvola']}", stato="pronto",
                       impronta="i" * 36, **comuni),
+            BimConsegna(id=x["consegna"], sede_id=sede, contratto_id=contratto, titolo="Riservata", versioni=versioni[1:], **comuni),
+            BimInformativa(id=x["informativa"], oggetto="Riservato", **comuni),
             BimApprovazione(id=nuovo(), ente_id=e, oggetto_tipo="versione", oggetto_id=versioni[0], gruppo=m, ordine=1, stato="condivisa"),
         ])  # fmt: skip
         await db.flush()
+        sua = {**comuni, "informativa_id": x["informativa"]}
+        db.add_all([
+            BimCapitolato(id=x["capitolato"], numero=1, titolo="C", stato="bozza", sezioni=[], livelli=[], **sua), BimOfferta(id=x["offerta"], concorrente="O", risposte={}, **sua),
+            BimPiano(id=x["piano"], numero=1, differenze={}, **sua), ConsegnaInformativa(id=x["consegna_inf"], titolo="C", scadenza=date(2026, 1, 1), **sua),
+            BimInformativaDocumento(id=x["documento_informativa"], di="piano", nome="p.pdf", tipo="application/pdf", dimensione=1, sha256="0", percorso="_informativa/p.pdf", **sua),
+        ])  # fmt: skip
+        await db.flush()
+        db.add(BimOffertaNota(id=x["nota"], ente_id=e, offerta_id=x["offerta"], sezione="usi", commissario="C", testo="Riservata", utente=chi))
         db.add(BimTavola(id=x["tavola"], serie_id=x["serie"], numero="A-1", numero_vivo="A-1", titolo="Tav", ordine=1, foglio=foglio, **comuni))
         await db.flush()
         db.add_all([
+            BimConsegnaDocumento(id=x["consegna_doc"], consegna_id=x["consegna"], tipo="manuale", nome="m.pdf", percorso="m.pdf", copre={"modo": "tutto"}),
             M.BimEsitoStato(verifica_id=x["clash"], chiave="k1", segnalazione_id=x["segnalazione"]),
             M.BimCommento(id=x["commento"], segnalazione_id=x["segnalazione"], testo="Riservato", autore=chi),
             BimSegnalazioneDocumento(id=x["documento"], segnalazione_id=x["segnalazione"], origine="allegato", nome="d.pdf", tipo="application/pdf", percorso="_segnalazioni/d.pdf"),
@@ -136,13 +155,15 @@ class Permessi(unittest.TestCase):
         per = {"/caricamenti": "caricamento", "/viste": "vista", "/ricerche": "ricerca", "/modelli": "modello", "/versioni": "versione", "/segnalazioni": "segnalazione",
                "/cronologia/confronti": "confronto", "/verifiche": "clash", "/ricontrolli": "ricontrollo", "/giornale": "giornale", "/gruppi": "gruppo", "/matrici": "matrice",
                "/ids": "ids", "/automazioni": "automazione", "/lenti": "lente", "/nuvole": "nuvola", "/tavole/serie": "serie", "/tavole/cartigli": "cartiglio",
-               "/tavole/revisioni": "revisione", "/tavole/stampe": "stampa", "/tavole": "tavola", "/approvazioni/<tipo>": "versione"}  # fmt: skip
+               "/tavole/revisioni": "revisione", "/tavole/stampe": "stampa", "/tavole": "tavola", "/approvazioni/<tipo>": "versione", "/consegna": "consegna",
+               "/informativa": "informativa", "/informativa/capitolati": "capitolato", "/informativa/offerte": "offerta", "/informativa/note": "nota",
+               "/informativa/piani": "piano", "/informativa/consegne": "consegna_inf", "/informativa/documenti": "documento_informativa"}  # fmt: skip
         testa = r.split("/<id_>")[0]
         if "<id_>" in r and "/ontologia" not in r:
             self.assertIn(testa, per, "rotta nuova: aggiungere un oggetto di prova")
         id_ = o[per[testa]] if testa in per else "1"
-        for a, b in {"<id_>": id_, "<tipo>": "locali" if "/codici" in r else "versione", "<int:n>": "0", "<chiave>": "k1", "<allegato_id>": o["allegato"], "<coppia>": "c1",
-                     "<documento>": o["documento"], "<guid>": f"{1:022d}", "<impronta>": "i" * 36, "<int:da>": "0", "<int:a>": "12", "<tavola_id>": o["tavola"], "<commento_id>": o["commento"]}.items():  # fmt: skip
+        for a, b in {"<id_>": id_, "<tipo>": "locali" if "/codici" in r else "versione", "<codice>": "atto_organizzativo", "<int:n>": "0", "<chiave>": "k1", "<allegato_id>": o["allegato"], "<coppia>": "c1",
+                     "<documento>": o["consegna_doc" if "/consegna/" in r else "documento"], "<guid>": f"{1:022d}", "<impronta>": "i" * 36, "<int:da>": "0", "<int:a>": "12", "<tavola_id>": o["tavola"], "<commento_id>": o["commento"]}.items():  # fmt: skip
             r = r.replace(a, b)
         self.assertNotIn("<", r)
         return P + r
@@ -179,9 +200,13 @@ class Permessi(unittest.TestCase):
                  "/modelli/<id_>/versioni": {"percorso": "a.ifc"}, "/gruppi/<id_>": {"titolo": "x", "modelli": [o["modello"]]},
                  "/matrici/<id_>": {"titolo": "x", "coppie": [{"a": o["gruppo"], "b": o["gruppo"]}]}, "/approvazioni/<tipo>/<id_>": {"azione": "condividi"},
                  "/tavole/serie/<id_>/duplica": {"titolo": "x"}, "/tavole/serie/<id_>/ordina": {"tavole": [o["tavola"]]}, "/tavole/serie/<id_>/tavole": {"titolo": "x"},
+                 "/giornale/<id_>/segnalazioni": {"titolo": "x", "parte": "disposizioni"}, "/consegna/<id_>/stato": {"versione": 1, "stato": "consegnata"},
+                 "/consegna/<id_>/controlla": {"versione": 1}, "/consegna/<id_>/documenti": {"percorsi": ["m.pdf"], "tipo": "altro", "copre": {"modo": "tutto"}},
+                 "/informativa/<id_>/offerte": {"concorrente": "x"}, "/informativa/<id_>/consegne": {"titolo": "x", "scadenza": "2026-01-01"},
+                 "/informativa/offerte/<id_>/note": {"sezione": "usi", "commissario": "x", "testo": "x"}, "/informativa/capitolati/<id_>/ids": {"revisione": 1},
                  "/nuvole/<id_>/libera": {"cosa": "originale", "conferma": "N"}, "/nuvole/<id_>/allineamento": {"modo": "file"}}  # fmt: skip
         for metodo, rotta in self.rotte:
-            if "<" not in rotta or rotta.startswith(("/ontologia", "/codici/elenchi")):
+            if "<" not in rotta or rotta.startswith(("/ontologia", "/codici/elenchi", "/informativa/adempimenti")):
                 continue  # senza oggetti (sotto), id numerici di altre righe, o un tipo e non un id
             with self.subTest(rotta=f"{metodo} {rotta}"):
                 percorso = self._percorso(rotta) + (f"?versione={o['versione']}" if "/elementi/" in rotta else "")
@@ -203,6 +228,9 @@ class Permessi(unittest.TestCase):
                  # la sede e i contratti sono di un altro ente: questo non li vede
                  ("post", "/tavole/serie", {"titolo": "x", "sede_id": sede}), ("post", "/codici/controllo", {"sede_id": sede}),
                  ("get", f"/codici/cerca?sede_id={sede}&codice=ABCDE", None), ("get", f"/codici/confronto?sede_id={sede}&tipo=locali", None),
+                 ("post", "/consegna", {"sede_id": sede, "contratto_id": 1, "titolo": "x", "versioni": vers}),
+                 ("post", "/qualita/controlla", {"sede_id": sede, "controlli": ["ontologia"]}), ("get", f"/informativa/adempimenti?informativa={o['informativa']}", None),
+                 ("put", f"/informativa/adempimenti/piano?informativa={o['informativa']}", {"stato": "fatto"}), ("post", "/informativa", {"oggetto": "x", "contratto_id": 1}),
                  ("post", "/nuvole", {"titolo": "x", "percorso": "a.las"}), ("get", "/nuvole/archivio", None)]  # fmt: skip
         for metodo, percorso, corpo in altri:
             with self.subTest(rotta=f"{metodo} {percorso} {corpo}"):

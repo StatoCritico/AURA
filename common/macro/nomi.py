@@ -41,11 +41,14 @@ bim_codici.salva_codici Cambia i formati e le regole dei codici degli impianti
 bim_codici.togli_elenco Toglie l'elenco dei codici
 bim_coordinamento.elimina_gruppo Elimina il gruppo di elementi
 bim_coordinamento.elimina_matrice Elimina la matrice delle interferenze
+bim_correzioni.conferma Scrive l'IFC corretto e crea una versione nuova del modello
+bim_correzioni.elimina Elimina la correzione (la versione già creata resta)
 bim_flussi.togli_documento Toglie il collegamento del documento dalla segnalazione (il file resta)
 bim_lenti.elimina_lente Elimina la lente dei colori
 bim_nuvole.elimina Elimina il rilievo (si può ripristinare finché non si libera lo spazio)
 bim_nuvole.libera Toglie per sempre i file del rilievo
 bim_nuvole.salva_limiti Cambia i limiti dei rilievi
+bim_piante.elimina Elimina la pianta DXF (il file resta nell'archivio)
 bim_tavole.aggiorna_modelli Porta tutte le tavole della serie all'ultima versione dei modelli
 bim_tavole.annulla_stampa Annulla la stampa e toglie i suoi file
 bim_tavole.elimina_cartiglio Elimina il cartiglio (le tavole che lo usano lo tengono)
@@ -63,12 +66,20 @@ bim_codici.leggi_elenco Legge il foglio del gestionale
 bim_coordinamento.controlla_matrice Avvia i controlli delle coppie della matrice
 bim_coordinamento.nuova_matrice Crea la matrice delle interferenze
 bim_coordinamento.nuovo_gruppo Crea il gruppo di elementi
+bim_correzioni.da_codici Prepara la correzione dei codici in Excel
+bim_correzioni.nuova Prepara la correzione dei dati in Excel
+bim_correzioni.ricarica Legge l'Excel compilato e dice che cosa cambia
+bim_correzioni.riprova Riprova la correzione non riuscita
 bim_flussi.chiedi_confronto Confronta la versione con la precedente
 bim_flussi.nota_versione Scrive la nota della versione
 bim_flussi.nuovo_documento Collega un documento alla segnalazione
 bim_nuvole.nuova Aggiunge il rilievo
 bim_nuvole.riprepara Prepara di nuovo il rilievo
 bim_nuvole.ripristina Recupera il rilievo eliminato
+bim_piante.modifica Modifica i dati della pianta DXF
+bim_piante.nuova Aggiunge la pianta DXF
+bim_piante.posizione Posiziona la pianta DXF
+bim_piante.rileggi Legge di nuovo la pianta DXF
 bim_tavole.componi Unisce i PDF delle tavole
 bim_tavole.duplica_serie Copia la serie di tavole
 bim_tavole.modifica_serie Modifica la serie di tavole

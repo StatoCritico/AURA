@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:atti_pa/api/api_client.dart';
+import 'package:atti_pa/ui/navigazione.dart';
 import 'package:atti_pa/ui/patrimonio/edifici_mappa_page.dart';
 import 'package:atti_pa/ui/patrimonio/mappa_page.dart';
 import 'package:atti_pa/ui/patrimonio/navigazione.dart';
@@ -37,7 +38,7 @@ void main() {
       'ambito': 'Ravenna', 'superficie_interna_mq': 900},
   ];
 
-  Future<ControlloVistaMappa> apri(WidgetTester tester) async {
+  Future<ControlloVistaMappa> apri(WidgetTester tester, {Map<int, int>? modelli}) async {
     tester.view.physicalSize = const Size(1600, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -51,7 +52,7 @@ void main() {
       if (p.endsWith('/mappa/config')) {
         corpo = {'fonti': <Object>[], 'riquadro': [[43.7, 11.4], [44.8, 12.85]], 'zoom_dettaglio': 16, 'edifici3d': ''};
       } else if (p.endsWith('/mappa/sedi')) {
-        corpo = {'sedi': sedi, 'diagnosi': {'totale': 5, 'con_coordinate': 4, 'messaggio': ''}};
+        corpo = {'sedi': [for (final s in sedi) {...s, if (modelli != null) 'modelli_bim': modelli[s['id']] ?? 0}], 'diagnosi': {'totale': 5, 'con_coordinate': 4, 'messaggio': ''}};
       } else {
         corpo = <String, Object>{};
       }
@@ -74,6 +75,28 @@ void main() {
             (w) => w is InkWell && w.key is ValueKey<String> && '${(w.key as ValueKey<String>).value}'.startsWith('edificio-'))))
           '${(e.key as ValueKey<String>).value}',
       ];
+
+  testWidgets('modelli BIM: colonna, filtro anche sulla mappa, «Apri nel BIM»', (tester) async {
+    final vista = await apri(tester, modelli: {1: 3});
+    expect(find.byKey(const ValueKey('bim-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('bim-2')), findsNothing);
+    final pulsante = find.byKey(const ValueKey('edifici-apri-bim'));
+    expect(tester.widget<TextButton>(pulsante).onPressed, isNull);
+    await tester.tap(find.byKey(const ValueKey('edifici-bim')));
+    await tester.pumpAndSettle();
+    expect(codiciInElenco(tester), ['edificio-1']);
+    expect((vista.ultimo('livelli')!['livelli'] as Map)['solo_bim'], isTrue);
+    await tester.tap(find.byKey(const ValueKey('edificio-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(pulsante);
+    expect((NavigazioneAura.istanza.prendiParametri('bim')!['sede']! as Map)['id'], 1);
+  });
+
+  testWidgets('senza il permesso sul BIM l\'elenco resta com\'era', (tester) async {
+    await apri(tester);
+    expect(find.byKey(const ValueKey('edifici-bim')), findsNothing);
+    expect(find.byKey(const ValueKey('edifici-apri-bim')), findsNothing);
+  });
 
   testWidgets('elenco degli edifici: ricerca, ambito, ordinamento, dismessi', (tester) async {
     await apri(tester);

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import '../../stato/percorso.dart';
+import '../bim/codici_cerca.dart' show apriSedeNelBim;
 import '../comune/excel.dart';
 import '../comune/filtro_excel.dart';
 import '../comuni.dart';
@@ -61,6 +62,7 @@ class EdificiMappaPage extends StatefulWidget {
     'contorni': true,
     'catasto': false,
     'fabbricati': false,
+    'solo_bim': false,
   };
 
   @override
@@ -98,6 +100,7 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
   String _comune = '';
   final _livelli = {1, 2}; // categorie accese: in partenza ospedali e distretto (richiesta dell'utente, 28/12/2026)
   bool _dismessi = false;
+  bool _soloBim = false;
   String _costruzione = ''; // '' tutte, 'no' in uso, 'si' in costruzione
   String _ordine = _superficie;
   bool _crescente = false;
@@ -225,6 +228,7 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
             (_ambito.isEmpty || _testo(s, 'ambito') == _ambito) &&
             (_comune.isEmpty || _testo(s, 'comune') == _comune) &&
             _livelli.contains(MappaPatrimonioLivelli.categoria(s)) &&
+            (!_soloBim || modelliBimDi(s) > 0) &&
             (_filtroStato.isEmpty || _stato == null || (!_dismesso(s) && _stato!.di(s['id'] as int).colore == _filtroStato)) &&
             _filtri.passa((c) => _testo(s, c), tranne: senza) &&
             parole.every((p) => _piano([for (final c in _colonne) _testo(s, c.$1)].join(' ')).contains(p)))
@@ -273,7 +277,7 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
       'tessere': '$_baseApi$percorsoPatrimonio/mappa/tessere',
       'prova': '$_baseApi$percorsoPatrimonio/mappa/prova-tessere',
       'contorni': '$_baseApi$percorsoPatrimonio/mappa/contorni',
-      'livelli': {...EdificiMappaPage.livelli, 'dismesse': _dismessi},
+      'livelli': _livelliMappa,
       'etichette': {'nomi': 0, 'codici': 3},
       'tema': Theme.of(context).brightness == Brightness.dark ? 'scuro' : 'chiaro',
     });
@@ -324,7 +328,20 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
 
   void _cambiaDismessi(bool v) {
     setState(() => _dismessi = v);
-    _vista.invia({'tipo': 'livelli', 'livelli': {...EdificiMappaPage.livelli, 'dismesse': v}});
+    _vista.invia({'tipo': 'livelli', 'livelli': _livelliMappa});
+  }
+
+  Map<String, bool> get _livelliMappa => {...EdificiMappaPage.livelli, 'dismesse': _dismessi, 'solo_bim': _soloBim};
+
+  /// L'API dice i modelli solo a chi vede il BIM.
+  bool get _conBim => _sedi.any((s) => s.containsKey('modelli_bim'));
+
+  void _cambiaSoloBim(bool v) {
+    setState(() {
+      _soloBim = v;
+      _senzaCelle();
+    });
+    _vista.invia({'tipo': 'livelli', 'livelli': _livelliMappa});
   }
 
   // ------------------------------------------------------------------ elenco
@@ -377,6 +394,8 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       child: Row(children: [
         const SizedBox(width: 22),
+        if (_conBim)
+          const SizedBox(width: 24, child: Tooltip(message: 'Modelli BIM della sede', child: Icon(Icons.view_in_ar, size: 16, semanticLabel: 'Modelli BIM'))),
         if (_stato != null)
           SizedBox(
             width: 34,
@@ -457,7 +476,7 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
 
   String get _nomeScheda => ApriFascicolo.di(context) != null ? 'Vai al fascicolo' : 'Vai a scheda';
 
-  Widget _riga(Map<String, dynamic> s, int riga, Zona? zona) {
+  Widget _riga(Map<String, dynamic> s, int riga, Zona? zona, bool conBim) {
     final tema = Theme.of(context);
     final id = s['id'] as int;
     final scelta = id == _scelta;
@@ -491,6 +510,16 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
                         child: Icon(Icons.location_off_outlined, size: 16, color: tema.colorScheme.outline),
                       ),
               ),
+              if (conBim)
+                SizedBox(
+                  width: 24,
+                  child: modelliBimDi(s) == 0
+                      ? null
+                      : Tooltip(
+                          message: '${modelliBimDi(s)} modell${modelliBimDi(s) == 1 ? 'o' : 'i'} BIM',
+                          child: Icon(Icons.view_in_ar, key: ValueKey('bim-$id'), size: 16, color: coloreBim),
+                        ),
+                ),
               if (_stato != null)
                 SizedBox(
                   width: 34,
@@ -536,7 +565,9 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
     final tema = Theme.of(context);
     final righe = _filtrati;
     final zona = _foglio.zona;
+    final conBim = _conBim;
     final senza = righe.where((s) => !_conPosizione(s)).length;
+    final scelta = _sedi.where((x) => x['id'] == _scelta).firstOrNull;
     return SizedBox(
       width: EdificiMappaPage.larghezzaElenco,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -588,12 +619,27 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
               selected: _dismessi,
               onSelected: _cambiaDismessi,
             ),
+            if (_conBim)
+              FilterChip(
+                key: const ValueKey('edifici-bim'),
+                label: const Text('Con modello BIM'),
+                tooltip: 'Solo le sedi con almeno un modello, nell\'elenco e sulla mappa',
+                selected: _soloBim,
+                onSelected: _cambiaSoloBim,
+              ),
             TextButton.icon(
               key: const ValueKey('edifici-scheda'),
               onPressed: _scelta == null ? null : _apriScheda(_scelta!),
               icon: const Icon(Icons.open_in_new, size: 18),
               label: Text(_nomeScheda),
             ),
+            if (_conBim)
+              TextButton.icon(
+                key: const ValueKey('edifici-apri-bim'),
+                onPressed: scelta == null || modelliBimDi(scelta) == 0 ? null : () => apriSedeNelBim(context, scelta),
+                icon: const Icon(Icons.view_in_ar, size: 18),
+                label: const Text('Apri nel BIM'),
+              ),
             if (_filtri.attivi)
               TextButton.icon(
                 key: const ValueKey('edifici-togli-filtri'),
@@ -614,6 +660,7 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
                 for (final c in _colonne) c.$2,
                 if (_stato != null) 'Scadenze',
                 'Latitudine', 'Longitudine', 'Dismesso', 'In costruzione',
+                if (conBim) 'Modelli BIM',
               ],
               righe: () => [
                 for (final s in righe)
@@ -621,6 +668,7 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
                     for (final c in _colonne) c.$1 == _superficie ? _numero(s[c.$1]) : _testo(s, c.$1),
                     if (_stato != null) _dismesso(s) ? null : _stato!.di(s['id'] as int).testo,
                     s['lat'], s['lon'], _dismesso(s), _inCostruzione(s),
+                    if (conBim) modelliBimDi(s),
                   ],
               ],
             ),
@@ -652,7 +700,7 @@ class _EdificiMappaPageState extends State<EdificiMappaPage> with VistaMappaModo
                         controller: _scorrimento,
                         itemExtent: EdificiMappaPage.altezzaRiga,
                         itemCount: righe.length,
-                        itemBuilder: (_, i) => _riga(righe[i], i, zona),
+                        itemBuilder: (_, i) => _riga(righe[i], i, zona, conBim),
                       ),
                     ),
                   ),

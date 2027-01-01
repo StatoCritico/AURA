@@ -7,10 +7,12 @@ import 'package:provider/provider.dart';
 
 import '../../api/api_client.dart';
 import '../comuni.dart';
+import '../contabilita/computo_ifc.dart' show ElementoNelComputo;
 import '../permessi.dart';
 import 'api_bim.dart';
 import 'codici_cerca.dart';
 import 'comuni_bim.dart';
+import 'correzioni.dart';
 import 'sedi.dart';
 import 'segnalazione_nuova.dart';
 import 'stato_bim.dart';
@@ -37,6 +39,17 @@ class _VisualizzatoreBimState extends State<VisualizzatoreBim> {
   String? _scelto;
 
   void _messaggio(Map<String, Object?> m) {
+    if (m['tipo'] == 'correggi') {
+      if (!vedeScheda(context, 'bim', 'Modelli') || solaLetturaScheda(context, 'bim', 'Modelli')) {
+        mostraMessaggio(context, 'Per correggere i dati serve il permesso «Usa» su BIM → Modelli: nasce una versione nuova del modello.');
+        return;
+      }
+      final ricerca = oggettoDi(m['ricerca']);
+      final versioni = {for (final v in vociDi(ricerca['versioni'])) '$v'};
+      final modelli = [for (final a in context.read<StatoBim>().aperti) if (versioni.contains(a.versione)) a];
+      if (modelli.isNotEmpty) correggiModello(context, modelli, ricerca: ricerca);
+      return;
+    }
     if (m['tipo'] != 'selezione') return;
     final elementi = elencoDi(m['elementi']);
     final guid = elementi.length == 1 ? testoDi(elementi.first['guid']) : '';
@@ -52,12 +65,21 @@ class _VisualizzatoreBimState extends State<VisualizzatoreBim> {
         controllo: _controllo,
         altro: _scelto == null || stato.aperti.isEmpty
             ? null
-            : IconButton(
+            : Row(mainAxisSize: MainAxisSize.min, children: [
+                if (ElementoNelComputo.disponibile(context))
+                  IconButton(
+                    key: const ValueKey('bim-elemento-computo'),
+                    tooltip: 'Dove è misurato l\'elemento scelto nei computi',
+                    icon: const Icon(Icons.calculate_outlined),
+                    onPressed: () => showDialog<void>(context: context, builder: (_) => ElementoNelComputo(api: context.read<ApiClient>(), guid: _scelto!)),
+                  ),
+                IconButton(
                 key: const ValueKey('bim-codice-elemento'),
                 tooltip: 'Codice, impianto censito e documenti dell\'elemento scelto',
                 icon: const Icon(Icons.pin_outlined),
                 onPressed: () => apriCodiceElemento(context, _scelto!),
               ),
+              ]),
       ),
       Expanded(child: QuadroBim(modo: widget.modo, controllo: _controllo, suMessaggio: _messaggio)),
     ]);

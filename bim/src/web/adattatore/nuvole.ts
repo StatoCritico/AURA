@@ -9,9 +9,7 @@
  * Coordinate: ogni nodo ha posizioni intere a 18 bit nel suo cubo; la matrice nodo → nuvola → IFC → scena si compone in doppia
  * precisione, così anche con coordinate geografiche alla scheda grafica arrivano solo numeri piccoli.
  */
-import * as OBC from "@thatopen/components";
 import * as OBF from "@thatopen/components-front";
-import * as FRAGS from "@thatopen/fragments";
 import * as THREE from "three";
 import type { Allineamento, Terna } from "../dati/allinea";
 import { daIfc, type Motore, versoIfc } from "./motore";
@@ -578,24 +576,7 @@ export class Nuvole {
   }
   /** Il punto del modello sotto il puntatore, agganciato a vertici e spigoli vicini. */
   async colpisciModello(x: number, y: number): Promise<PuntoToccato | null> {
-    const r = this.motore.contenitore.getBoundingClientRect();
-    const raggi = this.motore.componenti.get(OBC.Raycasters).get(this.motore.mondo);
-    const cam = this.motore.mondo.camera.three;
-    // Si toccano quasi sempre gli angoli: se si cade appena fuori dalla sagoma, o l'aggancio porta lontano, si prova
-    // tutt'intorno e si tiene il punto che a video resta più vicino al tocco.
-    let scelto: THREE.Vector3 | null = null;
-    let meglio = Infinity;
-    for (const [dx, dy] of [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5], [4, 4], [-4, 4], [4, -4], [-4, -4]]) {
-      const c = await raggi.castRay({
-        position: new THREE.Vector2(((x + dx - r.left) / r.width) * 2 - 1, -((y + dy - r.top) / r.height) * 2 + 1), items: [],
-        snappingClasses: [FRAGS.SnappingClass.POINT, FRAGS.SnappingClass.LINE, FRAGS.SnappingClass.FACE],
-      });
-      if (!c) continue;
-      const q = c.point.clone().project(cam);
-      const d = Math.hypot(((q.x + 1) / 2) * r.width - (x - r.left), ((1 - q.y) / 2) * r.height - (y - r.top));
-      if (d < meglio) [scelto, meglio] = [c.point.clone(), d];
-      if (d < 3) break;
-    }
+    const scelto = await this.motore.aggancia(x, y);
     return scelto && { nuvola: null, scena: scelto, file: null };
   }
   /** Coordinate dell'IFC, con lo zero negativo tolto. */

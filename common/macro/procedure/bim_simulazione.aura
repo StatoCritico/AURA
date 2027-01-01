@@ -1,0 +1,36 @@
+# BIM → Visualizzatore → Simulazione: la tabella delle attività a una data.
+
+procedura bim.simulazione.tabella
+titolo "Scarica la simulazione dei lavori a una data"
+descrizione "Per un contratto con la simulazione già preparata: attività, stato alla data, elementi del modello e, se ne hai il permesso, avanzamento e importi. Oppure l'elenco degli elementi con la loro attività."
+pagine bim.visualizzatore
+permesso usa
+durata 1
+
+esegui bim_simulazione.contratti come elenco
+imposta pronti = filtra(elenco.contratti, "simulazione", vero)
+se vuoto(pronti)
+  termina "Nessun contratto ha una simulazione. Si prepara nel visualizzatore: apri un modello, poi «Simulazione»."
+fine
+scegli contratto "Contratto" da pronti etichetta "{{voce.codice}} – {{voce.titolo}}" obbligatorio
+chiedi giorno data "Situazione alla data" predefinito oggi() obbligatorio
+esegui bim.elenco_modelli come modelli
+imposta scelta = []
+per ogni m in modelli
+  imposta v = trova(m.versioni, "stato", "pronto")
+  se non vuoto(v)
+    imposta scelta = scelta + [{id: v.id, titolo: "{{m.titolo}} (v{{v.numero}})"}]
+  fine
+fine
+se vuoto(scelta)
+  termina "Nessun modello è pronto: caricane uno in BIM → Modelli."
+fine
+scegli versioni "Modelli" da scelta valore "id" etichetta "{{voce.titolo}}" multiplo obbligatorio aiuto "Quelli usati per preparare la simulazione, nell'ultima versione pronta: gli elementi si contano solo qui"
+scegli che "Che cosa scarico" da ["Le attività", "Gli elementi"] obbligatorio predefinito "Le attività"
+imposta elenco_scelto = "attivita"
+se che = "Gli elementi"
+  imposta elenco_scelto = "elementi"
+fine
+esegui bim_simulazione.tabella percorso {contratto_id: contratto.id} parametri {versioni: unisci(versioni, ","), giorno: giorno, elenco: elenco_scelto, formato: "xlsx"} come foglio
+scarica foglio "Simulazione {{contratto.codice}} al {{data_it(giorno)}}"
+mostra "Pronta la situazione al {{data_it(giorno)}}."

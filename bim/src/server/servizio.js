@@ -185,6 +185,11 @@ export function creaServizio(config = leggiConfigurazione()) {
       try { parametri = JSON.parse(campi.parametri ?? '{}'); } catch { throw new ErroreServizio(400, 'Il campo «parametri» non è JSON'); }
       return { tipo: 'ids', modelli, parametri };
     }),
+    '/api/scrivi': (req, res) => lavora(req, res, async (cartella) => {
+      const { file } = await multiparteSuFile(req, cartella, config, (n) => n === 'ifc' || n === 'richiesta', 2);
+      if (file.size !== 2) throw new ErroreServizio(400, 'Servono i file «ifc» e «richiesta»');
+      return { tipo: 'scrivi' };
+    }),
     '/api/confronta': (req, res) => lavora(req, res, async (cartella) => {
       const { file } = await multiparteSuFile(req, cartella, config, (n) => n === 'prima' || n === 'dopo');
       if (file.size !== 2) throw new ErroreServizio(400, 'Servono i due indici come file «prima» e «dopo»');

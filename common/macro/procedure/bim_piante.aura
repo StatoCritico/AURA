@@ -1,0 +1,132 @@
+# BIM → Modelli → Piante DXF (api/src/routers/bim_piante.py).
+
+procedura bim.piante.da_archivio
+titolo "Aggiungi una pianta DXF che è già nell'archivio"
+descrizione "Sfoglia l'archivio, sceglie il DXF, lo associa a sede e piano e lo prepara per vederlo sotto il modello."
+pagine "bim.modelli#Piante DXF"
+permesso usa
+durata 4
+
+imposta cartella = ""
+imposta file_ = nullo
+mentre vuoto(file_)
+  esegui bim_piante.sfoglia parametri {cartella: cartella} come d
+  imposta voci = []
+  imposta prima = ""
+  se cartella != ""
+    imposta prima = "{{cartella}}/"
+    imposta voci = [{tipo: "su", nome: "← Torna all'inizio", percorso: ""}]
+  fine
+  per ogni x in d.file
+    imposta voci = voci + [{tipo: "file", nome: x.nome, percorso: "{{prima}}{{x.nome}}"}]
+  fine
+  per ogni x in d.cartelle
+    imposta voci = voci + [{tipo: "cartella", nome: "{{x}}/", percorso: "{{prima}}{{x}}"}]
+  fine
+  se vuoto(voci)
+    termina "Nell'archivio non ci sono file DXF: caricalo dal computer con il pulsante della pagina."
+  fine
+  scegli scelta "Cartella o file ({{se_vuoto(cartella, "inizio dell'archivio")}})" da voci etichetta "{{voce.nome}}" obbligatorio aiuto "Si aprono le cartelle finché non scegli un file DXF"
+  se scelta.tipo = "file"
+    imposta file_ = scelta
+  altrimenti
+    imposta cartella = scelta.percorso
+  fine
+fine
+esegui bim.sedi come sedi
+scegli sede "Sede" da sedi etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio
+chiedi titolo_p testo "Titolo" obbligatorio massimo 255 predefinito file_.nome
+esegui bim_piante.piani parametri {sede_id: sede.id} come piani
+imposta dati = {titolo: titolo_p, sede_id: sede.id, percorso: file_.percorso}
+imposta piano = nullo
+se non vuoto(piani)
+  scegli piano "Piano del modello" da piani etichetta "{{voce.nome}} ({{voce.quota}} m) – {{voce.modello}}" aiuto "Senza un piano la quota si scrive a mano"
+fine
+se vuoto(piano)
+  chiedi quota numero "Quota in metri" predefinito 0 obbligatorio
+  imposta dati = con(dati, {quota: quota})
+altrimenti
+  imposta dati = con(dati, {piano: piano.nome, quota: piano.quota})
+fine
+esegui bim_piante.nuova corpo dati come p
+attendi bim_piante.leggi_pianta percorso {id_: p.id} come f finche f.stato = "pronto" o f.stato = "errore" ogni 4 massimo 1200
+se f.stato = "errore"
+  fallisci "Il disegno non si è letto: {{f.errore}}"
+fine
+per ogni x in f.statistiche.avvisi
+  avviso x
+fine
+apri "bim.modelli#Piante DXF"
+mostra "Pronta: con l'unità «{{f.unita}}» il disegno è largo {{f.misura_m[0]}} m e alto {{f.misura_m[1]}} m. Con «Apri sotto il modello» la vedi nel visualizzatore."
+
+
+procedura bim.piante.controlla
+titolo "Piante DXF da sistemare: unità, scala, letture non riuscite"
+descrizione "Trova le piante con l'unità di misura indovinata, con la scala diversa da 1 o non lette, e corregge l'unità."
+pagine "bim.modelli#Piante DXF"
+permesso usa
+durata 3
+
+esegui bim_piante.elenco come piante
+imposta problemi = []
+per ogni p in piante
+  se p.stato = "errore"
+    imposta problemi = problemi + [con(p, {problema: p.errore})]
+  altrimenti se non vuoto(p.avviso_scala)
+    imposta problemi = problemi + [con(p, {problema: p.avviso_scala})]
+  altrimenti se p.stato = "pronto" e vuoto(p.unita_file)
+    imposta problemi = problemi + [con(p, {problema: "Il file non dice l'unità di misura: si usa «{{p.unita}}», e il disegno è largo {{p.misura_m[0]}} m"})]
+  fine
+fine
+se vuoto(problemi)
+  termina "Le {{lunghezza(piante)}} piante sono a posto."
+fine
+tabella problemi titolo "Da sistemare" colonne {"Sede": "sede", "Pianta": "titolo", "Problema": "problema"}
+imposta sistemabili = []
+per ogni p in problemi
+  se p.stato = "pronto"
+    imposta sistemabili = sistemabili + [p]
+  fine
+fine
+se vuoto(sistemabili)
+  termina "Sono {{lunghezza(problemi)}}: i file vanno sistemati nel CAD e caricati di nuovo."
+fine
+scegli scelte "Di quali cambio l'unità di misura?" da sistemabili etichetta "{{voce.titolo}}: {{voce.problema}}" multiplo
+per ogni p in scelte
+  scegli unita "{{p.titolo}}: unità di misura del disegno" da [{v: "mm", n: "Millimetri"}, {v: "cm", n: "Centimetri"}, {v: "m", n: "Metri"}, {v: "in", n: "Pollici"}, {v: "ft", n: "Piedi"}] valore "v" etichetta "{{voce.n}}" obbligatorio predefinito p.unita
+  esegui bim_piante.modifica percorso {id_: p.id} corpo {revisione: p.revisione, unita: unita} come q
+  mostra "{{p.titolo}}: ora è larga {{q.misura_m[0]}} m e alta {{q.misura_m[1]}} m."
+fine
+mostra "Piante cambiate: {{lunghezza(scelte)}}."
+
+
+procedura bim.piante.piani
+titolo "Associa le piante DXF ai piani del modello"
+descrizione "Per ogni pianta di una sede senza piano ti fa scegliere il piano del modello e ne prende la quota."
+pagine "bim.modelli#Piante DXF"
+permesso usa
+durata 3
+
+esegui bim.sedi parametri {con_modelli: 1} come sedi
+se vuoto(sedi)
+  termina "Non ci sono ancora modelli da cui prendere i piani."
+fine
+scegli sede "Sede" da sedi etichetta "{{voce.codice}} – {{voce.nome}}" obbligatorio
+esegui bim_piante.elenco parametri {sede_id: sede.id} come piante
+imposta senza = filtra(piante, "piano", nullo)
+se vuoto(senza)
+  termina "Le {{lunghezza(piante)}} piante di questa sede hanno già il loro piano."
+fine
+esegui bim_piante.piani parametri {sede_id: sede.id} come piani
+se vuoto(piani)
+  termina "I modelli di questa sede non dicono i piani: la quota si scrive a mano con «Modifica i dati»."
+fine
+imposta fatte = 0
+per ogni p in senza
+  scegli piano "{{p.titolo}} (adesso a quota {{p.quota}} m)" da piani etichetta "{{voce.nome}} ({{voce.quota}} m) – {{voce.modello}}" aiuto "Lascia vuoto per saltarla"
+  se non vuoto(piano)
+    esegui bim_piante.modifica percorso {id_: p.id} corpo {revisione: p.revisione, piano: piano.nome, quota: piano.quota}
+    imposta fatte = fatte + 1
+  fine
+fine
+mostra "Piante associate: {{fatte}} su {{lunghezza(senza)}}."

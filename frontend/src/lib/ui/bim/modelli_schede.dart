@@ -3,12 +3,14 @@ import 'package:provider/provider.dart';
 
 import '../comuni.dart';
 import 'approvazioni.dart';
+import 'correzioni.dart';
 import 'cronologia.dart';
 import 'modelli.dart';
 import 'nuvole.dart';
+import 'piante_dxf.dart';
 import 'stato_bim.dart';
 
-/// BIM → Modelli: modelli, cronologia, approvazioni, rilievi.
+/// BIM → Modelli: modelli, cronologia, approvazioni, rilievi, piante DXF, correzioni dei dati.
 class ModelliSchede extends StatefulWidget {
   const ModelliSchede({super.key});
 
@@ -17,6 +19,8 @@ class ModelliSchede extends StatefulWidget {
     ('Cronologia', CronologiaBim()),
     ('Approvazioni', ApprovazioniBim()),
     ('Rilievi', NuvoleBim()),
+    ('Piante DXF', PianteDxfBim()),
+    ('Correzioni', CorrezioniBim()),
   ];
 
   static const approvazioni = 2; // posto in [voci]

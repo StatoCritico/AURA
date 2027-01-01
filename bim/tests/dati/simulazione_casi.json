@@ -1,0 +1,37 @@
+{
+  "commento": "Stato di un elemento a una data: common/bim/simulazione.py e bim/src/web/dati/simulazione.ts devono rispondere uguale. attivita: [tipo, inizio, fine]",
+  "stati": [
+    {"nome": "nessuna attività", "attivita": [], "casi": {"2027-03-01": "senza_attivita"}},
+    {"nome": "solo tempo: come nessuna", "attivita": [["solo_tempo", "2027-03-01", "2027-03-05"]], "casi": {"2027-03-03": "senza_attivita"}},
+    {"nome": "senza date", "attivita": [["costruzione", null, null]], "casi": {"2027-03-01": "senza_date"}},
+    {"nome": "inizio senza fine", "attivita": [["demolizione", "2027-03-01", null]], "casi": {"2027-04-01": "senza_date"}},
+    {"nome": "una con e una senza date", "attivita": [["costruzione", null, null], ["costruzione", "2027-03-01", "2027-03-05"]], "casi": {"2027-02-28": "non_iniziato", "2027-03-06": "presente"}},
+    {"nome": "costruzione, primo e ultimo giorno compresi", "attivita": [["costruzione", "2027-03-01", "2027-03-10"]],
+      "casi": {"2027-02-28": "non_iniziato", "2027-03-01": "in_corso", "2027-03-10": "in_corso", "2027-03-11": "presente"}},
+    {"nome": "un giorno solo", "attivita": [["costruzione", "2027-03-01", "2027-03-01"]], "casi": {"2027-02-28": "non_iniziato", "2027-03-01": "in_corso", "2027-03-02": "presente"}},
+    {"nome": "demolizione: prima c'è già", "attivita": [["demolizione", "2027-03-01", "2027-03-10"]],
+      "casi": {"2027-02-28": "esistente", "2027-03-01": "in_demolizione", "2027-03-10": "in_demolizione", "2027-03-11": "tolto"}},
+    {"nome": "provvisorio: compare e scompare", "attivita": [["provvisorio", "2027-03-01", "2027-03-10"]],
+      "casi": {"2027-02-28": "non_iniziato", "2027-03-01": "in_uso", "2027-03-10": "in_uso", "2027-03-11": "tolto"}},
+    {"nome": "provvisorio in due periodi", "attivita": [["provvisorio", "2027-03-01", "2027-03-10"], ["provvisorio", "2027-04-01", "2027-04-10"]],
+      "casi": {"2027-03-20": "tolto", "2027-04-05": "in_uso", "2027-04-11": "tolto"}},
+    {"nome": "due costruzioni con una pausa", "attivita": [["costruzione", "2027-03-01", "2027-03-05"], ["costruzione", "2027-04-01", "2027-04-05"]],
+      "casi": {"2027-02-01": "non_iniziato", "2027-03-05": "in_corso", "2027-03-20": "presente", "2027-04-01": "in_corso", "2027-04-06": "presente"}},
+    {"nome": "costruito e poi demolito", "attivita": [["costruzione", "2027-03-01", "2027-03-05"], ["demolizione", "2027-05-01", "2027-05-05"]],
+      "casi": {"2027-02-01": "non_iniziato", "2027-04-01": "presente", "2027-05-03": "in_demolizione", "2027-05-06": "tolto"}},
+    {"nome": "demolito e rifatto", "attivita": [["demolizione", "2027-03-01", "2027-03-05"], ["costruzione", "2027-04-01", "2027-04-05"]],
+      "casi": {"2027-02-01": "esistente", "2027-03-03": "in_demolizione", "2027-03-20": "tolto", "2027-04-02": "in_corso", "2027-04-06": "presente"}},
+    {"nome": "sovrapposte: vince la demolizione", "attivita": [["costruzione", "2027-03-01", "2027-03-10"], ["demolizione", "2027-03-05", "2027-03-10"]],
+      "casi": {"2027-03-02": "in_corso", "2027-03-06": "in_demolizione", "2027-03-11": "tolto"}},
+    {"nome": "opera provvisoria e poi definitiva", "attivita": [["provvisorio", "2027-03-01", "2027-03-05"], ["costruzione", "2027-04-01", "2027-04-05"]],
+      "casi": {"2027-02-01": "non_iniziato", "2027-03-03": "in_uso", "2027-03-20": "non_iniziato", "2027-04-02": "in_corso", "2027-04-06": "presente"}},
+    {"nome": "definitiva finita, provvisoria finita dopo", "attivita": [["costruzione", "2027-03-01", "2027-03-05"], ["provvisorio", "2027-03-01", "2027-04-05"]],
+      "casi": {"2027-03-03": "in_corso", "2027-03-20": "in_uso", "2027-04-06": "presente"}}
+  ],
+  "confronti": [
+    {"inizio": "2027-03-01", "fine": "2027-03-10", "avanzamento": "50", "oggi": "2027-03-05", "casi": {"2027-02-28": ["0", "avanti"], "2027-03-01": ["10", "avanti"], "2027-03-05": ["50", "in_linea"], "2027-03-06": ["60", null], "2027-03-11": ["100", null]}},
+    {"inizio": "2027-03-01", "fine": "2027-03-10", "avanzamento": "20", "oggi": "2027-03-31", "casi": {"2027-03-02": ["20", "in_linea"], "2027-03-05": ["50", "indietro"], "2027-03-10": ["100", "indietro"]}},
+    {"inizio": "2027-03-01", "fine": "2027-03-01", "avanzamento": "100", "oggi": "2027-03-31", "casi": {"2027-02-28": ["0", "avanti"], "2027-03-01": ["100", "in_linea"]}},
+    {"inizio": null, "fine": null, "avanzamento": "0", "oggi": "2027-03-31", "casi": {"2027-03-01": [null, null]}}
+  ]
+}

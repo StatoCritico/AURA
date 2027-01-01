@@ -69,6 +69,7 @@ const eccezioni = {
   'ui/bim/comuni_bim.dart': 'scelta di una voce',
   'ui/bim/configurazione.dart': 'impostazioni e versioni del servizio',
   'ui/bim/giornale_pagina.dart': 'modulo: una pagina del giornale (l\'elenco si scarica in Giornale dei lavori)',
+  'ui/bim/modulo_correzione.dart': 'modulo: quali elementi e quali dati mettere nell\'Excel da correggere',
   'ui/bim/modulo_verifiche.dart': 'modulo: i dati di una verifica nuova',
   'ui/bim/persona.dart': 'scelta di una persona',
   'ui/bim/segnalazione_corredo.dart': 'scheda di una segnalazione: documenti e storico (l\'elenco si scarica in Segnalazioni)',

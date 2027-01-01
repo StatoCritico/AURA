@@ -758,13 +758,8 @@ async def nuovi_proposta():
     return {"adempimenti": voci}
 
 
-@bp.post("/nuovi-impianti")
-@nuovi_usa
-async def nuovi_crea():
-    """Salva l'intervento e i suoi adempimenti: {...impianto, "adempimenti": [{regola, stato, motivo, fatto_il, termine}]}.
-    Le regole si ricalcolano qui: di quelle proposte e non nominate dal client nascono comunque gli adempimenti «da fare»."""
-    richiede_ente_dati()
-    dati = request.get_json(silent=True) or {}
+async def crea_intervento(dati: dict[str, Any]) -> int:
+    """L'intervento e i suoi adempimenti, senza commit: anche dalla consegna as built del BIM (routers/bim_consegna.py)."""
     valori = await _dati_impianto(dati, completi=True)
     risposte = {str(a.get("regola")): a for a in dati.get("adempimenti") or [] if isinstance(a, dict)}
     id_ = await P._crea("mt_nuovi_impianti", valori)
@@ -788,6 +783,16 @@ async def nuovi_crea():
             raise ErroreApi(e.stato, f"{v['che_cosa'][:80]}…: {e.detail}") from e
         await P._crea("mt_adempimenti", ade)
     audit(db(), utente(), "mt_nuovi_impianti", str(id_), "CREATO", {"contratto_id": valori.get("contratto_id"), "tipo": valori["tipo"]})
+    return id_
+
+
+@bp.post("/nuovi-impianti")
+@nuovi_usa
+async def nuovi_crea():
+    """Salva l'intervento e i suoi adempimenti: {...impianto, "adempimenti": [{regola, stato, motivo, fatto_il, termine}]}.
+    Le regole si ricalcolano qui: di quelle proposte e non nominate dal client nascono comunque gli adempimenti «da fare»."""
+    richiede_ente_dati()
+    id_ = await crea_intervento(request.get_json(silent=True) or {})
     await P._commit(db_dati(), db())
     nuovo = await db_dati().get(N.NuovoImpianto, id_)
     return (await _vista_impianti([nuovo]))[0], HTTPStatus.CREATED

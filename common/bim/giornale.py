@@ -127,8 +127,9 @@ def _giorno(d: date | datetime | None) -> str:
     return "" if d is None else d.strftime("%d/%m/%Y %H:%M" if isinstance(d, datetime) else "%d/%m/%Y")
 
 
-def sezioni(pagine: list[tuple[Any, list, int | None]]) -> list[dict[str, Any]]:
-    """Le pagine nella forma di common/relazioni.html_relazione. [pagine]: (pagina, allegati, numero rettificato)."""
+def sezioni(pagine: list[tuple[Any, list, int | None]], segnalazioni: dict[str, list[dict[str, Any]]] | None = None) -> list[dict[str, Any]]:
+    """Le pagine nella forma di common/relazioni.html_relazione. [pagine]: (pagina, allegati, numero rettificato). [segnalazioni]: quelle
+    nate da ogni pagina (giornale_segnalazioni.di_pagine), solo se chi stampa le vuole: non fanno parte della pagina né dell'impronta."""
     risultato = []
     for p, allegati, rettificata in pagine:
         titolo = f"Pagina n. {p.progressivo} – {_giorno(p.data)}"
@@ -157,6 +158,10 @@ def sezioni(pagine: list[tuple[Any, list, int | None]]) -> list[dict[str, Any]]:
             tabelle.append({"titolo": "Annotazioni", "intestazioni": ["Voce", "Testo"], "righe": righe})
         if allegati:
             tabelle.append({"titolo": "Allegati", "intestazioni": ["File", "Impronta SHA-256"], "righe": [[a.nome, _gruppi(a.sha256)] for a in allegati]})
+        if nate := (segnalazioni or {}).get(p.id):
+            tabelle.append({"titolo": f"Segnalazioni aperte da questa pagina, con lo stato al {date.today():%d/%m/%Y} (non fanno parte della pagina)",
+                            "intestazioni": ["Numero", "Stato", "Nata da", "Titolo"],
+                            "righe": [[s["numero"], s["stato"], s["parte_nome"], s["titolo"]] for s in nate]})  # fmt: skip
         firme = [["Compilato da", f"{p.compilato_da or ''} ({RUOLI.get(p.ruolo_compilatore, 'ruolo non indicato')})", ""]]
         if p.stato == "chiuso":
             firme.append(["Chiusa in AURA", f"{p.chiuso_da} il {_giorno(p.chiuso_il)}", f"SHA-256 {_gruppi(p.impronta or '')}"])
